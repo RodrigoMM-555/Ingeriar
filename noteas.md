@@ -781,6 +781,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-11-23 (educandos activos y de baja por separado)
+
+- Educandos: dos tablas, activos (sin la columna de fecha de baja) y dados de baja, esta
+  plegable con `<details>` y plegada al entrar. Lo plegado no se exporta. El buscador
+  filtra por nombre de columna y sirve para las dos.
+
 ### 2026-11-18 (E-19 PWA propuesto y notas de RA)
 
 - Encargo E-19 (PWA) propuesto sin iniciar; notas de qué RA cubre el proyecto en

@@ -111,6 +111,8 @@ class IngeriarExportacion {
 
     obtenerTablas() {
         return Array.from(this.contenedor.querySelectorAll("table"))
+            // Una tabla plegada (p. ej. educandos de baja) no se exporta.
+            .filter((tabla) => !tabla.closest("details:not([open])"))
             .map((tabla) => {
                 const cabeceras = Array.from(
                     tabla.querySelectorAll("thead th")
@@ -146,7 +148,8 @@ class IngeriarExportacion {
     }
 
     obtenerTituloTabla(tabla) {
-        return this.contenedor.querySelector("h2")?.textContent || "Tabla";
+        return tabla.caption?.textContent ||
+            this.contenedor.querySelector("h2")?.textContent || "Tabla";
     }
 
     crearContenidoExportable() {
@@ -155,8 +158,13 @@ class IngeriarExportacion {
             ".controles-exportacion, .filtros-tabla, .acciones, " +
             ".boton-crear, .boton-editar, .boton-borrar"
         ).forEach((elemento) => elemento.remove());
+        // Lo plegado no se exporta.
+        copia.querySelectorAll("details:not([open])")
+            .forEach((plegable) => plegable.remove());
         copia.querySelectorAll("tbody tr").forEach((fila) => {
-            if (getComputedStyle(fila).display === "none") {
+            // La copia no está en el documento: getComputedStyle no sirve aquí,
+            // el filtro marca las filas ocultas con estilo en línea.
+            if (fila.style.display === "none") {
                 fila.remove();
             }
         });

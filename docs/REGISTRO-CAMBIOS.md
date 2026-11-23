@@ -15,6 +15,37 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-11-23 · Educandos activos y dados de baja en tablas separadas
+- Rama / commit: `feat/educandos-bajas-separadas`
+- Qué se ha hecho: a petición del usuario, la vista de educandos muestra dos tablas: la de **activos**, sin la columna
+  de fecha de baja, y la de **dados de baja**, con esa columna. La de bajas va dentro de un bloque plegable, empieza
+  plegada y no aparece si no hay bajas. Si está plegada, no se exporta (ni en HTML, JSON o CSV ni al imprimir).
+- Archivos creados o modificados: `public/nucleo/tabla.js`, `public/nucleo/exportacion.js`, `public/estilo.css`,
+  `noteas.md`, `docs/REGISTRO-CAMBIOS.md`.
+- Decisiones técnicas y motivo:
+  - El reparto se hace en el cliente: el servidor ya devuelve `fecha_baja` y los permisos no cambian.
+  - La construcción de una tabla pasa a un método `crearTabla`, que se usa una vez por tabla; el resto de vistas
+    siguen con una sola tabla.
+  - El plegado usa `<details>`/`<summary>` de HTML, sin JavaScript.
+  - El buscador es común y filtra por nombre de columna, no por posición, porque las dos tablas no tienen las mismas
+    columnas. Si la columna elegida no está en una tabla (fecha de baja en activos), esa tabla no muestra
+    coincidencias mientras haya texto en la búsqueda.
+  - Cada tabla lleva un `<caption>` («Educandos activos» / «Educandos dados de baja») que la exportación usa como
+    título. En pantalla, el de bajas se oculta porque el resumen del plegable ya hace de título.
+  - Se corrige de paso la exportación HTML: comprobaba las filas filtradas con `getComputedStyle` sobre una copia que
+    no está en el documento, así que exportaba también las filas ocultas por la búsqueda.
+- Requisitos que cubre (RF/RNF): RF-02 (gestión de educandos); mantiene lo hecho en E-06 (bajas).
+- Cómo probarlo (pasos):
+  1. Entrar con un usuario que vea educandos y dar de baja a uno (editar → fecha de baja).
+  2. En Educandos: la primera tabla no tiene la columna «Fecha baja» ni al educando dado de baja; debajo aparece
+     «Dados de baja (1)» plegado. Al abrirlo se ve la tabla con la fecha.
+  3. Buscar por nombre: filtra en las dos tablas. Ordenar por columna funciona en cada tabla por separado.
+  4. Con las bajas plegadas, exportar en CSV, JSON y HTML e imprimir: solo salen los activos. Desplegar y repetir:
+     salen las dos tablas, cada una con su título.
+- Impacto en la memoria (apartados que habría que revisar): descripción de la vista de educandos y de la exportación
+  (capturas de pantalla si las hay).
+- Pendiente o problemas: no se ha probado en el navegador desde este equipo; solo se ha comprobado la sintaxis de JS.
+
 ## 2026-11-18 · Encargo propuesto E-19 (PWA) y notas sobre resultados de aprendizaje
 - Rama / commit: `docs/pwa-y-ra`
 - Qué se ha hecho: solo documentación, a petición del usuario, para que el chat del documento lo conozca:

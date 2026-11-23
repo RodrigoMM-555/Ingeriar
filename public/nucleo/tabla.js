@@ -137,9 +137,11 @@ class IngeriarTabla {
         buscador.placeholder = "Buscar...";
         buscador.className = "buscador-tabla";
 
-        nombres.forEach((nombre, indice) => {
+        nombres.forEach((nombre) => {
             let opcion = document.createElement("option");
-            opcion.value = indice;
+            // El filtro va por nombre de columna: las tablas de educandos
+            // activos y de bajas no tienen las mismas columnas.
+            opcion.value = nombre;
             opcion.textContent = nombre === "responsable_nombre"
                 ? "Responsable"
                 : this.utilidades.capitalizar(nombre);
@@ -149,6 +151,42 @@ class IngeriarTabla {
         filtros.append(controlesFiltro, nuevo);
         this.contenedor.appendChild(filtros);
 
+        let tablas = [];
+        if (this.tabla === "educandos") {
+            // Activos y dados de baja en tablas separadas. La fecha de baja
+            // solo tiene sentido en la segunda.
+            const activos = registros.filter((registro) => !registro.fecha_baja);
+            const bajas = registros.filter((registro) => registro.fecha_baja);
+            const nombresActivos = nombres.filter((nombre) => nombre !== "fecha_baja");
+
+            let tablaActivos = this.crearTabla(activos, nombresActivos, datos);
+            tablaActivos.elemento.createCaption().textContent = "Educandos activos";
+            this.contenedor.appendChild(tablaActivos.elemento);
+            tablas.push(tablaActivos);
+
+            if (bajas.length > 0) {
+                // Plegada por defecto. Mientras esté plegada no se exporta.
+                let plegable = document.createElement("details");
+                plegable.className = "tabla-plegable";
+                let resumen = document.createElement("summary");
+                resumen.textContent = "Dados de baja (" + bajas.length + ")";
+                let tablaBajas = this.crearTabla(bajas, nombres, datos);
+                tablaBajas.elemento.createCaption().textContent = "Educandos dados de baja";
+                plegable.append(resumen, tablaBajas.elemento);
+                this.contenedor.appendChild(plegable);
+                tablas.push(tablaBajas);
+            }
+        } else {
+            let unica = this.crearTabla(registros, nombres, datos);
+            this.contenedor.appendChild(unica.elemento);
+            tablas.push(unica);
+        }
+        this.configurarFiltros(selector, buscador, tablas);
+    }
+
+    // Construye una tabla con cabecera ordenable, filas y botones de acción.
+    // Devuelve el elemento, su cuerpo y las columnas que muestra.
+    crearTabla(registros, nombres, datos) {
         let tabla = document.createElement("table");
         let cabeceraTabla = document.createElement("thead");
         let filaCabecera = document.createElement("tr");
@@ -281,8 +319,7 @@ class IngeriarTabla {
         });
 
         tabla.classList.add("vista-superficie");
-        this.contenedor.appendChild(tabla);
-        this.configurarFiltros(selector, buscador, cuerpo);
+        return {elemento: tabla, cuerpo, nombres};
     }
 
     mostrarDocumentosEducando(educando) {
@@ -368,7 +405,7 @@ class IngeriarTabla {
         this.utilidades.encolarMiniatura(url, contenedor, "Vista previa del documento", "Vista previa no disponible");
     }
 
-    configurarFiltros(selector, buscador, cuerpo) {
+    configurarFiltros(selector, buscador, tablas) {
         let mensaje = document.createElement("p");
         mensaje.className = "sin-datos";
         mensaje.textContent = "No hay coincidencias para la búsqueda.";
@@ -376,15 +413,19 @@ class IngeriarTabla {
         this.contenedor.appendChild(mensaje);
 
         let filtrar = () => {
-            let indice = Number(selector.value);
             let busqueda = buscador.value.toLowerCase().trim();
             let visibles = false;
-            cuerpo.querySelectorAll("tr").forEach((fila) => {
-                let coincide = fila.children[indice].textContent
-                    .toLowerCase()
-                    .includes(busqueda);
-                fila.style.display = coincide ? "" : "none";
-                visibles = visibles || coincide;
+            tablas.forEach(({cuerpo, nombres}) => {
+                // Si la tabla no tiene la columna elegida, no hay coincidencias en ella.
+                let indice = nombres.indexOf(selector.value);
+                cuerpo.querySelectorAll("tr").forEach((fila) => {
+                    let coincide = busqueda === "" || (indice !== -1 &&
+                        fila.children[indice].textContent
+                            .toLowerCase()
+                            .includes(busqueda));
+                    fila.style.display = coincide ? "" : "none";
+                    visibles = visibles || coincide;
+                });
             });
             mensaje.style.display = visibles ? "none" : "";
         };

@@ -2441,6 +2441,39 @@ tr.fila-baja td{
     font-style:italic;
 }
 
+/* Activos y bajas en tablas separadas; la de bajas se pliega */
+.vista-tabla table caption{
+    caption-side:top;
+    padding:10px 14px;
+    text-align:left;
+    font-weight:600;
+    background:var(--color_superficie);
+    border-bottom:1px solid var(--color_borde);
+}
+
+.tabla-plegable{
+    margin-top:20px;
+}
+
+.tabla-plegable summary{
+    cursor:pointer;
+    padding:10px 14px;
+    font-weight:600;
+    color:var(--color_secundario);
+    background:var(--color_superficie);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+}
+
+.tabla-plegable[open] summary{
+    margin-bottom:10px;
+}
+
+/* El resumen ya hace de título de la tabla de bajas */
+.tabla-plegable table caption{
+    display:none;
+}
+
 .lista-vencidos{
     display:grid;
     gap:6px;
