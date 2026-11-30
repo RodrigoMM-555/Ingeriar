@@ -14,9 +14,8 @@ function obtenerConexion(bool $incluirBase = true): PDO
     $puerto = $obtenerVariable('INGERIAR_DB_PORT', '3306');
     $nombre = $obtenerVariable('INGERIAR_DB_NAME', 'ingeriar');
     $usuario = $obtenerVariable('INGERIAR_DB_USER', 'ingeriar_app');
-    // Provisional (decisión del usuario, 2026-11-17): si Apache no define
     // INGERIAR_DB_PASSWORD se usa la contraseña de desarrollo escrita aquí.
-    // Pendiente de volver a variables de entorno (encargo E-10).
+    // Pendiente de volver a variables de entorno.
     $contrasena = $obtenerVariable('INGERIAR_DB_PASSWORD', 'contraseña1234$');
 
     if ($contrasena === '') {

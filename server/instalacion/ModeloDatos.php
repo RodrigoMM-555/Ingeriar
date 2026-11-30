@@ -1,6 +1,5 @@
 <?php
 
-// Modelo de datos del instalador (E-11).
 //
 // Un modelo es un JSON con las tablas, sus columnas, claves, índices y claves foráneas:
 //
