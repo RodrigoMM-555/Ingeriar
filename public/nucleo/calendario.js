@@ -9,7 +9,6 @@ class IngeriarCalendario {
         this.eventos = [];
         this.tabla = "eventos";
         this.fechaActual = new Date();
-        this.fechaSeleccionada = this.formatearFecha(this.fechaActual);
     }
 
     establecerUsuario(usuario) {
@@ -186,14 +185,10 @@ class IngeriarCalendario {
                 if (fecha === hoy) {
                     celda.classList.add("cal-hoy");
                 }
-                if (fecha === this.fechaSeleccionada) {
-                    celda.classList.add("cal-seleccionado");
-                }
                 const numero = document.createElement("span");
                 numero.className = "cal-numero";
                 numero.textContent = String(dia);
                 celda.appendChild(numero);
-                celda.addEventListener("click", () => this.seleccionarFecha(fecha));
                 fila.appendChild(celda);
             }
 
@@ -265,11 +260,6 @@ class IngeriarCalendario {
         boton.setAttribute("aria-label", etiqueta);
         boton.textContent = texto;
         return boton;
-    }
-
-    seleccionarFecha(fecha) {
-        this.fechaSeleccionada = fecha;
-        this.render();
     }
 
     renderizarSeleccion() {

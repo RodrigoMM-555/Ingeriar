@@ -1759,14 +1759,7 @@ body.modal-abierto{
     background:var(--color_superficie);
 }
 
-.cal-dia{
-    cursor:pointer;
-}
-
-/* E-27: sin hover en los días: al pasar a un evento el día perdía el borde y parpadeaba */
-.cal-seleccionado{
-    border-color:var(--color_corporativo);
-}
+/* E-27: los días no se pulsan (solo sus eventos): sin puntero, sin hover y sin día seleccionado */
 
 .cal-hoy{
     box-shadow:inset 0 0 0 2px var(--color_corporativo);
