@@ -2187,12 +2187,13 @@ body.modal-abierto{
     margin-left:4px;
 }
 
+.acciones-asistencia-evento,
 .descarga-circulares{
     display:flex;
     flex-wrap:wrap;
     align-items:center;
+    justify-content:flex-end;
     gap:8px 12px;
-    margin-left:auto;
 }
 
 .aviso-descarga{

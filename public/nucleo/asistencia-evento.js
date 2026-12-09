@@ -30,6 +30,7 @@ class IngeriarAsistenciaEvento {
         seccion.className = "vista vista-asistencia-evento";
         seccion.replaceChildren();
         const evento = datos.evento;
+        this.permisos = datos.permisos || {};
 
         // Cabecera como la de las demás vistas (.cabecera-tabla): volver y título a la
         // izquierda, exportación a la derecha y la misma separación con lo que va debajo.
@@ -45,7 +46,17 @@ class IngeriarAsistenciaEvento {
         const izquierda = document.createElement("div");
         izquierda.className = "titulo-asistencia-evento";
         izquierda.append(volver, titulo);
-        cabecera.append(izquierda, this.crearControlesExportacion());
+        // Descarga de circulares: sigue a la gráfica, como la tabla (todas o la sección abierta).
+        const descarga = evento.circular && this.permisos.ver_circulares && datos.educandos.length
+            ? this.crearDescargaZip(evento, datos.secciones)
+            : null;
+        const derecha = document.createElement("div");
+        derecha.className = "acciones-asistencia-evento";
+        if (descarga) {
+            derecha.appendChild(descarga.zona);
+        }
+        derecha.appendChild(this.crearControlesExportacion());
+        cabecera.append(izquierda, derecha);
         seccion.appendChild(cabecera);
         // Mismos datos del evento que ve el tutor al responder, y el plazo debajo.
         seccion.append(
@@ -61,7 +72,6 @@ class IngeriarAsistenciaEvento {
             return;
         }
 
-        this.permisos = datos.permisos || {};
         const {tabla, nombres} = this.crearTabla(evento, datos.educandos);
         // Mismo buscador y orden que las tablas generales (IngeriarTablaComun). El filtro de
         // sección de la gráfica se suma al del buscador.
@@ -93,9 +103,10 @@ class IngeriarAsistenciaEvento {
             seccionElegida = codigo;
             this.nombrarTabla(tabla, evento, codigo);
             filtrar();
-        }, evento.circular && this.permisos.ver_circulares
-            ? (codigo) => this.crearDescargaZip(evento, codigo, datos.secciones[codigo])
-            : null);
+            if (descarga) {
+                descarga.elegir(codigo);
+            }
+        });
         const zonaTabla = document.createElement("div");
         zonaTabla.className = "zona-tabla-asistencia";
         zonaTabla.append(filtros, tabla, sinCoincidencias);
@@ -291,27 +302,39 @@ class IngeriarAsistenciaEvento {
         }
     }
 
-    // Botón del detalle de una sección: todas sus circulares entregadas en un ZIP. Al
-    // terminar dice cuántas iban y cuántas faltan.
-    crearDescargaZip(evento, codigo, tramos) {
+    // Botón de descarga de circulares en ZIP. Sigue a la gráfica, igual que la tabla: con la
+    // vista general descarga todas (una carpeta por sección) y con una sección abierta, solo
+    // la suya. Si el evento convoca a una sola sección, es la de esa sección desde el
+    // principio. Al terminar dice cuántas iban y cuántas faltan.
+    crearDescargaZip(evento, secciones) {
+        const codigos = Object.keys(secciones || {});
+        let codigo = codigos.length === 1 ? codigos[0] : null;
         const zona = document.createElement("div");
         zona.className = "descarga-circulares no-exportar";
         const boton = document.createElement("button");
         boton.type = "button";
         boton.className = "boton boton-exportar";
-        boton.textContent = "Descargar circulares (ZIP)";
         const aviso = document.createElement("span");
         aviso.className = "aviso-descarga";
         aviso.setAttribute("role", "status");
-        if (!tramos || !tramos.asiste_entregada) {
-            boton.disabled = true;
-            boton.title = "Nadie de esta sección ha entregado la circular";
-        }
+        const nombre = (seccion) => seccion === "sin_seccion" ? "Sin sección" : this.dashboard.nombreSeccion(seccion);
+        const elegir = (nuevo) => {
+            codigo = nuevo === null && codigos.length === 1 ? codigos[0] : nuevo;
+            const entregadas = codigo === null
+                ? codigos.reduce((total, seccion) => total + (secciones[seccion].asiste_entregada || 0), 0)
+                : (secciones[codigo]?.asiste_entregada || 0);
+            boton.textContent = codigo === null
+                ? "Descargar todas las circulares (ZIP)"
+                : "Descargar circulares de " + nombre(codigo) + " (ZIP)";
+            boton.disabled = !entregadas;
+            boton.title = entregadas ? "" : "Nadie ha entregado todavía la circular";
+            aviso.textContent = "";
+        };
         boton.onclick = () => {
             boton.disabled = true;
             aviso.textContent = "Preparando el ZIP…";
             fetch("api/archivo.php?tipo=zip&evento=" + encodeURIComponent(evento.id) +
-                "&seccion=" + encodeURIComponent(codigo))
+                (codigo === null ? "" : "&seccion=" + encodeURIComponent(codigo)))
                 .then((respuesta) => {
                     if (!respuesta.ok) {
                         return respuesta.text().then((mensaje) => {
@@ -320,12 +343,12 @@ class IngeriarAsistenciaEvento {
                     }
                     const entregadas = Number(respuesta.headers.get("X-Circulares-Entregadas") || 0);
                     const faltan = Number(respuesta.headers.get("X-Circulares-Faltan") || 0);
-                    const nombre = (respuesta.headers.get("Content-Disposition") || "")
+                    const archivo = (respuesta.headers.get("Content-Disposition") || "")
                         .match(/filename="([^"]+)"/);
                     return respuesta.blob().then((contenido) => {
                         const enlace = document.createElement("a");
                         enlace.href = URL.createObjectURL(contenido);
-                        enlace.download = nombre ? nombre[1] : "circulares.zip";
+                        enlace.download = archivo ? archivo[1] : "circulares.zip";
                         document.body.appendChild(enlace);
                         enlace.click();
                         enlace.remove();
@@ -339,11 +362,18 @@ class IngeriarAsistenciaEvento {
                     aviso.textContent = error.message;
                 })
                 .finally(() => {
-                    boton.disabled = false;
+                    elegirSinBorrarAviso();
                 });
         };
-        zona.append(boton, aviso);
-        return zona;
+        // Tras descargar se vuelve a calcular el estado del botón sin quitar el aviso.
+        const elegirSinBorrarAviso = () => {
+            const texto = aviso.textContent;
+            elegir(codigo);
+            aviso.textContent = texto;
+        };
+        elegir(codigo);
+        zona.append(aviso, boton);
+        return {zona, elegir};
     }
 
     // El nombre de la tabla (lector de pantalla y título al exportar) indica la sección elegida.

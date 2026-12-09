@@ -179,9 +179,7 @@ class IngeriarDashboard {
     // fuera; al pulsar una sección se ve su detalle con los nombres de cada tramo. La usan el
     // dashboard y la vista de asistencia del evento (E-22), que pasa alCambiarSeccion para
     // filtrar su tabla (recibe el código de la sección, o null al volver a todas).
-    // accionesSeccion(codigo), opcional, devuelve un elemento para la cabecera del detalle de
-    // una sección (p. ej., la descarga de sus circulares en la vista de asistencia, E-22).
-    crearGraficaAsistencia(datos, alCambiarSeccion = null, accionesSeccion = null) {
+    crearGraficaAsistencia(datos, alCambiarSeccion = null) {
         const conCircular = Boolean(datos.evento.circular);
         const etiquetas = conCircular
             ? ["Asiste y entregó", "Asiste sin circular", "Sin responder", "No asiste"]
@@ -246,10 +244,6 @@ class IngeriarDashboard {
             muestra.style.background = grupo.color;
             titulo.append(muestra, grupo.nombre);
             cabecera.append(volver, titulo);
-            const acciones = accionesSeccion ? accionesSeccion(codigo) : null;
-            if (acciones) {
-                cabecera.appendChild(acciones);
-            }
             const partes = etiquetas.map((etiqueta, posicion) => ({
                 nombre: etiqueta,
                 color: grupo.tonos[posicion],

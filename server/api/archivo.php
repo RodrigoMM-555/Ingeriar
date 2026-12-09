@@ -139,9 +139,10 @@ if ($eventoId < 1) {
     exit('Evento no válido');
 }
 
-// E-22 (parte 2): todas las circulares entregadas de una sección para un evento, en un ZIP
-// con el nombre de cada educando. Las cabeceras X-Circulares-* dicen cuántas van y cuántas
-// faltan (educandos que asisten sin haberla entregado).
+// E-22 (parte 2): las circulares entregadas de un evento en un ZIP, con el nombre de cada
+// educando. Con &seccion=<código>, solo las de esa sección; sin sección, las de todas las
+// secciones convocadas, en una carpeta por sección. Las cabeceras X-Circulares-* dicen
+// cuántas van y cuántas faltan (educandos que asisten sin haberla entregado).
 if ($tipo === 'zip') {
     if (!tienePermiso('documentos.ver_todos')) {
         http_response_code(403);
@@ -161,8 +162,10 @@ if ($tipo === 'zip') {
     }
     // Misma sección que en la vista de asistencia (catálogo activo, edad de hoy).
     $secciones = $db->query(
-        'SELECT codigo, edad_minima, edad_maxima FROM secciones WHERE activo = 1 ORDER BY orden, nombre'
+        'SELECT codigo, nombre, edad_minima, edad_maxima FROM secciones WHERE activo = 1 ORDER BY orden, nombre'
     )->fetchAll();
+    $nombresSeccion = array_column($secciones, 'nombre', 'codigo') + ['sin_seccion' => 'Sin sección'];
+    $convocadas = Evento::convocatoriasDeTodos($db)[$eventoId] ?? [];
     $stmt = $db->prepare(
         "SELECT e.id, e.nombre, e.apellidos, e.naz, ea.archivo_entrega
          FROM educandos e
@@ -172,11 +175,12 @@ if ($tipo === 'zip') {
     );
     $stmt->execute([$eventoId]);
     $base = realpath(__DIR__ . '/../../storage/documentos');
+    $limpiar = fn(string $texto): string => trim(preg_replace('/[^\p{L}\p{N} .,_-]+/u', '', $texto));
     $archivos = [];
     $faltan = 0;
     foreach ($stmt->fetchAll() as $fila) {
         $seccion = seccionDeEducandoConCatalogo($fila['naz'], $secciones) ?: 'sin_seccion';
-        if ($seccion !== $seccionPedida) {
+        if ($seccionPedida !== '' ? $seccion !== $seccionPedida : !Evento::convocaA($convocadas, [$seccion])) {
             continue;
         }
         $ruta = $fila['archivo_entrega'] && $base !== false
@@ -186,9 +190,13 @@ if ($tipo === 'zip') {
             $faltan++;
             continue;
         }
-        // «Apellidos, Nombre.pdf», solo con letras, números, espacios y signos sencillos.
-        $nombre = trim(preg_replace('/[^\p{L}\p{N} .,_-]+/u', '', $fila['apellidos'] . ', ' . $fila['nombre']));
+        // «Apellidos, Nombre.pdf», solo con letras, números, espacios y signos sencillos; con
+        // todas las secciones, dentro de la carpeta de la suya.
+        $nombre = $limpiar($fila['apellidos'] . ', ' . $fila['nombre']);
         $nombre = ($nombre !== '' ? $nombre : 'educando-' . $fila['id']);
+        if ($seccionPedida === '') {
+            $nombre = ($limpiar($nombresSeccion[$seccion] ?? $seccion) ?: $seccion) . '/' . $nombre;
+        }
         $extension = pathinfo($ruta, PATHINFO_EXTENSION);
         if (isset($archivos[$nombre . '.' . $extension])) {
             $nombre .= ' (' . $fila['id'] . ')';
@@ -197,7 +205,8 @@ if ($tipo === 'zip') {
     }
     if (!$archivos) {
         http_response_code(404);
-        exit('No hay circulares entregadas en esta sección' . ($faltan ? " (faltan $faltan)" : ''));
+        exit('No hay circulares entregadas' . ($seccionPedida !== '' ? ' en esta sección' : '')
+            . ($faltan ? " (faltan $faltan)" : ''));
     }
     $temporal = tempnam(sys_get_temp_dir(), 'ingeriar-zip-');
     $zip = new ZipArchive();
@@ -210,9 +219,10 @@ if ($tipo === 'zip') {
     }
     $zip->close();
     registrarAcceso($db, $usuario, 'descargar', 'circulares', null,
-        'evento ' . $eventoId . ', sección ' . $seccionPedida . ': ' . count($archivos) . ' circulares');
+        'evento ' . $eventoId . ', ' . ($seccionPedida !== '' ? 'sección ' . $seccionPedida : 'todas las secciones')
+        . ': ' . count($archivos) . ' circulares');
     $nombreZip = 'circulares-' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $evento['nombre']) ?: 'evento')), '-')
-        . '-' . preg_replace('/[^a-z0-9_]/', '', $seccionPedida) . '.zip';
+        . ($seccionPedida !== '' ? '-' . preg_replace('/[^a-z0-9_]/', '', $seccionPedida) : '') . '.zip';
     header('Content-Type: application/zip');
     header('Content-Length: ' . filesize($temporal));
     header('Content-Disposition: attachment; filename="' . $nombreZip . '"');

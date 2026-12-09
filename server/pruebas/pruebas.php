@@ -1461,6 +1461,29 @@ try {
             ?: json_encode([$respuesta['codigo'], $nombres, $respuesta['cabeceras'], $registro]);
     });
 
+    prueba('ZIP-04', 'Sin sección, el ZIP lleva todas las circulares del evento en una carpeta por sección (sin php-zip → 501)', function () use ($scouter, $db, $eventoRevision) {
+        $respuesta = $scouter->get("/api/archivo.php?tipo=zip&evento={$eventoRevision}");
+        if (!class_exists('ZipArchive')) {
+            return $respuesta['codigo'] === 501 ?: 'sin php-zip se esperaba 501 y llega ' . $respuesta['codigo'];
+        }
+        $temporal = tempnam(sys_get_temp_dir(), 'ingeriar-zip-prueba-');
+        file_put_contents($temporal, $respuesta['texto']);
+        $zip = new ZipArchive();
+        $nombres = [];
+        if ($zip->open($temporal) === true) {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $nombres[] = $zip->getNameIndex($i);
+            }
+            $zip->close();
+        }
+        unlink($temporal);
+        $carpeta = (string) $db->query("SELECT nombre FROM secciones WHERE codigo = 'tropa'")->fetchColumn();
+        $disposicion = $respuesta['cabeceras']['content-disposition'] ?? '';
+        return esperar($respuesta, 200) === true && in_array($carpeta . '/Prueba, Educando.png', $nombres, true)
+            && !str_contains($disposicion, '-tropa.zip')
+            ?: json_encode([$respuesta['codigo'], $carpeta, $nombres, $disposicion]);
+    });
+
     echo "\nCopias de seguridad desde la web (E-12)\n";
     require_once __DIR__ . '/../copias/comun-copias.php';
     $copiaFalsa = carpetaCopias() . '/ingeriar-copia-1999-01-01-000000.zip';

@@ -433,7 +433,7 @@ GET `tipo=circular&evento=` (plantilla en blanco), GET `tipo=entrega&evento=&edu
 (ver la entregada) y `tipo=preview` (miniatura; PDF con `pdftoppm`); POST `tipo=entrega`
 con `archivo` (tutor del educando, evento con circular y sin terminar; deja la circular
 «por revisar» y borra la anterior). GET `tipo=zip&evento=&seccion=` (E-22): las circulares
-entregadas de esa sección en un ZIP, con las cabeceras `X-Circulares-Entregadas` y
+entregadas de esa sección en un ZIP (sin `seccion`, todas, en una carpeta por sección), con las cabeceras `X-Circulares-Entregadas` y
 `X-Circulares-Faltan` (`documentos.ver_todos`; sin `php-zip`, 501).
 
 **`documentos.php?accion=`** (documentación de inscripción): `plantillas` (catálogo;
@@ -829,6 +829,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-22 ZIP de todas las secciones)
+
+- Un solo botón de ZIP en la cabecera de la vista de asistencia que sigue a la gráfica:
+  todas las circulares (carpeta por sección) o las de la sección abierta.
 
 ### 2026-12-09 (carga más rápida y dashboard sin parpadeo)
 

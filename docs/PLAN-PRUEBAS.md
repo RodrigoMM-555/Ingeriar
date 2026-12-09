@@ -191,8 +191,9 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | REV-06 | Al volver a subirla, vuelve a «por revisar» sin observaciones y se borra el archivo anterior | RF-04 | Superada | 2026-12-09 |
 | REV-07 | Marcada como correcta, la vista dice «revisado» | RF-04 | Superada | 2026-12-09 |
 | ZIP-01 | Un tutor no puede descargar las circulares de una sección → 403 | RNF-03 | Superada | 2026-12-09 |
-| ZIP-02 | Una sección sin circulares entregadas → 404 (sin php-zip → 501) | RF-04 | Superada (sin php-zip: 501) | 2026-12-09 |
-| ZIP-03 | El ZIP de la sección lleva la circular con el nombre del educando y queda registrado (sin php-zip → 501) | RF-04, RNF-03 | Superada (sin php-zip: 501) | 2026-12-09 |
+| ZIP-02 | Una sección sin circulares entregadas → 404 (sin php-zip → 501) | RF-04 | Superada | 2026-12-09 |
+| ZIP-03 | El ZIP de la sección lleva la circular con el nombre del educando y queda registrado (sin php-zip → 501) | RF-04, RNF-03 | Superada | 2026-12-09 |
+| ZIP-04 | Sin sección, el ZIP lleva todas las circulares del evento en una carpeta por sección (sin php-zip → 501) | RF-04 | Superada | 2026-12-09 |
 | PLZ-01 | Antes de que se abra el plazo el tutor no puede responder → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-02 | Con el plazo cerrado no se responde ni se sube la circular → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-03 | Dentro del plazo el tutor responde | RF-03 | Superada | 2026-11-18 |
@@ -205,7 +206,10 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
 
-Resultado: 161 de 161 superadas el 2026-12-09 con REV-01 a REV-07 y ZIP-01 a ZIP-03 (revisión de circulares y ZIP,
+Resultado: 162 de 162 superadas el 2026-12-09 con ZIP-04 (ZIP de todas las secciones), ya con `php-zip`
+instalado: ZIP-02 a ZIP-04 comprueban el contenido real del ZIP.
+
+Resultado anterior: 161 de 161 superadas el 2026-12-09 con REV-01 a REV-07 y ZIP-01 a ZIP-03 (revisión de circulares y ZIP,
 E-22 parte 2). En este equipo no está `php-zip`: ZIP-02 y ZIP-03 comprobaron la respuesta 501; con la extensión
 instalada comprueban el 404 y el contenido del ZIP.
 
@@ -378,7 +382,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-78 | Scouter | Calendario → pulsar un evento con circular en el mes; pulsar una sección de la gráfica; exportar en CSV; imprimir; «← Volver al calendario» | Se ven los datos del evento como en la ventana del tutor, el plazo, la gráfica y la tabla completa; al pulsar la sección, su detalle y la tabla solo con esa sección; el CSV solo trae esa sección; al imprimir no salen los botones; se vuelve al mismo mes. «Editar» y «Borrar» siguen en el panel lateral. Un evento de una sola sección abre directamente su detalle. Como tutor, pulsar el evento abre su respuesta | RF-03, RF-04 | Pendiente | |
 | MAN-79 | Scouter | Educandos: buscar por una columna y ordenar por Sección, Naz y Nombre; lo mismo en la vista de asistencia de un evento, junto con pulsar una sección de la gráfica | Busca y ordena igual que antes; Sección en el orden del catálogo; en la vista de asistencia el buscador y la sección elegida se suman | RNF-06 | Pendiente | |
 | MAN-81 | Scouter y tutor | Tutor: subir la circular de un evento. Scouter: abrir el evento, pulsar el lápiz de esa fila y escribir qué corregir. Tutor: ver el dashboard y la ventana de asistencia, y volver a subirla. Scouter: marcarla como correcta y exportar en CSV | La tabla pasa de «Por revisar» a «A corregir» (con el texto) sin perder el filtro; el tutor ve «Circular a corregir» con el texto; tras volver a subirla sale «Por revisar»; después «Correcta» con el icono marcado; el CSV trae el estado y no los iconos | RF-03, RF-04 | Pendiente | |
-| MAN-82 | Scouter | Con `php-zip` instalado: en la vista de asistencia, pulsar una sección y «Descargar circulares (ZIP)». Repetir sin la extensión | Se descarga `circulares-<evento>-<sección>.zip` con un archivo «Apellidos, Nombre» por circular entregada y el aviso dice cuántas faltan; sin la extensión, el aviso explica que falta `php-zip` | RF-04, RNF-05 | Pendiente | |
+| MAN-82 | Scouter | En la vista de asistencia de un evento de varias secciones: «Descargar todas las circulares (ZIP)»; después pulsar una sección en la gráfica y descargar otra vez; volver a «Todas las secciones» | El primero trae una carpeta por sección con un archivo «Apellidos, Nombre» por circular; al abrir una sección el botón pasa a «Descargar circulares de <sección>» y trae solo esa; al volver, otra vez «todas». El aviso dice cuántas faltan. Sin `php-zip`, el aviso explica que falta | RF-04, RNF-05 | Pendiente | |
 | MAN-80 | Scouter | «Exportar como… → Imprimir» en la vista de asistencia de un evento (también con una sección elegida), en Educandos y en el dashboard | La vista previa muestra solo el contenido en negro sobre blanco, sin menú ni botones; la cabecera de las tablas se lee y se repite en cada página; ninguna fila partida; leyendas con sus colores | RNF-06 | Pendiente | |
 | MAN-77 | Administrador | Configuración → Apariencia: añadir un color, cambiar otro, quitar uno y guardar | La muestra cambia al momento; tras guardar, el borde inferior de la cabecera muestra las franjas diagonales con esos colores; no deja quitar el último ni pasar de 8 | RF-07 | Pendiente | |
 | MAN-75 | Scouter | Desplazar hacia abajo en cada ventana: formulario largo (Nuevo evento), asistencia de un evento, detalle de factura, «Subir fotos», inventario y documentación de un educando | El título (y las pestañas de la documentación) se quedan arriba; solo se desplaza el contenido; la × sigue visible; «Guardar» sigue abajo | RNF-06 | Pendiente | |

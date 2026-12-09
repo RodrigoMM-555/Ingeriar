@@ -15,6 +15,25 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-22 (ajuste) · Un botón de ZIP que sigue a la gráfica, también para todas las secciones
+- Rama / commit: `feat/E-22-zip-todas-secciones`
+- Qué se ha hecho: el botón de descarga de circulares estaba dentro del detalle de cada sección y el usuario no lo
+  encontraba. Ahora hay un solo botón en la cabecera, junto a «Exportar», que cambia como la tabla según la gráfica:
+  con la vista general, «Descargar todas las circulares (ZIP)», con una carpeta por sección; con una sección abierta,
+  «Descargar circulares de <sección> (ZIP)». Si el evento convoca a una sola sección, descarga la suya.
+- Archivos creados o modificados: `server/api/archivo.php`, `public/nucleo/asistencia-evento.js`,
+  `public/nucleo/dashboard.js` (se quita el gancho `accionesSeccion`), `public/estilo.css`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209zc`), `server/pruebas/pruebas.php`,
+  `docs/PLAN-PRUEBAS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: `archivo.php?tipo=zip&evento=` sin `seccion` devuelve las circulares de todas las
+  secciones convocadas, cada una en la carpeta con el nombre de su sección (`Tropa/Apellidos, Nombre.pdf`); con
+  `seccion`, igual que antes. El botón se desactiva si en lo elegido nadie ha entregado la circular.
+- Requisitos que cubre (RF/RNF): RF-04.
+- Cómo probarlo (pasos): MAN-82 (actualizada). Prueba automática ZIP-04; con `php-zip` ya instalado, ZIP-02 a ZIP-04
+  comprueban el contenido real del ZIP: 162 de 162.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (descarga de circulares por sección o de todo el evento).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-27 (ajuste) · Carga más rápida y dashboard sin parpadeo
 - Rama / commit: `feat/E-27-rendimiento-carga`
 - Qué se ha hecho: Educandos, el dashboard y la vista de asistencia de un evento tardaban en cargar. La causa estaba en
