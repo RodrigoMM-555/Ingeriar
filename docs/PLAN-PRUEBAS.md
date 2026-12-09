@@ -163,6 +163,15 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | INV-13 | Mover a la misma ubicación o 0 unidades → 400 | RF-06 | Superada | 2026-11-17 |
 | INV-14 | Un tutor no puede mover material → 403 | RF-06, RNF-03 | Superada | 2026-11-17 |
 | INV-15 | Una lista guarda las ubicaciones preferidas y descarta las que no existen | RF-06 | Superada | 2026-11-18 |
+| EDA-01 | La edad cambia justo el día del cumpleaños (y el 29 de febrero, el 1 de marzo) | RF-02 | Superada | 2026-12-09 |
+| EDA-02 | La lista de educandos trae la edad de hoy junto a la fecha de nacimiento | RF-02 | Superada | 2026-12-09 |
+| EDA-03 | Un educando sin fecha de nacimiento no se guarda (400) y la base lo impide | RF-02 | Superada | 2026-12-09 |
+| DOM-01 | Un usuario se guarda sin DNI ni domicilio (son opcionales) | RF-01 | Superada | 2026-12-09 |
+| DOM-02 | Se guardan el domicilio y el DNI (en mayúsculas) | RF-01 | Superada | 2026-12-09 |
+| DOM-03 | Código postal o DNI mal escritos → 400 | RF-01, RNF-03 | Superada | 2026-12-09 |
+| DOM-04 | Dos usuarios no comparten DNI → 400 | RF-01 | Superada | 2026-12-09 |
+| DOM-05 | El DNI y el domicilio solo los ve quien gestiona usuarios | RNF-03 | Superada | 2026-12-09 |
+| DOM-06 | La relación con cada educando se guarda y se devuelve; una relación inventada → 400 | RF-01 | Superada | 2026-12-09 |
 | PLZ-01 | Antes de que se abra el plazo el tutor no puede responder → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-02 | Con el plazo cerrado no se responde ni se sube la circular → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-03 | Dentro del plazo el tutor responde | RF-03 | Superada | 2026-11-18 |
@@ -175,7 +184,10 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
 
-Resultado: 131 de 131 superadas el 2026-12-09 (revisión general de todas las funciones; sin cambios de código desde
+Resultado: 140 de 140 superadas el 2026-12-09 con las 9 pruebas de E-24 (EDA-01 a EDA-03 y DOM-01 a DOM-06),
+en la base de pruebas migrada. También 7/7 del instalador y 8/8 de copias.
+
+Resultado anterior: 131 de 131 superadas el 2026-12-09 (revisión general de todas las funciones; sin cambios de código desde
 la ejecución anterior salvo las tablas separadas de educandos del 2026-11-23, que solo afectan al cliente).
 
 Resultado anterior: 131 de 131 superadas el 2026-11-18 (con las pruebas de E-15 a E-18).
@@ -310,4 +322,10 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-52 | Monitor | Crear un evento de tipo Sábado y elegir el día | Se proponen las 10:30 y las 13:30; los campos de plazo indican el del tipo | RF-03 | Pendiente | |
 | MAN-53 | Tutor | Abrir la asistencia de un evento con el plazo sin abrir y otro con el plazo abierto | El primero indica cuándo se abre y no deja responder; el segundo, hasta cuándo | RF-03 | Pendiente | |
 | MAN-54 | Administrador | Poner 1 minuto de inactividad, esperar y usar la aplicación | Vuelve al acceso con «La sesión se ha cerrado por inactividad» | RNF-03 | Pendiente | |
+| MAN-55 | Monitor | Educandos: columna «Naz» | Fecha como `12/03/2014` con «(12 años)» más pequeño y atenuado; ordenar por esa columna ordena por fecha | RF-02 | Pendiente | |
+| MAN-56 | Administrador | Usuarios: pulsar «▸ Datos» en una fila, ordenar y buscar | Se abre debajo una fila con dirección, código postal, municipio, provincia y DNI («—» si falta); al ordenar o buscar va con su usuario | RF-01 | Pendiente | |
+| MAN-57 | Monitor | Usuarios | No aparece «▸ Datos» ni ninguna columna de DNI o domicilio | RNF-03 | Pendiente | |
+| MAN-58 | Administrador | Editar un usuario: «+ Añadir educando», elegir educando y relación, «Quitar» otro | Filas alineadas con dos desplegables (como el responsable de un evento); al guardar y volver a abrir se conservan | RF-01, RNF-06 | Pendiente | |
+| MAN-59 | Administrador | Formulario de usuario con código postal `4600` | El navegador avisa (5 números) y, si se fuerza, el servidor responde con el mensaje de error | RF-01 | Pendiente | |
+| MAN-60 | Tutor | Abrir la asistencia de un evento con provincia | Aparecen «Provincia» y «Comunidad» con sus valores (antes «Provincia» mostraba la comunidad) | RF-03 | Pendiente | |
 | MAN-55 | Administrador | Configuración → «Menú de navegación»: subir Inventario dos puestos y guardar | El menú lateral cambia al momento y se mantiene al volver a entrar (también para otros usuarios) | RNF-06 | Pendiente | |

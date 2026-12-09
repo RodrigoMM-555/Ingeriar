@@ -251,10 +251,23 @@ $clientesFamilias = [];
 foreach ($familias as $indice => [$tutor, $apellidos]) {
     $correo = sinAcentos($tutor . ' ' . explode(' ', $apellidos)[0]) . DOMINIO_FAMILIAS;
     $hijos = array_values(array_filter($educandos, fn($educando) => $educando['familia'] === $indice));
+    // E-24: domicilio y DNI ficticios (una familia de cada cuatro sin domicilio, porque son
+    // opcionales) y la relación con cada hijo, que va rotando entre los tres valores.
+    $numeroDni += mt_rand(11, 997);
+    $conDomicilio = $indice % 4 !== 3;
+    $relacion = ['madre', 'padre', 'tutor_legal'][$indice % 3];
     $admin->formulario('/api/superapi.php?ruta=crear', ['tabla' => 'usuarios', 'datos' => json_encode([
         'nombre' => $tutor, 'apellidos' => $apellidos, 'email' => $correo,
         'telefono' => (string) ($telefono += 7), 'contraseña' => CONTRASENA_EJEMPLO, 'roles' => ['tutor'],
-        'educandos_relacionados' => array_column($hijos, 'id'),
+        'DNI' => dni($numeroDni),
+        'direccion' => $conDomicilio ? 'Calle de Ejemplo, ' . ($indice + 1) : null,
+        'codigo_postal' => $conDomicilio ? sprintf('460%02d', $indice + 1) : null,
+        'municipio' => $conDomicilio ? 'Valencia' : null,
+        'provincia' => $conDomicilio ? 'Valencia' : null,
+        'educandos_relacionados' => array_map(
+            fn($hijo) => ['id' => $hijo['id'], 'relacion' => $relacion],
+            $hijos
+        ),
     ])]);
     $clientesFamilias[$indice] = (new Cliente($base))->entrar($correo, CONTRASENA_EJEMPLO);
     echo "  Familia {$apellidos}: " . implode(', ', array_map(fn($hijo) => explode(' ', $hijo['nombre'])[0]
@@ -317,7 +330,7 @@ foreach ($eventos as $indice => &$evento) {
     $evento['provisional'] = $pasadoConCircular ? [$inicio, $inicio->add($duracion)] : null;
     $evento['datos'] = [
         'nombre' => $evento['nombre'], 'tipo' => $evento['tipo'], 'circular' => $evento['circular'] ? '1' : '0',
-        'lugar' => $evento['lugar'], 'municipio' => $evento['municipio'], 'comunidad' => 'Comunitat Valenciana',
+        'lugar' => $evento['lugar'], 'municipio' => $evento['municipio'], 'provincia' => 'Valencia', 'comunidad' => 'Comunitat Valenciana',
         'id_responsable' => $evento['responsable'], 'convocatorias' => $evento['convoca'],
     ];
     // Mientras está en fecha provisional, su plazo de respuesta está abierto (E-18).

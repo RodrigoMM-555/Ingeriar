@@ -19,6 +19,7 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/../data/almacenamiento.php';
+require_once __DIR__ . '/../data/secciones.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../dominio/Educando.php';
@@ -1171,6 +1172,92 @@ try {
         return esperar($respuesta, 200) === true && $lista && $lista['lineas'][0]['preferidas'] === [$idUbicacion('Prueba Local')]
             ?: json_encode($lista ?: $respuesta['texto']);
     });
+    echo "\nEdad de los educandos y domicilio de los usuarios (E-24)\n";
+    $crearUsuarioApi = fn(string $nombre, string $telefono, array $extra = []) => $admin->post('/api/superapi.php?ruta=crear', [
+        'tabla' => 'usuarios', 'datos' => json_encode([
+            'nombre' => 'Prueba', 'apellidos' => $nombre, 'email' => $nombre . DOMINIO_PRUEBAS,
+            'telefono' => $telefono, 'contraseña' => CONTRASENA_PRUEBAS, 'roles' => ['tutor'],
+        ] + $extra),
+    ]);
+    $filaUsuario = function (string $nombre) use ($db): array|false {
+        $stmt = $db->prepare('SELECT * FROM usuarios WHERE email = ?');
+        $stmt->execute([$nombre . DOMINIO_PRUEBAS]);
+        return $stmt->fetch();
+    };
+    prueba('EDA-01', 'La edad cambia justo el día del cumpleaños (y el 29 de febrero, el 1 de marzo)', function () {
+        $casos = [
+            ['2014-03-12', '2026-03-11', 11], ['2014-03-12', '2026-03-12', 12],
+            ['2012-02-29', '2026-02-28', 13], ['2012-02-29', '2026-03-01', 14],
+        ];
+        foreach ($casos as [$nacimiento, $fecha, $esperada]) {
+            $edad = edadEnFecha($nacimiento, new DateTimeImmutable($fecha));
+            if ($edad !== $esperada) {
+                return "{$nacimiento} a {$fecha}: {$edad} en lugar de {$esperada}";
+            }
+        }
+        return true;
+    });
+    prueba('EDA-02', 'La lista de educandos trae la edad de hoy junto a la fecha de nacimiento', function () use ($admin, $educandoId) {
+        $registros = $admin->get('/api/superapi.php?ruta=tabla&tabla=educandos')['json']['registros'] ?? [];
+        $fila = current(array_filter($registros, fn($registro) => (int) $registro['id'] === $educandoId));
+        $esperada = edadEnFecha('2015-03-01');
+        return $fila && $fila['edad'] === $esperada ?: 'edad ' . json_encode($fila['edad'] ?? null) . ", esperada {$esperada}";
+    });
+    prueba('EDA-03', 'Un educando sin fecha de nacimiento no se guarda (400) y la base lo impide', function () use ($admin, $db) {
+        $respuesta = $admin->post('/api/superapi.php?ruta=crear', ['tabla' => 'educandos', 'datos' => json_encode(
+            ['nombre' => 'Sin', 'apellidos' => 'Fecha', 'DNI' => '99999993Z', 'naz' => ''])]);
+        try {
+            $db->exec("INSERT INTO educandos (nombre, apellidos, DNI) VALUES ('Sin', 'Fecha', '99999992Z')");
+            $base = 'la base lo admite';
+        } catch (PDOException) {
+            $base = true;
+        }
+        return esperar($respuesta, 400) === true && $base === true ?: $respuesta['codigo'] . ' / ' . $base;
+    });
+    prueba('DOM-01', 'Un usuario se guarda sin DNI ni domicilio (son opcionales)', function () use ($crearUsuarioApi, $filaUsuario) {
+        $respuesta = $crearUsuarioApi('sindomicilio', '699000011', ['direccion' => '', 'codigo_postal' => null]);
+        $fila = $filaUsuario('sindomicilio');
+        return esperar($respuesta, 200) === true && $fila && $fila['direccion'] === null && $fila['DNI'] === null
+            ?: $respuesta['texto'];
+    });
+    prueba('DOM-02', 'Se guardan el domicilio y el DNI (en mayúsculas)', function () use ($crearUsuarioApi, $filaUsuario) {
+        $respuesta = $crearUsuarioApi('condomicilio', '699000012', ['DNI' => '12345678z', 'direccion' => 'Calle de Ejemplo, 1',
+            'codigo_postal' => '46001', 'municipio' => 'València', 'provincia' => 'Valencia']);
+        $fila = $filaUsuario('condomicilio');
+        return esperar($respuesta, 200) === true && $fila['DNI'] === '12345678Z' && $fila['codigo_postal'] === '46001'
+            && $fila['municipio'] === 'València' ?: $respuesta['texto'];
+    });
+    prueba('DOM-03', 'Código postal o DNI mal escritos → 400', function () use ($crearUsuarioApi) {
+        $codigos = [
+            $crearUsuarioApi('cpmal', '699000013', ['codigo_postal' => '4600'])['codigo'],
+            $crearUsuarioApi('cpletras', '699000014', ['codigo_postal' => '46a01'])['codigo'],
+            $crearUsuarioApi('dnimal', '699000015', ['DNI' => '1234567Z'])['codigo'],
+        ];
+        return $codigos === [400, 400, 400] ?: implode(', ', $codigos);
+    });
+    prueba('DOM-04', 'Dos usuarios no comparten DNI → 400', fn() => esperar(
+        $crearUsuarioApi('dnirepetido', '699000016', ['DNI' => '12345678Z']), 400));
+    prueba('DOM-05', 'El DNI y el domicilio solo los ve quien gestiona usuarios', function () use ($admin, $scouter) {
+        $deAdmin = $admin->get('/api/superapi.php?ruta=tabla&tabla=usuarios')['json']['registros'][0] ?? [];
+        $deMonitor = $scouter->get('/api/superapi.php?ruta=tabla&tabla=usuarios')['json']['registros'][0] ?? [];
+        $ocultos = array_intersect(Usuario::DATOS_PERSONALES, array_keys($deMonitor));
+        return array_key_exists('direccion', $deAdmin) && $deMonitor && $ocultos === []
+            ?: 'el monitor recibe: ' . implode(', ', $ocultos);
+    });
+    prueba('DOM-06', 'La relación con cada educando se guarda y se devuelve; una relación inventada → 400', function () use ($admin, $db, $crearUsuarioApi, $filaUsuario, $educandoId) {
+        $id = (string) $filaUsuario('sindomicilio')['id'];
+        $editar = fn(array $vinculos) => $admin->post('/api/superapi.php?ruta=editar', ['tabla' => 'usuarios', 'id' => $id,
+            'datos' => json_encode(['nombre' => 'Prueba', 'apellidos' => 'sindomicilio', 'email' => 'sindomicilio' . DOMINIO_PRUEBAS,
+                'telefono' => '699000011', 'contraseña' => '', 'educandos_relacionados' => $vinculos])]);
+        $bien = $editar([['id' => $educandoId, 'relacion' => 'madre']]);
+        $devuelta = $admin->get('/api/superapi.php?ruta=educandos_usuario&usuario=' . $id)['json'][0]['relacion'] ?? null;
+        $mal = $editar([['id' => $educandoId, 'relacion' => 'abuela']])['codigo'];
+        $antiguo = $editar([$educandoId]);
+        $sinRelacion = $db->query('SELECT relacion FROM usuarios_educandos WHERE id_usuario = ' . (int) $id)->fetchColumn();
+        return esperar($bien, 200) === true && $devuelta === 'madre' && $mal === 400 && esperar($antiguo, 200) === true
+            && $sinRelacion === null ?: "relación {$devuelta}, inventada {$mal}, antigua " . $antiguo['codigo'] . ' ' . json_encode($sinRelacion);
+    });
+
     echo "\nCopias de seguridad desde la web (E-12)\n";
     require_once __DIR__ . '/../copias/comun-copias.php';
     $copiaFalsa = carpetaCopias() . '/ingeriar-copia-1999-01-01-000000.zip';

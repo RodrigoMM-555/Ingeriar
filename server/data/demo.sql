@@ -37,6 +37,15 @@ VALUES
     ('Usuario 29', 'Apellido 29', 'usuario29@ingeriar.test', '600000029', '$2y$12$7dGuvp40ZipEM4OI8oBgWuixPtTbBxhIsBReNDf1alspb5u1vPe6.'),
     ('Usuario 30', 'Apellido 30', 'usuario30@ingeriar.test', '600000030', '$2y$12$LmyPpc/pf1N8ss9FDwhWIeRTfohwbnjVNixozIxRjhVlwMGqTXW3C');
 
+-- E-24: DNI y domicilio ficticios. Son opcionales: uno de cada cuatro usuarios no los tiene.
+UPDATE usuarios
+SET DNI = CONCAT(LPAD(70000000 + id, 8, '0'), CHAR(65 + MOD(id - 1, 26))),
+    direccion = CONCAT('Calle de Ejemplo, ', id),
+    codigo_postal = LPAD(46000 + id, 5, '0'),
+    municipio = CONCAT('Municipio ', MOD(id - 1, 12) + 1),
+    provincia = CONCAT('Provincia ', MOD(id - 1, 7) + 1)
+WHERE MOD(id, 4) <> 0;
+
 -- Cargo básico de cada usuario (E-13): 1, 4, 7… administradores; 2, 5, 8… monitores;
 -- 3, 6, 9… tutores. Los ids coinciden porque la tabla se acaba de crear.
 INSERT INTO usuarios_roles (id_usuario, codigo_rol) VALUES
@@ -89,19 +98,20 @@ SELECT
 FROM numeros;
 
 -- Cada educando queda vinculado a un tutor o scouter.
-INSERT INTO usuarios_educandos (id_usuario, id_educando)
+INSERT INTO usuarios_educandos (id_usuario, id_educando, relacion)
 WITH RECURSIVE numeros AS (
     SELECT 1 AS numero
     UNION ALL
     SELECT numero + 1 FROM numeros WHERE numero < 100
 )
-SELECT 3 + MOD(numero - 1, 28), numero
+SELECT 3 + MOD(numero - 1, 28), numero,
+    ELT(MOD(numero - 1, 3) + 1, 'madre', 'padre', 'tutor_legal')
 FROM numeros;
 
 -- 40 eventos repartidos durante 2026 y 2027.
 INSERT INTO eventos
-    (nombre, fecha_inicio, fecha_fin, id_responsable, lugar, municipio, comunidad,
-     tipo, circular)
+    (nombre, fecha_inicio, fecha_fin, id_responsable, lugar, municipio, provincia,
+     comunidad, tipo, circular)
 WITH RECURSIVE numeros AS (
     SELECT 1 AS numero
     UNION ALL
@@ -114,6 +124,7 @@ SELECT
     2 + MOD(numero - 1, 28),
     CONCAT('Centro scout ', MOD(numero - 1, 8) + 1),
     CONCAT('Municipio ', MOD(numero - 1, 12) + 1),
+    CONCAT('Provincia ', MOD(numero - 1, 7) + 1),
     CONCAT('Comunidad ', MOD(numero - 1, 5) + 1),
     CASE MOD(numero, 5)
         WHEN 1 THEN 'Campamento'

@@ -70,6 +70,12 @@ CREATE TABLE IF NOT EXISTS usuarios (
     apellidos VARCHAR(150) NOT NULL,
     email VARCHAR(254) NOT NULL UNIQUE,
     telefono VARCHAR(20) NOT NULL UNIQUE,
+    -- E-24: datos personales opcionales (los usa la circular prerrellenada de E-28).
+    DNI CHAR(9) NULL UNIQUE,
+    direccion VARCHAR(200) NULL,
+    codigo_postal CHAR(5) NULL,
+    municipio VARCHAR(100) NULL,
+    provincia VARCHAR(100) NULL,
     -- Hash de password_hash() (bcrypt, 60 caracteres). VARCHAR(255) deja margen
     -- para algoritmos futuros. Nunca se guarda la contraseña en claro.
     `contraseña` VARCHAR(255) NOT NULL
@@ -177,7 +183,8 @@ CREATE TABLE IF NOT EXISTS educandos (
     nombre VARCHAR(100) NOT NULL,
     apellidos VARCHAR(150) NOT NULL,
     DNI CHAR(9) NOT NULL UNIQUE,
-    naz DATE,
+    -- E-24: obligatoria; con ella se calculan la edad y la sección.
+    naz DATE NOT NULL,
     -- Fecha en la que deja el grupo (NULL = activo). Sus datos se borran
     -- cuando pasa el plazo de conservación de la configuración.
     fecha_baja DATE NULL
@@ -211,6 +218,8 @@ CREATE TABLE IF NOT EXISTS usuarios_educandos (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT UNSIGNED NOT NULL,
     id_educando INT UNSIGNED NOT NULL,
+    -- E-24: relación con el educando (opcional), para la casilla de la circular (E-28).
+    relacion ENUM('madre', 'padre', 'tutor_legal') NULL,
     UNIQUE KEY unique_usuario_educando (id_usuario, id_educando),
     FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
         ON DELETE CASCADE ON UPDATE CASCADE,
@@ -226,6 +235,7 @@ CREATE TABLE IF NOT EXISTS eventos (
     id_responsable INT UNSIGNED,
     lugar VARCHAR(150),
     municipio VARCHAR(100),
+    provincia VARCHAR(100),
     comunidad VARCHAR(100),
     tipo VARCHAR(50) NOT NULL,
     circular BOOLEAN NOT NULL DEFAULT FALSE,

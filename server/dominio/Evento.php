@@ -13,6 +13,7 @@ class Evento extends Modelo
         'id_responsable' => 'idResponsable',
         'lugar' => 'lugar',
         'municipio' => 'municipio',
+        'provincia' => 'provincia',
         'comunidad' => 'comunidad',
         'tipo' => 'tipo',
         'circular' => 'circular',
@@ -26,6 +27,7 @@ class Evento extends Modelo
     public ?int $idResponsable = null;
     public ?string $lugar = null;
     public ?string $municipio = null;
+    public ?string $provincia = null;
     public ?string $comunidad = null;
     public string $tipo = '';
     public bool $circular = false;

@@ -125,8 +125,9 @@ class IngeriarExportacion {
                         indice
                     }))
                     .filter((columna) => columna.nombre !== "Acciones");
+                // La fila desplegable de un usuario (E-24) no es un registro.
                 const registros = Array.from(
-                    tabla.querySelectorAll("tbody tr")
+                    tabla.querySelectorAll("tbody tr:not(.fila-detalle)")
                 )
                     .filter((fila) =>
                         getComputedStyle(fila).display !== "none"
@@ -161,6 +162,8 @@ class IngeriarExportacion {
         // Lo plegado no se exporta.
         copia.querySelectorAll("details:not([open])")
             .forEach((plegable) => plegable.remove());
+        // Las filas desplegables cerradas (E-24) tampoco.
+        copia.querySelectorAll("tr.fila-detalle[hidden]").forEach((fila) => fila.remove());
         copia.querySelectorAll("tbody tr").forEach((fila) => {
             // La copia no está en el documento: getComputedStyle no sirve aquí,
             // el filtro marca las filas ocultas con estilo en línea.

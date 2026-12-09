@@ -1381,6 +1381,15 @@ table tbody tr td *{
     color:white;
 }
 
+/* Abre la fila de detalle de un usuario (E-24) */
+.boton-detalle{
+    background:var(--color_superficie);
+
+    color:var(--color_texto);
+
+    border:1px solid var(--color_borde);
+}
+
 
 /* Acciones de tabla */
 
@@ -1408,6 +1417,39 @@ td.acciones > .boton + .boton{
 
 th.columna-acciones{
     text-align:right;
+}
+
+/* E-24: edad junto a la fecha de nacimiento, más pequeña y atenuada */
+.edad-educando{
+    font-size:0.85em;
+    color:var(--color_secundario);
+    white-space:nowrap;
+}
+
+/* E-24: fila desplegable con el DNI y el domicilio del usuario. Misma rejilla en todas:
+   las etiquetas y los valores quedan alineados de una fila a otra. */
+tr.fila-detalle td{
+    background:var(--color_fondo);
+}
+
+.datos-detalle{
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:4px 16px;
+    margin:0;
+}
+
+.datos-detalle dt{
+    grid-row:1;
+    font-size:12px;
+    font-weight:600;
+    color:var(--color_secundario);
+}
+
+.datos-detalle dd{
+    grid-row:2;
+    margin:0;
+    overflow-wrap:anywhere;
 }
 
 
@@ -2433,6 +2475,40 @@ body.modal-abierto{
     flex-wrap:wrap;
     gap:6px 18px;
     margin:6px 0;
+}
+
+/* E-24: educandos relacionados de un usuario, una fila por educando con su relación.
+   Misma rejilla en todas las filas: educando, relación y botón alineados. */
+.campo-educandos{
+    border:1px solid var(--color_borde);
+    border-radius:8px;
+    padding:10px 14px;
+}
+
+.campo-educandos legend{
+    padding:0 6px;
+    font-weight:600;
+}
+
+.lista-vinculos{
+    display:grid;
+    gap:8px;
+    margin:6px 0 10px;
+}
+
+.lista-vinculos:empty{
+    display:none;
+}
+
+.fila-vinculo{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 13rem) auto;
+    gap:8px;
+    align-items:center;
+}
+
+.campo-educandos > .boton-crear{
+    align-self:flex-start;
 }
 
 /* Educandos dados de baja (E-06) */
@@ -3520,6 +3596,27 @@ tr.fila-baja td{
     }
 }
 
+
+/* E-24: en pantallas estrechas, el detalle del usuario en dos columnas y las filas de
+   educandos relacionados en dos líneas (educando arriba; relación y botón debajo). */
+@media(max-width:700px){
+    .datos-detalle{
+        grid-template-columns:auto minmax(0, 1fr);
+    }
+
+    .datos-detalle dt,
+    .datos-detalle dd{
+        grid-row:auto;
+    }
+
+    .fila-vinculo{
+        grid-template-columns:minmax(0, 1fr) auto;
+    }
+
+    .fila-vinculo > select:first-child{
+        grid-column:1 / -1;
+    }
+}
 
 @media print{
     header,

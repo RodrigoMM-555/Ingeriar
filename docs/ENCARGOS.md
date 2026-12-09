@@ -102,7 +102,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Lista de pruebas funcionales y de permisos por rol, con resultado (superada o no) y fecha. Un script o una página de comprobación para repetirlas.
 - Estado: fusionado (rama `feat/E-07-pruebas`). Ampliado con las pruebas de E-02 a E-06 y de E-11 a E-18: 146 pruebas
   automáticas en tres scripts (131 generales, 7 del instalador y 8 de copias), todas superadas en la revisión
-  general del 2026-12-09.
+  general del 2026-12-09. Con E-24 (rama sin fusionar) son 155: 140 generales, 7 y 8.
 - Mejoras posibles (sin encargo; las decide el usuario): llevar a `pruebas.php` lo que ese día se comprobó solo a mano
   (`logout.php` y las acciones de `superapi.php` que no tienen prueba propia: `dashboard`, `configuracion`,
   `catalogos` de lectura, `roles`, `modulos`, `columnas`…). La interfaz del navegador solo tiene pruebas manuales.
@@ -449,7 +449,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     de relación.
   - Aceptación ajustada: un usuario se guarda sin domicilio; un código postal mal escrito se rechaza; la fila desplegable
     muestra los datos; la edad cambia el día del cumpleaños; insertar un educando sin fecha de nacimiento falla.
-- Estado: pendiente
+- Estado: hecho (rama `feat/E-24-edad-domicilio`, pendiente de fusionar)
 
 ## E-25 · Adaptación a móvil de todas las vistas
 - Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RNF 1 y 2: la

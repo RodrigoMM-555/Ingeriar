@@ -72,6 +72,25 @@ function seccionDeEducandoConCatalogo(
     return null;
 }
 
+// E-24: años cumplidos en una fecha (hoy si no se indica). Cambia justo el día del
+// cumpleaños; quien nace el 29 de febrero los cumple el 1 de marzo en años no bisiestos.
+function edadEnFecha(?string $nacimiento, ?DateTimeImmutable $fecha = null): ?int
+{
+    if (!$nacimiento) {
+        return null;
+    }
+    try {
+        $fechaNacimiento = new DateTimeImmutable($nacimiento);
+    } catch (Exception) {
+        return null;
+    }
+    $fecha ??= new DateTimeImmutable('today');
+    if ($fechaNacimiento > $fecha) {
+        return null;
+    }
+    return (int) $fechaNacimiento->diff($fecha)->y;
+}
+
 function nombreCarpetaEducando(int $id, string $nombre, string $apellidos): string
 {
     $texto = $id . '-' . $nombre . '-' . $apellidos;

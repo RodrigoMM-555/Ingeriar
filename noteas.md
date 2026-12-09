@@ -346,11 +346,11 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 
 | Tabla | Contenido y columnas clave |
 |---|---|
-| `usuarios` | Cuentas: nombre, apellidos, `email` y `telefono` únicos, `contraseña` (hash). |
+| `usuarios` | Cuentas: nombre, apellidos, `email` y `telefono` únicos, `contraseña` (hash). Opcionales (E-24): `DNI` (único), `direccion`, `codigo_postal` (5 cifras), `municipio`, `provincia`; solo los recibe quien tiene `usuarios.gestionar`. |
 | `roles`, `permisos`, `usuarios_roles`, `roles_permisos` | Cargos (`basico`, `activo`, `orden`), permisos y sus asignaciones. |
-| `educandos` | nombre, apellidos, `DNI` (único), `naz` (nacimiento), `fecha_baja`. |
-| `usuarios_educandos` | Vínculo tutor–educando (un educando puede tener varios tutores). |
-| `eventos` | nombre, `fecha_inicio`, `fecha_fin`, `id_responsable`, lugar, municipio, comunidad, `tipo` (código de `tipos_evento`), `circular`, y su plazo de respuesta propio `apertura_dias` / `cierre_horas` (NULL = el de su tipo). |
+| `educandos` | nombre, apellidos, `DNI` (único), `naz` (nacimiento, obligatoria desde E-24), `fecha_baja`. La lista añade `seccion` y `edad` (años cumplidos hoy, `edadEnFecha()`). |
+| `usuarios_educandos` | Vínculo tutor–educando (un educando puede tener varios tutores) y `relacion` opcional (`madre`, `padre`, `tutor_legal`) para la circular (E-28). |
+| `eventos` | nombre, `fecha_inicio`, `fecha_fin`, `id_responsable`, lugar, municipio, provincia (E-24), comunidad, `tipo` (código de `tipos_evento`), `circular`, y su plazo de respuesta propio `apertura_dias` / `cierre_horas` (NULL = el de su tipo). |
 | `eventos_secciones` | Secciones convocadas por evento (PK compuesta). Sin filas = todas. |
 | `educandos_asistencias` | Respuesta por educando y evento: `estado` (`pendiente`, `si`, `no`) y `archivo_entrega` (circular). Única por (educando, evento). |
 | `galeria_fotos` | Foto: `id_evento`, `archivo` (ruta relativa en `storage/galeria/`), nombre original, quién la subió. |
@@ -565,7 +565,11 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 
 ### 15.3 Educandos y documentación de inscripción
 
-- Tabla de educandos con color por sección; las bajas, al final y en cursiva.
+- Tabla de educandos con color por sección; las bajas, al final y en cursiva. La fecha de
+  nacimiento se ve como `12/03/2014 (12 años)` y se ordena por fecha (E-24).
+- Tabla de usuarios: el DNI y el domicilio van en una fila desplegable («▸ Datos») que solo
+  ve quien gestiona usuarios. En el formulario, cada educando relacionado es una fila con
+  dos desplegables (educando y relación) y «Quitar» (E-24).
 - «Ver documentación» abre una ventana con dos pestañas: «Fichas de inscripción
   (entregadas/obligatorias)» y «Circulares de actividades (n)». En las fichas, un resumen
   («6 de 8 obligatorias entregadas · 1 por revisar · 1 a corregir»), una leyenda y una
@@ -702,8 +706,9 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2025-02-catalogos-eventos-secciones.sql`, `2025-03-categorias-factura.sql`,
 `2025-04-estado-facturas-enum.sql`, `2026-11-galeria.sql`, `2026-11-bajas-accesos.sql`,
 `2026-11-roles.sql`, `2026-11-facturas-tablero.sql`, `2026-11-claves-foraneas.sql`,
-`2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`
-y, cuando todo funcione,
+`2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
+`2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
+nacimiento) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -738,7 +743,7 @@ servidor, siempre cifrada y con la clave guardada aparte.
 
 ```bash
 INGERIAR_DB_HOST=... INGERIAR_DB_PORT=... INGERIAR_DB_PASSWORD=... \
-  php server/pruebas/pruebas.php <url> --confirmar        # 131 pruebas por HTTP
+  php server/pruebas/pruebas.php <url> --confirmar        # 140 pruebas por HTTP
 php server/pruebas/pruebas-copias.php --base-vacia=<base> --confirmar
 INGERIAR_DB_NAME=<base vacía> php server/pruebas/pruebas-instalador.php <url> --confirmar
 ```
@@ -785,6 +790,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-24 edad y domicilio)
+
+- Edad junto a la fecha de nacimiento; DNI, domicilio y provincia opcionales en usuarios, en
+  una fila desplegable; relación con cada educando en filas de desplegables; provincia en
+  eventos; `naz` obligatoria. Migración `2026-12-edad-domicilio.sql`.
 
 ### 2026-12-09 (decisiones sobre los encargos)
 

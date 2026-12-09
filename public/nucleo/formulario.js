@@ -214,16 +214,33 @@ class IngeriarFormulario {
         let instancia = this.plantilla(columna).content.cloneNode(true);
         let etiqueta = instancia.querySelector("label");
         let control = instancia.querySelector("input, select");
-        // Nombres claros para el plazo de respuesta del evento (E-18).
+        // Nombres claros para el plazo de respuesta del evento (E-18) y para los datos
+        // personales (E-24), que con capitalizar() perderían las tildes.
         const etiquetasEvento = {
             apertura_dias: "Abrir respuestas (días antes)",
             cierre_horas: "Cerrar respuestas (horas antes)"
         };
+        const etiquetasCampos = {
+            DNI: "DNI",
+            direccion: "Dirección",
+            codigo_postal: "Código postal",
+            naz: "Fecha de nacimiento"
+        };
         etiqueta.textContent = this.tabla === "eventos" && etiquetasEvento[columna.name]
             ? etiquetasEvento[columna.name]
-            : this.utilidades.capitalizar(columna.name);
+            : etiquetasCampos[columna.name] || this.utilidades.capitalizar(columna.name);
         control.name = columna.name;
         control.required = columna.required;
+        // E-24: el código postal y el DNI se comprueban en el servidor; aquí solo se orienta.
+        if (columna.name === "codigo_postal") {
+            control.pattern = "[0-9]{5}";
+            control.inputMode = "numeric";
+            control.title = "5 números";
+        }
+        if (this.tabla === "usuarios" && columna.name === "DNI") {
+            control.pattern = "([0-9]{8}|[XYZxyz][0-9]{7})[A-Za-z]";
+            control.title = "8 números y una letra, o un NIE (X, Y o Z, 7 números y una letra)";
+        }
 
         let limite = this.utilidades.limiteTexto(columna.type);
         if (limite !== null && control.tagName === "INPUT") {
@@ -432,6 +449,9 @@ class IngeriarFormulario {
         return this.obtenerRelacion(columna) !== null;
     }
 
+    // Educandos del usuario (E-24): una fila por educando con dos desplegables, el
+    // educando y su relación (madre, padre o tutor legal, opcional), del mismo tipo que
+    // los de las relaciones del resto de formularios (por ejemplo, el responsable de un evento).
     crearControlEducandos(registro) {
         return Promise.all([
             this.obtenerOpcionesTabla("educandos"),
@@ -442,26 +462,63 @@ class IngeriarFormulario {
                 )
                 : Promise.resolve([])
         ]).then(([educandos, seleccionados]) => {
-            const grupo = document.createElement("div");
-            grupo.className = "campo";
-            const etiqueta = document.createElement("label");
-            etiqueta.textContent = "Educandos relacionados";
-            const control = document.createElement("select");
-            control.name = "educandos_relacionados";
-            control.multiple = true;
-            control.size = Math.min(Math.max(educandos.length, 4), 8);
-            const idsSeleccionados = new Set(
-                seleccionados.map((educando) => String(educando.id))
-            );
-            educandos.forEach((educando) => {
-                const opcion = document.createElement("option");
-                opcion.value = educando.id;
-                opcion.textContent = this.etiquetaRelacion(educando);
-                opcion.selected = idsSeleccionados.has(String(educando.id));
-                control.appendChild(opcion);
-            });
-            grupo.append(etiqueta, control);
-            this.controlEducandos = control;
+            const grupo = document.createElement("fieldset");
+            grupo.className = "campo campo-educandos";
+            const leyenda = document.createElement("legend");
+            leyenda.textContent = "Educandos relacionados";
+            const lista = document.createElement("div");
+            lista.className = "lista-vinculos";
+            const relaciones = [
+                ["", "-- Relación sin indicar --"],
+                ["madre", "Madre"],
+                ["padre", "Padre"],
+                ["tutor_legal", "Tutor legal"]
+            ];
+            const crearSelect = (opciones, valor, nombre, etiqueta) => {
+                const control = document.createElement("select");
+                control.name = nombre;
+                control.setAttribute("aria-label", etiqueta);
+                opciones.forEach(([valorOpcion, texto]) => {
+                    const opcion = document.createElement("option");
+                    opcion.value = valorOpcion;
+                    opcion.textContent = texto;
+                    control.appendChild(opcion);
+                });
+                control.value = valor ?? "";
+                return control;
+            };
+            const opcionesEducando = [
+                ["", "-- Elige un educando --"],
+                ...educandos.map((educando) => [
+                    String(educando.id),
+                    this.etiquetaRelacion(educando)
+                ])
+            ];
+            const anadirFila = (vinculo = null) => {
+                const fila = document.createElement("div");
+                fila.className = "fila-vinculo";
+                const quitar = document.createElement("button");
+                quitar.type = "button";
+                quitar.className = "boton boton-borrar";
+                quitar.textContent = "Quitar";
+                quitar.onclick = () => fila.remove();
+                fila.append(
+                    crearSelect(opcionesEducando, vinculo ? String(vinculo.id) : "",
+                        "vinculo_educando", "Educando"),
+                    crearSelect(relaciones, vinculo?.relacion, "vinculo_relacion", "Relación"),
+                    quitar
+                );
+                lista.appendChild(fila);
+                return fila;
+            };
+            seleccionados.forEach((vinculo) => anadirFila(vinculo));
+            const anadir = document.createElement("button");
+            anadir.type = "button";
+            anadir.className = "boton boton-crear";
+            anadir.textContent = "+ Añadir educando";
+            anadir.onclick = () => anadirFila().querySelector("select").focus();
+            grupo.append(leyenda, lista, anadir);
+            this.controlEducandos = grupo;
             return grupo;
         });
     }
@@ -584,9 +641,17 @@ class IngeriarFormulario {
             ];
         }
         if (this.controlEducandos) {
-            datos.educandos_relacionados = Array.from(
-                this.controlEducandos.selectedOptions
-            ).map((opcion) => Number(opcion.value));
+            const vinculos = Array.from(
+                this.controlEducandos.querySelectorAll(".fila-vinculo")
+            ).map((fila) => ({
+                id: Number(fila.querySelector('[name="vinculo_educando"]').value),
+                relacion: fila.querySelector('[name="vinculo_relacion"]').value || null
+            })).filter((vinculo) => vinculo.id > 0);
+            if (new Set(vinculos.map((vinculo) => vinculo.id)).size !== vinculos.length) {
+                alert("Un educando aparece dos veces en Educandos relacionados.");
+                return Promise.resolve();
+            }
+            datos.educandos_relacionados = vinculos;
         }
         if (this.controlSecciones) {
             const todas = this.controlSecciones.querySelector(

@@ -1352,13 +1352,20 @@ switch ($ruta) {
             // Se quita el hash de la contraseña: no debe salir nunca del servidor.
             // La columna antigua «rol» (hasta la segunda migración de E-13) tampoco se muestra:
             // los cargos se añaden desde usuarios_roles.
+            // E-24: el DNI y el domicilio solo los ve quien gestiona usuarios; el monitor
+            // ve la lista para elegir responsables y no los necesita.
+            $ocultas = tienePermiso('usuarios.gestionar') ? [] : Usuario::DATOS_PERSONALES;
             $columnas = array_values(array_filter(
                 $columnas,
                 fn($columna) => $columna['tipo_formulario'] !== 'PASSWORD' && $columna['name'] !== 'rol'
+                    && !in_array($columna['name'], $ocultas, true)
             ));
             $cargos = Usuario::cargosDeTodos($db);
             foreach ($registros as &$registro) {
                 unset($registro['contraseña'], $registro['rol']);
+                foreach ($ocultas as $oculta) {
+                    unset($registro[$oculta]);
+                }
                 $id = (int) $registro['id'];
                 $registro['cargos'] = implode(' · ', $cargos[$id]['nombres'] ?? []);
                 $registro['roles_codigos'] = $cargos[$id]['codigos'] ?? [];
@@ -1378,6 +1385,8 @@ switch ($ruta) {
         if ($tabla === 'educandos') {
             foreach ($registros as &$registro) {
                 $registro['seccion'] = seccionEducando($db, $registro['naz'] ?? null);
+                // E-24: años cumplidos hoy, para mostrarlos junto a la fecha de nacimiento.
+                $registro['edad'] = edadEnFecha($registro['naz'] ?? null);
             }
             unset($registro);
         }
@@ -1405,7 +1414,7 @@ switch ($ruta) {
         exigirPermiso('usuarios.gestionar');
         $usuarioId = (int) ($_GET['usuario'] ?? 0);
         $stmt = $db->prepare(
-            'SELECT e.id, e.nombre, e.apellidos
+            'SELECT e.id, e.nombre, e.apellidos, ue.relacion
              FROM educandos e
              JOIN usuarios_educandos ue ON ue.id_educando = e.id
              WHERE ue.id_usuario = ?
@@ -1430,12 +1439,23 @@ switch ($ruta) {
                 'error' => 'Falta crear la tabla eventos_secciones. Ejecuta la migración de noteas.md'
             ], 500);
         }
-        $educandosRelacionados = $tabla === 'usuarios'
-            ? array_values(array_filter(
-                $datos['educandos_relacionados'] ?? [],
-                fn($id): bool => filter_var($id, FILTER_VALIDATE_INT) !== false
-            ))
-            : [];
+        // Educandos del usuario: [id_educando => relación o null]. E-24: cada uno llega como
+        // {id, relacion}; se sigue aceptando solo el id (relación sin indicar).
+        $educandosRelacionados = [];
+        if ($tabla === 'usuarios') {
+            foreach ((array) ($datos['educandos_relacionados'] ?? []) as $vinculo) {
+                $idEducando = filter_var(is_array($vinculo) ? ($vinculo['id'] ?? null) : $vinculo, FILTER_VALIDATE_INT);
+                if ($idEducando === false) {
+                    continue;
+                }
+                $relacion = is_array($vinculo) ? ($vinculo['relacion'] ?? null) : null;
+                $relacion = $relacion === '' ? null : $relacion;
+                if ($relacion !== null && !in_array($relacion, Usuario::RELACIONES, true)) {
+                    responder(['error' => 'La relación con el educando no es válida'], 400);
+                }
+                $educandosRelacionados[$idEducando] = $relacion;
+            }
+        }
         $convocatorias = $tabla === 'eventos'
             ? ($datos['convocatorias'] ?? [])
             : [];
@@ -1480,6 +1500,11 @@ switch ($ruta) {
                 ) ? 1 : 0;
             }
         }
+        // E-24: la fecha de nacimiento es obligatoria (con ella se calculan la edad y la sección).
+        if ($tabla === 'educandos' && ($ruta === 'crear' || array_key_exists('naz', $datosValidos))
+            && trim((string) ($datosValidos['naz'] ?? '')) === '') {
+            responder(['error' => 'La fecha de nacimiento es obligatoria'], 400);
+        }
         if ($tabla === 'usuarios') {
             // La contraseña se guarda siempre con password_hash. Al editar, si llega
             // vacía se conserva la actual; al crear es obligatoria.
@@ -1496,6 +1521,27 @@ switch ($ruta) {
                 $datosValidos['contraseña'] = cifrarContrasena($contrasena);
             }
             unset($datosValidos['rol']);
+            // E-24: DNI y domicilio son opcionales; si llegan, se limpian y se comprueban.
+            foreach (Usuario::DATOS_PERSONALES as $campo) {
+                if (array_key_exists($campo, $datosValidos)) {
+                    $valor = trim((string) ($datosValidos[$campo] ?? ''));
+                    $datosValidos[$campo] = $valor === '' ? null : $valor;
+                }
+            }
+            if (isset($datosValidos['DNI'])) {
+                $datosValidos['DNI'] = strtoupper($datosValidos['DNI']);
+                if (!preg_match('/^([0-9]{8}|[XYZ][0-9]{7})[A-Z]$/', $datosValidos['DNI'])) {
+                    responder(['error' => 'El DNI debe tener 8 números y una letra (o un NIE: X, Y o Z, 7 números y una letra)'], 400);
+                }
+                $dniStmt = $db->prepare('SELECT 1 FROM usuarios WHERE DNI = ? AND id <> ?');
+                $dniStmt->execute([$datosValidos['DNI'], $ruta === 'editar' ? (int) ($_POST['id'] ?? 0) : 0]);
+                if ($dniStmt->fetchColumn()) {
+                    responder(['error' => 'Ya hay otro usuario con ese DNI'], 400);
+                }
+            }
+            if (isset($datosValidos['codigo_postal']) && !preg_match('/^[0-9]{5}$/', $datosValidos['codigo_postal'])) {
+                responder(['error' => 'El código postal debe tener 5 números'], 400);
+            }
             if ($rolesUsuario === null && $ruta === 'crear') {
                 responder(['error' => 'El usuario debe tener un cargo básico'], 400);
             }

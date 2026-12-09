@@ -8,6 +8,14 @@ class IngeriarTabla {
         this.formulario = formulario;
         this.exportacion = exportacion;
         this.tabla = "";
+        // E-24: datos personales del usuario que van en la fila desplegable.
+        this.datosPersonales = [
+            ["direccion", "Dirección"],
+            ["codigo_postal", "Código postal"],
+            ["municipio", "Municipio"],
+            ["provincia", "Provincia"],
+            ["DNI", "DNI"]
+        ];
     }
 
     // Permisos por tabla y operación (E-13). Reflejo de PERMISOS_TABLAS de superapi.php,
@@ -128,7 +136,10 @@ class IngeriarTabla {
             !(this.tabla === "facturas" &&
                 ["responsable_id", "imagen_factura"].includes(nombre)) &&
             !(this.tabla === "usuarios" &&
-                ["roles_codigos", "rol_basico", "puede_tener_facturas"].includes(nombre))
+                ["roles_codigos", "rol_basico", "puede_tener_facturas",
+                    ...this.datosPersonales.map(([campo]) => campo)].includes(nombre)) &&
+            // E-24: la edad se muestra junto a la fecha de nacimiento, no en su columna.
+            !(this.tabla === "educandos" && nombre === "edad")
         );
         let selector = document.createElement("select");
         selector.className = "selector-columna";
@@ -199,10 +210,17 @@ class IngeriarTabla {
                 : this.utilidades.capitalizar(nombre)) + "  ↕";
             let ascendente = true;
             th.onclick = () => {
-                let filas = Array.from(cuerpo.querySelectorAll("tr"));
+                // La fila de detalle de un usuario (E-24) viaja con la suya.
+                let filas = Array.from(cuerpo.querySelectorAll(":scope > tr:not(.fila-detalle)"));
+                // Una celda puede indicar su valor de orden (la fecha de nacimiento se ve
+                // como dd/mm/aaaa, pero se ordena como aaaa-mm-dd).
+                const valorOrden = (fila) => {
+                    const celda = fila.children[indice];
+                    return celda.dataset.orden ?? celda.textContent;
+                };
                 filas.sort((filaA, filaB) => {
-                    let valorA = filaA.children[indice].textContent;
-                    let valorB = filaB.children[indice].textContent;
+                    let valorA = valorOrden(filaA);
+                    let valorB = valorOrden(filaB);
                     if (this.tabla === "educandos" && nombre === "seccion") {
                         const ordenSecciones = [
                             "colonia",
@@ -231,7 +249,12 @@ class IngeriarTabla {
                         ? valorA.localeCompare(valorB)
                         : valorB.localeCompare(valorA);
                 });
-                filas.forEach((fila) => cuerpo.appendChild(fila));
+                filas.forEach((fila) => {
+                    cuerpo.appendChild(fila);
+                    if (fila.filaDetalle) {
+                        cuerpo.appendChild(fila.filaDetalle);
+                    }
+                });
                 ascendente = !ascendente;
             };
             filaCabecera.appendChild(th);
@@ -280,11 +303,21 @@ class IngeriarTabla {
                     celda.classList.add("celda-seccion");
                     celda.textContent = this.nombreSeccion(registro.seccion);
                 }
+                if (this.tabla === "educandos" && nombre === "naz" && registro.naz) {
+                    this.mostrarFechaNacimiento(celda, registro);
+                }
                 fila.appendChild(celda);
             });
 
             let celdaAcciones = document.createElement("td");
             celdaAcciones.className = "acciones";
+            // E-24: el DNI y el domicilio del usuario van en una fila desplegable. El servidor
+            // solo los envía a quien gestiona usuarios.
+            if (this.tabla === "usuarios" &&
+                this.datosPersonales.some(([campo]) => campo in registro)) {
+                fila.filaDetalle = this.crearFilaDetalle(registro, nombres.length + 1);
+                celdaAcciones.appendChild(this.crearBotonDetalle(fila.filaDetalle));
+            }
             if (this.tabla === "educandos") {
                 let info = document.createElement("button");
                 info.textContent = "Ver documentación";
@@ -295,6 +328,9 @@ class IngeriarTabla {
             if (!this.puedeEscribir()) {
                 fila.appendChild(celdaAcciones);
                 cuerpo.appendChild(fila);
+                if (fila.filaDetalle) {
+                    cuerpo.appendChild(fila.filaDetalle);
+                }
                 return;
             }
             let editar = document.createElement("button");
@@ -316,10 +352,61 @@ class IngeriarTabla {
             celdaAcciones.append(editar, borrar);
             fila.appendChild(celdaAcciones);
             cuerpo.appendChild(fila);
+            if (fila.filaDetalle) {
+                cuerpo.appendChild(fila.filaDetalle);
+            }
         });
 
         tabla.classList.add("vista-superficie");
         return {elemento: tabla, cuerpo, nombres};
+    }
+
+    // E-24: «12/03/2014 (12 años)». La edad la calcula el servidor a la fecha de hoy.
+    mostrarFechaNacimiento(celda, registro) {
+        const [ano, mes, dia] = String(registro.naz).split("-");
+        celda.dataset.orden = registro.naz;
+        celda.textContent = dia + "/" + mes + "/" + ano;
+        if (registro.edad !== null && registro.edad !== undefined) {
+            const edad = document.createElement("small");
+            edad.className = "edad-educando";
+            edad.textContent = " (" + registro.edad + (registro.edad === 1 ? " año)" : " años)");
+            celda.appendChild(edad);
+        }
+    }
+
+    // Botón ▸ que abre y cierra la fila de detalle de un usuario.
+    crearBotonDetalle(filaDetalle) {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "boton boton-detalle";
+        boton.textContent = "▸ Datos";
+        boton.setAttribute("aria-expanded", "false");
+        boton.onclick = () => {
+            filaDetalle.hidden = !filaDetalle.hidden;
+            boton.setAttribute("aria-expanded", String(!filaDetalle.hidden));
+            boton.textContent = (filaDetalle.hidden ? "▸" : "▾") + " Datos";
+        };
+        return boton;
+    }
+
+    crearFilaDetalle(registro, columnas) {
+        const fila = document.createElement("tr");
+        fila.className = "fila-detalle";
+        fila.hidden = true;
+        const celda = document.createElement("td");
+        celda.colSpan = columnas;
+        const lista = document.createElement("dl");
+        lista.className = "datos-detalle";
+        this.datosPersonales.forEach(([campo, etiqueta]) => {
+            const termino = document.createElement("dt");
+            termino.textContent = etiqueta;
+            const valor = document.createElement("dd");
+            valor.textContent = registro[campo] || "—";
+            lista.append(termino, valor);
+        });
+        celda.appendChild(lista);
+        fila.appendChild(celda);
+        return fila;
     }
 
     mostrarDocumentosEducando(educando) {
@@ -418,12 +505,15 @@ class IngeriarTabla {
             tablas.forEach(({cuerpo, nombres}) => {
                 // Si la tabla no tiene la columna elegida, no hay coincidencias en ella.
                 let indice = nombres.indexOf(selector.value);
-                cuerpo.querySelectorAll("tr").forEach((fila) => {
+                cuerpo.querySelectorAll(":scope > tr:not(.fila-detalle)").forEach((fila) => {
                     let coincide = busqueda === "" || (indice !== -1 &&
                         fila.children[indice].textContent
                             .toLowerCase()
                             .includes(busqueda));
                     fila.style.display = coincide ? "" : "none";
+                    if (fila.filaDetalle) {
+                        fila.filaDetalle.style.display = coincide ? "" : "none";
+                    }
                     visibles = visibles || coincide;
                 });
             });

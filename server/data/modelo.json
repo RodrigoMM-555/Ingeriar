@@ -297,7 +297,7 @@
                 {
                     "nombre": "naz",
                     "tipo": "DATE",
-                    "nulo": true,
+                    "nulo": false,
                     "auto": false,
                     "sin_signo": false,
                     "defecto": null
@@ -456,6 +456,15 @@
                 },
                 {
                     "nombre": "municipio",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 100
+                },
+                {
+                    "nombre": "provincia",
                     "tipo": "VARCHAR",
                     "nulo": true,
                     "auto": false,
@@ -1229,6 +1238,51 @@
                     "longitud": 20
                 },
                 {
+                    "nombre": "DNI",
+                    "tipo": "CHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 9
+                },
+                {
+                    "nombre": "direccion",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 200
+                },
+                {
+                    "nombre": "codigo_postal",
+                    "tipo": "CHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 5
+                },
+                {
+                    "nombre": "municipio",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 100
+                },
+                {
+                    "nombre": "provincia",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 100
+                },
+                {
                     "nombre": "contraseña",
                     "tipo": "VARCHAR",
                     "nulo": false,
@@ -1242,6 +1296,9 @@
                 "id"
             ],
             "unicos": [
+                [
+                    "DNI"
+                ],
                 [
                     "email"
                 ],
@@ -1278,6 +1335,19 @@
                     "auto": false,
                     "sin_signo": true,
                     "defecto": null
+                },
+                {
+                    "nombre": "relacion",
+                    "tipo": "ENUM",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "valores": [
+                        "madre",
+                        "padre",
+                        "tutor_legal"
+                    ]
                 }
             ],
             "clave_primaria": [

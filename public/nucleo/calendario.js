@@ -311,7 +311,8 @@ class IngeriarCalendario {
                 ["Fecha de fin", this.formatearFechaEvento(evento.fecha_fin)],
                 ["Lugar", evento.lugar],
                 ["Municipio", evento.municipio],
-                ["Provincia", evento.comunidad],
+                ["Provincia", evento.provincia],
+                ["Comunidad", evento.comunidad],
                 ["Tipo", this.nombreTipoEvento(evento.tipo)],
                 ["Secciones convocadas", evento.convocatorias?.length
                     ? evento.convocatorias.map((seccion) =>

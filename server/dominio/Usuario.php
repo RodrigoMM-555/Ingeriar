@@ -12,14 +12,29 @@ class Usuario extends Modelo
         'apellidos' => 'apellidos',
         'email' => 'email',
         'telefono' => 'telefono',
+        'DNI' => 'dni',
+        'direccion' => 'direccion',
+        'codigo_postal' => 'codigoPostal',
+        'municipio' => 'municipio',
+        'provincia' => 'provincia',
         'contraseña' => 'contrasena',
     ];
     protected const OCULTAS = ['contraseña'];
+
+    // E-24: datos personales opcionales. Solo los ve quien tiene usuarios.gestionar.
+    public const DATOS_PERSONALES = ['DNI', 'direccion', 'codigo_postal', 'municipio', 'provincia'];
+    // Relación con cada educando (usuarios_educandos.relacion), para la circular de E-28.
+    public const RELACIONES = ['madre', 'padre', 'tutor_legal'];
 
     public string $nombre = '';
     public string $apellidos = '';
     public string $email = '';
     public string $telefono = '';
+    public ?string $dni = null;
+    public ?string $direccion = null;
+    public ?string $codigoPostal = null;
+    public ?string $municipio = null;
+    public ?string $provincia = null;
     public string $contrasena = '';
 
     public function nombreCompleto(): string
@@ -57,13 +72,15 @@ class Usuario extends Modelo
         }
     }
 
-    // Sustituye los educandos de los que es tutor.
-    public function asignarEducandos(PDO $db, array $idsEducandos): void
+    // Sustituye los educandos de los que es tutor: [id_educando => relación o null] (E-24).
+    public function asignarEducandos(PDO $db, array $educandos): void
     {
         $db->prepare('DELETE FROM usuarios_educandos WHERE id_usuario = ?')->execute([$this->id]);
-        $insertar = $db->prepare('INSERT INTO usuarios_educandos (id_usuario, id_educando) VALUES (?, ?)');
-        foreach (array_unique($idsEducandos) as $educandoId) {
-            $insertar->execute([$this->id, $educandoId]);
+        $insertar = $db->prepare(
+            'INSERT INTO usuarios_educandos (id_usuario, id_educando, relacion) VALUES (?, ?, ?)'
+        );
+        foreach ($educandos as $educandoId => $relacion) {
+            $insertar->execute([$this->id, $educandoId, $relacion]);
         }
     }
 }

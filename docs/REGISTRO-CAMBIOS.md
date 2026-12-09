@@ -15,6 +15,46 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-24 · Edad de los educandos y domicilio de los usuarios
+- Rama / commit: `feat/E-24-edad-domicilio` (sale de `docs/decisiones-2026-12-09`, que aún no está fusionada).
+- Qué se ha hecho: la tabla de educandos muestra la fecha de nacimiento como `12/03/2014 (12 años)`. Los usuarios
+  tienen DNI, dirección, código postal, municipio y provincia, todos opcionales, en una fila desplegable («▸ Datos»).
+  Cada vínculo usuario–educando guarda su relación (madre, padre o tutor legal, opcional). Los eventos tienen
+  provincia. La fecha de nacimiento del educando pasa a ser obligatoria.
+- Archivos creados o modificados: `server/data/migraciones/2026-12-edad-domicilio.sql` (nuevo), `server/data/schema.sql`,
+  `server/data/modelo.json` (regenerado con `generar-modelo.php`), `server/data/demo.sql`, `server/data/secciones.php`,
+  `server/api/superapi.php`, `server/dominio/Usuario.php`, `server/dominio/Evento.php`, `public/nucleo/tabla.js`,
+  `public/nucleo/formulario.js`, `public/nucleo/exportacion.js`, `public/nucleo/calendario.js`, `public/estilo.css`,
+  `public/index.html`, `public/login.html`, `public/instalador.html` (versión de los archivos), `server/pruebas/pruebas.php`,
+  `server/pruebas/datos-ejemplo.php`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - La edad la calcula el servidor (`edadEnFecha()` en `secciones.php`) y llega como campo `edad`, igual que `seccion`:
+    una sola regla, que se puede probar. Cambia el día del cumpleaños; quien nace el 29 de febrero cumple el 1 de marzo.
+  - La fecha se ve como dd/mm/aaaa, pero la celda guarda `data-orden` con aaaa-mm-dd para ordenar bien la columna.
+  - Privacidad (RNF-03): el DNI y el domicilio solo salen del servidor para quien tiene `usuarios.gestionar`. El
+    monitor ve la lista de usuarios (para elegir responsables) sin esos datos.
+  - DNI: 8 números y letra, o NIE (X, Y o Z, 7 números y letra), guardado en mayúsculas y único (la comprobación es
+    previa, para dar un mensaje claro en lugar de un error de la base). No se comprueba la letra de control.
+  - Fila desplegable: una fila `tr.fila-detalle` tras la del usuario. La ordenación y el buscador la mueven y ocultan
+    con su fila. CSV y JSON no la incluyen; HTML e impresión incluyen solo las que estén abiertas. No había rastro
+    en git de la «primera versión», así que es un diseño nuevo, aceptado por el usuario.
+  - Selectores de relación unificados (petición del usuario): la lista de selección múltiple de educandos del
+    formulario de usuarios pasa a filas con dos `select` (educando y relación) y «Quitar», como el responsable de
+    un evento. El servidor acepta `{id, relacion}` y también el formato anterior (solo el id).
+  - `relacion` admite solo madre, padre o tutor legal (sin valor «propio», decisión del usuario).
+  - El servidor rechaza con 400 un educando sin fecha de nacimiento, en lugar del error 500 de la base.
+  - El calendario mostraba `comunidad` con la etiqueta «Provincia»; ahora muestra las dos con su nombre.
+- Requisitos que cubre (RF/RNF): RF-02 (edad y fecha de nacimiento), RF-01 (datos de usuario), RNF-03.
+- Cómo probarlo (pasos):
+  1. Ejecutar la migración en la base: `mysql ingeriar < server/data/migraciones/2026-12-edad-domicilio.sql` (la
+     base local del usuario tenía 0 educandos sin fecha de nacimiento el 2026-12-09).
+  2. Pruebas automáticas EDA-01 a EDA-03 y DOM-01 a DOM-06; manuales MAN-55 a MAN-60.
+- Impacto en la memoria (apartados que habría que revisar): 2.6 RF-02 (edad) y RF-01 (datos del usuario), modelo de
+  datos (usuarios, usuarios_educandos, eventos) y RF-03 (provincia del evento). El usuario decide cuándo.
+- Pendiente o problemas: **sin la migración la aplicación falla** al abrir el formulario de un usuario (consulta
+  `relacion`). La interfaz no se ha probado en el navegador: solo sintaxis y las pruebas por HTTP; quedan las
+  manuales MAN-55 a MAN-60.
+
 ## 2026-12-09 · Decisiones del usuario sobre los encargos y encargos E-29 a E-32
 - Rama / commit: `docs/decisiones-2026-12-09`
 - Qué se ha hecho: solo documentación. Se anotan en `ENCARGOS.md` las decisiones del usuario sobre el informe de Claude
