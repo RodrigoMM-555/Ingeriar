@@ -1372,6 +1372,95 @@ try {
             ?: json_encode([$sabado['secciones'], $vista['secciones'] ?? null]);
     });
 
+    echo "\nRevisión y descarga de circulares (E-22, parte 2)\n";
+    // Evento de la tropa con circular y plazo abierto (dentro de 100 años se abre hace 36500 días).
+    $eventoRevision = crearEvento($db, 'Prueba automática revisión de circular', 'tropa', '2027-06-12', [36500, 0]);
+    $db->prepare('UPDATE eventos SET circular = 1 WHERE id = ?')->execute([$eventoRevision]);
+    $subirCircular = fn() => $tutor->post("/api/archivo.php?tipo=entrega&evento={$eventoRevision}&educando={$educandoId}", [
+        'archivo' => new CURLFile($imagen, 'image/png', 'circular.png'),
+    ]);
+    $revisar = fn(ClienteHttp $cliente, string $estado, string $observaciones = '', int $evento = 0) =>
+        $cliente->post('/api/documentos.php?accion=revisar_circular', [
+            'evento' => $evento ?: $eventoRevision, 'educando' => $educandoId,
+            'estado' => $estado, 'observaciones' => $observaciones,
+        ]);
+    $filaRevision = function () use ($scouter, $vistaAsistencia, $eventoRevision) {
+        return array_values(array_filter(
+            (array) ($vistaAsistencia($scouter, $eventoRevision)['json']['educandos'] ?? []),
+            fn($educando) => $educando['apellidos'] === 'Prueba' && $educando['seccion'] === 'tropa'))[0] ?? null;
+    };
+    $subidaInicial = $subirCircular();
+    prueba('REV-01', 'Recién subida, la circular sale «por revisar» en la vista', function () use ($subidaInicial, $filaRevision) {
+        $fila = $filaRevision();
+        return esperar($subidaInicial, 200) === true && ($fila['circular'] ?? null) === 'pendiente'
+            ?: json_encode([$subidaInicial['codigo'], $fila]);
+    });
+    prueba('REV-02', 'Un tutor no puede revisar circulares → 403', fn() => esperar($revisar($tutor, 'revisado'), 403));
+    prueba('REV-03', 'Pedir corrección sin decir qué → 400', fn() => esperar($revisar($scouter, 'corregir', '   '), 400));
+    prueba('REV-04', 'Revisar una circular que no se ha entregado → 404', fn() => esperar(
+        $revisar($scouter, 'revisado', '', $eventoAsistencia), 404));
+    prueba('REV-05', 'A corregir: la vista y la ventana del tutor muestran las observaciones', function () use ($revisar, $scouter, $tutor, $filaRevision, $eventoRevision, $educandoId) {
+        $respuesta = $revisar($scouter, 'corregir', 'Falta la firma');
+        $fila = $filaRevision();
+        $delTutor = array_values(array_filter(
+            (array) ($tutor->get('/api/superapi.php?ruta=asistencia_tutor&evento=' . $eventoRevision)['json'] ?? []),
+            fn($asistencia) => (int) $asistencia['educando_id'] === $educandoId))[0] ?? null;
+        return esperar($respuesta, 200) === true && ($fila['circular'] ?? null) === 'corregir'
+            && ($fila['observaciones_circular'] ?? null) === 'Falta la firma'
+            && ($delTutor['estado_circular'] ?? null) === 'corregir'
+            && ($delTutor['observaciones_circular'] ?? null) === 'Falta la firma'
+            ?: json_encode([$respuesta['codigo'], $fila, $delTutor]);
+    });
+    prueba('REV-06', 'Al volver a subirla, vuelve a «por revisar» sin observaciones y se borra el archivo anterior', function () use ($subirCircular, $db, $eventoRevision, $educandoId) {
+        $consulta = $db->prepare('SELECT archivo_entrega FROM educandos_asistencias WHERE id_evento = ? AND id_educando = ?');
+        $consulta->execute([$eventoRevision, $educandoId]);
+        $anterior = __DIR__ . '/../../storage/documentos/' . $consulta->fetchColumn();
+        $respuesta = $subirCircular();
+        if (is_file($anterior)) {
+            return 'el archivo anterior sigue en storage';
+        }
+        $stmt = $db->prepare('SELECT estado_circular, observaciones_circular, circular_revisada_por
+            FROM educandos_asistencias WHERE id_evento = ? AND id_educando = ?');
+        $stmt->execute([$eventoRevision, $educandoId]);
+        $fila = $stmt->fetch();
+        return esperar($respuesta, 200) === true && $fila['estado_circular'] === 'pendiente'
+            && $fila['observaciones_circular'] === null && $fila['circular_revisada_por'] === null
+            ?: json_encode([$respuesta['codigo'], $fila]);
+    });
+    prueba('REV-07', 'Marcada como correcta, la vista dice «revisado»', function () use ($revisar, $scouter, $filaRevision) {
+        $respuesta = $revisar($scouter, 'revisado');
+        $fila = $filaRevision();
+        return esperar($respuesta, 200) === true && ($fila['circular'] ?? null) === 'revisado'
+            && array_key_exists('observaciones_circular', $fila) && $fila['observaciones_circular'] === null ?: json_encode([$respuesta['codigo'], $fila]);
+    });
+    $zipSeccion = fn(ClienteHttp $cliente, string $seccion = 'tropa') =>
+        $cliente->get("/api/archivo.php?tipo=zip&evento={$eventoRevision}&seccion={$seccion}");
+    prueba('ZIP-01', 'Un tutor no puede descargar las circulares de una sección → 403', fn() => esperar($zipSeccion($tutor), 403));
+    prueba('ZIP-02', 'Una sección sin circulares entregadas → 404 (sin php-zip → 501)', fn() => esperar(
+        $zipSeccion($scouter, 'colonia'), class_exists('ZipArchive') ? 404 : 501));
+    prueba('ZIP-03', 'El ZIP de la sección lleva la circular con el nombre del educando y queda registrado (sin php-zip → 501)', function () use ($zipSeccion, $scouter, $db, $eventoRevision) {
+        $respuesta = $zipSeccion($scouter);
+        if (!class_exists('ZipArchive')) {
+            return $respuesta['codigo'] === 501 ?: 'sin php-zip se esperaba 501 y llega ' . $respuesta['codigo'];
+        }
+        $temporal = tempnam(sys_get_temp_dir(), 'ingeriar-zip-prueba-');
+        file_put_contents($temporal, $respuesta['texto']);
+        $zip = new ZipArchive();
+        $nombres = [];
+        if ($zip->open($temporal) === true) {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $nombres[] = $zip->getNameIndex($i);
+            }
+            $zip->close();
+        }
+        unlink($temporal);
+        $registro = (int) $db->query("SELECT COUNT(*) FROM registro_accesos WHERE recurso = 'circulares'
+            AND detalle LIKE 'evento {$eventoRevision},%'")->fetchColumn();
+        return esperar($respuesta, 200) === true && in_array('Prueba, Educando.png', $nombres, true)
+            && ($respuesta['cabeceras']['x-circulares-entregadas'] ?? '') !== '' && $registro === 1
+            ?: json_encode([$respuesta['codigo'], $nombres, $respuesta['cabeceras'], $registro]);
+    });
+
     echo "\nCopias de seguridad desde la web (E-12)\n";
     require_once __DIR__ . '/../copias/comun-copias.php';
     $copiaFalsa = carpetaCopias() . '/ingeriar-copia-1999-01-01-000000.zip';

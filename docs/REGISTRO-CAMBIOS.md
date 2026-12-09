@@ -15,6 +15,47 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-22 (parte 2) · Revisión de circulares y ZIP por sección
+- Rama / commit: `feat/E-22-parte2-revision-zip`
+- Qué se ha hecho: la circular de participación se revisa como la documentación (correcta / a corregir con
+  observaciones). En la vista de asistencia de un evento la columna Circular dice «Falta», «Por revisar», «Correcta»
+  o «A corregir» (con lo que hay que corregir) y cada fila tiene iconos para abrir, descargar y revisar la circular.
+  El detalle de cada sección de la gráfica tiene «Descargar circulares (ZIP)». El tutor ve «Circular a corregir» con
+  las observaciones en su dashboard y el resultado de la revisión en la ventana de asistencia; al volver a subirla,
+  vuelve a «por revisar».
+- Archivos creados o modificados: `server/data/migraciones/2026-12-revision-circulares.sql` (nuevo),
+  `server/data/schema.sql`, `server/data/modelo.json`, `server/api/archivo.php`, `server/api/documentos.php`,
+  `server/api/superapi.php`, `server/api/instalar.php`, `public/instalador.js`, `public/codigo.js`,
+  `public/nucleo/asistencia-evento.js`, `public/nucleo/dashboard.js`, `public/nucleo/calendario.js`,
+  `public/estilo.css`, `public/index.html`, `public/login.html`, `public/instalador.html` (versión `?v=20261209y`),
+  `server/pruebas/pruebas.php`, `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - La revisión va en columnas nuevas de `educandos_asistencias` (`estado_circular`, `observaciones_circular`,
+    `circular_revisada_por`, `circular_revisada_en`) y no en `documentos_educando`, porque cada circular es de un
+    educando **y un evento** y esa tabla tiene clave única (educando, documento). Mismos estados y reglas que E-14.
+  - La ruta es `documentos.php?accion=revisar_circular` con el permiso `documentos.revisar`; la validación del
+    estado y de las observaciones se comparte con `revisar` (función `datosRevision`).
+  - Al volver a subir la circular, el estado vuelve a «pendiente» y se borra el archivo anterior de `storage/` (antes
+    se quedaba huérfano; con las correcciones pasará a menudo).
+  - ZIP: `archivo.php?tipo=zip&evento=&seccion=` con el permiso `documentos.ver_todos`. Solo lleva las circulares
+    entregadas de los educandos que asisten, cada una como «Apellidos, Nombre.ext»; las cabeceras
+    `X-Circulares-Entregadas` y `X-Circulares-Faltan` dicen cuántas van y cuántas faltan, y la vista lo muestra.
+    Queda en `registro_accesos` (recurso `circulares`). La sección se calcula igual que en la vista. Sin `php-zip`,
+    501 con un mensaje claro; el instalador avisa.
+  - Los iconos solo se pintan si el usuario tiene el permiso (la vista recibe `permisos`), pero el servidor lo vuelve
+    a comprobar en cada petición. Tras revisar se actualiza solo la fila, para no perder el filtro ni el orden.
+  - Las columnas de autorización de ausencia (E-21) y de permisos (E-20) pasan a esos encargos.
+- Requisitos que cubre (RF/RNF): RF-03, RF-04, RNF-03.
+- Cómo probarlo (pasos): aplicar la migración; como tutor, subir la circular de un evento; como scouter, abrir el
+  evento en el calendario, pedir corrección con un texto, ver que la tabla dice «A corregir»; como tutor, ver el
+  aviso en el dashboard y volver a subirla; como scouter, marcarla como correcta y descargar el ZIP de la sección.
+  Pruebas automáticas REV-01 a REV-07 y ZIP-01 a ZIP-03; manuales MAN-81 y MAN-82.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (control de asistencia y gestión documental),
+  2.6 (RF-03 y RF-04), modelo de datos (`educandos_asistencias`), requisitos del servidor (`php-zip`).
+- Pendiente o problemas: `php-zip` no está instalado en este equipo, así que el ZIP no se ha podido descargar de
+  verdad: la prueba ZIP-03 comprueba el 501 y, con la extensión instalada, el contenido del ZIP. Falta pasar MAN-82
+  tras `sudo apt install php-zip` y reiniciar Apache. Hay que aplicar la migración en la base local.
+
 ## 2026-12-09 · E-27 (ajuste) · Estilos de impresión
 - Rama / commit: `feat/E-27-estilos-impresion`
 - Qué se ha hecho: «Imprimir» (y guardar como PDF desde el navegador) se ve bien en toda la aplicación: solo el

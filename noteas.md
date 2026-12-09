@@ -413,7 +413,7 @@ instalador vacío. Entre paréntesis, el permiso necesario.
 |---|---|---|
 | `usuario_actual` | GET | Usuario, cargos y permisos de la sesión. |
 | `dashboard` | GET | Datos del dashboard según permisos (§15.1). |
-| `asistencia_evento&evento=` | GET | Vista de asistencia de un evento (E-22): evento, plazo, recuento por sección y una fila por educando (`asistencia.ver_todas`). |
+| `asistencia_evento&evento=` | GET | Vista de asistencia de un evento (E-22): evento, plazo, recuento por sección, una fila por educando con el estado de su circular y los `permisos` sobre las circulares (`asistencia.ver_todas`). |
 | `entidades` | GET | Tablas del menú que el usuario puede ver. |
 | `tabla&tabla=` | GET | Columnas y registros de una tabla (lectura de `PERMISOS_TABLAS`). Usuarios sin hash; educandos con su sección, edad y, para monitores y administración, `relacionados` (nombre y relación); eventos con sus convocatorias; tutores solo ven lo suyo. |
 | `columnas&tabla=` | GET | Columnas con tipo, ENUM y relaciones (formularios). |
@@ -431,13 +431,17 @@ instalador vacío. Entre paréntesis, el permiso necesario.
 **`archivo.php`** (circulares de eventos):
 GET `tipo=circular&evento=` (plantilla en blanco), GET `tipo=entrega&evento=&educando=`
 (ver la entregada) y `tipo=preview` (miniatura; PDF con `pdftoppm`); POST `tipo=entrega`
-con `archivo` (tutor del educando, evento con circular y sin terminar).
+con `archivo` (tutor del educando, evento con circular y sin terminar; deja la circular
+«por revisar» y borra la anterior). GET `tipo=zip&evento=&seccion=` (E-22): las circulares
+entregadas de esa sección en un ZIP, con las cabeceras `X-Circulares-Entregadas` y
+`X-Circulares-Faltan` (`documentos.ver_todos`; sin `php-zip`, 501).
 
 **`documentos.php?accion=`** (documentación de inscripción): `plantillas` (catálogo;
 `&todos=1` para configuración), `plantilla&codigo=` (descargar en blanco), `educando&id=`
 (estado de cada ficha), `ver&id=`, `subir` (POST `id_educando`, `codigo`, `archivo`),
-`revisar` (POST `id`, `estado`, `observaciones`; `documentos.revisar`) y
-`guardar_plantilla` (POST; `configuracion.gestionar`).
+`revisar` (POST `id`, `estado`, `observaciones`; `documentos.revisar`),
+`revisar_circular` (POST `evento`, `educando`, `estado`, `observaciones`; lo mismo para la
+circular de un evento, E-22) y `guardar_plantilla` (POST; `configuracion.gestionar`).
 
 **`galeria.php?accion=`**: `listar` (árbol ronda › tipo › evento con las fotos visibles),
 `ver&id=` (`&descargar=1`), `subir` (POST `evento`, `fotos[]`; `galeria.subir`) y
@@ -743,7 +747,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-11-roles.sql`, `2026-11-facturas-tablero.sql`, `2026-11-claves-foraneas.sql`,
 `2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
-nacimiento) y, cuando todo funcione,
+nacimiento), `2026-12-revision-circulares.sql` (E-22) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -825,6 +829,13 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-22 parte 2: revisión de circulares y ZIP)
+
+- La circular de un evento se revisa (correcta / a corregir); la vista de asistencia muestra
+  el estado con iconos para abrir, descargar y revisar, y descarga un ZIP por sección
+  (`php-zip`). El tutor ve las correcciones en su dashboard. Migración
+  `2026-12-revision-circulares.sql`.
 
 ### 2026-12-09 (E-27 estilos de impresión)
 

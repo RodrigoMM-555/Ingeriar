@@ -8,6 +8,7 @@
 //   ver                GET   abre un documento entregado (&id=)
 //   subir              POST  entrega un documento (id_educando, codigo, archivo)
 //   revisar            POST  un monitor lo marca revisado o a corregir (id, estado, observaciones)
+//   revisar_circular   POST  lo mismo con la circular de un evento (evento, educando, estado, observaciones)
 //   guardar_plantilla  POST  el administrador crea o cambia un documento base y su plantilla
 //
 // Los documentos entregados se guardan con las circulares, en la carpeta del educando en
@@ -41,6 +42,22 @@ function puedeVerEducando(PDO $db, array $usuario, int $educandoId): bool
 {
     return tieneAlgunPermiso(['documentos.ver_todos', 'documentos.revisar'])
         || (tienePermiso('documentos.subir_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId));
+}
+
+// Estado y observaciones de una revisión (documentos y circulares). «A corregir» exige
+// observaciones; se guardan como máximo 255 caracteres (sin depender de mbstring).
+function datosRevision(): array
+{
+    $estado = (string) ($_POST['estado'] ?? '');
+    $observaciones = trim((string) ($_POST['observaciones'] ?? ''));
+    if (!in_array($estado, ['revisado', 'corregir'], true)) {
+        responder(['error' => 'Estado no válido'], 400);
+    }
+    if ($estado === 'corregir' && $observaciones === '') {
+        responder(['error' => 'Indica qué hay que corregir'], 400);
+    }
+    preg_match('/^.{0,255}/su', $observaciones, $recorte);
+    return [$estado, $recorte[0] !== '' ? $recorte[0] : null];
 }
 
 // Comprueba el archivo subido (tipo real y tamaño) y devuelve su extensión.
@@ -100,7 +117,7 @@ function documentoBase(PDO $db, string $codigo): ?array
 $db = obtenerConexion();
 $usuario = exigirUsuario($db);
 $accion = $_GET['accion'] ?? '';
-if (in_array($accion, ['subir', 'revisar', 'guardar_plantilla'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (in_array($accion, ['subir', 'revisar', 'revisar_circular', 'guardar_plantilla'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     responder(['error' => 'Método no permitido'], 405);
 }
 
@@ -243,24 +260,35 @@ switch ($accion) {
 
     case 'revisar':
         exigirPermiso('documentos.revisar');
-        $estado = (string) ($_POST['estado'] ?? '');
-        $observaciones = trim((string) ($_POST['observaciones'] ?? ''));
-        if (!in_array($estado, ['revisado', 'corregir'], true)) {
-            responder(['error' => 'Estado no válido'], 400);
-        }
-        if ($estado === 'corregir' && $observaciones === '') {
-            responder(['error' => 'Indica qué hay que corregir'], 400);
-        }
+        [$estado, $observaciones] = datosRevision();
         $stmt = $db->prepare(
             'UPDATE documentos_educando
              SET estado = ?, observaciones = ?, revisado_por = ?, revisado_en = NOW()
              WHERE id = ?'
         );
-        // Máximo 255 caracteres (sin depender de mbstring).
-        preg_match('/^.{0,255}/su', $observaciones, $recorte);
-        $stmt->execute([$estado, $recorte[0] !== '' ? $recorte[0] : null, $usuario['id'], (int) ($_POST['id'] ?? 0)]);
+        $stmt->execute([$estado, $observaciones, $usuario['id'], (int) ($_POST['id'] ?? 0)]);
         if ($stmt->rowCount() === 0) {
             responder(['error' => 'No existe el documento'], 404);
+        }
+        responder(['ok' => true]);
+
+    case 'revisar_circular':
+        // E-22 (parte 2): la circular entregada para un evento se revisa igual que un documento.
+        exigirPermiso('documentos.revisar');
+        [$estado, $observaciones] = datosRevision();
+        $stmt = $db->prepare(
+            "UPDATE educandos_asistencias
+             SET estado_circular = ?, observaciones_circular = ?,
+                 circular_revisada_por = ?, circular_revisada_en = NOW()
+             WHERE id_evento = ? AND id_educando = ? AND estado = 'si'
+               AND archivo_entrega IS NOT NULL"
+        );
+        $stmt->execute([
+            $estado, $observaciones, $usuario['id'],
+            (int) ($_POST['evento'] ?? 0), (int) ($_POST['educando'] ?? 0),
+        ]);
+        if ($stmt->rowCount() === 0) {
+            responder(['error' => 'No hay ninguna circular entregada para ese educando y evento'], 404);
         }
         responder(['ok' => true]);
 

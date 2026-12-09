@@ -3,10 +3,14 @@
 // responder, la gráfica de asistencia del dashboard y una tabla con un educando por fila.
 // Al pulsar una sección en la gráfica, la tabla se filtra a esa sección; la exportación
 // (imprimir, HTML, CSV, JSON) se lleva lo que se ve.
+// Parte 2: la columna Circular dice si falta, está por revisar, es correcta o hay que
+// corregirla; los iconos de cada fila la abren, la descargan y la revisan (como la
+// documentación, E-14), y el detalle de cada sección descarga todas sus circulares en un ZIP.
 class IngeriarAsistenciaEvento {
-    constructor({utilidades, dashboard, exportacion, contenedor = "main > section", alVolver = null}) {
+    constructor({utilidades, dashboard, documentos, exportacion, contenedor = "main > section", alVolver = null}) {
         this.utilidades = utilidades;
         this.dashboard = dashboard;
+        this.documentos = documentos;
         this.exportacion = exportacion;
         this.contenedor = contenedor;
         this.alVolver = alVolver;
@@ -48,6 +52,7 @@ class IngeriarAsistenciaEvento {
             return;
         }
 
+        this.permisos = datos.permisos || {};
         const {tabla, nombres} = this.crearTabla(evento, datos.educandos);
         // Mismo buscador y orden que las tablas generales (IngeriarTablaComun). El filtro de
         // sección de la gráfica se suma al del buscador.
@@ -79,7 +84,9 @@ class IngeriarAsistenciaEvento {
             seccionElegida = codigo;
             this.nombrarTabla(tabla, evento, codigo);
             filtrar();
-        });
+        }, evento.circular && this.permisos.ver_circulares
+            ? (codigo) => this.crearDescargaZip(evento, codigo, datos.secciones[codigo])
+            : null);
         const zonaTabla = document.createElement("div");
         zonaTabla.className = "zona-tabla-asistencia";
         zonaTabla.append(filtros, tabla, sinCoincidencias);
@@ -155,6 +162,8 @@ class IngeriarAsistenciaEvento {
             columnas.push("Circular");
             nombres.push("circular");
         }
+        // Iconos para abrir, descargar y revisar cada circular: no se exportan ni se imprimen.
+        const conAcciones = evento.circular && (this.permisos.ver_circulares || this.permisos.revisar_circulares);
         const cabecera = tabla.createTHead().insertRow();
         columnas.forEach((texto) => {
             const th = document.createElement("th");
@@ -162,6 +171,13 @@ class IngeriarAsistenciaEvento {
             th.textContent = texto;
             cabecera.appendChild(th);
         });
+        if (conAcciones) {
+            const th = document.createElement("th");
+            th.scope = "col";
+            th.className = "columna-acciones no-exportar";
+            th.textContent = "Acciones";
+            cabecera.appendChild(th);
+        }
         const cuerpo = tabla.createTBody();
         const textoAsistencia = {si: "Sí", no: "No", pendiente: "Sin responder"};
         // Por sección (orden del catálogo) y, dentro, por apellidos (ya vienen así).
@@ -178,12 +194,6 @@ class IngeriarAsistenciaEvento {
                     educando.seccion === "sin_seccion" ? "Sin sección" : this.dashboard.nombreSeccion(educando.seccion),
                     textoAsistencia[educando.asistencia] || educando.asistencia
                 ];
-                if (evento.circular) {
-                    // Solo se pide a quien asiste; al resto, «—».
-                    valores.push(educando.circular_entregada === null
-                        ? "—"
-                        : (educando.circular_entregada ? "Entregada" : "Falta"));
-                }
                 valores.forEach((valor, indice) => {
                     const celda = fila.insertCell();
                     celda.textContent = valor;
@@ -194,13 +204,147 @@ class IngeriarAsistenciaEvento {
                     if (indice === 3) {
                         celda.className = "estado-asistencia-" + educando.asistencia;
                     }
-                    if (indice === 4) {
-                        celda.className = educando.circular_entregada === false ? "circular-falta" : "";
-                    }
                 });
+                if (evento.circular) {
+                    const celdaCircular = fila.insertCell();
+                    const celdaAcciones = conAcciones ? fila.insertCell() : null;
+                    const pintar = () => {
+                        this.pintarCircular(celdaCircular, educando);
+                        if (celdaAcciones) {
+                            this.pintarAcciones(celdaAcciones, evento, educando, pintar);
+                        }
+                    };
+                    pintar();
+                }
             });
         IngeriarTablaComun.hacerOrdenable(tabla);
         return {tabla, nombres};
+    }
+
+    // Estado de la circular. Solo se pide a quien asiste; al resto, «—».
+    pintarCircular(celda, educando) {
+        const textos = {falta: "Falta", pendiente: "Por revisar", revisado: "Correcta", corregir: "A corregir"};
+        celda.replaceChildren(textos[educando.circular] || "—");
+        celda.className = educando.circular ? "circular-" + educando.circular : "";
+        if (educando.circular === "corregir" && educando.observaciones_circular) {
+            const observaciones = document.createElement("small");
+            observaciones.className = "observaciones-circular";
+            observaciones.textContent = educando.observaciones_circular;
+            // El espacio separa estado y observaciones al exportar (en pantalla van en dos líneas).
+            celda.append(" ", observaciones);
+        }
+    }
+
+    // Abrir, descargar, marcar como correcta o pedir corrección. El icono del estado actual
+    // queda marcado, como en la documentación.
+    pintarAcciones(celda, evento, educando, repintar) {
+        celda.replaceChildren();
+        celda.className = "acciones-circular no-exportar";
+        if (!["pendiente", "revisado", "corregir"].includes(educando.circular)) {
+            return;
+        }
+        const nombre = educando.nombre + " " + educando.apellidos;
+        const url = "api/archivo.php?tipo=entrega&evento=" + encodeURIComponent(evento.id) +
+            "&educando=" + encodeURIComponent(educando.id);
+        if (this.permisos.ver_circulares) {
+            const ver = this.documentos.enlaceIcono("ver", "Ver la circular de " + nombre, url);
+            ver.target = "_blank";
+            ver.rel = "noopener";
+            const descargar = this.documentos.enlaceIcono("descargar", "Descargar la circular de " + nombre, url);
+            descargar.download = "";
+            celda.append(ver, descargar);
+        }
+        if (this.permisos.revisar_circulares) {
+            ["revisado", "corregir"].forEach((estado) => {
+                const icono = estado === "revisado" ? "correcto" : "corregir";
+                const texto = (estado === "revisado" ? "Marcar como correcta la circular de " : "Pedir corrección de la circular de ") + nombre;
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "boton-icono icono-" + icono + (educando.circular === estado ? " marcado" : "");
+                boton.title = texto;
+                boton.setAttribute("aria-label", texto);
+                boton.appendChild(this.documentos.icono(icono));
+                boton.onclick = () => {
+                    let observaciones = "";
+                    if (estado === "corregir") {
+                        observaciones = prompt("¿Qué hay que corregir en la circular de " + nombre + "?",
+                            educando.observaciones_circular || "") || "";
+                        if (observaciones.trim() === "") {
+                            return;
+                        }
+                    }
+                    const datos = new FormData();
+                    datos.append("evento", evento.id);
+                    datos.append("educando", educando.id);
+                    datos.append("estado", estado);
+                    datos.append("observaciones", observaciones);
+                    this.utilidades.enviarFormulario("api/documentos.php?accion=revisar_circular", datos)
+                        .then(() => {
+                            // Se actualiza solo la fila: la tabla conserva el filtro y el orden.
+                            educando.circular = estado;
+                            educando.observaciones_circular = estado === "corregir" ? observaciones.trim() : null;
+                            repintar();
+                        })
+                        .catch((error) => alert(error.message));
+                };
+                celda.appendChild(boton);
+            });
+        }
+    }
+
+    // Botón del detalle de una sección: todas sus circulares entregadas en un ZIP. Al
+    // terminar dice cuántas iban y cuántas faltan.
+    crearDescargaZip(evento, codigo, tramos) {
+        const zona = document.createElement("div");
+        zona.className = "descarga-circulares no-exportar";
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "boton boton-exportar";
+        boton.textContent = "Descargar circulares (ZIP)";
+        const aviso = document.createElement("span");
+        aviso.className = "aviso-descarga";
+        aviso.setAttribute("role", "status");
+        if (!tramos || !tramos.asiste_entregada) {
+            boton.disabled = true;
+            boton.title = "Nadie de esta sección ha entregado la circular";
+        }
+        boton.onclick = () => {
+            boton.disabled = true;
+            aviso.textContent = "Preparando el ZIP…";
+            fetch("api/archivo.php?tipo=zip&evento=" + encodeURIComponent(evento.id) +
+                "&seccion=" + encodeURIComponent(codigo))
+                .then((respuesta) => {
+                    if (!respuesta.ok) {
+                        return respuesta.text().then((mensaje) => {
+                            throw new Error(mensaje || "No se pudo descargar el ZIP");
+                        });
+                    }
+                    const entregadas = Number(respuesta.headers.get("X-Circulares-Entregadas") || 0);
+                    const faltan = Number(respuesta.headers.get("X-Circulares-Faltan") || 0);
+                    const nombre = (respuesta.headers.get("Content-Disposition") || "")
+                        .match(/filename="([^"]+)"/);
+                    return respuesta.blob().then((contenido) => {
+                        const enlace = document.createElement("a");
+                        enlace.href = URL.createObjectURL(contenido);
+                        enlace.download = nombre ? nombre[1] : "circulares.zip";
+                        document.body.appendChild(enlace);
+                        enlace.click();
+                        enlace.remove();
+                        // Se libera después: si se libera en el acto, algún navegador cancela la descarga.
+                        setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
+                        aviso.textContent = entregadas + (entregadas === 1 ? " circular" : " circulares") +
+                            " en el ZIP" + (faltan ? "; faltan " + faltan + " por entregar." : ".");
+                    });
+                })
+                .catch((error) => {
+                    aviso.textContent = error.message;
+                })
+                .finally(() => {
+                    boton.disabled = false;
+                });
+        };
+        zona.append(boton, aviso);
+        return zona;
     }
 
     // El nombre de la tabla (lector de pantalla y título al exportar) indica la sección elegida.

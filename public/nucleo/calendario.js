@@ -528,6 +528,9 @@ class IngeriarCalendario {
                             }
 
                             asistencia.archivo_entrega = true;
+                            // E-22: una circular nueva vuelve a estar pendiente de revisar.
+                            asistencia.estado_circular = "pendiente";
+                            asistencia.observaciones_circular = null;
                             actualizarEntrega();
                         }).catch((error) => {
                             entrega.append(" " + error.message);
@@ -541,6 +544,14 @@ class IngeriarCalendario {
                         archivo.textContent = " Ver entrega";
                         archivo.target = "_blank";
                         entrega.appendChild(archivo);
+                        // E-22 (parte 2): resultado de la revisión del monitor.
+                        const revision = document.createElement("p");
+                        revision.className = "revision-circular revision-circular-" + asistencia.estado_circular;
+                        revision.textContent = {
+                            revisado: "Circular correcta",
+                            corregir: "A corregir: " + (asistencia.observaciones_circular || ""),
+                        }[asistencia.estado_circular] || "Pendiente de revisar";
+                        entrega.appendChild(revision);
                     }
                 };
                 actualizarEntrega();

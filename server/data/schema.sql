@@ -260,11 +260,19 @@ CREATE TABLE IF NOT EXISTS educandos_asistencias (
     id_evento INT UNSIGNED NOT NULL,
     estado ENUM('pendiente', 'si', 'no') NOT NULL DEFAULT 'pendiente',
     archivo_entrega VARCHAR(255),
+    -- E-22: revisión de la circular entregada (como documentos_educando). Al volver a
+    -- subirla, vuelve a «pendiente».
+    estado_circular ENUM('pendiente', 'revisado', 'corregir') NOT NULL DEFAULT 'pendiente',
+    observaciones_circular VARCHAR(255) NULL,
+    circular_revisada_por INT UNSIGNED NULL,
+    circular_revisada_en DATETIME NULL,
     UNIQUE KEY unique_educando_asistencia (id_educando, id_evento),
     FOREIGN KEY (id_educando) REFERENCES educandos(id)
         ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (id_evento) REFERENCES eventos(id)
-        ON DELETE CASCADE ON UPDATE CASCADE
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (circular_revisada_por) REFERENCES usuarios(id)
+        ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 -- Galería de fotografías (E-03). El archivo se guarda en storage/galeria/ con un

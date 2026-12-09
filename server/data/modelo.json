@@ -370,6 +370,44 @@
                     "sin_signo": false,
                     "defecto": null,
                     "longitud": 255
+                },
+                {
+                    "nombre": "estado_circular",
+                    "tipo": "ENUM",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "pendiente",
+                    "valores": [
+                        "pendiente",
+                        "revisado",
+                        "corregir"
+                    ]
+                },
+                {
+                    "nombre": "observaciones_circular",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "circular_revisada_por",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "circular_revisada_en",
+                    "tipo": "DATETIME",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
                 }
             ],
             "clave_primaria": [
@@ -396,6 +434,14 @@
                     "tabla": "eventos",
                     "referencia": "id",
                     "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "circular_revisada_por",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
                     "al_actualizar": "CASCADE",
                     "nombre": null
                 }

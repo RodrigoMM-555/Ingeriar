@@ -105,13 +105,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('No se pudo guardar el archivo');
     }
 
+    // E-22: si ya había una circular, el archivo anterior se borra al guardar la nueva.
+    $anteriorStmt = $db->prepare(
+        'SELECT archivo_entrega FROM educandos_asistencias WHERE id_educando = ? AND id_evento = ?'
+    );
+    $anteriorStmt->execute([$educandoId, $eventoId]);
+    $anterior = $anteriorStmt->fetchColumn();
+
     $stmt = $db->prepare(
         "INSERT INTO educandos_asistencias
             (id_educando, id_evento, estado, archivo_entrega)
          VALUES (?, ?, 'si', ?)
-         ON DUPLICATE KEY UPDATE archivo_entrega = VALUES(archivo_entrega)"
+         ON DUPLICATE KEY UPDATE archivo_entrega = VALUES(archivo_entrega),
+            -- E-22: una circular nueva hay que volver a revisarla.
+            estado_circular = 'pendiente', observaciones_circular = NULL,
+            circular_revisada_por = NULL, circular_revisada_en = NULL"
     );
     $stmt->execute([$educandoId, $eventoId, $rutaRelativa]);
+    $base = realpath(__DIR__ . '/../../storage/documentos');
+    $rutaAnterior = $anterior && $base !== false ? realpath($base . '/' . ltrim($anterior, '/')) : false;
+    if ($rutaAnterior && str_starts_with($rutaAnterior, $base . DIRECTORY_SEPARATOR)
+        && is_file($rutaAnterior) && $rutaAnterior !== realpath($destino)) {
+        unlink($rutaAnterior);
+    }
     registrarAcceso($db, $usuario, 'subir', 'entrega', $educandoId, 'evento ' . $eventoId);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['ok' => true, 'nombre' => $rutaRelativa]);
@@ -121,6 +137,90 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($eventoId < 1) {
     http_response_code(400);
     exit('Evento no válido');
+}
+
+// E-22 (parte 2): todas las circulares entregadas de una sección para un evento, en un ZIP
+// con el nombre de cada educando. Las cabeceras X-Circulares-* dicen cuántas van y cuántas
+// faltan (educandos que asisten sin haberla entregado).
+if ($tipo === 'zip') {
+    if (!tienePermiso('documentos.ver_todos')) {
+        http_response_code(403);
+        exit('No tienes permisos para descargar las circulares');
+    }
+    if (!class_exists('ZipArchive')) {
+        http_response_code(501);
+        exit('El servidor no tiene la extensión zip de PHP (php-zip). Pide al administrador que la instale.');
+    }
+    $seccionPedida = (string) ($_GET['seccion'] ?? '');
+    $eventoStmt = $db->prepare('SELECT nombre, circular FROM eventos WHERE id = ?');
+    $eventoStmt->execute([$eventoId]);
+    $evento = $eventoStmt->fetch();
+    if (!$evento || !$evento['circular']) {
+        http_response_code(404);
+        exit('El evento no existe o no lleva circular');
+    }
+    // Misma sección que en la vista de asistencia (catálogo activo, edad de hoy).
+    $secciones = $db->query(
+        'SELECT codigo, edad_minima, edad_maxima FROM secciones WHERE activo = 1 ORDER BY orden, nombre'
+    )->fetchAll();
+    $stmt = $db->prepare(
+        "SELECT e.id, e.nombre, e.apellidos, e.naz, ea.archivo_entrega
+         FROM educandos e
+         JOIN educandos_asistencias ea ON ea.id_educando = e.id AND ea.id_evento = ? AND ea.estado = 'si'
+         WHERE e.fecha_baja IS NULL
+         ORDER BY e.apellidos, e.nombre"
+    );
+    $stmt->execute([$eventoId]);
+    $base = realpath(__DIR__ . '/../../storage/documentos');
+    $archivos = [];
+    $faltan = 0;
+    foreach ($stmt->fetchAll() as $fila) {
+        $seccion = seccionDeEducandoConCatalogo($fila['naz'], $secciones) ?: 'sin_seccion';
+        if ($seccion !== $seccionPedida) {
+            continue;
+        }
+        $ruta = $fila['archivo_entrega'] && $base !== false
+            ? realpath($base . '/' . ltrim($fila['archivo_entrega'], '/'))
+            : false;
+        if ($ruta === false || !is_file($ruta) || !str_starts_with($ruta, $base . DIRECTORY_SEPARATOR)) {
+            $faltan++;
+            continue;
+        }
+        // «Apellidos, Nombre.pdf», solo con letras, números, espacios y signos sencillos.
+        $nombre = trim(preg_replace('/[^\p{L}\p{N} .,_-]+/u', '', $fila['apellidos'] . ', ' . $fila['nombre']));
+        $nombre = ($nombre !== '' ? $nombre : 'educando-' . $fila['id']);
+        $extension = pathinfo($ruta, PATHINFO_EXTENSION);
+        if (isset($archivos[$nombre . '.' . $extension])) {
+            $nombre .= ' (' . $fila['id'] . ')';
+        }
+        $archivos[$nombre . '.' . $extension] = $ruta;
+    }
+    if (!$archivos) {
+        http_response_code(404);
+        exit('No hay circulares entregadas en esta sección' . ($faltan ? " (faltan $faltan)" : ''));
+    }
+    $temporal = tempnam(sys_get_temp_dir(), 'ingeriar-zip-');
+    $zip = new ZipArchive();
+    if ($temporal === false || $zip->open($temporal, ZipArchive::OVERWRITE) !== true) {
+        http_response_code(500);
+        exit('No se pudo preparar el ZIP');
+    }
+    foreach ($archivos as $nombre => $ruta) {
+        $zip->addFile($ruta, $nombre);
+    }
+    $zip->close();
+    registrarAcceso($db, $usuario, 'descargar', 'circulares', null,
+        'evento ' . $eventoId . ', sección ' . $seccionPedida . ': ' . count($archivos) . ' circulares');
+    $nombreZip = 'circulares-' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $evento['nombre']) ?: 'evento')), '-')
+        . '-' . preg_replace('/[^a-z0-9_]/', '', $seccionPedida) . '.zip';
+    header('Content-Type: application/zip');
+    header('Content-Length: ' . filesize($temporal));
+    header('Content-Disposition: attachment; filename="' . $nombreZip . '"');
+    header('X-Circulares-Entregadas: ' . count($archivos));
+    header('X-Circulares-Faltan: ' . $faltan);
+    readfile($temporal);
+    unlink($temporal);
+    exit;
 }
 
 $stmt = $db->prepare(

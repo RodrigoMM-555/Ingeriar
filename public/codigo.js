@@ -57,6 +57,7 @@ const calendario = new IngeriarCalendario({
 const asistenciaEvento = new IngeriarAsistenciaEvento({
     utilidades,
     dashboard,
+    documentos,
     exportacion,
     contenedor: "main > section",
     alVolver: function () {

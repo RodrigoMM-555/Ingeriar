@@ -190,6 +190,9 @@ try {
                 'en_uso' => $enUso,
                 'puede_instalar' => !$enUso || puedeReinstalar(),
                 'token_requerido' => tokenRequerido() !== '',
+                // E-22: extensiones opcionales que faltan (la aplicación funciona sin ellas,
+                // pero alguna función avisa de que no está disponible).
+                'extensiones_faltan' => class_exists('ZipArchive') ? [] : ['zip'],
                 'semillas' => array_map(fn($codigo, $semilla) => ['codigo' => $codigo, 'nombre' => $semilla['nombre']],
                     array_keys(SEMILLAS), SEMILLAS),
             ]);

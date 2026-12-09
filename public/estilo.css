@@ -2155,6 +2155,73 @@ body.modal-abierto{
     color:var(--color-peligro);
 }
 
+/* E-22 (parte 2): estados de la revisión de la circular */
+.tabla-asistencia-evento .circular-pendiente{
+    font-style:italic;
+    color:var(--color_secundario);
+}
+
+.tabla-asistencia-evento .circular-revisado{
+    font-weight:600;
+    color:var(--color_exito);
+}
+
+.tabla-asistencia-evento .circular-corregir{
+    font-weight:600;
+    color:#d97706;
+}
+
+/* Lo que hay que corregir, debajo del estado (también en la ficha del dashboard del tutor) */
+.observaciones-circular,
+.observaciones-pendiente{
+    display:block;
+    font-weight:400;
+    font-size:12px;
+    color:#252525;
+}
+
+.acciones-circular{
+    white-space:nowrap;
+    text-align:right;
+}
+
+.acciones-circular .boton-icono + .boton-icono{
+    margin-left:4px;
+}
+
+.descarga-circulares{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px 12px;
+    margin-left:auto;
+}
+
+.aviso-descarga{
+    font-size:13px;
+    color:var(--color_secundario);
+}
+
+/* Resultado de la revisión en la ventana de asistencia del tutor */
+.revision-circular{
+    margin:6px 0 0;
+    font-size:13px;
+    font-style:italic;
+    color:var(--color_secundario);
+}
+
+.revision-circular-revisado{
+    font-style:normal;
+    font-weight:600;
+    color:var(--color_exito);
+}
+
+.revision-circular-corregir{
+    font-style:normal;
+    font-weight:600;
+    color:#d97706;
+}
+
 
 /* ==================== DASHBOARD ==================== */
 
@@ -4129,9 +4196,15 @@ tr.fila-baja td{
     }
 
     /* Los estados se distinguen sin color: «Sin responder» en cursiva, «Falta» en negrita */
-    .tabla-asistencia-evento .circular-falta{
+    .tabla-asistencia-evento .circular-falta,
+    .tabla-asistencia-evento .circular-corregir{
         color:#000 !important;
         font-weight:700;
+    }
+
+    .tabla-asistencia-evento .circular-pendiente,
+    .tabla-asistencia-evento .circular-revisado{
+        color:#000 !important;
     }
 
     a{

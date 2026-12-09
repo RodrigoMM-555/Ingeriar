@@ -342,6 +342,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   deja pendiente, pero el permiso anterior se mantiene hasta que se revise el nuevo).
 - Interfaz: la tabla de educandos muestra una columna por permiso con ✓ (sí), ✗ (no) o — (sin datos). Se ven con el permiso
   que ya da acceso a esa tabla.
+- También añade sus cuatro columnas de permisos a la vista de asistencia de un evento (E-22). Se pasó aquí desde E-22
+  parte 2 (2026-12-09), porque esa vista ya está hecha y la parte que falta es la de este encargo.
 - Aceptación: revisar la hoja de inscripción rellena los cuatro permisos; revisar una circular específica solo cambia el
   suyo; la última revisión prevalece; un educando sin documentos revisados muestra «—»; borrar un educando borra sus
   permisos; pruebas automáticas nuevas.
@@ -364,7 +366,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   revisado_por, revisado_en), con clave única (id_evento, id_educando) y el mismo flujo pendiente / revisado / corregir de
   `documentos_educando`. No se reutiliza esa tabla porque tiene clave única (id_educando, codigo_documento).
 - Plazo: el mismo plazo de respuesta del evento (E-18) (propuesta, a confirmar).
-- Aparece como columna en la vista de monitores del evento (E-22).
+- Aparece como columna en la vista de monitores del evento (E-22): la añade este encargo (se pasó aquí desde E-22
+  parte 2 el 2026-12-09), con los mismos iconos de ver, descargar y revisar que la circular de participación.
 - Aceptación: un tutor entrega la autorización de ausencia de un evento solo para sus educandos; puede entregar una para otro
   evento; el monitor la revisa; ya no aparece entre las fichas permanentes; fuera de plazo el servidor la rechaza;
   pruebas automáticas nuevas.
@@ -408,14 +411,17 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     «Falta»; «—» si no asiste). No muestra el estado de revisión. Al pulsar una sección en la gráfica se ve su detalle
     y la tabla se filtra a esa sección. Se puede exportar (imprimir, HTML, CSV, JSON) con el filtro aplicado, porque
     es habitual pasársela a los tutores. Permiso `asistencia.ver_todas`.
-  - **Parte 2** (pendiente): ZIP de circulares por sección (`php-zip`), estado de revisión de la circular (migración),
-    columnas de autorización de ausencia (E-21) y permisos (E-20), y ver y descargar cada circular.
+  - **Parte 2** (hecha, 2026-12-09): ZIP de circulares por sección (`php-zip`), estado de revisión de la circular
+    (migración) y ver y descargar cada circular. Las columnas de autorización de ausencia y de permisos pasan a E-21 y
+    E-20, que las añadirán a esta vista. Decisiones del usuario: la columna Circular muestra el estado («Falta», «Por
+    revisar», «Correcta», «A corregir» o «—») y se exporta; las acciones van en iconos aparte que no se exportan; el
+    tutor ve «Circular a corregir» con las observaciones en su dashboard y en la ventana de asistencia.
   - Ajustes de la parte 1 (2026-12-09): se abre al pulsar el evento; tabla con el buscador y el orden de las tablas
     generales (`IngeriarTablaComun`); un evento de una sola sección abre directamente su detalle; listas del detalle
     más claras. Impresión mejorada con estilos de impresión para toda la aplicación (opción 1, rama
     `feat/E-27-estilos-impresion`); la opción 2 (informe propio para imprimir) queda por si hace falta.
-- Estado: parte 1 fusionada en main local (rama `feat/E-22-vista-asistencia-evento`), falta el push; parte 2
-  pendiente
+- Estado: hecho. Parte 1 en main local (rama `feat/E-22-vista-asistencia-evento`); parte 2 en la rama
+  `feat/E-22-parte2-revision-zip`. Falta el push y probar el ZIP con `php-zip` instalado (MAN-82).
 
 ## E-23 · Calendario con eventos multidía continuos
 - Requisitos: RF-03, RNF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (eventos).
@@ -609,6 +615,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Lista de comprobación para el primer arranque: comandos para verificar cada dependencia, orden de instalación y cómo
     pasar las pruebas automáticas.
   - Marca de lo que depende de encargos aún sin hacer (por ejemplo `php-zip` para E-22).
+  - `php-zip` (E-22, 2026-12-09): ya lo usa la descarga de circulares por sección (`archivo.php?tipo=zip`); sin él
+    responde 501 con un mensaje claro y el instalador muestra un aviso (`extensiones_faltan` en la acción `estado`).
+    Instalación: `sudo apt install php-zip` y reiniciar Apache.
 - Debe mantenerse al día: cada encargo que añada una dependencia nueva la anota aquí.
 - Aceptación: un servidor Ubuntu limpio se puede dejar listo solo con ese documento; las dependencias coinciden con lo que
   el código usa realmente (revisado con `git grep`); el instalador avisa si falta alguna extensión.

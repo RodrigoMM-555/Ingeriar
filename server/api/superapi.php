@@ -105,7 +105,10 @@ function estadoAsistenciaEvento(PDO $db, array $evento, array $convocatorias): a
          ORDER BY apellidos, nombre'
     )->fetchAll();
     $respuestas = [];
-    $stmt = $db->prepare('SELECT id_educando, estado, archivo_entrega FROM educandos_asistencias WHERE id_evento = ?');
+    $stmt = $db->prepare(
+        'SELECT id_educando, estado, archivo_entrega, estado_circular, observaciones_circular
+         FROM educandos_asistencias WHERE id_evento = ?'
+    );
     $stmt->execute([$evento['id']]);
     foreach ($stmt->fetchAll() as $respuesta) {
         $respuestas[(int) $respuesta['id_educando']] = $respuesta;
@@ -132,12 +135,22 @@ function estadoAsistenciaEvento(PDO $db, array $evento, array $convocatorias): a
         $secciones[$seccion] ??= ['asiste_entregada' => 0, 'asiste_sin_circular' => 0, 'pendiente' => 0, 'no' => 0];
         $secciones[$seccion][$grupo]++;
         $detalle[$seccion][$grupo][] = trim($educando['nombre'] . ' ' . $educando['apellidos']);
+        // E-22 (parte 2): estado de la circular para la tabla: null (no hace falta),
+        // falta, pendiente (por revisar), revisado o corregir.
+        $circular = match (true) {
+            $entregada === null => null,
+            $entregada === false => 'falta',
+            default => $respuesta['estado_circular'],
+        };
         $filas[] = [
+            'id' => (int) $educando['id'],
             'nombre' => $educando['nombre'],
             'apellidos' => $educando['apellidos'],
             'seccion' => $seccion,
             'asistencia' => $estado,
             'circular_entregada' => $entregada,
+            'circular' => $circular,
+            'observaciones_circular' => $circular === 'corregir' ? $respuesta['observaciones_circular'] : null,
         ];
     }
     return ['secciones' => $secciones, 'detalle' => $detalle, 'educandos' => $filas];
@@ -436,7 +449,8 @@ switch ($ruta) {
         if (tienePermiso('asistencia.responder_propios')) {
             // Pendientes del tutor (2026-11-17): eventos de este mes que aún no han terminado,
             // de la sección de cada uno de sus educandos, en los que falta confirmar la
-            // asistencia o, si va y el evento lleva circular, falta entregarla.
+            // asistencia o, si va y el evento lleva circular, falta entregarla o hay que
+            // corregirla (E-22, con las observaciones del monitor).
             $inicioMes = (new DateTimeImmutable('first day of this month'))->format('Y-m-d');
             $finMes = (new DateTimeImmutable('first day of next month'))->format('Y-m-d');
             $eventosMes = $consultarTodos(
@@ -454,7 +468,8 @@ switch ($ruta) {
                 }
                 $respuestas = [];
                 foreach ($consultarTodos(
-                    'SELECT id_evento, estado, archivo_entrega FROM educandos_asistencias WHERE id_educando = ?',
+                    'SELECT id_evento, estado, archivo_entrega, estado_circular, observaciones_circular
+                     FROM educandos_asistencias WHERE id_educando = ?',
                     [$educando->id]
                 ) as $respuesta) {
                     $respuestas[(int) $respuesta['id_evento']] = $respuesta;
@@ -476,6 +491,7 @@ switch ($ruta) {
                     $motivo = match (true) {
                         $estado === 'pendiente' => 'confirmar',
                         $estado === 'si' && $circular && !$respuesta['archivo_entrega'] => 'documentacion',
+                        $estado === 'si' && $circular && $respuesta['estado_circular'] === 'corregir' => 'corregir',
                         default => null,
                     };
                     if ($motivo === null) {
@@ -484,6 +500,7 @@ switch ($ruta) {
                     $pendientes[] = [
                         'motivo' => $motivo,
                         'circular' => $circular,
+                        'observaciones' => $motivo === 'corregir' ? $respuesta['observaciones_circular'] : null,
                         'educando' => trim($educando->nombre . ' ' . $educando->apellidos),
                         'nombre' => $educando->nombre,
                         'seccion' => $seccion,
@@ -542,7 +559,7 @@ switch ($ruta) {
                         educ.id AS educando_id,
                         educ.nombre, educ.apellidos, educ.naz,
                         COALESCE(ea.estado, 'pendiente') AS estado,
-                        ea.archivo_entrega
+                        ea.archivo_entrega, ea.estado_circular, ea.observaciones_circular
                  FROM usuarios_educandos ue
                  JOIN educandos educ ON educ.id = ue.id_educando
                  JOIN eventos e ON e.id = ?
@@ -1543,6 +1560,12 @@ switch ($ruta) {
                 'desde' => $ventana['desde']?->format('Y-m-d H:i:s'),
                 'hasta' => $ventana['hasta']->format('Y-m-d H:i:s'),
                 'abierto' => $ventana['abierta'],
+            ],
+            // E-22 (parte 2): qué puede hacer con las circulares (la vista solo pinta los
+            // iconos; archivo.php y documentos.php vuelven a comprobarlo).
+            'permisos' => [
+                'ver_circulares' => tienePermiso('documentos.ver_todos'),
+                'revisar_circulares' => tienePermiso('documentos.revisar'),
             ],
         ] + estadoAsistenciaEvento($db, $evento, $convocatorias));
 

@@ -169,7 +169,9 @@ class IngeriarDashboard {
     // fuera; al pulsar una sección se ve su detalle con los nombres de cada tramo. La usan el
     // dashboard y la vista de asistencia del evento (E-22), que pasa alCambiarSeccion para
     // filtrar su tabla (recibe el código de la sección, o null al volver a todas).
-    crearGraficaAsistencia(datos, alCambiarSeccion = null) {
+    // accionesSeccion(codigo), opcional, devuelve un elemento para la cabecera del detalle de
+    // una sección (p. ej., la descarga de sus circulares en la vista de asistencia, E-22).
+    crearGraficaAsistencia(datos, alCambiarSeccion = null, accionesSeccion = null) {
         const conCircular = Boolean(datos.evento.circular);
         const etiquetas = conCircular
             ? ["Asiste y entregó", "Asiste sin circular", "Sin responder", "No asiste"]
@@ -234,6 +236,10 @@ class IngeriarDashboard {
             muestra.style.background = grupo.color;
             titulo.append(muestra, grupo.nombre);
             cabecera.append(volver, titulo);
+            const acciones = accionesSeccion ? accionesSeccion(codigo) : null;
+            if (acciones) {
+                cabecera.appendChild(acciones);
+            }
             const partes = etiquetas.map((etiqueta, posicion) => ({
                 nombre: etiqueta,
                 color: grupo.tonos[posicion],
@@ -413,12 +419,24 @@ class IngeriarDashboard {
                 // Dentro de una familia basta el nombre; el completo, al pasar el ratón.
                 const educando = document.createElement("strong");
                 educando.textContent = pendiente.nombre || pendiente.educando;
-                ficha.title = (this.alAbrirPendiente
-                    ? (pendiente.motivo === "confirmar" ? "Confirmar asistencia de " : "Entregar la circular de ")
-                    : "") + pendiente.educando;
-                ficha.append(educando, pendiente.motivo === "confirmar"
-                    ? etiqueta("Confirmar asistencia", "etiqueta-confirmar")
-                    : etiqueta("Falta la circular", "etiqueta-falta-documentacion"));
+                const acciones = {
+                    confirmar: "Confirmar asistencia de ",
+                    documentacion: "Entregar la circular de ",
+                    corregir: "Corregir la circular de ",
+                };
+                ficha.title = (this.alAbrirPendiente ? acciones[pendiente.motivo] : "") + pendiente.educando;
+                ficha.append(educando, {
+                    confirmar: () => etiqueta("Confirmar asistencia", "etiqueta-confirmar"),
+                    documentacion: () => etiqueta("Falta la circular", "etiqueta-falta-documentacion"),
+                    corregir: () => etiqueta("Circular a corregir", "etiqueta-falta-documentacion"),
+                }[pendiente.motivo]());
+                // E-22 (parte 2): qué ha pedido corregir el monitor.
+                if (pendiente.motivo === "corregir" && pendiente.observaciones) {
+                    const observaciones = document.createElement("span");
+                    observaciones.className = "observaciones-pendiente";
+                    observaciones.textContent = pendiente.observaciones;
+                    ficha.appendChild(observaciones);
+                }
                 hijos.appendChild(ficha);
             });
             tarjeta.append(cabecera, hijos);

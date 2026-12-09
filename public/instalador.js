@@ -492,6 +492,12 @@ peticion("estado").then((estado) => {
     texto.textContent = estado.en_uso
         ? "La aplicación ya está en uso: estás reinstalando como administrador (las tablas existentes no se borran)."
         : "Instalación nueva.";
+    // E-22: sin php-zip no se pueden descargar las circulares de una sección en un ZIP.
+    if ((estado.extensiones_faltan || []).includes("zip")) {
+        texto.after(crear("p", {className: "aviso-error", textContent: "Falta la extensión zip de PHP " +
+            "(paquete php-zip): no se podrán descargar las circulares en un ZIP. Instálala y " +
+            "reinicia Apache; el resto de la aplicación funciona igual."}));
+    }
     pintar();
 }).catch((error) => {
     document.querySelector("#estado-instalador").textContent = error.message;
