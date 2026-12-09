@@ -28,7 +28,25 @@ const graficas = DarkorangeGraficas;
 const dashboard = new IngeriarDashboard({
     utilidades,
     graficas,
-    exportacion
+    exportacion,
+    // E-27: un pendiente del tutor abre la ventana de asistencia de su evento sobre el
+    // dashboard; al cerrarla, el dashboard se recarga para quitar lo ya resuelto.
+    alAbrirPendiente: function (eventoId) {
+        return utilidades.obtenerJson("api/superapi.php?ruta=tabla&tabla=eventos")
+            .then((datos) => {
+                const evento = (datos.registros || []).find((registro) => String(registro.id) === String(eventoId));
+                if (!evento) {
+                    throw new Error("No se encuentra el evento.");
+                }
+                formulario.alCerrar = () => {
+                    if (vistaActual === "dashboard") {
+                        dashboard.render();
+                    }
+                };
+                return calendario.mostrarAsistencias(evento);
+            })
+            .catch((error) => alert(error.message));
+    }
 });
 const calendario = new IngeriarCalendario({
     utilidades,

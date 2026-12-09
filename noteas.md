@@ -815,6 +815,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-27 documentación y pendientes)
+
+- Ventana de documentación con título y pestañas fijos; solo se desplaza el panel.
+- Los pendientes del tutor en el dashboard abren la ventana de asistencia del evento.
+
 ### 2026-12-09 (corrección: responsables apilados en facturas)
 
 - Los responsables de una columna de facturas se apilan arriba y no se mueven al abrirlos.

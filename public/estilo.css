@@ -154,6 +154,24 @@
     color:#252525;
 }
 
+/* E-27: la ficha es un botón que abre la ventana de asistencia del evento */
+button.pendiente-tutor{
+    font:inherit;
+    text-align:left;
+    transition:transform .15s, filter .15s;
+}
+
+button.pendiente-tutor:hover{
+    transform:scale(1.03);
+    filter:brightness(0.95);
+}
+
+@media (prefers-reduced-motion:reduce){
+    button.pendiente-tutor:hover{
+        transform:none;
+    }
+}
+
 .etiqueta-pendiente{
     padding:2px 8px;
     border-radius:999px;
@@ -1637,6 +1655,36 @@ body.modal-abierto{
 
 #modal-formulario-titulo{
     margin:0 35px 20px 0;
+}
+
+/* E-27: en la ventana de documentación del educando el título y las pestañas quedan fijos
+   arriba y solo se desplaza el panel de la pestaña. La ventana deja de desplazarse entera
+   (así la × tampoco se va) y el contenedor reparte el alto: cabecera fija y panel con su
+   propia barra. :has() limita el cambio a esta ventana sin clases que haya que quitar. */
+.modal-dialogo:has(.pestanas-documentos){
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+#contenedor-formulario:has(> .pestanas-documentos){
+    display:flex;
+    flex-direction:column;
+    flex:1 1 auto;
+    min-height:0;
+}
+
+#contenedor-formulario > .pestanas-documentos ~ [role="tabpanel"]{
+    flex:1 1 auto;
+    min-height:0;
+    overflow:auto;
+    /* Hueco para que el anillo de foco no quede recortado por el borde del panel */
+    margin:0 -4px;
+    padding:4px;
+}
+
+#contenedor-formulario > .pestanas-documentos ~ [role="tabpanel"][hidden]{
+    display:none;
 }
 
 

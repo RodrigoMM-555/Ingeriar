@@ -15,6 +15,31 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Cabecera fija en la documentación y pendientes del dashboard pulsables
+- Rama / commit: `feat/E-27-documentacion-y-pendientes`
+- Qué se ha hecho:
+  - En la ventana de documentación del educando, el título y las pestañas quedan fijos arriba y solo se desplaza el
+    panel de la pestaña abierta.
+  - En el dashboard del tutor, cada pendiente («Confirmar asistencia» o «Falta la circular») es un botón que abre la
+    ventana de asistencia de ese evento, donde se confirma y se sube la circular. Al cerrarla, el dashboard se recarga y
+    desaparece lo ya resuelto.
+- Archivos creados o modificados: `public/estilo.css`, `public/nucleo/dashboard.js`, `public/nucleo/formulario.js`,
+  `public/codigo.js`, `public/index.html`, `public/login.html`, `public/instalador.html` (versión `?v=20261209o`),
+  `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Documentación: la ventana pasa a columna flex sin desplazamiento propio y el panel (`role="tabpanel"`) tiene su
+    propia barra. Se aplica con `:has(.pestanas-documentos)`, así no afecta a las demás ventanas que usan el mismo
+    modal ni deja clases que limpiar. La × deja de irse con el desplazamiento.
+  - Pendientes: el dashboard recibe un `alAbrirPendiente` desde `codigo.js`, que busca el evento y llama a
+    `calendario.mostrarAsistencias()`; se reutiliza la ventana del calendario en vez de duplicarla. `formulario.cerrar()`
+    admite un aviso de un solo uso (`alCerrar`) para recargar el dashboard. Las fichas son `button` (se pueden usar con
+    teclado) con el mismo crecimiento al pasar el ratón que el resto de botones.
+- Requisitos que cubre (RF/RNF): RF-02, RF-03, RNF de usabilidad.
+- Cómo probarlo (pasos): abrir la documentación de un educando con muchas fichas y desplazar (MAN-75); como tutor,
+  pulsar un pendiente del dashboard, confirmar o subir la circular y cerrar (MAN-76).
+- Impacto en la memoria (apartados que habría que revisar): dashboard del tutor, documentación del educando.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-33 (corrección) · Responsables siempre apilados en las columnas de facturas
 - Rama / commit: `fix/E-33-apilar-responsables`
 - Qué se ha hecho: con pocos responsables, sus desplegables se repartían por la altura de la columna y, al abrir uno,

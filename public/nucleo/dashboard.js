@@ -1,11 +1,13 @@
 class IngeriarDashboard {
-    constructor({contenedor = "section", utilidades, graficas, exportacion}) {
+    constructor({contenedor = "section", utilidades, graficas, exportacion, alAbrirPendiente = null}) {
         this.contenedor = typeof contenedor === "string"
             ? document.querySelector(contenedor)
             : contenedor;
         this.utilidades = utilidades;
         this.graficas = graficas;
         this.exportacion = exportacion;
+        // Abre la ventana de asistencia de un evento (la pone codigo.js con el calendario).
+        this.alAbrirPendiente = alAbrirPendiente;
     }
 
     nombreSeccion(codigo) {
@@ -362,13 +364,21 @@ class IngeriarDashboard {
             const hijos = document.createElement("div");
             hijos.className = "educandos-evento-pendiente";
             delEvento.forEach((pendiente) => {
-                const ficha = document.createElement("div");
+                // E-27: cada ficha es un botón que abre la ventana de asistencia del evento, donde
+                // se confirma la asistencia y se entrega la circular.
+                const ficha = document.createElement(this.alAbrirPendiente ? "button" : "div");
+                if (this.alAbrirPendiente) {
+                    ficha.type = "button";
+                    ficha.addEventListener("click", () => this.alAbrirPendiente(pendiente.evento_id));
+                }
                 // Mismo color de fondo que las filas de la sección en la tabla de educandos.
                 ficha.className = "pendiente-tutor fila-seccion-" + pendiente.seccion;
                 // Dentro de una familia basta el nombre; el completo, al pasar el ratón.
                 const educando = document.createElement("strong");
                 educando.textContent = pendiente.nombre || pendiente.educando;
-                ficha.title = pendiente.educando;
+                ficha.title = (this.alAbrirPendiente
+                    ? (pendiente.motivo === "confirmar" ? "Confirmar asistencia de " : "Entregar la circular de ")
+                    : "") + pendiente.educando;
                 ficha.append(educando, pendiente.motivo === "confirmar"
                     ? etiqueta("Confirmar asistencia", "etiqueta-confirmar")
                     : etiqueta("Falta la circular", "etiqueta-falta-documentacion"));

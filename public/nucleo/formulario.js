@@ -174,6 +174,12 @@ class IngeriarFormulario {
             this.ultimoElementoActivo.focus();
         }
         this.ultimoElementoActivo = null;
+        // Aviso de un solo uso para quien abrió la ventana (p. ej., el dashboard, E-27).
+        if (this.alCerrar) {
+            const alCerrar = this.alCerrar;
+            this.alCerrar = null;
+            alCerrar();
+        }
     }
 
     obtenerColumnas() {

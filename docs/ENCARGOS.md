@@ -517,7 +517,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   educandos con los usuarios relacionados (rama `feat/E-27-detalle-educandos`). «Descargar imagen» de las facturas
   pagadas con tamaño normal (rama `feat/E-27-boton-factura`). Se quita el título «Educandos activos» (rama
   `feat/E-27-sin-caption`). Corregida la columna «relacionados» que salía de más en educandos (rama
-  `fix/E-27-columna-relacionados`).
+  `fix/E-27-columna-relacionados`). Cabecera fija en la ventana de documentación y pendientes del dashboard que
+  abren la ventana de asistencia (rama `feat/E-27-documentacion-y-pendientes`).
 - Estado: en curso (parte 1 hecha)
 
 ## E-28 · Circulares de evento prerrellenadas
