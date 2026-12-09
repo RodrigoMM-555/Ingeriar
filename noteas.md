@@ -830,6 +830,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-27 educandos de cada usuario)
+
+- La fila desplegable «▸ Datos» de los usuarios muestra, debajo del DNI y el domicilio, los
+  educandos relacionados y la relación (los de baja, marcados). Solo con `usuarios.gestionar`.
+
 ### 2026-12-09 (E-22 botón de ZIP siempre visible)
 
 - El botón de ZIP se ve siempre con `documentos.ver_todos`; desactivado y con el motivo si

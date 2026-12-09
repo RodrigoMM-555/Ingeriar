@@ -236,7 +236,7 @@ class IngeriarTabla {
             !(this.tabla === "facturas" &&
                 ["responsable_id", "imagen_factura"].includes(nombre)) &&
             !(this.tabla === "usuarios" &&
-                ["roles_codigos", "rol_basico", "puede_tener_facturas",
+                ["roles_codigos", "rol_basico", "puede_tener_facturas", "educandos_vinculados",
                     ...this.datosPersonales.map(([campo]) => campo)].includes(nombre)) &&
             // E-24: la edad se muestra junto a la fecha de nacimiento, no en su columna.
             // E-27: los usuarios relacionados van en la fila desplegable «▸ Datos».
@@ -358,9 +358,20 @@ class IngeriarTabla {
             // solo los envía a quien gestiona usuarios.
             if (this.tabla === "usuarios" &&
                 this.datosPersonales.some(([campo]) => campo in registro)) {
-                fila.filaDetalle = this.crearFilaDetalle(
-                    this.crearDatosPersonales(registro), nombres.length + 1
-                );
+                const contenido = document.createElement("div");
+                contenido.appendChild(this.crearDatosPersonales(registro));
+                // E-27: debajo, los educandos relacionados y su relación.
+                if (Array.isArray(registro.educandos_vinculados)) {
+                    contenido.appendChild(this.crearListaRelacionados(
+                        registro.educandos_vinculados.map((vinculado) => ({
+                            nombre: vinculado.nombre + (vinculado.baja ? " (baja)" : ""),
+                            relacion: vinculado.relacion
+                        })),
+                        "Educandos relacionados",
+                        "Ningún educando relacionado."
+                    ));
+                }
+                fila.filaDetalle = this.crearFilaDetalle(contenido, nombres.length + 1);
                 celdaAcciones.appendChild(this.crearBotonDetalle(fila.filaDetalle));
             }
             // E-27: los educandos tienen también fila desplegable con los usuarios relacionados
@@ -479,16 +490,18 @@ class IngeriarTabla {
         return lista;
     }
 
-    // E-27: usuarios relacionados con un educando y su relación (madre, padre, tutor legal).
-    crearListaRelacionados(relacionados) {
+    // E-27: personas relacionadas y su relación (madre, padre, tutor legal). Sirve para los
+    // usuarios de un educando y para los educandos de un usuario.
+    crearListaRelacionados(relacionados, textoTitulo = "Usuarios relacionados",
+        textoVacio = "Ningún usuario relacionado.") {
         const bloque = document.createElement("div");
         bloque.className = "detalle-relacionados";
         const titulo = document.createElement("h4");
-        titulo.textContent = "Usuarios relacionados";
+        titulo.textContent = textoTitulo;
         bloque.appendChild(titulo);
         if (relacionados.length === 0) {
             const vacio = document.createElement("p");
-            vacio.textContent = "Ningún usuario relacionado.";
+            vacio.textContent = textoVacio;
             bloque.appendChild(vacio);
             return bloque;
         }

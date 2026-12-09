@@ -543,6 +543,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   abren la ventana de asistencia (rama `feat/E-27-documentacion-y-pendientes`); la cabecera fija se extiende a todas
   las ventanas con una estructura común (rama `feat/E-27-cabecera-modales`, corregida en `fix/E-27-cabecera-modales`).
   Nombres en dos columnas en el detalle de las gráficas del dashboard (rama `feat/E-27-listas-dashboard`).
+  Educandos relacionados y su relación en la fila «▸ Datos» de los usuarios, solo con `usuarios.gestionar`
+  (rama `feat/E-27-educandos-de-usuario`).
 - Estado: en curso (parte 1 hecha)
 
 ## E-28 · Circulares de evento prerrellenadas
