@@ -2,9 +2,10 @@
 
 Estados: `pendiente`, `en curso`, `hecho` (rama sin fusionar), `fusionado`.
 
-Orden de ejecución propuesto (2026-11-23, sincronizado el 2026-12-09): E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-26 →
-E-25 → E-19. E-24 va primero porque aporta los datos (dni, provincia, domicilio) que necesita E-28; E-25 antes que E-19
-porque la PWA se apoya en la adaptación a móvil. E-27 se hace poco a poco, sin fecha. E-10 sigue pendiente aparte.
+Orden de ejecución (2026-12-09): E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-26 → E-25 → E-19. E-24 va primero porque
+aporta los datos (DNI, provincia, domicilio, relación) que necesita E-28; E-25 antes que E-19 porque la PWA se apoya en
+la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-27, E-29 y E-31 son de prioridad
+baja y sin fecha. E-10 sigue pendiente aparte.
 
 Orden anterior (2026-11-17, ya completado salvo E-10): E-10 → E-13 → E-05 → E-02 → E-04 → E-12 → E-11. E-13 iba antes que
 E-05 porque las facturas dependen de los permisos nuevos; E-11 al final porque el instalador debía construirse sobre el
@@ -259,7 +260,10 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Requisitos: RF-04, RF-02, RNF-03. Pedido por el usuario el 2026-11-18. Modifica E-06 y E-14.
 - Las fichas de inscripción (E-14) se guardan en una carpeta por educando dentro de `storage/documentos/permanente/`,
   fuera de las rondas. **Cambia E-14**, donde iban en la carpeta del educando en la ronda junto a las circulares.
-- Las circulares de actividades siguen en `<ronda>/<sección>/<educando>/`, ahora con la ronda y la sección del evento.
+- Las circulares de actividades siguen en `<ronda>/<sección>/<educando>/`, con la ronda del evento y la sección del
+  propio educando, calculada con su fecha de nacimiento a la fecha del evento. Un evento puede convocar a varias
+  secciones, pero cada educando tiene una sola. (Redacción corregida el 2026-12-09: decía «la sección del evento»; el
+  código de `server/api/archivo.php` siempre lo hizo así.)
 - Pasados 5 años (el plazo configurable) desde el final de una ronda, el administrador borra la ronda entera: su
   carpeta y las respuestas de asistencia de sus eventos, de todos los educandos (decisión del usuario: también las
   asistencias). **Amplía E-06**, que solo borraba lo de los educandos dados de baja.
@@ -340,6 +344,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: revisar la hoja de inscripción rellena los cuatro permisos; revisar una circular específica solo cambia el
   suyo; la última revisión prevalece; un educando sin documentos revisados muestra «—»; borrar un educando borra sus
   permisos; pruebas automáticas nuevas.
+- Decisión del usuario (2026-12-09): la interfaz de revisión de E-20 se hace reutilizable, porque la usan también la
+  autorización de ausencia (E-21) y la circular de participación (E-22).
 - Estado: pendiente
 
 ## E-21 · Autorización de ausencia por actividad
@@ -361,6 +367,11 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: un tutor entrega la autorización de ausencia de un evento solo para sus educandos; puede entregar una para otro
   evento; el monitor la revisa; ya no aparece entre las fichas permanentes; fuera de plazo el servidor la rechaza;
   pruebas automáticas nuevas.
+- Decisiones del usuario (2026-12-09):
+  - Plazo: el mismo plazo de respuesta que el evento (E-18). Deja de ser propuesta.
+  - Sección: la del propio educando (como en E-16). No existe «la sección de un evento con varias».
+  - Hace falta una migración que ponga `activo = FALSE` en `autorizacion_ausencia` en las bases ya instaladas, porque
+    `INSERT IGNORE` no cambia filas existentes; también se cambian `schema.sql` y `semillas/documentos-base.sql`.
 - Estado: pendiente
 
 ## E-22 · Vista de monitores del evento y ZIP de circulares por sección
@@ -381,6 +392,12 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Requiere la extensión `zip` de PHP (`ZipArchive`); el instalador (E-11) debe avisar si falta.
 - Aceptación: un monitor ve la vista y descarga el ZIP de su sección con las circulares de ese evento; un tutor no puede
   acceder; el ZIP no incluye educandos de otras secciones ni de otros eventos; la descarga queda registrada; pruebas nuevas.
+- Decisiones del usuario (2026-12-09):
+  - **Revisión de la circular de participación (amplía E-22):** se revisa como los demás documentos, con estado
+    pendiente / correcta / a corregir, observaciones, revisor y fecha. Hoy `educandos_asistencias.archivo_entrega` no
+    tiene estado de revisión: hay que añadirlo (columnas nuevas y migración). Se reutiliza la interfaz de revisión de E-20.
+  - ZIP: se instala `php-zip` y se usa `ZipArchive`. El instalador (E-11) avisa si falta. Se documenta en E-30.
+  - Sección: la del propio educando (como en E-16).
 - Estado: pendiente
 
 ## E-23 · Calendario con eventos multidía continuos
@@ -405,6 +422,17 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   El código postal se valida con cinco dígitos. Revisar `schema.sql`, `demo.sql` y el instalador (primer administrador).
 - Aceptación: la edad se calcula a la fecha actual y cambia el día del cumpleaños; no se puede guardar un usuario sin los tres
   campos; la fila desplegable muestra el domicilio; pruebas automáticas nuevas.
+- Decisiones del usuario (2026-12-09):
+  - `usuarios.DNI` (en mayúsculas, como en `educandos`) y `usuarios.provincia` admiten NULL y se pueden editar después;
+    se piden al editar al usuario.
+  - `educandos.DNI` se queda `CHAR(9) NOT NULL UNIQUE`: los educandos tienen DNI.
+  - `usuarios.telefono` se queda `NOT NULL UNIQUE`: los educandos mayores de edad tienen su propia cuenta de tutor y su
+    propio teléfono; los padres no comparten teléfono.
+  - `educandos.naz` pasa a `NOT NULL`. Antes de migrar se avisa de cuántos educandos la tienen vacía (incluidos los de
+    `demo.sql`). Así siempre hay edad y sección.
+  - Se adelantan a E-24 las migraciones que necesita E-28: `provincia` en `eventos` y `relacion` en
+    `usuarios_educandos`. El plan de E-24 propone cómo resolver `relacion` para el educando mayor de edad con cuenta
+    propia (nota de E-13), que no es madre, padre ni tutor legal.
 - Estado: pendiente
 
 ## E-25 · Adaptación a móvil de todas las vistas
@@ -433,6 +461,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Inventario: exporta las ubicaciones con su material y sus cantidades, y las listas de material con lo que falta por comprar.
 - Aceptación: cada vista tiene su selector y su botón con los formatos acordados; lo exportado respeta los permisos de quien exporta;
   el CSV se abre bien en una hoja de cálculo (UTF-8, tildes correctas); pruebas automáticas nuevas para los datos que genera el servidor.
+- Decisiones del usuario (2026-12-09): sí al archivo `.ics` del calendario; las facturas se exportan sin las imágenes de
+  los justificantes; el CSV lleva BOM para que las hojas de cálculo lean bien las tildes (hoy se genera sin BOM).
 - Estado: pendiente
 
 ## E-27 · Revisión de la accesibilidad gráfica
@@ -455,6 +485,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   también en móvil (E-25).
 - Aceptación: lista de comprobación revisada vista por vista (contraste, hover, foco, puntero y color con significado) y el
   usuario da el visto bueno a la nueva apariencia de los botones. Se puede dar por cerrado por partes.
+- Decisión del usuario (2026-12-09): prioridad muy baja; se hace poco a poco, sin fecha.
 - Estado: pendiente
 
 ## E-28 · Circulares de evento prerrellenadas
@@ -497,7 +528,58 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: el tutor descarga la circular de un evento con los datos del evento, del educando y suyos ya escritos y
   editables; no puede descargarla de educandos ajenos; con datos con tildes se ven bien; la plantilla sin campos se descarga
   en blanco; se abre en los visores probados; pruebas automáticas nuevas sobre los valores generados.
+- Decisiones del usuario (2026-12-09): las columnas `provincia` de `eventos` y `relacion` de `usuarios_educandos` se
+  crean en E-24. La circular de mayores de edad es otro PDF y queda fuera de este encargo. Hoy el calendario muestra
+  `eventos.comunidad` con la etiqueta «Provincia» (`calendario.js:314`); se corrige al añadir `provincia`.
 - Estado: pendiente
+
+## E-29 · Comisiones (propuesta, sin empezar)
+- Requisitos: RF-01, RF-07, RNF-06. Propuesto por el usuario. Prioridad baja. **No empezar** hasta que el usuario diga qué
+  entidad va en cada comisión.
+- Comisiones (intendencia, secretaría, animación pedagógica, tesorería, editables en Configuración) como **agrupación**,
+  no como permisos: cada cargo pertenece a una sola comisión; la comisión de una persona se deduce de sus cargos; cada
+  entidad (facturas, inventario, etc.) se asigna a una comisión; el menú lateral se agrupa y se ordena por comisiones
+  (se apoya en el orden configurable del menú ya existente).
+- Dato que falta: qué entidad va en cada comisión (lo dice el usuario).
+- Relación con E-31: los cargos y las comisiones también existirán en la segunda aplicación (reuniones).
+- Estado: propuesto (no iniciado)
+
+## E-30 · Dependencias y requisitos del servidor
+- Requisitos: RNF-05, RNF-01, RNF-04. Pedido por el usuario el 2026-12-09. Prioridad media: no depende de otros encargos.
+- Crear `docs/DEPENDENCIAS.md` (y enlazarlo desde `noteas.md` §6 y §17) con todo lo que hay que instalar y configurar para
+  poner Ingeriar en marcha en un servidor o entorno nuevo, deducido del código real y no de memoria:
+  - Versión de PHP y extensiones necesarias (por ejemplo `pdo_mysql`, `mbstring`, `fileinfo`, `zip` para E-22, `openssl`,
+    `json` y las que ya usa el código), con la orden de instalación para Ubuntu Server.
+  - MySQL (versión y usuario no `root` con sus permisos), `mysqldump`, `poppler-utils` (`pdftoppm` para las vistas previas
+    de PDF) y cualquier otra herramienta externa que lance el código.
+  - Apache: módulos, publicar solo `public/`, permisos de `storage/` y `copias/`, usuario `www-data`.
+  - Cron de copias de seguridad, variables de entorno (`INGERIAR_DB_PASSWORD`, `INGERIAR_COPIAS_CLAVE`, destino de las
+    copias, token del instalador si existe) y dónde se definen.
+  - Lista de comprobación para el primer arranque: comandos para verificar cada dependencia, orden de instalación y cómo
+    pasar las pruebas automáticas.
+  - Marca de lo que depende de encargos aún sin hacer (por ejemplo `php-zip` para E-22).
+- Debe mantenerse al día: cada encargo que añada una dependencia nueva la anota aquí.
+- Aceptación: un servidor Ubuntu limpio se puede dejar listo solo con ese documento; las dependencias coinciden con lo que
+  el código usa realmente (revisado con `git grep`); el instalador avisa si falta alguna extensión.
+- Estado: pendiente
+
+## E-31 · Conexión con la aplicación de reuniones (API de entrada y salida) — baja prioridad
+- Requisitos: RF-07, RNF-03, RNF-05. Pedido por el usuario el 2026-12-09. **Prioridad bajísima, como E-27: puede que no
+  llegue a desarrollarse.** No empezar; sirve para dejar constancia y evitar decisiones que lo compliquen.
+- Contexto: está planeada una segunda aplicación, aparte, para reuniones, actas, listas de puntos, cargos, asistencias,
+  encuestas y otras cosas. No forma parte de Ingeriar.
+- Idea: comunicar las dos aplicaciones con una API de salida y otra de entrada, para que
+  - Ingeriar muestre en el dashboard y el calendario información de la otra aplicación (por ejemplo, reuniones);
+  - la otra aplicación lea de Ingeriar los monitores y otros datos, sin duplicarlos. Ingeriar sería la fuente de usuarios,
+    cargos y secciones.
+- Puntos a tener en cuenta cuando se diseñe:
+  - Hoy `public/servicios/salida.php` solo acepta sesión de administrador (E-08) y `entrada.php` está vacío. Una conexión
+    entre aplicaciones necesita otra forma de autenticarse (por ejemplo, una clave de API) sin abrir los datos al público.
+  - Compartir solo lo mínimo: nada de datos de menores salvo lo imprescindible, sin contraseñas, y cada acceso queda en
+    `registro_accesos` (RNF-03).
+  - Relación con E-29 (comisiones y cargos).
+- Aceptación (si algún día se hace): a definir con el usuario.
+- Estado: propuesto (no iniciado, prioridad bajísima)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
@@ -509,7 +591,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - **E-19:** el usuario confirma (2026-11-23) que la PWA cuenta como el desarrollo móvil del proyecto. Se empieza después de E-25.
 - Orden propuesto: E-24, E-23, E-20, E-21, E-28, E-22, E-26 y E-25, y después E-19. E-27 se va haciendo poco a poco, sin fecha.
 
-## Observaciones de Claude Code (2026-12-09), pendientes de decisión del usuario
+## Observaciones de Claude Code (2026-12-09)
+Resueltas por el usuario el mismo día: ver las decisiones del 2026-12-09 en E-21, E-22, E-24, E-26 y E-28.
 - **E-21:** hace falta una migración que ponga `activo = FALSE` en `autorizacion_ausencia` en las bases ya instaladas, porque `INSERT IGNORE` no cambia las filas existentes (`schema.sql:336`).
 - **E-24:** `usuarios.telefono` es `NOT NULL UNIQUE`; dos tutores no pueden compartir teléfono, ni un educando mayor con cuenta propia usar el de sus padres.
 - **E-24 / E-28:** `educandos.DNI` es `CHAR(9) NOT NULL UNIQUE` y va en mayúsculas; el nuevo campo de usuarios debería llamarse igual. Además, muchos educandos de 5 a 13 años no tienen DNI.

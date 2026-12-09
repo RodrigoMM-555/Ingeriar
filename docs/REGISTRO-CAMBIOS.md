@@ -15,6 +15,26 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · Decisiones del usuario sobre los encargos y encargos E-29 a E-31
+- Rama / commit: `docs/decisiones-2026-12-09`
+- Qué se ha hecho: solo documentación. Se anotan en `ENCARGOS.md` las decisiones del usuario sobre el informe de Claude
+  Code (en E-20, E-21, E-22, E-24, E-26, E-27 y E-28), se añaden E-29 (comisiones), E-30 (dependencias del servidor)
+  y E-31 (conexión con la aplicación de reuniones), se corrige la redacción de E-16 y se actualiza el orden.
+- Archivos creados o modificados: `docs/ENCARGOS.md`, `docs/REGISTRO-CAMBIOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - E-16: las circulares van a la sección del propio educando, calculada con su fecha de nacimiento a la fecha del
+    evento (`server/api/archivo.php`), no a «la sección del evento». Solo cambia la redacción.
+  - Decisiones principales: `usuarios.DNI` y `usuarios.provincia` admiten NULL; `educandos.naz` pasa a NOT NULL;
+    `provincia` en eventos y `relacion` en `usuarios_educandos` se adelantan a E-24; la circular de participación tendrá
+    revisión (amplía E-22, con la interfaz de revisión de E-20); se instala `php-zip`; E-21 usa el plazo del evento;
+    E-26 incluye `.ics`, facturas sin imágenes y CSV con BOM.
+  - Orden: E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-26 → E-25 → E-19; E-30 cuanto antes; E-27, E-29 y E-31 sin fecha.
+- Requisitos que cubre (RF/RNF): ninguno nuevo (planificación).
+- Cómo probarlo (pasos): leer en `docs/ENCARGOS.md` las líneas «Decisiones del usuario (2026-12-09)» y E-29 a E-31.
+- Impacto en la memoria (apartados que habría que revisar): el usuario decide más adelante; no se toca ahora.
+- Pendiente o problemas: aunque `naz` sea NOT NULL, un educando puede quedar fuera de todas las secciones (por ejemplo,
+  con 4 o 20 años a la fecha del evento), así que el error 409 de `archivo.php` sigue haciendo falta para ese caso.
+
 ## 2026-12-09 · Sincronización de encargos (E-20 a E-28)
 - Rama / commit: `docs/sincronizacion-encargos`
 - Qué se ha hecho: solo documentación. Se añaden a `ENCARGOS.md` los encargos E-20 a E-28 definidos en el chat del

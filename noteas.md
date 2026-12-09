@@ -779,12 +779,16 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   real (publicar solo `public/`, cron de copias como `www-data`, `INGERIAR_COPIAS_CLAVE`);
   la cabecera de «Cargos y permisos» es estrecha y corta el nombre «Administrador».
 - **Encargos pendientes** (2026-12-09), en este orden: E-24 → E-23 → E-20 → E-21 → E-28 → E-22 →
-  E-26 → E-25 → E-19 (PWA). E-27 (accesibilidad) poco a poco, sin fecha. Ver `docs/ENCARGOS.md`.
-  Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2 de móviles.
-- **Propuesta sin encargo**: comisiones (agrupación de cargos y entidades, menú ordenado por
-  comisión). No se empieza hasta que el usuario la confirme y se redacte como E-29.
+  E-26 → E-25 → E-19 (PWA). E-30 (dependencias del servidor) en cuanto se pueda. E-27
+  (accesibilidad), E-29 (comisiones) y E-31 (conexión con la aplicación de reuniones), sin fecha.
+  Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (decisiones sobre los encargos)
+
+- Solo documentación: decisiones del usuario anotadas en E-20 a E-28, encargos nuevos E-29 a
+  E-31, redacción de E-16 corregida (sección del propio educando) y orden actualizado.
 
 ### 2026-12-09 (sincronización de encargos)
 
