@@ -652,6 +652,15 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   apilados arriba (rama `fix/E-33-apilar-responsables`).
 - Estado: fusionado en main local (rama `feat/E-33-facturas-por-ronda`); falta el push
 
+## E-34 · Colores de la pañoleta en la cabecera
+- Requisitos: RF-07 (configuración), RNF de usabilidad. Pedido por el usuario el 2026-12-09.
+- El borde inferior de la cabecera muestra los colores de la pañoleta del grupo en franjas diagonales que se
+  intercalan. Cada grupo tiene un número distinto de colores, así que se pueden añadir y quitar en Configuración →
+  Apariencia. Por defecto, dos: rojo claro y azul muy claro, casi blanco (decisión del usuario).
+- Aceptación: la configuración guarda de 1 a 8 colores `#rrggbb` y rechaza lo demás; la cabecera los muestra al
+  guardar; pruebas nuevas.
+- Estado: fusionado en main local (rama `feat/E-34-colores-panoleta`); falta el push
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el

@@ -11,6 +11,9 @@ require_once __DIR__ . '/../dominio/Usuario.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/registro.php';
 
+// E-34: colores de la pañoleta del grupo si la configuración aún no los tiene.
+const COLORES_PANOLETA_POR_DEFECTO = ['#ef5350', '#e8f3fc'];
+
 $db = obtenerConexion();
 $ruta = $_GET['ruta'] ?? '';
 
@@ -799,6 +802,8 @@ switch ($ruta) {
             // Valores por defecto de las opciones añadidas en E-18.
             if (is_array($configuracion)) {
                 $configuracion += ['contrasena_longitud_minima' => 8, 'sesion_inactividad_minutos' => 0];
+                // E-34: colores de la pañoleta por defecto (rojo claro y azul casi blanco).
+                $configuracion += ['colores_panoleta' => COLORES_PANOLETA_POR_DEFECTO];
             }
             if (is_array($configuracion) && tablaExiste($db, 'tipos_evento')
                 && tablaExiste($db, 'secciones')
@@ -859,6 +864,22 @@ switch ($ruta) {
                     fn(string $clave): bool => preg_match('/^[a-z][a-z0-9_]{0,49}$/', $clave) === 1
                 )));
                 $configuracion['orden_menu'] = array_slice($orden, 0, 50);
+            }
+            // E-34: colores de la pañoleta, de 1 a 8, cada uno #rrggbb. Se rechaza la lista
+            // entera si alguno no es válido (se aplican como variable CSS en la cabecera).
+            if (array_key_exists('colores_panoleta', $recibida)) {
+                $colores = $recibida['colores_panoleta'];
+                if (!is_array($colores) || count($colores) < 1 || count($colores) > 8) {
+                    responder(['error' => 'La pañoleta debe tener entre 1 y 8 colores'], 400);
+                }
+                $validos = [];
+                foreach (array_values($colores) as $color) {
+                    if (!is_string($color) || preg_match('/^#[0-9a-fA-F]{6}$/', $color) !== 1) {
+                        responder(['error' => 'Los colores de la pañoleta deben tener el formato #rrggbb'], 400);
+                    }
+                    $validos[] = strtolower($color);
+                }
+                $configuracion['colores_panoleta'] = $validos;
             }
             if (isset($recibida['contrasena_longitud_minima'])) {
                 $configuracion['contrasena_longitud_minima'] = max(

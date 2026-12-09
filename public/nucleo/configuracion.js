@@ -37,6 +37,11 @@ class IngeriarConfiguracion {
         );
         document.documentElement.dataset.modoOscuro =
             configuracion.modo_oscuro ? "true" : "false";
+        // E-34: franjas diagonales de la pañoleta en el borde inferior de la cabecera.
+        document.documentElement.style.setProperty(
+            "--franjas-panoleta",
+            this.franjasPanoleta(configuracion.colores_panoleta)
+        );
         document.documentElement.dataset.nombresTiposEvento = JSON.stringify(
             Object.fromEntries((configuracion.catalogos?.tipos_evento || [])
                 .map((tipo) => [tipo.codigo, tipo.nombre]))
@@ -136,7 +141,8 @@ class IngeriarConfiguracion {
                 ["Apariencia", [
                     ["color", "Color principal", "color"],
                     ["color_secundario", "Color secundario", "color"],
-                    ["modo_oscuro", "Modo oscuro", "checkbox"]
+                    ["modo_oscuro", "Modo oscuro", "checkbox"],
+                    ["colores_panoleta", "Colores de la pañoleta", "colores"]
                 ]],
                 ["Información del grupo", [
                     ["cif", "CIF", "text"], ["direccion", "Dirección", "text"],
@@ -189,6 +195,68 @@ class IngeriarConfiguracion {
         });
     }
 
+    // E-34: «repeating-linear-gradient» a 45° que intercala los colores en franjas iguales.
+    franjasPanoleta(colores) {
+        const lista = Array.isArray(colores) && colores.length ? colores : ["#ef5350", "#e8f3fc"];
+        const ancho = 10;
+        const tramos = lista.map((color, indice) =>
+            color + " " + (indice * ancho) + "px " + ((indice + 1) * ancho) + "px");
+        return "repeating-linear-gradient(135deg, " + tramos.join(", ") + ")";
+    }
+
+    // E-34: lista editable de colores (pañoleta). Devuelve el contenedor con valor() para
+    // que el apartado lo envíe como un array.
+    crearListaColores(colores) {
+        const contenedor = document.createElement("div");
+        contenedor.className = "lista-colores-panoleta";
+        const filas = document.createElement("div");
+        filas.className = "filas-colores-panoleta";
+        const muestra = document.createElement("div");
+        muestra.className = "muestra-panoleta";
+        muestra.setAttribute("aria-hidden", "true");
+        const anadir = document.createElement("button");
+        anadir.type = "button";
+        anadir.className = "boton boton-crear";
+        anadir.textContent = "+ Añadir color";
+        const actualizar = () => {
+            const valores = contenedor.valor();
+            muestra.style.background = this.franjasPanoleta(valores);
+            filas.querySelectorAll(".boton-borrar").forEach((boton) => {
+                boton.disabled = valores.length <= 1;
+            });
+            anadir.disabled = valores.length >= 8;
+        };
+        const crearFila = (color) => {
+            const fila = document.createElement("div");
+            fila.className = "fila-color-panoleta";
+            const entrada = document.createElement("input");
+            entrada.type = "color";
+            entrada.value = color;
+            entrada.setAttribute("aria-label", "Color de la pañoleta");
+            entrada.addEventListener("input", actualizar);
+            const quitar = document.createElement("button");
+            quitar.type = "button";
+            quitar.className = "boton boton-borrar";
+            quitar.textContent = "Quitar";
+            quitar.onclick = () => {
+                fila.remove();
+                actualizar();
+            };
+            fila.append(entrada, quitar);
+            filas.appendChild(fila);
+        };
+        contenedor.valor = () => Array.from(filas.querySelectorAll("input[type=color]"))
+            .map((entrada) => entrada.value);
+        anadir.onclick = () => {
+            crearFila("#ffffff");
+            actualizar();
+        };
+        (Array.isArray(colores) && colores.length ? colores : ["#ef5350", "#e8f3fc"]).forEach(crearFila);
+        contenedor.append(muestra, filas, anadir);
+        actualizar();
+        return contenedor;
+    }
+
     crearCaja(texto) {
         const caja = document.createElement("div");
         caja.className = "caja-configuracion vista-superficie";
@@ -209,6 +277,18 @@ class IngeriarConfiguracion {
             const etiqueta = document.createElement("label");
             etiqueta.textContent = texto;
             let entrada;
+            if (tipo === "colores") {
+                // E-34: no es un control de formulario: la etiqueta es un título del grupo.
+                entrada = this.crearListaColores(configuracion[clave]);
+                controles[clave] = entrada;
+                const titulo = document.createElement("span");
+                titulo.className = "etiqueta-campo";
+                titulo.textContent = texto;
+                grupo.classList.add("campo-colores-panoleta");
+                grupo.append(titulo, entrada);
+                caja.appendChild(grupo);
+                return;
+            }
             if (tipo === "select") {
                 entrada = document.createElement("select");
                 const opciones = clave === "formato_nombre"
@@ -246,7 +326,9 @@ class IngeriarConfiguracion {
             const datos = {};
             let logo = null;
             Object.entries(controles).forEach(([clave, control]) => {
-                if (control.type === "file") {
+                if (typeof control.valor === "function") {
+                    datos[clave] = control.valor();
+                } else if (control.type === "file") {
                     logo = control.files[0] || null;
                 } else if (control.type === "checkbox") {
                     datos[clave] = control.checked;

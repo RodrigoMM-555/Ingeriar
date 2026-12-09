@@ -288,6 +288,9 @@ body{
 
 header{
 
+    /* E-34: para colocar las franjas de la pañoleta en el borde inferior */
+    position:relative;
+
     display: flex;
     flex:0 0 auto;
 
@@ -314,6 +317,18 @@ header{
     justify-content: space-between;
 }
 
+
+/* E-34: borde inferior con los colores de la pañoleta del grupo en franjas diagonales
+   (--franjas-panoleta lo pone configuracion.js a partir de la configuración). */
+header::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:6px;
+    background:var(--franjas-panoleta, repeating-linear-gradient(135deg, #ef5350 0 10px, #e8f3fc 10px 20px));
+}
 
 header h1{
     padding:0;
@@ -808,6 +823,50 @@ section h2{
     font-weight:600;
 }
 
+/* E-34: colores de la pañoleta en Configuración → Apariencia. Ocupa toda la fila de la
+   caja: muestra de las franjas, un selector con «Quitar» por color y «Añadir color». */
+.campo-colores-panoleta{
+    grid-column:1 / -1;
+}
+
+.campo-colores-panoleta .etiqueta-campo{
+    font-size:14px;
+    font-weight:600;
+    color:#444;
+}
+
+.lista-colores-panoleta{
+    display:grid;
+    gap:10px;
+    justify-items:start;
+}
+
+.muestra-panoleta{
+    justify-self:stretch;
+    height:12px;
+    border:1px solid var(--color_borde);
+    border-radius:4px;
+}
+
+.filas-colores-panoleta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 16px;
+}
+
+.fila-color-panoleta{
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+.fila-color-panoleta input[type="color"]{
+    width:48px;
+    height:36px;
+    padding:2px;
+    cursor:pointer;
+}
+
 .fila-catalogo input[type="color"]{
     height:36px;
     padding:2px;
@@ -900,6 +959,7 @@ html[data-modo-oscuro="true"]{
 }
 
 html[data-modo-oscuro="true"] .campo label,
+html[data-modo-oscuro="true"] .campo .etiqueta-campo,
 html[data-modo-oscuro="true"] .titulo-configuracion{
     color:var(--color_texto);
 }

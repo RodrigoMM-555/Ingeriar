@@ -495,6 +495,38 @@ try {
     prueba('PER-08', 'Tutor no puede consultar educandos de otro usuario → 403', fn() => esperar(
         $tutor->get('/api/superapi.php?ruta=educandos_usuario&usuario=1'), 403));
 
+    echo "\nColores de la pañoleta (E-34)\n";
+    // Las pruebas guardan la configuración real: se copia antes y se deja como estaba.
+    $rutaConfiguracionPruebas = __DIR__ . '/../data/config.php';
+    $configuracionAntes = file_get_contents($rutaConfiguracionPruebas);
+    try {
+        $guardarPanoleta = fn($colores) => $admin->post('/api/superapi.php?ruta=configuracion', [
+            'configuracion' => json_encode(['colores_panoleta' => $colores]),
+        ]);
+        prueba('PAN-01', 'La configuración trae colores de la pañoleta (dos por defecto si no hay)', function () use ($scouter) {
+            $colores = $scouter->get('/api/superapi.php?ruta=configuracion')['json']['colores_panoleta'] ?? null;
+            return is_array($colores) && count($colores) >= 1 ?: json_encode($colores);
+        });
+        prueba('PAN-02', 'El administrador guarda tres colores y se devuelven en minúsculas', function () use ($admin, $guardarPanoleta) {
+            $respuesta = $guardarPanoleta(['#FF0000', '#00ff00', '#0000ff']);
+            $colores = $admin->get('/api/superapi.php?ruta=configuracion')['json']['colores_panoleta'] ?? null;
+            return esperar($respuesta, 200) === true && $colores === ['#ff0000', '#00ff00', '#0000ff']
+                ?: json_encode([$respuesta['codigo'], $colores]);
+        });
+        prueba('PAN-03', 'Lista vacía, más de 8 colores o un color mal escrito → 400 (y no se guarda)', function () use ($admin, $guardarPanoleta) {
+            $codigos = [
+                $guardarPanoleta([])['codigo'],
+                $guardarPanoleta(array_fill(0, 9, '#ffffff'))['codigo'],
+                $guardarPanoleta(['#ff0000', 'red; background:url(x)'])['codigo'],
+            ];
+            $colores = $admin->get('/api/superapi.php?ruta=configuracion')['json']['colores_panoleta'] ?? null;
+            return $codigos === [400, 400, 400] && $colores === ['#ff0000', '#00ff00', '#0000ff']
+                ?: json_encode([$codigos, $colores]);
+        });
+    } finally {
+        file_put_contents($rutaConfiguracionPruebas, $configuracionAntes);
+    }
+
     echo "\nCopia de seguridad (salida.php)\n";
     prueba('SAL-01', 'Sin sesión → 401', fn() => esperar($anonimo->get('/servicios/salida.php'), 401));
     prueba('SAL-02', 'Scouter → 403', fn() => esperar($scouter->get('/servicios/salida.php'), 403));

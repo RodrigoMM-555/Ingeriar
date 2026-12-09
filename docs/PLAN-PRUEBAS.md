@@ -58,6 +58,9 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | PER-06 | Tutor solo tiene la entidad educandos | RF-01 | Superada | 2026-11-16 |
 | PER-07 | Scouter no puede guardar la configuración → 403 | RF-07, RNF-03 | Superada | 2026-11-16 |
 | PER-08 | Tutor no puede consultar educandos de otro usuario → 403 | RF-02, RNF-03 | Superada | 2026-11-16 |
+| PAN-01 | La configuración trae colores de la pañoleta (dos por defecto si no hay) | RF-07 | Superada | 2026-12-09 |
+| PAN-02 | El administrador guarda tres colores y se devuelven en minúsculas | RF-07 | Superada | 2026-12-09 |
+| PAN-03 | Lista vacía, más de 8 colores o un color mal escrito → 400 (y no se guarda) | RF-07, RNF-03 | Superada | 2026-12-09 |
 | SAL-01 | Copia de seguridad sin sesión → 401 | RNF-03, RNF-04 | Superada | 2026-11-16 |
 | SAL-02 | Copia de seguridad como scouter → 403 | RNF-03, RNF-04 | Superada | 2026-11-16 |
 | SAL-03 | El administrador descarga la copia sin contraseñas | RNF-04 | Superada | 2026-11-16 |
@@ -187,7 +190,9 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
 
-Resultado: 143 de 143 superadas el 2026-12-09 con FAC-14 y RON-06 (facturas por ronda, E-33).
+Resultado: 146 de 146 superadas el 2026-12-09 con PAN-01 a PAN-03 (colores de la pañoleta, E-34).
+
+Resultado anterior: 143 de 143 superadas el 2026-12-09 con FAC-14 y RON-06 (facturas por ronda, E-33).
 
 Resultado anterior: 141 de 141 superadas el 2026-12-09 con DOM-07 (usuarios relacionados en la fila desplegable del
 educando, E-27).
@@ -349,6 +354,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-71 | Scouter | Educandos → «▸ Datos» de un educando con tutores | Se despliega una fila con los usuarios relacionados y su relación (Madre, Padre, Tutor legal o «Sin indicar») | RF-01 | Pendiente | |
 | MAN-72 | Tutor | Educandos | No aparece «▸ Datos»; sí el botón de documentación (icono), que abre la misma ventana que antes | RNF-03 | Pendiente | |
 | MAN-73 | Tesorería | Facturas | El tablero muestra solo la ronda actual; abajo hay un desplegable por ronda anterior («Ronda 25-26 (N facturas)») con su propio tablero, donde se puede cambiar el estado. En cada columna, los responsables aparecen plegados y en orden alfabético, con «N facturas · importe»; cada columna tiene fondo de su color | RF-05 | Pendiente | |
+| MAN-77 | Administrador | Configuración → Apariencia: añadir un color, cambiar otro, quitar uno y guardar | La muestra cambia al momento; tras guardar, el borde inferior de la cabecera muestra las franjas diagonales con esos colores; no deja quitar el último ni pasar de 8 | RF-07 | Pendiente | |
 | MAN-75 | Scouter | Desplazar hacia abajo en cada ventana: formulario largo (Nuevo evento), asistencia de un evento, detalle de factura, «Subir fotos», inventario y documentación de un educando | El título (y las pestañas de la documentación) se quedan arriba; solo se desplaza el contenido; la × sigue visible; «Guardar» sigue abajo | RNF-06 | Pendiente | |
 | MAN-76 | Tutor | Dashboard → pulsar un pendiente («Confirmar asistencia» o «Falta la circular»), resolverlo y cerrar | Se abre la ventana de asistencia del evento; al cerrarla el pendiente desaparece del dashboard | RF-02, RF-03 | Pendiente | |
 | MAN-74 | Administrador | Configuración → «Rondas vencidas» con una ronda que tenga facturas | Cada ronda indica su número de facturas; al borrarla, el aviso final cuenta las facturas borradas | RF-04 | Pendiente | |

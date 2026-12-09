@@ -15,6 +15,29 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-34 · Colores de la pañoleta en la cabecera
+- Rama / commit: `feat/E-34-colores-panoleta`
+- Qué se ha hecho: el borde inferior de la cabecera es una franja de 6 px con los colores de la pañoleta del grupo en
+  rayas diagonales intercaladas. En Configuración → Apariencia, «Colores de la pañoleta» tiene una muestra, un
+  selector con «Quitar» por color y «+ Añadir color». Por defecto, rojo claro (#ef5350) y azul casi blanco (#e8f3fc).
+- Archivos creados o modificados: `server/api/superapi.php`, `server/data/config.php`, `public/nucleo/configuracion.js`,
+  `public/estilo.css`, `server/pruebas/pruebas.php`, `public/index.html`, `public/login.html`, `public/instalador.html`
+  (versión `?v=20261209r`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Se guarda en la configuración del grupo (`colores_panoleta`, array) como el resto de la apariencia; si una
+    instalación no lo tiene, el servidor devuelve los dos colores por defecto (`COLORES_PANOLETA_POR_DEFECTO`).
+  - El servidor exige de 1 a 8 colores con formato `#rrggbb` (los pasa a minúsculas) y, si alguno no vale, rechaza la
+    lista entera con 400: el valor acaba en una variable CSS, así que no se acepta texto libre.
+  - La franja es un `header::after` con `repeating-linear-gradient(135deg, …)`: cada color ocupa 10 px y el patrón se
+    repite, así sirve para cualquier número de colores. `configuracion.js` calcula el degradado y lo pone en la
+    variable `--franjas-panoleta`; el CSS lleva los colores por defecto por si la variable no llega.
+  - No se puede quitar el último color ni pasar de 8 (los botones se desactivan); la muestra se actualiza al momento.
+- Requisitos que cubre (RF/RNF): RF-07, RNF de usabilidad.
+- Cómo probarlo (pasos): Configuración → Apariencia: añadir un tercer color, cambiar uno, quitar otro y guardar; la
+  cabecera cambia (MAN-77). Pruebas automáticas PAN-01 a PAN-03 (dejan `config.php` como estaba): 146/146.
+- Impacto en la memoria (apartados que habría que revisar): configuración del grupo, interfaz (cabecera).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-27 (corrección) · No se veían el título ni la × de las ventanas
 - Rama / commit: `fix/E-27-cabecera-modales`
 - Qué se ha hecho: tras la cabecera fija común, las ventanas no mostraban el título ni la × para cerrar.

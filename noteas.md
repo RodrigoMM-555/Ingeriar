@@ -366,7 +366,8 @@ Las claves foráneas usan `ON DELETE CASCADE` donde lo dependiente no tiene sent
 lo dependiente por si la base se creó con el instalador antiguo sin claves foráneas.
 
 **Configuración del grupo** (`server/data/config.php`, JSON): `nombre_grupo`,
-`logo_archivo`, `color`, `color_secundario`, `modo_oscuro`, datos de contacto (`cif`,
+`logo_archivo`, `color`, `color_secundario`, `colores_panoleta` (E-34: de 1 a 8 colores
+`#rrggbb`), `modo_oscuro`, datos de contacto (`cif`,
 `direccion`, `municipio`, `provincia`, `telefono`, `correo`, `coordinador`),
 `formato_nombre`, `mostrar_educandos_sin_seccion`, `tamano_maximo_archivos_mb`,
 `formatos_entrega`, `plazo_conservacion_anos`, `contrasena_longitud_minima`,
@@ -633,6 +634,9 @@ pide confirmación. Los apartados de la configuración general envían solo sus 
 servidor conserva el resto). Apartados:
 
 - Identidad del grupo, Apariencia, Información del grupo, Usuarios y educandos, Archivos.
+- En Apariencia, **colores de la pañoleta** (E-34): lista con muestra, «Quitar» y «Añadir
+  color». Se ven como franjas diagonales en el borde inferior de la cabecera
+  (`header::after` con la variable `--franjas-panoleta`).
 - **Seguridad de las cuentas**: longitud mínima de las contraseñas
   (`contrasena_longitud_minima`, 6-64) y cierre de sesión tras X minutos sin actividad
   (`sesion_inactividad_minutos`, 0 = nunca; lo comprueba `exigirUsuario` y el cliente
@@ -814,6 +818,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-34 colores de la pañoleta)
+
+- Borde inferior de la cabecera con los colores de la pañoleta en franjas diagonales;
+  se configuran en Apariencia (1 a 8 colores). Pruebas PAN-01 a PAN-03.
 
 ### 2026-12-09 (corrección: título y × de las ventanas)
 
