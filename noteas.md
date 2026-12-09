@@ -814,6 +814,10 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (corrección: columna «relacionados» en educandos)
+
+- La tabla de educandos ya no muestra la columna «relacionados»; solo van en «▸ Datos».
+
 ### 2026-12-09 (E-33 desplegables por ronda y por responsable)
 
 - Un desplegable por ronda anterior en las facturas; cada responsable de una columna se

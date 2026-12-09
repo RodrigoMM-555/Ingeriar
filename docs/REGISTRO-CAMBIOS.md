@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (corrección) · Columna «relacionados» de más en la tabla de educandos
+- Rama / commit: `fix/E-27-columna-relacionados`
+- Qué se ha hecho: la tabla de educandos mostraba una columna «relacionados» que no debía aparecer.
+- Archivos creados o modificados: `public/nucleo/tabla.js`, `public/index.html`, `public/login.html`,
+  `public/instalador.html` (versión `?v=20261209l`), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: la tabla saca sus columnas de los campos de cada registro. Al añadir `relacionados`
+  a la respuesta (botón «▸ Datos» de los educandos) no se excluyó, igual que ya se hacía con `edad`. Ahora se excluye;
+  los usuarios relacionados solo se ven en la fila desplegable. Tampoco salen en la exportación, que usa las columnas
+  de la tabla.
+- Requisitos que cubre (RF/RNF): RF-01.
+- Cómo probarlo (pasos): como scouter, Educandos: no hay columna «relacionados» y «▸ Datos» sigue mostrando los
+  usuarios relacionados.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-33 (ajuste) · Un desplegable por ronda y por responsable en las facturas
 - Rama / commit: `feat/E-33-desplegables-facturas`
 - Qué se ha hecho: en lugar de un único desplegable con todas las facturas anteriores, hay uno por ronda

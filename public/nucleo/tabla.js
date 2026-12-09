@@ -139,7 +139,8 @@ class IngeriarTabla {
                 ["roles_codigos", "rol_basico", "puede_tener_facturas",
                     ...this.datosPersonales.map(([campo]) => campo)].includes(nombre)) &&
             // E-24: la edad se muestra junto a la fecha de nacimiento, no en su columna.
-            !(this.tabla === "educandos" && nombre === "edad")
+            // E-27: los usuarios relacionados van en la fila desplegable «▸ Datos».
+            !(this.tabla === "educandos" && ["edad", "relacionados"].includes(nombre))
         );
         let selector = document.createElement("select");
         selector.className = "selector-columna";
