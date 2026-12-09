@@ -15,7 +15,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
-## 2026-12-09 · Decisiones del usuario sobre los encargos y encargos E-29 a E-31
+## 2026-12-09 · Decisiones del usuario sobre los encargos y encargos E-29 a E-32
 - Rama / commit: `docs/decisiones-2026-12-09`
 - Qué se ha hecho: solo documentación. Se anotan en `ENCARGOS.md` las decisiones del usuario sobre el informe de Claude
   Code (en E-20, E-21, E-22, E-24, E-26, E-27 y E-28), se añaden E-29 (comisiones), E-30 (dependencias del servidor)
@@ -29,6 +29,11 @@ Añadir las entradas nuevas arriba. Formato:
     revisión (amplía E-22, con la interfaz de revisión de E-20); se instala `php-zip`; E-21 usa el plazo del evento;
     E-26 incluye `.ics`, facturas sin imágenes y CSV con BOM.
   - Orden: E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-26 → E-25 → E-19; E-30 cuanto antes; E-27, E-29 y E-31 sin fecha.
+  - Al revisar el plan de E-24 el usuario cambia el encargo: los datos nuevos de usuario (DNI, dirección, código postal,
+    municipio y provincia) y la relación con cada educando son opcionales; `relacion` solo admite madre, padre o tutor
+    legal. Solo pasa a obligatoria la fecha de nacimiento del educando.
+  - Nuevo encargo E-32, pedido por el usuario: revisar quién puede ver, editar, borrar y responder cada cosa (por
+    ejemplo, el borrado de educandos dados de baja).
 - Requisitos que cubre (RF/RNF): ninguno nuevo (planificación).
 - Cómo probarlo (pasos): leer en `docs/ENCARGOS.md` las líneas «Decisiones del usuario (2026-12-09)» y E-29 a E-31.
 - Impacto en la memoria (apartados que habría que revisar): el usuario decide más adelante; no se toca ahora.

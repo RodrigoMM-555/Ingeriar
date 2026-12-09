@@ -4,7 +4,8 @@ Estados: `pendiente`, `en curso`, `hecho` (rama sin fusionar), `fusionado`.
 
 Orden de ejecución (2026-12-09): E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-26 → E-25 → E-19. E-24 va primero porque
 aporta los datos (DNI, provincia, domicilio, relación) que necesita E-28; E-25 antes que E-19 porque la PWA se apoya en
-la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-27, E-29 y E-31 son de prioridad
+la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-32 (revisión de permisos):
+prioridad a decidir por el usuario. E-27, E-29 y E-31 son de prioridad
 baja y sin fecha. E-10 sigue pendiente aparte.
 
 Orden anterior (2026-11-17, ya completado salvo E-10): E-10 → E-13 → E-05 → E-02 → E-04 → E-12 → E-11. E-13 iba antes que
@@ -431,8 +432,20 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - `educandos.naz` pasa a `NOT NULL`. Antes de migrar se avisa de cuántos educandos la tienen vacía (incluidos los de
     `demo.sql`). Así siempre hay edad y sección.
   - Se adelantan a E-24 las migraciones que necesita E-28: `provincia` en `eventos` y `relacion` en
-    `usuarios_educandos`. El plan de E-24 propone cómo resolver `relacion` para el educando mayor de edad con cuenta
-    propia (nota de E-13), que no es madre, padre ni tutor legal.
+    `usuarios_educandos`.
+- Decisiones del usuario sobre el plan (2026-12-09), **cambian el encargo**: los datos obligatorios se mantienen al mínimo.
+  - Usuarios: `DNI`, `direccion`, `codigo_postal`, `municipio` y `provincia` son **opcionales** (antes: dirección, código
+    postal y municipio obligatorios). Si faltan, la circular de E-28 sale con esos huecos en blanco. El código postal se
+    valida (cinco dígitos) solo si se rellena. `usuarios.DNI` es único (admite varios NULL).
+  - `relacion` (madre, padre o tutor legal) es opcional y no tiene más valores. Cuando un educando cumple 18 años y quiere
+    gestionarse, se crea su cuenta de usuario, se vincula a su ficha y, si él quiere, se quitan los vínculos de sus padres;
+    ese vínculo queda sin relación. No es obligatorio que un usuario esté vinculado a algún educando.
+  - Educandos: nombre, apellidos, DNI y fecha de nacimiento obligatorios; fecha de baja opcional. La base local
+    (2026-12-09) no tiene ningún educando sin fecha de nacimiento.
+  - La tabla de usuarios muestra el domicilio y el DNI en una fila desplegable por usuario (diseño nuevo: no hay rastro en
+    git de la «primera versión»).
+  - Aceptación ajustada: un usuario se guarda sin domicilio; un código postal mal escrito se rechaza; la fila desplegable
+    muestra los datos; la edad cambia el día del cumpleaños; insertar un educando sin fecha de nacimiento falla.
 - Estado: pendiente
 
 ## E-25 · Adaptación a móvil de todas las vistas
@@ -580,6 +593,23 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Relación con E-29 (comisiones y cargos).
 - Aceptación (si algún día se hace): a definir con el usuario.
 - Estado: propuesto (no iniciado, prioridad bajísima)
+
+## E-32 · Revisión de quién puede ver, editar, borrar y responder cada cosa
+- Requisitos: RF-01, RNF-03. Pedido por el usuario el 2026-12-09. Prioridad a decidir por el usuario.
+- Motivo: los permisos se definieron en E-13 y se han ido ampliando encargo a encargo, pero nunca se han revisado juntos.
+  Ejemplo que plantea el usuario: quién puede borrar a los educandos dados de baja. Hoy borrar un educando exige
+  `educandos.borrar` (solo el administrador) y, además, la conservación (E-06, E-16) los borra a los 5 años de la baja.
+- Paso 1 (Claude Code, sin cambiar código): sacar del código real, no de memoria, una tabla por entidad (usuarios,
+  educandos, educandos dados de baja, eventos, asistencias, documentos y circulares, galería, facturas, inventario,
+  configuración, cargos, copias, registro de accesos) y por acción (ver, crear, editar, borrar, responder o entregar,
+  revisar), con el permiso que exige cada una y qué cargos lo tienen hoy. Incluir las reglas que no son permisos
+  (por ejemplo, «solo sus educandos» o «solo facturas pendientes»).
+- Paso 2 (usuario): marcar qué hay que cambiar.
+- Paso 3 (Claude Code): aplicar los cambios en el servidor (`roles_permisos`, comprobaciones de `superapi.php` y
+  demás puntos de entrada) con su migración, y ajustar la interfaz.
+- Aceptación: la tabla queda en `docs/` y coincide con el código; cada cambio decidido tiene su prueba automática
+  (incluido un 403 para quien ya no puede hacer algo).
+- Estado: pendiente
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
