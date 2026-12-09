@@ -1479,8 +1479,13 @@ td.acciones{
     vertical-align:middle;
 }
 
-td.acciones > .boton + .boton{
+td.acciones > * + *{
     margin-left:8px;
+}
+
+/* E-27: el botón de documentación del educando es un icono, a la altura de los demás */
+td.acciones > .boton-icono{
+    vertical-align:middle;
 }
 
 th.columna-acciones{
@@ -1518,6 +1523,35 @@ tr.fila-detalle td{
     grid-row:2;
     margin:0;
     overflow-wrap:anywhere;
+}
+
+/* E-27: fila desplegable del educando con sus usuarios relacionados. Nombre y relación
+   en dos columnas alineadas de una fila a otra. */
+.detalle-relacionados h4{
+    margin:0 0 6px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--color_secundario);
+}
+
+.detalle-relacionados p{
+    margin:0;
+}
+
+.lista-relacionados{
+    display:grid;
+    grid-template-columns:minmax(12rem, max-content) max-content;
+    gap:4px 24px;
+    margin:0;
+}
+
+.lista-relacionados dt{
+    font-weight:600;
+}
+
+.lista-relacionados dd{
+    margin:0;
+    color:var(--color_secundario);
 }
 
 
@@ -2339,6 +2373,10 @@ body.modal-abierto{
 
 .icono-descargar{
     color:#1f5fd1;
+}
+
+.icono-documentacion{
+    color:var(--color-info);
 }
 
 .icono-correcto{

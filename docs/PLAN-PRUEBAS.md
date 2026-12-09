@@ -172,6 +172,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | DOM-04 | Dos usuarios no comparten DNI → 400 | RF-01 | Superada | 2026-12-09 |
 | DOM-05 | El DNI y el domicilio solo los ve quien gestiona usuarios | RNF-03 | Superada | 2026-12-09 |
 | DOM-06 | La relación con cada educando se guarda y se devuelve; una relación inventada → 400 | RF-01 | Superada | 2026-12-09 |
+| DOM-07 | Los usuarios relacionados de cada educando los ven los monitores, no los tutores | RF-01, RNF-03 | Superada | 2026-12-09 |
 | PLZ-01 | Antes de que se abra el plazo el tutor no puede responder → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-02 | Con el plazo cerrado no se responde ni se sube la circular → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-03 | Dentro del plazo el tutor responde | RF-03 | Superada | 2026-11-18 |
@@ -184,7 +185,10 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
 
-Resultado: 140 de 140 superadas el 2026-12-09 con las 9 pruebas de E-24 (EDA-01 a EDA-03 y DOM-01 a DOM-06),
+Resultado: 141 de 141 superadas el 2026-12-09 con DOM-07 (usuarios relacionados en la fila desplegable del
+educando, E-27).
+
+Resultado anterior: 140 de 140 superadas el 2026-12-09 con las 9 pruebas de E-24 (EDA-01 a EDA-03 y DOM-01 a DOM-06),
 en la base de pruebas migrada. También 7/7 del instalador y 8/8 de copias.
 
 Resultado anterior: 131 de 131 superadas el 2026-12-09 (revisión general de todas las funciones; sin cambios de código desde
@@ -338,4 +342,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-68 | Monitor | Educandos | «Educandos activos» va unido a la tabla (mismo borde, esquinas redondeadas arriba y sombra) | RNF-06 | Pendiente | |
 | MAN-69 | Monitor | Calendario: pasar el ratón por un evento y llegar a él con Tab | Se oscurece con un borde claro al pasar el ratón; con Tab, anillo de foco | RNF-06 | Pendiente | |
 | MAN-70 | Cualquiera | Pasar el ratón por cabeceras de tablas que no se ordenan (asistencias, dashboard) | Puntero normal; en las tablas generales, mano | RNF-06 | Pendiente | |
+| MAN-71 | Scouter | Educandos → «▸ Datos» de un educando con tutores | Se despliega una fila con los usuarios relacionados y su relación (Madre, Padre, Tutor legal o «Sin indicar») | RF-01 | Pendiente | |
+| MAN-72 | Tutor | Educandos | No aparece «▸ Datos»; sí el botón de documentación (icono), que abre la misma ventana que antes | RNF-03 | Pendiente | |
 | MAN-55 | Administrador | Configuración → «Menú de navegación»: subir Inventario dos puestos y guardar | El menú lateral cambia al momento y se mantiene al volver a entrar (también para otros usuarios) | RNF-06 | Pendiente | |

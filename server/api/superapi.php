@@ -1383,10 +1383,32 @@ switch ($ruta) {
             unset($registro);
         }
         if ($tabla === 'educandos') {
+            // Usuarios relacionados con cada educando y su relación, para la fila desplegable.
+            // Solo para quien ve todos los educandos y la lista de usuarios (scouters y
+            // administración); los tutores no los reciben (decisión del usuario, 2026-12-09).
+            $relacionados = null;
+            if (tienePermiso('educandos.ver_todos') && tienePermiso('usuarios.ver')) {
+                $relacionados = [];
+                $stmt = $db->query(
+                    'SELECT ue.id_educando, u.nombre, u.apellidos, ue.relacion
+                     FROM usuarios_educandos ue
+                     JOIN usuarios u ON u.id = ue.id_usuario
+                     ORDER BY u.apellidos, u.nombre'
+                );
+                foreach ($stmt->fetchAll() as $fila) {
+                    $relacionados[$fila['id_educando']][] = [
+                        'nombre' => $fila['nombre'] . ' ' . $fila['apellidos'],
+                        'relacion' => $fila['relacion'],
+                    ];
+                }
+            }
             foreach ($registros as &$registro) {
                 $registro['seccion'] = seccionEducando($db, $registro['naz'] ?? null);
                 // E-24: años cumplidos hoy, para mostrarlos junto a la fecha de nacimiento.
                 $registro['edad'] = edadEnFecha($registro['naz'] ?? null);
+                if ($relacionados !== null) {
+                    $registro['relacionados'] = $relacionados[$registro['id']] ?? [];
+                }
             }
             unset($registro);
         }

@@ -412,7 +412,7 @@ instalador vacío. Entre paréntesis, el permiso necesario.
 | `usuario_actual` | GET | Usuario, cargos y permisos de la sesión. |
 | `dashboard` | GET | Datos del dashboard según permisos (§15.1). |
 | `entidades` | GET | Tablas del menú que el usuario puede ver. |
-| `tabla&tabla=` | GET | Columnas y registros de una tabla (lectura de `PERMISOS_TABLAS`). Usuarios sin hash; educandos con su sección; eventos con sus convocatorias; tutores solo ven lo suyo. |
+| `tabla&tabla=` | GET | Columnas y registros de una tabla (lectura de `PERMISOS_TABLAS`). Usuarios sin hash; educandos con su sección, edad y, para monitores y administración, `relacionados` (nombre y relación); eventos con sus convocatorias; tutores solo ven lo suyo. |
 | `columnas&tabla=` | GET | Columnas con tipo, ENUM y relaciones (formularios). |
 | `crear`, `editar` | POST `tabla`, `id`, `datos` (JSON) | Alta y edición genéricas (escritura). Reglas especiales: usuarios (contraseña, cargos, educandos vinculados), eventos (tipo válido, convocatorias, recolocar fotos). Las facturas no se escriben aquí. |
 | `borrar` | POST `tabla`, `id` | Borrado genérico (borrado). Al borrar un evento borra también sus fotos del disco. |
@@ -575,7 +575,11 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 - Tabla de usuarios: el DNI y el domicilio van en una fila desplegable («▸ Datos») que solo
   ve quien gestiona usuarios. En el formulario, cada educando relacionado es una fila con
   dos desplegables (educando y relación) y «Quitar» (E-24).
-- «Ver documentación» abre una ventana con dos pestañas: «Fichas de inscripción
+- Tabla de educandos: «▸ Datos» despliega los usuarios relacionados con su relación. Solo
+  lo reciben del servidor quienes tienen `educandos.ver_todos` y `usuarios.ver` (no los
+  tutores). La fila está pensada para añadir más datos (por ejemplo, permisos) (E-27).
+- El botón de documentación (icono de documento, «Ver documentación» al pasar el ratón)
+  abre una ventana con dos pestañas: «Fichas de inscripción
   (entregadas/obligatorias)» y «Circulares de actividades (n)». En las fichas, un resumen
   («6 de 8 obligatorias entregadas · 1 por revisar · 1 a corregir»), una leyenda y una
   fila por documento: nombre, etiqueta de estado de color (Sin entregar, Por revisar,
@@ -804,6 +808,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-27 fila desplegable de educandos)
+
+- «Ver documentación» pasa a ser un botón pequeño con icono; los educandos tienen «▸ Datos»
+  con sus usuarios relacionados y la relación (solo monitores y administración). Prueba DOM-07.
 
 ### 2026-12-09 (E-27 tablas de educandos)
 

@@ -155,7 +155,8 @@ class IngeriarDocumentos {
             ver: ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", "M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6z"],
             subir: ["M12 20V9", "M7 14l5-5 5 5", "M5 4h14"],
             correcto: ["M5 12.5l4.5 4.5L19 7.5"],
-            corregir: ["M4 20h4L19 9l-4-4L4 16v4z", "M13.5 6.5l4 4"]
+            corregir: ["M4 20h4L19 9l-4-4L4 16v4z", "M13.5 6.5l4 4"],
+            documentacion: ["M6 3h8l4 4v14H6z", "M14 3v4h4", "M9 12h6", "M9 16h6"]
         };
         const espacio = "http://www.w3.org/2000/svg";
         const svg = document.createElementNS(espacio, "svg");

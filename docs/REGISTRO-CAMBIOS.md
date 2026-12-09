@@ -15,6 +15,30 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Botón de documentación con icono y usuarios relacionados en educandos
+- Rama / commit: `feat/E-27-detalle-educandos`
+- Qué se ha hecho: «Ver documentación» pasa a ser un botón pequeño con un icono de documento. Los educandos tienen,
+  como los usuarios, un botón «▸ Datos» que despliega una fila con los usuarios relacionados y su relación
+  (Madre, Padre, Tutor legal o «Sin indicar»). La fila queda preparada para añadir más datos, como los permisos.
+- Archivos creados o modificados: `server/api/superapi.php`, `public/nucleo/tabla.js`,
+  `public/nucleo/documentos.js`, `public/estilo.css`, `server/pruebas/pruebas.php`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209g`), `docs/PLAN-PRUEBAS.md`,
+  `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Permisos en el servidor: la lista de educandos añade `relacionados` (nombre, apellidos y relación) solo si el
+    usuario tiene `educandos.ver_todos` y `usuarios.ver` (scouters y administración). Los tutores no lo reciben y
+    no ven el botón (decisión del usuario; se revisará con E-32). Una sola consulta para todos los educandos.
+  - Botón de documentación: solo icono (decisión del usuario), dibujado en SVG con el mismo `icono()` de la vista
+    de documentación, con `title` y `aria-label` («Ver documentación de …») para que se entienda con lector de
+    pantalla.
+  - `crearFilaDetalle()` pasa a recibir el contenido ya hecho, así usuarios (DNI y domicilio) y educandos
+    (relacionados) comparten la misma fila desplegable y el mismo botón.
+- Requisitos que cubre (RF/RNF): RF-01, RNF-03, RNF de usabilidad.
+- Cómo probarlo (pasos): como scouter, Educandos → «▸ Datos» en un educando con tutores (MAN-71); como tutor, no
+  aparece «▸ Datos» (MAN-72); el icono abre la documentación como antes. Prueba automática DOM-07: 141/141.
+- Impacto en la memoria (apartados que habría que revisar): vista de educandos y tabla de permisos.
+- Pendiente o problemas: decidir en E-32 si los tutores deberían ver a los otros tutores de sus hijos.
+
 ## 2026-12-09 · E-27 (ajuste) · Tablas de educandos activos y dados de baja con el mismo aspecto
 - Rama / commit: `feat/E-27-tablas-educandos`
 - Qué se ha hecho: el desplegable «Educandos dados de baja (N)» tiene ahora el mismo aspecto que el título de

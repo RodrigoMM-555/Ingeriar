@@ -1257,6 +1257,16 @@ try {
         return esperar($bien, 200) === true && $devuelta === 'madre' && $mal === 400 && esperar($antiguo, 200) === true
             && $sinRelacion === null ?: "relación {$devuelta}, inventada {$mal}, antigua " . $antiguo['codigo'] . ' ' . json_encode($sinRelacion);
     });
+    prueba('DOM-07', 'Los usuarios relacionados de cada educando los ven los monitores, no los tutores', function () use ($scouter, $tutor, $educandoId) {
+        $buscar = fn(ClienteHttp $cliente) => array_values(array_filter(
+            (array) ($cliente->get('/api/superapi.php?ruta=tabla&tabla=educandos')['json']['registros'] ?? []),
+            fn($registro) => (string) $registro['id'] === (string) $educandoId))[0] ?? [];
+        $deMonitor = $buscar($scouter);
+        $deTutor = $buscar($tutor);
+        $nombres = array_column($deMonitor['relacionados'] ?? [], 'nombre');
+        return in_array('Prueba sindomicilio', $nombres, true) && $deTutor && !array_key_exists('relacionados', $deTutor)
+            ?: 'monitor: ' . json_encode($nombres) . ', tutor recibe relacionados: ' . json_encode(array_key_exists('relacionados', $deTutor));
+    });
 
     echo "\nCopias de seguridad desde la web (E-12)\n";
     require_once __DIR__ . '/../copias/comun-copias.php';

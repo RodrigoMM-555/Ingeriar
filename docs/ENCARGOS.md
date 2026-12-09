@@ -513,7 +513,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Ajuste (2026-12-09, rama `feat/E-27-ajustes-botones`): «Configuración» y «Salir» también crecen al pasar el ratón
   y los días del calendario dejan de ser pulsables (sin hover, sin puntero y sin día remarcado). Después, el
   desplegable de educandos dados de baja toma el aspecto del título de «Educandos activos» (rama
-  `feat/E-27-tablas-educandos`).
+  `feat/E-27-tablas-educandos`). Luego, botón de documentación con icono y fila desplegable «▸ Datos» en
+  educandos con los usuarios relacionados (rama `feat/E-27-detalle-educandos`).
 - Estado: en curso (parte 1 hecha)
 
 ## E-28 · Circulares de evento prerrellenadas

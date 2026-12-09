@@ -315,13 +315,33 @@ class IngeriarTabla {
             // solo los envía a quien gestiona usuarios.
             if (this.tabla === "usuarios" &&
                 this.datosPersonales.some(([campo]) => campo in registro)) {
-                fila.filaDetalle = this.crearFilaDetalle(registro, nombres.length + 1);
+                fila.filaDetalle = this.crearFilaDetalle(
+                    this.crearDatosPersonales(registro), nombres.length + 1
+                );
+                celdaAcciones.appendChild(this.crearBotonDetalle(fila.filaDetalle));
+            }
+            // E-27: los educandos tienen también fila desplegable con los usuarios relacionados
+            // (más adelante, otros datos como los permisos). El servidor solo envía
+            // «relacionados» a quien puede verlos.
+            if (this.tabla === "educandos" && Array.isArray(registro.relacionados)) {
+                fila.filaDetalle = this.crearFilaDetalle(
+                    this.crearListaRelacionados(registro.relacionados), nombres.length + 1
+                );
                 celdaAcciones.appendChild(this.crearBotonDetalle(fila.filaDetalle));
             }
             if (this.tabla === "educandos") {
+                // E-27: botón pequeño con icono en lugar de «Ver documentación».
                 let info = document.createElement("button");
-                info.textContent = "Ver documentación";
-                info.className = "boton boton-editar";
+                info.type = "button";
+                info.className = "boton-icono icono-documentacion";
+                info.title = "Ver documentación";
+                info.setAttribute("aria-label", "Ver documentación de " +
+                    registro.nombre + " " + registro.apellidos);
+                if (this.documentos) {
+                    info.appendChild(this.documentos.icono("documentacion"));
+                } else {
+                    info.textContent = "Docs";
+                }
                 info.onclick = () => this.mostrarDocumentosEducando(registro);
                 celdaAcciones.appendChild(info);
             }
@@ -389,12 +409,20 @@ class IngeriarTabla {
         return boton;
     }
 
-    crearFilaDetalle(registro, columnas) {
+    // Fila oculta que ocupa todo el ancho de la tabla y muestra el contenido que se le pase.
+    crearFilaDetalle(contenido, columnas) {
         const fila = document.createElement("tr");
         fila.className = "fila-detalle";
         fila.hidden = true;
         const celda = document.createElement("td");
         celda.colSpan = columnas;
+        celda.appendChild(contenido);
+        fila.appendChild(celda);
+        return fila;
+    }
+
+    // E-24: DNI y domicilio de un usuario.
+    crearDatosPersonales(registro) {
         const lista = document.createElement("dl");
         lista.className = "datos-detalle";
         this.datosPersonales.forEach(([campo, etiqueta]) => {
@@ -404,9 +432,34 @@ class IngeriarTabla {
             valor.textContent = registro[campo] || "—";
             lista.append(termino, valor);
         });
-        celda.appendChild(lista);
-        fila.appendChild(celda);
-        return fila;
+        return lista;
+    }
+
+    // E-27: usuarios relacionados con un educando y su relación (madre, padre, tutor legal).
+    crearListaRelacionados(relacionados) {
+        const bloque = document.createElement("div");
+        bloque.className = "detalle-relacionados";
+        const titulo = document.createElement("h4");
+        titulo.textContent = "Usuarios relacionados";
+        bloque.appendChild(titulo);
+        if (relacionados.length === 0) {
+            const vacio = document.createElement("p");
+            vacio.textContent = "Ningún usuario relacionado.";
+            bloque.appendChild(vacio);
+            return bloque;
+        }
+        const nombresRelacion = {madre: "Madre", padre: "Padre", tutor_legal: "Tutor legal"};
+        const lista = document.createElement("dl");
+        lista.className = "lista-relacionados";
+        relacionados.forEach((relacionado) => {
+            const nombre = document.createElement("dt");
+            nombre.textContent = relacionado.nombre;
+            const relacion = document.createElement("dd");
+            relacion.textContent = nombresRelacion[relacionado.relacion] || "Sin indicar";
+            lista.append(nombre, relacion);
+        });
+        bloque.appendChild(lista);
+        return bloque;
     }
 
     mostrarDocumentosEducando(educando) {
