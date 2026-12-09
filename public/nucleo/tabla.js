@@ -180,7 +180,7 @@ class IngeriarTabla {
                 let plegable = document.createElement("details");
                 plegable.className = "tabla-plegable";
                 let resumen = document.createElement("summary");
-                resumen.textContent = "Dados de baja (" + bajas.length + ")";
+                resumen.textContent = "Educandos dados de baja (" + bajas.length + ")";
                 let tablaBajas = this.crearTabla(bajas, nombres, datos);
                 tablaBajas.elemento.createCaption().textContent = "Educandos dados de baja";
                 plegable.append(resumen, tablaBajas.elemento);

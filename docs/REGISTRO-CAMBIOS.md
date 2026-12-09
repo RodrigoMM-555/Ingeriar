@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Tablas de educandos activos y dados de baja con el mismo aspecto
+- Rama / commit: `feat/E-27-tablas-educandos`
+- Qué se ha hecho: el desplegable «Educandos dados de baja (N)» tiene ahora el mismo aspecto que el título de
+  «Educandos activos» y, al abrirlo, se une a su tabla igual que ese título. Sigue plegándose.
+- Archivos creados o modificados: `public/estilo.css`, `public/nucleo/tabla.js`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209f`), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: el `summary` usa el mismo relleno, peso, color de texto, borde y sombra que el
+  `caption`. Plegado es una caja completa con sus cuatro esquinas; abierto pierde el borde inferior y las esquinas
+  de abajo, recorta la sombra por abajo y la tabla pierde sus esquinas de arriba. El texto pasa de «Dados de baja»
+  a «Educandos dados de baja», como su pareja. Se mantiene la flecha del `summary`, que indica que se pliega.
+- Requisitos que cubre (RF/RNF): RNF de usabilidad.
+- Cómo probarlo (pasos): en Educandos, con algún educando dado de baja, comparar los dos títulos; abrir y cerrar
+  el de bajas (abierto se ve unido a la tabla, cerrado como una caja).
+- Impacto en la memoria (apartados que habría que revisar): ninguno nuevo.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-27 (ajuste) · Botones de la cabecera y días del calendario
 - Rama / commit: `feat/E-27-ajustes-botones`
 - Qué se ha hecho: los botones «Configuración» y «Salir» de la cabecera crecen al pasar el ratón (`scale(1.05)`)

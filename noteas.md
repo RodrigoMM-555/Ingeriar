@@ -805,6 +805,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-27 tablas de educandos)
+
+- «Educandos dados de baja» se ve igual que «Educandos activos» (abierto, unido a su
+  tabla) y sigue plegándose.
+
 ### 2026-12-09 (E-27 ajuste de botones y calendario)
 
 - «Configuración» y «Salir» crecen y cambian de color al pasar el ratón; los días del

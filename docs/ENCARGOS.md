@@ -511,7 +511,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Parte 1 (base común): hecha el 2026-12-09 (rama `feat/E-27-accesibilidad-base`). Queda la revisión vista por vista
   (contraste de textos de color en modo oscuro, estados, avisos…) y el visto bueno del usuario a los botones.
 - Ajuste (2026-12-09, rama `feat/E-27-ajustes-botones`): «Configuración» y «Salir» también crecen al pasar el ratón
-  y los días del calendario dejan de ser pulsables (sin hover, sin puntero y sin día remarcado).
+  y los días del calendario dejan de ser pulsables (sin hover, sin puntero y sin día remarcado). Después, el
+  desplegable de educandos dados de baja toma el aspecto del título de «Educandos activos» (rama
+  `feat/E-27-tablas-educandos`).
 - Estado: en curso (parte 1 hecha)
 
 ## E-28 · Circulares de evento prerrellenadas
