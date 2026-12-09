@@ -15,6 +15,39 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (parte 1) · Accesibilidad gráfica: base común
+- Rama / commit: `feat/E-27-accesibilidad-base`
+- Qué se ha hecho: colores con significado y contraste AA, nuevo aspecto de los botones al pasar el ratón, foco
+  visible con teclado, puntero solo en lo pulsable y hover en los eventos del calendario. De paso, el título
+  «Educandos activos» vuelve a ir unido a su tabla.
+- Archivos creados o modificados: `public/estilo.css`, `public/index.html`, `public/login.html`, `public/instalador.html`
+  (versión de los archivos), `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Variables en `:root`: `--color-peligro` (#c82333, 5,6:1 con blanco), `--color-exito` (#15803d, 5,0:1),
+    `--color-info` (#2563eb, 5,2:1), `--color-aviso` (ámbar, con texto oscuro) y `--color-foco`. Antes, el verde de
+    «Crear» daba 3,3:1 y el amarillo de «Editar» 1,9:1. `--color_exito` y `--color_peligro` apuntan a las nuevas para
+    no tocar las reglas que ya las usan.
+  - «Editar» pasa a azul de información (decisión del usuario), igual que «Descargar».
+  - Botones al pasar el ratón: `transform: scale(1.05)` y `filter: brightness(0.88)` (decisión del usuario: crecer y
+    cambiar de color). Se quita el `translateY` que desenfocaba el texto. Con `prefers-reduced-motion` solo cambia el
+    color. Los botones desactivados no reaccionan y muestran `not-allowed`.
+  - Foco: `:focus-visible` con anillo de 3 px en botones, enlaces, plegables, casillas y elementos con `tabindex`;
+    en modo oscuro el anillo es más claro para mantener el contraste. Los campos de texto conservan su anillo propio.
+  - Puntero: en todos los `button`, `summary`, `select` y etiquetas de casillas; las cabeceras de tabla solo en las
+    tablas generales (que ordenan), no en asistencias ni en el dashboard; se quita la cruz de los sectores de gráfica
+    que no se pueden pulsar.
+  - Título de la tabla (`caption`): queda fuera del borde, las esquinas y la sombra de la tabla, así que se veía como
+    una caja cuadrada suelta. Ahora tiene borde, esquinas superiores y sombra recortada por abajo, y la tabla
+    (`:has(> caption)`) pierde sus esquinas de arriba.
+  - Comprobado con capturas de Firefox sin ventana (claro y oscuro) cargando `estilo.css` y `tabla.js` reales.
+- Requisitos que cubre (RF/RNF): RNF-06 (usabilidad y accesibilidad). Módulo Desarrollo de interfaces (RA4).
+- Cómo probarlo (pasos): MAN-66 a MAN-70.
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (RNF de usabilidad y accesibilidad), cuando el usuario
+  lo decida.
+- Pendiente o problemas: el encargo sigue abierto. Falta la revisión vista por vista: por ejemplo, los textos en rojo
+  o verde sobre fondo oscuro en modo oscuro, los estados de documentos y facturas y los avisos. Falta también el
+  visto bueno del usuario al aspecto de los botones.
+
 ## 2026-12-09 · E-23 · Calendario con eventos multidía continuos
 - Rama / commit: `feat/E-23-calendario-multidia`
 - Qué se ha hecho: en la vista de mes, un evento de varios días se dibuja como una barra continua en cada semana

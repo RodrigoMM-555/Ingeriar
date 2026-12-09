@@ -333,4 +333,9 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-63 | Monitor | Mismo mes: «Excursión de dos días» (14 y 15), que se solapa con la acampada | Va en el carril de debajo; los eventos de un día siguen como antes | RF-03 | Pendiente | |
 | MAN-64 | Monitor | Enero y febrero de 2027: «Campamento entre meses» (29 ene a 2 feb) | En enero acaba el 31 con la esquina recta; en febrero empieza el 1 con la esquina recta | RF-03 | Pendiente | |
 | MAN-65 | Tutor | Pulsar la barra de un evento de varios días | Abre la asistencia del evento (el monitor, su edición), como antes | RF-03 | Pendiente | |
+| MAN-66 | Cualquiera | Pasar el ratón por botones (Nuevo, Editar, Borrar…) | Crecen un poco y se oscurecen, sin moverse hacia arriba ni desenfocar el texto | RNF-06 | Pendiente | |
+| MAN-67 | Cualquiera | Recorrer una vista con Tab | Cada botón, enlace, casilla y plegable muestra un anillo de foco azul (más claro en modo oscuro) | RNF-06 | Pendiente | |
+| MAN-68 | Monitor | Educandos | «Educandos activos» va unido a la tabla (mismo borde, esquinas redondeadas arriba y sombra) | RNF-06 | Pendiente | |
+| MAN-69 | Monitor | Calendario: pasar el ratón por un evento y llegar a él con Tab | Se oscurece con un borde claro al pasar el ratón; con Tab, anillo de foco | RNF-06 | Pendiente | |
+| MAN-70 | Cualquiera | Pasar el ratón por cabeceras de tablas que no se ordenan (asistencias, dashboard) | Puntero normal; en las tablas generales, mano | RNF-06 | Pendiente | |
 | MAN-55 | Administrador | Configuración → «Menú de navegación»: subir Inventario dos puestos y guardar | El menú lateral cambia al momento y se mantiene al volver a entrar (también para otros usuarios) | RNF-06 | Pendiente | |

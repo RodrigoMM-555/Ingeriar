@@ -686,6 +686,15 @@ Criterios acordados con el usuario:
 - La celda de acciones de una tabla es una celda normal (`td.acciones` con `width:1%`),
   pegada a la derecha.
 - Todo debe funcionar también con teclado: cada arrastre tiene un botón equivalente.
+- **Accesibilidad gráfica (E-27, base común)**: colores con significado en variables
+  (`--color-peligro` rojo, `--color-exito` verde, `--color-info` azul, `--color-aviso` ámbar
+  solo para avisos, `--color-foco`), todos con contraste AA (4,5:1) con texto blanco; las
+  variables antiguas `--color_exito` y `--color_peligro` apuntan a ellas. «Editar» es azul.
+  Botones: al pasar el ratón crecen (`scale(1.05)`) y se oscurecen, sin moverse; con
+  «reducir movimiento» solo cambia el color. Foco visible con teclado (`:focus-visible`,
+  anillo de `--color-foco`, más claro en modo oscuro). `cursor: pointer` solo en lo pulsable
+  (las cabeceras solo en las tablas que ordenan). Los eventos del calendario reaccionan al
+  ratón.
 
 ## 17. Instalación y migraciones
 
@@ -795,6 +804,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-27 accesibilidad gráfica, base común)
+
+- Colores con significado y contraste AA, botones que crecen y se oscurecen al pasar el
+  ratón, foco visible con teclado, puntero solo en lo pulsable, hover en los eventos del
+  calendario y título de «Educandos activos» unido a su tabla.
 
 ### 2026-12-09 (E-23 eventos multidía en el calendario)
 

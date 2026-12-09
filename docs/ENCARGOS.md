@@ -411,7 +411,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: evento de miércoles a sábado en una sola barra; evento de jueves a martes en dos tramos; carril constante;
   eventos de un día sin cambios; comprobación a mano con eventos de ejemplo en `demo.sql`.
 - Decisión del usuario (2026-12-09): el tramo que continúa en otra semana u otro mes lleva la esquina recta en ese lado.
-- Estado: hecho (rama `feat/E-23-calendario-multidia`, pendiente de fusionar)
+- Estado: fusionado en `main` local el 2026-12-09 (rama `feat/E-23-calendario-multidia`; falta el push)
 
 ## E-24 · Edad de los educandos y domicilio de los usuarios
 - Requisitos: RF-02, RF-01. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RF-02 «Edad y fecha de nacimiento»; RF-01).
@@ -504,7 +504,13 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: lista de comprobación revisada vista por vista (contraste, hover, foco, puntero y color con significado) y el
   usuario da el visto bueno a la nueva apariencia de los botones. Se puede dar por cerrado por partes.
 - Decisión del usuario (2026-12-09): prioridad muy baja; se hace poco a poco, sin fecha.
-- Estado: pendiente
+- Decisiones del usuario para la primera parte (2026-12-09): nivel AA; «Editar» pasa del amarillo al azul de
+  información; al pasar el ratón el botón crece un poco (`scale`) y cambia algo de color; la primera parte es la
+  base común (variables, botones, foco, puntero y eventos del calendario). Se arregla de paso el título de
+  «Educandos activos», que se veía como una caja suelta.
+- Parte 1 (base común): hecha el 2026-12-09 (rama `feat/E-27-accesibilidad-base`). Queda la revisión vista por vista
+  (contraste de textos de color en modo oscuro, estados, avisos…) y el visto bueno del usuario a los botones.
+- Estado: en curso (parte 1 hecha)
 
 ## E-28 · Circulares de evento prerrellenadas
 - Requisitos: RF-04, RF-03, RNF-03. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RF-04, que ya
