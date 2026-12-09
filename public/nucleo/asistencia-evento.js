@@ -47,7 +47,8 @@ class IngeriarAsistenciaEvento {
         izquierda.className = "titulo-asistencia-evento";
         izquierda.append(volver, titulo);
         // Descarga de circulares: sigue a la gráfica, como la tabla (todas o la sección abierta).
-        const descarga = evento.circular && this.permisos.ver_circulares && datos.educandos.length
+        // Se ve siempre que se tenga el permiso; si no se puede usar, desactivada y con el motivo.
+        const descarga = this.permisos.ver_circulares
             ? this.crearDescargaZip(evento, datos.secciones)
             : null;
         const derecha = document.createElement("div");
@@ -326,9 +327,13 @@ class IngeriarAsistenciaEvento {
             boton.textContent = codigo === null
                 ? "Descargar todas las circulares (ZIP)"
                 : "Descargar circulares de " + nombre(codigo) + " (ZIP)";
-            boton.disabled = !entregadas;
-            boton.title = entregadas ? "" : "Nadie ha entregado todavía la circular";
-            aviso.textContent = "";
+            // Sin circular, «asiste_entregada» cuenta a todos los que asisten: no vale como recuento.
+            const motivo = !evento.circular
+                ? "Este evento no lleva circular"
+                : (!entregadas ? "Nadie ha entregado todavía la circular" : "");
+            boton.disabled = motivo !== "";
+            boton.title = motivo;
+            aviso.textContent = motivo;
         };
         boton.onclick = () => {
             boton.disabled = true;

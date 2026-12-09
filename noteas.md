@@ -830,6 +830,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-22 botón de ZIP siempre visible)
+
+- El botón de ZIP se ve siempre con `documentos.ver_todos`; desactivado y con el motivo si
+  el evento no lleva circular o nadie la ha entregado.
+
 ### 2026-12-09 (E-22 ZIP de todas las secciones)
 
 - Un solo botón de ZIP en la cabecera de la vista de asistencia que sigue a la gráfica:

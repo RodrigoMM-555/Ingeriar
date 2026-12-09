@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-22 (ajuste) · El botón de ZIP se ve siempre, con el motivo si no se puede usar
+- Rama / commit: `feat/E-22-zip-visible`
+- Qué se ha hecho: el usuario no veía el botón porque solo aparecía si el evento llevaba circular, y desde que los
+  datos del evento son los del tutor la vista ya no dice si la lleva. Ahora se ve siempre que se tenga
+  `documentos.ver_todos`; si no se puede usar, sale desactivado y con el motivo al lado («Este evento no lleva
+  circular» o «Nadie ha entregado todavía la circular»).
+- Archivos creados o modificados: `public/nucleo/asistencia-evento.js`, `public/index.html`, `public/login.html`,
+  `public/instalador.html` (versión `?v=20261209zd`), `noteas.md`.
+- Decisiones técnicas y motivo: sin circular, el tramo «asiste_entregada» cuenta a todos los que asisten, así que el
+  botón se desactiva por no llevar circular antes de mirar el recuento.
+- Requisitos que cubre (RF/RNF): RF-04, RNF-06.
+- Cómo probarlo (pasos): abrir un evento sin circular y otro con circular; en el primero el botón sale desactivado
+  con el motivo.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-22 (ajuste) · Un botón de ZIP que sigue a la gráfica, también para todas las secciones
 - Rama / commit: `feat/E-22-zip-todas-secciones`
 - Qué se ha hecho: el botón de descarga de circulares estaba dentro del detalle de cada sección y el usuario no lo
