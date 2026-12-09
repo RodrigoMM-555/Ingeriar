@@ -546,6 +546,11 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 
 ### 15.2 Eventos, asistencias y circulares
 
+- Vista de mes (E-23): una fila por semana, cada una con su rejilla de 7 columnas. Las
+  casillas de los días van al fondo y cada evento es una sola barra por semana, de su primer
+  a su último día en esa semana; si cruza de semana o de mes, el tramo tiene la esquina recta
+  en ese lado. Los carriles se reparten una vez para todo el mes
+  (`IngeriarCalendario.calcularCarriles`), así un evento va a la misma altura en todas sus filas.
 - Un evento convoca a unas secciones; sin ninguna, a todas. El formulario tiene casillas y
   «Todas las secciones».
 - El tutor responde sí o no por cada educando convocado **dentro del plazo de respuesta**
@@ -790,6 +795,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-23 eventos multidía en el calendario)
+
+- La vista de mes dibuja cada evento de varios días como una barra continua por semana, con
+  carril constante y esquinas rectas donde continúa. Eventos de ejemplo en `demo.sql`.
 
 ### 2026-12-09 (E-24 edad y domicilio)
 

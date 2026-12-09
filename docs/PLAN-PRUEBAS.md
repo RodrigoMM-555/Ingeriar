@@ -328,4 +328,9 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-58 | Administrador | Editar un usuario: «+ Añadir educando», elegir educando y relación, «Quitar» otro | Filas alineadas con dos desplegables (como el responsable de un evento); al guardar y volver a abrir se conservan | RF-01, RNF-06 | Pendiente | |
 | MAN-59 | Administrador | Formulario de usuario con código postal `4600` | El navegador avisa (5 números) y, si se fuerza, el servidor responde con el mensaje de error | RF-01 | Pendiente | |
 | MAN-60 | Tutor | Abrir la asistencia de un evento con provincia | Aparecen «Provincia» y «Comunidad» con sus valores (antes «Provincia» mostraba la comunidad) | RF-03 | Pendiente | |
+| MAN-61 | Monitor | Calendario de enero de 2027 con `demo.sql`: «Acampada de invierno» (mié 13 a sáb 16) | Una sola barra de miércoles a sábado, sin cortes | RF-03 | Pendiente | |
+| MAN-62 | Monitor | Mismo mes: «Ruta de jueves a martes» (21 a 26) | Dos tramos: jueves a domingo y lunes a martes, a la misma altura, con la esquina recta donde continúa | RF-03 | Pendiente | |
+| MAN-63 | Monitor | Mismo mes: «Excursión de dos días» (14 y 15), que se solapa con la acampada | Va en el carril de debajo; los eventos de un día siguen como antes | RF-03 | Pendiente | |
+| MAN-64 | Monitor | Enero y febrero de 2027: «Campamento entre meses» (29 ene a 2 feb) | En enero acaba el 31 con la esquina recta; en febrero empieza el 1 con la esquina recta | RF-03 | Pendiente | |
+| MAN-65 | Tutor | Pulsar la barra de un evento de varios días | Abre la asistencia del evento (el monitor, su edición), como antes | RF-03 | Pendiente | |
 | MAN-55 | Administrador | Configuración → «Menú de navegación»: subir Inventario dos puestos y guardar | El menú lateral cambia al momento y se mantiene al volver a entrar (también para otros usuarios) | RNF-06 | Pendiente | |

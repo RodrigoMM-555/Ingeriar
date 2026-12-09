@@ -1669,9 +1669,22 @@ body.modal-abierto{
     text-align:center;
 }
 
+/* E-23: una fila por semana con su propia rejilla de 7 columnas. Las casillas de los días
+   ocupan todo el alto de la fila y los eventos van encima, uno por carril. */
+.cal-semana{
+    --alto-numero:30px;
+    --alto-carril:22px;
+    display:grid;
+    grid-column:1 / -1;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    column-gap:5px;
+    row-gap:3px;
+    min-height:110px;
+}
+
 .cal-dia,
 .cal-dia-vacio{
-    min-height:110px;
+    grid-row:1 / -1;
     padding:8px;
     border:1px solid var(--color_borde);
     border-radius:var(--radio);
@@ -1697,11 +1710,6 @@ body.modal-abierto{
     font-weight:600;
 }
 
-.cal-eventos{
-    display:flex;
-    flex-direction:column;
-    gap:4px;
-}
 
 .cal-evento{
     width:100%;
@@ -1765,7 +1773,28 @@ body.modal-abierto{
 }
 
 .cal-evento{
+    position:relative;
+    z-index:1;
+    align-self:stretch;
+    width:auto;
+    min-width:0;
+    margin:0 4px;
+    padding:0 6px;
+    line-height:var(--alto-carril);
     background:var(--color-evento,var(--color_corporativo));
+}
+
+/* Tramo que sigue en otra semana u otro mes: esquina recta y pegado al borde en ese lado */
+.cal-evento-continua-antes{
+    margin-left:0;
+    border-top-left-radius:0;
+    border-bottom-left-radius:0;
+}
+
+.cal-evento-continua-despues{
+    margin-right:0;
+    border-top-right-radius:0;
+    border-bottom-right-radius:0;
 }
 
 .contenedor-calendario{
@@ -1820,13 +1849,20 @@ body.modal-abierto{
         gap:2px;
     }
 
+    .cal-semana{
+        --alto-numero:24px;
+        --alto-carril:18px;
+        column-gap:2px;
+        min-height:75px;
+    }
+
     .cal-dia,
     .cal-dia-vacio{
-        min-height:75px;
         padding:4px;
     }
 
     .cal-evento{
+        margin:0 2px;
         font-size:10px;
     }
 }

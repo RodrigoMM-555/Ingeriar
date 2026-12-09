@@ -410,7 +410,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Todas las barras del mismo evento van a la misma altura (mismo carril) en cada fila.
 - Aceptación: evento de miércoles a sábado en una sola barra; evento de jueves a martes en dos tramos; carril constante;
   eventos de un día sin cambios; comprobación a mano con eventos de ejemplo en `demo.sql`.
-- Estado: pendiente
+- Decisión del usuario (2026-12-09): el tramo que continúa en otra semana u otro mes lleva la esquina recta en ese lado.
+- Estado: hecho (rama `feat/E-23-calendario-multidia`, pendiente de fusionar)
 
 ## E-24 · Edad de los educandos y domicilio de los usuarios
 - Requisitos: RF-02, RF-01. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RF-02 «Edad y fecha de nacimiento»; RF-01).
@@ -449,7 +450,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     de relación.
   - Aceptación ajustada: un usuario se guarda sin domicilio; un código postal mal escrito se rechaza; la fila desplegable
     muestra los datos; la edad cambia el día del cumpleaños; insertar un educando sin fecha de nacimiento falla.
-- Estado: hecho (rama `feat/E-24-edad-domicilio`, pendiente de fusionar)
+- Estado: fusionado en `main` local el 2026-12-09 (rama `feat/E-24-edad-domicilio`; falta el push)
 
 ## E-25 · Adaptación a móvil de todas las vistas
 - Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RNF 1 y 2: la

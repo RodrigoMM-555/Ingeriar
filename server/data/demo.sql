@@ -136,6 +136,22 @@ SELECT
     MOD(numero, 2) = 0
 FROM numeros;
 
+-- E-23: eventos de varios días para comprobar el calendario: uno de miércoles a sábado,
+-- otro de jueves a martes (cruza de semana), uno que se solapa con el primero y otro que
+-- pasa de enero a febrero.
+INSERT INTO eventos
+    (nombre, fecha_inicio, fecha_fin, id_responsable, lugar, municipio, provincia,
+     comunidad, tipo, circular)
+VALUES
+    ('Acampada de invierno', '2027-01-13 18:00:00', '2027-01-16 13:00:00', 2, 'Albergue 1',
+     'Municipio 1', 'Provincia 1', 'Comunidad 1', 'acampada', TRUE),
+    ('Excursión de dos días', '2027-01-14 09:00:00', '2027-01-15 18:00:00', 5, 'Sierra 2',
+     'Municipio 2', 'Provincia 2', 'Comunidad 1', 'excursion', TRUE),
+    ('Ruta de jueves a martes', '2027-01-21 09:00:00', '2027-01-26 18:00:00', 8, 'Camino 3',
+     'Municipio 3', 'Provincia 3', 'Comunidad 2', 'excursion', TRUE),
+    ('Campamento entre meses', '2027-01-29 10:00:00', '2027-02-02 12:00:00', 11, 'Campa 4',
+     'Municipio 4', 'Provincia 4', 'Comunidad 2', 'acampada', FALSE);
+
 -- 80 facturas repartidas entre los 10 monitores (usuarios 2, 5, 8… 29): solo los
 -- usuarios con facturas.subir_propias pueden ser responsables.
 INSERT INTO facturas

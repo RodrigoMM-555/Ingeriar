@@ -40,12 +40,50 @@ class IngeriarCalendario {
         ].join("-");
     }
 
-    obtenerEventos(fecha) {
-        return this.eventos.filter((evento) => {
-            const inicio = evento.fecha_inicio?.substring(0, 10);
-            const final = evento.fecha_fin?.substring(0, 10);
-            return inicio && final && inicio <= fecha && fecha <= final;
+    // E-23: reparte los eventos del mes en carriles (filas dentro de cada semana). Se hace una
+    // vez para todo el mes, así un evento va a la misma altura en todas sus semanas. Primero los
+    // que empiezan antes y, si empiezan el mismo día, los más largos; cada uno ocupa el carril
+    // libre más bajo en todos sus días. Los días son números del mes (1 … diasMes).
+    calcularCarriles(diasMes) {
+        const año = this.fechaActual.getFullYear();
+        const mes = this.fechaActual.getMonth();
+        const primerDiaMes = this.formatearFecha(new Date(año, mes, 1));
+        const ultimoDiaMes = this.formatearFecha(new Date(año, mes, diasMes));
+        const diaDelMes = (fecha) => Number(fecha.substring(8, 10));
+        const tramos = this.obtenerEventosMes().map((evento) => {
+            const fechaInicio = evento.fecha_inicio.substring(0, 10);
+            const fechaFin = evento.fecha_fin.substring(0, 10);
+            return {
+                evento,
+                inicio: fechaInicio < primerDiaMes ? 1 : diaDelMes(fechaInicio),
+                fin: fechaFin > ultimoDiaMes ? diasMes : diaDelMes(fechaFin),
+                empiezaAntes: fechaInicio < primerDiaMes,
+                acabaDespues: fechaFin > ultimoDiaMes
+            };
+        }).map((tramo) => ({...tramo, fin: Math.max(tramo.fin, tramo.inicio)}))
+            .sort((a, b) => a.inicio - b.inicio || (b.fin - b.inicio) - (a.fin - a.inicio));
+
+        const ocupados = [];
+        tramos.forEach((tramo) => {
+            let carril = 0;
+            const libre = (numero) => {
+                for (let dia = tramo.inicio; dia <= tramo.fin; dia++) {
+                    if (ocupados[numero]?.has(dia)) {
+                        return false;
+                    }
+                }
+                return true;
+            };
+            while (!libre(carril)) {
+                carril++;
+            }
+            ocupados[carril] ??= new Set();
+            for (let dia = tramo.inicio; dia <= tramo.fin; dia++) {
+                ocupados[carril].add(dia);
+            }
+            tramo.carril = carril;
         });
+        return tramos;
     }
 
     obtenerEventosMes() {
@@ -122,35 +160,64 @@ class IngeriarCalendario {
                 grid.appendChild(elemento);
             });
 
-        for (let i = 0; i < primerDia; i++) {
-            const vacio = document.createElement("div");
-            vacio.className = "cal-dia-vacio";
-            grid.appendChild(vacio);
-        }
+        // E-23: una fila por semana. Cada fila es una rejilla de 7 columnas: las casillas de
+        // los días van al fondo (ocupan todo el alto) y cada evento es una sola barra por semana
+        // que va de su primer a su último día dentro de esa semana.
+        const carriles = this.calcularCarriles(diasMes);
+        const semanas = Math.ceil((primerDia + diasMes) / 7);
+        for (let semana = 0; semana < semanas; semana++) {
+            const primero = semana * 7 - primerDia + 1;
+            const ultimo = primero + 6;
+            const fila = document.createElement("div");
+            fila.className = "cal-semana";
 
-        for (let dia = 1; dia <= diasMes; dia++) {
-            const fecha = this.formatearFecha(new Date(año, mes, dia));
-            const celda = document.createElement("div");
-            celda.className = "cal-dia";
-            celda.dataset.fecha = fecha;
-            if (fecha === hoy) {
-                celda.classList.add("cal-hoy");
+            for (let columna = 0; columna < 7; columna++) {
+                const dia = primero + columna;
+                const celda = document.createElement("div");
+                celda.style.gridColumn = String(columna + 1);
+                if (dia < 1 || dia > diasMes) {
+                    celda.className = "cal-dia-vacio";
+                    fila.appendChild(celda);
+                    continue;
+                }
+                const fecha = this.formatearFecha(new Date(año, mes, dia));
+                celda.className = "cal-dia";
+                celda.dataset.fecha = fecha;
+                if (fecha === hoy) {
+                    celda.classList.add("cal-hoy");
+                }
+                if (fecha === this.fechaSeleccionada) {
+                    celda.classList.add("cal-seleccionado");
+                }
+                const numero = document.createElement("span");
+                numero.className = "cal-numero";
+                numero.textContent = String(dia);
+                celda.appendChild(numero);
+                celda.addEventListener("click", () => this.seleccionarFecha(fecha));
+                fila.appendChild(celda);
             }
-            if (fecha === this.fechaSeleccionada) {
-                celda.classList.add("cal-seleccionado");
-            }
 
-            const numero = document.createElement("span");
-            numero.className = "cal-numero";
-            numero.textContent = String(dia);
-            celda.appendChild(numero);
-
-            const eventos = document.createElement("div");
-            eventos.className = "cal-eventos";
-            this.obtenerEventos(fecha).forEach((evento) => {
+            // Tramos de esta semana. Cada evento usa su carril del mes en todas las filas.
+            let carrilesSemana = 0;
+            carriles.forEach(({evento, inicio, fin, carril, empiezaAntes, acabaDespues}) => {
+                if (fin < primero || inicio > ultimo) {
+                    return;
+                }
+                const desde = Math.max(inicio, primero);
+                const hasta = Math.min(fin, ultimo);
+                carrilesSemana = Math.max(carrilesSemana, carril + 1);
                 const elemento = document.createElement("button");
                 elemento.type = "button";
                 elemento.className = "cal-evento " + this.claseTipoEvento(evento);
+                // Esquina recta en el lado por el que el evento sigue (otra semana u otro mes).
+                if (desde > inicio || empiezaAntes) {
+                    elemento.classList.add("cal-evento-continua-antes");
+                }
+                if (hasta < fin || acabaDespues) {
+                    elemento.classList.add("cal-evento-continua-despues");
+                }
+                elemento.style.gridColumn = (desde - primero + 1) + " / span " + (hasta - desde + 1);
+                elemento.style.gridRow = String(carril + 2);
                 elemento.textContent = evento.nombre || "Evento";
                 elemento.title = this.esTutor()
                     ? "Indicar asistencia"
@@ -161,11 +228,12 @@ class IngeriarCalendario {
                         ? this.mostrarAsistencias(evento)
                         : this.editarEvento(evento);
                 });
-                eventos.appendChild(elemento);
+                fila.appendChild(elemento);
             });
-            celda.appendChild(eventos);
-            celda.addEventListener("click", () => this.seleccionarFecha(fecha));
-            grid.appendChild(celda);
+            // Fila del número del día, un carril por cada uno que se use y el resto del alto.
+            fila.style.gridTemplateRows = "var(--alto-numero) repeat(" + carrilesSemana
+                + ", var(--alto-carril)) 1fr";
+            grid.appendChild(fila);
         }
 
         const principal = document.createElement("div");

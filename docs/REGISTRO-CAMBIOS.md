@@ -15,6 +15,31 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-23 · Calendario con eventos multidía continuos
+- Rama / commit: `feat/E-23-calendario-multidia`
+- Qué se ha hecho: en la vista de mes, un evento de varios días se dibuja como una barra continua en cada semana
+  (de miércoles a sábado, una barra; de jueves a martes, dos tramos). Cada evento va a la misma altura en todas sus
+  semanas. Solo cambia el aspecto de la vista de mes.
+- Archivos creados o modificados: `public/nucleo/calendario.js`, `public/estilo.css`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión de los archivos), `server/data/demo.sql`, `docs/PLAN-PRUEBAS.md`,
+  `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - La rejilla del mes pasa a una fila por semana (`.cal-semana`), con su propia rejilla de 7 columnas. Las casillas
+    de los días ocupan todo el alto (`grid-row: 1 / -1`) y cada tramo de evento se coloca encima con
+    `grid-column: inicio / span n` y `grid-row` según su carril. Así un tramo atraviesa el hueco entre días sin cortes.
+  - Carriles: `calcularCarriles()` los reparte una vez para todo el mes (primero los que empiezan antes y, a igualdad,
+    los más largos; cada uno en el carril libre más bajo en todos sus días). Por eso un evento mantiene su altura de
+    una semana a otra, como pide el encargo, aunque en alguna semana quede un hueco encima.
+  - Las filas de los carriles tienen alto fijo (`--alto-carril`) para que un mismo carril quede a la misma altura en
+    todas las semanas.
+  - Esquina recta en el lado por el que el tramo continúa (otra semana u otro mes), decisión del usuario.
+  - Comprobado con capturas de Firefox sin ventana (escritorio y 420 px), cargando `calendario.js` y `estilo.css` reales
+    con eventos de prueba.
+- Requisitos que cubre (RF/RNF): RF-03 (eventos), RNF-06.
+- Cómo probarlo (pasos): cargar `demo.sql` (añade cuatro eventos de varios días en enero de 2027) y seguir MAN-61 a MAN-65.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (eventos), si se describe la vista de calendario.
+- Pendiente o problemas: ninguno. Las pruebas automáticas no cubren la interfaz.
+
 ## 2026-12-09 · E-24 · Edad de los educandos y domicilio de los usuarios
 - Rama / commit: `feat/E-24-edad-domicilio` (sale de `docs/decisiones-2026-12-09`, que aún no está fusionada).
 - Qué se ha hecho: la tabla de educandos muestra la fecha de nacimiento como `12/03/2014 (12 años)`. Los usuarios
