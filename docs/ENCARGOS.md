@@ -401,7 +401,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Sección: la del propio educando (como en E-16).
 - **División en dos partes (decisión del usuario, 2026-12-09):**
   - **Parte 1 · Vista de asistencia del evento** (se hace ya, no depende de nada): sección propia, como el calendario o
-    el inventario, a la que se llega con el botón «Asistencia» de cada evento del calendario. Muestra la fecha límite
+    el inventario, a la que se llega pulsando el evento en el calendario (al principio era un botón «Asistencia» en
+    el panel lateral; el usuario prefirió el clic, que deja «Editar» y «Borrar» en el panel). Muestra la fecha límite
     para responder (E-18), la gráfica de asistencia del dashboard para ese evento y una tabla con nombre, apellidos,
     sección, asistencia («Sí», «No», «Sin responder») y, si el evento lleva circular, si se ha entregado («Entregada»,
     «Falta»; «—» si no asiste). No muestra el estado de revisión. Al pulsar una sección en la gráfica se ve su detalle

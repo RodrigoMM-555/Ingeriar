@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-22 (parte 1, ajuste) · La vista de asistencia se abre al pulsar el evento
+- Rama / commit: `feat/E-22-asistencia-al-pulsar`
+- Qué se ha hecho: se quita el botón «Asistencia» del panel lateral del calendario. Para monitores y administración,
+  pulsar un evento en el mes abre su vista de asistencia; «Editar» y «Borrar» se quedan en el panel lateral. El tutor
+  sigue respondiendo al pulsar el evento, como antes.
+- Archivos creados o modificados: `public/nucleo/calendario.js`, `public/estilo.css`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209v`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`,
+  `noteas.md`.
+- Decisiones técnicas y motivo: petición del usuario. `puedeVerAsistencia()` decide qué hace el clic: tutor →
+  responder; con `asistencia.ver_todas` → vista de asistencia; si no, editar (por si un cargo edita eventos sin ver
+  las asistencias). El texto que aparece al pasar el ratón lo indica. Se borra la clase `.boton-asistencia`.
+- Requisitos que cubre (RF/RNF): RF-03, RNF de usabilidad.
+- Cómo probarlo (pasos): como scouter, pulsar un evento del mes → vista de asistencia; «Editar» y «Borrar» en el
+  panel lateral (MAN-78 actualizada).
+- Impacto en la memoria (apartados que habría que revisar): ninguno nuevo.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-22 (parte 1) · Vista de asistencia de un evento
 - Rama / commit: `feat/E-22-vista-asistencia-evento`
 - Qué se ha hecho: E-22 se divide en dos partes (decisión del usuario). La parte 1 es una vista propia, como el

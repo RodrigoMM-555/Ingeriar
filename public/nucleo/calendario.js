@@ -218,12 +218,20 @@ class IngeriarCalendario {
                 elemento.textContent = evento.nombre || "Evento";
                 elemento.title = this.esTutor()
                     ? "Indicar asistencia"
-                    : "Editar " + (evento.nombre || "evento");
+                    : (this.puedeVerAsistencia()
+                        ? "Ver la asistencia de " + (evento.nombre || "evento")
+                        : "Editar " + (evento.nombre || "evento"));
                 elemento.addEventListener("click", (e) => {
                     e.stopPropagation();
-                    this.esTutor()
-                        ? this.mostrarAsistencias(evento)
-                        : this.editarEvento(evento);
+                    // Tutor: responder. Monitor y administración: vista de asistencia (E-22);
+                    // editar y borrar quedan en el panel lateral.
+                    if (this.esTutor()) {
+                        this.mostrarAsistencias(evento);
+                    } else if (this.puedeVerAsistencia()) {
+                        this.alVerAsistencia(evento);
+                    } else {
+                        this.editarEvento(evento);
+                    }
                 });
                 fila.appendChild(elemento);
             });
@@ -297,15 +305,6 @@ class IngeriarCalendario {
                 ? this.mostrarAsistencias(evento)
                 : this.editarEvento(evento));
             fila.append(nombre, accion);
-            // E-22: estado de la asistencia del evento, para quien ve todas las asistencias.
-            if (this.alVerAsistencia && this.utilidades.tienePermiso("asistencia.ver_todas")) {
-                const asistencia = document.createElement("button");
-                asistencia.type = "button";
-                asistencia.className = "boton boton-asistencia";
-                asistencia.textContent = "Asistencia";
-                asistencia.addEventListener("click", () => this.alVerAsistencia(evento));
-                fila.appendChild(asistencia);
-            }
             if (!this.esTutor()) {
                 const borrar = document.createElement("button");
                 borrar.type = "button";
@@ -320,6 +319,11 @@ class IngeriarCalendario {
         this.contenedor
             .querySelector(".contenedor-calendario")
             .appendChild(panel);
+    }
+
+    // E-22: quien ve todas las asistencias abre la vista de asistencia al pulsar un evento.
+    puedeVerAsistencia() {
+        return Boolean(this.alVerAsistencia) && this.utilidades.tienePermiso("asistencia.ver_todas");
     }
 
     eventoPasado(evento) {

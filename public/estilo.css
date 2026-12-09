@@ -1514,13 +1514,6 @@ table tbody tr td *{
     color:white;
 }
 
-/* E-22: abre la vista de asistencia de un evento (calendario) */
-.boton-asistencia{
-    background:var(--color_corporativo);
-
-    color:white;
-}
-
 /* Abre la fila de detalle de un usuario (E-24) */
 .boton-detalle{
     background:var(--color_superficie);

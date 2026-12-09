@@ -571,8 +571,8 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 - Los monitores ven las respuestas por sección y las circulares (cada vista queda en el
   registro de accesos). La tabla de asistencias solo la edita quien tiene
   `asistencia.gestionar`.
-- **Vista de asistencia de un evento** (E-22, parte 1): botón «Asistencia» de cada evento
-  del calendario (`asistencia.ver_todas`). Plazo para responder, la gráfica del dashboard
+- **Vista de asistencia de un evento** (E-22, parte 1): se abre al pulsar un evento en el
+  calendario (`asistencia.ver_todas`); editar y borrar están en el panel lateral. Plazo para responder, la gráfica del dashboard
   (`IngeriarDashboard.crearGraficaAsistencia`) y una tabla por educando con su respuesta
   y, si hay circular, si la ha entregado. Pulsar una sección filtra la tabla; se exporta lo
   que se ve. El recuento sale de `estadoAsistenciaEvento()`, el mismo que el dashboard.
@@ -825,6 +825,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-22 vista de asistencia al pulsar el evento)
+
+- Sin botón «Asistencia»: pulsar un evento abre su vista de asistencia (monitores y
+  administración).
 
 ### 2026-12-09 (E-22 parte 1: vista de asistencia de un evento)
 
