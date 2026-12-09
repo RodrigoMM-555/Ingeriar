@@ -399,7 +399,18 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     tiene estado de revisión: hay que añadirlo (columnas nuevas y migración). Se reutiliza la interfaz de revisión de E-20.
   - ZIP: se instala `php-zip` y se usa `ZipArchive`. El instalador (E-11) avisa si falta. Se documenta en E-30.
   - Sección: la del propio educando (como en E-16).
-- Estado: pendiente
+- **División en dos partes (decisión del usuario, 2026-12-09):**
+  - **Parte 1 · Vista de asistencia del evento** (se hace ya, no depende de nada): sección propia, como el calendario o
+    el inventario, a la que se llega con el botón «Asistencia» de cada evento del calendario. Muestra la fecha límite
+    para responder (E-18), la gráfica de asistencia del dashboard para ese evento y una tabla con nombre, apellidos,
+    sección, asistencia («Sí», «No», «Sin responder») y, si el evento lleva circular, si se ha entregado («Entregada»,
+    «Falta»; «—» si no asiste). No muestra el estado de revisión. Al pulsar una sección en la gráfica se ve su detalle
+    y la tabla se filtra a esa sección. Se puede exportar (imprimir, HTML, CSV, JSON) con el filtro aplicado, porque
+    es habitual pasársela a los tutores. Permiso `asistencia.ver_todas`.
+  - **Parte 2** (pendiente): ZIP de circulares por sección (`php-zip`), estado de revisión de la circular (migración),
+    columnas de autorización de ausencia (E-21) y permisos (E-20), y ver y descargar cada circular.
+- Estado: parte 1 fusionada en main local (rama `feat/E-22-vista-asistencia-evento`), falta el push; parte 2
+  pendiente
 
 ## E-23 · Calendario con eventos multidía continuos
 - Requisitos: RF-03, RNF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (eventos).

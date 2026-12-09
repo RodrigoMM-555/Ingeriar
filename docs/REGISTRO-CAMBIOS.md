@@ -15,6 +15,40 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-22 (parte 1) · Vista de asistencia de un evento
+- Rama / commit: `feat/E-22-vista-asistencia-evento`
+- Qué se ha hecho: E-22 se divide en dos partes (decisión del usuario). La parte 1 es una vista propia, como el
+  calendario o el inventario, a la que monitores y administración llegan con el botón «Asistencia» de cada evento del
+  calendario. Muestra las fechas, el lugar, si hay circular y la fecha límite para responder y entregar; la gráfica de
+  asistencia del dashboard para ese evento; y una tabla con nombre, apellidos, sección, asistencia («Sí», «No», «Sin
+  responder») y, si hay circular, «Entregada», «Falta» o «—» (no asiste). Al pulsar una sección en la gráfica se ve su
+  detalle y la tabla se filtra a esa sección; «← Todas las secciones» la vuelve a mostrar entera. Se puede imprimir o
+  exportar en HTML, CSV y JSON con el filtro aplicado. «← Volver al calendario» vuelve al mes que se estaba viendo.
+- Archivos creados o modificados: `public/nucleo/asistencia-evento.js` (nuevo), `public/nucleo/dashboard.js`,
+  `public/nucleo/calendario.js`, `public/nucleo/exportacion.js`, `public/codigo.js`, `public/index.html`,
+  `public/estilo.css`, `server/api/superapi.php`, `server/pruebas/pruebas.php`, `public/login.html`,
+  `public/instalador.html` (versión `?v=20261209u`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Vista completa y no ventana: la exportación trabaja sobre la sección principal, cabe la gráfica con una tabla
+    larga y deja sitio a los botones de ZIP de la parte 2.
+  - Servidor: ruta `asistencia_evento&evento=` con `asistencia.ver_todas` (los tutores reciben 403, sin permiso
+    nuevo). El recuento sale de una función común, `estadoAsistenciaEvento()`, que ahora usa también el bloque del
+    sábado del dashboard: los dos dan siempre lo mismo (prueba ASI-05). Devuelve el plazo con
+    `Evento::ventanaRespuestas` (E-18).
+  - Cliente: la gráfica del dashboard se saca a `crearGraficaAsistencia(datos, alCambiarSeccion)` y la reutilizan el
+    dashboard y la vista; `alCambiarSeccion` recibe la sección pulsada (o null) para filtrar la tabla.
+  - Exportación: las filas filtradas se ocultan con estilo en línea y la exportación ya las omitía; el título de la
+    tabla (`aria-label`) incluye la sección. Nueva clase `.no-exportar` para que los botones «Volver» no salgan en el
+    HTML exportado ni al imprimir.
+  - Sección de cada educando: la de hoy, como en el dashboard, para que los recuentos coincidan.
+  - Sin estado de revisión de la circular (petición del usuario; va en la parte 2).
+- Requisitos que cubre (RF/RNF): RF-03, RF-04, RNF-03.
+- Cómo probarlo (pasos): como scouter, Calendario → «Asistencia» en un evento (MAN-78): pulsar una sección, exportar
+  en CSV (solo esa sección) e imprimir; como tutor no aparece el botón. Pruebas ASI-01 a ASI-05: 151/151.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (control de asistencia), 2.6 (RF-03), vistas de la
+  aplicación y plan de pruebas.
+- Pendiente o problemas: parte 2 de E-22 (ZIP, revisión de la circular, columnas de E-20 y E-21).
+
 ## 2026-12-09 · E-27 (ajuste) · Nombres en dos columnas en el detalle de las gráficas del dashboard
 - Rama / commit: `feat/E-27-listas-dashboard`
 - Qué se ha hecho: en el detalle de una sección de la gráfica de asistencia y documentación, los educandos de cada

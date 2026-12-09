@@ -93,6 +93,56 @@ function seccionEducando(PDO $db, ?string $nacimiento): ?string
     return seccionDeEducandoConCatalogo($nacimiento, $secciones);
 }
 
+// Estado de la asistencia de un evento (dashboard y vista de asistencia del evento, E-22):
+// para cada educando activo de las secciones convocadas, su respuesta y, si el evento lleva
+// circular, si la ha entregado. Devuelve el recuento por sección y tramo (para la gráfica),
+// los nombres de cada tramo y una fila por educando (para la tabla).
+function estadoAsistenciaEvento(PDO $db, array $evento, array $convocatorias): array
+{
+    $conCircular = (bool) $evento['circular'];
+    $educandos = $db->query(
+        'SELECT id, nombre, apellidos, naz FROM educandos WHERE fecha_baja IS NULL
+         ORDER BY apellidos, nombre'
+    )->fetchAll();
+    $respuestas = [];
+    $stmt = $db->prepare('SELECT id_educando, estado, archivo_entrega FROM educandos_asistencias WHERE id_evento = ?');
+    $stmt->execute([$evento['id']]);
+    foreach ($stmt->fetchAll() as $respuesta) {
+        $respuestas[(int) $respuesta['id_educando']] = $respuesta;
+    }
+    $secciones = [];
+    $detalle = [];
+    $filas = [];
+    foreach ($educandos as $educando) {
+        $seccion = seccionEducando($db, $educando['naz'] ?? null) ?: 'sin_seccion';
+        if ($convocatorias && !in_array($seccion, $convocatorias, true)) {
+            continue;
+        }
+        $respuesta = $respuestas[(int) $educando['id']] ?? null;
+        $estado = $respuesta['estado'] ?? 'pendiente';
+        $entregada = $conCircular && $estado === 'si' ? (bool) $respuesta['archivo_entrega'] : null;
+        // Tramos (2026-11-17): asiste y ha entregado la circular, asiste sin entregarla, no ha
+        // respondido y no asiste. Sin circular, todos los que asisten cuentan como «asiste_entregada».
+        $grupo = match (true) {
+            $estado === 'no' => 'no',
+            $estado === 'si' && $entregada === false => 'asiste_sin_circular',
+            $estado === 'si' => 'asiste_entregada',
+            default => 'pendiente',
+        };
+        $secciones[$seccion] ??= ['asiste_entregada' => 0, 'asiste_sin_circular' => 0, 'pendiente' => 0, 'no' => 0];
+        $secciones[$seccion][$grupo]++;
+        $detalle[$seccion][$grupo][] = trim($educando['nombre'] . ' ' . $educando['apellidos']);
+        $filas[] = [
+            'nombre' => $educando['nombre'],
+            'apellidos' => $educando['apellidos'],
+            'seccion' => $seccion,
+            'asistencia' => $estado,
+            'circular_entregada' => $entregada,
+        ];
+    }
+    return ['secciones' => $secciones, 'detalle' => $detalle, 'educandos' => $filas];
+}
+
 function obtenerColumnas(PDO $db, string $tabla): array
 {
     comprobarTabla($db, $tabla);
@@ -370,43 +420,11 @@ switch ($ruta) {
             // Nombres de cada tramo por sección, para la vista ampliada de una sección.
             $detalleSabado = [];
             if ($sabado) {
-                $educandos = $consultarTodos(
-                    'SELECT e.id, e.nombre, e.apellidos, e.naz
-                     FROM educandos e WHERE e.fecha_baja IS NULL
-                     ORDER BY e.apellidos, e.nombre'
-                );
-                $respuestas = [];
-                foreach ($consultarTodos(
-                    'SELECT id_educando, estado, archivo_entrega FROM educandos_asistencias
-                     WHERE id_evento = ?',
-                    [$sabado['id']]
-                ) as $respuesta) {
-                    $respuestas[(int) $respuesta['id_educando']] = $respuesta;
-                }
                 $sabado['circular'] = (bool) $sabado['circular'];
-                // Por sección (2026-11-17): asiste y ha entregado la circular, asiste sin
-                // entregarla, no ha respondido y no asiste. Sin circular, todos los que
-                // asisten cuentan como «asiste_entregada».
-                foreach ($educandos as $educando) {
-                    $seccion = seccionEducando($db, $educando['naz'] ?? null) ?: 'sin_seccion';
-                    $convocatorias = $convocatoriasDashboard[$sabado['id']] ?? [];
-                    if ($convocatorias && !in_array($seccion, $convocatorias, true)) {
-                        continue;
-                    }
-                    $respuesta = $respuestas[(int) $educando['id']] ?? null;
-                    $estado = $respuesta['estado'] ?? 'pendiente';
-                    $grupo = match (true) {
-                        $estado === 'no' => 'no',
-                        $estado === 'si' && $sabado['circular'] && !$respuesta['archivo_entrega'] => 'asiste_sin_circular',
-                        $estado === 'si' => 'asiste_entregada',
-                        default => 'pendiente',
-                    };
-                    $asistenciaSabado[$seccion] ??= [
-                        'asiste_entregada' => 0, 'asiste_sin_circular' => 0, 'pendiente' => 0, 'no' => 0,
-                    ];
-                    $asistenciaSabado[$seccion][$grupo]++;
-                    $detalleSabado[$seccion][$grupo][] = trim($educando['nombre'] . ' ' . $educando['apellidos']);
-                }
+                // Misma cuenta que la vista de asistencia del evento (E-22).
+                $estadoSabado = estadoAsistenciaEvento($db, $sabado, $convocatoriasDashboard[$sabado['id']] ?? []);
+                $asistenciaSabado = $estadoSabado['secciones'];
+                $detalleSabado = $estadoSabado['detalle'];
             }
             $datos['asistencias_sabado'] = [
                 'evento' => $sabado,
@@ -1498,6 +1516,35 @@ switch ($ruta) {
             $columnas = array_values(array_filter($columnas, fn($columna) => $columna['name'] !== 'rol'));
         }
         responder($columnas);
+
+    case 'asistencia_evento':
+        // E-22 (parte 1): estado de la asistencia de un evento para monitores y administración:
+        // datos del evento, plazo para responder (E-18), recuento por sección para la gráfica y
+        // una fila por educando convocado. Los tutores no tienen asistencia.ver_todas → 403.
+        exigirPermiso('asistencia.ver_todas');
+        $eventoId = (int) ($_GET['evento'] ?? 0);
+        $stmt = $db->prepare(
+            'SELECT id, nombre, fecha_inicio, fecha_fin, lugar, circular FROM eventos WHERE id = ?'
+        );
+        $stmt->execute([$eventoId]);
+        $evento = $stmt->fetch();
+        if (!$evento) {
+            responder(['error' => 'El evento no existe'], 404);
+        }
+        $evento['circular'] = (bool) $evento['circular'];
+        $convocatorias = tablaExiste($db, 'eventos_secciones')
+            ? (Evento::convocatoriasDeTodos($db)[$eventoId] ?? [])
+            : [];
+        $ventana = Evento::ventanaRespuestas($db, $eventoId);
+        responder([
+            'evento' => $evento,
+            'convocatorias' => $convocatorias,
+            'plazo' => [
+                'desde' => $ventana['desde']?->format('Y-m-d H:i:s'),
+                'hasta' => $ventana['hasta']->format('Y-m-d H:i:s'),
+                'abierto' => $ventana['abierta'],
+            ],
+        ] + estadoAsistenciaEvento($db, $evento, $convocatorias));
 
     case 'educandos_usuario':
         exigirPermiso('usuarios.gestionar');

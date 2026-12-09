@@ -158,7 +158,7 @@ class IngeriarExportacion {
         const copia = this.contenedor.cloneNode(true);
         copia.querySelectorAll(
             ".controles-exportacion, .filtros-tabla, .acciones, " +
-            ".boton-crear, .boton-editar, .boton-borrar"
+            ".boton-crear, .boton-editar, .boton-borrar, .no-exportar"
         ).forEach((elemento) => elemento.remove());
         // Lo plegado no se exporta.
         copia.querySelectorAll("details:not([open])")

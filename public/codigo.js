@@ -53,6 +53,21 @@ const calendario = new IngeriarCalendario({
     formulario,
     contenedor: "section"
 });
+// E-22 (parte 1): vista de asistencia de un evento, desde el botón «Asistencia» del calendario.
+const asistenciaEvento = new IngeriarAsistenciaEvento({
+    utilidades,
+    dashboard,
+    exportacion,
+    contenedor: "main > section",
+    alVolver: function () {
+        vistaActual = "calendario";
+        calendario.cargar("eventos");
+    }
+});
+calendario.alVerAsistencia = function (evento) {
+    vistaActual = "asistencia_evento";
+    asistenciaEvento.mostrar(evento.id).catch((error) => alert(error.message));
+};
 const galeria = new IngeriarGaleria({
     utilidades,
     contenedor: "main > section"

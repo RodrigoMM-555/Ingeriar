@@ -178,6 +178,11 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | DOM-05 | El DNI y el domicilio solo los ve quien gestiona usuarios | RNF-03 | Superada | 2026-12-09 |
 | DOM-06 | La relación con cada educando se guarda y se devuelve; una relación inventada → 400 | RF-01 | Superada | 2026-12-09 |
 | DOM-07 | Los usuarios relacionados de cada educando los ven los monitores, no los tutores | RF-01, RNF-03 | Superada | 2026-12-09 |
+| ASI-01 | Un tutor no ve la vista de asistencia de un evento → 403 | RF-03, RNF-03 | Superada | 2026-12-09 |
+| ASI-02 | El monitor ve cada educando con su respuesta y si falta la circular, el recuento y el plazo | RF-03, RF-04 | Superada | 2026-12-09 |
+| ASI-03 | Solo salen los educandos de las secciones convocadas | RF-03 | Superada | 2026-12-09 |
+| ASI-04 | Un evento que no existe → 404 | RF-03 | Superada | 2026-12-09 |
+| ASI-05 | El dashboard y la vista dan el mismo recuento para el próximo sábado | RF-03 | Superada | 2026-12-09 |
 | PLZ-01 | Antes de que se abra el plazo el tutor no puede responder → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-02 | Con el plazo cerrado no se responde ni se sube la circular → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-03 | Dentro del plazo el tutor responde | RF-03 | Superada | 2026-11-18 |
@@ -190,7 +195,9 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
 
-Resultado: 146 de 146 superadas el 2026-12-09 con PAN-01 a PAN-03 (colores de la pañoleta, E-34).
+Resultado: 151 de 151 superadas el 2026-12-09 con ASI-01 a ASI-05 (vista de asistencia de un evento, E-22 parte 1).
+
+Resultado anterior: 146 de 146 superadas el 2026-12-09 con PAN-01 a PAN-03 (colores de la pañoleta, E-34).
 
 Resultado anterior: 143 de 143 superadas el 2026-12-09 con FAC-14 y RON-06 (facturas por ronda, E-33).
 
@@ -354,6 +361,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-71 | Scouter | Educandos → «▸ Datos» de un educando con tutores | Se despliega una fila con los usuarios relacionados y su relación (Madre, Padre, Tutor legal o «Sin indicar») | RF-01 | Pendiente | |
 | MAN-72 | Tutor | Educandos | No aparece «▸ Datos»; sí el botón de documentación (icono), que abre la misma ventana que antes | RNF-03 | Pendiente | |
 | MAN-73 | Tesorería | Facturas | El tablero muestra solo la ronda actual; abajo hay un desplegable por ronda anterior («Ronda 25-26 (N facturas)») con su propio tablero, donde se puede cambiar el estado. En cada columna, los responsables aparecen plegados y en orden alfabético, con «N facturas · importe»; cada columna tiene fondo de su color | RF-05 | Pendiente | |
+| MAN-78 | Scouter | Calendario → «Asistencia» en un evento con circular; pulsar una sección de la gráfica; exportar en CSV; imprimir; «← Volver al calendario» | Se ven el plazo, la gráfica y la tabla completa; al pulsar la sección, su detalle y la tabla solo con esa sección; el CSV solo trae esa sección; al imprimir no salen los botones; se vuelve al mismo mes. Como tutor no aparece el botón | RF-03, RF-04 | Pendiente | |
 | MAN-77 | Administrador | Configuración → Apariencia: añadir un color, cambiar otro, quitar uno y guardar | La muestra cambia al momento; tras guardar, el borde inferior de la cabecera muestra las franjas diagonales con esos colores; no deja quitar el último ni pasar de 8 | RF-07 | Pendiente | |
 | MAN-75 | Scouter | Desplazar hacia abajo en cada ventana: formulario largo (Nuevo evento), asistencia de un evento, detalle de factura, «Subir fotos», inventario y documentación de un educando | El título (y las pestañas de la documentación) se quedan arriba; solo se desplaza el contenido; la × sigue visible; «Guardar» sigue abajo | RNF-06 | Pendiente | |
 | MAN-76 | Tutor | Dashboard → pulsar un pendiente («Confirmar asistencia» o «Falta la circular»), resolverlo y cerrar | Se abre la ventana de asistencia del evento; al cerrarla el pendiente desaparece del dashboard | RF-02, RF-03 | Pendiente | |

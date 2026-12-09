@@ -1514,6 +1514,13 @@ table tbody tr td *{
     color:white;
 }
 
+/* E-22: abre la vista de asistencia de un evento (calendario) */
+.boton-asistencia{
+    background:var(--color_corporativo);
+
+    color:white;
+}
+
 /* Abre la fila de detalle de un usuario (E-24) */
 .boton-detalle{
     background:var(--color_superficie);
@@ -2107,6 +2114,51 @@ body.modal-abierto{
 
 @media (max-width:520px){
     .dashboard-resumen,
+}
+
+
+/* Vista de asistencia de un evento (E-22, parte 1): cabecera con «Volver» y exportación,
+   datos del evento con el plazo, y la gráfica del dashboard encima de la tabla. */
+.cabecera-asistencia-evento{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+}
+
+.datos-asistencia-evento{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:12px 24px;
+    margin:0 0 20px;
+    padding:16px 20px;
+}
+
+.datos-asistencia-evento dt{
+    font-size:12px;
+    font-weight:600;
+    color:var(--color_secundario);
+}
+
+.datos-asistencia-evento dd{
+    margin:2px 0 0;
+}
+
+.cuerpo-asistencia-evento{
+    display:grid;
+    gap:20px;
+}
+
+.tabla-asistencia-evento .estado-asistencia-pendiente{
+    font-style:italic;
+    color:var(--color_secundario);
+}
+
+.tabla-asistencia-evento .circular-falta{
+    font-weight:600;
+    color:var(--color-peligro);
 }
 
 
@@ -3944,7 +3996,8 @@ tr.fila-baja td{
     .filtros-tabla,
     .acciones,
     .cabecera-tabla .boton,
-    .cabecera-dashboard .boton{
+    .cabecera-dashboard .boton,
+    .no-exportar{
         display:none !important;
     }
 

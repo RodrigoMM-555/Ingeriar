@@ -161,6 +161,15 @@ class IngeriarDashboard {
             zona.appendChild(mensaje);
             return zona;
         }
+        zona.appendChild(this.crearGraficaAsistencia(datos));
+        return zona;
+    }
+
+    // Gráfica de asistencia de un evento: anillo doble con las secciones dentro y sus tramos
+    // fuera; al pulsar una sección se ve su detalle con los nombres de cada tramo. La usan el
+    // dashboard y la vista de asistencia del evento (E-22), que pasa alCambiarSeccion para
+    // filtrar su tabla (recibe el código de la sección, o null al volver a todas).
+    crearGraficaAsistencia(datos, alCambiarSeccion = null) {
         const conCircular = Boolean(datos.evento.circular);
         const etiquetas = conCircular
             ? ["Asiste y entregó", "Asiste sin circular", "Sin responder", "No asiste"]
@@ -190,8 +199,12 @@ class IngeriarDashboard {
             tarjeta.appendChild(ayuda);
             const grafica = document.createElement("div");
             tarjeta.appendChild(grafica);
-            this.graficas.crearAnilloAgrupado(grafica, grupos, etiquetas, "educandos",
-                (indice) => mostrarSeccion(indice));
+            this.graficas.crearAnilloAgrupado(grafica, grupos, etiquetas, "educandos", (indice) => {
+                mostrarSeccion(indice);
+                if (alCambiarSeccion) {
+                    alCambiarSeccion(codigos[indice]);
+                }
+            });
         };
         const claves = conCircular
             ? ["asiste_entregada", "asiste_sin_circular", "pendiente", "no"]
@@ -205,9 +218,14 @@ class IngeriarDashboard {
             cabecera.className = "cabecera-detalle-seccion";
             const volver = document.createElement("button");
             volver.type = "button";
-            volver.className = "boton boton-cancelar";
+            volver.className = "boton boton-cancelar no-exportar";
             volver.textContent = "← Todas las secciones";
-            volver.onclick = mostrarTodas;
+            volver.onclick = () => {
+                mostrarTodas();
+                if (alCambiarSeccion) {
+                    alCambiarSeccion(null);
+                }
+            };
             const titulo = document.createElement("h4");
             const muestra = document.createElement("span");
             muestra.className = "muestra-color";
@@ -253,8 +271,7 @@ class IngeriarDashboard {
             tarjeta.append(cabecera, cuerpo);
         };
         mostrarTodas();
-        zona.appendChild(tarjeta);
-        return zona;
+        return tarjeta;
     }
 
     // Secciones en el orden del catálogo.

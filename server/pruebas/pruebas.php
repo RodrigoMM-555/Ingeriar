@@ -1332,6 +1332,46 @@ try {
             ?: 'monitor: ' . json_encode($nombres) . ', tutor recibe relacionados: ' . json_encode(array_key_exists('relacionados', $deTutor));
     });
 
+    echo "\nVista de asistencia de un evento (E-22, parte 1)\n";
+    // Evento con circular que convoca a la tropa (la sección del educando de prueba): el
+    // educando dice que va y no ha entregado la circular.
+    $eventoAsistencia = crearEvento($db, 'Prueba automática vista de asistencia', 'tropa', '2027-05-08');
+    $db->prepare('UPDATE eventos SET circular = 1 WHERE id = ?')->execute([$eventoAsistencia]);
+    $db->prepare("INSERT INTO educandos_asistencias (id_educando, id_evento, estado) VALUES (?, ?, 'si')")
+        ->execute([$educandoId, $eventoAsistencia]);
+    $vistaAsistencia = fn(ClienteHttp $cliente, int $evento) =>
+        $cliente->get('/api/superapi.php?ruta=asistencia_evento&evento=' . $evento);
+    prueba('ASI-01', 'Un tutor no ve la vista de asistencia de un evento → 403', fn() => esperar(
+        $vistaAsistencia($tutor, $eventoAsistencia), 403));
+    prueba('ASI-02', 'El monitor ve cada educando con su respuesta y si falta la circular, el recuento y el plazo', function () use ($scouter, $vistaAsistencia, $eventoAsistencia) {
+        $respuesta = $vistaAsistencia($scouter, $eventoAsistencia);
+        $datos = $respuesta['json'] ?? [];
+        $fila = array_values(array_filter((array) ($datos['educandos'] ?? []),
+            fn($educando) => $educando['apellidos'] === 'Prueba' && $educando['seccion'] === 'tropa'))[0] ?? null;
+        return esperar($respuesta, 200) === true && $fila && $fila['asistencia'] === 'si'
+            && $fila['circular_entregada'] === false && ($datos['secciones']['tropa']['asiste_sin_circular'] ?? 0) >= 1
+            && ($datos['evento']['circular'] ?? null) === true && !empty($datos['plazo']['hasta'])
+            ?: json_encode([$respuesta['codigo'], $fila, $datos['secciones'] ?? null, $datos['plazo'] ?? null]);
+    });
+    prueba('ASI-03', 'Solo salen los educandos de las secciones convocadas', function () use ($db, $scouter, $vistaAsistencia) {
+        $otro = crearEvento($db, 'Prueba automática vista de otra sección', 'colonia', '2027-05-15');
+        $secciones = array_unique(array_column((array) ($vistaAsistencia($scouter, $otro)['json']['educandos'] ?? []), 'seccion'));
+        return array_values($secciones) === [] || array_values($secciones) === ['colonia'] ?: json_encode($secciones);
+    });
+    prueba('ASI-04', 'Un evento que no existe → 404', fn() => esperar($vistaAsistencia($scouter, 999999999), 404));
+    prueba('ASI-05', 'El dashboard y la vista dan el mismo recuento para el próximo sábado', function () use ($scouter, $vistaAsistencia) {
+        $sabado = $scouter->get('/api/superapi.php?ruta=dashboard')['json']['asistencias_sabado'] ?? null;
+        if (!is_array($sabado)) {
+            return 'el dashboard no trae asistencias_sabado';
+        }
+        if (empty($sabado['evento'])) {
+            return true;
+        }
+        $vista = $vistaAsistencia($scouter, (int) $sabado['evento']['id'])['json'] ?? [];
+        return ($vista['secciones'] ?? null) == $sabado['secciones'] && ($vista['detalle'] ?? null) == $sabado['detalle']
+            ?: json_encode([$sabado['secciones'], $vista['secciones'] ?? null]);
+    });
+
     echo "\nCopias de seguridad desde la web (E-12)\n";
     require_once __DIR__ . '/../copias/comun-copias.php';
     $copiaFalsa = carpetaCopias() . '/ingeriar-copia-1999-01-01-000000.zip';

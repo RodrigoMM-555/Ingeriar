@@ -9,6 +9,8 @@ class IngeriarCalendario {
         this.eventos = [];
         this.tabla = "eventos";
         this.fechaActual = new Date();
+        // E-22: abre la vista de asistencia de un evento (lo pone codigo.js).
+        this.alVerAsistencia = null;
     }
 
     establecerUsuario(usuario) {
@@ -295,6 +297,15 @@ class IngeriarCalendario {
                 ? this.mostrarAsistencias(evento)
                 : this.editarEvento(evento));
             fila.append(nombre, accion);
+            // E-22: estado de la asistencia del evento, para quien ve todas las asistencias.
+            if (this.alVerAsistencia && this.utilidades.tienePermiso("asistencia.ver_todas")) {
+                const asistencia = document.createElement("button");
+                asistencia.type = "button";
+                asistencia.className = "boton boton-asistencia";
+                asistencia.textContent = "Asistencia";
+                asistencia.addEventListener("click", () => this.alVerAsistencia(evento));
+                fila.appendChild(asistencia);
+            }
             if (!this.esTutor()) {
                 const borrar = document.createElement("button");
                 borrar.type = "button";

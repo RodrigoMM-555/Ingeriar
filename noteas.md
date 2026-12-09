@@ -413,6 +413,7 @@ instalador vacío. Entre paréntesis, el permiso necesario.
 |---|---|---|
 | `usuario_actual` | GET | Usuario, cargos y permisos de la sesión. |
 | `dashboard` | GET | Datos del dashboard según permisos (§15.1). |
+| `asistencia_evento&evento=` | GET | Vista de asistencia de un evento (E-22): evento, plazo, recuento por sección y una fila por educando (`asistencia.ver_todas`). |
 | `entidades` | GET | Tablas del menú que el usuario puede ver. |
 | `tabla&tabla=` | GET | Columnas y registros de una tabla (lectura de `PERMISOS_TABLAS`). Usuarios sin hash; educandos con su sección, edad y, para monitores y administración, `relacionados` (nombre y relación); eventos con sus convocatorias; tutores solo ven lo suyo. |
 | `columnas&tabla=` | GET | Columnas con tipo, ENUM y relaciones (formularios). |
@@ -499,6 +500,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `utilidades.js` · `IngeriarUtilidades` | `obtenerJson`, `enviarJson`, `enviarFormulario` (convierte errores en excepciones), `tienePermiso`, miniaturas en segundo plano (ver abajo), `crearAccionesGuardar`, `claseTipoEvento`, textos comunes. |
 | `tabla.js` · `IngeriarTabla` | Tablas genéricas: buscador por columna, orden, colores por sección, bajas en cursiva, acciones (ver documentación, editar, borrar) según permisos. |
 | `formulario.js` · `IngeriarFormulario` | Formularios automáticos a partir de las columnas: fecha, número, ENUM, sí/no, relaciones con nombres legibles, secciones convocadas, educandos vinculados y cargos. |
+| `asistencia-evento.js` · `IngeriarAsistenciaEvento` | Vista de asistencia de un evento (E-22): plazo, gráfica del dashboard, tabla filtrable por sección y exportación. |
 | `calendario.js` · `IngeriarCalendario` | Calendario mensual, eventos por día con color por tipo, alta y edición, y la ventana de asistencias (tutor: responder y subir circular; monitor: ver por sección). |
 | `dashboard.js` · `IngeriarDashboard` | Bloques por permiso (§15.1). |
 | `graficas.js` · `DarkorangeGraficas` | Gráficas SVG: barras, tarta, anillo y el anillo doble agrupado por sección. |
@@ -569,6 +571,11 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 - Los monitores ven las respuestas por sección y las circulares (cada vista queda en el
   registro de accesos). La tabla de asistencias solo la edita quien tiene
   `asistencia.gestionar`.
+- **Vista de asistencia de un evento** (E-22, parte 1): botón «Asistencia» de cada evento
+  del calendario (`asistencia.ver_todas`). Plazo para responder, la gráfica del dashboard
+  (`IngeriarDashboard.crearGraficaAsistencia`) y una tabla por educando con su respuesta
+  y, si hay circular, si la ha entregado. Pulsar una sección filtra la tabla; se exporta lo
+  que se ve. El recuento sale de `estadoAsistenciaEvento()`, el mismo que el dashboard.
 
 ### 15.3 Educandos y documentación de inscripción
 
@@ -818,6 +825,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-22 parte 1: vista de asistencia de un evento)
+
+- E-22 se divide en dos partes. Parte 1: botón «Asistencia» en los eventos del calendario
+  que abre una vista con el plazo, la gráfica del dashboard y la tabla por educando,
+  filtrable por sección y exportable. Pruebas ASI-01 a ASI-05.
 
 ### 2026-12-09 (E-27 listas del dashboard en dos columnas)
 
