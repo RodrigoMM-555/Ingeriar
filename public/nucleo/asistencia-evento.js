@@ -31,20 +31,22 @@ class IngeriarAsistenciaEvento {
         seccion.replaceChildren();
         const evento = datos.evento;
 
-        // Cabecera: volver, título, fechas y plazo, y exportación.
+        // Cabecera como la de las demás vistas (.cabecera-tabla): volver y título a la
+        // izquierda, exportación a la derecha y la misma separación con lo que va debajo.
         const cabecera = document.createElement("div");
-        cabecera.className = "cabecera-asistencia-evento";
+        cabecera.className = "cabecera-tabla cabecera-asistencia-evento";
         const volver = document.createElement("button");
         volver.type = "button";
         volver.className = "boton boton-cancelar no-exportar";
         volver.textContent = "← Volver al calendario";
         volver.onclick = () => this.alVolver && this.alVolver();
-        cabecera.append(volver, this.crearControlesExportacion());
-        seccion.appendChild(cabecera);
-
         const titulo = document.createElement("h2");
         titulo.textContent = "Asistencia: " + evento.nombre;
-        seccion.appendChild(titulo);
+        const izquierda = document.createElement("div");
+        izquierda.className = "titulo-asistencia-evento";
+        izquierda.append(volver, titulo);
+        cabecera.append(izquierda, this.crearControlesExportacion());
+        seccion.appendChild(cabecera);
         // Mismos datos del evento que ve el tutor al responder, y el plazo debajo.
         seccion.append(
             this.calendario.crearInformacionEvento(eventoCalendario),

@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-22 (ajuste) · Cabecera de la vista de asistencia como las demás vistas
+- Rama / commit: `feat/E-22-cabecera-vista`
+- Qué se ha hecho: el título de la vista de asistencia de un evento estaba pegado a los datos del evento. Ahora la
+  cabecera usa `.cabecera-tabla`, como Educandos, Facturas o el dashboard: «← Volver al calendario» y el título a la
+  izquierda, la exportación a la derecha y 20 px de separación con lo de debajo.
+- Archivos creados o modificados: `public/nucleo/asistencia-evento.js`, `public/estilo.css`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209za`), `noteas.md`.
+- Decisiones técnicas y motivo: se reutiliza la clase común en lugar de márgenes propios, para que todas las vistas
+  tengan la misma separación; `.cabecera-asistencia-evento` solo deja que la exportación baje de línea si el nombre
+  del evento es largo. Comprobado con una captura de Firefox headless con datos ficticios.
+- Requisitos que cubre (RF/RNF): RNF-06.
+- Cómo probarlo (pasos): abrir un evento desde el calendario como scouter.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-22 (ajuste) · Datos del evento como en la ventana del tutor
 - Rama / commit: `feat/E-22-informacion-evento`
 - Qué se ha hecho: la vista de asistencia de un evento muestra los datos del evento con el mismo bloque que ve el

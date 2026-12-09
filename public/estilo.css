@@ -2113,13 +2113,19 @@ body.modal-abierto{
 
 /* Vista de asistencia de un evento (E-22, parte 1): cabecera con «Volver» y exportación,
    datos del evento con el plazo, y la gráfica del dashboard encima de la tabla. */
+/* La cabecera es .cabecera-tabla (como las demás vistas); aquí solo se deja que baje la
+   exportación si el nombre del evento es largo */
 .cabecera-asistencia-evento{
+    flex-wrap:wrap;
+    gap:12px 25px;
+}
+
+.titulo-asistencia-evento{
     display:flex;
     flex-wrap:wrap;
     align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    margin-bottom:12px;
+    gap:12px 16px;
+    min-width:0;
 }
 
 /* Los datos del evento son los mismos que en la ventana del tutor (.informacion-evento) */
