@@ -646,7 +646,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   «Rondas vencidas» y se borran con ella, aunque estén pendientes, sin tocar las de otras rondas; pruebas nuevas.
 - Ajuste (2026-12-09, rama `feat/E-33-desplegables-facturas`): un desplegable por cada ronda anterior en vez de uno
   para todas, y cada responsable de una columna es un desplegable con su número de facturas e importe. Después,
-  columnas con fondo de su color y responsables plegados al cargar (rama `feat/E-33-columnas-facturas`).
+  columnas con fondo de su color y responsables plegados al cargar (rama `feat/E-33-columnas-facturas`), siempre
+  apilados arriba (rama `fix/E-33-apilar-responsables`).
 - Estado: fusionado en main local (rama `feat/E-33-facturas-por-ronda`); falta el push
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)

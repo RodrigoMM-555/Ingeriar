@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-33 (corrección) · Responsables siempre apilados en las columnas de facturas
+- Rama / commit: `fix/E-33-apilar-responsables`
+- Qué se ha hecho: con pocos responsables, sus desplegables se repartían por la altura de la columna y, al abrir uno,
+  los demás se movían. Ahora siempre se apilan arriba: el nombre no cambia de sitio al abrirlo y se puede volver a
+  cerrar sin mover el ratón.
+- Archivos creados o modificados: `public/estilo.css`, `public/index.html`, `public/login.html`,
+  `public/instalador.html` (versión `?v=20261209n`), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: la columna es una rejilla con `min-height:200px`; con el `align-content` por defecto
+  (`stretch`) las filas crecían para llenar ese alto. `align-content:start` las deja con su altura y arriba.
+- Requisitos que cubre (RF/RNF): RNF de usabilidad.
+- Cómo probarlo (pasos): Facturas como tesorería, en una columna con dos responsables: aparecen juntos arriba y
+  abrir y cerrar uno no mueve su nombre.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-33 (ajuste) · Fondo de color en las columnas de facturas y responsables plegados
 - Rama / commit: `feat/E-33-columnas-facturas`
 - Qué se ha hecho: cada columna del tablero de facturas tiene un fondo teñido de su color (Pendientes gris,

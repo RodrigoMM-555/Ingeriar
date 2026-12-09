@@ -815,6 +815,10 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (corrección: responsables apilados en facturas)
+
+- Los responsables de una columna de facturas se apilan arriba y no se mueven al abrirlos.
+
 ### 2026-12-09 (E-33 columnas de facturas)
 
 - Columnas de facturas con fondo de su color; responsables plegados y en orden alfabético.

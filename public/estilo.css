@@ -2928,6 +2928,9 @@ tr.fila-baja td{
 .columna-facturas{
     --color-columna:var(--color_secundario);
     display:grid;
+    /* Las filas se apilan arriba: con min-height y pocas filas, la rejilla las estiraba y los
+       responsables se repartían por la columna y cambiaban de sitio al abrir uno. */
+    align-content:start;
     gap:10px;
     min-height:200px;
     padding:12px;
