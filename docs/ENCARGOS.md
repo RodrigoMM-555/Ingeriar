@@ -2,10 +2,13 @@
 
 Estados: `pendiente`, `en curso`, `hecho` (rama sin fusionar), `fusionado`.
 
-Orden de ejecución recomendado por el chat del documento (2026-11-17): E-10 → E-13 → E-05 → E-02 → E-04 → E-12 → E-11.
-E-13 va antes que E-05 porque las facturas dependen de los permisos nuevos; E-11 al final porque el instalador debe
-construirse sobre el esquema ya estable. Nota: E-10 está revertido provisionalmente por decisión del usuario
-(ver su apartado), así que el orden empieza en la práctica por E-13.
+Orden de ejecución propuesto (2026-11-23, sincronizado el 2026-12-09): E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-26 →
+E-25 → E-19. E-24 va primero porque aporta los datos (dni, provincia, domicilio) que necesita E-28; E-25 antes que E-19
+porque la PWA se apoya en la adaptación a móvil. E-27 se hace poco a poco, sin fecha. E-10 sigue pendiente aparte.
+
+Orden anterior (2026-11-17, ya completado salvo E-10): E-10 → E-13 → E-05 → E-02 → E-04 → E-12 → E-11. E-13 iba antes que
+E-05 porque las facturas dependen de los permisos nuevos; E-11 al final porque el instalador debía construirse sobre el
+esquema ya estable.
 Requisitos: RF-01 usuarios y roles · RF-02 educandos · RF-03 eventos y asistencia · RF-04 documentación y galería ·
 RF-05 justificantes de gasto · RF-06 inventario · RF-07 dashboard, exportación y configuración ·
 RNF-01 disponibilidad · RNF-02 compatibilidad · RNF-03 seguridad y datos · RNF-04 copias · RNF-05 mantenimiento ·
@@ -209,6 +212,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   del básico. El monitor gestiona educandos (alta, edición y baja) pero no asistencias; solo el administrador borra educandos.
   El monitor ve solo sus facturas; tesorería ve todas y cambia estados. Permisos recargados en cada petición.
   Dashboard: suma de bloques según permisos.
+- Nota (2026-11-23): un educando mayor de edad que quiera gestionar sus documentos tiene una cuenta de tutor vinculada a
+  su propia ficha (`usuarios_educandos`). No hay cambios de código. Ver «Anotaciones sobre encargos anteriores».
 - Estado: fusionado (rama `feat/E-13-roles-permisos`). La columna `usuarios.rol` se retira con la
   segunda migración, que el usuario ejecuta en su base después de comprobar las pruebas.
 
@@ -230,6 +235,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Dashboard: documentos pendientes para el tutor y documentos por revisar para el monitor.
 - Aceptación: el tutor descarga las plantillas y sube los documentos de sus educandos (no de otros); el monitor los ve y
   los revisa; el administrador cambia las plantillas; volver a subir deja el documento pendiente; pruebas automáticas nuevas.
+- Nota (2026-11-23): `autorizacion_ausencia` sale de las fichas permanentes; pasa a entregarse por evento (E-21).
 - Estado: fusionado (rama `feat/E-14-documentacion`)
 
 ## E-15 · Inventario visual con arrastrar y soltar
@@ -246,6 +252,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   2026-11-18).
 - Alternativa sin ratón: botones en cada ficha. Acción nueva en el servidor `mover_material`, dentro del bloqueo del JSON.
 - Aceptación: mover material y ubicaciones arrastrando; el servidor rechaza mover más de lo que hay; pruebas automáticas nuevas.
+- Nota (2026-11-23): el rediseño del inventario sigue aparcado; en móvil se usan los botones de cada ficha (E-25).
 - Estado: fusionado (rama `feat/E-15-inventario-visual`)
 
 ## E-16 · Rondas vencidas y fichas permanentes
@@ -261,6 +268,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Script de migración para mover las fichas ya entregadas a la carpeta permanente.
 - Aceptación: borrar una ronda vencida elimina su carpeta y sus asistencias y no toca las fichas permanentes ni rondas
   sin vencer; pruebas automáticas nuevas.
+- Nota (2026-11-23): `autorizacion_ausencia` sale de las fichas permanentes; pasa a entregarse por evento (E-21).
 - Estado: fusionado (rama `feat/E-16-conservacion-rondas`)
 
 ## E-17 · Carpetas por ronda para la galería y las facturas
@@ -290,7 +298,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 ## E-19 · Aplicación instalable para el móvil (PWA)
 - Requisitos: RNF-02 compatibilidad, RNF-06 usabilidad, RNF-01 disponibilidad, RF-03 eventos y asistencia.
   Resultados de aprendizaje: **Programación multimedia y dispositivos móviles, RA1 y RA2**.
-- Propuesto por Claude Code y aceptado por el usuario el 2026-11-18. **No empezar todavía**: el usuario decidirá cuándo.
+- Propuesto por Claude Code y aceptado por el usuario el 2026-11-18. Actualizado el 2026-11-23: el usuario confirma que
+  la PWA cuenta como el desarrollo móvil del proyecto. **Se empieza después de E-25** (adaptación a móvil), en la que se apoya.
 - Motivo: las familias usan la aplicación sobre todo desde el móvil. Una PWA (aplicación web progresiva) se instala en
   la pantalla de inicio y usa funciones del dispositivo con APIs estándar del navegador, sin frameworks ni librerías.
 - Alcance previsto:
@@ -307,7 +316,204 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Pendiente de confirmar con el profesor que una PWA sirve para estos RA (algunos esperan una app Android nativa).
 - Aceptación (cuando se haga): se instala en Android; funciona sin conexión para consultar y responder; la cámara sube
   la circular; pruebas manuales nuevas en `docs/PLAN-PRUEBAS.md`.
-- Estado: propuesto (no iniciado)
+- Estado: pendiente (se empieza después de E-25)
+
+## E-20 · Permisos de los educandos
+- Requisitos: RF-02, RF-04. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (gestión de educandos), 2.6 (RF-02 «Permisos y autorizaciones» y RF-04).
+- Cuatro permisos por educando: grupos de WhatsApp, volver solo a casa, viaje en vehículo privado y uso de imágenes y vídeos.
+  Cada uno tiene su circular propia en el catálogo `documentos_base` (`autorizacion_whatsapp`, `autorizacion_volver_solo`,
+  `autorizacion_vehiculo`, `autorizacion_imagen_menor` y `autorizacion_imagen_mayor`). Las dos de imagen se mantienen
+  (decisión del usuario): se rellena la que se quiera, también un mayor de edad que quiera actualizarla; cualquiera de
+  las dos actualiza el mismo permiso.
+- La hoja de inscripción (`ficha_inscripcion`) lleva cuatro casillas de sí/no, una por permiso. Después, cada permiso se
+  puede cambiar con su circular específica y, aunque no sea lo correcto, a veces se actualiza la hoja de inscripción
+  (decisión del usuario).
+- Solo primera fase: el scouter lee el documento al revisarlo y anota el permiso a mano. La detección automática de
+  casillas (por píxeles o con IA) queda fuera de alcance y se menciona en la memoria como línea futura.
+- Tabla nueva `educandos_permisos` (id_educando, codigo_permiso, concedido, codigo_documento, fecha, actualizado_por),
+  clave primaria (id_educando, codigo_permiso). `concedido` admite NULL: «sin datos». Claves foráneas con ON DELETE CASCADE.
+- Al marcar un documento como «revisado», el monitor indica el valor: en la hoja de inscripción, las cuatro casillas; en una
+  circular específica, solo su permiso. Prevalece el valor de la última revisión (propuesta: volver a subir un documento lo
+  deja pendiente, pero el permiso anterior se mantiene hasta que se revise el nuevo).
+- Interfaz: la tabla de educandos muestra una columna por permiso con ✓ (sí), ✗ (no) o — (sin datos). Se ven con el permiso
+  que ya da acceso a esa tabla.
+- Aceptación: revisar la hoja de inscripción rellena los cuatro permisos; revisar una circular específica solo cambia el
+  suyo; la última revisión prevalece; un educando sin documentos revisados muestra «—»; borrar un educando borra sus
+  permisos; pruebas automáticas nuevas.
+- Estado: pendiente
+
+## E-21 · Autorización de ausencia por actividad
+- Requisitos: RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-11-23. **Modifica E-14 y E-16.**
+  Apartados de la memoria afectados: 2.5 (gestión documental y eventos), 2.6 (RF-03 y RF-04).
+- Hoy `autorizacion_ausencia` («Autorización para ausentarse de actividades») está en el catálogo como ficha permanente que
+  el tutor entrega una vez. Es un error de planteamiento: vale para una actividad concreta y se puede rellenar varias veces.
+  No es lo mismo que «volver solo a casa», que sí es un permiso permanente (E-20).
+- Se retira de las fichas permanentes: se desactiva en el catálogo (`activo = FALSE`) sin borrar los archivos ya subidos.
+- Se entrega por evento y educando desde la respuesta de asistencia del tutor, en el calendario. Es opcional y se puede
+  entregar en cada evento. La plantilla en blanco la sube el administrador en Configuración, como el resto del catálogo.
+- Se guarda junto a la circular de participación, en `<ronda>/<sección>/<educando>/`, con el evento en el nombre del
+  archivo. Se borra con la ronda vencida (E-16) y cada acceso queda en `registro_accesos`.
+- Tabla nueva `ausencias_evento` (id, id_evento, id_educando, archivo, subido_por, fecha_subida, estado, observaciones,
+  revisado_por, revisado_en), con clave única (id_evento, id_educando) y el mismo flujo pendiente / revisado / corregir de
+  `documentos_educando`. No se reutiliza esa tabla porque tiene clave única (id_educando, codigo_documento).
+- Plazo: el mismo plazo de respuesta del evento (E-18) (propuesta, a confirmar).
+- Aparece como columna en la vista de monitores del evento (E-22).
+- Aceptación: un tutor entrega la autorización de ausencia de un evento solo para sus educandos; puede entregar una para otro
+  evento; el monitor la revisa; ya no aparece entre las fichas permanentes; fuera de plazo el servidor la rechaza;
+  pruebas automáticas nuevas.
+- Estado: pendiente
+
+## E-22 · Vista de monitores del evento y ZIP de circulares por sección
+- Requisitos: RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (control de
+  asistencia y gestión documental), 2.6 (RF-03 y RF-04).
+- Vista solo de consulta, para el cargo Monitor (y el administrador). Reutiliza los permisos existentes `asistencia.ver_todas`
+  y `documentos.ver_todos`; no hace falta un permiso nuevo.
+- Contenido, para un evento: la gráfica de asistencia del dashboard reutilizada y una tabla con un educando por fila:
+  sección, asistencia, estado de la circular de participación (pendiente / entregada / revisada), autorización de ausencia
+  del evento si existe (E-21) y sus cuatro permisos (E-20). Filtro por sección.
+- Se pueden ver todas las circulares del evento y descargar cada una.
+- Un botón por sección descarga un ZIP con las circulares de participación de ese evento de los educandos de esa sección.
+  Un botón, un ZIP. Sirve para imprimirlas y llevarlas en el pen de cada sección junto a las fichas de inscripción y
+  sanitarias, que se suben a mano. Se agrupan los archivos de `<ronda>/<sección>/<educando>/`.
+- Nombre del ZIP con evento y sección. Dentro, un archivo por educando con su nombre. Solo se incluyen las circulares
+  entregadas y la respuesta indica cuántos educandos no la han entregado (propuesta, a confirmar).
+- Cada descarga queda en `registro_accesos` y el servidor comprueba el permiso en cada petición.
+- Requiere la extensión `zip` de PHP (`ZipArchive`); el instalador (E-11) debe avisar si falta.
+- Aceptación: un monitor ve la vista y descarga el ZIP de su sección con las circulares de ese evento; un tutor no puede
+  acceder; el ZIP no incluye educandos de otras secciones ni de otros eventos; la descarga queda registrada; pruebas nuevas.
+- Estado: pendiente
+
+## E-23 · Calendario con eventos multidía continuos
+- Requisitos: RF-03, RNF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (eventos).
+- Cambio solo visual en la vista de mes (no se cambia ni se añade nada más, decisión del usuario).
+- Un evento de varios días se dibuja como una barra continua en la fila de la semana, como en Google Calendar. Un evento
+  de miércoles a sábado ocupa esos cuatro días sin cortes. Si cruza de semana, se corta al final de la fila y continúa
+  en la siguiente.
+- Todas las barras del mismo evento van a la misma altura (mismo carril) en cada fila.
+- Aceptación: evento de miércoles a sábado en una sola barra; evento de jueves a martes en dos tramos; carril constante;
+  eventos de un día sin cambios; comprobación a mano con eventos de ejemplo en `demo.sql`.
+- Estado: pendiente
+
+## E-24 · Edad de los educandos y domicilio de los usuarios
+- Requisitos: RF-02, RF-01. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RF-02 «Edad y fecha de nacimiento»; RF-01).
+- Educandos: junto a la fecha de nacimiento, en la misma columna, los años cumplidos entre paréntesis, con letra más pequeña
+  y color atenuado: `12/03/2014 (12 años)`. Solo años.
+- Usuarios: campos nuevos `direccion`, `codigo_postal` y `municipio`, obligatorios en el formulario de alta y edición. Para rellenar
+  las circulares (E-28) hacen falta además `provincia` y `dni` del tutor (propuesta, a confirmar si también son obligatorios).
+  En la tabla de usuarios no son columnas: se ven en una fila desplegable por usuario, como en la primera versión.
+  Propuesta: en la base de datos admiten NULL para no romper a los usuarios existentes, y se piden al editarlos.
+  El código postal se valida con cinco dígitos. Revisar `schema.sql`, `demo.sql` y el instalador (primer administrador).
+- Aceptación: la edad se calcula a la fecha actual y cambia el día del cumpleaños; no se puede guardar un usuario sin los tres
+  campos; la fila desplegable muestra el domicilio; pruebas automáticas nuevas.
+- Estado: pendiente
+
+## E-25 · Adaptación a móvil de todas las vistas
+- Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RNF 1 y 2: la
+  adaptación a móviles deja de ser «posterior» y pasa a ser parte del desarrollo).
+- Que funcionen en pantallas de móvil todas las vistas: calendario, tabla de educandos, vista de monitores (E-22), documentación,
+  asistencia, galería, usuarios y configuración. También facturas e inventario, que son las menos prioritarias (decisión del usuario).
+- Las tablas anchas se adaptan (desplazamiento horizontal dentro de la tabla o tarjetas), los formularios y menús se
+  pueden usar con el dedo, y la página no se desplaza horizontalmente.
+- Inventario: el arrastrar y soltar no funciona bien con el dedo; en móvil se usan los botones de cada ficha de E-15
+  (el rediseño completo del inventario sigue aparcado).
+- Es previa a E-19: la PWA se apoya en esta adaptación.
+- Aceptación: ninguna vista tiene desplazamiento horizontal de página con 360 px de ancho; comprobación en las herramientas de
+  desarrollo del navegador con varios tamaños y en un móvil real; los botones se pueden pulsar con el dedo.
+- Estado: pendiente
+
+## E-26 · Exportación del calendario, las facturas y el inventario
+- Requisitos: RF-07, RF-03, RF-05, RF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 y 2.6 (la
+  exportación todavía no aparece en los requisitos funcionales de la memoria y habría que añadirla).
+- Hoy las tablas y el dashboard se exportan con `IngeriarExportacion` (`public/nucleo/exportacion.js`: imprimir, HTML, JSON y CSV),
+  con el selector «Exportar como...» y el botón «Exportar». Se reutiliza ese mismo componente y esos formatos.
+- Calendario: exporta los eventos del mes que se está viendo. Propuesta: además de los formatos actuales, un archivo `.ics`
+  para importarlo en el calendario del móvil o de Google Calendar (a confirmar).
+- Facturas: exporta el listado de facturas con sus estados, respetando los permisos (el monitor solo exporta las suyas;
+  tesorería, todas), sin las imágenes de los justificantes (propuesta, a confirmar).
+- Inventario: exporta las ubicaciones con su material y sus cantidades, y las listas de material con lo que falta por comprar.
+- Aceptación: cada vista tiene su selector y su botón con los formatos acordados; lo exportado respeta los permisos de quien exporta;
+  el CSV se abre bien en una hoja de cálculo (UTF-8, tildes correctas); pruebas automáticas nuevas para los datos que genera el servidor.
+- Estado: pendiente
+
+## E-27 · Revisión de la accesibilidad gráfica
+- Requisitos: RNF-06 usabilidad y accesibilidad. Pedido por el usuario el 2026-11-23. Prioridad baja y trabajo iterativo:
+  se hace poco a poco, con muchas pruebas, hasta encontrar un resultado que convenza al usuario. Apartados de la memoria afectados:
+  2.6 (la memoria todavía no tiene un requisito no funcional de usabilidad y accesibilidad) y el módulo Desarrollo de interfaces (RA4).
+- Colores con significado coherente: rojo para eliminar o acciones peligrosas, azul para información (sustituye al amarillo
+  actual), verde para éxito y ámbar solo para avisos. Definir el conjunto en variables CSS (`--color-peligro`, `--color-info`,
+  etc.) y usarlo en toda la aplicación, con modo oscuro incluido.
+- Contraste suficiente (propuesta: nivel AA de WCAG, 4,5:1 en texto y 3:1 en bordes y controles) y el significado nunca depende
+  solo del color (acompañar con texto o icono).
+- Puntero: `cursor: pointer` solo en lo que se puede pulsar. Revisar los elementos que lo tienen sin ser pulsables o que
+  no lo necesitan.
+- Los eventos del calendario se pueden pulsar pero no reaccionan: darles `:hover` y foco visible para que se vea que son
+  pulsables. Lo mismo para cualquier otro elemento pulsable que hoy no responda.
+- Botones: hoy `.boton:hover` solo mueve el botón 1 px (`translateY`) y le da sombra, lo que desenfoca el texto y no cambia el color.
+  Probar alternativas sin movimiento (cambio de fondo y de borde, subrayado, anillo de foco) hasta que el usuario elija. El
+  hover de la barra de navegación se mantiene porque gusta.
+- Foco visible con teclado (`:focus-visible`) en todos los controles, y tamaños de letra y de zona pulsable adecuados,
+  también en móvil (E-25).
+- Aceptación: lista de comprobación revisada vista por vista (contraste, hover, foco, puntero y color con significado) y el
+  usuario da el visto bueno a la nueva apariencia de los botones. Se puede dar por cerrado por partes.
+- Estado: pendiente
+
+## E-28 · Circulares de evento prerrellenadas
+- Requisitos: RF-04, RF-03, RNF-03. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RF-04, que ya
+  prevé «rellenando previamente los campos de la circular»; se concreta, no se contradice) y 2.5 (gestión documental).
+- **Antes de empezar, Claude Code pregunta al usuario cuál es la circular correcta.** El PDF que se usó para estudiar el encargo
+  no es el definitivo (el usuario lo confirma el 2026-11-23): la correspondencia de campos de abajo es solo un ejemplo y se rehace
+  con la circular buena.
+- Las circulares son los PDF de la FEV con campos de formulario rellenables (AcroForm). El archivo de ejemplo
+  («Autorización para la participación en actividades», 1 página) tiene 30 campos con nombres genéricos (`Text1` a `Text30`
+  y `Button4` a `Button27`), sin XFA y sin cifrar. No se usa una plantilla DOCX con marcadores, como se había propuesto.
+- Al descargar la circular de un evento para uno de sus educandos, el servidor devuelve el PDF de la plantilla con los
+  campos rellenos pero editables, de modo que el tutor solo corrige lo que haga falta y firma. Sin restricción de firma
+  (decisión del usuario): se puede imprimir y firmar a mano o firmar digitalmente, y se sube el archivo como ahora. Que la firma
+  digital pase a ser obligatoria queda como línea futura.
+- Correspondencia provisional con el PDF de ejemplo (por posición, de arriba abajo):
+  - Se rellenan con datos del evento: `Text1` actividad (nombre), `Text15` grupo scout (configuración del grupo), `Text16` y
+    `Text17` fecha de inicio y de fin, `Text18` lugar, `Text19` municipio, `Text20` provincia, `Text21` responsable.
+  - Con datos del educando: `Text12` nombre y apellidos, `Text13` DNI, `Text14` fecha de nacimiento.
+  - Con datos del tutor que descarga: `Text2` nombre y apellidos, `Text3` DNI, `Text7` dirección, `Text10` municipio,
+    `Text11` provincia, y `Text28` y `Text29` (nombre y DNI de quien firma). La calidad (`Button4` madre, `Button5` padre,
+    `Button6` tutor legal) sale de la relación con el educando.
+  - Se dejan en blanco, porque decide el tutor: los consentimientos de datos y declaraciones (`Button22` a `Button27`), `Text8`
+    y `Text9` (número y puerta, mientras la dirección sea un solo campo), la fecha `Text30` y la firma.
+- La correspondencia se guarda en un archivo JSON junto a cada plantilla (`<código>.campos.json`: campo del PDF → dato). Si
+  el administrador cambia la plantilla por otra con otros nombres de campo, hay que actualizar ese archivo. Un campo que no existe
+  se ignora y se anota, sin fallar. Una plantilla sin campos de formulario se descarga tal cual, en blanco.
+- Rellenar sin librerías: el PDF de ejemplo es PDF 2.0, sin flujos de objetos ni de referencias cruzadas, así que se puede
+  añadir una actualización incremental (nuevos objetos con el valor `/V` de cada campo y `NeedAppearances` activado), con PHP
+  puro. Los valores se escriben en UTF-16 para conservar tildes y eñes. Hay que probar el resultado en Chrome, Firefox, Acrobat
+  y el visor del móvil; si un visor no muestra los valores, se estudiará generar también el aspecto de cada campo (`/AP`).
+- Datos que faltan hoy y se añaden: `dni` y `provincia` en usuarios (E-24); `relacion` en `usuarios_educandos`
+  (madre, padre o tutor legal); `provincia` en eventos. Hoy los eventos tienen `municipio` y `comunidad`, pero la memoria
+  (2.6, RF-03) habla de «provincia y localidad»: se corrige uno de los dos (propuesta: añadir `provincia`).
+- La circular para mayores de edad es otro PDF de la FEV; no se cubre en este encargo.
+- Privacidad: el archivo se genera al momento y no se guarda; solo lo descarga el tutor de ese educando (o un monitor con el
+  permiso de ver documentos); cada descarga queda en `registro_accesos`.
+- Se usa también para la autorización de ausencia por actividad (E-21) cuando el usuario aporte ese PDF de la FEV, con su propio
+  archivo de correspondencia.
+- Aceptación: el tutor descarga la circular de un evento con los datos del evento, del educando y suyos ya escritos y
+  editables; no puede descargarla de educandos ajenos; con datos con tildes se ven bien; la plantilla sin campos se descarga
+  en blanco; se abre en los visores probados; pruebas automáticas nuevas sobre los valores generados.
+- Estado: pendiente
+
+## Anotaciones sobre encargos anteriores (2026-11-23)
+- **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
+  su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el
+  educando deja o no que sus padres sigan viendo su ficha, y en ese caso se borra la relación de las cuentas de sus padres. La
+  cuenta de tutor se crea a mano para quien quiera autogestionarse, y el paso a mayor de edad lo gestiona un scouter a mano.
+- **E-14 y E-16:** `autorizacion_ausencia` sale de las fichas permanentes (E-21).
+- **E-15:** el rediseño del inventario sigue aparcado; en móvil se usan los botones (E-25).
+- **E-19:** el usuario confirma (2026-11-23) que la PWA cuenta como el desarrollo móvil del proyecto. Se empieza después de E-25.
+- Orden propuesto: E-24, E-23, E-20, E-21, E-28, E-22, E-26 y E-25, y después E-19. E-27 se va haciendo poco a poco, sin fecha.
+
+## Observaciones de Claude Code (2026-12-09), pendientes de decisión del usuario
+- **E-21:** hace falta una migración que ponga `activo = FALSE` en `autorizacion_ausencia` en las bases ya instaladas, porque `INSERT IGNORE` no cambia las filas existentes (`schema.sql:336`).
+- **E-24:** `usuarios.telefono` es `NOT NULL UNIQUE`; dos tutores no pueden compartir teléfono, ni un educando mayor con cuenta propia usar el de sus padres.
+- **E-24 / E-28:** `educandos.DNI` es `CHAR(9) NOT NULL UNIQUE` y va en mayúsculas; el nuevo campo de usuarios debería llamarse igual. Además, muchos educandos de 5 a 13 años no tienen DNI.
+- **E-28:** `eventos` no tiene `provincia` y `usuarios_educandos` no tiene `relacion`.
 
 ## Resultados de aprendizaje: notas para la memoria (2026-11-18)
 

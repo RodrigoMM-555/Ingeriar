@@ -15,6 +15,35 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · Sincronización de encargos (E-20 a E-28)
+- Rama / commit: `docs/sincronizacion-encargos`
+- Qué se ha hecho: solo documentación. Se añaden a `ENCARGOS.md` los encargos E-20 a E-28 definidos en el chat del
+  documento el 2026-11-23 (copiados sin cambios, estado pendiente), sus anotaciones sobre E-13, E-14, E-15, E-16 y E-19,
+  y las observaciones de Claude Code pendientes de decisión. La cabecera recoge el orden nuevo: E-24 → E-23 → E-20 →
+  E-21 → E-28 → E-22 → E-26 → E-25 → E-19; E-27 poco a poco; E-10 aparte.
+- Archivos creados o modificados: `docs/ENCARGOS.md`, `docs/REGISTRO-CAMBIOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - E-19 deja de ser «no empezar todavía»: el usuario confirmó el 2026-11-23 que la PWA cuenta como desarrollo móvil.
+    Pasa a pendiente, después de E-25. Sigue pendiente confirmar con el profesor que sirve para RA1 y RA2.
+  - Se comprobó con `git grep` que en el código no hay nada de E-20 a E-28 (ni `educandos_permisos`,
+    `ausencias_evento`, `codigo_postal`, `ZipArchive`, `.ics`, `manifest.json` ni service worker) ni de comisiones.
+  - Hallazgos para los encargos (sin cambios de código):
+    - La circular de participación (`educandos_asistencias.archivo_entrega`) no tiene estado de revisión; E-22 pide
+      «pendiente / entregada / revisada».
+    - La extensión `php-zip` no está instalada (ya se vio en E-12); E-22 depende de `ZipArchive`.
+    - La sección del educando se deduce de `naz`, que admite NULL: sin fecha de nacimiento no hay edad (E-24) ni
+      sección (E-21, E-22).
+    - El calendario muestra `eventos.comunidad` con la etiqueta «Provincia» (`calendario.js:314`); afecta a E-28.
+    - La configuración del grupo ya tiene `direccion`, `municipio` y `provincia` (para el campo «grupo scout» de E-28).
+    - El CSV se exporta sin BOM; algunas hojas de cálculo leen mal las tildes (E-26).
+    - `relacion` (madre, padre o tutor legal) no cubre a un educando mayor con cuenta propia (nota de E-13).
+- Requisitos que cubre (RF/RNF): ninguno nuevo (planificación).
+- Cómo probarlo (pasos): leer `docs/ENCARGOS.md`, de E-19 a «Observaciones de Claude Code».
+- Impacto en la memoria (apartados que habría que revisar): los que indica cada encargo; 2.6 RF-03 (provincia y
+  localidad frente a municipio y comunidad), RF de exportación (E-26) y RNF de accesibilidad (E-27).
+- Pendiente o problemas: las preguntas abiertas de cada encargo se resuelven con el usuario al empezarlo. La propuesta de
+  comisiones no tiene encargo (sería E-29 cuando el usuario la confirme).
+
 ## 2026-12-09 · Revisión general de pruebas y documentación al día
 - Rama / commit: sin rama (solo documentación; pendiente de que el usuario la confirme).
 - Qué se ha hecho: a petición del usuario, se pasaron las tres baterías automáticas contra una base de pruebas: 131/131
