@@ -7,22 +7,25 @@
 // corregirla; los iconos de cada fila la abren, la descargan y la revisan (como la
 // documentación, E-14), y el detalle de cada sección descarga todas sus circulares en un ZIP.
 class IngeriarAsistenciaEvento {
-    constructor({utilidades, dashboard, documentos, exportacion, contenedor = "main > section", alVolver = null}) {
+    constructor({utilidades, dashboard, calendario, documentos, exportacion, contenedor = "main > section", alVolver = null}) {
         this.utilidades = utilidades;
         this.dashboard = dashboard;
+        this.calendario = calendario;
         this.documentos = documentos;
         this.exportacion = exportacion;
         this.contenedor = contenedor;
         this.alVolver = alVolver;
     }
 
-    mostrar(eventoId) {
+    // eventoCalendario: el evento tal como lo tiene el calendario (con responsable, municipio,
+    // tipo y convocatorias), para mostrar sus datos igual que en la ventana del tutor.
+    mostrar(eventoCalendario) {
         return this.utilidades.obtenerJson(
-            "api/superapi.php?ruta=asistencia_evento&evento=" + encodeURIComponent(eventoId)
-        ).then((datos) => this.render(datos));
+            "api/superapi.php?ruta=asistencia_evento&evento=" + encodeURIComponent(eventoCalendario.id)
+        ).then((datos) => this.render(datos, eventoCalendario));
     }
 
-    render(datos) {
+    render(datos, eventoCalendario) {
         const seccion = document.querySelector(this.contenedor);
         seccion.className = "vista vista-asistencia-evento";
         seccion.replaceChildren();
@@ -42,7 +45,11 @@ class IngeriarAsistenciaEvento {
         const titulo = document.createElement("h2");
         titulo.textContent = "Asistencia: " + evento.nombre;
         seccion.appendChild(titulo);
-        seccion.appendChild(this.crearDatosEvento(evento, datos.plazo));
+        // Mismos datos del evento que ve el tutor al responder, y el plazo debajo.
+        seccion.append(
+            this.calendario.crearInformacionEvento(eventoCalendario),
+            this.crearAvisoPlazo(evento, datos.plazo)
+        );
 
         if (!datos.educandos.length) {
             const vacio = document.createElement("p");
@@ -124,31 +131,21 @@ class IngeriarAsistenciaEvento {
         return controles;
     }
 
-    // Fechas, lugar y plazo para responder y entregar la circular (E-18).
-    crearDatosEvento(evento, plazo) {
-        const lista = document.createElement("dl");
-        lista.className = "datos-asistencia-evento vista-superficie";
-        const datos = [
-            ["Fecha", this.formatearFechaHora(evento.fecha_inicio) + " — " + this.formatearFechaHora(evento.fecha_fin)],
-            ["Lugar", evento.lugar || "—"],
-            ["Circular", evento.circular ? "Sí, hay que entregarla" : "No"],
-            ["Fecha límite para responder" + (evento.circular ? " y entregar" : ""),
-                this.formatearFechaHora(plazo.hasta) + (plazo.abierto ? "" : " (cerrado)")]
-        ];
-        if (plazo.desde) {
-            datos.splice(3, 0, ["Se puede responder desde", this.formatearFechaHora(plazo.desde)]);
+    // Plazo para responder (y entregar la circular), con el estilo del aviso que ve el tutor.
+    crearAvisoPlazo(evento, plazo) {
+        const formatear = (valor) => this.calendario.formatearFechaEvento(valor);
+        const aviso = document.createElement("p");
+        aviso.className = "aviso-asistencia aviso-plazo-evento";
+        const accion = evento.circular ? "responder y entregar la circular" : "responder";
+        if (plazo.desde && new Date(plazo.desde.replace(" ", "T")) > new Date()) {
+            aviso.textContent = "Las familias podrán " + accion + " desde el " + formatear(plazo.desde) +
+                " hasta el " + formatear(plazo.hasta) + ".";
+        } else if (plazo.abierto) {
+            aviso.textContent = "Las familias pueden " + accion + " hasta el " + formatear(plazo.hasta) + ".";
+        } else {
+            aviso.textContent = "El plazo para " + accion + " terminó el " + formatear(plazo.hasta) + ".";
         }
-        // Cada término con su valor en un div: así la rejilla no los separa.
-        datos.forEach(([termino, valor]) => {
-            const par = document.createElement("div");
-            const dt = document.createElement("dt");
-            dt.textContent = termino;
-            const dd = document.createElement("dd");
-            dd.textContent = valor;
-            par.append(dt, dd);
-            lista.appendChild(par);
-        });
-        return lista;
+        return aviso;
     }
 
     crearTabla(evento, educandos) {
@@ -352,14 +349,5 @@ class IngeriarAsistenciaEvento {
         tabla.setAttribute("aria-label", "Asistencia: " + evento.nombre + (codigo === null
             ? ""
             : " · " + (codigo === "sin_seccion" ? "Sin sección" : this.dashboard.nombreSeccion(codigo))));
-    }
-
-    formatearFechaHora(valor) {
-        if (!valor) {
-            return "—";
-        }
-        const fecha = new Date(String(valor).replace(" ", "T"));
-        return fecha.toLocaleDateString("es-ES", {day: "2-digit", month: "2-digit", year: "numeric"}) +
-            " a las " + fecha.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"});
     }
 }

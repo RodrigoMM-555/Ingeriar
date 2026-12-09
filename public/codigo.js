@@ -57,6 +57,7 @@ const calendario = new IngeriarCalendario({
 const asistenciaEvento = new IngeriarAsistenciaEvento({
     utilidades,
     dashboard,
+    calendario,
     documentos,
     exportacion,
     contenedor: "main > section",
@@ -67,7 +68,7 @@ const asistenciaEvento = new IngeriarAsistenciaEvento({
 });
 calendario.alVerAsistencia = function (evento) {
     vistaActual = "asistencia_evento";
-    asistenciaEvento.mostrar(evento.id).catch((error) => alert(error.message));
+    asistenciaEvento.mostrar(evento).catch((error) => alert(error.message));
 };
 const galeria = new IngeriarGaleria({
     utilidades,

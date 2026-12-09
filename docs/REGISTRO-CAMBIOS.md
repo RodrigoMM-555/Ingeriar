@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-22 (ajuste) · Datos del evento como en la ventana del tutor
+- Rama / commit: `feat/E-22-informacion-evento`
+- Qué se ha hecho: la vista de asistencia de un evento muestra los datos del evento con el mismo bloque que ve el
+  tutor al responder (responsable, fechas, lugar, municipio, provincia, comunidad, tipo y secciones convocadas) y,
+  debajo, el plazo en el mismo aviso amarillo («Las familias pueden responder y entregar la circular hasta el…»).
+- Archivos creados o modificados: `public/nucleo/calendario.js`, `public/nucleo/asistencia-evento.js`,
+  `public/codigo.js`, `public/estilo.css`, `public/index.html`, `public/login.html`, `public/instalador.html`
+  (versión `?v=20261209z`), `docs/PLAN-PRUEBAS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: el bloque sale a un método `crearInformacionEvento(evento)` del calendario que usan
+  las dos pantallas, en lugar de copiarlo. La vista recibe el evento del calendario (que ya trae responsable, tipo y
+  convocatorias), así que no hace falta cambiar el servidor.
+- Requisitos que cubre (RF/RNF): RF-03, RNF-06.
+- Cómo probarlo (pasos): MAN-78 (los datos del evento se ven como en la ventana del tutor).
+- Impacto en la memoria (apartados que habría que revisar): ninguno nuevo (capturas de la vista de asistencia).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-22 (parte 2) · Revisión de circulares y ZIP por sección
 - Rama / commit: `feat/E-22-parte2-revision-zip`
 - Qué se ha hecho: la circular de participación se revisa como la documentación (correcta / a corregir con

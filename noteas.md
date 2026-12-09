@@ -830,6 +830,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-22 datos del evento como en la ventana del tutor)
+
+- La vista de asistencia usa el mismo bloque de datos del evento que la ventana del tutor
+  (`crearInformacionEvento` en el calendario) y el plazo en su aviso amarillo.
+
 ### 2026-12-09 (E-22 parte 2: revisión de circulares y ZIP)
 
 - La circular de un evento se revisa (correcta / a corregir); la vista de asistencia muestra

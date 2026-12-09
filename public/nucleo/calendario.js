@@ -361,6 +361,40 @@ class IngeriarCalendario {
         ).then(() => this.cargar(this.tabla));
     }
 
+    // Datos del evento (responsable, fechas, lugar, tipo y secciones convocadas). Lo usan la
+    // ventana de asistencia del tutor y la vista de asistencia de los monitores (E-22).
+    crearInformacionEvento(evento) {
+        const informacion = document.createElement("div");
+        informacion.className = "informacion-evento vista-superficie";
+        const datosEvento = [
+            ["Responsable", evento.responsable_nombre],
+            ["Fecha de inicio", this.formatearFechaEvento(evento.fecha_inicio)],
+            ["Fecha de fin", this.formatearFechaEvento(evento.fecha_fin)],
+            ["Lugar", evento.lugar],
+            ["Municipio", evento.municipio],
+            ["Provincia", evento.provincia],
+            ["Comunidad", evento.comunidad],
+            ["Tipo", this.nombreTipoEvento(evento.tipo)],
+            ["Secciones convocadas", evento.convocatorias?.length
+                ? evento.convocatorias.map((seccion) =>
+                    this.nombreSeccion(seccion)
+                ).join(", ")
+                : "Todas"]
+        ];
+        datosEvento.forEach(([etiqueta, valor]) => {
+            const dato = document.createElement("div");
+            dato.className = "dato-evento";
+            const nombre = document.createElement("span");
+            nombre.className = "dato-evento-etiqueta";
+            nombre.textContent = etiqueta;
+            const contenido = document.createElement("strong");
+            contenido.textContent = valor || "Sin indicar";
+            dato.append(nombre, contenido);
+            informacion.appendChild(dato);
+        });
+        return informacion;
+    }
+
     mostrarAsistencias(evento) {
         return this.utilidades.obtenerJson(
             "api/superapi.php?ruta=asistencia_tutor&evento=" + evento.id
@@ -375,35 +409,7 @@ class IngeriarCalendario {
 
             this.formulario.modal.classList.add("modal-asistencia");
 
-            const informacion = document.createElement("div");
-            informacion.className = "informacion-evento vista-superficie";
-            const datosEvento = [
-                ["Responsable", evento.responsable_nombre],
-                ["Fecha de inicio", this.formatearFechaEvento(evento.fecha_inicio)],
-                ["Fecha de fin", this.formatearFechaEvento(evento.fecha_fin)],
-                ["Lugar", evento.lugar],
-                ["Municipio", evento.municipio],
-                ["Provincia", evento.provincia],
-                ["Comunidad", evento.comunidad],
-                ["Tipo", this.nombreTipoEvento(evento.tipo)],
-                ["Secciones convocadas", evento.convocatorias?.length
-                    ? evento.convocatorias.map((seccion) =>
-                        this.nombreSeccion(seccion)
-                    ).join(", ")
-                    : "Todas"]
-            ];
-            datosEvento.forEach(([etiqueta, valor]) => {
-                const dato = document.createElement("div");
-                dato.className = "dato-evento";
-                const nombre = document.createElement("span");
-                nombre.className = "dato-evento-etiqueta";
-                nombre.textContent = etiqueta;
-                const contenido = document.createElement("strong");
-                contenido.textContent = valor || "Sin indicar";
-                dato.append(nombre, contenido);
-                informacion.appendChild(dato);
-            });
-            this.formulario.contenedor.appendChild(informacion);
+            this.formulario.contenedor.appendChild(this.crearInformacionEvento(evento));
 
             const contenedorTabla = document.createElement("div");
             contenedorTabla.className = "contenedor-tabla-asistencias";

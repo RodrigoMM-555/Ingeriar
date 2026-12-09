@@ -2122,22 +2122,14 @@ body.modal-abierto{
     margin-bottom:12px;
 }
 
-.datos-asistencia-evento{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
-    gap:12px 24px;
+/* Los datos del evento son los mismos que en la ventana del tutor (.informacion-evento) */
+.vista-asistencia-evento .informacion-evento{
+    margin-bottom:12px;
+}
+
+.aviso-plazo-evento{
+    box-sizing:border-box;
     margin:0 0 20px;
-    padding:16px 20px;
-}
-
-.datos-asistencia-evento dt{
-    font-size:12px;
-    font-weight:600;
-    color:var(--color_secundario);
-}
-
-.datos-asistencia-evento dd{
-    margin:2px 0 0;
 }
 
 .cuerpo-asistencia-evento{
@@ -4144,7 +4136,7 @@ tr.fila-baja td{
     }
 
     .grafica-card,
-    .datos-asistencia-evento,
+    .informacion-evento,
     .resumen-tramos{
         break-inside:avoid;
     }
