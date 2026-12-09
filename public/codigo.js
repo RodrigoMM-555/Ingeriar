@@ -40,7 +40,7 @@ const dashboard = new IngeriarDashboard({
                 }
                 formulario.alCerrar = () => {
                     if (vistaActual === "dashboard") {
-                        dashboard.render();
+                        dashboard.render({recargar: true});
                     }
                 };
                 return calendario.mostrarAsistencias(evento);

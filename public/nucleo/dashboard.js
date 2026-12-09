@@ -22,9 +22,16 @@ class IngeriarDashboard {
         }
     }
 
-    async render() {
-        this.contenedor.innerHTML =
-            '<p class="vacio">Cargando dashboard...</p>';
+    // recargar: se vuelve a pintar el dashboard que ya se ve (p. ej., al cerrar la ventana
+    // de asistencia de un pendiente). Se deja el contenido hasta tener los datos nuevos y se
+    // cambia de una vez, en el mismo punto del scroll; antes se veía «Cargando…» un momento,
+    // la página parpadeaba y volvía arriba.
+    async render({recargar = false} = {}) {
+        const desplazamiento = this.contenedor.scrollTop;
+        if (!recargar) {
+            this.contenedor.innerHTML =
+                '<p class="vacio">Cargando dashboard...</p>';
+        }
 
         try {
             const datos = await this.cargarDatos();
@@ -45,6 +52,9 @@ class IngeriarDashboard {
             }
             if (datos.tesoreria) {
                 this.contenedor.appendChild(this.renderFacturasTesoreria(datos.tesoreria));
+            }
+            if (recargar) {
+                this.contenedor.scrollTop = desplazamiento;
             }
         } catch (error) {
             this.contenedor.innerHTML = "";

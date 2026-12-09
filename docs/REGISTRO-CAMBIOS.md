@@ -15,6 +15,28 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Carga más rápida y dashboard sin parpadeo
+- Rama / commit: `feat/E-27-rendimiento-carga`
+- Qué se ha hecho: Educandos, el dashboard y la vista de asistencia de un evento tardaban en cargar. La causa estaba en
+  el servidor: al calcular la sección de cada educando se hacían dos consultas por educando, una de ellas a
+  `information_schema`. Ahora se hacen una vez por petición. Además, al cerrar la ventana de un pendiente desde el
+  dashboard ya no parpadea ni vuelve arriba.
+- Archivos creados o modificados: `server/api/superapi.php`, `public/nucleo/dashboard.js`, `public/codigo.js`,
+  `public/index.html`, `public/login.html`, `public/instalador.html` (versión `?v=20261209zb`), `noteas.md`.
+- Decisiones técnicas y motivo:
+  - `tablaExiste()` y el catálogo de secciones de `seccionEducando()` se guardan en variables `static` durante la
+    petición. Cada petición es un proceso nuevo de PHP, así que un cambio en el catálogo se ve en la siguiente.
+  - Medido con los 100 educandos ficticios de `demo.sql`: educandos de 0,35 s a 0,02-0,04 s; vista de asistencia de
+    0,30 s a 0,02 s; dashboard del tutor de 0,05 s a 0,02 s. Con más educandos la diferencia crece.
+  - El parpadeo venía de que `render()` cambiaba todo el dashboard por «Cargando dashboard...» mientras esperaba los
+    datos, y eso devolvía el scroll arriba. Con `render({recargar: true})` se deja el contenido hasta tener los datos
+    nuevos, se cambia de una vez y se conserva el scroll.
+- Requisitos que cubre (RF/RNF): RNF de rendimiento y usabilidad (RNF-06).
+- Cómo probarlo (pasos): abrir Educandos, el dashboard y la vista de asistencia; como tutor, abrir un pendiente del
+  dashboard con la página desplazada, cerrarlo y comprobar que no parpadea ni sube. Pruebas automáticas: 161 de 161.
+- Impacto en la memoria (apartados que habría que revisar): ninguno (si se habla de rendimiento, este dato sirve).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-22 (ajuste) · Cabecera de la vista de asistencia como las demás vistas
 - Rama / commit: `feat/E-22-cabecera-vista`
 - Qué se ha hecho: el título de la vista de asistencia de un evento estaba pegado a los datos del evento. Ahora la

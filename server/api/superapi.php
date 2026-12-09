@@ -17,14 +17,20 @@ const COLORES_PANOLETA_POR_DEFECTO = ['#d32f2f', '#bbdefb'];
 $db = obtenerConexion();
 $ruta = $_GET['ruta'] ?? '';
 
+// Rendimiento (2026-12-09): la respuesta se guarda durante la petición. Antes se consultaba
+// information_schema (lento) una vez por educando al calcular su sección.
 function tablaExiste(PDO $db, string $tabla): bool
 {
-    $stmt = $db->prepare(
-        'SELECT 1 FROM information_schema.TABLES
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?'
-    );
-    $stmt->execute([$tabla]);
-    return (bool) $stmt->fetchColumn();
+    static $existentes = [];
+    if (!array_key_exists($tabla, $existentes)) {
+        $stmt = $db->prepare(
+            'SELECT 1 FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?'
+        );
+        $stmt->execute([$tabla]);
+        $existentes[$tabla] = (bool) $stmt->fetchColumn();
+    }
+    return $existentes[$tabla];
 }
 // Usuario con sus cargos y permisos recargados de la base de datos (E-13).
 $usuario = exigirUsuario($db);
@@ -77,20 +83,25 @@ function catalogos(PDO $db, bool $soloActivos = false): array
     ];
 }
 
+// El catálogo de secciones se lee una sola vez por petición (antes, una vez por educando).
 function seccionEducando(PDO $db, ?string $nacimiento): ?string
 {
-    if (!tablaExiste($db, 'secciones')) {
-        return seccionDeEducando($nacimiento);
+    static $secciones = null;
+    if ($secciones === null) {
+        try {
+            $secciones = tablaExiste($db, 'secciones')
+                ? $db->query(
+                    'SELECT codigo, edad_minima, edad_maxima FROM secciones
+                     WHERE activo = 1 ORDER BY orden, nombre'
+                )->fetchAll()
+                : false;
+        } catch (PDOException) {
+            $secciones = false;
+        }
     }
-    try {
-        $secciones = $db->query(
-            'SELECT codigo, edad_minima, edad_maxima FROM secciones
-             WHERE activo = 1 ORDER BY orden, nombre'
-        )->fetchAll();
-    } catch (PDOException) {
-        return seccionDeEducando($nacimiento);
-    }
-    return seccionDeEducandoConCatalogo($nacimiento, $secciones);
+    return $secciones === false
+        ? seccionDeEducando($nacimiento)
+        : seccionDeEducandoConCatalogo($nacimiento, $secciones);
 }
 
 // Estado de la asistencia de un evento (dashboard y vista de asistencia del evento, E-22):

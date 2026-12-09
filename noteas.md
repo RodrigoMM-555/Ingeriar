@@ -830,6 +830,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (carga más rápida y dashboard sin parpadeo)
+
+- La sección de cada educando se calcula sin consultas por fila (caché por petición en
+  `tablaExiste` y `seccionEducando`): educandos y asistencia pasan de ~0,3 s a ~0,02 s con
+  100 educandos. El dashboard se recarga sin «Cargando…» y sin perder el scroll.
+
 ### 2026-12-09 (E-22 cabecera de la vista de asistencia)
 
 - La vista de asistencia usa `.cabecera-tabla` como las demás vistas: volver y título a la
