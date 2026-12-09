@@ -15,6 +15,19 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (corrección) · No se veían el título ni la × de las ventanas
+- Rama / commit: `fix/E-27-cabecera-modales`
+- Qué se ha hecho: tras la cabecera fija común, las ventanas no mostraban el título ni la × para cerrar.
+- Archivos creados o modificados: `public/nucleo/utilidades.js`, `public/estilo.css`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209q`), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: la cabecera se creaba como `<header>` y heredaba los estilos globales de `header`
+  (barra superior de la aplicación): texto blanco sobre el fondo blanco de la ventana y `z-index` alto. Además, su
+  `z-index` quedaba por encima de la ×. Ahora es un `div`, con color de texto explícito, y la × tiene `z-index:3`.
+- Requisitos que cubre (RF/RNF): RNF de usabilidad.
+- Cómo probarlo (pasos): abrir cualquier ventana (MAN-75): se ven el título y la ×, también al desplazar.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-27 (ajuste) · Cabecera fija en todas las ventanas
 - Rama / commit: `feat/E-27-cabecera-modales`
 - Qué se ha hecho: lo hecho en la ventana de documentación se aplica a todas las ventanas (formularios de las tablas,
@@ -26,7 +39,7 @@ Añadir las entradas nuevas arriba. Formato:
   (versión `?v=20261209p`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`, `noteas.md`.
 - Decisiones técnicas y motivo:
   - Una sola estructura en vez de casos sueltos (petición del usuario): `utilidades.crearCabeceraModal(texto, ...extras)`
-    crea `<header class="modal-cabecera">` con el `h2#modal-formulario-titulo` y los elementos fijos que se le pasen.
+    crea `<div class="modal-cabecera">` (al principio era `<header>`; ver la corrección siguiente) con el `h2#modal-formulario-titulo` y los elementos fijos que se le pasen.
     Las seis ventanas que usan `#modal-formulario` lo usan en lugar de crear su título a mano.
   - CSS común: `.modal-dialogo` es una columna flex sin desplazamiento; `#contenedor-formulario` se desplaza; la cabecera
     es `position:sticky; top:0` con fondo y línea inferior. Se quitan las reglas con `:has()` que solo servían para la

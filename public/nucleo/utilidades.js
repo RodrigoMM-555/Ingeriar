@@ -123,7 +123,9 @@ class IngeriarUtilidades {
     // otros elementos fijos (p. ej., las pestañas de la documentación). Se queda arriba
     // mientras el contenido se desplaza (estilo.css, «.modal-cabecera»).
     crearCabeceraModal(texto, ...extras) {
-        const cabecera = document.createElement("header");
+        // div y no header: «header» tiene estilos globales de la barra superior (texto
+        // blanco, z-index 10, se oculta al imprimir) que tapaban el título y la ×.
+        const cabecera = document.createElement("div");
         cabecera.className = "modal-cabecera";
         const titulo = document.createElement("h2");
         titulo.id = "modal-formulario-titulo";

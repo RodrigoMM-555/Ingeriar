@@ -519,7 +519,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   `feat/E-27-sin-caption`). Corregida la columna «relacionados» que salía de más en educandos (rama
   `fix/E-27-columna-relacionados`). Cabecera fija en la ventana de documentación y pendientes del dashboard que
   abren la ventana de asistencia (rama `feat/E-27-documentacion-y-pendientes`); la cabecera fija se extiende a todas
-  las ventanas con una estructura común (rama `feat/E-27-cabecera-modales`).
+  las ventanas con una estructura común (rama `feat/E-27-cabecera-modales`, corregida en `fix/E-27-cabecera-modales`).
 - Estado: en curso (parte 1 hecha)
 
 ## E-28 · Circulares de evento prerrellenadas

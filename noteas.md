@@ -815,6 +815,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (corrección: título y × de las ventanas)
+
+- La cabecera de las ventanas es un `div`: como `header` heredaba los estilos de la barra
+  superior y tapaba el título y la ×.
+
 ### 2026-12-09 (E-27 cabecera fija en todas las ventanas)
 
 - `utilidades.crearCabeceraModal()`: todas las ventanas tienen título (y pestañas) fijos

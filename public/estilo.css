@@ -1624,7 +1624,8 @@ tr.fila-detalle td{
     position:absolute;
     top:10px;
     right:12px;
-    z-index:1;
+    /* Por encima de la cabecera fija de la ventana (z-index 2) */
+    z-index:3;
     width:34px;
     height:34px;
     border:0;
@@ -1675,6 +1676,7 @@ body.modal-abierto{
     margin:0 -25px 16px;
     /* A la derecha deja sitio a la × */
     padding:25px 60px 12px 25px;
+    color:var(--color_texto);
     background:var(--color_superficie);
     border-bottom:1px solid var(--color_borde);
 }
