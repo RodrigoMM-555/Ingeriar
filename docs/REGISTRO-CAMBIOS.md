@@ -15,6 +15,24 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-33 (ajuste) · Fondo de color en las columnas de facturas y responsables plegados
+- Rama / commit: `feat/E-33-columnas-facturas`
+- Qué se ha hecho: cada columna del tablero de facturas tiene un fondo teñido de su color (Pendientes gris,
+  Revisadas ámbar, Pagadas verde), porque antes tenía el mismo color que el fondo de la página. Los desplegables de
+  cada responsable empiezan plegados y siguen en orden alfabético.
+- Archivos creados o modificados: `public/estilo.css`, `public/nucleo/facturas.js`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209m`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`,
+  `noteas.md`.
+- Decisiones técnicas y motivo: variable `--color-columna` por columna (la misma del borde superior) y fondo
+  `color-mix(in srgb, var(--color-columna) 12%, var(--color_superficie))`, que se adapta solo al modo oscuro. Las
+  tarjetas siguen en la superficie, así que destacan sobre el tinte. El bloque de tesorería del dashboard reutiliza
+  las mismas columnas y también toma el color. El orden alfabético ya existía (`localeCompare` en español).
+- Requisitos que cubre (RF/RNF): RNF de usabilidad.
+- Cómo probarlo (pasos): Facturas como tesorería: las tres columnas se distinguen del fondo y los responsables
+  aparecen plegados, de la A a la Z.
+- Impacto en la memoria (apartados que habría que revisar): facturas (tablero).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-27 (corrección) · Columna «relacionados» de más en la tabla de educandos
 - Rama / commit: `fix/E-27-columna-relacionados`
 - Qué se ha hecho: la tabla de educandos mostraba una columna «relacionados» que no debía aparecer.

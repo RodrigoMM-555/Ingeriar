@@ -118,9 +118,9 @@ class IngeriarFacturas {
             facturas.forEach((factura) => elemento.appendChild(this.crearTarjeta(factura)));
             return elemento;
         }
-        // Quien ve las facturas de todos (tesorería): agrupadas por responsable. Cada grupo es
-        // un desplegable (abierto al cargar) con su nombre, el número de facturas que tiene en
-        // esa columna y el importe.
+        // Quien ve las facturas de todos (tesorería): agrupadas por responsable, en orden
+        // alfabético. Cada grupo es un desplegable (plegado al cargar) con su nombre, el número
+        // de facturas que tiene en esa columna y el importe.
         const grupos = new Map();
         facturas.forEach((factura) => {
             if (!grupos.has(factura.responsable_id)) {
@@ -133,7 +133,6 @@ class IngeriarFacturas {
             .forEach((grupo) => {
                 const plegable = document.createElement("details");
                 plegable.className = "grupo-responsable";
-                plegable.open = true;
                 const separador = document.createElement("summary");
                 separador.className = "separador-responsable";
                 const nombre = document.createElement("span");

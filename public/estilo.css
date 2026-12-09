@@ -2922,23 +2922,27 @@ tr.fila-baja td{
     align-items:start;
 }
 
+/* E-33: cada columna tiene un fondo teñido de su color (gris, ámbar, verde) para que no
+   se confunda con el fondo de la página. Con color-mix sobre la superficie funciona igual
+   en modo claro y oscuro; las tarjetas, blancas, siguen destacando. */
 .columna-facturas{
+    --color-columna:var(--color_secundario);
     display:grid;
     gap:10px;
     min-height:200px;
     padding:12px;
     border:1px solid var(--color_borde);
-    border-top:4px solid var(--color_secundario);
+    border-top:4px solid var(--color-columna);
     border-radius:var(--radio);
-    background:var(--color_fondo);
+    background:color-mix(in srgb, var(--color-columna) 12%, var(--color_superficie));
 }
 
 .columna-revisada{
-    border-top-color:#d97706;
+    --color-columna:#d97706;
 }
 
 .columna-pagada{
-    border-top-color:var(--color_exito);
+    --color-columna:var(--color_exito);
 }
 
 .columna-facturas h3{
