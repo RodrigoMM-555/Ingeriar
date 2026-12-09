@@ -4002,33 +4002,140 @@ tr.fila-baja td{
     }
 }
 
+/* E-27: impresión. Los navegadores no imprimen los fondos por defecto: sin esto, la
+   cabecera de las tablas (texto blanco sobre granate) salía en blanco sobre blanco. Se
+   imprime solo el contenido de la vista, en negro sobre blanco, sin sombras ni fondos,
+   con las tablas a todo el ancho, su cabecera repetida en cada página y sin partir filas. */
 @media print{
+    @page{
+        margin:15mm 12mm;
+    }
+
     header,
     nav,
+    .separador-redimensionable,
+    .modal-formulario,
     .controles-exportacion,
     .filtros-tabla,
     .acciones,
+    th.columna-acciones,
     .cabecera-tabla .boton,
     .cabecera-dashboard .boton,
+    .boton,
+    .boton-icono,
+    .ayuda-grafica,
+    .flecha-orden,
     .no-exportar{
         display:none !important;
     }
 
+    /* La página fluye: sin alturas fijas ni desplazamientos internos */
+    html,
+    body,
+    main,
     section{
-        overflow:visible;
+        display:block;
+        width:auto;
+        height:auto;
+        min-height:0;
+        overflow:visible !important;
+        background:#fff !important;
+        color:#000 !important;
+    }
+
+    body{
+        font-size:11pt;
+    }
+
+    section{
         padding:0;
     }
 
+    section h2{
+        margin:0 0 8pt;
+        font-size:16pt;
+    }
+
     .cabecera-tabla,
-    .cabecera-dashboard{
+    .cabecera-dashboard,
+    .cabecera-asistencia-evento{
         display:block;
         height:auto;
         min-height:0;
+        margin:0;
+    }
+
+    /* Cajas: sin sombra ni fondo, con un borde fino */
+    .vista-superficie,
+    .grafica-card,
+    .dashboard-bloque,
+    .caja-configuracion{
+        box-shadow:none !important;
+        background:#fff !important;
+        border:1px solid #999;
+        border-radius:0;
     }
 
     .grafica-card,
-    table{
-        box-shadow:none;
+    .datos-asistencia-evento,
+    .resumen-tramos{
         break-inside:avoid;
+    }
+
+    /* Las muestras de color de las leyendas son fondos: se imprimen igualmente, si no la
+       leyenda no se entiende */
+    .muestra-color{
+        print-color-adjust:exact;
+        -webkit-print-color-adjust:exact;
+    }
+
+    /* Gráficas más pequeñas: en papel no se pulsan */
+    .grafica-svg{
+        max-width:65mm;
+        max-height:65mm;
+    }
+
+    /* Tablas */
+    table{
+        width:100%;
+        border-collapse:collapse;
+        border:1px solid #999;
+        border-radius:0;
+        overflow:visible;
+        box-shadow:none !important;
+        font-size:10pt;
+    }
+
+    thead{
+        display:table-header-group;
+    }
+
+    tr{
+        break-inside:avoid;
+    }
+
+    table th,
+    table td{
+        padding:4pt 6pt;
+        color:#000 !important;
+        background:#fff !important;
+        border-bottom:1px solid #bbb;
+        text-align:left;
+    }
+
+    table th{
+        font-weight:700;
+        border-bottom:1.5pt solid #000;
+    }
+
+    /* Los estados se distinguen sin color: «Sin responder» en cursiva, «Falta» en negrita */
+    .tabla-asistencia-evento .circular-falta{
+        color:#000 !important;
+        font-weight:700;
+    }
+
+    a{
+        color:#000;
+        text-decoration:none;
     }
 }

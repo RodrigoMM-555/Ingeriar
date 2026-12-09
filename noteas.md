@@ -826,6 +826,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-27 estilos de impresión)
+
+- `@media print` rehecho: solo el contenido, negro sobre blanco, tablas con cabecera
+  repetida y filas sin partir, gráficas pequeñas.
+
 ### 2026-12-09 (E-22 tabla común, una sección y listas)
 
 - `IngeriarTablaComun` (orden, buscador y filtro) para las tablas generales y la vista de

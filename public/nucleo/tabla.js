@@ -26,7 +26,12 @@ class IngeriarTablaComun {
                 return;
             }
             th.classList.add("th-ordenable");
-            th.append("  ↕");
+            // La flecha va en su propio elemento para ocultarla al imprimir.
+            const flecha = document.createElement("span");
+            flecha.className = "flecha-orden";
+            flecha.setAttribute("aria-hidden", "true");
+            flecha.textContent = "  ↕";
+            th.appendChild(flecha);
             let ascendente = true;
             th.onclick = () => {
                 const filas = Array.from(cuerpo.querySelectorAll(":scope > tr:not(.fila-detalle)"));

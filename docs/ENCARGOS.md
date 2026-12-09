@@ -412,7 +412,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     columnas de autorización de ausencia (E-21) y permisos (E-20), y ver y descargar cada circular.
   - Ajustes de la parte 1 (2026-12-09): se abre al pulsar el evento; tabla con el buscador y el orden de las tablas
     generales (`IngeriarTablaComun`); un evento de una sola sección abre directamente su detalle; listas del detalle
-    más claras. Pendiente decidir cómo mejorar la impresión (opciones dadas al usuario).
+    más claras. Impresión mejorada con estilos de impresión para toda la aplicación (opción 1, rama
+    `feat/E-27-estilos-impresion`); la opción 2 (informe propio para imprimir) queda por si hace falta.
 - Estado: parte 1 fusionada en main local (rama `feat/E-22-vista-asistencia-evento`), falta el push; parte 2
   pendiente
 

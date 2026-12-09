@@ -15,6 +15,33 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Estilos de impresión
+- Rama / commit: `feat/E-27-estilos-impresion`
+- Qué se ha hecho: «Imprimir» (y guardar como PDF desde el navegador) se ve bien en toda la aplicación: solo el
+  contenido de la vista, en negro sobre blanco, sin menú, botones, buscadores ni sombras; tablas a todo el ancho con
+  la cabecera legible y repetida en cada página; filas que no se parten; gráficas más pequeñas. Opción 1 de las
+  propuestas al usuario (la 2, un informe propio para imprimir, queda por si hace falta).
+- Archivos creados o modificados: `public/estilo.css`, `public/nucleo/tabla.js`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209x`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`,
+  `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Los navegadores no imprimen los fondos por defecto: la cabecera de las tablas (texto blanco sobre el color
+    principal) salía en blanco sobre blanco. En impresión todo va en negro sobre blanco y los estados se distinguen sin
+    color («Sin responder» en cursiva, «Falta» en negrita). Solo las muestras de color de las leyendas se imprimen con
+    su color (`print-color-adjust: exact`).
+  - La página fluye: `html`, `body`, `main` y `section` sin alturas fijas ni `overflow`, porque si no solo salía lo
+    visible en pantalla.
+  - Antes las tablas tenían `break-inside: avoid`, que impide partir una tabla larga entre páginas; ahora se evita
+    partir cada fila y la cabecera (`thead`) se repite en cada página.
+  - La flecha «↕» de las cabeceras ordenables va en su propio `span` (`.flecha-orden`) para ocultarla en papel.
+  - Comprobado con una captura de Firefox en modo headless aplicando las reglas de impresión a una página de prueba
+    con datos ficticios.
+- Requisitos que cubre (RF/RNF): RNF de usabilidad.
+- Cómo probarlo (pasos): en la vista de asistencia de un evento, en Educandos y en el dashboard, «Exportar como… →
+  Imprimir» y ver la vista previa (MAN-80).
+- Impacto en la memoria (apartados que habría que revisar): exportación e impresión.
+- Pendiente o problemas: si para los tutores no basta, opción 2 (informe propio para imprimir).
+
 ## 2026-12-09 · E-22 (parte 1, ajuste) · Tabla con buscador y orden comunes, una sola sección y listas más claras
 - Rama / commit: `feat/E-22-reutilizar-tabla`
 - Qué se ha hecho:
@@ -44,7 +71,8 @@ Añadir las entradas nuevas arriba. Formato:
 - Requisitos que cubre (RF/RNF): RF-03, RNF de usabilidad.
 - Cómo probarlo (pasos): MAN-78 (ampliada) y, en Educandos, buscar y ordenar como antes (MAN-79).
 - Impacto en la memoria (apartados que habría que revisar): interfaz (tablas reutilizables).
-- Pendiente o problemas: la impresión de la vista no se ve bien; se han propuesto opciones al usuario.
+- Pendiente o problemas: la impresión de la vista no se veía bien; se resuelve en la entrada siguiente (estilos de
+  impresión).
 
 ## 2026-12-09 · E-22 (parte 1, ajuste) · La vista de asistencia se abre al pulsar el evento
 - Rama / commit: `feat/E-22-asistencia-al-pulsar`
