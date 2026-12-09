@@ -30,7 +30,8 @@ class IngeriarFacturas {
         const cabecera = document.createElement("div");
         cabecera.className = "cabecera-galeria";
         const titulo = document.createElement("h2");
-        titulo.textContent = this.datos.permisos.ver_todas ? "Facturas" : "Mis facturas";
+        titulo.textContent = (this.datos.permisos.ver_todas ? "Facturas" : "Mis facturas") +
+            (this.datos.ronda_actual ? " · ronda " + this.datos.ronda_actual : "");
         cabecera.appendChild(titulo);
         if (this.datos.permisos.subir || this.datos.permisos.gestionar_todas) {
             const nueva = document.createElement("button");
@@ -42,17 +43,34 @@ class IngeriarFacturas {
         }
         seccion.appendChild(cabecera);
 
-        const tablero = document.createElement("div");
-        tablero.className = "tablero-facturas";
-        this.columnas.forEach((columna) => tablero.appendChild(this.crearColumna(columna)));
-        seccion.appendChild(tablero);
+        // E-33: el tablero muestra la ronda actual (por la fecha de compra). Las facturas de
+        // rondas anteriores, en cualquier estado, van debajo en un desplegable plegado.
+        const rondaActual = this.datos.ronda_actual || "";
+        const actuales = this.datos.facturas.filter((factura) => !factura.ronda || factura.ronda >= rondaActual);
+        const anteriores = this.datos.facturas.filter((factura) => factura.ronda && factura.ronda < rondaActual);
+        seccion.appendChild(this.crearTablero(actuales, rondaActual ? " · ronda " + rondaActual : ""));
+        if (anteriores.length > 0) {
+            const plegable = document.createElement("details");
+            plegable.className = "tabla-plegable plegable-facturas";
+            const resumen = document.createElement("summary");
+            resumen.textContent = "Facturas de rondas anteriores (" + anteriores.length + ")";
+            plegable.append(resumen, this.crearTablero(anteriores, " · rondas anteriores"));
+            seccion.appendChild(plegable);
+        }
     }
 
-    crearColumna(columna) {
-        const facturas = this.datos.facturas.filter((factura) => factura.estado === columna.estado);
+    crearTablero(facturas, sufijo) {
+        const tablero = document.createElement("div");
+        tablero.className = "tablero-facturas";
+        this.columnas.forEach((columna) => tablero.appendChild(this.crearColumna(columna, facturas, sufijo)));
+        return tablero;
+    }
+
+    crearColumna(columna, todas, sufijo) {
+        const facturas = todas.filter((factura) => factura.estado === columna.estado);
         const elemento = document.createElement("section");
         elemento.className = "columna-facturas columna-" + columna.estado;
-        elemento.setAttribute("aria-label", columna.titulo);
+        elemento.setAttribute("aria-label", columna.titulo + sufijo);
         const titulo = document.createElement("h3");
         const total = facturas.reduce((suma, factura) => suma + Number(factura.precio), 0);
         titulo.textContent = columna.titulo + " (" + facturas.length + ") · " + this.formatearImporte(total);

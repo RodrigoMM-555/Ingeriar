@@ -1059,6 +1059,8 @@ switch ($ruta) {
         // ronda (31 de agosto). Se borran su carpeta (circulares de todos los educandos) y
         // las respuestas de asistencia de sus eventos. Las fichas permanentes están en
         // storage/documentos/permanente y no se tocan (se borran con el educando, E-06).
+        // E-33: también todas las facturas de la ronda (por su fecha de compra), en cualquier
+        // estado, y sus imágenes de storage/facturas/<ronda>/ (decisión del usuario).
         // GET lista lo que se borraría; POST lo borra.
         exigirPermiso('conservacion.gestionar');
         $configuracion = json_decode(
@@ -1067,6 +1069,7 @@ switch ($ruta) {
         );
         $plazo = max(1, (int) ($configuracion['plazo_conservacion_anos'] ?? 5));
         $baseDocumentos = __DIR__ . '/../../storage/documentos';
+        $baseFacturas = baseAlmacen('facturas');
         $hoy = new DateTimeImmutable('today');
         // «26-27» → del 2026-09-01 al 2027-08-31.
         $limitesRonda = function (string $ronda): array {
@@ -1087,6 +1090,15 @@ switch ($ruta) {
                              JOIN educandos_asistencias a ON a.id_evento = e.id') as $fila) {
             $rondas[rondaActual(new DateTimeImmutable($fila['fecha_inicio']))] = true;
         }
+        // E-33: las rondas de las facturas y las carpetas de storage/facturas.
+        foreach ($db->query('SELECT DISTINCT fecha_compra FROM facturas') as $fila) {
+            $rondas[carpetaFactura($fila['fecha_compra'])] = true;
+        }
+        foreach (scandir($baseFacturas) as $nombre) {
+            if (preg_match('/^\d{2}-\d{2}$/', $nombre) && is_dir($baseFacturas . '/' . $nombre)) {
+                $rondas[$nombre] = true;
+            }
+        }
         $rondasVencidas = array_values(array_filter(array_keys($rondas), $esVencida));
         sort($rondasVencidas);
 
@@ -1099,6 +1111,14 @@ switch ($ruta) {
                  WHERE e.fecha_inicio >= ? AND e.fecha_inicio < ?'
             );
             $stmt->execute([$desde, (new DateTimeImmutable($hasta))->modify('+1 day')->format('Y-m-d')]);
+            return $stmt->fetchAll();
+        };
+        $facturasRonda = function (string $ronda) use ($db, $limitesRonda): array {
+            [$desde, $hasta] = $limitesRonda($ronda);
+            $stmt = $db->prepare(
+                'SELECT id, imagen_factura FROM facturas WHERE fecha_compra >= ? AND fecha_compra <= ?'
+            );
+            $stmt->execute([$desde, $hasta]);
             return $stmt->fetchAll();
         };
         $archivosEnCarpeta = function (string $carpeta): int {
@@ -1117,7 +1137,7 @@ switch ($ruta) {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             responder([
                 'plazo_anos' => $plazo,
-                'rondas' => array_map(function (string $ronda) use ($limitesRonda, $asistenciasRonda, $archivosEnCarpeta, $baseDocumentos) {
+                'rondas' => array_map(function (string $ronda) use ($limitesRonda, $asistenciasRonda, $facturasRonda, $archivosEnCarpeta, $baseDocumentos) {
                     [$desde, $hasta] = $limitesRonda($ronda);
                     return [
                         'ronda' => $ronda,
@@ -1125,6 +1145,7 @@ switch ($ruta) {
                         'hasta' => $hasta,
                         'asistencias' => count($asistenciasRonda($ronda)),
                         'archivos' => $archivosEnCarpeta($baseDocumentos . '/' . $ronda),
+                        'facturas' => count($facturasRonda($ronda)),
                     ];
                 }, $rondasVencidas),
             ]);
@@ -1144,7 +1165,9 @@ switch ($ruta) {
         }
 
         $archivosSueltos = [];
+        $imagenesFacturas = [];
         $asistenciasBorradas = 0;
+        $facturasBorradas = 0;
         $db->beginTransaction();
         try {
             $borrarAsistencia = $db->prepare(
@@ -1157,6 +1180,17 @@ switch ($ruta) {
                     }
                     $borrarAsistencia->execute([$asistencia['id_educando'], $asistencia['id_evento']]);
                     $asistenciasBorradas += $borrarAsistencia->rowCount();
+                }
+            }
+            // E-33: facturas de la ronda, en cualquier estado.
+            $borrarFactura = $db->prepare('DELETE FROM facturas WHERE id = ?');
+            foreach ($borrarRondas as $ronda) {
+                foreach ($facturasRonda($ronda) as $factura) {
+                    if ($factura['imagen_factura']) {
+                        $imagenesFacturas[] = $factura['imagen_factura'];
+                    }
+                    $borrarFactura->execute([$factura['id']]);
+                    $facturasBorradas += $borrarFactura->rowCount();
                 }
             }
             $db->commit();
@@ -1178,6 +1212,17 @@ switch ($ruta) {
                 $archivosBorrados++;
             }
         }
+        // E-33: imágenes de las facturas (las que no estaban en la carpeta de su ronda,
+        // primero; rutaEnAlmacen comprueba que no salen de storage/facturas) y la carpeta.
+        foreach ($imagenesFacturas as $imagen) {
+            $ruta = rutaEnAlmacen('facturas', $imagen);
+            if ($ruta && unlink($ruta)) {
+                $archivosBorrados++;
+            }
+        }
+        foreach ($borrarRondas as $ronda) {
+            $archivosBorrados += borrarCarpetaDentroDe($baseFacturas . '/' . $ronda, $baseFacturas);
+        }
         registrarAcceso(
             $db,
             $usuario,
@@ -1186,12 +1231,13 @@ switch ($ruta) {
             null,
             // El detalle es solo texto ASCII y cabe en 255 caracteres.
             substr('rondas ' . implode(', ', $borrarRondas) . ': ' . $asistenciasBorradas
-                . ' asistencias, ' . $archivosBorrados . ' archivos', 0, 255)
+                . ' asistencias, ' . $facturasBorradas . ' facturas, ' . $archivosBorrados . ' archivos', 0, 255)
         );
         responder([
             'ok' => true,
             'rondas' => $borrarRondas,
             'asistencias' => $asistenciasBorradas,
+            'facturas' => $facturasBorradas,
             'archivos' => $archivosBorrados,
         ]);
 

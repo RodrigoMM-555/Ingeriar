@@ -88,10 +88,11 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | BAJ-11 | No se puede borrar un educando que no ha vencido → 400 | RNF-03 | Superada | 2026-11-17 |
 | BAJ-12 | Eliminar vencidos borra educando, tutor elegido y archivos | RF-02, RF-04, RNF-03 | Superada | 2026-11-17 |
 | RON-01 | Un monitor no ve las rondas vencidas → 403 | RNF-03 | Superada | 2026-11-18 |
-| RON-02 | La ronda 00-01 aparece vencida con su circular y su respuesta, y la actual no | RF-04 | Superada | 2026-11-18 |
+| RON-02 | La ronda 00-01 aparece vencida con su circular, su respuesta y su factura (E-33), y la actual no | RF-04 | Superada | 2026-11-18 |
 | RON-03 | No se borra una ronda que no ha vencido → 400 | RF-04, RNF-03 | Superada | 2026-11-18 |
 | RON-04 | Borrar la ronda vencida elimina su carpeta y sus asistencias, pero no el evento ni las fichas permanentes | RF-04 | Superada | 2026-11-18 |
 | RON-05 | Una circular se guarda en la carpeta de la ronda del evento | RF-04 | Superada | 2026-11-18 |
+| RON-06 | Con la ronda vencida se borran sus facturas (aunque estén pendientes) y sus imágenes, y no las de otras rondas | RF-04, RF-05 | Superada | 2026-12-09 |
 
 | ROL-01 | Un monitor solo ve sus facturas | RF-05, RNF-03 | Superada | 2026-11-17 |
 | ROL-02 | Un monitor con tesorería ve todas las facturas | RF-01, RF-05 | Superada | 2026-11-17 |
@@ -127,6 +128,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | FAC-11 | El monitor borra su factura pendiente y su imagen | RF-05 | Superada | 2026-11-17 |
 | FAC-12 | Un tutor no accede a las facturas → 403 | RNF-03 | Superada | 2026-11-17 |
 | FAC-13 | La imagen de una factura va a la carpeta de la ronda de compra y se mueve si cambia la fecha | RF-05 | Superada | 2026-11-18 |
+| FAC-14 | La lista trae la ronda de cada factura (por la fecha de compra) y la ronda actual | RF-05 | Superada | 2026-12-09 |
 
 | DOC-01 | Cualquier usuario descarga la circular de participación en blanco | RF-04 | Superada | 2026-11-17 |
 | DOC-02 | Un documento sin plantilla → 404 | RF-04 | Superada | 2026-11-17 |
@@ -185,7 +187,9 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
 
-Resultado: 141 de 141 superadas el 2026-12-09 con DOM-07 (usuarios relacionados en la fila desplegable del
+Resultado: 143 de 143 superadas el 2026-12-09 con FAC-14 y RON-06 (facturas por ronda, E-33).
+
+Resultado anterior: 141 de 141 superadas el 2026-12-09 con DOM-07 (usuarios relacionados en la fila desplegable del
 educando, E-27).
 
 Resultado anterior: 140 de 140 superadas el 2026-12-09 con las 9 pruebas de E-24 (EDA-01 a EDA-03 y DOM-01 a DOM-06),
@@ -344,4 +348,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-70 | Cualquiera | Pasar el ratón por cabeceras de tablas que no se ordenan (asistencias, dashboard) | Puntero normal; en las tablas generales, mano | RNF-06 | Pendiente | |
 | MAN-71 | Scouter | Educandos → «▸ Datos» de un educando con tutores | Se despliega una fila con los usuarios relacionados y su relación (Madre, Padre, Tutor legal o «Sin indicar») | RF-01 | Pendiente | |
 | MAN-72 | Tutor | Educandos | No aparece «▸ Datos»; sí el botón de documentación (icono), que abre la misma ventana que antes | RNF-03 | Pendiente | |
+| MAN-73 | Tesorería | Facturas | El tablero muestra solo la ronda actual; abajo, «Facturas de rondas anteriores (N)» se abre y muestra las demás en su propio tablero, donde se puede cambiar el estado | RF-05 | Pendiente | |
+| MAN-74 | Administrador | Configuración → «Rondas vencidas» con una ronda que tenga facturas | Cada ronda indica su número de facturas; al borrarla, el aviso final cuenta las facturas borradas | RF-04 | Pendiente | |
 | MAN-55 | Administrador | Configuración → «Menú de navegación»: subir Inventario dos puestos y guardar | El menú lateral cambia al momento y se mantiene al volver a entrar (también para otros usuarios) | RNF-06 | Pendiente | |

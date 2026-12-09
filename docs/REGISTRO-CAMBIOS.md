@@ -15,6 +15,39 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-33 · Facturas por ronda y borrado de las facturas vencidas
+- Rama / commit: `feat/E-33-facturas-por-ronda`
+- Qué se ha hecho: el tablero de facturas muestra solo la ronda actual (el título lo indica: «Facturas · ronda
+  26-27») y las facturas de rondas anteriores quedan debajo en un desplegable plegado con su propio tablero. Las
+  facturas se borran con las rondas vencidas, desde Configuración → «Rondas vencidas».
+- Archivos creados o modificados: `server/api/facturas.php`, `server/api/superapi.php`, `public/nucleo/facturas.js`,
+  `public/nucleo/configuracion.js`, `public/estilo.css`, `server/pruebas/pruebas.php`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209i`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`,
+  `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Ronda de una factura = ronda de su fecha de compra (`carpetaFactura()`), la misma que decide su carpeta (E-17).
+    `listar` añade `ronda` a cada factura y `ronda_actual` a la respuesta; el cliente separa las dos listas. No hace
+    falta migración: la ronda se calcula.
+  - Las tres columnas se filtran (decisión del usuario). Las facturas de rondas anteriores siguen pudiendo moverse de
+    estado desde el desplegable, con los mismos botones y arrastre. El desplegable usa el estilo de «Educandos dados de
+    baja», pero abierto mantiene su caja completa porque debajo hay un tablero, no una tabla.
+  - Borrado dentro de `conservacion_rondas` (E-16) para no tener dos pantallas de conservación: las rondas candidatas
+    incluyen ahora las de las facturas y las carpetas de `storage/facturas`; GET da el número de facturas por ronda y
+    POST las borra en la misma transacción que las asistencias. Después de confirmar en la base se borran las imágenes
+    (con `rutaEnAlmacen`, que no deja salir de `storage/facturas`) y la carpeta de la ronda. El registro de accesos
+    incluye el número de facturas.
+  - Se borran en cualquier estado (decisión del usuario), también pendientes y revisadas.
+  - El plazo es el mismo `plazo_conservacion_anos` de la configuración (5 años); su texto de ayuda menciona ahora las
+    facturas.
+- Requisitos que cubre (RF/RNF): RF-05, RF-04, RNF-03.
+- Cómo probarlo (pasos): Facturas → el tablero muestra las de la ronda 26-27 y abajo «Facturas de rondas anteriores
+  (N)» con las de 25-26 (MAN-73); Configuración → «Rondas vencidas» muestra el número de facturas de cada ronda
+  vencida (MAN-74). Pruebas automáticas FAC-14 y RON-06, y RON-02 ampliada: 143/143.
+- Impacto en la memoria (apartados que habría que revisar): facturas (tablero), conservación de datos y rondas
+  vencidas, plan de pruebas.
+- Pendiente o problemas: confirmar con quien lleve las cuentas del grupo si 5 años basta para las facturas (el plazo
+  legal puede ser 6, por el Código de Comercio). Si no, valdría un plazo propio para facturas en la configuración.
+
 ## 2026-12-09 · E-27 (ajuste) · Botón «Descargar imagen» de las facturas pagadas
 - Rama / commit: `feat/E-27-boton-factura`
 - Qué se ha hecho: en el detalle de una factura pagada, «Descargar imagen» ya no sale gigante.

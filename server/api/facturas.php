@@ -145,6 +145,12 @@ if (in_array($accion, ['crear', 'editar', 'borrar', 'estado'], true) && $_SERVER
 switch ($accion) {
     case 'listar':
         $facturas = Factura::listadoPara($db, $usuario);
+        // E-33: ronda de cada factura (por su fecha de compra, como su carpeta) para que el
+        // tablero muestre la ronda actual y deje las anteriores en un desplegable.
+        foreach ($facturas as &$factura) {
+            $factura['ronda'] = carpetaFactura($factura['fecha_compra']);
+        }
+        unset($factura);
 
         $responsables = [];
         if (tienePermiso('facturas.gestionar_todas')) {
@@ -166,6 +172,7 @@ switch ($accion) {
                 'gestionar_todas' => tienePermiso('facturas.gestionar_todas'),
             ],
             'facturas' => $facturas,
+            'ronda_actual' => rondaActual(),
             'responsables' => $responsables,
         ]);
 

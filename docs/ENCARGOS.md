@@ -628,6 +628,22 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   (incluido un 403 para quien ya no puede hacer algo).
 - Estado: pendiente
 
+## E-33 · Facturas por ronda y borrado de las facturas vencidas
+- Requisitos: RF-05, RF-04, RNF-03. Pedido por el usuario el 2026-12-09. **Amplía E-05, E-16 y E-17.**
+- Motivo: el tablero de facturas no filtraba por fecha y nada borraba las facturas, así que «Pagadas» acumulaba todas
+  las facturas desde el principio y sus imágenes se quedaban en `storage/` para siempre.
+- Tablero: muestra solo las facturas de la ronda actual (por la fecha de compra, como su carpeta de E-17) en las
+  tres columnas (decisión del usuario). Las de rondas anteriores, en cualquier estado, van debajo en un desplegable
+  plegado «Facturas de rondas anteriores (N)», con el mismo tablero, como los educandos dados de baja.
+- Borrado: las facturas entran en Configuración → «Rondas vencidas» (E-16). Pasado el plazo de conservación desde el
+  final de la ronda, el administrador borra todas las facturas de esa ronda, en cualquier estado (decisión del
+  usuario), con sus imágenes y la carpeta `storage/facturas/<ronda>/`. El plazo es el mismo `plazo_conservacion_anos`
+  (5 años por defecto). Aviso dado al usuario: el plazo legal para documentos contables puede ser distinto (Código de
+  Comercio, 6 años; Ley General Tributaria, 4); lo debe confirmar quien lleve las cuentas del grupo.
+- Aceptación: la lista trae la ronda de cada factura y la ronda actual; las facturas de una ronda vencida aparecen en
+  «Rondas vencidas» y se borran con ella, aunque estén pendientes, sin tocar las de otras rondas; pruebas nuevas.
+- Estado: fusionado en main local (rama `feat/E-33-facturas-por-ronda`); falta el push
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el

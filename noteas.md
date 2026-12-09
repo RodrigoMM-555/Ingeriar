@@ -395,7 +395,8 @@ storage/
   evento, o la fecha de compra de una factura, el archivo se mueve a su carpeta nueva.
 - Los nombres de carpeta llevan el id delante (`45-acampada-de-otono`): no chocan aunque
   dos elementos se llamen igual.
-- Las fotos no se borran con las rondas vencidas (decisión del usuario); las circulares sí.
+- Las fotos no se borran con las rondas vencidas (decisión del usuario); las circulares y
+  las facturas sí (E-33).
 - Todo `storage/` (salvo los `.gitkeep`) está en `.gitignore`: puede contener datos reales.
 
 ## 12. Referencia de la API del servidor
@@ -423,7 +424,7 @@ instalador vacío. Entre paréntesis, el permiso necesario.
 | `educando_documentos&educando=` | GET | Circulares entregadas de un educando. |
 | `educandos_usuario&usuario=` | GET | Educandos vinculados a un usuario (`usuarios.gestionar`). |
 | `conservacion` | GET / POST | Educandos con baja vencida y tutores que se quedarían sin educandos; POST los borra (`conservacion.gestionar`). |
-| `conservacion_rondas` | GET / POST | Rondas vencidas; POST borra su carpeta y sus asistencias (`conservacion.gestionar`). |
+| `conservacion_rondas` | GET / POST | Rondas vencidas; POST borra su carpeta, sus asistencias y sus facturas con sus imágenes (`conservacion.gestionar`). |
 
 **`archivo.php`** (circulares de eventos):
 GET `tipo=circular&evento=` (plantilla en blanco), GET `tipo=entrega&evento=&educando=`
@@ -604,6 +605,8 @@ Tablero Pendientes → Revisadas → Pagadas. Cada monitor ve, edita y borra sol
 mientras están pendientes; la imagen es obligatoria. Tesorería y administración ven todas
 (agrupadas por responsable) y cambian el estado con botones o arrastrando; una pagada no
 se edita ni se borra. Se guarda quién y cuándo cambió el estado.
+El tablero muestra solo la ronda actual (por la fecha de compra); las facturas de rondas
+anteriores van debajo en el desplegable «Facturas de rondas anteriores (N)» (E-33).
 
 ### 15.6 Inventario y listas de material
 
@@ -664,7 +667,8 @@ registran las fotos de la galería (cada miniatura sería un acceso).
   también los tutores que se quedan sin educandos.
 - **Rondas vencidas** (E-16): pasado el plazo desde el final de una ronda (31 de agosto)
   se borran su carpeta de circulares y las respuestas de asistencia de sus eventos, de
-  todos los educandos. Las fichas permanentes y las fotos se quedan.
+  todos los educandos, y sus facturas en cualquier estado, con sus imágenes (E-33). Las
+  fichas permanentes y las fotos se quedan.
 - En ambos casos el servidor recalcula qué ha vencido y el borrado queda registrado. Nunca
   es automático: lo confirma el administrador.
 
@@ -808,6 +812,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-33 facturas por ronda)
+
+- El tablero de facturas muestra solo la ronda actual; las anteriores, en un desplegable.
+  Las facturas se borran con las rondas vencidas (cualquier estado, con sus imágenes).
+  Pruebas FAC-14 y RON-06.
 
 ### 2026-12-09 (E-27 botón de las facturas pagadas)
 

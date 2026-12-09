@@ -267,6 +267,7 @@ function limpiarDatosPrueba(PDO $db): void
     borrarCarpeta(__DIR__ . '/../../storage/documentos/' . CARPETA_PRUEBAS);
     borrarCarpeta(__DIR__ . '/../../storage/documentos/permanente/' . CARPETA_PRUEBAS);
     borrarCarpeta(__DIR__ . '/../../storage/documentos/' . RONDA_ANTIGUA_PRUEBAS);
+    borrarCarpeta(__DIR__ . '/../../storage/facturas/' . RONDA_ANTIGUA_PRUEBAS);
 }
 
 function borrarCarpeta(string $carpeta): void
@@ -659,6 +660,17 @@ try {
     $fichaPermanente = $baseDocumentosPruebas . 'permanente/' . CARPETA_PRUEBAS . '/ficha.pdf';
     mkdir(dirname($fichaPermanente), 0770, true);
     file_put_contents($fichaPermanente, "%PDF-1.4\n% ficha\n");
+    // E-33: una factura pendiente de la ronda 2000-2001 con su imagen (también se borra).
+    $imagenFacturaAntigua = RONDA_ANTIGUA_PRUEBAS . '/factura-antigua.png';
+    $baseFacturasPruebas = __DIR__ . '/../../storage/facturas/';
+    mkdir(dirname($baseFacturasPruebas . $imagenFacturaAntigua), 0770, true);
+    file_put_contents($baseFacturasPruebas . $imagenFacturaAntigua, 'imagen de prueba');
+    $db->prepare("INSERT INTO facturas (responsable_id, numero_fact, CIF_prov, fecha_emision, fecha_compra, concepto,
+                      precio, categoria, estado, imagen_factura)
+                  SELECT ?, 1, 'B00000000', '2001-03-01', '2001-03-01', 'Prueba factura ronda antigua', 10, codigo,
+                         'pendiente', ? FROM categorias_factura LIMIT 1")
+        ->execute([$scouterId, $imagenFacturaAntigua]);
+    $facturasOtrasRondas = (int) $db->query("SELECT COUNT(*) FROM facturas WHERE fecha_compra >= '2001-09-01'")->fetchColumn();
 
     prueba('RON-01', 'Un monitor no ve las rondas vencidas → 403', fn() => esperar($scouter->get('/api/superapi.php?ruta=conservacion_rondas'), 403));
     prueba('RON-02', 'La ronda 00-01 aparece vencida con su circular y su respuesta, y la actual no', function () use ($admin) {
@@ -666,7 +678,7 @@ try {
         $rondas = array_column($respuesta['json']['rondas'] ?? [], null, 'ronda');
         $antigua = $rondas[RONDA_ANTIGUA_PRUEBAS] ?? null;
         return esperar($respuesta, 200) === true && $antigua && $antigua['archivos'] >= 1 && $antigua['asistencias'] >= 1
-            && !isset($rondas[rondaActual()]) ?: $respuesta['texto'];
+            && ($antigua['facturas'] ?? 0) >= 1 && !isset($rondas[rondaActual()]) ?: $respuesta['texto'];
     });
     prueba('RON-03', 'No se borra una ronda que no ha vencido → 400', fn() => esperar($admin->json('/api/superapi.php?ruta=conservacion_rondas', [
         'rondas' => [rondaActual()],
@@ -696,6 +708,19 @@ try {
         $archivo = (string) $db->query("SELECT archivo_entrega FROM educandos_asistencias WHERE id_evento = {$evento}")->fetchColumn();
         return esperar($respuesta, 200) === true && str_starts_with($archivo, '27-28/')
             && is_file(__DIR__ . '/../../storage/documentos/' . $archivo) ?: ($archivo ?: $respuesta['texto']);
+    });
+    prueba('RON-06', 'Con la ronda vencida se borran sus facturas (aunque estén pendientes) y sus imágenes, y no las de otras rondas', function () use (
+        $db, $baseFacturasPruebas, $imagenFacturaAntigua, $facturasOtrasRondas
+    ) {
+        $antigua = (int) $db->query("SELECT COUNT(*) FROM facturas WHERE concepto = 'Prueba factura ronda antigua'")->fetchColumn();
+        $otras = (int) $db->query("SELECT COUNT(*) FROM facturas WHERE fecha_compra >= '2001-09-01'")->fetchColumn();
+        $fallos = array_filter([
+            $antigua === 0 ? null : 'la factura antigua sigue',
+            is_file($baseFacturasPruebas . $imagenFacturaAntigua) ? 'su imagen sigue' : null,
+            is_dir($baseFacturasPruebas . RONDA_ANTIGUA_PRUEBAS) ? 'la carpeta de facturas de la ronda sigue' : null,
+            $otras === $facturasOtrasRondas ? null : "se han borrado facturas de otras rondas ({$facturasOtrasRondas} → {$otras})",
+        ]);
+        return $fallos ? implode('; ', $fallos) : true;
     });
 
     echo "\nPlazos de respuesta y catálogos (E-18)\n";
@@ -927,6 +952,13 @@ try {
             && esperar($editar, 200) === true && str_starts_with($despues, '24-25/') && is_file($base . $despues)
             && !is_file($base . $factura['imagen_factura'])
             ?: json_encode([$factura, $despues, $editar['texto']]);
+    });
+    prueba('FAC-14', 'La lista trae la ronda de cada factura (por la fecha de compra) y la ronda actual', function () use ($scouter) {
+        $datos = $scouter->get('/api/facturas.php?accion=listar')['json'] ?? [];
+        $rondas = array_column(array_filter((array) ($datos['facturas'] ?? []),
+            fn($factura) => $factura['concepto'] === 'Factura que cambia de ronda'), 'ronda');
+        return ($datos['ronda_actual'] ?? null) === rondaActual() && $rondas === ['24-25']
+            ?: json_encode([$datos['ronda_actual'] ?? null, $rondas]);
     });
 
     echo "\nDocumentación de inscripción (E-14)\n";

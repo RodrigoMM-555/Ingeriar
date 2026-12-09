@@ -159,7 +159,7 @@ class IngeriarConfiguracion {
                     ["sesion_inactividad_minutos", "Cerrar la sesión tras estos minutos sin actividad (0 = nunca)", "number"]
                 ]],
                 ["Conservación de datos", [
-                    ["plazo_conservacion_anos", "Años que se conservan los datos de un educando dado de baja y las circulares de una ronda", "number"]
+                    ["plazo_conservacion_anos", "Años que se conservan los datos de un educando dado de baja y las circulares y facturas de una ronda", "number"]
                 ]]
             ];
             apartados.forEach(([nombre, campos]) => {
@@ -639,8 +639,9 @@ class IngeriarConfiguracion {
             contenido.replaceChildren();
             const ayuda = document.createElement("p");
             ayuda.textContent = "Pasados " + datos.plazo_anos + " años desde el final de una ronda " +
-                "(31 de agosto) se borran sus circulares y las respuestas de asistencia de sus " +
-                "eventos, de todos los educandos. Las fichas permanentes no se borran aquí.";
+                "(31 de agosto) se borran sus circulares, las respuestas de asistencia de sus " +
+                "eventos, de todos los educandos, y sus facturas (por la fecha de compra, en " +
+                "cualquier estado) con sus imágenes. Las fichas permanentes no se borran aquí.";
             contenido.appendChild(ayuda);
             if (datos.rondas.length === 0) {
                 const vacio = document.createElement("p");
@@ -661,7 +662,8 @@ class IngeriarConfiguracion {
                 casilla.checked = true;
                 etiqueta.append(casilla, " Ronda " + ronda.ronda + " (" + ronda.desde + " a " +
                     ronda.hasta + ") · " + ronda.archivos + " archivos · " +
-                    ronda.asistencias + " respuestas de asistencia");
+                    ronda.asistencias + " respuestas de asistencia · " +
+                    ronda.facturas + (ronda.facturas === 1 ? " factura" : " facturas"));
                 lista.appendChild(etiqueta);
             });
             const borrar = document.createElement("button");
@@ -676,7 +678,7 @@ class IngeriarConfiguracion {
                     alert("No hay ninguna ronda seleccionada.");
                     return;
                 }
-                if (!confirm("Se borrarán las circulares y las asistencias de las rondas " +
+                if (!confirm("Se borrarán las circulares, las asistencias y las facturas de las rondas " +
                     rondas.join(", ") + ". No se puede deshacer. ¿Continuar?")) {
                     return;
                 }
@@ -685,8 +687,9 @@ class IngeriarConfiguracion {
                     {rondas}
                 ).then((resultado) => {
                     alert("Borradas las rondas " + resultado.rondas.join(", ") + ": " +
-                        resultado.archivos + " archivos y " +
-                        resultado.asistencias + " respuestas de asistencia.");
+                        resultado.archivos + " archivos, " +
+                        resultado.asistencias + " respuestas de asistencia y " +
+                        resultado.facturas + " facturas.");
                     return cargar();
                 }).catch((error) => alert(error.message));
             };
