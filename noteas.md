@@ -809,6 +809,10 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-27 botón de las facturas pagadas)
+
+- «Descargar imagen» ya no se estira junto al aviso de factura pagada.
+
 ### 2026-12-09 (E-27 fila desplegable de educandos)
 
 - «Ver documentación» pasa a ser un botón pequeño con icono; los educandos tienen «▸ Datos»

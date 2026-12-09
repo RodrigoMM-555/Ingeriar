@@ -249,7 +249,7 @@ class IngeriarFacturas {
             acciones.append(editar, borrar);
         } else if (factura.estado === "pagada") {
             const aviso = document.createElement("p");
-            aviso.className = "sin-datos";
+            aviso.className = "aviso-factura";
             aviso.textContent = "Las facturas pagadas no se pueden modificar.";
             acciones.appendChild(aviso);
         }

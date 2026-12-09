@@ -1713,6 +1713,8 @@ body.modal-abierto{
 .acciones-formulario{
     display:flex;
 
+    align-items:center;
+
     gap:10px;
 
     padding-top:10px;
@@ -3080,6 +3082,13 @@ tr.fila-baja td{
     object-fit:contain;
     border:1px solid var(--color_borde);
     border-radius:8px;
+}
+
+/* E-27: aviso junto a «Descargar imagen» en una factura pagada. Antes usaba .sin-datos
+   (40 px de relleno) y el botón se estiraba hasta su altura. */
+.aviso-factura{
+    margin:0;
+    color:var(--color_secundario);
 }
 
 .detalle-factura dl{

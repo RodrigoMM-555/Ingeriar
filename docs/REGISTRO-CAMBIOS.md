@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Botón «Descargar imagen» de las facturas pagadas
+- Rama / commit: `feat/E-27-boton-factura`
+- Qué se ha hecho: en el detalle de una factura pagada, «Descargar imagen» ya no sale gigante.
+- Archivos creados o modificados: `public/nucleo/facturas.js`, `public/estilo.css`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209h`), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: el aviso «Las facturas pagadas no se pueden modificar» usaba `.sin-datos`
+  (pensado para listas vacías, con 40 px de relleno) y, al estar en la misma fila flex, el botón se estiraba hasta su
+  altura. El aviso tiene ahora su propia clase `.aviso-factura` y `.acciones-formulario` centra los elementos en
+  vertical (`align-items:center`), así ningún botón se estira.
+- Requisitos que cubre (RF/RNF): RNF de usabilidad.
+- Cómo probarlo (pasos): Facturas → abrir una pagada con imagen: el botón tiene el tamaño normal y el aviso queda a
+  su lado.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-27 (ajuste) · Botón de documentación con icono y usuarios relacionados en educandos
 - Rama / commit: `feat/E-27-detalle-educandos`
 - Qué se ha hecho: «Ver documentación» pasa a ser un botón pequeño con un icono de documento. Los educandos tienen,
