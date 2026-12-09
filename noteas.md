@@ -805,6 +805,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-27 ajuste de botones y calendario)
+
+- «Configuración» y «Salir» crecen y cambian de color al pasar el ratón; los días del
+  calendario ya no tienen hover (el día parpadeaba al pasar a sus eventos).
+
 ### 2026-12-09 (E-27 accesibilidad gráfica, base común)
 
 - Colores con significado y contraste AA, botones que crecen y se oscurecen al pasar el

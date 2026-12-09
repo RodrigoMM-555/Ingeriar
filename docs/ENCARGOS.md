@@ -510,6 +510,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   «Educandos activos», que se veía como una caja suelta.
 - Parte 1 (base común): hecha el 2026-12-09 (rama `feat/E-27-accesibilidad-base`). Queda la revisión vista por vista
   (contraste de textos de color en modo oscuro, estados, avisos…) y el visto bueno del usuario a los botones.
+- Ajuste (2026-12-09, rama `feat/E-27-ajustes-botones`): «Configuración» y «Salir» también crecen al pasar el ratón
+  y se quita el hover de los días del calendario (a prueba).
 - Estado: en curso (parte 1 hecha)
 
 ## E-28 · Circulares de evento prerrellenadas

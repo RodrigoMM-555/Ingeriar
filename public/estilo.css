@@ -393,9 +393,10 @@ header div{
     transition:background .15s, transform .15s;
 }
 
+/* E-27: igual que el resto de botones, crece y cambia de color (sin moverse) */
 .sesion-actual button:hover{
-    background:rgba(255,255,255,.2);
-    transform:translateY(-1px);
+    background:rgba(255,255,255,.25);
+    transform:scale(1.05);
 }
 
 .sesion-actual button:focus-visible{
@@ -538,7 +539,7 @@ a.activo .icono-modulos{
 .botonConfiguracion:hover{
     background:rgba(255,255,255,0.85);
 
-    transform:translateY(-1px);
+    transform:scale(1.05);
 
     box-shadow:
         0 3px 8px rgba(0,0,0,0.18);
@@ -1376,7 +1377,9 @@ table tbody tr td *{
     }
 
     .boton:hover:not(:disabled),
-    .boton:active:not(:disabled){
+    .boton:active:not(:disabled),
+    .sesion-actual button:hover,
+    .botonConfiguracion:hover{
         transform:none;
     }
 }
@@ -1760,7 +1763,7 @@ body.modal-abierto{
     cursor:pointer;
 }
 
-.cal-dia:hover,
+/* E-27: sin hover en los días: al pasar a un evento el día perdía el borde y parpadeaba */
 .cal-seleccionado{
     border-color:var(--color_corporativo);
 }

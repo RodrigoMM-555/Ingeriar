@@ -15,6 +15,24 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Botones de la cabecera y días del calendario
+- Rama / commit: `feat/E-27-ajustes-botones`
+- Qué se ha hecho: los botones «Configuración» y «Salir» de la cabecera crecen al pasar el ratón (`scale(1.05)`)
+  y cambian de color como el resto de botones, en lugar de subir 1 px. Se quita el hover de los días del calendario.
+- Archivos creados o modificados: `public/estilo.css`, `public/index.html`, `public/login.html`,
+  `public/instalador.html` (versión de los archivos), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Cabecera: mismo efecto que `.boton` (petición del usuario); con `prefers-reduced-motion` solo cambia el color.
+  - El botón «Entrar» del acceso ya tenía la clase `.boton`, así que ya crecía; si no se veía era por la caché del
+    navegador. Se sube la versión de los archivos (`?v=20261209d`) para que se recarguen.
+  - Días del calendario: al pasar del día a uno de sus eventos el día perdía el borde de hover y parecía un parpadeo.
+    Se quita el hover del día (decisión del usuario, a prueba); el día seleccionado conserva su borde.
+- Requisitos que cubre (RF/RNF): RNF de usabilidad y accesibilidad.
+- Cómo probarlo (pasos): pasar el ratón por «Configuración», «Salir» y «Entrar» (crecen y cambian de color); en
+  el calendario, pasar el ratón por un día y por sus eventos (el día ya no cambia de borde).
+- Impacto en la memoria (apartados que habría que revisar): ninguno nuevo; el mismo apartado de accesibilidad.
+- Pendiente o problemas: el usuario decide si el calendario queda mejor sin hover en los días.
+
 ## 2026-12-09 · E-27 (parte 1) · Accesibilidad gráfica: base común
 - Rama / commit: `feat/E-27-accesibilidad-base`
 - Qué se ha hecho: colores con significado y contraste AA, nuevo aspecto de los botones al pasar el ratón, foco
