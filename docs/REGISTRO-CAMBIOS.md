@@ -15,6 +15,29 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-33 (ajuste) · Un desplegable por ronda y por responsable en las facturas
+- Rama / commit: `feat/E-33-desplegables-facturas`
+- Qué se ha hecho: en lugar de un único desplegable con todas las facturas anteriores, hay uno por ronda
+  («Ronda 25-26 (87 facturas)»), de la más reciente a la más antigua, cada uno con su tablero. Dentro de cada
+  columna, para quien ve las facturas de todos, cada responsable es un desplegable con su nombre, el número de
+  facturas que tiene en esa columna y el importe.
+- Archivos creados o modificados: `public/nucleo/facturas.js`, `public/estilo.css`, `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261209k`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`,
+  `noteas.md`.
+- Decisiones técnicas y motivo:
+  - «Por año» se entiende por ronda (septiembre a agosto), que es como ya se reparten las facturas en el tablero y en
+    `storage/facturas/<ronda>/`.
+  - Los grupos por responsable empiezan abiertos para que el tablero no aparezca vacío; se pliegan con un clic. El
+    resumen lleva una flecha propia (▸/▾) porque con `display:flex` el marcador del navegador no siempre se ve.
+    Arrastrar entre columnas sigue funcionando: se suelta sobre la columna, no sobre el grupo.
+  - Las reglas de `.tabla-plegable summary` pasan a `> summary`: si no, el estilo de caja del desplegable de ronda
+    se aplicaba también a los resúmenes de responsable que tiene dentro.
+- Requisitos que cubre (RF/RNF): RF-05, RNF de usabilidad.
+- Cómo probarlo (pasos): Facturas como tesorería: cada responsable se pliega y despliega y muestra «N facturas ·
+  importe» en cada columna; abajo hay un desplegable por ronda anterior (MAN-73 actualizada).
+- Impacto en la memoria (apartados que habría que revisar): facturas (tablero).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-27 (ajuste) · Sin título «Educandos activos»
 - Rama / commit: `feat/E-27-sin-caption`
 - Qué se ha hecho: se quita el título (`caption`) «Educandos activos» de la tabla de educandos, y también el de la

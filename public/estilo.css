@@ -2668,7 +2668,7 @@ tr.fila-baja td{
 
 /* E-27: plegado, el resumen es una caja completa; abierto se une a su tabla (sin borde
    inferior ni esquinas de abajo). */
-.tabla-plegable summary{
+.tabla-plegable > summary{
     cursor:pointer;
     padding:12px 16px;
     font-weight:600;
@@ -2678,7 +2678,7 @@ tr.fila-baja td{
     box-shadow:var(--sombra);
 }
 
-.tabla-plegable[open] summary{
+.tabla-plegable[open] > summary{
     border-bottom:0;
     border-radius:var(--radio) var(--radio) 0 0;
     clip-path:inset(-20px -20px 0 -20px);
@@ -2904,7 +2904,11 @@ tr.fila-baja td{
 
 /* E-33: facturas de rondas anteriores, plegadas bajo el tablero. Debajo va otro tablero,
    no una tabla, así que el resumen abierto no se une a nada: conserva su caja completa. */
-.plegable-facturas[open] summary{
+.plegable-facturas + .plegable-facturas{
+    margin-top:10px;
+}
+
+.plegable-facturas[open] > summary{
     margin-bottom:16px;
     border-bottom:1px solid var(--color_borde);
     border-radius:var(--radio);
@@ -2948,6 +2952,13 @@ tr.fila-baja td{
 }
 
 /* Separador por responsable (quien ve las facturas de todos) */
+/* E-33: cada responsable es un desplegable con sus tarjetas; la flecha propia sustituye
+   al marcador del navegador (con display:flex no siempre se ve). */
+.grupo-responsable{
+    display:grid;
+    gap:10px;
+}
+
 .separador-responsable{
     display:flex;
     align-items:center;
@@ -2955,6 +2966,21 @@ tr.fila-baja td{
     margin-top:6px;
     font-weight:700;
     font-size:14px;
+    list-style:none;
+    cursor:pointer;
+}
+
+.separador-responsable::-webkit-details-marker{
+    display:none;
+}
+
+.separador-responsable::before{
+    content:"▸";
+    color:var(--color_secundario);
+}
+
+.grupo-responsable[open] > .separador-responsable::before{
+    content:"▾";
 }
 
 .separador-responsable::after{

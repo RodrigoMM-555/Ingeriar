@@ -49,14 +49,27 @@ class IngeriarFacturas {
         const actuales = this.datos.facturas.filter((factura) => !factura.ronda || factura.ronda >= rondaActual);
         const anteriores = this.datos.facturas.filter((factura) => factura.ronda && factura.ronda < rondaActual);
         seccion.appendChild(this.crearTablero(actuales, rondaActual ? " · ronda " + rondaActual : ""));
-        if (anteriores.length > 0) {
+        // Un desplegable por ronda anterior, de la más reciente a la más antigua.
+        const porRonda = new Map();
+        anteriores.forEach((factura) => {
+            if (!porRonda.has(factura.ronda)) {
+                porRonda.set(factura.ronda, []);
+            }
+            porRonda.get(factura.ronda).push(factura);
+        });
+        [...porRonda.keys()].sort().reverse().forEach((ronda) => {
+            const facturas = porRonda.get(ronda);
             const plegable = document.createElement("details");
             plegable.className = "tabla-plegable plegable-facturas";
             const resumen = document.createElement("summary");
-            resumen.textContent = "Facturas de rondas anteriores (" + anteriores.length + ")";
-            plegable.append(resumen, this.crearTablero(anteriores, " · rondas anteriores"));
+            resumen.textContent = "Ronda " + ronda + " (" + this.textoFacturas(facturas.length) + ")";
+            plegable.append(resumen, this.crearTablero(facturas, " · ronda " + ronda));
             seccion.appendChild(plegable);
-        }
+        });
+    }
+
+    textoFacturas(numero) {
+        return numero + (numero === 1 ? " factura" : " facturas");
     }
 
     crearTablero(facturas, sufijo) {
@@ -105,8 +118,9 @@ class IngeriarFacturas {
             facturas.forEach((factura) => elemento.appendChild(this.crearTarjeta(factura)));
             return elemento;
         }
-        // Quien ve las facturas de todos (tesorería): agrupadas por responsable, con un
-        // separador con su nombre, el número de facturas y el importe.
+        // Quien ve las facturas de todos (tesorería): agrupadas por responsable. Cada grupo es
+        // un desplegable (abierto al cargar) con su nombre, el número de facturas que tiene en
+        // esa columna y el importe.
         const grupos = new Map();
         facturas.forEach((factura) => {
             if (!grupos.has(factura.responsable_id)) {
@@ -117,16 +131,20 @@ class IngeriarFacturas {
         [...grupos.values()]
             .sort((a, b) => a[0].responsable_nombre.localeCompare(b[0].responsable_nombre, "es"))
             .forEach((grupo) => {
-                const separador = document.createElement("div");
+                const plegable = document.createElement("details");
+                plegable.className = "grupo-responsable";
+                plegable.open = true;
+                const separador = document.createElement("summary");
                 separador.className = "separador-responsable";
                 const nombre = document.createElement("span");
                 nombre.textContent = grupo[0].responsable_nombre;
                 const resumen = document.createElement("small");
                 const importe = grupo.reduce((suma, factura) => suma + Number(factura.precio), 0);
-                resumen.textContent = grupo.length + " · " + this.formatearImporte(importe);
+                resumen.textContent = this.textoFacturas(grupo.length) + " · " + this.formatearImporte(importe);
                 separador.append(nombre, resumen);
-                elemento.appendChild(separador);
-                grupo.forEach((factura) => elemento.appendChild(this.crearTarjeta(factura)));
+                plegable.appendChild(separador);
+                grupo.forEach((factura) => plegable.appendChild(this.crearTarjeta(factura)));
+                elemento.appendChild(plegable);
             });
         return elemento;
     }

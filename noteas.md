@@ -606,7 +606,8 @@ mientras están pendientes; la imagen es obligatoria. Tesorería y administraci�
 (agrupadas por responsable) y cambian el estado con botones o arrastrando; una pagada no
 se edita ni se borra. Se guarda quién y cuándo cambió el estado.
 El tablero muestra solo la ronda actual (por la fecha de compra); las facturas de rondas
-anteriores van debajo en el desplegable «Facturas de rondas anteriores (N)» (E-33).
+anteriores van debajo, en un desplegable por ronda. Para tesorería, cada responsable de
+una columna es un desplegable con su número de facturas e importe (E-33).
 
 ### 15.6 Inventario y listas de material
 
@@ -812,6 +813,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-09 (E-33 desplegables por ronda y por responsable)
+
+- Un desplegable por ronda anterior en las facturas; cada responsable de una columna se
+  pliega y muestra su número de facturas.
 
 ### 2026-12-09 (E-27 sin título en educandos activos)
 

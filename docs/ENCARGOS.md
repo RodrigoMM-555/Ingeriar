@@ -643,6 +643,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   Comercio, 6 años; Ley General Tributaria, 4); lo debe confirmar quien lleve las cuentas del grupo.
 - Aceptación: la lista trae la ronda de cada factura y la ronda actual; las facturas de una ronda vencida aparecen en
   «Rondas vencidas» y se borran con ella, aunque estén pendientes, sin tocar las de otras rondas; pruebas nuevas.
+- Ajuste (2026-12-09, rama `feat/E-33-desplegables-facturas`): un desplegable por cada ronda anterior en vez de uno
+  para todas, y cada responsable de una columna es un desplegable con su número de facturas e importe.
 - Estado: fusionado en main local (rama `feat/E-33-facturas-por-ronda`); falta el push
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
