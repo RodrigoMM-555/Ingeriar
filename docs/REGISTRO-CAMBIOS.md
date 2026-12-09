@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Sin título «Educandos activos»
+- Rama / commit: `feat/E-27-sin-caption`
+- Qué se ha hecho: se quita el título (`caption`) «Educandos activos» de la tabla de educandos, y también el de la
+  tabla de bajas, que ya estaba oculto porque el desplegable hace de título.
+- Archivos creados o modificados: `public/nucleo/tabla.js`, `public/nucleo/exportacion.js`, `public/estilo.css`,
+  `public/index.html`, `public/login.html`, `public/instalador.html` (versión `?v=20261209j`), `docs/ENCARGOS.md`,
+  `noteas.md`.
+- Decisiones técnicas y motivo: petición del usuario. Cada tabla lleva su nombre en `aria-label`, así el lector de
+  pantalla las sigue distinguiendo, y la exportación usa ese nombre para titular cada tabla (antes usaba el
+  `caption`). Se borran las reglas CSS del `caption`.
+- Requisitos que cubre (RF/RNF): RNF de usabilidad.
+- Cómo probarlo (pasos): Educandos: la tabla de activos empieza directamente por la cabecera; exportar sigue
+  titulando «Educandos activos» y, si está abierta, «Educandos dados de baja».
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-33 · Facturas por ronda y borrado de las facturas vencidas
 - Rama / commit: `feat/E-33-facturas-por-ronda`
 - Qué se ha hecho: el tablero de facturas muestra solo la ronda actual (el título lo indica: «Facturas · ronda

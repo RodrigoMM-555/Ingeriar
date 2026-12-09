@@ -149,7 +149,8 @@ class IngeriarExportacion {
     }
 
     obtenerTituloTabla(tabla) {
-        return tabla.caption?.textContent ||
+        // E-27: las tablas de educandos ya no tienen caption; su nombre va en aria-label.
+        return tabla.caption?.textContent || tabla.getAttribute("aria-label") ||
             this.contenedor.querySelector("h2")?.textContent || "Tabla";
     }
 

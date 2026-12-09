@@ -813,6 +813,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-27 sin título en educandos activos)
+
+- Fuera el `caption` «Educandos activos»; el nombre de cada tabla va en `aria-label` y lo
+  usa la exportación.
+
 ### 2026-12-09 (E-33 facturas por ronda)
 
 - El tablero de facturas muestra solo la ronda actual; las anteriores, en un desplegable.

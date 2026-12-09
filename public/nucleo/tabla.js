@@ -171,7 +171,7 @@ class IngeriarTabla {
             const nombresActivos = nombres.filter((nombre) => nombre !== "fecha_baja");
 
             let tablaActivos = this.crearTabla(activos, nombresActivos, datos);
-            tablaActivos.elemento.createCaption().textContent = "Educandos activos";
+            tablaActivos.elemento.setAttribute("aria-label", "Educandos activos");
             this.contenedor.appendChild(tablaActivos.elemento);
             tablas.push(tablaActivos);
 
@@ -182,7 +182,7 @@ class IngeriarTabla {
                 let resumen = document.createElement("summary");
                 resumen.textContent = "Educandos dados de baja (" + bajas.length + ")";
                 let tablaBajas = this.crearTabla(bajas, nombres, datos);
-                tablaBajas.elemento.createCaption().textContent = "Educandos dados de baja";
+                tablaBajas.elemento.setAttribute("aria-label", "Educandos dados de baja");
                 plegable.append(resumen, tablaBajas.elemento);
                 this.contenedor.appendChild(plegable);
                 tablas.push(tablaBajas);

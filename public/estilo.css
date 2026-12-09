@@ -2660,34 +2660,14 @@ tr.fila-baja td{
     font-style:italic;
 }
 
-/* Activos y bajas en tablas separadas; la de bajas se pliega.
-   E-27: el título (caption) queda fuera del borde, las esquinas y la sombra de la tabla y
-   se veía como una caja cuadrada suelta. Ahora lleva el mismo borde, esquinas superiores
-   redondeadas y sombra (recortada por abajo), y la tabla pierde sus esquinas de arriba. */
-.vista-tabla table caption{
-    caption-side:top;
-    padding:12px 16px;
-    text-align:left;
-    font-weight:600;
-    background:var(--color_superficie);
-    border:1px solid var(--color_borde);
-    border-bottom:0;
-    border-radius:var(--radio) var(--radio) 0 0;
-    box-shadow:var(--sombra);
-    clip-path:inset(-20px -20px 0 -20px);
-}
-
-.vista-tabla > table:has(> caption){
-    border-top-left-radius:0;
-    border-top-right-radius:0;
-}
-
+/* Activos y bajas en tablas separadas; la de bajas se pliega. E-27: sin título (caption);
+   cada tabla lleva su nombre en aria-label. */
 .tabla-plegable{
     margin-top:20px;
 }
 
-/* E-27: el resumen se ve igual que el título de «Educandos activos». Plegado es una caja
-   completa; abierto se une a la tabla como un caption (sin borde inferior ni esquinas de abajo). */
+/* E-27: plegado, el resumen es una caja completa; abierto se une a su tabla (sin borde
+   inferior ni esquinas de abajo). */
 .tabla-plegable summary{
     cursor:pointer;
     padding:12px 16px;
@@ -2707,11 +2687,6 @@ tr.fila-baja td{
 .tabla-plegable[open] > table{
     border-top-left-radius:0;
     border-top-right-radius:0;
-}
-
-/* El resumen ya hace de título de la tabla de bajas */
-.tabla-plegable table caption{
-    display:none;
 }
 
 .lista-vencidos{
