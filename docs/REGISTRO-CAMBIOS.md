@@ -27,7 +27,8 @@ Añadir las entradas nuevas arriba. Formato:
   - Decisiones principales: `usuarios.DNI` y `usuarios.provincia` admiten NULL; `educandos.naz` pasa a NOT NULL;
     `provincia` en eventos y `relacion` en `usuarios_educandos` se adelantan a E-24; la circular de participación tendrá
     revisión (amplía E-22, con la interfaz de revisión de E-20); se instala `php-zip`; E-21 usa el plazo del evento;
-    E-26 incluye `.ics`, facturas sin imágenes y CSV con BOM.
+    E-26 incluye `.ics`, facturas sin imágenes y CSV con BOM (el CSV ya lo lleva: el hallazgo del informe era
+    un error de búsqueda).
   - Orden: E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-26 → E-25 → E-19; E-30 cuanto antes; E-27, E-29 y E-31 sin fecha.
   - Al revisar el plan de E-24 el usuario cambia el encargo: los datos nuevos de usuario (DNI, dirección, código postal,
     municipio y provincia) y la relación con cada educando son opcionales; `relacion` solo admite madre, padre o tutor
@@ -60,7 +61,7 @@ Añadir las entradas nuevas arriba. Formato:
       sección (E-21, E-22).
     - El calendario muestra `eventos.comunidad` con la etiqueta «Provincia» (`calendario.js:314`); afecta a E-28.
     - La configuración del grupo ya tiene `direccion`, `municipio` y `provincia` (para el campo «grupo scout» de E-28).
-    - El CSV se exporta sin BOM; algunas hojas de cálculo leen mal las tildes (E-26).
+    - ~~El CSV se exporta sin BOM~~ (corregido: sí lo lleva, `exportacion.js` antepone `\ufeff`).
     - `relacion` (madre, padre o tutor legal) no cubre a un educando mayor con cuenta propia (nota de E-13).
 - Requisitos que cubre (RF/RNF): ninguno nuevo (planificación).
 - Cómo probarlo (pasos): leer `docs/ENCARGOS.md`, de E-19 a «Observaciones de Claude Code».

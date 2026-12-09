@@ -779,9 +779,9 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   real (publicar solo `public/`, cron de copias como `www-data`, `INGERIAR_COPIAS_CLAVE`);
   la cabecera de «Cargos y permisos» es estrecha y corta el nombre «Administrador».
 - **Encargos pendientes** (2026-12-09), en este orden: E-24 → E-23 → E-20 → E-21 → E-28 → E-22 →
-  E-26 → E-25 → E-19 (PWA). E-30 (dependencias del servidor) en cuanto se pueda. E-27
+  E-32 → E-26 → E-25 → E-19 (PWA). E-30 (dependencias del servidor) en cuanto se pueda. E-27
   (accesibilidad), E-29 (comisiones) y E-31 (conexión con la aplicación de reuniones), sin fecha.
-  E-32 (revisión de quién puede ver, editar, borrar y responder cada cosa): prioridad por decidir.
+  E-32 (revisión de quién puede ver, editar, borrar y responder cada cosa) va después de E-22.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios

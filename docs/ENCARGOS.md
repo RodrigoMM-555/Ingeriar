@@ -2,10 +2,10 @@
 
 Estados: `pendiente`, `en curso`, `hecho` (rama sin fusionar), `fusionado`.
 
-Orden de ejecución (2026-12-09): E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-26 → E-25 → E-19. E-24 va primero porque
+Orden de ejecución (2026-12-09): E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-32 → E-26 → E-25 → E-19. E-24 va primero porque
 aporta los datos (DNI, provincia, domicilio, relación) que necesita E-28; E-25 antes que E-19 porque la PWA se apoya en
-la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-32 (revisión de permisos):
-prioridad a decidir por el usuario. E-27, E-29 y E-31 son de prioridad
+la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-32 (revisión de permisos) va
+después de E-22: no es urgente, pero tampoco de prioridad baja (decisión del usuario). E-27, E-29 y E-31 son de prioridad
 baja y sin fecha. E-10 sigue pendiente aparte.
 
 Orden anterior (2026-11-17, ya completado salvo E-10): E-10 → E-13 → E-05 → E-02 → E-04 → E-12 → E-11. E-13 iba antes que
@@ -444,6 +444,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     (2026-12-09) no tiene ningún educando sin fecha de nacimiento.
   - La tabla de usuarios muestra el domicilio y el DNI en una fila desplegable por usuario (diseño nuevo: no hay rastro en
     git de la «primera versión»).
+  - Los selectores de relación se unifican con el de eventos (un `select` por valor, como el responsable): en el
+    formulario de usuarios, la lista de selección múltiple de educandos pasa a filas con un `select` de educando y otro
+    de relación.
   - Aceptación ajustada: un usuario se guarda sin domicilio; un código postal mal escrito se rechaza; la fila desplegable
     muestra los datos; la edad cambia el día del cumpleaños; insertar un educando sin fecha de nacimiento falla.
 - Estado: pendiente
@@ -475,7 +478,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: cada vista tiene su selector y su botón con los formatos acordados; lo exportado respeta los permisos de quien exporta;
   el CSV se abre bien en una hoja de cálculo (UTF-8, tildes correctas); pruebas automáticas nuevas para los datos que genera el servidor.
 - Decisiones del usuario (2026-12-09): sí al archivo `.ics` del calendario; las facturas se exportan sin las imágenes de
-  los justificantes; el CSV lleva BOM para que las hojas de cálculo lean bien las tildes (hoy se genera sin BOM).
+  los justificantes; el CSV lleva BOM para que las hojas de cálculo lean bien las tildes (ya lo lleva: `exportacion.js` antepone
+  `\ufeff`; el informe de Claude Code del 2026-12-09 decía lo contrario por error).
 - Estado: pendiente
 
 ## E-27 · Revisión de la accesibilidad gráfica
@@ -595,7 +599,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Estado: propuesto (no iniciado, prioridad bajísima)
 
 ## E-32 · Revisión de quién puede ver, editar, borrar y responder cada cosa
-- Requisitos: RF-01, RNF-03. Pedido por el usuario el 2026-12-09. Prioridad a decidir por el usuario.
+- Requisitos: RF-01, RNF-03. Pedido por el usuario el 2026-12-09. Prioridad media: va después de E-22.
 - Motivo: los permisos se definieron en E-13 y se han ido ampliando encargo a encargo, pero nunca se han revisado juntos.
   Ejemplo que plantea el usuario: quién puede borrar a los educandos dados de baja. Hoy borrar un educando exige
   `educandos.borrar` (solo el administrador) y, además, la conservación (E-06, E-16) los borra a los 5 años de la baja.
