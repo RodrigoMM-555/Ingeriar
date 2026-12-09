@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-34 (ajuste) · Colores por defecto más vivos y muestra como la cabecera
+- Rama / commit: `feat/E-34-ajuste-colores`
+- Qué se ha hecho: los colores por defecto pasan a un rojo más fuerte (#d32f2f) y un azul claro más azul (#bbdefb), a
+  petición del usuario. La muestra de Configuración, que era una tira suelta de 12 px y se veía rara, es ahora una
+  cabecera en miniatura (fondo del color principal) con la franja abajo, como se verá arriba.
+- Archivos creados o modificados: `server/api/superapi.php`, `server/data/config.php`, `public/nucleo/configuracion.js`,
+  `public/estilo.css`, `public/index.html`, `public/login.html`, `public/instalador.html` (versión `?v=20261209s`),
+  `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: los colores por defecto están en cuatro sitios (constante del servidor, `config.php`
+  del repositorio, respaldo de `configuracion.js` y respaldo del CSS) y se cambian en todos. Solo afectan a las
+  instalaciones que no han guardado colores propios.
+- Requisitos que cubre (RF/RNF): RF-07, RNF de usabilidad.
+- Cómo probarlo (pasos): sin colores guardados, la cabecera muestra rojo y azul claro; en Apariencia la muestra parece
+  una cabecera pequeña (MAN-77).
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-34 · Colores de la pañoleta en la cabecera
 - Rama / commit: `feat/E-34-colores-panoleta`
 - Qué se ha hecho: el borde inferior de la cabecera es una franja de 6 px con los colores de la pañoleta del grupo en

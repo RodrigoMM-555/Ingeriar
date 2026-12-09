@@ -3,7 +3,7 @@
     "logo_archivo": "",
     "color": "#8b0000",
     "color_secundario": "#000000",
-    "colores_panoleta": ["#ef5350", "#e8f3fc"],
+    "colores_panoleta": ["#d32f2f", "#bbdefb"],
     "modo_oscuro": false,
     "cif": "",
     "direccion": "",

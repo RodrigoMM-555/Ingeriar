@@ -12,7 +12,7 @@ require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/registro.php';
 
 // E-34: colores de la pañoleta del grupo si la configuración aún no los tiene.
-const COLORES_PANOLETA_POR_DEFECTO = ['#ef5350', '#e8f3fc'];
+const COLORES_PANOLETA_POR_DEFECTO = ['#d32f2f', '#bbdefb'];
 
 $db = obtenerConexion();
 $ruta = $_GET['ruta'] ?? '';

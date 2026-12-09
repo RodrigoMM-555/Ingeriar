@@ -327,7 +327,7 @@ header::after{
     right:0;
     bottom:0;
     height:6px;
-    background:var(--franjas-panoleta, repeating-linear-gradient(135deg, #ef5350 0 10px, #e8f3fc 10px 20px));
+    background:var(--franjas-panoleta, repeating-linear-gradient(135deg, #d32f2f 0 10px, #bbdefb 10px 20px));
 }
 
 header h1{
@@ -842,10 +842,22 @@ section h2{
 }
 
 .muestra-panoleta{
+    position:relative;
     justify-self:stretch;
-    height:12px;
-    border:1px solid var(--color_borde);
-    border-radius:4px;
+    height:44px;
+    overflow:hidden;
+    border-radius:6px;
+    /* Mismo fondo que la cabecera */
+    background:linear-gradient(135deg, var(--color_corporativo),
+        color-mix(in srgb, var(--color_corporativo), black 20%));
+}
+
+.franja-muestra-panoleta{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:6px;
 }
 
 .filas-colores-panoleta{

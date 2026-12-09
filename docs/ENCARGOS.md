@@ -659,6 +659,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   Apariencia. Por defecto, dos: rojo claro y azul muy claro, casi blanco (decisión del usuario).
 - Aceptación: la configuración guarda de 1 a 8 colores `#rrggbb` y rechaza lo demás; la cabecera los muestra al
   guardar; pruebas nuevas.
+- Ajuste (2026-12-09, rama `feat/E-34-ajuste-colores`): rojo más fuerte (#d32f2f) y azul más azul (#bbdefb) por
+  defecto; la muestra de Configuración imita la cabecera.
 - Estado: fusionado en main local (rama `feat/E-34-colores-panoleta`); falta el push
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)

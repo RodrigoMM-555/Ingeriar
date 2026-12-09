@@ -197,7 +197,7 @@ class IngeriarConfiguracion {
 
     // E-34: «repeating-linear-gradient» a 45° que intercala los colores en franjas iguales.
     franjasPanoleta(colores) {
-        const lista = Array.isArray(colores) && colores.length ? colores : ["#ef5350", "#e8f3fc"];
+        const lista = Array.isArray(colores) && colores.length ? colores : ["#d32f2f", "#bbdefb"];
         const ancho = 10;
         const tramos = lista.map((color, indice) =>
             color + " " + (indice * ancho) + "px " + ((indice + 1) * ancho) + "px");
@@ -211,16 +211,21 @@ class IngeriarConfiguracion {
         contenedor.className = "lista-colores-panoleta";
         const filas = document.createElement("div");
         filas.className = "filas-colores-panoleta";
+        // Muestra: una cabecera en miniatura (fondo del color principal) con la franja abajo,
+        // tal como se verá arriba.
         const muestra = document.createElement("div");
         muestra.className = "muestra-panoleta";
         muestra.setAttribute("aria-hidden", "true");
+        const franja = document.createElement("div");
+        franja.className = "franja-muestra-panoleta";
+        muestra.appendChild(franja);
         const anadir = document.createElement("button");
         anadir.type = "button";
         anadir.className = "boton boton-crear";
         anadir.textContent = "+ Añadir color";
         const actualizar = () => {
             const valores = contenedor.valor();
-            muestra.style.background = this.franjasPanoleta(valores);
+            franja.style.background = this.franjasPanoleta(valores);
             filas.querySelectorAll(".boton-borrar").forEach((boton) => {
                 boton.disabled = valores.length <= 1;
             });
@@ -251,7 +256,7 @@ class IngeriarConfiguracion {
             crearFila("#ffffff");
             actualizar();
         };
-        (Array.isArray(colores) && colores.length ? colores : ["#ef5350", "#e8f3fc"]).forEach(crearFila);
+        (Array.isArray(colores) && colores.length ? colores : ["#d32f2f", "#bbdefb"]).forEach(crearFila);
         contenedor.append(muestra, filas, anadir);
         actualizar();
         return contenedor;
