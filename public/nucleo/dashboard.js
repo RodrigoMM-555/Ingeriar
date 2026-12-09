@@ -216,7 +216,9 @@ class IngeriarDashboard {
             tarjeta.replaceChildren();
             const cabecera = document.createElement("div");
             cabecera.className = "cabecera-detalle-seccion";
+            // Con una sola sección no hay vista general a la que volver.
             const volver = document.createElement("button");
+            volver.hidden = grupos.length === 1;
             volver.type = "button";
             volver.className = "boton boton-cancelar no-exportar";
             volver.textContent = "← Todas las secciones";
@@ -242,9 +244,27 @@ class IngeriarDashboard {
             cuerpo.className = "detalle-seccion-sabado";
             cuerpo.appendChild(this.graficas.crearAnilloSimple(partes, "educandos"));
             // Quién está en cada tramo (para saber a quién falta que responda o que entregue).
+            // Arriba, un resumen con todos los tramos y su número; debajo, solo las listas de
+            // los tramos que tienen a alguien, a todo el ancho y en tantas columnas como quepan.
+            // Antes cada tramo vacío ocupaba una caja con «Nadie» y, si nadie había respondido,
+            // una lista larguísima quedaba al lado de tres cajas vacías.
             const listas = document.createElement("div");
             listas.className = "tramos-seccion-sabado";
+            const resumen = document.createElement("ul");
+            resumen.className = "resumen-tramos";
             partes.forEach((parte) => {
+                const elemento = document.createElement("li");
+                elemento.classList.toggle("tramo-vacio", !parte.valor);
+                const tono = document.createElement("span");
+                tono.className = "muestra-color";
+                tono.style.background = parte.color;
+                const numero = document.createElement("strong");
+                numero.textContent = String(parte.valor);
+                elemento.append(tono, parte.nombre + " ", numero);
+                resumen.appendChild(elemento);
+            });
+            listas.appendChild(resumen);
+            partes.filter((parte) => parte.personas.length).forEach((parte) => {
                 const tramo = document.createElement("section");
                 tramo.className = "tramo-seccion-sabado";
                 const encabezado = document.createElement("h5");
@@ -258,19 +278,19 @@ class IngeriarDashboard {
                     elemento.textContent = persona;
                     lista.appendChild(elemento);
                 });
-                if (!parte.personas.length) {
-                    const nadie = document.createElement("li");
-                    nadie.className = "sin-personas";
-                    nadie.textContent = "Nadie";
-                    lista.appendChild(nadie);
-                }
                 tramo.append(encabezado, lista);
                 listas.appendChild(tramo);
             });
             cuerpo.appendChild(listas);
             tarjeta.append(cabecera, cuerpo);
         };
-        mostrarTodas();
+        // E-22: con una sola sección (p. ej., un evento que solo convoca a una) se abre
+        // directamente su detalle.
+        if (grupos.length === 1) {
+            mostrarSeccion(0);
+        } else {
+            mostrarTodas();
+        }
         return tarjeta;
     }
 

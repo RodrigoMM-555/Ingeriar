@@ -1,3 +1,100 @@
+// Funciones comunes de las tablas (E-22): ordenar al pulsar una cabecera y filtrar por una
+// columna con un buscador. Las usan las tablas generales (IngeriarTabla) y la vista de
+// asistencia de un evento, así se comportan igual.
+class IngeriarTablaComun {
+    // Posición de una sección en el catálogo, para ordenar por sección en su orden y no por
+    // orden alfabético. Se guarda en data-orden de la celda.
+    static ordenSeccion(codigo) {
+        let orden = [];
+        try {
+            orden = JSON.parse(document.documentElement.dataset.secciones || "[]")
+                .map((seccion) => seccion.codigo);
+        } catch (error) {
+            orden = [];
+        }
+        const posicion = orden.indexOf(codigo);
+        return String(posicion === -1 ? orden.length : posicion).padStart(3, "0");
+    }
+
+    // Cada cabecera (salvo la de acciones) ordena la tabla al pulsarla, alternando ascendente y
+    // descendente. Una celda puede indicar su valor de orden en data-orden (fechas, secciones).
+    // Una fila con fila.filaDetalle (E-24) se lleva su fila desplegable.
+    static hacerOrdenable(tabla) {
+        const cuerpo = tabla.tBodies[0];
+        tabla.querySelectorAll("thead th").forEach((th, indice) => {
+            if (th.classList.contains("columna-acciones")) {
+                return;
+            }
+            th.classList.add("th-ordenable");
+            th.append("  ↕");
+            let ascendente = true;
+            th.onclick = () => {
+                const filas = Array.from(cuerpo.querySelectorAll(":scope > tr:not(.fila-detalle)"));
+                const valor = (fila) => {
+                    const celda = fila.children[indice];
+                    return celda.dataset.orden ?? celda.textContent;
+                };
+                filas.sort((a, b) => ascendente
+                    ? valor(a).localeCompare(valor(b), "es", {numeric: true})
+                    : valor(b).localeCompare(valor(a), "es", {numeric: true}));
+                filas.forEach((fila) => {
+                    cuerpo.appendChild(fila);
+                    if (fila.filaDetalle) {
+                        cuerpo.appendChild(fila.filaDetalle);
+                    }
+                });
+                ascendente = !ascendente;
+            };
+        });
+    }
+
+    // Selector de columna y buscador. columnas: [[clave, texto visible], …].
+    static crearControlesFiltro(columnas) {
+        const controles = document.createElement("div");
+        controles.className = "controles-filtro";
+        const selector = document.createElement("select");
+        selector.className = "selector-columna";
+        selector.setAttribute("aria-label", "Columna por la que buscar");
+        columnas.forEach(([clave, texto]) => {
+            const opcion = document.createElement("option");
+            opcion.value = clave;
+            opcion.textContent = texto;
+            selector.appendChild(opcion);
+        });
+        const buscador = document.createElement("input");
+        buscador.type = "search";
+        buscador.placeholder = "Buscar...";
+        buscador.className = "buscador-tabla";
+        buscador.setAttribute("aria-label", "Buscar en la tabla");
+        controles.append(selector, buscador);
+        return {controles, selector, buscador};
+    }
+
+    // Muestra las filas cuya celda de la columna elegida contiene el texto buscado y que
+    // cumplen el filtro extra (si lo hay). tablas: [{cuerpo, nombres}], nombres son las claves
+    // de las columnas en orden. Devuelve si queda alguna fila visible. Las filas ocultas
+    // llevan display:none en línea, que es lo que la exportación omite.
+    static filtrarFilas(tablas, columna, texto, filtroExtra = null) {
+        const busqueda = texto.toLowerCase().trim();
+        let visibles = false;
+        tablas.forEach(({cuerpo, nombres}) => {
+            // Si la tabla no tiene la columna elegida, no hay coincidencias en ella.
+            const indice = nombres.indexOf(columna);
+            cuerpo.querySelectorAll(":scope > tr:not(.fila-detalle)").forEach((fila) => {
+                const coincide = (busqueda === "" || (indice !== -1 &&
+                    fila.children[indice].textContent.toLowerCase().includes(busqueda))) &&
+                    (!filtroExtra || filtroExtra(fila));
+                fila.style.display = coincide ? "" : "none";
+                if (fila.filaDetalle) {
+                    fila.filaDetalle.style.display = coincide ? "" : "none";
+                }
+                visibles = visibles || coincide;
+            });
+        });
+        return visibles;
+    }
+}
+
 class IngeriarTabla {
     constructor({contenedor = "section", utilidades, formulario, exportacion, documentos}) {
         this.contenedor = typeof contenedor === "string"
@@ -109,8 +206,6 @@ class IngeriarTabla {
 
         let filtros = document.createElement("div");
         filtros.className = "filtros-tabla";
-        let controlesFiltro = document.createElement("div");
-        controlesFiltro.className = "controles-filtro";
         let nuevo = document.createElement("button");
         nuevo.textContent = "+ Nuevo";
         nuevo.className = "boton boton-crear";
@@ -142,24 +237,13 @@ class IngeriarTabla {
             // E-27: los usuarios relacionados van en la fila desplegable «▸ Datos».
             !(this.tabla === "educandos" && ["edad", "relacionados"].includes(nombre))
         );
-        let selector = document.createElement("select");
-        selector.className = "selector-columna";
-        let buscador = document.createElement("input");
-        buscador.type = "search";
-        buscador.placeholder = "Buscar...";
-        buscador.className = "buscador-tabla";
-
-        nombres.forEach((nombre) => {
-            let opcion = document.createElement("option");
-            // El filtro va por nombre de columna: las tablas de educandos
-            // activos y de bajas no tienen las mismas columnas.
-            opcion.value = nombre;
-            opcion.textContent = nombre === "responsable_nombre"
+        // El filtro va por nombre de columna: las tablas de educandos activos y de bajas no
+        // tienen las mismas columnas.
+        const {controles: controlesFiltro, selector, buscador} = IngeriarTablaComun.crearControlesFiltro(
+            nombres.map((nombre) => [nombre, nombre === "responsable_nombre"
                 ? "Responsable"
-                : this.utilidades.capitalizar(nombre);
-            selector.appendChild(opcion);
-        });
-        controlesFiltro.append(selector, buscador);
+                : this.utilidades.capitalizar(nombre)])
+        );
         filtros.append(controlesFiltro, nuevo);
         this.contenedor.appendChild(filtros);
 
@@ -204,60 +288,11 @@ class IngeriarTabla {
         let filaCabecera = document.createElement("tr");
         let cuerpo = document.createElement("tbody");
 
-        nombres.forEach((nombre, indice) => {
+        nombres.forEach((nombre) => {
             let th = document.createElement("th");
-            th.textContent = (nombre === "responsable_nombre"
+            th.textContent = nombre === "responsable_nombre"
                 ? "Responsable"
-                : this.utilidades.capitalizar(nombre)) + "  ↕";
-            let ascendente = true;
-            th.onclick = () => {
-                // La fila de detalle de un usuario (E-24) viaja con la suya.
-                let filas = Array.from(cuerpo.querySelectorAll(":scope > tr:not(.fila-detalle)"));
-                // Una celda puede indicar su valor de orden (la fecha de nacimiento se ve
-                // como dd/mm/aaaa, pero se ordena como aaaa-mm-dd).
-                const valorOrden = (fila) => {
-                    const celda = fila.children[indice];
-                    return celda.dataset.orden ?? celda.textContent;
-                };
-                filas.sort((filaA, filaB) => {
-                    let valorA = valorOrden(filaA);
-                    let valorB = valorOrden(filaB);
-                    if (this.tabla === "educandos" && nombre === "seccion") {
-                        const ordenSecciones = [
-                            "colonia",
-                            "manada",
-                            "tropa",
-                            "posta",
-                            "rutas"
-                        ];
-                        const posicionA = ordenSecciones.indexOf(
-                            valorA.toLowerCase()
-                        );
-                        const posicionB = ordenSecciones.indexOf(
-                            valorB.toLowerCase()
-                        );
-                        const finalA = posicionA === -1
-                            ? ordenSecciones.length
-                            : posicionA;
-                        const finalB = posicionB === -1
-                            ? ordenSecciones.length
-                            : posicionB;
-                        return ascendente
-                            ? finalA - finalB
-                            : finalB - finalA;
-                    }
-                    return ascendente
-                        ? valorA.localeCompare(valorB)
-                        : valorB.localeCompare(valorA);
-                });
-                filas.forEach((fila) => {
-                    cuerpo.appendChild(fila);
-                    if (fila.filaDetalle) {
-                        cuerpo.appendChild(fila.filaDetalle);
-                    }
-                });
-                ascendente = !ascendente;
-            };
+                : this.utilidades.capitalizar(nombre);
             filaCabecera.appendChild(th);
         });
 
@@ -303,6 +338,8 @@ class IngeriarTabla {
                 if (nombre === "seccion" && registro.seccion) {
                     celda.classList.add("celda-seccion");
                     celda.textContent = this.nombreSeccion(registro.seccion);
+                    // Se ordena en el orden del catálogo de secciones.
+                    celda.dataset.orden = IngeriarTablaComun.ordenSeccion(registro.seccion);
                 }
                 if (this.tabla === "educandos" && nombre === "naz" && registro.naz) {
                     this.mostrarFechaNacimiento(celda, registro);
@@ -379,6 +416,7 @@ class IngeriarTabla {
         });
 
         tabla.classList.add("vista-superficie");
+        IngeriarTablaComun.hacerOrdenable(tabla);
         return {elemento: tabla, cuerpo, nombres};
     }
 
@@ -557,23 +595,7 @@ class IngeriarTabla {
         this.contenedor.appendChild(mensaje);
 
         let filtrar = () => {
-            let busqueda = buscador.value.toLowerCase().trim();
-            let visibles = false;
-            tablas.forEach(({cuerpo, nombres}) => {
-                // Si la tabla no tiene la columna elegida, no hay coincidencias en ella.
-                let indice = nombres.indexOf(selector.value);
-                cuerpo.querySelectorAll(":scope > tr:not(.fila-detalle)").forEach((fila) => {
-                    let coincide = busqueda === "" || (indice !== -1 &&
-                        fila.children[indice].textContent
-                            .toLowerCase()
-                            .includes(busqueda));
-                    fila.style.display = coincide ? "" : "none";
-                    if (fila.filaDetalle) {
-                        fila.filaDetalle.style.display = coincide ? "" : "none";
-                    }
-                    visibles = visibles || coincide;
-                });
-            });
+            const visibles = IngeriarTablaComun.filtrarFilas(tablas, selector.value, buscador.value);
             mensaje.style.display = visibles ? "none" : "";
         };
         buscador.addEventListener("input", filtrar);

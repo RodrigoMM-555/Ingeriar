@@ -410,6 +410,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     es habitual pasársela a los tutores. Permiso `asistencia.ver_todas`.
   - **Parte 2** (pendiente): ZIP de circulares por sección (`php-zip`), estado de revisión de la circular (migración),
     columnas de autorización de ausencia (E-21) y permisos (E-20), y ver y descargar cada circular.
+  - Ajustes de la parte 1 (2026-12-09): se abre al pulsar el evento; tabla con el buscador y el orden de las tablas
+    generales (`IngeriarTablaComun`); un evento de una sola sección abre directamente su detalle; listas del detalle
+    más claras. Pendiente decidir cómo mejorar la impresión (opciones dadas al usuario).
 - Estado: parte 1 fusionada en main local (rama `feat/E-22-vista-asistencia-evento`), falta el push; parte 2
   pendiente
 

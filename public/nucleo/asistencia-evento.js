@@ -48,14 +48,44 @@ class IngeriarAsistenciaEvento {
             return;
         }
 
-        const tabla = this.crearTabla(evento, datos.educandos);
+        const {tabla, nombres} = this.crearTabla(evento, datos.educandos);
+        // Mismo buscador y orden que las tablas generales (IngeriarTablaComun). El filtro de
+        // sección de la gráfica se suma al del buscador.
+        const textos = {nombre: "Nombre", apellidos: "Apellidos", seccion: "Sección",
+            asistencia: "Asistencia", circular: "Circular"};
+        const {controles, selector, buscador} = IngeriarTablaComun.crearControlesFiltro(
+            nombres.map((clave) => [clave, textos[clave]])
+        );
+        const filtros = document.createElement("div");
+        filtros.className = "filtros-tabla";
+        filtros.appendChild(controles);
+        const sinCoincidencias = document.createElement("p");
+        sinCoincidencias.className = "sin-datos";
+        sinCoincidencias.textContent = "No hay coincidencias para la búsqueda.";
+        sinCoincidencias.hidden = true;
+        let seccionElegida = null;
+        const filtrar = () => {
+            const visibles = IngeriarTablaComun.filtrarFilas(
+                [{cuerpo: tabla.tBodies[0], nombres}], selector.value, buscador.value,
+                seccionElegida === null ? null : (fila) => fila.dataset.seccion === seccionElegida
+            );
+            sinCoincidencias.hidden = visibles;
+        };
+        buscador.addEventListener("input", filtrar);
+        selector.addEventListener("change", filtrar);
+
         // Misma gráfica que el dashboard; al elegir una sección se filtra la tabla.
         const grafica = this.dashboard.crearGraficaAsistencia(datos, (codigo) => {
-            this.filtrarTabla(tabla, evento, codigo);
+            seccionElegida = codigo;
+            this.nombrarTabla(tabla, evento, codigo);
+            filtrar();
         });
+        const zonaTabla = document.createElement("div");
+        zonaTabla.className = "zona-tabla-asistencia";
+        zonaTabla.append(filtros, tabla, sinCoincidencias);
         const cuerpo = document.createElement("div");
         cuerpo.className = "cuerpo-asistencia-evento";
-        cuerpo.append(grafica, tabla);
+        cuerpo.append(grafica, zonaTabla);
         seccion.appendChild(cuerpo);
     }
 
@@ -101,12 +131,15 @@ class IngeriarAsistenciaEvento {
         if (plazo.desde) {
             datos.splice(3, 0, ["Se puede responder desde", this.formatearFechaHora(plazo.desde)]);
         }
+        // Cada término con su valor en un div: así la rejilla no los separa.
         datos.forEach(([termino, valor]) => {
+            const par = document.createElement("div");
             const dt = document.createElement("dt");
             dt.textContent = termino;
             const dd = document.createElement("dd");
             dd.textContent = valor;
-            lista.append(dt, dd);
+            par.append(dt, dd);
+            lista.appendChild(par);
         });
         return lista;
     }
@@ -117,8 +150,10 @@ class IngeriarAsistenciaEvento {
         // Nombre de la tabla para el lector de pantalla y para el título al exportar.
         tabla.setAttribute("aria-label", "Asistencia: " + evento.nombre);
         const columnas = ["Nombre", "Apellidos", "Sección", "Asistencia"];
+        const nombres = ["nombre", "apellidos", "seccion", "asistencia"];
         if (evento.circular) {
             columnas.push("Circular");
+            nombres.push("circular");
         }
         const cabecera = tabla.createTHead().insertRow();
         columnas.forEach((texto) => {
@@ -152,6 +187,10 @@ class IngeriarAsistenciaEvento {
                 valores.forEach((valor, indice) => {
                     const celda = fila.insertCell();
                     celda.textContent = valor;
+                    if (indice === 2) {
+                        // Al ordenar, las secciones van en el orden del catálogo.
+                        celda.dataset.orden = IngeriarTablaComun.ordenSeccion(educando.seccion);
+                    }
                     if (indice === 3) {
                         celda.className = "estado-asistencia-" + educando.asistencia;
                     }
@@ -160,15 +199,12 @@ class IngeriarAsistenciaEvento {
                     }
                 });
             });
-        return tabla;
+        IngeriarTablaComun.hacerOrdenable(tabla);
+        return {tabla, nombres};
     }
 
-    // Muestra solo las filas de una sección (o todas con null). Las filas ocultas no se
-    // exportan; el título exportado indica la sección.
-    filtrarTabla(tabla, evento, codigo) {
-        tabla.tBodies[0].querySelectorAll("tr").forEach((fila) => {
-            fila.style.display = codigo === null || fila.dataset.seccion === codigo ? "" : "none";
-        });
+    // El nombre de la tabla (lector de pantalla y título al exportar) indica la sección elegida.
+    nombrarTabla(tabla, evento, codigo) {
         tabla.setAttribute("aria-label", "Asistencia: " + evento.nombre + (codigo === null
             ? ""
             : " · " + (codigo === "sin_seccion" ? "Sin sección" : this.dashboard.nombreSeccion(codigo))));

@@ -1173,8 +1173,9 @@ table th{
 }
 
 
-/* E-27: solo las cabeceras de las tablas generales ordenan al pulsarlas */
-.vista-tabla table thead th:not(.columna-acciones){
+/* E-27: solo las cabeceras que ordenan al pulsarlas llevan la mano (E-22: las marca
+   IngeriarTablaComun.hacerOrdenable, en las tablas generales y en la vista de asistencia) */
+th.th-ordenable{
     cursor:pointer;
 }
 
@@ -2301,9 +2302,31 @@ body.modal-abierto{
 
 .tramos-seccion-sabado{
     display:grid;
-    /* E-27: más ancho por tramo para que quepan sus dos columnas de nombres */
-    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
-    gap:14px 24px;
+    gap:14px;
+    align-content:start;
+}
+
+/* E-22: resumen de todos los tramos con su número; los vacíos, atenuados */
+.resumen-tramos{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 18px;
+    margin:0;
+    padding:10px 12px;
+    list-style:none;
+    font-size:14px;
+    border-radius:var(--radio);
+    background:var(--color_fondo);
+}
+
+.resumen-tramos li{
+    display:flex;
+    align-items:center;
+    gap:4px;
+}
+
+.resumen-tramos .tramo-vacio{
+    color:var(--color_secundario);
 }
 
 .tramo-seccion-sabado h5{
@@ -2313,11 +2336,12 @@ body.modal-abierto{
     font-size:14px;
 }
 
-/* E-27: los nombres de cada tramo en dos columnas (antes, una sola lista larga que obligaba
-   a desplazar). Sin viñetas: con dos columnas se montaban sobre la columna de al lado. */
+/* E-27: los nombres de cada tramo en columnas (antes, una sola lista larga que obligaba
+   a desplazar). Sin viñetas: con varias columnas se montaban sobre la de al lado.
+   E-22: cada tramo ocupa todo el ancho y caben tantas columnas como permita (mínimo dos). */
 .tramo-seccion-sabado ul{
     display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:repeat(auto-fill,minmax(min(170px,45%),1fr));
     gap:2px 16px;
     align-content:start;
     max-height:320px;
@@ -2333,10 +2357,6 @@ body.modal-abierto{
     overflow-wrap:anywhere;
 }
 
-.tramo-seccion-sabado .sin-personas{
-    grid-column:1 / -1;
-    color:var(--color_secundario);
-}
 
 @media (max-width:900px){
     .detalle-seccion-sabado{

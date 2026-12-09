@@ -15,6 +15,37 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-22 (parte 1, ajuste) · Tabla con buscador y orden comunes, una sola sección y listas más claras
+- Rama / commit: `feat/E-22-reutilizar-tabla`
+- Qué se ha hecho:
+  - La tabla de la vista de asistencia tiene el mismo buscador por columna y el mismo orden al pulsar las cabeceras
+    que la tabla de educandos. El filtro de sección de la gráfica se suma al buscador.
+  - Si el evento solo tiene una sección, la gráfica se abre directamente en el detalle de esa sección (sin
+    «← Todas las secciones»). Vale también para el dashboard.
+  - Detalle de una sección: arriba, un resumen con todos los estados y su número (los vacíos, atenuados); debajo, solo
+    las listas de los estados que tienen a alguien, a todo el ancho y en tantas columnas como quepan. Antes, si nadie
+    había respondido, una lista larguísima quedaba al lado de tres cajas con «Nadie».
+  - Los datos del evento (fecha, lugar, circular, plazo) se descolocaban en la rejilla; cada etiqueta va ahora con su
+    valor.
+- Archivos creados o modificados: `public/nucleo/tabla.js`, `public/nucleo/asistencia-evento.js`,
+  `public/nucleo/dashboard.js`, `public/estilo.css`, `public/index.html`, `public/login.html`, `public/instalador.html`
+  (versión `?v=20261209w`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Reutilizar en vez de duplicar (petición del usuario): nueva clase `IngeriarTablaComun` en `tabla.js` con
+    `hacerOrdenable(tabla)`, `crearControlesFiltro(columnas)`, `filtrarFilas(tablas, columna, texto, filtroExtra)` y
+    `ordenSeccion(codigo)`. `IngeriarTabla` pasa a usarlas (mismo comportamiento) y la vista de asistencia también.
+  - Orden por sección: antes había una lista fija de secciones en el código; ahora la celda lleva en `data-orden` su
+    posición en el catálogo de Configuración, así sirve para cualquier grupo. Las comparaciones usan
+    `localeCompare(…, "es", {numeric: true})`, que ordena bien los números (id, importes).
+  - La mano en las cabeceras sale de la clase `.th-ordenable`, que pone `hacerOrdenable`; antes dependía de estar en
+    `.vista-tabla`.
+  - Comprobado con capturas de Firefox en modo headless sobre una página de prueba con datos ficticios (una sección sin
+    respuestas, varias secciones y la tabla de educandos ordenada por sección).
+- Requisitos que cubre (RF/RNF): RF-03, RNF de usabilidad.
+- Cómo probarlo (pasos): MAN-78 (ampliada) y, en Educandos, buscar y ordenar como antes (MAN-79).
+- Impacto en la memoria (apartados que habría que revisar): interfaz (tablas reutilizables).
+- Pendiente o problemas: la impresión de la vista no se ve bien; se han propuesto opciones al usuario.
+
 ## 2026-12-09 · E-22 (parte 1, ajuste) · La vista de asistencia se abre al pulsar el evento
 - Rama / commit: `feat/E-22-asistencia-al-pulsar`
 - Qué se ha hecho: se quita el botón «Asistencia» del panel lateral del calendario. Para monitores y administración,

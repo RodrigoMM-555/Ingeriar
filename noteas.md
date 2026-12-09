@@ -826,6 +826,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-22 tabla común, una sección y listas)
+
+- `IngeriarTablaComun` (orden, buscador y filtro) para las tablas generales y la vista de
+  asistencia; un evento de una sola sección abre su detalle; listas del detalle con un
+  resumen de estados y solo los que tienen a alguien.
+
 ### 2026-12-09 (E-22 vista de asistencia al pulsar el evento)
 
 - Sin botón «Asistencia»: pulsar un evento abre su vista de asistencia (monitores y
