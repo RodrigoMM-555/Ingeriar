@@ -819,6 +819,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-27 listas del dashboard en dos columnas)
+
+- En el detalle de la gráfica de asistencia y documentación, los nombres de cada estado
+  van en dos columnas.
+
 ### 2026-12-09 (E-34 ajuste de colores)
 
 - Pañoleta por defecto: #d32f2f y #bbdefb; la muestra de Apariencia es una cabecera en

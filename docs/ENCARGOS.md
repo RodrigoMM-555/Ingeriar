@@ -520,6 +520,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   `fix/E-27-columna-relacionados`). Cabecera fija en la ventana de documentación y pendientes del dashboard que
   abren la ventana de asistencia (rama `feat/E-27-documentacion-y-pendientes`); la cabecera fija se extiende a todas
   las ventanas con una estructura común (rama `feat/E-27-cabecera-modales`, corregida en `fix/E-27-cabecera-modales`).
+  Nombres en dos columnas en el detalle de las gráficas del dashboard (rama `feat/E-27-listas-dashboard`).
 - Estado: en curso (parte 1 hecha)
 
 ## E-28 · Circulares de evento prerrellenadas

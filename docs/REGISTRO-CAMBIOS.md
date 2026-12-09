@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Nombres en dos columnas en el detalle de las gráficas del dashboard
+- Rama / commit: `feat/E-27-listas-dashboard`
+- Qué se ha hecho: en el detalle de una sección de la gráfica de asistencia y documentación, los educandos de cada
+  estado salen en dos columnas en lugar de una lista vertical, para aprovechar el ancho y desplazar menos.
+- Archivos creados o modificados: `public/estilo.css`, `public/index.html`, `public/login.html`,
+  `public/instalador.html` (versión `?v=20261209t`), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: la lista (`ul`) pasa a rejilla de dos columnas, sin viñetas (en la segunda columna se
+  montaban sobre la primera); «Nadie» ocupa las dos. Cada tramo pide 280 px como mínimo (antes 180) para que quepan.
+  Se mantiene el alto máximo con desplazamiento por si hay muchos nombres.
+- Requisitos que cubre (RF/RNF): RNF de usabilidad.
+- Cómo probarlo (pasos): Dashboard → pulsar una sección de la gráfica: cada estado muestra sus educandos en dos
+  columnas.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-34 (ajuste) · Colores por defecto más vivos y muestra como la cabecera
 - Rama / commit: `feat/E-34-ajuste-colores`
 - Qué se ha hecho: los colores por defecto pasan a un rojo más fuerte (#d32f2f) y un azul claro más azul (#bbdefb), a
