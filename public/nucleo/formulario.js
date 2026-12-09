@@ -46,12 +46,9 @@ class IngeriarFormulario {
                         columna.name === "seccion")
             );
             this.contenedor.innerHTML = "";
-            let titulo = document.createElement("h2");
-            titulo.id = "modal-formulario-titulo";
-            titulo.textContent = registro === null
+            this.contenedor.appendChild(this.utilidades.crearCabeceraModal(registro === null
                 ? "Nuevo " + this.utilidades.capitalizar(this.tabla)
-                : "Editar " + this.utilidades.capitalizar(this.tabla);
-            this.contenedor.appendChild(titulo);
+                : "Editar " + this.utilidades.capitalizar(this.tabla)));
 
             this.formulario = document.createElement("form");
             this.formulario.className =

@@ -1607,7 +1607,10 @@ tr.fila-detalle td{
        final (con margin-top en % el final quedaba fuera de la pantalla). */
     max-height:92vh;
     margin:4vh auto;
-    overflow:auto;
+    /* E-27: se desplaza el contenedor de dentro, no la ventana */
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
     border-radius:var(--radio);
     background:var(--color_superficie);
     box-shadow:0 12px 40px rgba(0,0,0,0.3);
@@ -1646,7 +1649,10 @@ tr.fila-detalle td{
 }
 
 #contenedor-formulario{
-    padding:25px;
+    flex:1 1 auto;
+    min-height:0;
+    overflow:auto;
+    padding:0 25px 25px;
 }
 
 body.modal-abierto{
@@ -1654,37 +1660,29 @@ body.modal-abierto{
 }
 
 #modal-formulario-titulo{
-    margin:0 35px 20px 0;
+    margin:0;
 }
 
-/* E-27: en la ventana de documentación del educando el título y las pestañas quedan fijos
-   arriba y solo se desplaza el panel de la pestaña. La ventana deja de desplazarse entera
-   (así la × tampoco se va) y el contenedor reparte el alto: cabecera fija y panel con su
-   propia barra. :has() limita el cambio a esta ventana sin clases que haya que quitar. */
-.modal-dialogo:has(.pestanas-documentos){
-    display:flex;
-    flex-direction:column;
-    overflow:hidden;
+/* E-27: todas las ventanas tienen la misma estructura. La ventana no se desplaza (así la ×
+   no se va); se desplaza el contenedor, y su cabecera (título y, si los hay, pestañas u
+   otros elementos fijos, utilidades.crearCabeceraModal) se queda pegada arriba. */
+.modal-cabecera{
+    position:sticky;
+    top:0;
+    z-index:2;
+    display:grid;
+    gap:12px;
+    margin:0 -25px 16px;
+    /* A la derecha deja sitio a la × */
+    padding:25px 60px 12px 25px;
+    background:var(--color_superficie);
+    border-bottom:1px solid var(--color_borde);
 }
 
-#contenedor-formulario:has(> .pestanas-documentos){
-    display:flex;
-    flex-direction:column;
-    flex:1 1 auto;
-    min-height:0;
-}
-
-#contenedor-formulario > .pestanas-documentos ~ [role="tabpanel"]{
-    flex:1 1 auto;
-    min-height:0;
-    overflow:auto;
-    /* Hueco para que el anillo de foco no quede recortado por el borde del panel */
-    margin:0 -4px;
-    padding:4px;
-}
-
-#contenedor-formulario > .pestanas-documentos ~ [role="tabpanel"][hidden]{
-    display:none;
+.modal-cabecera .pestanas-documentos{
+    margin:0;
+    padding:0;
+    border-bottom:0;
 }
 
 

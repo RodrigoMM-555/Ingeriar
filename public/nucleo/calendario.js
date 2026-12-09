@@ -354,10 +354,9 @@ class IngeriarCalendario {
             document.body.classList.add("modal-abierto");
             this.formulario.contenedor.replaceChildren();
 
-            const titulo = document.createElement("h2");
-            titulo.id = "modal-formulario-titulo";
-            titulo.textContent = "Asistencia: " + evento.nombre;
-            this.formulario.contenedor.appendChild(titulo);
+            this.formulario.contenedor.appendChild(
+                this.utilidades.crearCabeceraModal("Asistencia: " + evento.nombre)
+            );
 
             this.formulario.modal.classList.add("modal-asistencia");
 

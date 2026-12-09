@@ -428,11 +428,7 @@ class IngeriarFacturas {
     abrirModal(texto) {
         const modal = document.querySelector("#modal-formulario");
         const contenedor = document.querySelector("#contenedor-formulario");
-        contenedor.replaceChildren();
-        const titulo = document.createElement("h2");
-        titulo.id = "modal-formulario-titulo";
-        titulo.textContent = texto;
-        contenedor.appendChild(titulo);
+        contenedor.replaceChildren(this.utilidades.crearCabeceraModal(texto));
         modal.hidden = false;
         document.body.classList.add("modal-abierto");
         return {modal, contenedor};

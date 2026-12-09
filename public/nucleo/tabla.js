@@ -472,10 +472,6 @@ class IngeriarTabla {
             const contenedor = document.querySelector("#contenedor-formulario");
             contenedor.replaceChildren();
             this.utilidades.vaciarColaMiniaturas();
-            const titulo = document.createElement("h2");
-            titulo.textContent = "Documentación: " + educando.nombre + " " +
-                educando.apellidos;
-            contenedor.appendChild(titulo);
             // Dos pestañas: fichas de inscripción (E-14) y circulares de actividades.
             const pestanas = document.createElement("div");
             pestanas.className = "pestanas-documentos";
@@ -502,7 +498,14 @@ class IngeriarTabla {
             };
             const pestanaFichas = this.documentos ? crearPestana("Fichas de inscripción", panelFichas) : null;
             const pestanaCirculares = crearPestana("Circulares de actividades (" + documentos.length + ")", rejilla);
-            contenedor.append(pestanas, panelFichas, rejilla);
+            // El título y las pestañas forman la cabecera fija de la ventana (E-27).
+            contenedor.append(
+                this.utilidades.crearCabeceraModal(
+                    "Documentación: " + educando.nombre + " " + educando.apellidos, pestanas
+                ),
+                panelFichas,
+                rejilla
+            );
             if (this.documentos) {
                 panelFichas.appendChild(this.documentos.crearBloqueInscripcion(educando, (resumen) => {
                     pestanaFichas.textContent = "Fichas de inscripción (" + resumen + ")";

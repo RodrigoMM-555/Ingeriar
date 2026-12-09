@@ -815,6 +815,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (E-27 cabecera fija en todas las ventanas)
+
+- `utilidades.crearCabeceraModal()`: todas las ventanas tienen título (y pestañas) fijos
+  arriba; solo se desplaza el contenido.
+
 ### 2026-12-09 (E-27 documentación y pendientes)
 
 - Ventana de documentación con título y pestañas fijos; solo se desplaza el panel.

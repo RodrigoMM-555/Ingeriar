@@ -320,9 +320,7 @@ class IngeriarGaleria {
                 const contenedor = document.querySelector("#contenedor-formulario");
                 contenedor.replaceChildren();
 
-                const titulo = document.createElement("h2");
-                titulo.id = "modal-formulario-titulo";
-                titulo.textContent = "Subir fotos";
+                const titulo = this.utilidades.crearCabeceraModal("Subir fotos");
 
                 const formulario = document.createElement("form");
                 formulario.className = "formulario vista-superficie vista-formulario";

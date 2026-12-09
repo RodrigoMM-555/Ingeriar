@@ -119,6 +119,19 @@ class IngeriarUtilidades {
         return (usuario?.roles || []).map((rol) => rol.nombre).join(" · ");
     }
 
+    // E-27: cabecera común de las ventanas (#modal-formulario): el título y, si los hay,
+    // otros elementos fijos (p. ej., las pestañas de la documentación). Se queda arriba
+    // mientras el contenido se desplaza (estilo.css, «.modal-cabecera»).
+    crearCabeceraModal(texto, ...extras) {
+        const cabecera = document.createElement("header");
+        cabecera.className = "modal-cabecera";
+        const titulo = document.createElement("h2");
+        titulo.id = "modal-formulario-titulo";
+        titulo.textContent = texto;
+        cabecera.append(titulo, ...extras);
+        return cabecera;
+    }
+
     capitalizar(texto) {
         return String(texto)
             .replaceAll("_", " ")

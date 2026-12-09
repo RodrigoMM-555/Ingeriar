@@ -15,6 +15,30 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Cabecera fija en todas las ventanas
+- Rama / commit: `feat/E-27-cabecera-modales`
+- Qué se ha hecho: lo hecho en la ventana de documentación se aplica a todas las ventanas (formularios de las tablas,
+  asistencia, facturas, subida de fotos, inventario y documentación): el título, y las pestañas si las hay, se quedan
+  arriba y solo se desplaza el contenido. La × tampoco se va.
+- Archivos creados o modificados: `public/nucleo/utilidades.js`, `public/nucleo/formulario.js`,
+  `public/nucleo/calendario.js`, `public/nucleo/facturas.js`, `public/nucleo/galeria.js`, `public/nucleo/inventario.js`,
+  `public/nucleo/tabla.js`, `public/estilo.css`, `public/index.html`, `public/login.html`, `public/instalador.html`
+  (versión `?v=20261209p`), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Una sola estructura en vez de casos sueltos (petición del usuario): `utilidades.crearCabeceraModal(texto, ...extras)`
+    crea `<header class="modal-cabecera">` con el `h2#modal-formulario-titulo` y los elementos fijos que se le pasen.
+    Las seis ventanas que usan `#modal-formulario` lo usan en lugar de crear su título a mano.
+  - CSS común: `.modal-dialogo` es una columna flex sin desplazamiento; `#contenedor-formulario` se desplaza; la cabecera
+    es `position:sticky; top:0` con fondo y línea inferior. Se quitan las reglas con `:has()` que solo servían para la
+    documentación. La barra «Guardar / Cancelar» de los formularios sigue pegada abajo (ya era `sticky`).
+  - De paso, el título de la documentación no tenía el `id` que usa `aria-labelledby` de la ventana; ahora sí.
+- Requisitos que cubre (RF/RNF): RNF de usabilidad y accesibilidad.
+- Cómo probarlo (pasos): abrir un formulario largo (p. ej., Nuevo evento), la asistencia de un evento, el detalle de una
+  factura, «Subir fotos», una ventana del inventario y la documentación de un educando, y desplazar: el título se queda
+  arriba y la × siempre visible (MAN-75 ampliada).
+- Impacto en la memoria (apartados que habría que revisar): interfaz (ventanas modales).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-27 (ajuste) · Cabecera fija en la documentación y pendientes del dashboard pulsables
 - Rama / commit: `feat/E-27-documentacion-y-pendientes`
 - Qué se ha hecho:
