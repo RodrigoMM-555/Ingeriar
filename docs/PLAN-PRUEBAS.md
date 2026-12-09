@@ -29,7 +29,9 @@ un usuario con la contraseña antigua en sha256 y otro con la contraseña guarda
 
 ## Pruebas automáticas
 
-Entorno de la última ejecución: MySQL 8.4, PHP 8.5 con su servidor integrado, base creada con `schema.sql` y `demo.sql`.
+Entorno de la última ejecución (2026-12-09): MySQL 8.4.13 en una instancia de pruebas aparte (puerto 3399, nunca la
+base local), PHP 8.5.4 con su servidor integrado, base creada con `schema.sql` y `demo.sql`. La columna Fecha indica
+cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 2026-12-09.
 
 | ID | Prueba | Requisito | Resultado | Fecha |
 |---|---|---|---|---|
@@ -168,44 +170,15 @@ Entorno de la última ejecución: MySQL 8.4, PHP 8.5 con su servidor integrado, 
 | CAT-01 | El catálogo guarda color, horario y plazos de un tipo de evento | RF-07 | Superada | 2026-11-18 |
 | CAT-02 | Un color con formato incorrecto → 400 | RNF-03 | Superada | 2026-11-18 |
 | CAT-03 | Un monitor no puede cambiar los catálogos → 403 | RNF-03 | Superada | 2026-11-18 |
-
 | COP-01 | Un monitor no ve las copias de seguridad → 403 | RNF-03, RNF-04 | Superada | 2026-11-17 |
 | COP-02 | El administrador ve la lista de copias | RNF-04 | Superada | 2026-11-17 |
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
 
-Resultado: 131 de 131 superadas el 2026-11-18 (con las pruebas de E-15 a E-18).
+Resultado: 131 de 131 superadas el 2026-12-09 (revisión general de todas las funciones; sin cambios de código desde
+la ejecución anterior salvo las tablas separadas de educandos del 2026-11-23, que solo afectan al cliente).
 
-### Copias de seguridad (`server/pruebas/pruebas-copias.php --base-vacia=<base> --confirmar`)
-
-| ID | Prueba | Requisito | Resultado | Fecha |
-|---|---|---|---|---|
-| CPS-01 | La copia genera un zip con la base de datos y storage/, con permisos 0600 | RNF-04 | Superada | 2026-11-17 |
-| CPS-02 | La retención conserva solo las N copias más recientes | RNF-04 | Superada | 2026-11-17 |
-| CPS-03 | No se ejecutan dos copias a la vez (bloqueo) | RNF-04 | Superada | 2026-11-17 |
-| CPS-04 | Con clave, la copia se cifra con AES-256 y no se puede abrir sin ella | RNF-03, RNF-04 | Superada | 2026-11-17 |
-| CPS-05 | El registro anota cada ejecución y avisa de las copias sin cifrar | RNF-04 | Superada | 2026-11-17 |
-| CPS-06 | Con una clave incorrecta no se restaura nada | RNF-03 | Superada | 2026-11-17 |
-| CPS-07 | Restaurar la copia cifrada en una base vacía reproduce datos y archivos | RNF-04 | Superada | 2026-11-17 |
-| CPS-08 | No se restaura sobre una base con datos sin --sobrescribir | RNF-04 | Superada | 2026-11-17 |
-
-Resultado: 8 de 8 superadas el 2026-11-17 (CPS-07 compara el número de filas de todas las tablas y el contenido
-de cada archivo de storage/ entre el origen y la restauración).
-
-### Instalador (`INGERIAR_DB_NAME=<base vacía> server/pruebas/pruebas-instalador.php <url> --confirmar`)
-
-| ID | Prueba | Requisito | Resultado | Fecha |
-|---|---|---|---|---|
-| INI-01 | En una base vacía el instalador está disponible sin sesión | RNF-05 | Superada | 2026-11-17 |
-| INI-02 | Un schema.sql con DROP, GRANT o INTO OUTFILE se rechaza sin ejecutar nada | RNF-03 | Superada | 2026-11-17 |
-| INI-03 | Un modelo con errores se rechaza con un mensaje claro | RNF-06 | Superada | 2026-11-17 |
-| INI-04 | Instalar subiendo schema.sql crea el esquema completo | RNF-05 | Superada | 2026-11-17 |
-| INI-05 | Instalar con el asistente deja el mismo esquema y datos que schema.sql (aceptación) | RNF-05 | Superada | 2026-11-17 |
-| INI-06 | El primer administrador entra con su cargo y sus permisos | RF-01 | Superada | 2026-11-17 |
-| INI-07 | Con la aplicación en uso, el instalador responde 403 sin sesión | RNF-03 | Superada | 2026-11-17 |
-
-Resultado: 7 de 7 superadas el 2026-11-18 (con el modelo de E-18). El token de instalación (`INGERIAR_TOKEN_INSTALACION`) se comprobó a mano:
-sin token o con uno incorrecto, 403; con el correcto, 200.
+Resultado anterior: 131 de 131 superadas el 2026-11-18 (con las pruebas de E-15 a E-18).
 
 Resultado anterior: 107 de 107 superadas el 2026-11-17 (servidor de PHP con 4 procesos para que las escrituras sean simultáneas).
 El script copia los JSON del inventario al empezar y los restaura al terminar.
@@ -221,6 +194,59 @@ tras aplicar todas las migraciones.
 
 Resultado anterior: 69 de 69 superadas el 2026-11-17 en tres bases: con el esquema anterior más `2026-11-roles.sql`
 (columna `rol` aún presente), después de `2026-11-roles-retirar-columna.sql` y con `schema.sql` y `demo.sql` nuevos.
+
+### Copias de seguridad (`server/pruebas/pruebas-copias.php --base-vacia=<base> --confirmar`)
+
+| ID | Prueba | Requisito | Resultado | Fecha |
+|---|---|---|---|---|
+| CPS-01 | La copia genera un zip con la base de datos y storage/, con permisos 0600 | RNF-04 | Superada | 2026-11-17 |
+| CPS-02 | La retención conserva solo las N copias más recientes | RNF-04 | Superada | 2026-11-17 |
+| CPS-03 | No se ejecutan dos copias a la vez (bloqueo) | RNF-04 | Superada | 2026-11-17 |
+| CPS-04 | Con clave, la copia se cifra con AES-256 y no se puede abrir sin ella | RNF-03, RNF-04 | Superada | 2026-11-17 |
+| CPS-05 | El registro anota cada ejecución y avisa de las copias sin cifrar | RNF-04 | Superada | 2026-11-17 |
+| CPS-06 | Con una clave incorrecta no se restaura nada | RNF-03 | Superada | 2026-11-17 |
+| CPS-07 | Restaurar la copia cifrada en una base vacía reproduce datos y archivos | RNF-04 | Superada | 2026-11-17 |
+| CPS-08 | No se restaura sobre una base con datos sin --sobrescribir | RNF-04 | Superada | 2026-11-17 |
+
+Resultado: 8 de 8 superadas el 2026-12-09 (origen: la base de pruebas con `demo.sql`; restauración en otra base vacía).
+
+Resultado anterior: 8 de 8 superadas el 2026-11-17 (CPS-07 compara el número de filas de todas las tablas y el contenido
+de cada archivo de storage/ entre el origen y la restauración).
+
+### Instalador (`INGERIAR_DB_NAME=<base vacía> server/pruebas/pruebas-instalador.php <url> --confirmar`)
+
+| ID | Prueba | Requisito | Resultado | Fecha |
+|---|---|---|---|---|
+| INI-01 | En una base vacía el instalador está disponible sin sesión | RNF-05 | Superada | 2026-11-17 |
+| INI-02 | Un schema.sql con DROP, GRANT o INTO OUTFILE se rechaza sin ejecutar nada | RNF-03 | Superada | 2026-11-17 |
+| INI-03 | Un modelo con errores se rechaza con un mensaje claro | RNF-06 | Superada | 2026-11-17 |
+| INI-04 | Instalar subiendo schema.sql crea el esquema completo | RNF-05 | Superada | 2026-11-17 |
+| INI-05 | Instalar con el asistente deja el mismo esquema y datos que schema.sql (aceptación) | RNF-05 | Superada | 2026-11-17 |
+| INI-06 | El primer administrador entra con su cargo y sus permisos | RF-01 | Superada | 2026-11-17 |
+| INI-07 | Con la aplicación en uso, el instalador responde 403 sin sesión | RNF-03 | Superada | 2026-11-17 |
+
+Resultado: 7 de 7 superadas el 2026-12-09, con un servidor de PHP propio apuntando a una base vacía; al terminar la
+base quedó vacía otra vez.
+
+Resultado anterior: 7 de 7 superadas el 2026-11-18 (con el modelo de E-18). El token de instalación (`INGERIAR_TOKEN_INSTALACION`) se comprobó a mano:
+sin token o con uno incorrecto, 403; con el correcto, 200.
+
+### Comprobaciones complementarias (2026-12-09)
+
+Hechas a mano desde la línea de comandos, porque no están en ningún script:
+
+| Comprobación | Resultado |
+|---|---|
+| `php -l` sobre todos los `.php` de `server/` y `public/` | Sin errores |
+| `node --check` sobre todos los `.js` de `public/` | Sin errores |
+| Registro de los servidores de PHP durante las tres baterías | Ninguna respuesta 500 ni avisos de PHP |
+| Restos de las pruebas (usuarios, eventos, archivos en `storage/`, base del instalador) | Ninguno |
+| `logout.php` y, después, la API | 200 y luego 401 |
+| Acciones de `superapi.php` sin prueba automática, como administrador: `usuario_actual`, `entidades`, `modulos`, `roles`, `catalogos`, `configuracion`, `dashboard`, `conservacion`, `conservacion_rondas`, `columnas`, `tabla` (educandos, eventos, usuarios), `educandos_usuario` | 200 con datos coherentes |
+| Páginas estáticas (`index.html`, `login.html`, `instalador.html`, JS y CSS) | 200 |
+
+Pendiente: pasar estas comprobaciones de `logout.php` y de esas acciones de `superapi.php` a `pruebas.php`. La interfaz
+del navegador no tiene pruebas automáticas; se comprueba con las pruebas manuales de abajo.
 
 ## Pruebas manuales (interfaz)
 

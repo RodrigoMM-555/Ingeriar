@@ -781,6 +781,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-09 (revisión general de pruebas)
+
+- Las tres baterías automáticas superadas contra una base de pruebas: 131/131 generales,
+  7/7 del instalador y 8/8 de copias. Sintaxis de PHP y JS correcta, sin errores 500.
+  Documentación de `docs/` puesta al día.
+
 ### 2026-11-23 (educandos activos y de baja por separado)
 
 - Educandos: dos tablas, activos (sin la columna de fecha de baja) y dados de baja, esta

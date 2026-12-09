@@ -15,6 +15,27 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · Revisión general de pruebas y documentación al día
+- Rama / commit: sin rama (solo documentación; pendiente de que el usuario la confirme).
+- Qué se ha hecho: a petición del usuario, se pasaron las tres baterías automáticas contra una base de pruebas: 131/131
+  generales, 7/7 del instalador y 8/8 de copias. Se comprobó también a mano lo que ningún script cubre (sintaxis de
+  todo el PHP y el JS, `logout.php`, acciones de `superapi.php` sin prueba propia y páginas estáticas). No apareció
+  ningún fallo. Se recuperaron `CLAUDE.md` y `docs/`, que estaban borrados en la copia de trabajo, y se pusieron al día.
+- Archivos creados o modificados: `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`, `docs/REGISTRO-CAMBIOS.md`, `noteas.md`.
+  `CLAUDE.md` se recuperó sin cambios.
+- Decisiones técnicas y motivo:
+  - Las pruebas corrieron en una instancia de MySQL aparte (puerto 3399, datos temporales) para no tocar la base local
+    del usuario. El instalador usó su propio servidor de PHP con una base vacía, y las copias se restauraron en otra.
+  - En `PLAN-PRUEBAS.md` se arregló una tabla partida por una línea en blanco (las filas COP-01 a COP-04 salían fuera
+    de la tabla). Además, los «Resultado anterior» de la batería general, que estaban bajo el instalador, se pasaron a su
+    sitio.
+  - Se anota el commit `61497e9` (2026-11-30), que no tenía entrada: solo quita de los comentarios de `database.php` y
+    `ModeloDatos.php` las referencias a E-10 y E-11. No cambia el comportamiento.
+- Requisitos que cubre (RF/RNF): todos (E-07, plan de pruebas).
+- Cómo probarlo (pasos): ver «Cómo ejecutar las pruebas automáticas» en `docs/PLAN-PRUEBAS.md`.
+- Impacto en la memoria (apartados que habría que revisar): resultados de las pruebas (los apartados de E-07: 3.9, 5.1, 5.2 y 5.7).
+- Pendiente o problemas: llevar a `pruebas.php` las comprobaciones hechas a mano; la interfaz solo tiene pruebas manuales.
+
 ## 2026-11-23 · Educandos activos y dados de baja en tablas separadas
 - Rama / commit: `feat/educandos-bajas-separadas`
 - Qué se ha hecho: a petición del usuario, la vista de educandos muestra dos tablas: la de **activos**, sin la columna

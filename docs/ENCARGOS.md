@@ -95,7 +95,12 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 ## E-07 · Plan de pruebas
 - Requisitos: todos. Apartados afectados: 3.9, 5.1, 5.2, 5.7.
 - Lista de pruebas funcionales y de permisos por rol, con resultado (superada o no) y fecha. Un script o una página de comprobación para repetirlas.
-- Estado: fusionado (rama `feat/E-07-pruebas`). Se ampliará al terminar E-02, E-04, E-05 y E-06.
+- Estado: fusionado (rama `feat/E-07-pruebas`). Ampliado con las pruebas de E-02 a E-06 y de E-11 a E-18: 146 pruebas
+  automáticas en tres scripts (131 generales, 7 del instalador y 8 de copias), todas superadas en la revisión
+  general del 2026-12-09.
+- Mejoras posibles (sin encargo; las decide el usuario): llevar a `pruebas.php` lo que ese día se comprobó solo a mano
+  (`logout.php` y las acciones de `superapi.php` que no tienen prueba propia: `dashboard`, `configuracion`,
+  `catalogos` de lectura, `roles`, `modulos`, `columnas`…). La interfaz del navegador solo tiene pruebas manuales.
 
 ## E-08 · Proteger la exportación completa (`servicios/salida.php`)
 - Requisitos: RNF-03, RNF-04, RF-07. Apartados de la memoria afectados: a determinar por el chat del documento (seguridad y copias).
@@ -126,6 +131,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Revertido (2026-11-17, decisión del usuario): se vuelve a usar la contraseña de desarrollo escrita en `database.php`
   cuando Apache no define `INGERIAR_DB_PASSWORD`, para seguir accediendo a la instalación local. Se retomará más adelante.
   Contradice la regla de `CLAUDE.md` de no subir credenciales; la contraseña ya estaba en el historial público.
+- 2026-11-30 (commit `61497e9`): el comentario de `database.php` ya no cita este encargo («Pendiente de volver a
+  variables de entorno»). La contraseña de desarrollo sigue en el código, así que el encargo sigue pendiente.
 - Estado: pendiente (revertido)
 
 ## E-11 · Instalador interactivo
