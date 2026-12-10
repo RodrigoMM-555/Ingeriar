@@ -259,6 +259,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   segundo nivel (rama `feat/E-15-arbol-con-lineas`, pendiente de fusionar).
 - Ajuste (2026-12-10, decisión del usuario): el inventario se abre en la vista Tabla y el Plano pasa a ser la
   alternativa (cambia lo decidido arriba). Misma rama.
+- Ajuste (2026-12-10): «Todo el material» desactivado y en gris sin filtro; pulsar otra vez la ubicación
+  seleccionada también quita el filtro (decisión del usuario). Misma rama.
 - Estado: fusionado (rama `feat/E-15-inventario-visual`)
 
 ## E-16 · Rondas vencidas y fichas permanentes

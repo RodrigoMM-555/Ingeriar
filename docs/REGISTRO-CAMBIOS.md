@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-10 · E-15 (ajuste) · Quitar el filtro de ubicación del inventario
+- Rama / commit: `feat/E-15-arbol-con-lineas`
+- Qué se ha hecho: el botón «Todo el material» iba al revés: azul cuando ya se veía todo (y no servía) y gris cuando
+  se podía usar. Ahora, sin filtro, sale desactivado y en gris; con una ubicación elegida, con el color de acción.
+  Además, pulsar otra vez la ubicación seleccionada en el árbol quita el filtro (decisión del usuario: se mantiene
+  el botón y se añade el clic).
+- Archivos creados o modificados: `public/nucleo/inventario.js`, `public/index.html`, `public/login.html`,
+  `public/instalador.html` (versión `?v=20261210d`), `noteas.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: el nombre de la ubicación seleccionada lleva `aria-pressed="true"` y su `title` dice
+  que quita el filtro, para que se descubra al pasar el ratón y lo anuncie el lector de pantalla.
+- Requisitos que cubre (RF/RNF): RF-06, RNF-06.
+- Cómo probarlo (pasos): Inventario → Tabla. Sin filtro, «Todo el material» está desactivado. Pulsar una ubicación:
+  el botón se activa; pulsarla otra vez o pulsar el botón vuelve a mostrar todo el material.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-10 · E-15 (ajuste) · El inventario se abre en la vista Tabla
 - Rama / commit: `feat/E-15-arbol-con-lineas`
 - Qué se ha hecho: la pestaña Inventario se abre en la vista Tabla en lugar del Plano, y el botón «Tabla» va antes

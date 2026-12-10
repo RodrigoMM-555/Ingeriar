@@ -830,6 +830,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-10 (E-15 quitar el filtro de ubicación)
+
+- «Todo el material» se desactiva en gris cuando ya se ve todo y toma el color de acción con
+  un filtro. Pulsar otra vez la ubicación seleccionada también quita el filtro.
+
 ### 2026-12-10 (E-15 el inventario se abre en Tabla)
 
 - El inventario se abre en la vista Tabla y el botón «Tabla» va antes que «Plano». La vista
