@@ -10,7 +10,8 @@ class IngeriarDocumentos {
 
     // Bloque para el modal de documentación de un educando.
     // Fichas de un educando. «alResumir» recibe el texto del resumen (para la pestaña).
-    crearBloqueInscripcion(educando, alResumir = null) {
+    // «alCambiarPermisos» avisa de que se han guardado permisos (E-20), para recargar la tabla.
+    crearBloqueInscripcion(educando, alResumir = null, alCambiarPermisos = null) {
         const bloque = document.createElement("section");
         bloque.className = "bloque-inscripcion";
         const contenido = document.createElement("div");
@@ -28,7 +29,7 @@ class IngeriarDocumentos {
             contenido.replaceChildren(
                 this.crearResumenInscripcion(datos, entregados, obligatorios.length),
                 this.crearLeyendaIconos(datos),
-                this.crearTablaInscripcion(educando, datos, cargar)
+                this.crearTablaInscripcion(educando, datos, cargar, alCambiarPermisos)
             );
         }).catch((error) => {
             contenido.textContent = error.message;
@@ -74,7 +75,7 @@ class IngeriarDocumentos {
         ];
     }
 
-    crearTablaInscripcion(educando, datos, recargar) {
+    crearTablaInscripcion(educando, datos, recargar, alCambiarPermisos = null) {
         if (datos.documentos.length === 0) {
             return this.parrafo("No hay documentos de inscripción configurados.", "sin-datos");
         }
@@ -99,6 +100,16 @@ class IngeriarDocumentos {
             const iconos = document.createElement("div");
             iconos.className = "iconos-inscripcion";
             const entrega = documento.entrega;
+            // E-20: si el documento recoge permisos, «correcto» abre debajo un panel para
+            // anotar lo que ha marcado la familia.
+            const panel = datos.puede_revisar && entrega && documento.permisos?.length
+                ? this.crearPanelPermisos(documento, () => {
+                    recargar();
+                    if (alCambiarPermisos) {
+                        alCambiarPermisos();
+                    }
+                })
+                : null;
             acciones.forEach((accion) => {
                 let elemento = null;
                 if (accion.clave === "plantilla" && documento.tiene_plantilla) {
@@ -112,7 +123,7 @@ class IngeriarDocumentos {
                 } else if (accion.clave === "subir") {
                     elemento = this.crearBotonSubir(educando, documento, recargar);
                 } else if (accion.clave === "correcto" && entrega) {
-                    elemento = this.crearBotonRevisar(documento, "revisado", recargar);
+                    elemento = this.crearBotonRevisar(documento, "revisado", recargar, panel);
                 } else if (accion.clave === "corregir" && entrega) {
                     elemento = this.crearBotonRevisar(documento, "corregir", recargar);
                 }
@@ -124,6 +135,9 @@ class IngeriarDocumentos {
             });
             fila.append(nombre, this.crearEstado(entrega), iconos);
             lista.appendChild(fila);
+            if (panel) {
+                lista.appendChild(panel);
+            }
         });
         return lista;
     }
@@ -220,32 +234,137 @@ class IngeriarDocumentos {
     }
 
     // Correcto o pedir corrección. El icono del estado actual queda marcado.
-    crearBotonRevisar(documento, estado, recargar) {
+    // Revisión de una ficha de inscripción. Con «panel» (E-20), «correcto» lo abre en lugar de
+    // enviar directamente: hay que indicar antes los permisos.
+    crearBotonRevisar(documento, estado, recargar, panel = null) {
+        return this.crearBotonRevision(estado, {
+            nombre: documento.nombre,
+            estadoActual: documento.entrega.estado,
+            observacionesActuales: documento.entrega.observaciones,
+            alPulsar: panel ? () => {
+                panel.hidden = !panel.hidden;
+                if (!panel.hidden) {
+                    panel.querySelector("input")?.focus();
+                }
+            } : null,
+            enviar: (estadoNuevo, observaciones) => {
+                const datos = new FormData();
+                datos.append("id", documento.entrega.id);
+                datos.append("estado", estadoNuevo);
+                datos.append("observaciones", observaciones);
+                return this.utilidades.enviarFormulario("api/documentos.php?accion=revisar", datos)
+                    .then(recargar);
+            }
+        });
+    }
+
+    // Botón «correcto» o «pedir corrección», común a las fichas de inscripción y a las
+    // circulares de los eventos (E-22); lo usará también la autorización de ausencia (E-21).
+    // enviar(estado, observaciones) devuelve una promesa. alPulsar sustituye al envío directo
+    // (E-20: abrir el panel de permisos). El icono del estado actual queda marcado.
+    crearBotonRevision(estado, {nombre, estadoActual, observacionesActuales = "", enviar, alPulsar = null}) {
         const icono = estado === "revisado" ? "correcto" : "corregir";
-        const texto = (estado === "revisado" ? "Marcar como correcto: " : "Pedir corrección: ") + documento.nombre;
+        const texto = (estado === "revisado" ? "Marcar como correcto: " : "Pedir corrección: ") + nombre;
         const boton = document.createElement("button");
         boton.type = "button";
-        boton.className = "boton-icono icono-" + icono + (documento.entrega.estado === estado ? " marcado" : "");
+        boton.className = "boton-icono icono-" + icono + (estadoActual === estado ? " marcado" : "");
         boton.title = texto;
         boton.setAttribute("aria-label", texto);
         boton.appendChild(this.icono(icono));
         boton.onclick = () => {
+            if (alPulsar) {
+                alPulsar();
+                return;
+            }
             let observaciones = "";
             if (estado === "corregir") {
-                observaciones = prompt("¿Qué hay que corregir en «" + documento.nombre + "»?") || "";
+                observaciones = prompt("¿Qué hay que corregir en «" + nombre + "»?", observacionesActuales || "") || "";
                 if (observaciones.trim() === "") {
                     return;
                 }
             }
-            const datos = new FormData();
-            datos.append("id", documento.entrega.id);
-            datos.append("estado", estado);
-            datos.append("observaciones", observaciones);
-            this.utilidades.enviarFormulario("api/documentos.php?accion=revisar", datos)
-                .then(recargar)
-                .catch((error) => alert(error.message));
+            enviar(estado, observaciones).catch((error) => alert(error.message));
         };
         return boton;
+    }
+
+    // E-20: panel que se despliega debajo de un documento al marcarlo como correcto. Quien
+    // revisa indica, permiso por permiso, lo que ha marcado la familia: un documento bien
+    // rellenado puede decir que no. Sin valor previo no hay nada marcado y hay que elegir.
+    crearPanelPermisos(documento, alGuardar) {
+        const panel = document.createElement("form");
+        panel.className = "panel-permisos vista-superficie";
+        panel.hidden = true;
+        const cabecera = document.createElement("div");
+        cabecera.className = "cabecera-panel-permisos";
+        const ver = this.enlaceIcono("ver", "Ver entregado: " + documento.nombre,
+            "api/documentos.php?accion=ver&id=" + documento.entrega.id);
+        ver.target = "_blank";
+        ver.rel = "noopener";
+        cabecera.append(
+            this.parrafo("Marca lo que ha indicado la familia en «" + documento.nombre +
+                "». Que el documento esté bien no quiere decir que el permiso sea un sí.", "detalle-inscripcion"),
+            ver
+        );
+        panel.appendChild(cabecera);
+        documento.permisos.forEach((permiso) => {
+            const fila = document.createElement("fieldset");
+            fila.className = "fila-permiso";
+            const leyenda = document.createElement("legend");
+            leyenda.textContent = permiso.nombre;
+            fila.appendChild(leyenda);
+            [["si", "Sí", true], ["no", "No", false]].forEach(([valor, texto, concedido]) => {
+                const etiqueta = document.createElement("label");
+                etiqueta.className = "opcion-permiso";
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = "permiso-" + documento.codigo + "-" + permiso.codigo;
+                radio.value = valor;
+                radio.required = true;
+                radio.checked = permiso.concedido === concedido;
+                etiqueta.append(radio, " " + texto);
+                fila.appendChild(etiqueta);
+            });
+            panel.appendChild(fila);
+        });
+        const botones = document.createElement("div");
+        botones.className = "botones-panel-permisos";
+        const guardar = document.createElement("button");
+        guardar.type = "submit";
+        guardar.className = "boton boton-crear";
+        guardar.textContent = "Guardar como correcto";
+        const cancelar = document.createElement("button");
+        cancelar.type = "button";
+        cancelar.className = "boton boton-cancelar";
+        cancelar.textContent = "Cancelar";
+        cancelar.onclick = () => {
+            panel.reset();
+            panel.hidden = true;
+        };
+        botones.append(guardar, cancelar);
+        panel.appendChild(botones);
+        // Los radios son obligatorios: el navegador no deja enviar sin elegir en cada permiso.
+        panel.onsubmit = (evento) => {
+            evento.preventDefault();
+            const datos = new FormData();
+            datos.append("id", documento.entrega.id);
+            datos.append("estado", "revisado");
+            datos.append("observaciones", "");
+            documento.permisos.forEach((permiso) => {
+                const marcado = panel.querySelector(
+                    "input[name=\"permiso-" + documento.codigo + "-" + permiso.codigo + "\"]:checked"
+                );
+                datos.append("permisos[" + permiso.codigo + "]", marcado.value);
+            });
+            guardar.disabled = true;
+            this.utilidades.enviarFormulario("api/documentos.php?accion=revisar", datos)
+                .then(alGuardar)
+                .catch((error) => {
+                    guardar.disabled = false;
+                    alert(error.message);
+                });
+        };
+        return panel;
     }
 
     // Bloque de Configuración: documentos base y sus plantillas en blanco.

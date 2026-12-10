@@ -194,6 +194,17 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ZIP-02 | Una sección sin circulares entregadas → 404 (sin php-zip → 501) | RF-04 | Superada | 2026-12-09 |
 | ZIP-03 | El ZIP de la sección lleva la circular con el nombre del educando y queda registrado (sin php-zip → 501) | RF-04, RNF-03 | Superada | 2026-12-09 |
 | ZIP-04 | Sin sección, el ZIP lleva todas las circulares del evento en una carpeta por sección (sin php-zip → 501) | RF-04 | Superada | 2026-12-09 |
+| PED-01 | Sin documentos revisados, los cuatro permisos salen «sin datos» | RF-02 | Superada | 2026-12-10 |
+| PED-02 | La ficha dice qué permisos recoge, con su valor actual | RF-02, RF-04 | Superada | 2026-12-10 |
+| PED-03 | Marcar la ficha como correcta sin indicar todos los permisos → 400 | RF-02 | Superada | 2026-12-10 |
+| PED-04 | Un tutor no puede revisar ni anotar permisos → 403 | RNF-03 | Superada | 2026-12-10 |
+| PED-05 | Revisar la ficha guarda los cuatro permisos, también los «no» | RF-02, RF-04 | Superada | 2026-12-10 |
+| PED-06 | Revisar una circular específica solo cambia su permiso | RF-02, RF-04 | Superada | 2026-12-10 |
+| PED-07 | Las dos autorizaciones de imagen cambian el mismo permiso y vale la última | RF-02 | Superada | 2026-12-10 |
+| PED-08 | «A corregir» no cambia los permisos | RF-02, RF-04 | Superada | 2026-12-10 |
+| PED-09 | Volver a entregar deja el documento pendiente y mantiene el permiso | RF-02, RF-04 | Superada | 2026-12-10 |
+| PED-10 | El tutor ve los permisos de su educando en la tabla | RF-02 | Superada | 2026-12-10 |
+| PED-11 | Borrar un educando borra sus permisos | RF-02, RNF-03 | Superada | 2026-12-10 |
 | PLZ-01 | Antes de que se abra el plazo el tutor no puede responder → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-02 | Con el plazo cerrado no se responde ni se sube la circular → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-03 | Dentro del plazo el tutor responde | RF-03 | Superada | 2026-11-18 |
@@ -206,7 +217,11 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
 
-Resultado: 162 de 162 superadas el 2026-12-09 con ZIP-04 (ZIP de todas las secciones), ya con `php-zip`
+Resultado: 173 de 173 superadas el 2026-12-10 con PED-01 a PED-11 (permisos de los educandos, E-20), contra una
+base de pruebas recién creada con `schema.sql`. REV-01 a REV-07 siguen superadas con el botón de revisión común.
+Las pruebas del instalador (INI-01 a INI-07) también, con `modelo.json` regenerado.
+
+Resultado anterior: 162 de 162 superadas el 2026-12-09 con ZIP-04 (ZIP de todas las secciones), ya con `php-zip`
 instalado: ZIP-02 a ZIP-04 comprueban el contenido real del ZIP.
 
 Resultado anterior: 161 de 161 superadas el 2026-12-09 con REV-01 a REV-07 y ZIP-01 a ZIP-03 (revisión de circulares y ZIP,

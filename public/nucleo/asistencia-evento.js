@@ -266,39 +266,27 @@ class IngeriarAsistenciaEvento {
             celda.append(ver, descargar);
         }
         if (this.permisos.revisar_circulares) {
+            // Mismos botones que la revisión de las fichas de inscripción (IngeriarDocumentos).
             ["revisado", "corregir"].forEach((estado) => {
-                const icono = estado === "revisado" ? "correcto" : "corregir";
-                const texto = (estado === "revisado" ? "Marcar como correcta la circular de " : "Pedir corrección de la circular de ") + nombre;
-                const boton = document.createElement("button");
-                boton.type = "button";
-                boton.className = "boton-icono icono-" + icono + (educando.circular === estado ? " marcado" : "");
-                boton.title = texto;
-                boton.setAttribute("aria-label", texto);
-                boton.appendChild(this.documentos.icono(icono));
-                boton.onclick = () => {
-                    let observaciones = "";
-                    if (estado === "corregir") {
-                        observaciones = prompt("¿Qué hay que corregir en la circular de " + nombre + "?",
-                            educando.observaciones_circular || "") || "";
-                        if (observaciones.trim() === "") {
-                            return;
-                        }
+                celda.appendChild(this.documentos.crearBotonRevision(estado, {
+                    nombre: "circular de " + nombre,
+                    estadoActual: educando.circular,
+                    observacionesActuales: educando.observaciones_circular,
+                    enviar: (estadoNuevo, observaciones) => {
+                        const datos = new FormData();
+                        datos.append("evento", evento.id);
+                        datos.append("educando", educando.id);
+                        datos.append("estado", estadoNuevo);
+                        datos.append("observaciones", observaciones);
+                        return this.utilidades.enviarFormulario("api/documentos.php?accion=revisar_circular", datos)
+                            .then(() => {
+                                // Se actualiza solo la fila: la tabla conserva el filtro y el orden.
+                                educando.circular = estadoNuevo;
+                                educando.observaciones_circular = estadoNuevo === "corregir" ? observaciones.trim() : null;
+                                repintar();
+                            });
                     }
-                    const datos = new FormData();
-                    datos.append("evento", evento.id);
-                    datos.append("educando", educando.id);
-                    datos.append("estado", estado);
-                    datos.append("observaciones", observaciones);
-                    this.utilidades.enviarFormulario("api/documentos.php?accion=revisar_circular", datos)
-                        .then(() => {
-                            // Se actualiza solo la fila: la tabla conserva el filtro y el orden.
-                            educando.circular = estado;
-                            educando.observaciones_circular = estado === "corregir" ? observaciones.trim() : null;
-                            repintar();
-                        })
-                        .catch((error) => alert(error.message));
-                };
-                celda.appendChild(boton);
+                }));
             });
         }
     }

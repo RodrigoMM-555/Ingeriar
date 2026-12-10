@@ -8,6 +8,7 @@ require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
+require_once __DIR__ . '/../dominio/PermisoEducando.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/registro.php';
 
@@ -1407,7 +1408,8 @@ switch ($ruta) {
                    'usuarios_roles',
                    'roles_permisos',
                    'documentos_base',
-                   'documentos_educando'
+                   'documentos_educando',
+                   'educandos_permisos'
                )
              ORDER BY TABLE_NAME"
         )->fetchAll(PDO::FETCH_COLUMN);
@@ -1538,8 +1540,12 @@ switch ($ruta) {
                     ];
                 }
             }
+            // E-20: permisos de todos los educandos en una sola consulta. Los ve quien ya ve la
+            // tabla (los tutores, los de sus educandos, que son los únicos que reciben).
+            $permisos = PermisoEducando::deTodos($db);
             foreach ($registros as &$registro) {
                 $registro['seccion'] = seccionEducando($db, $registro['naz'] ?? null);
+                $registro['permisos'] = $permisos[$registro['id']] ?? (object) [];
                 // E-24: años cumplidos hoy, para mostrarlos junto a la fecha de nacimiento.
                 $registro['edad'] = edadEnFecha($registro['naz'] ?? null);
                 if ($relacionados !== null) {
@@ -1553,7 +1559,7 @@ switch ($ruta) {
             'columnas' => $columnas,
             'registros' => $registros,
             'primaryKey' => $clavePrimaria,
-        ]);
+        ] + ($tabla === 'educandos' ? ['permisos_educando' => PermisoEducando::NOMBRES] : []));
 
     case 'columnas':
         $tabla = $_GET['tabla'] ?? '';

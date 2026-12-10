@@ -15,6 +15,42 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-10 · E-20 · Permisos de los educandos
+- Rama / commit: `feat/E-20-permisos-educandos`
+- Qué se ha hecho: cada educando tiene cuatro permisos (grupos de WhatsApp, volver solo a casa, vehículo privado e
+  imagen y vídeo). Al marcar como correcto un documento que los recoge (la ficha de inscripción, los cuatro; cada
+  circular específica, el suyo; las dos de imagen, el mismo), se despliega debajo un panel en el que quien revisa
+  indica Sí o No en cada uno, con el icono para abrir el documento. La tabla de educandos muestra una columna por
+  permiso con ✓, ✗ o — (sin datos) y, al pasar el ratón, de qué documento sale y cuándo. La revisión de las fichas y
+  la de las circulares de los eventos (E-22) usan ahora el mismo botón.
+- Archivos creados o modificados: `server/dominio/PermisoEducando.php` (nuevo),
+  `server/data/migraciones/2026-12-permisos-educandos.sql` (nuevo), `server/data/schema.sql`,
+  `server/data/modelo.json`, `server/api/documentos.php`, `server/api/superapi.php`, `server/dominio/Educando.php`,
+  `server/pruebas/pruebas.php`, `public/nucleo/documentos.js`, `public/nucleo/tabla.js`,
+  `public/nucleo/asistencia-evento.js`, `public/estilo.css`, `public/index.html`, `public/login.html`,
+  `public/instalador.html` (versión `?v=20261210e`), `noteas.md`, `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`.
+- Decisiones técnicas y motivo:
+  - Un documento correcto no implica un «sí» (decisión del usuario): el servidor exige un `si` o un `no` para cada
+    permiso del documento al marcarlo como correcto (400 si falta) y solo guarda los que recoge ese documento. «A
+    corregir» y volver a entregar no los tocan. Revisión y permisos se guardan en una transacción.
+  - Los permisos solo se ven en la tabla de educandos, no en la vista de asistencia (decisión del usuario). Se leen
+    todos en una consulta, como los usuarios relacionados de E-27; los tutores solo reciben los de sus educandos.
+  - El panel se despliega en la propia lista de documentos (no otra ventana encima del modal) y usa radios
+    obligatorios: el navegador no deja guardar sin elegir. Sin valor previo no hay nada marcado.
+  - Botón de revisión común `IngeriarDocumentos.crearBotonRevision`: antes había dos copias (fichas y E-22). Lo
+    reutilizará E-21.
+  - `modelo.json` regenerado; las tablas se dejan en orden alfabético, como estaban (el generador las ordena por la
+    hora de creación, que no significa nada).
+- Requisitos que cubre (RF/RNF): RF-02, RF-04, RNF-03, RNF-06.
+- Cómo probarlo (pasos): aplicar `2026-12-permisos-educandos.sql`. Como tutor, entregar la ficha de inscripción. Como
+  monitor, abrir la documentación del educando, pulsar «correcto» en la ficha, marcar Sí/No y guardar; al cerrar la
+  ventana, la tabla de educandos muestra los cuatro permisos. Revisar después la autorización de WhatsApp con otro
+  valor: solo cambia esa columna. Pruebas automáticas PED-01 a PED-11.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (gestión de educandos), 2.6 (RF-02 «Permisos y
+  autorizaciones» y RF-04), modelo de datos (tabla nueva `educandos_permisos`), plan de pruebas.
+- Pendiente o problemas: el borrado de un educando desde la tabla (`ruta=borrar`) borra sus filas pero deja sus
+  archivos en `storage/` (ya pasaba antes de E-20; la prueba PED-11 los limpia ella misma). Se propone como encargo aparte.
+
 ## 2026-12-10 · E-15 (ajuste) · Quitar el filtro de ubicación del inventario
 - Rama / commit: `feat/E-15-arbol-con-lineas`
 - Qué se ha hecho: el botón «Todo el material» iba al revés: azul cuando ya se veía todo (y no servía) y gris cuando

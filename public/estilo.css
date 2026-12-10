@@ -2612,6 +2612,86 @@ body.modal-abierto{
     width:34px;
 }
 
+/* E-20: panel de permisos que se despliega debajo de un documento al marcarlo como correcto.
+   Cada permiso en una fila con la misma rejilla: nombre a la izquierda, Sí y No alineados. */
+.panel-permisos{
+    display:grid;
+    gap:8px;
+    margin-top:-4px;
+    padding:12px;
+    border-left:3px solid var(--color_exito);
+}
+
+.panel-permisos[hidden]{
+    display:none;
+}
+
+.cabecera-panel-permisos{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+}
+
+.cabecera-panel-permisos .detalle-inscripcion{
+    margin:0;
+    font-size:13px;
+}
+
+.fila-permiso{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 70px 70px;
+    align-items:center;
+    gap:8px;
+    margin:0;
+    padding:4px 0;
+    border:0;
+    border-top:1px solid var(--color_borde);
+}
+
+/* La leyenda de un fieldset no entra en la rejilla si no se saca del borde */
+.fila-permiso legend{
+    float:left;
+    padding:0;
+    font-weight:600;
+}
+
+.opcion-permiso{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+}
+
+.botones-panel-permisos{
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+}
+
+/* E-20: permisos en la tabla de educandos: ✓ sí, ✗ no, — sin datos */
+.columna-permiso,
+.celda-permiso{
+    text-align:center;
+}
+
+.celda-permiso{
+    font-size:17px;
+    font-weight:700;
+}
+
+.celda-permiso.permiso-si{
+    color:var(--color_exito);
+}
+
+.celda-permiso.permiso-no{
+    color:var(--color_peligro);
+}
+
+.celda-permiso.permiso-sin-datos{
+    font-weight:400;
+    color:var(--color_secundario);
+}
+
 .boton-icono{
     display:inline-flex;
     align-items:center;
