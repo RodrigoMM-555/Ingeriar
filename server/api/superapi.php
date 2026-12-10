@@ -1474,6 +1474,26 @@ switch ($ruta) {
                     && !in_array($columna['name'], $ocultas, true)
             ));
             $cargos = Usuario::cargosDeTodos($db);
+            // E-27: educandos relacionados con cada usuario y su relación, para la fila desplegable.
+            // Solo para quien gestiona usuarios, como el DNI y el domicilio. Se incluyen los
+            // dados de baja, marcados (decisión del usuario, 2026-12-09).
+            $vinculados = null;
+            if (tienePermiso('usuarios.gestionar')) {
+                $vinculados = [];
+                $stmt = $db->query(
+                    'SELECT ue.id_usuario, e.nombre, e.apellidos, ue.relacion, e.fecha_baja
+                     FROM usuarios_educandos ue
+                     JOIN educandos e ON e.id = ue.id_educando
+                     ORDER BY e.apellidos, e.nombre'
+                );
+                foreach ($stmt->fetchAll() as $fila) {
+                    $vinculados[$fila['id_usuario']][] = [
+                        'nombre' => $fila['nombre'] . ' ' . $fila['apellidos'],
+                        'relacion' => $fila['relacion'],
+                        'baja' => $fila['fecha_baja'] !== null,
+                    ];
+                }
+            }
             foreach ($registros as &$registro) {
                 unset($registro['contraseña'], $registro['rol']);
                 foreach ($ocultas as $oculta) {
@@ -1484,6 +1504,9 @@ switch ($ruta) {
                 $registro['roles_codigos'] = $cargos[$id]['codigos'] ?? [];
                 $registro['rol_basico'] = $cargos[$id]['basico'] ?? null;
                 $registro['puede_tener_facturas'] = usuarioTienePermiso($db, $id, 'facturas.subir_propias');
+                if ($vinculados !== null) {
+                    $registro['educandos_vinculados'] = $vinculados[$id] ?? [];
+                }
             }
             unset($registro);
         }

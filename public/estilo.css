@@ -1629,6 +1629,11 @@ tr.fila-detalle td{
     margin:0;
 }
 
+/* En la fila del usuario, los educandos relacionados van debajo del DNI y el domicilio. */
+.datos-detalle + .detalle-relacionados{
+    margin-top:12px;
+}
+
 .lista-relacionados{
     display:grid;
     grid-template-columns:minmax(12rem, max-content) max-content;

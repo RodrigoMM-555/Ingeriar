@@ -15,6 +15,26 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-09 · E-27 (ajuste) · Educandos relacionados en la fila desplegable de los usuarios
+- Rama / commit: `feat/E-27-educandos-de-usuario`
+- Qué se ha hecho: la fila «▸ Datos» de cada usuario muestra, debajo del DNI y el domicilio, la lista
+  «Educandos relacionados» con el nombre de cada educando y la relación (Madre, Padre, Tutor legal o «Sin indicar»).
+  Los educandos dados de baja salen con la marca «(baja)». Es la lista inversa a la de los educandos.
+- Archivos creados o modificados: `server/api/superapi.php`, `public/nucleo/tabla.js`, `public/estilo.css`,
+  `public/index.html`, `public/login.html`, `public/instalador.html` (versión `?v=20261209ze`), `noteas.md`,
+  `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: el servidor solo envía `educandos_vinculados` a quien tiene `usuarios.gestionar`,
+  igual que el DNI y el domicilio (decisión del usuario). Una sola consulta preparada para todos los usuarios, sin
+  consultas por fila. `crearListaRelacionados` recibe el título y el texto vacío y sirve para las dos tablas, con
+  los mismos estilos.
+- Requisitos que cubre (RF/RNF): RF-01 (gestión de usuarios), RNF-06.
+- Cómo probarlo (pasos): entrar como administración, abrir Usuarios y pulsar «▸ Datos» en un tutor: salen sus
+  educandos y la relación. Con un monitor (sin `usuarios.gestionar`) no aparece el botón.
+- Impacto en la memoria (apartados que habría que revisar): ninguno nuevo (gestión de usuarios, si se describe la
+  fila desplegable).
+- Pendiente o problemas: no se han lanzado las pruebas automáticas (no había base de pruebas montada); se comprobó
+  la consulta en solo lectura y la sintaxis de PHP y JS.
+
 ## 2026-12-09 · E-22 (ajuste) · El botón de ZIP se ve siempre, con el motivo si no se puede usar
 - Rama / commit: `feat/E-22-zip-visible`
 - Qué se ha hecho: el usuario no veía el botón porque solo aparecía si el evento llevaba circular, y desde que los
