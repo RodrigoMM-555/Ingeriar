@@ -257,6 +257,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Nota (2026-11-23): el rediseño del inventario sigue aparcado; en móvil se usan los botones de cada ficha (E-25).
 - Ajuste (2026-12-10): en la vista Tabla, el árbol de ubicaciones dibuja líneas de ruta de carpetas (├ └ │) desde el
   segundo nivel (rama `feat/E-15-arbol-con-lineas`, pendiente de fusionar).
+- Ajuste (2026-12-10, decisión del usuario): el inventario se abre en la vista Tabla y el Plano pasa a ser la
+  alternativa (cambia lo decidido arriba). Misma rama.
 - Estado: fusionado (rama `feat/E-15-inventario-visual`)
 
 ## E-16 · Rondas vencidas y fichas permanentes

@@ -830,6 +830,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-10 (E-15 el inventario se abre en Tabla)
+
+- El inventario se abre en la vista Tabla y el botón «Tabla» va antes que «Plano». La vista
+  inicial se cambia en `this.vistaInventario` del constructor de `inventario.js`.
+
 ### 2026-12-10 (E-15 árbol de ubicaciones con líneas)
 
 - En la vista Tabla del inventario, el árbol de ubicaciones dibuja líneas de ruta de

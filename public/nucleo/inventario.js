@@ -1,7 +1,7 @@
 // Inventario de material y listas de material (E-04, plano visual en E-15).
 // Pestaña «Inventario»: ubicaciones en árbol libre y materiales con su cantidad en cada una.
-// Se ve como plano (cada ubicación es una caja con sus fichas de material y sus
-// sububicaciones dentro) o como tabla. En el plano se arrastran fichas entre cajas para
+// Se abre como tabla y se puede pasar a plano (cada ubicación es una caja con sus fichas
+// de material y sus sububicaciones dentro). En el plano se arrastran fichas entre cajas para
 // mover material y cajas dentro de otras para reorganizar las ubicaciones.
 // Pestaña «Listas de material»: a la izquierda el mismo plano; a la derecha se indica
 // cuánto se necesita de cada cosa y la aplicación reparte entre las ubicaciones (primero
@@ -14,7 +14,8 @@ class IngeriarInventario {
         this.inventario = {ubicaciones: [], materiales: []};
         this.listas = [];
         this.pestana = "inventario";
-        this.vistaInventario = "plano";
+        // Vista con la que se abre el inventario: "tabla" o "plano" (decisión del usuario, 2026-12-10).
+        this.vistaInventario = "tabla";
         // Lo que se está arrastrando: {tipo: "material" | "ubicacion", ...}.
         this.arrastre = null;
         this.filtroUbicacion = null;
@@ -167,7 +168,7 @@ class IngeriarInventario {
         contenedor.className = "pestana-inventario";
         const selector = document.createElement("div");
         selector.className = "selector-vista-inventario";
-        [["plano", "Plano"], ["tabla", "Tabla"]].forEach(([valor, texto]) => {
+        [["tabla", "Tabla"], ["plano", "Plano"]].forEach(([valor, texto]) => {
             const boton = this.boton(texto, this.vistaInventario === valor ? "boton-editar" : "boton-cancelar", () => {
                 this.vistaInventario = valor;
                 this.render();
