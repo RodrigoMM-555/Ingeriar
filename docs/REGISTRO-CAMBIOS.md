@@ -15,6 +15,53 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-10 · E-15 (ajuste) · Quitar el filtro de ubicación del inventario
+- Rama / commit: `feat/E-15-arbol-con-lineas`
+- Qué se ha hecho: el botón «Todo el material» iba al revés: azul cuando ya se veía todo (y no servía) y gris cuando
+  se podía usar. Ahora, sin filtro, sale desactivado y en gris; con una ubicación elegida, con el color de acción.
+  Además, pulsar otra vez la ubicación seleccionada en el árbol quita el filtro (decisión del usuario: se mantiene
+  el botón y se añade el clic).
+- Archivos creados o modificados: `public/nucleo/inventario.js`, `public/index.html`, `public/login.html`,
+  `public/instalador.html` (versión `?v=20261210d`), `noteas.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: el nombre de la ubicación seleccionada lleva `aria-pressed="true"` y su `title` dice
+  que quita el filtro, para que se descubra al pasar el ratón y lo anuncie el lector de pantalla.
+- Requisitos que cubre (RF/RNF): RF-06, RNF-06.
+- Cómo probarlo (pasos): Inventario → Tabla. Sin filtro, «Todo el material» está desactivado. Pulsar una ubicación:
+  el botón se activa; pulsarla otra vez o pulsar el botón vuelve a mostrar todo el material.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
+## 2026-12-10 · E-15 (ajuste) · El inventario se abre en la vista Tabla
+- Rama / commit: `feat/E-15-arbol-con-lineas`
+- Qué se ha hecho: la pestaña Inventario se abre en la vista Tabla en lugar del Plano, y el botón «Tabla» va antes
+  que «Plano». Cambia la decisión de E-15, en la que el plano era la vista principal y la tabla la alternativa
+  (decisión del usuario, 2026-12-10).
+- Archivos creados o modificados: `public/nucleo/inventario.js`, `public/index.html`, `public/login.html`,
+  `public/instalador.html` (versión `?v=20261210c`), `noteas.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: la vista inicial es el valor de `this.vistaInventario` en el constructor
+  (`"tabla"` o `"plano"`); no se guarda la última vista elegida, como hasta ahora.
+- Requisitos que cubre (RF/RNF): RF-06, RNF-06.
+- Cómo probarlo (pasos): entrar en Inventario: se ve la tabla con el árbol de ubicaciones; «Plano» sigue funcionando.
+- Impacto en la memoria (apartados que habría que revisar): la descripción del inventario si dice que se abre en el
+  plano o que la tabla es la vista alternativa.
+- Pendiente o problemas: ninguno.
+
+## 2026-12-10 · E-15 (ajuste) · Árbol de ubicaciones con líneas de ruta de carpetas
+- Rama / commit: `feat/E-15-arbol-con-lineas`
+- Qué se ha hecho: en la vista Tabla del inventario, el árbol de ubicaciones solo se distinguía por la sangría.
+  Ahora cada ubicación de dentro se une a la de arriba con líneas como una ruta de carpetas: ├ para las que tienen
+  hermanas debajo, └ para la última y │ bajando hasta la siguiente hermana. El primer nivel va sin líneas.
+- Archivos creados o modificados: `public/estilo.css` (sección del inventario), `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261210b`, luego `c`), `noteas.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: solo CSS, sin tocar `inventario.js`. Cada `li` interior dibuja con `::before` la
+  línea vertical (salvo el último) y su `.nodo-ubicacion` dibuja el codo hasta el 50 % de su altura, así queda
+  centrado aunque cambie la altura de la fila. Color: mezcla a partes iguales de `--color_borde` y
+  `--color_secundario` (con solo el borde apenas se veían), así sigue al tema claro y al oscuro.
+- Requisitos que cubre (RF/RNF): RF-06, RNF-06.
+- Cómo probarlo (pasos): Inventario → vista Tabla, con ubicaciones de dos o tres niveles; comprobar ├ y └ y que la
+  línea vertical se corta en la última hermana.
+- Impacto en la memoria (apartados que habría que revisar): ninguno (si hay captura del inventario, se puede renovar).
+- Pendiente o problemas: ninguno.
 ## 2026-12-09 · E-27 (ajuste) · Educandos relacionados en la fila desplegable de los usuarios
 - Rama / commit: `feat/E-27-educandos-de-usuario`
 - Qué se ha hecho: la fila «▸ Datos» de cada usuario muestra, debajo del DNI y el domicilio, la lista

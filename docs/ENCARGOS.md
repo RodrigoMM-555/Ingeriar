@@ -255,6 +255,12 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Alternativa sin ratón: botones en cada ficha. Acción nueva en el servidor `mover_material`, dentro del bloqueo del JSON.
 - Aceptación: mover material y ubicaciones arrastrando; el servidor rechaza mover más de lo que hay; pruebas automáticas nuevas.
 - Nota (2026-11-23): el rediseño del inventario sigue aparcado; en móvil se usan los botones de cada ficha (E-25).
+- Ajuste (2026-12-10): en la vista Tabla, el árbol de ubicaciones dibuja líneas de ruta de carpetas (├ └ │) desde el
+  segundo nivel (rama `feat/E-15-arbol-con-lineas`, fusionada en `main` el 2026-12-10).
+- Ajuste (2026-12-10, decisión del usuario): el inventario se abre en la vista Tabla y el Plano pasa a ser la
+  alternativa (cambia lo decidido arriba). Misma rama.
+- Ajuste (2026-12-10): «Todo el material» desactivado y en gris sin filtro; pulsar otra vez la ubicación
+  seleccionada también quita el filtro (decisión del usuario). Misma rama.
 - Estado: fusionado (rama `feat/E-15-inventario-visual`)
 
 ## E-16 · Rondas vencidas y fichas permanentes

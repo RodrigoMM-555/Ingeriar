@@ -3689,6 +3689,39 @@ tr.fila-baja td{
     padding-left:0;
 }
 
+/* Líneas del árbol como una ruta de carpetas (├ └ │). El primer nivel va sin líneas.
+   Cada ubicación de dentro baja una línea vertical hasta su siguiente hermana (la última
+   no) y su fila dibuja el codo hasta la mitad de su altura: sobre la vertical forma la ├,
+   y en la última hermana, la └. */
+.arbol-ubicaciones .arbol-ubicaciones > li{
+    --linea-arbol:color-mix(in srgb,var(--color_borde),var(--color_secundario) 50%);
+    position:relative;
+}
+
+.arbol-ubicaciones .arbol-ubicaciones > li:not(:last-child)::before{
+    content:"";
+    position:absolute;
+    top:0;
+    bottom:0;
+    left:-8px;
+    border-left:1px solid var(--linea-arbol);
+}
+
+.arbol-ubicaciones .arbol-ubicaciones > li > .nodo-ubicacion{
+    position:relative;
+}
+
+.arbol-ubicaciones .arbol-ubicaciones > li > .nodo-ubicacion::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-8px;
+    width:12px;
+    height:50%;
+    border-left:1px solid var(--linea-arbol);
+    border-bottom:1px solid var(--linea-arbol);
+}
+
 .nodo-ubicacion{
     display:flex;
     align-items:center;

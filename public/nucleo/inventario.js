@@ -1,7 +1,7 @@
 // Inventario de material y listas de material (E-04, plano visual en E-15).
 // Pestaña «Inventario»: ubicaciones en árbol libre y materiales con su cantidad en cada una.
-// Se ve como plano (cada ubicación es una caja con sus fichas de material y sus
-// sububicaciones dentro) o como tabla. En el plano se arrastran fichas entre cajas para
+// Se abre como tabla y se puede pasar a plano (cada ubicación es una caja con sus fichas
+// de material y sus sububicaciones dentro). En el plano se arrastran fichas entre cajas para
 // mover material y cajas dentro de otras para reorganizar las ubicaciones.
 // Pestaña «Listas de material»: a la izquierda el mismo plano; a la derecha se indica
 // cuánto se necesita de cada cosa y la aplicación reparte entre las ubicaciones (primero
@@ -14,7 +14,8 @@ class IngeriarInventario {
         this.inventario = {ubicaciones: [], materiales: []};
         this.listas = [];
         this.pestana = "inventario";
-        this.vistaInventario = "plano";
+        // Vista con la que se abre el inventario: "tabla" o "plano" (decisión del usuario, 2026-12-10).
+        this.vistaInventario = "tabla";
         // Lo que se está arrastrando: {tipo: "material" | "ubicacion", ...}.
         this.arrastre = null;
         this.filtroUbicacion = null;
@@ -167,7 +168,7 @@ class IngeriarInventario {
         contenedor.className = "pestana-inventario";
         const selector = document.createElement("div");
         selector.className = "selector-vista-inventario";
-        [["plano", "Plano"], ["tabla", "Tabla"]].forEach(([valor, texto]) => {
+        [["tabla", "Tabla"], ["plano", "Plano"]].forEach(([valor, texto]) => {
             const boton = this.boton(texto, this.vistaInventario === valor ? "boton-editar" : "boton-cancelar", () => {
                 this.vistaInventario = valor;
                 this.render();
@@ -544,10 +545,14 @@ class IngeriarInventario {
         const tituloArbol = document.createElement("h3");
         tituloArbol.textContent = "Ubicaciones";
         const nuevaRaiz = this.boton("+ Ubicación", "boton-crear", () => this.formularioUbicacion(null, null));
-        const todas = this.boton("Todo el material", this.filtroUbicacion ? "boton-cancelar" : "boton-editar", () => {
+        // Quita el filtro de ubicación. Sin filtro se ve todo: queda desactivado y en gris; con
+        // filtro, con el color de acción (antes iba al revés y parecía activo cuando no servía).
+        const todas = this.boton("Todo el material", this.filtroUbicacion ? "boton-editar" : "boton-cancelar", () => {
             this.filtroUbicacion = null;
             this.render();
         });
+        todas.disabled = !this.filtroUbicacion;
+        todas.title = this.filtroUbicacion ? "Quitar el filtro y ver todo el material" : "Ya se ve todo el material";
         arbol.append(tituloArbol, nuevaRaiz, todas, this.crearArbol(null));
         if (this.inventario.ubicaciones.length === 0) {
             arbol.appendChild(this.parrafo("Empieza creando una ubicación, por ejemplo «Trastero» o «Local».", "sin-datos"));
@@ -564,11 +569,16 @@ class IngeriarInventario {
             const elemento = document.createElement("li");
             const fila = document.createElement("div");
             fila.className = "nodo-ubicacion" + (this.filtroUbicacion === ubicacion.id ? " activo" : "");
+            // Pulsar la ubicación seleccionada quita el filtro, como el botón «Todo el material».
+            const seleccionada = this.filtroUbicacion === ubicacion.id;
             const nombre = this.boton(ubicacion.nombre, "nombre-ubicacion", () => {
-                this.filtroUbicacion = ubicacion.id;
+                this.filtroUbicacion = seleccionada ? null : ubicacion.id;
                 this.render();
             });
-            nombre.title = "Ver el material de " + this.ruta(ubicacion.id);
+            nombre.title = seleccionada
+                ? "Quitar el filtro y ver todo el material"
+                : "Ver el material de " + this.ruta(ubicacion.id);
+            nombre.setAttribute("aria-pressed", String(seleccionada));
             const acciones = document.createElement("span");
             acciones.className = "acciones-ubicacion";
             acciones.append(
