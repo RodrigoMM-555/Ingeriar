@@ -217,17 +217,18 @@ class IngeriarDocumentos {
     }
 
     // Icono de subir con su selector de archivo. enviar(archivo) devuelve una promesa; si
-    // falla, se avisa y el icono vuelve a su estado. Lo usan las fichas y, desde E-21, la
-    // autorización de ausencia en la vista de asistencia.
-    crearBotonSubirArchivo(texto, enviar) {
+    // falla, se avisa y el icono vuelve a su estado. Lo usan las fichas y, desde E-21, los
+    // documentos de los eventos. Con «desactivado» (el motivo) no se puede usar.
+    crearBotonSubirArchivo(texto, enviar, desactivado = null) {
         const etiqueta = document.createElement("label");
-        etiqueta.className = "boton-icono icono-subir boton-archivo";
-        etiqueta.title = texto;
+        etiqueta.className = "boton-icono icono-subir boton-archivo" + (desactivado ? " desactivado" : "");
+        etiqueta.title = desactivado || texto;
         etiqueta.appendChild(this.icono("subir"));
         const archivo = document.createElement("input");
         archivo.type = "file";
         archivo.accept = ".pdf,.jpg,.jpeg,.png,.docx";
-        archivo.setAttribute("aria-label", texto);
+        archivo.disabled = Boolean(desactivado);
+        archivo.setAttribute("aria-label", desactivado ? texto + " (" + desactivado + ")" : texto);
         archivo.onchange = () => {
             if (!archivo.files[0]) {
                 return;
@@ -241,6 +242,42 @@ class IngeriarDocumentos {
         };
         etiqueta.appendChild(archivo);
         return etiqueta;
+    }
+
+    // E-21: celda de un documento de un evento (circular de participación o autorización de
+    // ausencia), igual en la vista de asistencia del monitor y en la ventana del tutor: el
+    // estado (se exporta), lo que hay que corregir y una fila de iconos que no se exporta.
+    // En «iconos», null deja un hueco: así los iconos quedan alineados en todas las filas.
+    // Sin iconos (por ejemplo, si el educando no asiste) solo se ve el estado.
+    pintarDocumentoEvento(celda, {estado = null, observaciones = null, iconos = []}) {
+        const textos = {falta: "Falta", pendiente: "Por revisar", revisado: "Correcta", corregir: "A corregir"};
+        celda.replaceChildren();
+        celda.className = "celda-documento-evento";
+        const texto = document.createElement("span");
+        texto.className = "estado-documento-evento" + (estado ? " circular-" + estado : "");
+        texto.textContent = textos[estado] || "—";
+        celda.appendChild(texto);
+        if (estado === "corregir" && observaciones) {
+            const detalle = document.createElement("small");
+            detalle.className = "observaciones-circular";
+            detalle.textContent = observaciones;
+            // El espacio separa estado y observaciones al exportar (en pantalla, dos líneas).
+            celda.append(" ", detalle);
+        }
+        if (iconos.length) {
+            const fila = document.createElement("span");
+            fila.className = "iconos-documento-evento no-exportar";
+            iconos.forEach((icono) => {
+                if (icono) {
+                    fila.appendChild(icono);
+                } else {
+                    const hueco = document.createElement("span");
+                    hueco.className = "hueco-icono";
+                    fila.appendChild(hueco);
+                }
+            });
+            celda.appendChild(fila);
+        }
     }
 
     // E-21: sube la autorización de ausencia de un educando para un evento.

@@ -398,6 +398,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Solo se entrega si el educando asiste. Si la respuesta pasa a «No», se conserva pero no se muestra.
   - No entra en el ZIP de circulares.
   - Sale en la ventana de documentación del educando, pestaña «Documentos de actividades».
+- Cambio (2026-12-10, decisión del usuario): sin columna «Acciones» en la vista del monitor; cada documento lleva sus
+  iconos en su celda (no se exportan) y la ventana del tutor usa la misma celda e iconos.
 - Estado: hecho (rama `feat/E-21-ausencia-por-actividad`, sin fusionar). Migración `2026-12-ausencia-por-actividad.sql`.
 
 ## E-22 · Vista de monitores del evento y ZIP de circulares por sección

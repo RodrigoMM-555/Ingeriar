@@ -589,6 +589,11 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
   (`IngeriarDashboard.crearGraficaAsistencia`) y una tabla por educando con su respuesta
   y, si hay circular, si la ha entregado. Pulsar una sección filtra la tabla; se exporta lo
   que se ve. El recuento sale de `estadoAsistenciaEvento()`, el mismo que el dashboard.
+- Documentos del evento (E-21): la circular y la autorización de ausencia tienen cada una
+  su columna, con la misma celda en la vista del monitor y en la ventana del tutor
+  (`IngeriarDocumentos.pintarDocumentoEvento`): el estado y, debajo, los iconos en huecos
+  fijos (ver, descargar, subir y, el monitor, correcta y corregir). Los iconos llevan
+  `.no-exportar`: no salen al imprimir ni al exportar. No hay columna «Acciones».
 
 ### 15.3 Educandos y documentación de inscripción
 
@@ -809,7 +814,7 @@ aplicación, así los archivos los escribe Apache y van a sus carpetas):
 
 | Script | Qué crea |
 |---|---|
-| `datos-ejemplo.php <url> <correo-admin> <contraseña> --confirmar` | Todo: 8 monitores (Marta Rodríguez también de tesorería), 19 familias con 26 educandos en todas las secciones (uno dado de baja hace meses y otro hace 6 años, que aparece en «Datos vencidos»), eventos de la ronda anterior y de la actual con sus secciones y circulares, respuestas de asistencia (algunas pendientes), circulares entregadas, fichas entregadas y revisadas (algunas «a corregir»), una plantilla nueva, fotos en la galería, 20 facturas con tique en los tres estados y el inventario. Si ya están cargados, no hace nada. |
+| `datos-ejemplo.php <url> <correo-admin> <contraseña> --confirmar` | Todo: 8 monitores (Marta Rodríguez también de tesorería), 19 familias con 26 educandos en todas las secciones (uno dado de baja hace meses y otro hace 6 años, que aparece en «Datos vencidos»), eventos de la ronda anterior y de la actual con sus secciones y circulares, respuestas de asistencia (algunas pendientes), circulares entregadas, fichas entregadas y revisadas (algunas «a corregir»), fotos en la galería, 20 facturas con tique en los tres estados y el inventario. Si ya están cargados, no hace nada. |
 | `inventario-ejemplo.php <url> <correo> <contraseña> --confirmar` | 18 ubicaciones, 33 materiales y 5 listas (una plantilla). No duplica. |
 | `fotos-ejemplo.php --confirmar` | Fotos para eventos sin fotos y tiques para facturas sin imagen (escribe directamente en `storage/`). |
 
@@ -845,6 +850,9 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 - Catálogo en dos grupos: fichas permanentes (`inscripcion`) y por actividad (`actividad`:
   circular de participación y autorización de ausencia). Tabla `ausencias_evento`; entrega
   desde la ventana del tutor o por un monitor, columna «Ausencia» en la vista de asistencia.
+- Ajustes: la vista del monitor pierde la columna «Acciones» (los iconos van en la celda de
+  cada documento y no se exportan) y la ventana del tutor usa la misma celda e iconos, con
+  la subida desactivada fuera de plazo. Se quita del todo `autorizacion_campamento`.
 
 ### 2026-12-10 (E-20 permisos de los educandos)
 

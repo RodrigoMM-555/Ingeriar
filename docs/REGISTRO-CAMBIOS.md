@@ -15,6 +15,31 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-10 · E-21 · Misma celda de documentos para el monitor y el tutor
+- Rama / commit: `feat/E-21-ausencia-por-actividad`
+- Qué se ha hecho: la vista de asistencia del monitor pierde la columna «Acciones»: cada documento del evento
+  (circular y autorización de ausencia) lleva sus iconos en su propia celda, debajo del estado, y no se exportan ni se
+  imprimen. La ventana de asistencia del tutor usa la misma celda, los mismos colores y los iconos en el mismo orden
+  (ver, descargar la plantilla, subir), con columnas «Circular» y «Ausencia» en lugar de «Circular / entrega». Se
+  quita del todo la plantilla de prueba `autorizacion_campamento` de los datos de ejemplo.
+- Archivos creados o modificados: `public/nucleo/documentos.js` (`pintarDocumentoEvento`, subida desactivada),
+  `public/nucleo/asistencia-evento.js`, `public/nucleo/calendario.js` (`pintarDocumentoTutor`), `public/codigo.js`,
+  `public/estilo.css`, `public/index.html`, `public/login.html`, `public/instalador.html` (versión `?v=20261210g`),
+  `server/pruebas/datos-ejemplo.php`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Una sola función pinta la celda en las dos vistas: estado, observaciones si hay que corregir y una fila de iconos
+    con `.no-exportar`. Los iconos que no tocan dejan un hueco para que queden alineados en todas las filas.
+  - Fuera de plazo, el tutor ve el icono de subir desactivado con el motivo en el título (el servidor lo sigue
+    comprobando). Si el educando no asiste, la celda muestra «—» sin iconos.
+  - Al responder «No», el cliente olvida la circular entregada, igual que hace el servidor.
+- Requisitos que cubre (RF/RNF): RF-03, RF-04, RNF-03.
+- Cómo probarlo (pasos): como monitor, abrir un evento con circular y ver que no hay columna «Acciones» y que al
+  exportar a CSV o imprimir no salen los iconos. Como tutor, abrir el mismo evento en el calendario: mismas columnas y
+  mismos iconos; con el plazo cerrado, el icono de subir sale gris. Pruebas automáticas: 185 de 185.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (vista de asistencia y ventana del tutor), capturas de
+  la interfaz.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-10 · E-21 · Autorización de ausencia por actividad
 - Rama / commit: `feat/E-21-ausencia-por-actividad`
 - Qué se ha hecho: la autorización para ausentarse deja de ser una ficha permanente y se entrega por evento y

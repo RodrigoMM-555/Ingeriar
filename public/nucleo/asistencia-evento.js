@@ -4,8 +4,9 @@
 // Al pulsar una sección en la gráfica, la tabla se filtra a esa sección; la exportación
 // (imprimir, HTML, CSV, JSON) se lleva lo que se ve.
 // Parte 2: la columna Circular dice si falta, está por revisar, es correcta o hay que
-// corregirla; los iconos de cada fila la abren, la descargan y la revisan (como la
-// documentación, E-14), y el detalle de cada sección descarga todas sus circulares en un ZIP.
+// corregirla; los iconos de debajo la abren, la descargan y la revisan (como la
+// documentación, E-14), y el botón de ZIP descarga las circulares. E-21: la columna Ausencia
+// hace lo mismo con la autorización de ausencia (y deja entregarla en nombre de la familia).
 class IngeriarAsistenciaEvento {
     constructor({utilidades, dashboard, calendario, documentos, exportacion, contenedor = "main > section", alVolver = null}) {
         this.utilidades = utilidades;
@@ -175,14 +176,12 @@ class IngeriarAsistenciaEvento {
             columnas.push("Circular");
             nombres.push("circular");
         }
-        // E-21: va antes de «Acciones» para que el orden de las celdas coincida con el de
-        // las columnas del buscador; sus iconos van en su propia celda.
+        // E-21: autorización de ausencia. Cada documento lleva sus iconos en su propia celda,
+        // debajo del estado (no se exportan ni se imprimen): ya no hay columna «Acciones».
         if (this.conAusencia) {
             columnas.push("Ausencia");
             nombres.push("ausencia");
         }
-        // Iconos para abrir, descargar y revisar cada circular: no se exportan ni se imprimen.
-        const conAcciones = evento.circular && (this.permisos.ver_circulares || this.permisos.revisar_circulares);
         const cabecera = tabla.createTHead().insertRow();
         columnas.forEach((texto) => {
             const th = document.createElement("th");
@@ -190,13 +189,6 @@ class IngeriarAsistenciaEvento {
             th.textContent = texto;
             cabecera.appendChild(th);
         });
-        if (conAcciones) {
-            const th = document.createElement("th");
-            th.scope = "col";
-            th.className = "columna-acciones no-exportar";
-            th.textContent = "Acciones";
-            cabecera.appendChild(th);
-        }
         const cuerpo = tabla.createTBody();
         const textoAsistencia = {si: "Sí", no: "No", pendiente: "Sin responder"};
         // Por sección (orden del catálogo) y, dentro, por apellidos (ya vienen así).
@@ -224,20 +216,14 @@ class IngeriarAsistenciaEvento {
                         celda.className = "estado-asistencia-" + educando.asistencia;
                     }
                 });
-                const celdaCircular = evento.circular ? fila.insertCell() : null;
-                if (this.conAusencia) {
-                    const celdaAusencia = fila.insertCell();
-                    const pintarAusencia = () => this.pintarAusencia(celdaAusencia, evento, educando, pintarAusencia);
-                    pintarAusencia();
+                if (evento.circular) {
+                    const celda = fila.insertCell();
+                    const pintar = () => this.pintarCircular(celda, evento, educando, pintar);
+                    pintar();
                 }
-                if (celdaCircular) {
-                    const celdaAcciones = conAcciones ? fila.insertCell() : null;
-                    const pintar = () => {
-                        this.pintarCircular(celdaCircular, educando);
-                        if (celdaAcciones) {
-                            this.pintarAcciones(celdaAcciones, evento, educando, pintar);
-                        }
-                    };
+                if (this.conAusencia) {
+                    const celda = fila.insertCell();
+                    const pintar = () => this.pintarAusencia(celda, evento, educando, pintar);
                     pintar();
                 }
             });
@@ -245,143 +231,104 @@ class IngeriarAsistenciaEvento {
         return {tabla, nombres};
     }
 
-    // Estado de la circular. Solo se pide a quien asiste; al resto, «—».
-    pintarCircular(celda, educando) {
-        const textos = {falta: "Falta", pendiente: "Por revisar", revisado: "Correcta", corregir: "A corregir"};
-        celda.replaceChildren(textos[educando.circular] || "—");
-        celda.className = educando.circular ? "circular-" + educando.circular : "";
-        if (educando.circular === "corregir" && educando.observaciones_circular) {
-            const observaciones = document.createElement("small");
-            observaciones.className = "observaciones-circular";
-            observaciones.textContent = educando.observaciones_circular;
-            // El espacio separa estado y observaciones al exportar (en pantalla van en dos líneas).
-            celda.append(" ", observaciones);
-        }
+    // Circular de participación: estado y, debajo, ver, descargar, correcta y corregir. Solo
+    // se pide a quien asiste; al resto, «—». Tiene los mismos huecos que «Ausencia» (el de
+    // subir queda vacío: la circular la entrega la familia), para que las dos se vean igual.
+    pintarCircular(celda, evento, educando, repintar) {
+        const entregada = ["pendiente", "revisado", "corregir"].includes(educando.circular);
+        this.documentos.pintarDocumentoEvento(celda, {
+            estado: educando.circular,
+            observaciones: educando.observaciones_circular,
+            iconos: educando.circular ? this.iconosDocumento({
+                nombre: "la circular de " + educando.nombre + " " + educando.apellidos,
+                url: "api/archivo.php?tipo=entrega&evento=" + encodeURIComponent(evento.id) +
+                    "&educando=" + encodeURIComponent(educando.id),
+                entregada,
+                subir: null,
+                estadoActual: educando.circular,
+                observacionesActuales: educando.observaciones_circular,
+                revisar: (estado, observaciones) => this.enviarRevision("revisar_circular", evento, educando, estado, observaciones)
+                    .then(() => {
+                        // Se actualiza solo la fila: la tabla conserva el filtro y el orden.
+                        educando.circular = estado;
+                        educando.observaciones_circular = estado === "corregir" ? observaciones.trim() : null;
+                        repintar();
+                    })
+            }) : []
+        });
     }
 
-    // Abrir, descargar, marcar como correcta o pedir corrección. El icono del estado actual
-    // queda marcado, como en la documentación.
-    pintarAcciones(celda, evento, educando, repintar) {
-        celda.replaceChildren();
-        celda.className = "acciones-circular no-exportar";
-        if (!["pendiente", "revisado", "corregir"].includes(educando.circular)) {
-            return;
-        }
-        const nombre = educando.nombre + " " + educando.apellidos;
-        const url = "api/archivo.php?tipo=entrega&evento=" + encodeURIComponent(evento.id) +
-            "&educando=" + encodeURIComponent(educando.id);
-        if (this.permisos.ver_circulares) {
-            const ver = this.documentos.enlaceIcono("ver", "Ver la circular de " + nombre, url);
-            ver.target = "_blank";
-            ver.rel = "noopener";
-            const descargar = this.documentos.enlaceIcono("descargar", "Descargar la circular de " + nombre, url);
-            descargar.download = "";
-            celda.append(ver, descargar);
-        }
-        if (this.permisos.revisar_circulares) {
-            // Mismos botones que la revisión de las fichas de inscripción (IngeriarDocumentos).
-            ["revisado", "corregir"].forEach((estado) => {
-                celda.appendChild(this.documentos.crearBotonRevision(estado, {
-                    nombre: "circular de " + nombre,
-                    estadoActual: educando.circular,
-                    observacionesActuales: educando.observaciones_circular,
-                    enviar: (estadoNuevo, observaciones) => {
-                        const datos = new FormData();
-                        datos.append("evento", evento.id);
-                        datos.append("educando", educando.id);
-                        datos.append("estado", estadoNuevo);
-                        datos.append("observaciones", observaciones);
-                        return this.utilidades.enviarFormulario("api/documentos.php?accion=revisar_circular", datos)
-                            .then(() => {
-                                // Se actualiza solo la fila: la tabla conserva el filtro y el orden.
-                                educando.circular = estadoNuevo;
-                                educando.observaciones_circular = estadoNuevo === "corregir" ? observaciones.trim() : null;
-                                repintar();
-                            });
-                    }
-                }));
-            });
-        }
-    }
-
-    // E-21: autorización de ausencia (opcional). Estado (se exporta) e iconos para verla,
-    // descargarla, entregarla en nombre de la familia y revisarla (no se exportan). Todas las
-    // filas tienen los mismos huecos de icono, para que queden alineados.
+    // E-21: autorización de ausencia (opcional, solo si asiste). Los mismos iconos que la
+    // circular y, además, entregarla en nombre de la familia.
     pintarAusencia(celda, evento, educando, repintar) {
-        celda.replaceChildren();
-        celda.className = "celda-ausencia";
-        const textos = {pendiente: "Por revisar", revisado: "Correcta", corregir: "A corregir"};
-        const estado = document.createElement("span");
-        estado.className = educando.ausencia ? "circular-" + educando.ausencia : "";
-        estado.textContent = textos[educando.ausencia] || "—";
-        celda.appendChild(estado);
-        if (educando.ausencia === "corregir" && educando.observaciones_ausencia) {
-            const observaciones = document.createElement("small");
-            observaciones.className = "observaciones-circular";
-            observaciones.textContent = educando.observaciones_ausencia;
-            celda.append(" ", observaciones);
-        }
-        const iconos = document.createElement("span");
-        iconos.className = "iconos-ausencia no-exportar";
         const asiste = educando.asistencia === "si";
-        const entregada = asiste && Boolean(educando.ausencia);
-        const nombre = educando.nombre + " " + educando.apellidos;
-        const hueco = () => {
-            const vacio = document.createElement("span");
-            vacio.className = "hueco-icono";
-            return vacio;
-        };
-        const url = "api/archivo.php?tipo=ausencia&evento=" + encodeURIComponent(evento.id) +
-            "&educando=" + encodeURIComponent(educando.id);
+        const nombre = "la autorización de ausencia de " + educando.nombre + " " + educando.apellidos;
+        this.documentos.pintarDocumentoEvento(celda, {
+            estado: educando.ausencia,
+            observaciones: educando.observaciones_ausencia,
+            iconos: asiste ? this.iconosDocumento({
+                nombre,
+                url: "api/archivo.php?tipo=ausencia&evento=" + encodeURIComponent(evento.id) +
+                    "&educando=" + encodeURIComponent(educando.id),
+                entregada: Boolean(educando.ausencia),
+                subir: this.permisos.subir_ausencias
+                    ? this.documentos.crearBotonSubirArchivo(
+                        (educando.ausencia ? "Sustituir " : "Entregar ") + nombre,
+                        (archivo) => this.documentos.subirAusencia(evento.id, educando.id, archivo).then(() => {
+                            educando.ausencia = "pendiente";
+                            educando.observaciones_ausencia = null;
+                            repintar();
+                        })
+                    )
+                    : null,
+                estadoActual: educando.ausencia,
+                observacionesActuales: educando.observaciones_ausencia,
+                revisar: (estado, observaciones) => this.enviarRevision("revisar_ausencia", evento, educando, estado, observaciones)
+                    .then(() => {
+                        educando.ausencia = estado;
+                        educando.observaciones_ausencia = estado === "corregir" ? observaciones.trim() : null;
+                        repintar();
+                    })
+            }) : []
+        });
+    }
+
+    // Los cinco huecos de iconos de un documento del evento, en este orden: ver, descargar,
+    // subir, correcta y corregir. Los que no se pueden usar (o no tocan) quedan vacíos.
+    iconosDocumento({nombre, url, entregada, subir, estadoActual, observacionesActuales, revisar}) {
+        const iconos = [];
         if (this.permisos.ver_circulares) {
             if (entregada) {
-                const ver = this.documentos.enlaceIcono("ver", "Ver la autorización de ausencia de " + nombre, url);
+                const ver = this.documentos.enlaceIcono("ver", "Ver " + nombre, url);
                 ver.target = "_blank";
                 ver.rel = "noopener";
-                const descargar = this.documentos.enlaceIcono("descargar", "Descargar la autorización de ausencia de " + nombre, url);
+                const descargar = this.documentos.enlaceIcono("descargar", "Descargar " + nombre, url);
                 descargar.download = "";
-                iconos.append(ver, descargar);
+                iconos.push(ver, descargar);
             } else {
-                iconos.append(hueco(), hueco());
+                iconos.push(null, null);
             }
         }
         if (this.permisos.subir_ausencias) {
-            iconos.appendChild(asiste
-                ? this.documentos.crearBotonSubirArchivo(
-                    (entregada ? "Sustituir" : "Entregar") + " la autorización de ausencia de " + nombre,
-                    (archivo) => this.documentos.subirAusencia(evento.id, educando.id, archivo).then(() => {
-                        educando.ausencia = "pendiente";
-                        educando.observaciones_ausencia = null;
-                        repintar();
-                    })
-                )
-                : hueco());
+            iconos.push(subir);
         }
         if (this.permisos.revisar_circulares) {
-            ["revisado", "corregir"].forEach((estadoRevision) => {
-                iconos.appendChild(entregada ? this.documentos.crearBotonRevision(estadoRevision, {
-                    nombre: "autorización de ausencia de " + nombre,
-                    estadoActual: educando.ausencia,
-                    observacionesActuales: educando.observaciones_ausencia,
-                    enviar: (estadoNuevo, observaciones) => {
-                        const datos = new FormData();
-                        datos.append("evento", evento.id);
-                        datos.append("educando", educando.id);
-                        datos.append("estado", estadoNuevo);
-                        datos.append("observaciones", observaciones);
-                        return this.utilidades.enviarFormulario("api/documentos.php?accion=revisar_ausencia", datos)
-                            .then(() => {
-                                educando.ausencia = estadoNuevo;
-                                educando.observaciones_ausencia = estadoNuevo === "corregir" ? observaciones.trim() : null;
-                                repintar();
-                            });
-                    }
-                }) : hueco());
+            ["revisado", "corregir"].forEach((estado) => {
+                iconos.push(entregada ? this.documentos.crearBotonRevision(estado, {
+                    nombre, estadoActual, observacionesActuales, enviar: revisar
+                }) : null);
             });
         }
-        if (iconos.children.length) {
-            celda.appendChild(iconos);
-        }
+        return iconos;
+    }
+
+    enviarRevision(accion, evento, educando, estado, observaciones) {
+        const datos = new FormData();
+        datos.append("evento", evento.id);
+        datos.append("educando", educando.id);
+        datos.append("estado", estado);
+        datos.append("observaciones", observaciones);
+        return this.utilidades.enviarFormulario("api/documentos.php?accion=" + accion, datos);
     }
 
     // Botón de descarga de circulares en ZIP. Sigue a la gráfica, igual que la tabla: con la
