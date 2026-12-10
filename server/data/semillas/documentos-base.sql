@@ -5,12 +5,12 @@
 INSERT IGNORE INTO documentos_base
     (codigo, nombre, tipo, archivo_plantilla, obligatorio, activo, orden)
 VALUES
-    ('participacion', 'Autorización de participación en actividades', 'participacion', NULL, FALSE, TRUE, 0),
+    ('participacion', 'Autorización de participación en actividades', 'actividad', NULL, FALSE, TRUE, 0),
     ('ficha_inscripcion', 'Ficha de inscripción en el grupo (menor de edad)', 'inscripcion', NULL, TRUE, TRUE, 10),
     ('ficha_sanitaria_menor', 'Ficha sanitaria (menor de edad)', 'inscripcion', NULL, TRUE, TRUE, 20),
     ('ficha_sanitaria_mayor', 'Ficha sanitaria (mayor de edad)', 'inscripcion', NULL, FALSE, TRUE, 30),
     ('exclusion_responsabilidad', 'Exclusión de responsabilidad', 'inscripcion', NULL, TRUE, TRUE, 40),
-    ('autorizacion_ausencia', 'Autorización para ausentarse de actividades', 'inscripcion', NULL, TRUE, TRUE, 50),
+    ('autorizacion_ausencia', 'Autorización para ausentarse de actividades', 'actividad', NULL, FALSE, TRUE, 50),
     ('autorizacion_imagen_menor', 'Autorización de uso de imagen (menor de edad)', 'inscripcion', NULL, TRUE, TRUE, 60),
     ('autorizacion_imagen_mayor', 'Autorización de uso de imagen (mayor de edad)', 'inscripcion', NULL, FALSE, TRUE, 70),
     ('autorizacion_whatsapp', 'Autorización para grupos de WhatsApp', 'inscripcion', NULL, TRUE, TRUE, 80),

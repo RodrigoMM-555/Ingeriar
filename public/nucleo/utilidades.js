@@ -188,6 +188,16 @@ class IngeriarUtilidades {
         });
     }
 
+    // Envía un archivo a una ruta que responde los errores en texto, no en JSON
+    // (api/archivo.php: circulares y, desde E-21, autorizaciones de ausencia).
+    enviarArchivo(url, datos) {
+        return fetch(url, {method: "POST", body: datos}).then((respuesta) => respuesta.ok
+            ? respuesta.json()
+            : respuesta.text().then((mensaje) => {
+                throw new Error(mensaje || "No se pudo entregar el archivo");
+            }));
+    }
+
     enviarJson(url, datos) {
         return fetch(url, {
             method: "POST",

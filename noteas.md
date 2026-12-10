@@ -59,7 +59,7 @@ Cada persona ve un **dashboard** distinto según sus permisos.
 | **Tutor** | Familiar con cuenta de cargo `tutor`, vinculado a sus educandos en `usuarios_educandos`. |
 | **Monitor (scouter)** | Educador del grupo. En el código el cargo se llama `scouter` y se muestra como «Monitor». |
 | **Evento** | Actividad del calendario (sábado, acampada, excursión, festival, reunión…). Convoca a unas secciones (`eventos_secciones`); sin filas, convoca a todas. |
-| **Circular** | Autorización de participación que las familias entregan para un evento con `circular = 1`. La plantilla en blanco es el documento base de tipo `participacion`. |
+| **Circular** | Autorización de participación que las familias entregan para un evento con `circular = 1`. La plantilla en blanco es el documento base de código `participacion` (tipo `actividad` desde E-21). |
 | **Ficha (documentación de inscripción)** | Documento permanente del educando (ficha sanitaria, inscripción, autorizaciones…). Catálogo `documentos_base` de tipo `inscripcion`; entregas en `documentos_educando`. |
 | **Baja** | Fecha en que el educando deja el grupo. Sus datos se conservan un plazo (5 años por defecto) y luego se borran. |
 | **Ronda vencida** | Ronda que terminó hace más que el plazo: se borran sus circulares y asistencias. |
@@ -356,7 +356,8 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | `educandos_asistencias` | Respuesta por educando y evento: `estado` (`pendiente`, `si`, `no`) y `archivo_entrega` (circular). Única por (educando, evento). |
 | `galeria_fotos` | Foto: `id_evento`, `archivo` (ruta relativa en `storage/galeria/`), nombre original, quién la subió. |
 | `facturas` | responsable, número, CIF, fechas de emisión y compra, concepto, precio, categoría, `estado` (`pendiente`, `revisada`, `pagada`), `imagen_factura`, quién y cuándo cambió el estado. |
-| `documentos_base` | Catálogo de documentos: `tipo` (`participacion` = circular de eventos, `inscripcion` = ficha), plantilla en blanco, obligatorio, activo, orden. |
+| `documentos_base` | Catálogo de documentos: `tipo` (`inscripcion` = ficha permanente; `actividad` = se entrega por evento: la circular `participacion` y la `autorizacion_ausencia`, E-21), plantilla en blanco, obligatorio, activo, orden. |
+| `ausencias_evento` | Autorización de ausencia (E-21): evento, educando, archivo, quién la subió y cuándo, `estado` (`pendiente`, `revisado`, `corregir`), observaciones, quién y cuándo la revisó. Única por (evento, educando). Solo si el educando asiste; se borra con la ronda vencida. |
 | `documentos_educando` | Ficha entregada: educando, documento, archivo, quién la subió, `estado` (`pendiente`, `revisado`, `corregir`), observaciones, quién y cuándo la revisó. Única por (educando, documento). |
 | `educandos_permisos` | Permisos de cada educando (E-20): `codigo_permiso` (`whatsapp`, `volver_solo`, `vehiculo`, `imagen`), `concedido` (NULL = sin datos), de qué documento sale, cuándo y quién lo anotó. PK (educando, permiso). Los anota a mano el monitor al marcar como correcto un documento que los recoge (`PermisoEducando::DE_DOCUMENTO`); vale la última revisión. |
 | `registro_accesos` | Registro inalterable de accesos a documentación sensible. |
@@ -573,6 +574,12 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 - Si el evento lleva circular, la familia la descarga en blanco (plantilla
   `participacion`) y sube la firmada; se guarda en la carpeta de la ronda y la sección
   **del evento**.
+- E-21: si el educando asiste, la familia puede entregar además la autorización para
+  ausentarse de esa actividad (opcional, también en eventos sin circular), dentro del
+  mismo plazo. Un monitor la puede entregar en su nombre, también fuera de plazo. Va a la
+  misma carpeta, con el evento en el nombre del archivo (`ausencia-evento-<id>-…`), y se
+  revisa en la columna «Ausencia» de la vista de asistencia. No entra en el ZIP.
+  El administrador la puede desactivar en Configuración y deja de ofrecerse.
 - Al crear un evento, el formulario propone la hora de inicio y de fin de su tipo.
 - Los monitores ven las respuestas por sección y las circulares (cada vista queda en el
   registro de accesos). La tabla de asistencias solo la edita quien tiene
@@ -595,7 +602,8 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
   tutores). La fila está pensada para añadir más datos (por ejemplo, permisos) (E-27).
 - El botón de documentación (icono de documento, «Ver documentación» al pasar el ratón)
   abre una ventana con dos pestañas: «Fichas de inscripción
-  (entregadas/obligatorias)» y «Circulares de actividades (n)». En las fichas, un resumen
+  (entregadas/obligatorias)» y «Documentos de actividades (n)» (circulares y, desde E-21,
+  autorizaciones de ausencia). En las fichas, un resumen
   («6 de 8 obligatorias entregadas · 1 por revisar · 1 a corregir»), una leyenda y una
   fila por documento: nombre, etiqueta de estado de color (Sin entregar, Por revisar,
   Revisado, A corregir) con su detalle, y botones de icono SVG con su nombre al pasar el
@@ -749,7 +757,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-11-roles.sql`, `2026-11-facturas-tablero.sql`, `2026-11-claves-foraneas.sql`,
 `2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
-nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20) y, cuando todo funcione,
+nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -831,6 +839,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-10 (E-21 autorización de ausencia por actividad)
+
+- Catálogo en dos grupos: fichas permanentes (`inscripcion`) y por actividad (`actividad`:
+  circular de participación y autorización de ausencia). Tabla `ausencias_evento`; entrega
+  desde la ventana del tutor o por un monitor, columna «Ausencia» en la vista de asistencia.
 
 ### 2026-12-10 (E-20 permisos de los educandos)
 

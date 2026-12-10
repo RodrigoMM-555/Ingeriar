@@ -312,9 +312,10 @@ CREATE TABLE IF NOT EXISTS registro_accesos (
 CREATE TABLE IF NOT EXISTS documentos_base (
     codigo VARCHAR(50) PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
-    -- participacion: la circular que se adjunta a los eventos (solo una activa).
-    -- inscripcion: fichas que el tutor entrega una vez por educando.
-    tipo ENUM('participacion', 'inscripcion') NOT NULL DEFAULT 'inscripcion',
+    -- inscripcion: fichas permanentes que el tutor entrega una vez por educando.
+    -- actividad (E-21): se entregan por evento: la circular de participación (código
+    -- «participacion», la que se adjunta a los eventos) y la autorización de ausencia.
+    tipo ENUM('inscripcion', 'actividad') NOT NULL DEFAULT 'inscripcion',
     archivo_plantilla VARCHAR(255) NULL,
     obligatorio BOOLEAN NOT NULL DEFAULT TRUE,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
@@ -362,15 +363,40 @@ CREATE TABLE IF NOT EXISTS educandos_permisos (
     FOREIGN KEY (actualizado_por) REFERENCES usuarios(id)
         ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
+
+-- E-21: autorización para ausentarse de una actividad. Se entrega por evento y educando
+-- (opcional, solo si asiste), junto a su circular de participación, y se revisa con el
+-- mismo flujo que documentos_educando. Se borra con la ronda vencida (E-16).
+CREATE TABLE IF NOT EXISTS ausencias_evento (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_evento INT UNSIGNED NOT NULL,
+    id_educando INT UNSIGNED NOT NULL,
+    archivo VARCHAR(255) NOT NULL,
+    subido_por INT UNSIGNED NULL,
+    fecha_subida DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado ENUM('pendiente', 'revisado', 'corregir') NOT NULL DEFAULT 'pendiente',
+    observaciones VARCHAR(255) NULL,
+    revisado_por INT UNSIGNED NULL,
+    revisado_en DATETIME NULL,
+    UNIQUE KEY unica_ausencia_evento (id_evento, id_educando),
+    FOREIGN KEY (id_evento) REFERENCES eventos(id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (id_educando) REFERENCES educandos(id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (subido_por) REFERENCES usuarios(id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    FOREIGN KEY (revisado_por) REFERENCES usuarios(id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
 INSERT IGNORE INTO documentos_base
     (codigo, nombre, tipo, archivo_plantilla, obligatorio, activo, orden)
 VALUES
-    ('participacion', 'Autorización de participación en actividades', 'participacion', NULL, FALSE, TRUE, 0),
+    ('participacion', 'Autorización de participación en actividades', 'actividad', NULL, FALSE, TRUE, 0),
     ('ficha_inscripcion', 'Ficha de inscripción en el grupo (menor de edad)', 'inscripcion', NULL, TRUE, TRUE, 10),
     ('ficha_sanitaria_menor', 'Ficha sanitaria (menor de edad)', 'inscripcion', NULL, TRUE, TRUE, 20),
     ('ficha_sanitaria_mayor', 'Ficha sanitaria (mayor de edad)', 'inscripcion', NULL, FALSE, TRUE, 30),
     ('exclusion_responsabilidad', 'Exclusión de responsabilidad', 'inscripcion', NULL, TRUE, TRUE, 40),
-    ('autorizacion_ausencia', 'Autorización para ausentarse de actividades', 'inscripcion', NULL, TRUE, TRUE, 50),
+    ('autorizacion_ausencia', 'Autorización para ausentarse de actividades', 'actividad', NULL, FALSE, TRUE, 50),
     ('autorizacion_imagen_menor', 'Autorización de uso de imagen (menor de edad)', 'inscripcion', NULL, TRUE, TRUE, 60),
     ('autorizacion_imagen_mayor', 'Autorización de uso de imagen (mayor de edad)', 'inscripcion', NULL, FALSE, TRUE, 70),
     ('autorizacion_whatsapp', 'Autorización para grupos de WhatsApp', 'inscripcion', NULL, TRUE, TRUE, 80),

@@ -219,6 +219,22 @@ function limpiarDatosPrueba(PDO $db): void
                 }
             }
         }
+        // E-21: autorizaciones de ausencia de los eventos de prueba.
+        if ($db->query("SHOW TABLES LIKE 'ausencias_evento'")->fetchColumn()) {
+            $ausencias = $db->prepare('SELECT archivo FROM ausencias_evento WHERE id_evento = ?');
+            $ausencias->execute([$evento]);
+            foreach ($ausencias->fetchAll(PDO::FETCH_COLUMN) as $archivo) {
+                $ruta = $base !== false ? realpath($base . '/' . $archivo) : false;
+                if ($ruta && str_starts_with($ruta, $base . DIRECTORY_SEPARATOR) && is_file($ruta)) {
+                    unlink($ruta);
+                    $carpeta = dirname($ruta);
+                    while ($carpeta !== $base && is_dir($carpeta) && count(scandir($carpeta)) === 2) {
+                        rmdir($carpeta);
+                        $carpeta = dirname($carpeta);
+                    }
+                }
+            }
+        }
         $fotos = $db->prepare('SELECT archivo FROM galeria_fotos WHERE id_evento = ?');
         $fotos->execute([$evento]);
         foreach ($fotos->fetchAll(PDO::FETCH_COLUMN) as $archivo) {
@@ -689,6 +705,11 @@ try {
     file_put_contents($baseDocumentosPruebas . $circularAntigua, "%PDF-1.4\n% prueba\n");
     $db->prepare("INSERT INTO educandos_asistencias (id_educando, id_evento, estado, archivo_entrega) VALUES (?, ?, 'si', ?)")
         ->execute([$educandoId, $eventoAntiguo, $circularAntigua]);
+    // E-21: y su autorización de ausencia, en la misma carpeta.
+    $ausenciaAntigua = dirname($circularAntigua) . '/ausencia-evento-' . $eventoAntiguo . '.pdf';
+    file_put_contents($baseDocumentosPruebas . $ausenciaAntigua, "%PDF-1.4\n% ausencia\n");
+    $db->prepare('INSERT INTO ausencias_evento (id_evento, id_educando, archivo) VALUES (?, ?, ?)')
+        ->execute([$eventoAntiguo, $educandoId, $ausenciaAntigua]);
     $fichaPermanente = $baseDocumentosPruebas . 'permanente/' . CARPETA_PRUEBAS . '/ficha.pdf';
     mkdir(dirname($fichaPermanente), 0770, true);
     file_put_contents($fichaPermanente, "%PDF-1.4\n% ficha\n");
@@ -715,17 +736,19 @@ try {
     prueba('RON-03', 'No se borra una ronda que no ha vencido → 400', fn() => esperar($admin->json('/api/superapi.php?ruta=conservacion_rondas', [
         'rondas' => [rondaActual()],
     ]), 400));
-    prueba('RON-04', 'Borrar la ronda vencida elimina su carpeta y sus asistencias, pero no el evento ni las fichas permanentes', function () use (
+    prueba('RON-04', 'Borrar la ronda vencida elimina su carpeta, sus asistencias y autorizaciones de ausencia, pero no el evento ni las fichas permanentes', function () use (
         $admin, $db, $eventoAntiguo, $baseDocumentosPruebas, $fichaPermanente
     ) {
         $respuesta = $admin->json('/api/superapi.php?ruta=conservacion_rondas', ['rondas' => [RONDA_ANTIGUA_PRUEBAS, rondaActual()]]);
         $asistencias = (int) $db->query("SELECT COUNT(*) FROM educandos_asistencias WHERE id_evento = {$eventoAntiguo}")->fetchColumn();
+        $ausencias = (int) $db->query("SELECT COUNT(*) FROM ausencias_evento WHERE id_evento = {$eventoAntiguo}")->fetchColumn();
         $evento = (bool) $db->query("SELECT 1 FROM eventos WHERE id = {$eventoAntiguo}")->fetchColumn();
         $fallos = array_filter([
             esperar($respuesta, 200) === true ? null : 'código ' . $respuesta['codigo'],
             ($respuesta['json']['rondas'] ?? null) === [RONDA_ANTIGUA_PRUEBAS] ? null : 'solo debía borrar la ronda vencida',
             is_dir($baseDocumentosPruebas . RONDA_ANTIGUA_PRUEBAS) ? 'la carpeta de la ronda sigue' : null,
             $asistencias === 0 ? null : 'quedan asistencias',
+            $ausencias === 0 ? null : 'quedan autorizaciones de ausencia (E-21)',
             $evento ? null : 'se ha borrado el evento',
             is_file($fichaPermanente) ? null : 'se ha borrado la ficha permanente',
         ]);
@@ -1592,6 +1615,110 @@ try {
             rmdir(dirname($base . $archivos[0]));
         }
         return esperar($respuesta, 200) === true && $antes === 4 && $despues === 0 ?: json_encode([$respuesta['texto'], $antes, $despues]);
+    });
+
+    echo "\nAutorización de ausencia por actividad (E-21)\n";
+    // Evento de la tropa sin circular y con el plazo abierto: la autorización también se
+    // ofrece sin circular. Y otro ya pasado de esta ronda (el educando ya es de tropa), con
+    // el plazo cerrado.
+    $eventoAusencia = crearEvento($db, 'Prueba automática ausencia', 'tropa', '2027-06-19', [36500, 0]);
+    $eventoAusenciaCerrado = crearEvento($db, 'Prueba automática ausencia cerrada', 'tropa', '2026-11-14', [7, 0]);
+    $db->prepare("INSERT INTO educandos_asistencias (id_educando, id_evento, estado) VALUES (?, ?, 'si')")
+        ->execute([$educandoId, $eventoAusenciaCerrado]);
+    $subirAusencia = fn(ClienteHttp $cliente, int $evento, int $educando) =>
+        $cliente->post("/api/archivo.php?tipo=ausencia&evento={$evento}&educando={$educando}", [
+            'archivo' => new CURLFile($imagen, 'image/png', 'ausencia.png'),
+        ]);
+    $revisarAusencia = fn(ClienteHttp $cliente, string $estado, string $observaciones = '') =>
+        $cliente->post('/api/documentos.php?accion=revisar_ausencia', [
+            'evento' => $eventoAusencia, 'educando' => $educandoId, 'estado' => $estado, 'observaciones' => $observaciones,
+        ]);
+    $filaAusencia = function (int $evento) use ($scouter, $vistaAsistencia, $educandoId) {
+        $respuesta = $vistaAsistencia($scouter, $evento)['json'] ?? [];
+        $fila = array_values(array_filter((array) ($respuesta['educandos'] ?? []),
+            fn($educando) => (int) $educando['id'] === $educandoId))[0] ?? null;
+        return [$fila, $respuesta['ausencia_disponible'] ?? null];
+    };
+    $archivoAusencia = function (int $evento) use ($db, $educandoId): string {
+        $consulta = $db->prepare('SELECT archivo FROM ausencias_evento WHERE id_evento = ? AND id_educando = ?');
+        $consulta->execute([$evento, $educandoId]);
+        return (string) $consulta->fetchColumn();
+    };
+    prueba('AUS-01', 'El catálogo tiene dos grupos y la autorización ya no está entre las fichas permanentes', function () use ($admin, $estadoDocumentos, $tutor, $educandoId) {
+        $tipos = array_column((array) ($admin->get('/api/documentos.php?accion=plantillas&todos=1')['json'] ?? []), 'tipo', 'codigo');
+        $fichas = array_column((array) ($estadoDocumentos($tutor, $educandoId)['json']['documentos'] ?? []), 'codigo');
+        return ($tipos['participacion'] ?? null) === 'actividad' && ($tipos['autorizacion_ausencia'] ?? null) === 'actividad'
+            && ($tipos['ficha_inscripcion'] ?? null) === 'inscripcion'
+            && !in_array('autorizacion_ausencia', $fichas, true) && !in_array('participacion', $fichas, true)
+            ?: json_encode([$tipos, $fichas]);
+    });
+    prueba('AUS-02', 'La circular de participación sigue sin poder desactivarse → 400', fn() => esperar($documentosApi($admin, 'guardar_plantilla',
+        ['codigo' => 'participacion', 'nombre' => 'Autorización de participación en actividades', 'activo' => '0']), 400));
+    prueba('AUS-03', 'Si el educando no asiste, no se entrega → 409', fn() => esperar($subirAusencia($tutor, $eventoAusencia, $educandoId), 409));
+    prueba('AUS-04', 'El tutor la entrega (también sin circular) y va a la carpeta del educando en la ronda del evento', function () use ($tutor, $subirAusencia, $eventoAusencia, $educandoId, $filaAusencia, $archivoAusencia) {
+        $tutor->json('/api/superapi.php?ruta=asistencia_tutor', ['evento' => $eventoAusencia, 'educando' => $educandoId, 'estado' => 'si']);
+        $respuesta = $subirAusencia($tutor, $eventoAusencia, $educandoId);
+        [$fila, $disponible] = $filaAusencia($eventoAusencia);
+        $partes = explode('/', $archivoAusencia($eventoAusencia));
+        $delTutor = array_values(array_filter(
+            (array) ($tutor->get('/api/superapi.php?ruta=asistencia_tutor&evento=' . $eventoAusencia)['json'] ?? []),
+            fn($asistencia) => (int) $asistencia['educando_id'] === $educandoId))[0] ?? null;
+        return esperar($respuesta, 200) === true && ($fila['ausencia'] ?? null) === 'pendiente' && $disponible === true
+            && count($partes) === 4 && $partes[0] === rondaActual(new DateTimeImmutable('2027-06-19')) && $partes[1] === 'tropa'
+            && str_starts_with($partes[3], 'ausencia-evento-' . $eventoAusencia . '-')
+            && ($delTutor['estado_ausencia'] ?? null) === 'pendiente' && ($delTutor['ausencia_disponible'] ?? null) === true
+            ?: json_encode([$respuesta['texto'], $fila, $partes, $delTutor]);
+    });
+    prueba('AUS-05', 'El tutor no la entrega para otro educando → 403', fn() => esperar($subirAusencia($tutor, $eventoAusencia, $educandoAjenoId), 403));
+    prueba('AUS-06', 'Se puede entregar otra para otro evento', function () use ($tutor, $subirAusencia, $eventoRevision, $educandoId, $db) {
+        $respuesta = $subirAusencia($tutor, $eventoRevision, $educandoId);
+        $total = (int) $db->query("SELECT COUNT(*) FROM ausencias_evento WHERE id_educando = {$educandoId}")->fetchColumn();
+        return esperar($respuesta, 200) === true && $total === 2 ?: json_encode([$respuesta['texto'], $total]);
+    });
+    prueba('AUS-07', 'Fuera de plazo el tutor no la entrega (409), pero un monitor sí', function () use ($tutor, $scouter, $subirAusencia, $eventoAusenciaCerrado, $educandoId) {
+        $delTutor = $subirAusencia($tutor, $eventoAusenciaCerrado, $educandoId)['codigo'];
+        $delMonitor = $subirAusencia($scouter, $eventoAusenciaCerrado, $educandoId);
+        return $delTutor === 409 && esperar($delMonitor, 200) === true ?: json_encode([$delTutor, $delMonitor['texto']]);
+    });
+    prueba('AUS-08', 'Un tutor no la revisa (403); corregir exige decir qué (400); el monitor la marca correcta', function () use ($tutor, $scouter, $revisarAusencia, $filaAusencia, $eventoAusencia) {
+        $tutorCodigo = $revisarAusencia($tutor, 'revisado')['codigo'];
+        $sinTexto = $revisarAusencia($scouter, 'corregir', ' ')['codigo'];
+        $corregir = $revisarAusencia($scouter, 'corregir', 'Falta la fecha')['codigo'];
+        [$filaCorregir] = $filaAusencia($eventoAusencia);
+        $correcta = $revisarAusencia($scouter, 'revisado')['codigo'];
+        [$fila] = $filaAusencia($eventoAusencia);
+        return $tutorCodigo === 403 && $sinTexto === 400 && $corregir === 200 && $correcta === 200
+            && ($filaCorregir['observaciones_ausencia'] ?? null) === 'Falta la fecha' && ($fila['ausencia'] ?? null) === 'revisado'
+            ?: json_encode([$tutorCodigo, $sinTexto, $corregir, $correcta, $filaCorregir, $fila]);
+    });
+    prueba('AUS-09', 'Volver a entregarla la deja por revisar y borra el archivo anterior', function () use ($tutor, $subirAusencia, $eventoAusencia, $educandoId, $filaAusencia, $archivoAusencia) {
+        $anterior = __DIR__ . '/../../storage/documentos/' . $archivoAusencia($eventoAusencia);
+        $respuesta = $subirAusencia($tutor, $eventoAusencia, $educandoId);
+        [$fila] = $filaAusencia($eventoAusencia);
+        return esperar($respuesta, 200) === true && !is_file($anterior) && ($fila['ausencia'] ?? null) === 'pendiente'
+            ?: json_encode([$respuesta['texto'], is_file($anterior), $fila]);
+    });
+    prueba('AUS-10', 'El monitor la ve y el acceso queda registrado; un tutor no ve la de otro educando (403)', function () use ($scouter, $tutor, $eventoAusencia, $educandoId, $educandoAjenoId, $registros) {
+        $antes = $registros('ausencia', 'scouter');
+        $ver = $scouter->get("/api/archivo.php?tipo=ausencia&evento={$eventoAusencia}&educando={$educandoId}");
+        $ajena = $tutor->get("/api/archivo.php?tipo=ausencia&evento={$eventoAusencia}&educando={$educandoAjenoId}")['codigo'];
+        return esperar($ver, 200) === true && $registros('ausencia', 'scouter') === $antes + 1 && $ajena === 403
+            ?: json_encode([$ver['codigo'], $antes, $registros('ausencia', 'scouter'), $ajena]);
+    });
+    prueba('AUS-11', 'La ventana de documentación del educando incluye sus autorizaciones de ausencia', function () use ($scouter, $educandoId, $eventoAusencia) {
+        $documentos = (array) ($scouter->get('/api/superapi.php?ruta=educando_documentos&educando=' . $educandoId)['json'] ?? []);
+        $ausencias = array_filter($documentos, fn($documento) => ($documento['tipo'] ?? '') === 'ausencia'
+            && (int) $documento['evento_id'] === $eventoAusencia);
+        return count($ausencias) === 1 ?: json_encode($documentos);
+    });
+    prueba('AUS-12', 'Si el administrador la desactiva, deja de ofrecerse y no se entrega (409)', function () use ($admin, $tutor, $documentosApi, $subirAusencia, $eventoAusencia, $educandoId, $filaAusencia) {
+        $nombre = 'Autorización para ausentarse de actividades';
+        $desactivar = $documentosApi($admin, 'guardar_plantilla', ['codigo' => 'autorizacion_ausencia', 'nombre' => $nombre, 'activo' => '0']);
+        $subida = $subirAusencia($tutor, $eventoAusencia, $educandoId)['codigo'];
+        [, $disponible] = $filaAusencia($eventoAusencia);
+        $activar = $documentosApi($admin, 'guardar_plantilla', ['codigo' => 'autorizacion_ausencia', 'nombre' => $nombre, 'activo' => '1']);
+        return esperar($desactivar, 200) === true && $subida === 409 && $disponible === false && esperar($activar, 200) === true
+            ?: json_encode([$desactivar['texto'], $subida, $disponible, $activar['texto']]);
     });
 
     echo "\nCopias de seguridad desde la web (E-12)\n";

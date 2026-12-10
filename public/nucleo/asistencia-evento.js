@@ -31,6 +31,8 @@ class IngeriarAsistenciaEvento {
         seccion.replaceChildren();
         const evento = datos.evento;
         this.permisos = datos.permisos || {};
+        // E-21: columna de la autorización de ausencia, si el grupo la usa.
+        this.conAusencia = Boolean(datos.ausencia_disponible);
 
         // Cabecera como la de las demás vistas (.cabecera-tabla): volver y título a la
         // izquierda, exportación a la derecha y la misma separación con lo que va debajo.
@@ -77,7 +79,7 @@ class IngeriarAsistenciaEvento {
         // Mismo buscador y orden que las tablas generales (IngeriarTablaComun). El filtro de
         // sección de la gráfica se suma al del buscador.
         const textos = {nombre: "Nombre", apellidos: "Apellidos", seccion: "Sección",
-            asistencia: "Asistencia", circular: "Circular"};
+            asistencia: "Asistencia", circular: "Circular", ausencia: "Ausencia"};
         const {controles, selector, buscador} = IngeriarTablaComun.crearControlesFiltro(
             nombres.map((clave) => [clave, textos[clave]])
         );
@@ -173,6 +175,12 @@ class IngeriarAsistenciaEvento {
             columnas.push("Circular");
             nombres.push("circular");
         }
+        // E-21: va antes de «Acciones» para que el orden de las celdas coincida con el de
+        // las columnas del buscador; sus iconos van en su propia celda.
+        if (this.conAusencia) {
+            columnas.push("Ausencia");
+            nombres.push("ausencia");
+        }
         // Iconos para abrir, descargar y revisar cada circular: no se exportan ni se imprimen.
         const conAcciones = evento.circular && (this.permisos.ver_circulares || this.permisos.revisar_circulares);
         const cabecera = tabla.createTHead().insertRow();
@@ -216,8 +224,13 @@ class IngeriarAsistenciaEvento {
                         celda.className = "estado-asistencia-" + educando.asistencia;
                     }
                 });
-                if (evento.circular) {
-                    const celdaCircular = fila.insertCell();
+                const celdaCircular = evento.circular ? fila.insertCell() : null;
+                if (this.conAusencia) {
+                    const celdaAusencia = fila.insertCell();
+                    const pintarAusencia = () => this.pintarAusencia(celdaAusencia, evento, educando, pintarAusencia);
+                    pintarAusencia();
+                }
+                if (celdaCircular) {
                     const celdaAcciones = conAcciones ? fila.insertCell() : null;
                     const pintar = () => {
                         this.pintarCircular(celdaCircular, educando);
@@ -288,6 +301,86 @@ class IngeriarAsistenciaEvento {
                     }
                 }));
             });
+        }
+    }
+
+    // E-21: autorización de ausencia (opcional). Estado (se exporta) e iconos para verla,
+    // descargarla, entregarla en nombre de la familia y revisarla (no se exportan). Todas las
+    // filas tienen los mismos huecos de icono, para que queden alineados.
+    pintarAusencia(celda, evento, educando, repintar) {
+        celda.replaceChildren();
+        celda.className = "celda-ausencia";
+        const textos = {pendiente: "Por revisar", revisado: "Correcta", corregir: "A corregir"};
+        const estado = document.createElement("span");
+        estado.className = educando.ausencia ? "circular-" + educando.ausencia : "";
+        estado.textContent = textos[educando.ausencia] || "—";
+        celda.appendChild(estado);
+        if (educando.ausencia === "corregir" && educando.observaciones_ausencia) {
+            const observaciones = document.createElement("small");
+            observaciones.className = "observaciones-circular";
+            observaciones.textContent = educando.observaciones_ausencia;
+            celda.append(" ", observaciones);
+        }
+        const iconos = document.createElement("span");
+        iconos.className = "iconos-ausencia no-exportar";
+        const asiste = educando.asistencia === "si";
+        const entregada = asiste && Boolean(educando.ausencia);
+        const nombre = educando.nombre + " " + educando.apellidos;
+        const hueco = () => {
+            const vacio = document.createElement("span");
+            vacio.className = "hueco-icono";
+            return vacio;
+        };
+        const url = "api/archivo.php?tipo=ausencia&evento=" + encodeURIComponent(evento.id) +
+            "&educando=" + encodeURIComponent(educando.id);
+        if (this.permisos.ver_circulares) {
+            if (entregada) {
+                const ver = this.documentos.enlaceIcono("ver", "Ver la autorización de ausencia de " + nombre, url);
+                ver.target = "_blank";
+                ver.rel = "noopener";
+                const descargar = this.documentos.enlaceIcono("descargar", "Descargar la autorización de ausencia de " + nombre, url);
+                descargar.download = "";
+                iconos.append(ver, descargar);
+            } else {
+                iconos.append(hueco(), hueco());
+            }
+        }
+        if (this.permisos.subir_ausencias) {
+            iconos.appendChild(asiste
+                ? this.documentos.crearBotonSubirArchivo(
+                    (entregada ? "Sustituir" : "Entregar") + " la autorización de ausencia de " + nombre,
+                    (archivo) => this.documentos.subirAusencia(evento.id, educando.id, archivo).then(() => {
+                        educando.ausencia = "pendiente";
+                        educando.observaciones_ausencia = null;
+                        repintar();
+                    })
+                )
+                : hueco());
+        }
+        if (this.permisos.revisar_circulares) {
+            ["revisado", "corregir"].forEach((estadoRevision) => {
+                iconos.appendChild(entregada ? this.documentos.crearBotonRevision(estadoRevision, {
+                    nombre: "autorización de ausencia de " + nombre,
+                    estadoActual: educando.ausencia,
+                    observacionesActuales: educando.observaciones_ausencia,
+                    enviar: (estadoNuevo, observaciones) => {
+                        const datos = new FormData();
+                        datos.append("evento", evento.id);
+                        datos.append("educando", educando.id);
+                        datos.append("estado", estadoNuevo);
+                        datos.append("observaciones", observaciones);
+                        return this.utilidades.enviarFormulario("api/documentos.php?accion=revisar_ausencia", datos)
+                            .then(() => {
+                                educando.ausencia = estadoNuevo;
+                                educando.observaciones_ausencia = estadoNuevo === "corregir" ? observaciones.trim() : null;
+                                repintar();
+                            });
+                    }
+                }) : hueco());
+            });
+        }
+        if (iconos.children.length) {
+            celda.appendChild(iconos);
         }
     }
 

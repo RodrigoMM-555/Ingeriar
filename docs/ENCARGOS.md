@@ -238,6 +238,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: el tutor descarga las plantillas y sube los documentos de sus educandos (no de otros); el monitor los ve y
   los revisa; el administrador cambia las plantillas; volver a subir deja el documento pendiente; pruebas automáticas nuevas.
 - Nota (2026-11-23): `autorizacion_ausencia` sale de las fichas permanentes; pasa a entregarse por evento (E-21).
+- Cambio (E-21, 2026-12-10, decisión del usuario): el catálogo queda en dos grupos, fichas permanentes (`inscripcion`) y
+  documentos por actividad (`actividad`). La circular de participación pasa a `actividad` y se reconoce por su código
+  (`participacion`); el tipo `participacion` desaparece.
 - Estado: fusionado (rama `feat/E-14-documentacion`)
 
 ## E-15 · Inventario visual con arrastrar y soltar
@@ -386,7 +389,16 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Sección: la del propio educando (como en E-16). No existe «la sección de un evento con varias».
   - Hace falta una migración que ponga `activo = FALSE` en `autorizacion_ausencia` en las bases ya instaladas, porque
     `INSERT IGNORE` no cambia filas existentes; también se cambian `schema.sql` y `semillas/documentos-base.sql`.
-- Estado: pendiente
+- Decisiones del usuario (2026-12-10):
+  - **Cambia lo anterior:** en lugar de desactivarla (un documento inactivo no deja descargar su plantilla), el catálogo
+    tiene un tipo nuevo, `actividad`, con la autorización de ausencia y también la circular de participación. Configuración
+    los muestra en dos grupos: «Fichas permanentes» y «Por actividad». La autorización se puede desactivar ahí y entonces
+    deja de ofrecerse. Las entregas antiguas como ficha se conservan.
+  - El monitor también la entrega, en nombre de la familia y también fuera de plazo.
+  - Solo se entrega si el educando asiste. Si la respuesta pasa a «No», se conserva pero no se muestra.
+  - No entra en el ZIP de circulares.
+  - Sale en la ventana de documentación del educando, pestaña «Documentos de actividades».
+- Estado: hecho (rama `feat/E-21-ausencia-por-actividad`, sin fusionar). Migración `2026-12-ausencia-por-actividad.sql`.
 
 ## E-22 · Vista de monitores del evento y ZIP de circulares por sección
 - Requisitos: RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (control de

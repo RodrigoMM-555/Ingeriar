@@ -2226,6 +2226,43 @@ body.modal-abierto{
     color:#d97706;
 }
 
+/* E-21: autorización de ausencia en la ventana del tutor, debajo de la circular */
+.entrega-ausencia{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px 10px;
+    margin-top:10px;
+    padding-top:8px;
+    border-top:1px dashed var(--color_borde);
+}
+
+.entrega-ausencia strong{
+    flex-basis:100%;
+    font-size:13px;
+}
+
+.entrega-ausencia .revision-circular{
+    flex-basis:100%;
+    margin:0;
+}
+
+/* E-21: columna «Ausencia» de la vista de asistencia: estado y, debajo, los iconos con
+   huecos fijos para que queden alineados en todas las filas */
+.celda-ausencia{
+    white-space:nowrap;
+}
+
+.celda-ausencia .observaciones-circular{
+    white-space:normal;
+}
+
+.iconos-ausencia{
+    display:flex;
+    gap:4px;
+    margin-top:4px;
+}
+
 
 /* ==================== DASHBOARD ==================== */
 
@@ -2814,6 +2851,20 @@ body.modal-abierto{
 .boton-archivo.cargando{
     opacity:.6;
     pointer-events:none;
+}
+
+.subtitulo-plantillas{
+    margin:16px 0 0;
+    padding-bottom:6px;
+    color:var(--color_secundario);
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    border-bottom:2px solid var(--color_borde);
+}
+
+.subtitulo-plantillas:first-child{
+    margin-top:0;
 }
 
 .fila-plantilla{

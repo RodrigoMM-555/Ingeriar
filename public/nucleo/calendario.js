@@ -500,64 +500,21 @@ class IngeriarCalendario {
                 const entrega = document.createElement("td");
                 const actualizarEntrega = () => {
                     entrega.replaceChildren();
-                    if (!evento.circular || asistencia.estado !== "si") {
-                        entrega.textContent = evento.circular
+                    // E-21: la autorización de ausencia es opcional y también se ofrece en
+                    // los eventos sin circular, siempre que el educando asista.
+                    const conAusencia = Boolean(asistencia.ausencia_disponible);
+                    if (asistencia.estado !== "si" || (!evento.circular && !conAusencia)) {
+                        entrega.textContent = evento.circular || conAusencia
                             ? "No requiere entrega" : "Sin circular";
                         return;
                     }
                     if (evento.circular) {
-                        const descarga = document.createElement("a");
-                        descarga.href = "api/archivo.php?tipo=circular&evento=" + evento.id;
-                        descarga.textContent = "Descargar circular";
-                        descarga.target = "_blank";
-                        entrega.appendChild(descarga);
+                        this.pintarEntregaCircular(entrega, evento, asistencia, eventoPasado, actualizarEntrega);
                     }
-                    const subida = document.createElement("input");
-                    subida.type = "file";
-                    subida.accept = ".pdf,.jpg,.jpeg,.png,.docx";
-                    subida.disabled = eventoPasado;
-                    subida.addEventListener("change", () => {
-                        if (!subida.files[0]) {
-                            return;
-                        }
-                        const datos = new FormData();
-                        datos.append("archivo", subida.files[0]);
-                        fetch(
-                            "api/archivo.php?tipo=entrega&evento=" +
-                            evento.id + "&educando=" + asistencia.educando_id,
-                            {method: "POST", body: datos}
-                        ).then((respuesta) => {
-                            if (!respuesta.ok) {
-                                return respuesta.text().then((mensaje) => {
-                                    throw new Error(mensaje);
-                                });
-                            }
-
-                            asistencia.archivo_entrega = true;
-                            // E-22: una circular nueva vuelve a estar pendiente de revisar.
-                            asistencia.estado_circular = "pendiente";
-                            asistencia.observaciones_circular = null;
-                            actualizarEntrega();
-                        }).catch((error) => {
-                            entrega.append(" " + error.message);
-                        });
-                    });
-                    entrega.append(subida);
-                    if (asistencia.archivo_entrega) {
-                        const archivo = document.createElement("a");
-                        archivo.href = "api/archivo.php?tipo=entrega&evento=" +
-                            evento.id + "&educando=" + asistencia.educando_id;
-                        archivo.textContent = " Ver entrega";
-                        archivo.target = "_blank";
-                        entrega.appendChild(archivo);
-                        // E-22 (parte 2): resultado de la revisión del monitor.
-                        const revision = document.createElement("p");
-                        revision.className = "revision-circular revision-circular-" + asistencia.estado_circular;
-                        revision.textContent = {
-                            revisado: "Circular correcta",
-                            corregir: "A corregir: " + (asistencia.observaciones_circular || ""),
-                        }[asistencia.estado_circular] || "Pendiente de revisar";
-                        entrega.appendChild(revision);
+                    if (conAusencia) {
+                        entrega.appendChild(
+                            this.crearEntregaAusencia(evento, asistencia, eventoPasado, actualizarEntrega)
+                        );
                     }
                 };
                 actualizarEntrega();
@@ -565,6 +522,115 @@ class IngeriarCalendario {
                 cuerpo.appendChild(fila);
             });
         });
+    }
+
+    // La circular de participación en la ventana del tutor: plantilla, subida, enlace a la
+    // entregada y resultado de la revisión del monitor (E-22).
+    pintarEntregaCircular(entrega, evento, asistencia, eventoPasado, actualizarEntrega) {
+        const descarga = document.createElement("a");
+        descarga.href = "api/archivo.php?tipo=circular&evento=" + evento.id;
+        descarga.textContent = "Descargar circular";
+        descarga.target = "_blank";
+        entrega.appendChild(descarga);
+        const subida = document.createElement("input");
+        subida.type = "file";
+        subida.accept = ".pdf,.jpg,.jpeg,.png,.docx";
+        subida.disabled = eventoPasado;
+        subida.addEventListener("change", () => {
+            if (!subida.files[0]) {
+                return;
+            }
+            const datos = new FormData();
+            datos.append("archivo", subida.files[0]);
+            fetch(
+                "api/archivo.php?tipo=entrega&evento=" +
+                evento.id + "&educando=" + asistencia.educando_id,
+                {method: "POST", body: datos}
+            ).then((respuesta) => {
+                if (!respuesta.ok) {
+                    return respuesta.text().then((mensaje) => {
+                        throw new Error(mensaje);
+                    });
+                }
+
+                asistencia.archivo_entrega = true;
+                // E-22: una circular nueva vuelve a estar pendiente de revisar.
+                asistencia.estado_circular = "pendiente";
+                asistencia.observaciones_circular = null;
+                actualizarEntrega();
+            }).catch((error) => {
+                entrega.append(" " + error.message);
+            });
+        });
+        entrega.append(subida);
+        if (asistencia.archivo_entrega) {
+            const archivo = document.createElement("a");
+            archivo.href = "api/archivo.php?tipo=entrega&evento=" +
+                evento.id + "&educando=" + asistencia.educando_id;
+            archivo.textContent = " Ver entrega";
+            archivo.target = "_blank";
+            entrega.appendChild(archivo);
+            // E-22 (parte 2): resultado de la revisión del monitor.
+            const revision = document.createElement("p");
+            revision.className = "revision-circular revision-circular-" + asistencia.estado_circular;
+            revision.textContent = {
+                revisado: "Circular correcta",
+                corregir: "A corregir: " + (asistencia.observaciones_circular || ""),
+            }[asistencia.estado_circular] || "Pendiente de revisar";
+            entrega.appendChild(revision);
+        }
+    }
+
+    // E-21: autorización para ausentarse de la actividad (opcional). Plantilla en blanco,
+    // subida dentro del plazo, enlace a la entregada y resultado de la revisión.
+    crearEntregaAusencia(evento, asistencia, eventoPasado, actualizarEntrega) {
+        const bloque = document.createElement("div");
+        bloque.className = "entrega-ausencia";
+        const titulo = document.createElement("strong");
+        titulo.textContent = "Autorización de ausencia (opcional)";
+        const plantilla = document.createElement("a");
+        plantilla.href = "api/documentos.php?accion=plantilla&codigo=autorizacion_ausencia";
+        plantilla.textContent = "Descargar en blanco";
+        plantilla.target = "_blank";
+        const subida = document.createElement("input");
+        subida.type = "file";
+        subida.accept = ".pdf,.jpg,.jpeg,.png,.docx";
+        subida.disabled = eventoPasado;
+        subida.setAttribute("aria-label", "Entregar la autorización de ausencia de " + asistencia.nombre);
+        subida.addEventListener("change", () => {
+            if (!subida.files[0]) {
+                return;
+            }
+            const datos = new FormData();
+            datos.append("archivo", subida.files[0]);
+            this.utilidades.enviarArchivo("api/archivo.php?tipo=ausencia&evento=" + evento.id +
+                "&educando=" + asistencia.educando_id, datos)
+                .then(() => {
+                    // Una autorización nueva vuelve a estar pendiente de revisar.
+                    asistencia.estado_ausencia = "pendiente";
+                    asistencia.observaciones_ausencia = null;
+                    actualizarEntrega();
+                })
+                .catch((error) => {
+                    bloque.append(" " + error.message);
+                });
+        });
+        bloque.append(titulo, plantilla, subida);
+        if (asistencia.estado_ausencia) {
+            const archivo = document.createElement("a");
+            archivo.href = "api/archivo.php?tipo=ausencia&evento=" +
+                evento.id + "&educando=" + asistencia.educando_id;
+            archivo.textContent = "Ver autorización";
+            archivo.target = "_blank";
+            const revision = document.createElement("p");
+            revision.className = "revision-circular revision-circular-" + asistencia.estado_ausencia;
+            revision.textContent = {
+                revisado: "Autorización correcta",
+                corregir: "A corregir: " + (asistencia.observaciones_ausencia || ""),
+            }[asistencia.estado_ausencia] || "Pendiente de revisar";
+            bloque.append(archivo, revision);
+        }
+        return bloque;
     }
 
     formatearFechaEvento(valor) {
