@@ -21,10 +21,11 @@ Añadir las entradas nuevas arriba. Formato:
   Ahora cada ubicación de dentro se une a la de arriba con líneas como una ruta de carpetas: ├ para las que tienen
   hermanas debajo, └ para la última y │ bajando hasta la siguiente hermana. El primer nivel va sin líneas.
 - Archivos creados o modificados: `public/estilo.css` (sección del inventario), `public/index.html`,
-  `public/login.html`, `public/instalador.html` (versión `?v=20261210a`), `noteas.md`, `docs/ENCARGOS.md`.
+  `public/login.html`, `public/instalador.html` (versión `?v=20261210b`), `noteas.md`, `docs/ENCARGOS.md`.
 - Decisiones técnicas y motivo: solo CSS, sin tocar `inventario.js`. Cada `li` interior dibuja con `::before` la
   línea vertical (salvo el último) y su `.nodo-ubicacion` dibuja el codo hasta el 50 % de su altura, así queda
-  centrado aunque cambie la altura de la fila. Color `--color_borde`, que sigue al tema.
+  centrado aunque cambie la altura de la fila. Color: mezcla a partes iguales de `--color_borde` y
+  `--color_secundario` (con solo el borde apenas se veían), así sigue al tema claro y al oscuro.
 - Requisitos que cubre (RF/RNF): RF-06, RNF-06.
 - Cómo probarlo (pasos): Inventario → vista Tabla, con ubicaciones de dos o tres niveles; comprobar ├ y └ y que la
   línea vertical se corta en la última hermana.

@@ -3689,6 +3689,7 @@ tr.fila-baja td{
    no) y su fila dibuja el codo hasta la mitad de su altura: sobre la vertical forma la ├,
    y en la última hermana, la └. */
 .arbol-ubicaciones .arbol-ubicaciones > li{
+    --linea-arbol:color-mix(in srgb,var(--color_borde),var(--color_secundario) 50%);
     position:relative;
 }
 
@@ -3698,7 +3699,7 @@ tr.fila-baja td{
     top:0;
     bottom:0;
     left:-8px;
-    border-left:1px solid var(--color_borde);
+    border-left:1px solid var(--linea-arbol);
 }
 
 .arbol-ubicaciones .arbol-ubicaciones > li > .nodo-ubicacion{
@@ -3712,8 +3713,8 @@ tr.fila-baja td{
     left:-8px;
     width:12px;
     height:50%;
-    border-left:1px solid var(--color_borde);
-    border-bottom:1px solid var(--color_borde);
+    border-left:1px solid var(--linea-arbol);
+    border-bottom:1px solid var(--linea-arbol);
 }
 
 .nodo-ubicacion{
