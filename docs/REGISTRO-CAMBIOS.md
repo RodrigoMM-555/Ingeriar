@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-10 · E-15 (ajuste) · Árbol de ubicaciones con líneas de ruta de carpetas
+- Rama / commit: `feat/E-15-arbol-con-lineas`
+- Qué se ha hecho: en la vista Tabla del inventario, el árbol de ubicaciones solo se distinguía por la sangría.
+  Ahora cada ubicación de dentro se une a la de arriba con líneas como una ruta de carpetas: ├ para las que tienen
+  hermanas debajo, └ para la última y │ bajando hasta la siguiente hermana. El primer nivel va sin líneas.
+- Archivos creados o modificados: `public/estilo.css` (sección del inventario), `public/index.html`,
+  `public/login.html`, `public/instalador.html` (versión `?v=20261210a`), `noteas.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: solo CSS, sin tocar `inventario.js`. Cada `li` interior dibuja con `::before` la
+  línea vertical (salvo el último) y su `.nodo-ubicacion` dibuja el codo hasta el 50 % de su altura, así queda
+  centrado aunque cambie la altura de la fila. Color `--color_borde`, que sigue al tema.
+- Requisitos que cubre (RF/RNF): RF-06, RNF-06.
+- Cómo probarlo (pasos): Inventario → vista Tabla, con ubicaciones de dos o tres niveles; comprobar ├ y └ y que la
+  línea vertical se corta en la última hermana.
+- Impacto en la memoria (apartados que habría que revisar): ninguno (si hay captura del inventario, se puede renovar).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-09 · E-22 (ajuste) · El botón de ZIP se ve siempre, con el motivo si no se puede usar
 - Rama / commit: `feat/E-22-zip-visible`
 - Qué se ha hecho: el usuario no veía el botón porque solo aparecía si el evento llevaba circular, y desde que los
