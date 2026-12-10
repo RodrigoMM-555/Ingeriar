@@ -8,6 +8,8 @@
 //   ver                GET   abre un documento entregado (&id=)
 //   subir              POST  entrega un documento (id_educando, codigo, archivo)
 //   revisar            POST  un monitor lo marca revisado o a corregir (id, estado, observaciones)
+//                            E-20: si el documento recoge permisos, al marcarlo correcto
+//                            exige permisos[codigo] = si | no para cada uno
 //   revisar_circular   POST  lo mismo con la circular de un evento (evento, educando, estado, observaciones)
 //   guardar_plantilla  POST  el administrador crea o cambia un documento base y su plantilla
 //
@@ -21,6 +23,7 @@ require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../auth/registro.php';
 require_once __DIR__ . '/comun.php';
 require_once __DIR__ . '/../dominio/Educando.php';
+require_once __DIR__ . '/../dominio/PermisoEducando.php';
 
 const FORMATOS_DOCUMENTO = [
     'application/pdf' => 'pdf',
@@ -167,6 +170,8 @@ switch ($accion) {
              ORDER BY b.orden, b.nombre"
         );
         $stmt->execute([$educandoId]);
+        // E-20: valor actual de los permisos, para rellenar el panel al revisar.
+        $permisosEducando = PermisoEducando::deEducando($db, $educandoId);
         $documentos = [];
         foreach ($stmt->fetchAll() as $fila) {
             $documentos[] = [
@@ -174,6 +179,12 @@ switch ($accion) {
                 'nombre' => $fila['nombre'],
                 'obligatorio' => (bool) $fila['obligatorio'],
                 'tiene_plantilla' => (bool) $fila['tiene_plantilla'],
+                // Permisos que recoge este documento y su valor actual (puede venir de otro).
+                'permisos' => array_map(fn($codigo) => [
+                    'codigo' => $codigo,
+                    'nombre' => PermisoEducando::NOMBRES[$codigo],
+                    'concedido' => $permisosEducando[$codigo]['concedido'],
+                ], PermisoEducando::delDocumento($fila['codigo'])),
                 'entrega' => $fila['id'] === null ? null : [
                     'id' => (int) $fila['id'],
                     'fecha_subida' => $fila['fecha_subida'],
@@ -261,15 +272,33 @@ switch ($accion) {
     case 'revisar':
         exigirPermiso('documentos.revisar');
         [$estado, $observaciones] = datosRevision();
-        $stmt = $db->prepare(
+        $entregaStmt = $db->prepare('SELECT id_educando, codigo_documento FROM documentos_educando WHERE id = ?');
+        $entregaStmt->execute([(int) ($_POST['id'] ?? 0)]);
+        $entrega = $entregaStmt->fetch();
+        if (!$entrega) {
+            responder(['error' => 'No existe el documento'], 404);
+        }
+        // E-20: un documento correcto no quiere decir que la familia conceda el permiso: quien
+        // revisa indica lo que ha marcado. «A corregir» no cambia los permisos.
+        $permisos = [];
+        if ($estado === 'revisado') {
+            try {
+                $permisos = PermisoEducando::leerValores(
+                    $entrega['codigo_documento'],
+                    is_array($_POST['permisos'] ?? null) ? $_POST['permisos'] : []
+                );
+            } catch (InvalidArgumentException $error) {
+                responder(['error' => $error->getMessage()], 400);
+            }
+        }
+        $db->beginTransaction();
+        $db->prepare(
             'UPDATE documentos_educando
              SET estado = ?, observaciones = ?, revisado_por = ?, revisado_en = NOW()
              WHERE id = ?'
-        );
-        $stmt->execute([$estado, $observaciones, $usuario['id'], (int) ($_POST['id'] ?? 0)]);
-        if ($stmt->rowCount() === 0) {
-            responder(['error' => 'No existe el documento'], 404);
-        }
+        )->execute([$estado, $observaciones, $usuario['id'], (int) $_POST['id']]);
+        PermisoEducando::guardar($db, (int) $entrega['id_educando'], $entrega['codigo_documento'], $permisos, (int) $usuario['id']);
+        $db->commit();
         responder(['ok' => true]);
 
     case 'revisar_circular':

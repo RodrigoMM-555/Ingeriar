@@ -240,7 +240,8 @@ class IngeriarTabla {
                     ...this.datosPersonales.map(([campo]) => campo)].includes(nombre)) &&
             // E-24: la edad se muestra junto a la fecha de nacimiento, no en su columna.
             // E-27: los usuarios relacionados van en la fila desplegable «▸ Datos».
-            !(this.tabla === "educandos" && ["edad", "relacionados"].includes(nombre))
+            // E-20: los permisos van en sus cuatro columnas propias, después de las demás.
+            !(this.tabla === "educandos" && ["edad", "relacionados", "permisos"].includes(nombre))
         );
         // El filtro va por nombre de columna: las tablas de educandos activos y de bajas no
         // tienen las mismas columnas.
@@ -301,6 +302,17 @@ class IngeriarTabla {
             filaCabecera.appendChild(th);
         });
 
+        // E-20: una columna por permiso (WhatsApp, volver solo, vehículo e imagen).
+        const permisos = this.tabla === "educandos"
+            ? Object.entries(datos.permisos_educando || {})
+            : [];
+        permisos.forEach(([, texto]) => {
+            const th = document.createElement("th");
+            th.className = "columna-permiso";
+            th.textContent = texto;
+            filaCabecera.appendChild(th);
+        });
+
         let acciones = document.createElement("th");
         acciones.className = "columna-acciones";
         acciones.textContent = "Acciones";
@@ -351,6 +363,9 @@ class IngeriarTabla {
                 }
                 fila.appendChild(celda);
             });
+            permisos.forEach(([codigo, texto]) => {
+                fila.appendChild(this.crearCeldaPermiso(registro.permisos?.[codigo], texto));
+            });
 
             let celdaAcciones = document.createElement("td");
             celdaAcciones.className = "acciones";
@@ -371,7 +386,7 @@ class IngeriarTabla {
                         "Ningún educando relacionado."
                     ));
                 }
-                fila.filaDetalle = this.crearFilaDetalle(contenido, nombres.length + 1);
+                fila.filaDetalle = this.crearFilaDetalle(contenido, nombres.length + permisos.length + 1);
                 celdaAcciones.appendChild(this.crearBotonDetalle(fila.filaDetalle));
             }
             // E-27: los educandos tienen también fila desplegable con los usuarios relacionados
@@ -379,7 +394,7 @@ class IngeriarTabla {
             // «relacionados» a quien puede verlos.
             if (this.tabla === "educandos" && Array.isArray(registro.relacionados)) {
                 fila.filaDetalle = this.crearFilaDetalle(
-                    this.crearListaRelacionados(registro.relacionados), nombres.length + 1
+                    this.crearListaRelacionados(registro.relacionados), nombres.length + permisos.length + 1
                 );
                 celdaAcciones.appendChild(this.crearBotonDetalle(fila.filaDetalle));
             }
@@ -434,6 +449,26 @@ class IngeriarTabla {
         tabla.classList.add("vista-superficie");
         IngeriarTablaComun.hacerOrdenable(tabla);
         return {elemento: tabla, cuerpo, nombres};
+    }
+
+    // E-20: ✓ (sí), ✗ (no) o — (sin datos). Al pasar el ratón, de qué documento sale y cuándo
+    // se revisó. El símbolo es lo que se exporta; el lector de pantalla lee «Sí», «No»…
+    crearCeldaPermiso(permiso, nombre) {
+        const celda = document.createElement("td");
+        const valor = permiso?.concedido;
+        const clave = valor === true ? "si" : (valor === false ? "no" : "sin-datos");
+        const texto = {si: "Sí", no: "No", "sin-datos": "Sin datos"}[clave];
+        celda.className = "celda-permiso permiso-" + clave;
+        const simbolo = document.createElement("span");
+        simbolo.setAttribute("role", "img");
+        simbolo.setAttribute("aria-label", nombre + ": " + texto);
+        simbolo.textContent = {si: "✓", no: "✗", "sin-datos": "—"}[clave];
+        celda.appendChild(simbolo);
+        celda.title = valor === true || valor === false
+            ? texto + " · " + (permiso.documento || "Documento") + ", " +
+                new Date(String(permiso.fecha).replace(" ", "T")).toLocaleDateString("es-ES")
+            : "Sin datos: falta revisar un documento que lo recoja";
+        return celda;
     }
 
     // E-24: «12/03/2014 (12 años)». La edad la calcula el servidor a la fecha de hoy.
@@ -565,6 +600,9 @@ class IngeriarTabla {
             if (this.documentos) {
                 panelFichas.appendChild(this.documentos.crearBloqueInscripcion(educando, (resumen) => {
                     pestanaFichas.textContent = "Fichas de inscripción (" + resumen + ")";
+                }, () => {
+                    // E-20: si se han guardado permisos, la tabla se recarga al cerrar la ventana.
+                    this.formulario.alCerrar = () => this.cargar(this.tabla);
                 }));
             }
             (pestanaFichas || pestanaCirculares).click();

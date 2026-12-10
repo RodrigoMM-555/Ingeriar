@@ -340,6 +340,7 @@ usuarios ─< usuarios_educandos >─ educandos ─< educandos_asistencias >─ 
    ├─< usuarios_roles >─ roles ─< roles_permisos >─ permisos              └─< galeria_fotos
    ├─< facturas (responsable_id, estado_cambiado_por)
    ├─< documentos_educando (subido_por, revisado_por) >─ educandos
+   ├─< educandos_permisos (actualizado_por) >─ educandos, documentos_base
    └─< registro_accesos                              documentos_base ─< documentos_educando
 Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 ```
@@ -357,6 +358,7 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | `facturas` | responsable, número, CIF, fechas de emisión y compra, concepto, precio, categoría, `estado` (`pendiente`, `revisada`, `pagada`), `imagen_factura`, quién y cuándo cambió el estado. |
 | `documentos_base` | Catálogo de documentos: `tipo` (`participacion` = circular de eventos, `inscripcion` = ficha), plantilla en blanco, obligatorio, activo, orden. |
 | `documentos_educando` | Ficha entregada: educando, documento, archivo, quién la subió, `estado` (`pendiente`, `revisado`, `corregir`), observaciones, quién y cuándo la revisó. Única por (educando, documento). |
+| `educandos_permisos` | Permisos de cada educando (E-20): `codigo_permiso` (`whatsapp`, `volver_solo`, `vehiculo`, `imagen`), `concedido` (NULL = sin datos), de qué documento sale, cuándo y quién lo anotó. PK (educando, permiso). Los anota a mano el monitor al marcar como correcto un documento que los recoge (`PermisoEducando::DE_DOCUMENTO`); vale la última revisión. |
 | `registro_accesos` | Registro inalterable de accesos a documentación sensible. |
 | `tipos_evento`, `secciones`, `categorias_factura` | Catálogos con `codigo` estable, nombre visible, `activo` y `orden`. Las secciones tienen edades y `color`; los tipos de evento, `color`, `hora_inicio`, `hora_fin`, `apertura_dias` y `cierre_horas` (E-18). Retirar = `activo = 0`, para conservar el histórico. |
 
@@ -747,7 +749,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-11-roles.sql`, `2026-11-facturas-tablero.sql`, `2026-11-claves-foraneas.sql`,
 `2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
-nacimiento), `2026-12-revision-circulares.sql` (E-22) y, cuando todo funcione,
+nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -829,6 +831,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-10 (E-20 permisos de los educandos)
+
+- Tabla `educandos_permisos` y clase `PermisoEducando`. Al marcar como correcto un documento que
+  recoge permisos, un panel pide Sí o No en cada uno; la tabla de educandos muestra ✓, ✗ o —.
+- Botón de revisión común (`crearBotonRevision`) para las fichas y las circulares de E-22.
 
 ### 2026-12-10 (E-15 quitar el filtro de ubicación)
 

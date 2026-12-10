@@ -348,14 +348,18 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   deja pendiente, pero el permiso anterior se mantiene hasta que se revise el nuevo).
 - Interfaz: la tabla de educandos muestra una columna por permiso con ✓ (sí), ✗ (no) o — (sin datos). Se ven con el permiso
   que ya da acceso a esa tabla.
-- También añade sus cuatro columnas de permisos a la vista de asistencia de un evento (E-22). Se pasó aquí desde E-22
-  parte 2 (2026-12-09), porque esa vista ya está hecha y la parte que falta es la de este encargo.
+- ~~También añade sus cuatro columnas de permisos a la vista de asistencia de un evento (E-22).~~ Decisión del usuario
+  (2026-12-10): los permisos solo se ven en la tabla de educandos; en la vista de asistencia no hacen falta.
+- Decisión del usuario (2026-12-10): un documento correcto no quiere decir que el permiso sea un sí (la familia puede
+  rellenar bien la circular y decir que no), también en la ficha de inscripción. Al marcarlo como correcto, quien revisa
+  indica Sí o No en cada permiso; sin valor previo no hay nada marcado y hay que elegir.
 - Aceptación: revisar la hoja de inscripción rellena los cuatro permisos; revisar una circular específica solo cambia el
   suyo; la última revisión prevalece; un educando sin documentos revisados muestra «—»; borrar un educando borra sus
   permisos; pruebas automáticas nuevas.
 - Decisión del usuario (2026-12-09): la interfaz de revisión de E-20 se hace reutilizable, porque la usan también la
-  autorización de ausencia (E-21) y la circular de participación (E-22).
-- Estado: pendiente
+  autorización de ausencia (E-21) y la circular de participación (E-22). Hecho (2026-12-10): las fichas y las
+  circulares de E-22 usan el mismo botón (`IngeriarDocumentos.crearBotonRevision`); E-21 lo reutilizará.
+- Estado: hecho (rama `feat/E-20-permisos-educandos`, sin fusionar)
 
 ## E-21 · Autorización de ausencia por actividad
 - Requisitos: RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-11-23. **Modifica E-14 y E-16.**

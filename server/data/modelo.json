@@ -448,6 +448,98 @@
             ]
         },
         {
+            "nombre": "educandos_permisos",
+            "columnas": [
+                {
+                    "nombre": "id_educando",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "codigo_permiso",
+                    "tipo": "ENUM",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "valores": [
+                        "whatsapp",
+                        "volver_solo",
+                        "vehiculo",
+                        "imagen"
+                    ]
+                },
+                {
+                    "nombre": "concedido",
+                    "tipo": "BOOLEAN",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "codigo_documento",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 50
+                },
+                {
+                    "nombre": "fecha",
+                    "tipo": "DATETIME",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "CURRENT_TIMESTAMP"
+                },
+                {
+                    "nombre": "actualizado_por",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                }
+            ],
+            "clave_primaria": [
+                "id_educando",
+                "codigo_permiso"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_educando",
+                    "tabla": "educandos",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "codigo_documento",
+                    "tabla": "documentos_base",
+                    "referencia": "codigo",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "actualizado_por",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
             "nombre": "eventos",
             "columnas": [
                 {

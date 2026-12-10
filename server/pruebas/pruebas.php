@@ -1484,6 +1484,116 @@ try {
             ?: json_encode([$respuesta['codigo'], $carpeta, $nombres, $disposicion]);
     });
 
+    echo "\nPermisos de los educandos (E-20)\n";
+    // Educando propio para estas pruebas, con el tutor de prueba. Se entregan documentos reales
+    // del catálogo (ficha de inscripción y circulares de cada permiso).
+    $educandoPermisosId = crearEducando($db, '99999991Z', null, $tutorId);
+    $entregaDe = function (string $codigo) use ($estadoDocumentos, $scouter, $educandoPermisosId): ?array {
+        foreach ($estadoDocumentos($scouter, $educandoPermisosId)['json']['documentos'] ?? [] as $documento) {
+            if ($documento['codigo'] === $codigo) {
+                return $documento;
+            }
+        }
+        return null;
+    };
+    $revisarCon = function (ClienteHttp $cliente, string $codigo, string $estado, array $permisos = [], string $observaciones = '')
+        use ($documentosApi, $entregaDe): array {
+        $campos = ['id' => (string) ($entregaDe($codigo)['entrega']['id'] ?? 0), 'estado' => $estado, 'observaciones' => $observaciones];
+        foreach ($permisos as $permiso => $valor) {
+            $campos['permisos[' . $permiso . ']'] = $valor;
+        }
+        return $documentosApi($cliente, 'revisar', $campos);
+    };
+    $permisosEnTabla = function (ClienteHttp $cliente) use ($educandoPermisosId): ?array {
+        $respuesta = $cliente->get('/api/superapi.php?ruta=tabla&tabla=educandos');
+        foreach ($respuesta['json']['registros'] ?? [] as $registro) {
+            if ((int) $registro['id'] === $educandoPermisosId) {
+                $valores = [];
+                foreach (['whatsapp', 'volver_solo', 'vehiculo', 'imagen'] as $codigo) {
+                    $valores[$codigo] = $registro['permisos'][$codigo]['concedido'] ?? null;
+                }
+                return $valores;
+            }
+        }
+        return null;
+    };
+    foreach (['ficha_inscripcion', 'autorizacion_whatsapp', 'autorizacion_imagen_menor', 'autorizacion_imagen_mayor'] as $codigo) {
+        $entregar($tutor, $educandoPermisosId, '', $codigo);
+    }
+    prueba('PED-01', 'Sin documentos revisados, los cuatro permisos salen «sin datos»', function () use ($permisosEnTabla, $scouter) {
+        $valores = $permisosEnTabla($scouter);
+        return $valores === ['whatsapp' => null, 'volver_solo' => null, 'vehiculo' => null, 'imagen' => null] ?: json_encode($valores);
+    });
+    prueba('PED-02', 'La ficha dice qué permisos recoge, con su valor actual', function () use ($entregaDe) {
+        $permisos = $entregaDe('ficha_inscripcion')['permisos'] ?? [];
+        return array_column($permisos, 'codigo') === ['whatsapp', 'volver_solo', 'vehiculo', 'imagen']
+            && array_column($permisos, 'concedido') === [null, null, null, null] ?: json_encode($permisos);
+    });
+    prueba('PED-03', 'Marcar la ficha como correcta sin indicar todos los permisos → 400', function () use ($revisarCon, $scouter, $entregaDe) {
+        $respuesta = $revisarCon($scouter, 'ficha_inscripcion', 'revisado', ['whatsapp' => 'si', 'volver_solo' => 'no', 'vehiculo' => 'si']);
+        return esperar($respuesta, 400) === true && $entregaDe('ficha_inscripcion')['entrega']['estado'] === 'pendiente'
+            ?: $respuesta['texto'];
+    });
+    prueba('PED-04', 'Un tutor no puede revisar ni anotar permisos → 403', fn() => esperar($revisarCon($tutor, 'ficha_inscripcion', 'revisado',
+        ['whatsapp' => 'si', 'volver_solo' => 'si', 'vehiculo' => 'si', 'imagen' => 'si']), 403));
+    prueba('PED-05', 'Revisar la ficha guarda los cuatro permisos, también los «no»', function () use ($revisarCon, $scouter, $permisosEnTabla) {
+        $respuesta = $revisarCon($scouter, 'ficha_inscripcion', 'revisado',
+            ['whatsapp' => 'si', 'volver_solo' => 'no', 'vehiculo' => 'si', 'imagen' => 'no']);
+        $valores = $permisosEnTabla($scouter);
+        return esperar($respuesta, 200) === true
+            && $valores === ['whatsapp' => true, 'volver_solo' => false, 'vehiculo' => true, 'imagen' => false]
+            ?: json_encode([$respuesta['texto'], $valores]);
+    });
+    prueba('PED-06', 'Revisar una circular específica solo cambia su permiso', function () use ($revisarCon, $scouter, $permisosEnTabla) {
+        // Se manda también otro permiso: el servidor solo guarda el del documento.
+        $respuesta = $revisarCon($scouter, 'autorizacion_whatsapp', 'revisado', ['whatsapp' => 'no', 'vehiculo' => 'no']);
+        $valores = $permisosEnTabla($scouter);
+        return esperar($respuesta, 200) === true
+            && $valores === ['whatsapp' => false, 'volver_solo' => false, 'vehiculo' => true, 'imagen' => false]
+            ?: json_encode([$respuesta['texto'], $valores]);
+    });
+    prueba('PED-07', 'Las dos autorizaciones de imagen cambian el mismo permiso y vale la última', function () use ($revisarCon, $scouter, $permisosEnTabla) {
+        $menor = $revisarCon($scouter, 'autorizacion_imagen_menor', 'revisado', ['imagen' => 'si'])['codigo'];
+        $trasMenor = $permisosEnTabla($scouter)['imagen'] ?? 'falta';
+        $mayor = $revisarCon($scouter, 'autorizacion_imagen_mayor', 'revisado', ['imagen' => 'no'])['codigo'];
+        $trasMayor = $permisosEnTabla($scouter)['imagen'] ?? 'falta';
+        return $menor === 200 && $mayor === 200 && $trasMenor === true && $trasMayor === false
+            ?: json_encode([$menor, $trasMenor, $mayor, $trasMayor]);
+    });
+    prueba('PED-08', '«A corregir» no cambia los permisos', function () use ($revisarCon, $scouter, $permisosEnTabla) {
+        $antes = $permisosEnTabla($scouter);
+        $respuesta = $revisarCon($scouter, 'ficha_inscripcion', 'corregir', [], 'Falta la firma');
+        return esperar($respuesta, 200) === true && $permisosEnTabla($scouter) === $antes ?: $respuesta['texto'];
+    });
+    prueba('PED-09', 'Volver a entregar deja el documento pendiente y mantiene el permiso', function () use ($entregar, $tutor, $educandoPermisosId, $entregaDe, $permisosEnTabla, $scouter) {
+        $antes = $permisosEnTabla($scouter);
+        $respuesta = $entregar($tutor, $educandoPermisosId, '', 'autorizacion_whatsapp');
+        return esperar($respuesta, 200) === true && $entregaDe('autorizacion_whatsapp')['entrega']['estado'] === 'pendiente'
+            && $permisosEnTabla($scouter) === $antes ?: $respuesta['texto'];
+    });
+    prueba('PED-10', 'El tutor ve los permisos de su educando en la tabla', function () use ($permisosEnTabla, $tutor) {
+        $valores = $permisosEnTabla($tutor);
+        return $valores === ['whatsapp' => false, 'volver_solo' => false, 'vehiculo' => true, 'imagen' => false] ?: json_encode($valores);
+    });
+    prueba('PED-11', 'Borrar un educando borra sus permisos', function () use ($admin, $db, $educandoPermisosId) {
+        $antes = (int) $db->query("SELECT COUNT(*) FROM educandos_permisos WHERE id_educando = {$educandoPermisosId}")->fetchColumn();
+        // El borrado genérico no quita los archivos del educando (pendiente aparte): se guardan
+        // antes para borrarlos aquí y no dejar restos de la prueba en storage/.
+        $archivos = Educando::buscar($db, $educandoPermisosId)?->archivos($db) ?? [];
+        $respuesta = $admin->post('/api/superapi.php?ruta=borrar', ['tabla' => 'educandos', 'id' => (string) $educandoPermisosId]);
+        $despues = (int) $db->query("SELECT COUNT(*) FROM educandos_permisos WHERE id_educando = {$educandoPermisosId}")->fetchColumn();
+        $base = __DIR__ . '/../../storage/documentos/';
+        foreach ($archivos as $archivo) {
+            if (is_file($base . $archivo)) {
+                unlink($base . $archivo);
+            }
+        }
+        if ($archivos && is_dir(dirname($base . $archivos[0])) && count(scandir(dirname($base . $archivos[0]))) === 2) {
+            rmdir(dirname($base . $archivos[0]));
+        }
+        return esperar($respuesta, 200) === true && $antes === 4 && $despues === 0 ?: json_encode([$respuesta['texto'], $antes, $despues]);
+    });
+
     echo "\nCopias de seguridad desde la web (E-12)\n";
     require_once __DIR__ . '/../copias/comun-copias.php';
     $copiaFalsa = carpetaCopias() . '/ingeriar-copia-1999-01-01-000000.zip';

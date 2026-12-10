@@ -107,6 +107,10 @@ class Educando extends Modelo
         if ($db->query("SHOW TABLES LIKE 'documentos_educando'")->fetchColumn()) {
             $db->prepare('DELETE FROM documentos_educando WHERE id_educando = ?')->execute([$this->id]);
         }
+        // E-20: sus permisos (WhatsApp, volver solo, vehículo e imagen).
+        if ($db->query("SHOW TABLES LIKE 'educandos_permisos'")->fetchColumn()) {
+            $db->prepare('DELETE FROM educandos_permisos WHERE id_educando = ?')->execute([$this->id]);
+        }
         $db->prepare('DELETE FROM educandos_asistencias WHERE id_educando = ?')->execute([$this->id]);
         $db->prepare('DELETE FROM usuarios_educandos WHERE id_educando = ?')->execute([$this->id]);
         $this->borrar($db);
