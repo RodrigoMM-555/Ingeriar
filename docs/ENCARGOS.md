@@ -359,7 +359,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Decisión del usuario (2026-12-09): la interfaz de revisión de E-20 se hace reutilizable, porque la usan también la
   autorización de ausencia (E-21) y la circular de participación (E-22). Hecho (2026-12-10): las fichas y las
   circulares de E-22 usan el mismo botón (`IngeriarDocumentos.crearBotonRevision`); E-21 lo reutilizará.
-- Estado: hecho (rama `feat/E-20-permisos-educandos`, sin fusionar)
+- Estado: fusionado en `main` el 2026-12-10 (rama `feat/E-20-permisos-educandos`). Migración `2026-12-permisos-educandos.sql`.
 
 ## E-21 · Autorización de ausencia por actividad
 - Requisitos: RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-11-23. **Modifica E-14 y E-16.**
