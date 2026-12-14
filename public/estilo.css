@@ -2153,25 +2153,38 @@ body.modal-abierto{
     color:var(--color_secundario);
 }
 
-.tabla-asistencia-evento .circular-falta{
+/* E-21: celda de un documento del evento (circular o autorización de ausencia), la misma en la
+   vista del monitor y en la ventana del tutor: estado y, debajo, los iconos con huecos fijos
+   para que queden alineados en todas las filas. Los iconos no se exportan. */
+.celda-documento-evento{
+    white-space:nowrap;
+}
+
+.celda-documento-evento .circular-falta{
     font-weight:600;
     color:var(--color-peligro);
 }
 
-/* E-22 (parte 2): estados de la revisión de la circular */
-.tabla-asistencia-evento .circular-pendiente{
+/* E-22 (parte 2): estados de la revisión */
+.celda-documento-evento .circular-pendiente{
     font-style:italic;
     color:var(--color_secundario);
 }
 
-.tabla-asistencia-evento .circular-revisado{
+.celda-documento-evento .circular-revisado{
     font-weight:600;
     color:var(--color_exito);
 }
 
-.tabla-asistencia-evento .circular-corregir{
+.celda-documento-evento .circular-corregir{
     font-weight:600;
     color:#d97706;
+}
+
+.iconos-documento-evento{
+    display:flex;
+    gap:4px;
+    margin-top:4px;
 }
 
 /* Lo que hay que corregir, debajo del estado (también en la ficha del dashboard del tutor) */
@@ -2183,13 +2196,8 @@ body.modal-abierto{
     color:#252525;
 }
 
-.acciones-circular{
-    white-space:nowrap;
-    text-align:right;
-}
-
-.acciones-circular .boton-icono + .boton-icono{
-    margin-left:4px;
+.celda-documento-evento .observaciones-circular{
+    white-space:normal;
 }
 
 .acciones-asistencia-evento,
@@ -2204,26 +2212,6 @@ body.modal-abierto{
 .aviso-descarga{
     font-size:13px;
     color:var(--color_secundario);
-}
-
-/* Resultado de la revisión en la ventana de asistencia del tutor */
-.revision-circular{
-    margin:6px 0 0;
-    font-size:13px;
-    font-style:italic;
-    color:var(--color_secundario);
-}
-
-.revision-circular-revisado{
-    font-style:normal;
-    font-weight:600;
-    color:var(--color_exito);
-}
-
-.revision-circular-corregir{
-    font-style:normal;
-    font-weight:600;
-    color:#d97706;
 }
 
 
@@ -2814,6 +2802,30 @@ body.modal-abierto{
 .boton-archivo.cargando{
     opacity:.6;
     pointer-events:none;
+}
+
+/* E-21: subida cerrada (fuera de plazo); el motivo va en el title */
+.boton-archivo.desactivado{
+    opacity:.4;
+    cursor:not-allowed;
+}
+
+.boton-archivo.desactivado input[type="file"]{
+    cursor:not-allowed;
+}
+
+.subtitulo-plantillas{
+    margin:16px 0 0;
+    padding-bottom:6px;
+    color:var(--color_secundario);
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    border-bottom:2px solid var(--color_borde);
+}
+
+.subtitulo-plantillas:first-child{
+    margin-top:0;
 }
 
 .fila-plantilla{
@@ -4313,14 +4325,14 @@ tr.fila-baja td{
     }
 
     /* Los estados se distinguen sin color: «Sin responder» en cursiva, «Falta» en negrita */
-    .tabla-asistencia-evento .circular-falta,
-    .tabla-asistencia-evento .circular-corregir{
+    .celda-documento-evento .circular-falta,
+    .celda-documento-evento .circular-corregir{
         color:#000 !important;
         font-weight:700;
     }
 
-    .tabla-asistencia-evento .circular-pendiente,
-    .tabla-asistencia-evento .circular-revisado{
+    .celda-documento-evento .circular-pendiente,
+    .celda-documento-evento .circular-revisado{
         color:#000 !important;
     }
 

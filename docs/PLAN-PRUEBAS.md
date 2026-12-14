@@ -93,7 +93,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | RON-01 | Un monitor no ve las rondas vencidas → 403 | RNF-03 | Superada | 2026-11-18 |
 | RON-02 | La ronda 00-01 aparece vencida con su circular, su respuesta y su factura (E-33), y la actual no | RF-04 | Superada | 2026-11-18 |
 | RON-03 | No se borra una ronda que no ha vencido → 400 | RF-04, RNF-03 | Superada | 2026-11-18 |
-| RON-04 | Borrar la ronda vencida elimina su carpeta y sus asistencias, pero no el evento ni las fichas permanentes | RF-04 | Superada | 2026-11-18 |
+| RON-04 | Borrar la ronda vencida elimina su carpeta, sus asistencias y autorizaciones de ausencia, pero no el evento ni las fichas permanentes | RF-04 | Superada | 2026-12-10 |
 | RON-05 | Una circular se guarda en la carpeta de la ronda del evento | RF-04 | Superada | 2026-11-18 |
 | RON-06 | Con la ronda vencida se borran sus facturas (aunque estén pendientes) y sus imágenes, y no las de otras rondas | RF-04, RF-05 | Superada | 2026-12-09 |
 
@@ -205,6 +205,18 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | PED-09 | Volver a entregar deja el documento pendiente y mantiene el permiso | RF-02, RF-04 | Superada | 2026-12-10 |
 | PED-10 | El tutor ve los permisos de su educando en la tabla | RF-02 | Superada | 2026-12-10 |
 | PED-11 | Borrar un educando borra sus permisos | RF-02, RNF-03 | Superada | 2026-12-10 |
+| AUS-01 | El catálogo tiene dos grupos y la autorización ya no está entre las fichas permanentes | RF-04 | Superada | 2026-12-10 |
+| AUS-02 | La circular de participación sigue sin poder desactivarse → 400 | RF-04 | Superada | 2026-12-10 |
+| AUS-03 | Si el educando no asiste, no se entrega → 409 | RF-03, RF-04 | Superada | 2026-12-10 |
+| AUS-04 | El tutor la entrega (también sin circular) y va a la carpeta del educando en la ronda del evento | RF-03, RF-04 | Superada | 2026-12-10 |
+| AUS-05 | El tutor no la entrega para otro educando → 403 | RNF-03 | Superada | 2026-12-10 |
+| AUS-06 | Se puede entregar otra para otro evento | RF-04 | Superada | 2026-12-10 |
+| AUS-07 | Fuera de plazo el tutor no la entrega (409), pero un monitor sí | RF-03 | Superada | 2026-12-10 |
+| AUS-08 | Un tutor no la revisa (403); corregir exige decir qué (400); el monitor la marca correcta | RF-04, RNF-03 | Superada | 2026-12-10 |
+| AUS-09 | Volver a entregarla la deja por revisar y borra el archivo anterior | RF-04 | Superada | 2026-12-10 |
+| AUS-10 | El monitor la ve y el acceso queda registrado; un tutor no ve la de otro educando (403) | RNF-03 | Superada | 2026-12-10 |
+| AUS-11 | La ventana de documentación del educando incluye sus autorizaciones de ausencia | RF-04 | Superada | 2026-12-10 |
+| AUS-12 | Si el administrador la desactiva, deja de ofrecerse y no se entrega (409) | RF-04, RF-07 | Superada | 2026-12-10 |
 | PLZ-01 | Antes de que se abra el plazo el tutor no puede responder → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-02 | Con el plazo cerrado no se responde ni se sube la circular → 409 | RF-03 | Superada | 2026-11-18 |
 | PLZ-03 | Dentro del plazo el tutor responde | RF-03 | Superada | 2026-11-18 |
@@ -217,7 +229,11 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
 
-Resultado: 173 de 173 superadas el 2026-12-10 con PED-01 a PED-11 (permisos de los educandos, E-20), contra una
+Resultado: 185 de 185 superadas el 2026-12-10 con AUS-01 a AUS-12 (autorización de ausencia, E-21) y RON-04 ampliada
+(la ronda vencida borra también las autorizaciones). La migración `2026-12-ausencia-por-actividad.sql`, aplicada sobre el
+esquema anterior, deja la misma estructura y el mismo catálogo que `schema.sql`. Instalador: 7 de 7.
+
+Resultado anterior: 173 de 173 superadas el 2026-12-10 con PED-01 a PED-11 (permisos de los educandos, E-20), contra una
 base de pruebas recién creada con `schema.sql`. REV-01 a REV-07 siguen superadas con el botón de revisión común.
 Las pruebas del instalador (INI-01 a INI-07) también, con `modelo.json` regenerado.
 

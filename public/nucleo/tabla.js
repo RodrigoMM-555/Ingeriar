@@ -588,7 +588,7 @@ class IngeriarTabla {
                 return boton;
             };
             const pestanaFichas = this.documentos ? crearPestana("Fichas de inscripción", panelFichas) : null;
-            const pestanaCirculares = crearPestana("Circulares de actividades (" + documentos.length + ")", rejilla);
+            const pestanaCirculares = crearPestana("Documentos de actividades (" + documentos.length + ")", rejilla);
             // El título y las pestañas forman la cabecera fija de la ventana (E-27).
             contenedor.append(
                 this.utilidades.crearCabeceraModal(
@@ -608,7 +608,7 @@ class IngeriarTabla {
             (pestanaFichas || pestanaCirculares).click();
             if (!documentos.length) {
                 const mensaje = document.createElement("p");
-                mensaje.textContent = "No hay circulares subidas.";
+                mensaje.textContent = "No hay documentos de actividades subidos.";
                 rejilla.appendChild(mensaje);
             }
             documentos.forEach((documento) => {
@@ -616,18 +616,20 @@ class IngeriarTabla {
                 fila.className = "documento-circular vista-superficie";
                 const vista = document.createElement("div");
                 vista.className = "documento-vista";
+                // E-21: circulares de participación y autorizaciones de ausencia.
+                const esAusencia = documento.tipo === "ausencia";
                 const enlace = document.createElement("a");
-                enlace.href = "api/archivo.php?tipo=entrega&evento=" +
+                enlace.href = "api/archivo.php?tipo=" + (esAusencia ? "ausencia" : "entrega") + "&evento=" +
                     documento.evento_id + "&educando=" + educando.id;
                 enlace.target = "_blank";
                 enlace.rel = "noopener";
-                enlace.textContent = documento.evento + " (" +
-                    documento.fecha_inicio.substring(0, 10) + ")";
+                enlace.textContent = (esAusencia ? "Autorización de ausencia · " : "Circular · ") +
+                    documento.evento + " (" + documento.fecha_inicio.substring(0, 10) + ")";
                 enlace.className = "documento-enlace";
                 fila.append(vista, enlace);
                 rejilla.appendChild(fila);
                 this.crearVistaPrevia(
-                    enlace.href.replace("tipo=entrega", "tipo=preview"),
+                    enlace.href.replace(/tipo=(entrega|ausencia)/, esAusencia ? "tipo=preview_ausencia" : "tipo=preview"),
                     vista
                 );
             });

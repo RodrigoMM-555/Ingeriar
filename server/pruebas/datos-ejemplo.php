@@ -13,7 +13,6 @@
 //   - asistencias: respuestas de las familias (algunas pendientes) y circulares
 //     entregadas; en los sábados pasados, la asistencia que apuntan los monitores;
 //   - fichas de inscripción entregadas por las familias y revisadas por los monitores;
-//   - una plantilla nueva en el catálogo de documentos base;
 //   - fotos en la galería de los eventos pasados;
 //   - facturas con su tique, en los tres estados;
 //   - el inventario y las listas de material de inventario-ejemplo.php.
@@ -427,21 +426,9 @@ foreach ($eventos as $evento) {
 }
 echo "  {$respuestas} respuestas, {$circulares} circulares entregadas\n";
 
-// ---------- Plantilla nueva y fichas de inscripción ----------
+// ---------- Fichas de inscripción ----------
 
 echo "Documentación\n";
-$admin->formulario('/api/documentos.php?accion=guardar_plantilla', [
-    'codigo' => 'autorizacion_campamento', 'nombre' => 'Autorización para el campamento de verano',
-    'obligatorio' => '0', 'activo' => '1', 'orden' => '120',
-    'plantilla' => archivo('plantilla-campamento.pdf', crearPdf('Autorización para el campamento de verano', [
-        'Nombre del educando: ______________________________',
-        'Sección: ____________   Fechas: ______________________',
-        'Persona de contacto durante el campamento: __________',
-        'Teléfono: ______________',
-        'Plantilla de ejemplo del grupo.',
-    ]), 'application/pdf'),
-]);
-echo "  Plantilla «Autorización para el campamento de verano»\n";
 
 $revisores = array_slice($clientesMonitores, 1, 4);
 $entregadas = 0;

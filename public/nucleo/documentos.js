@@ -204,36 +204,90 @@ class IngeriarDocumentos {
 
     // Botón de subida: abre el selector de archivos y entrega en cuanto se elige uno.
     crearBotonSubir(educando, documento, recargar) {
+        return this.crearBotonSubirArchivo(
+            (documento.entrega ? "Sustituir: " : "Subir: ") + documento.nombre,
+            (archivo) => {
+                const datos = new FormData();
+                datos.append("id_educando", educando.id);
+                datos.append("codigo", documento.codigo);
+                datos.append("archivo", archivo);
+                return this.utilidades.enviarFormulario("api/documentos.php?accion=subir", datos).then(recargar);
+            }
+        );
+    }
+
+    // Icono de subir con su selector de archivo. enviar(archivo) devuelve una promesa; si
+    // falla, se avisa y el icono vuelve a su estado. Lo usan las fichas y, desde E-21, los
+    // documentos de los eventos. Con «desactivado» (el motivo) no se puede usar.
+    crearBotonSubirArchivo(texto, enviar, desactivado = null) {
         const etiqueta = document.createElement("label");
-        etiqueta.className = "boton-icono icono-subir boton-archivo";
-        const texto = (documento.entrega ? "Sustituir: " : "Subir: ") + documento.nombre;
-        etiqueta.title = texto;
+        etiqueta.className = "boton-icono icono-subir boton-archivo" + (desactivado ? " desactivado" : "");
+        etiqueta.title = desactivado || texto;
         etiqueta.appendChild(this.icono("subir"));
         const archivo = document.createElement("input");
         archivo.type = "file";
         archivo.accept = ".pdf,.jpg,.jpeg,.png,.docx";
-        archivo.setAttribute("aria-label", texto);
+        archivo.disabled = Boolean(desactivado);
+        archivo.setAttribute("aria-label", desactivado ? texto + " (" + desactivado + ")" : texto);
         archivo.onchange = () => {
             if (!archivo.files[0]) {
                 return;
             }
-            const datos = new FormData();
-            datos.append("id_educando", educando.id);
-            datos.append("codigo", documento.codigo);
-            datos.append("archivo", archivo.files[0]);
             etiqueta.classList.add("cargando");
-            this.utilidades.enviarFormulario("api/documentos.php?accion=subir", datos)
-                .then(recargar)
-                .catch((error) => {
-                    alert(error.message);
-                    etiqueta.classList.remove("cargando");
-                });
+            enviar(archivo.files[0]).catch((error) => {
+                alert(error.message);
+                etiqueta.classList.remove("cargando");
+                archivo.value = "";
+            });
         };
         etiqueta.appendChild(archivo);
         return etiqueta;
     }
 
-    // Correcto o pedir corrección. El icono del estado actual queda marcado.
+    // E-21: celda de un documento de un evento (circular de participación o autorización de
+    // ausencia), igual en la vista de asistencia del monitor y en la ventana del tutor: el
+    // estado (se exporta), lo que hay que corregir y una fila de iconos que no se exporta.
+    // En «iconos», null deja un hueco: así los iconos quedan alineados en todas las filas.
+    // Sin iconos (por ejemplo, si el educando no asiste) solo se ve el estado.
+    pintarDocumentoEvento(celda, {estado = null, observaciones = null, iconos = []}) {
+        const textos = {falta: "Falta", pendiente: "Por revisar", revisado: "Correcta", corregir: "A corregir"};
+        celda.replaceChildren();
+        celda.className = "celda-documento-evento";
+        const texto = document.createElement("span");
+        texto.className = "estado-documento-evento" + (estado ? " circular-" + estado : "");
+        texto.textContent = textos[estado] || "—";
+        celda.appendChild(texto);
+        if (estado === "corregir" && observaciones) {
+            const detalle = document.createElement("small");
+            detalle.className = "observaciones-circular";
+            detalle.textContent = observaciones;
+            // El espacio separa estado y observaciones al exportar (en pantalla, dos líneas).
+            celda.append(" ", detalle);
+        }
+        if (iconos.length) {
+            const fila = document.createElement("span");
+            fila.className = "iconos-documento-evento no-exportar";
+            iconos.forEach((icono) => {
+                if (icono) {
+                    fila.appendChild(icono);
+                } else {
+                    const hueco = document.createElement("span");
+                    hueco.className = "hueco-icono";
+                    fila.appendChild(hueco);
+                }
+            });
+            celda.appendChild(fila);
+        }
+    }
+
+    // E-21: sube la autorización de ausencia de un educando para un evento.
+    subirAusencia(eventoId, educandoId, archivo) {
+        const datos = new FormData();
+        datos.append("archivo", archivo);
+        return this.utilidades.enviarArchivo("api/archivo.php?tipo=ausencia&evento=" +
+            encodeURIComponent(eventoId) + "&educando=" + encodeURIComponent(educandoId), datos);
+    }
+
     // Revisión de una ficha de inscripción. Con «panel» (E-20), «correcto» lo abre en lugar de
     // enviar directamente: hay que indicar antes los permisos.
     crearBotonRevisar(documento, estado, recargar, panel = null) {
@@ -375,8 +429,8 @@ class IngeriarDocumentos {
         titulo.className = "titulo-configuracion";
         titulo.textContent = "Documentos base y plantillas";
         const ayuda = document.createElement("p");
-        ayuda.textContent = "Fichas que las familias descargan y entregan al inscribir a un " +
-            "educando, y la circular de participación que se adjunta a los eventos. " +
+        ayuda.textContent = "Fichas permanentes, que las familias entregan una vez al inscribir a un " +
+            "educando, y documentos por actividad, que se entregan en cada evento. " +
             "Sube aquí las plantillas en blanco de tu grupo.";
         const contenido = document.createElement("div");
         contenido.textContent = "Cargando…";
@@ -384,11 +438,23 @@ class IngeriarDocumentos {
 
         const cargar = () => this.utilidades.obtenerJson("api/documentos.php?accion=plantillas&todos=1")
             .then((documentos) => {
+                // E-21: dos grupos. Los documentos nuevos son siempre fichas permanentes.
                 contenido.replaceChildren();
-                documentos.forEach((documento) => {
+                const grupo = (texto) => {
+                    const subtitulo = document.createElement("h4");
+                    subtitulo.className = "subtitulo-plantillas";
+                    subtitulo.textContent = texto;
+                    contenido.appendChild(subtitulo);
+                };
+                grupo("Fichas permanentes");
+                documentos.filter((documento) => documento.tipo !== "actividad").forEach((documento) => {
                     contenido.appendChild(this.crearFilaPlantilla(documento));
                 });
                 contenido.appendChild(this.crearFilaPlantilla(null));
+                grupo("Por actividad");
+                documentos.filter((documento) => documento.tipo === "actividad").forEach((documento) => {
+                    contenido.appendChild(this.crearFilaPlantilla(documento));
+                });
             })
             .catch((error) => {
                 contenido.textContent = error.message;
@@ -448,10 +514,16 @@ class IngeriarDocumentos {
         }
         celdaNombre.appendChild(campo("text", "nombre", documento?.nombre, "Nombre visible"));
         const celdaOpciones = celda("celda-plantilla-opciones");
-        if (documento?.tipo === "participacion") {
+        // E-21: la circular de participación se reconoce por su código. Los documentos por
+        // actividad no son obligatorios; la autorización de ausencia se puede desactivar.
+        if (documento?.codigo === "participacion") {
             const nota = document.createElement("small");
-            nota.textContent = "Circular de los eventos";
+            nota.textContent = "Se pide en los eventos con circular";
             celdaOpciones.appendChild(nota);
+        } else if (documento?.tipo === "actividad") {
+            const nota = document.createElement("small");
+            nota.textContent = "Opcional en cada evento";
+            celdaOpciones.append(campo("checkbox", "activo", documento.activo, "Activo"), nota);
         } else {
             celdaOpciones.append(
                 campo("checkbox", "obligatorio", documento?.obligatorio ?? true, "Obligatorio"),
@@ -494,8 +566,10 @@ class IngeriarDocumentos {
         formulario.datosPlantilla = () => {
             const datos = new FormData(formulario);
             // Las casillas desmarcadas no se envían: se indica su valor explícitamente.
-            if (documento?.tipo !== "participacion") {
+            if (formulario.elements.obligatorio) {
                 datos.set("obligatorio", formulario.elements.obligatorio.checked ? "1" : "0");
+            }
+            if (formulario.elements.activo) {
                 datos.set("activo", formulario.elements.activo.checked ? "1" : "0");
             }
             return datos;

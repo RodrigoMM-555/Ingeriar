@@ -15,6 +15,66 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-10 · E-21 · Misma celda de documentos para el monitor y el tutor
+- Rama / commit: `feat/E-21-ausencia-por-actividad`
+- Qué se ha hecho: la vista de asistencia del monitor pierde la columna «Acciones»: cada documento del evento
+  (circular y autorización de ausencia) lleva sus iconos en su propia celda, debajo del estado, y no se exportan ni se
+  imprimen. La ventana de asistencia del tutor usa la misma celda, los mismos colores y los iconos en el mismo orden
+  (ver, descargar la plantilla, subir), con columnas «Circular» y «Ausencia» en lugar de «Circular / entrega». Se
+  quita del todo la plantilla de prueba `autorizacion_campamento` de los datos de ejemplo.
+- Archivos creados o modificados: `public/nucleo/documentos.js` (`pintarDocumentoEvento`, subida desactivada),
+  `public/nucleo/asistencia-evento.js`, `public/nucleo/calendario.js` (`pintarDocumentoTutor`), `public/codigo.js`,
+  `public/estilo.css`, `public/index.html`, `public/login.html`, `public/instalador.html` (versión `?v=20261210g`),
+  `server/pruebas/datos-ejemplo.php`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Una sola función pinta la celda en las dos vistas: estado, observaciones si hay que corregir y una fila de iconos
+    con `.no-exportar`. Los iconos que no tocan dejan un hueco para que queden alineados en todas las filas.
+  - Fuera de plazo, el tutor ve el icono de subir desactivado con el motivo en el título (el servidor lo sigue
+    comprobando). Si el educando no asiste, la celda muestra «—» sin iconos.
+  - Al responder «No», el cliente olvida la circular entregada, igual que hace el servidor.
+- Requisitos que cubre (RF/RNF): RF-03, RF-04, RNF-03.
+- Cómo probarlo (pasos): como monitor, abrir un evento con circular y ver que no hay columna «Acciones» y que al
+  exportar a CSV o imprimir no salen los iconos. Como tutor, abrir el mismo evento en el calendario: mismas columnas y
+  mismos iconos; con el plazo cerrado, el icono de subir sale gris. Pruebas automáticas: 185 de 185.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (vista de asistencia y ventana del tutor), capturas de
+  la interfaz.
+- Pendiente o problemas: ninguno.
+
+## 2026-12-10 · E-21 · Autorización de ausencia por actividad
+- Rama / commit: `feat/E-21-ausencia-por-actividad`
+- Qué se ha hecho: la autorización para ausentarse deja de ser una ficha permanente y se entrega por evento y
+  educando, opcional y solo si asiste. La entrega el tutor desde su ventana de asistencia del calendario (dentro del
+  plazo del evento) o un monitor desde la vista de asistencia (también fuera de plazo). Se guarda en la carpeta del
+  educando en la ronda del evento y se revisa en la nueva columna «Ausencia» de la vista de asistencia, con el botón
+  de revisión común de E-20. El catálogo de documentos queda en dos grupos: fichas permanentes y documentos por
+  actividad (la circular de participación y la autorización de ausencia).
+- Archivos creados o modificados: `server/data/migraciones/2026-12-ausencia-por-actividad.sql` (nuevo),
+  `server/data/schema.sql`, `server/data/semillas/documentos-base.sql`, `server/data/modelo.json`,
+  `server/api/archivo.php`, `server/api/documentos.php`, `server/api/superapi.php`, `server/dominio/Educando.php`,
+  `server/pruebas/pruebas.php`, `public/nucleo/calendario.js`, `public/nucleo/asistencia-evento.js`,
+  `public/nucleo/documentos.js`, `public/nucleo/tabla.js`, `public/nucleo/utilidades.js`, `public/estilo.css`,
+  `public/index.html`, `public/login.html`, `public/instalador.html` (versión `?v=20261210f`), `noteas.md`,
+  `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`.
+- Decisiones técnicas y motivo:
+  - Tipo nuevo `actividad` en `documentos_base` en lugar de desactivar la autorización (decisión del usuario): un
+    documento inactivo no deja descargar su plantilla. El tipo `participacion` desaparece y la circular se reconoce por
+    su código. La migración amplía el ENUM, cambia las filas y quita el valor viejo, sin perder datos.
+  - Tabla propia `ausencias_evento` (la de fichas es única por educando y documento) con el mismo flujo de revisión.
+  - `archivo.php`: la validación del archivo, la carpeta de la ronda y el borrado del archivo anterior pasan a funciones
+    que usan la circular y la autorización. Errores en texto: `utilidades.enviarArchivo` los muestra.
+  - La ronda vencida (E-16) y el borrado de un educando borran también sus autorizaciones.
+  - En la vista de asistencia, la columna «Ausencia» va antes de «Acciones» para que el buscador por columnas siga
+    coincidiendo con el orden de las celdas; sus iconos tienen huecos fijos para quedar alineados.
+- Requisitos que cubre (RF/RNF): RF-03, RF-04, RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): aplicar `2026-12-ausencia-por-actividad.sql`. En Configuración → Documentos base, ver los dos
+  grupos y subir la plantilla de la autorización. Como tutor, en un evento con el plazo abierto, responder «Sí» y
+  entregar la autorización. Como monitor, en la vista de asistencia del evento, verla, marcarla correcta o pedir
+  corrección, y entregar otra en nombre de un educando. Pruebas automáticas AUS-01 a AUS-12 y RON-04.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (gestión documental y eventos), 2.6 (RF-03 y RF-04),
+  modelo de datos (`ausencias_evento` y el tipo de `documentos_base`), plan de pruebas.
+- Pendiente o problemas: ninguno nuevo. Sigue pendiente aparte que el borrado de un educando desde la tabla deje sus
+  archivos en `storage/` (visto en E-20).
+
 ## 2026-12-10 · E-20 · Permisos de los educandos
 - Rama / commit: `feat/E-20-permisos-educandos`
 - Qué se ha hecho: cada educando tiene cuatro permisos (grupos de WhatsApp, volver solo a casa, vehículo privado e

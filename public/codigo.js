@@ -51,6 +51,7 @@ const dashboard = new IngeriarDashboard({
 const calendario = new IngeriarCalendario({
     utilidades,
     formulario,
+    documentos,
     contenedor: "section"
 });
 // E-22 (parte 1): vista de asistencia de un evento, desde el botón «Asistencia» del calendario.

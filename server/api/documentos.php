@@ -11,6 +11,7 @@
 //                            E-20: si el documento recoge permisos, al marcarlo correcto
 //                            exige permisos[codigo] = si | no para cada uno
 //   revisar_circular   POST  lo mismo con la circular de un evento (evento, educando, estado, observaciones)
+//   revisar_ausencia   POST  E-21: lo mismo con la autorización de ausencia de un evento
 //   guardar_plantilla  POST  el administrador crea o cambia un documento base y su plantilla
 //
 // Los documentos entregados se guardan con las circulares, en la carpeta del educando en
@@ -120,7 +121,7 @@ function documentoBase(PDO $db, string $codigo): ?array
 $db = obtenerConexion();
 $usuario = exigirUsuario($db);
 $accion = $_GET['accion'] ?? '';
-if (in_array($accion, ['subir', 'revisar', 'revisar_circular', 'guardar_plantilla'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (in_array($accion, ['subir', 'revisar', 'revisar_circular', 'revisar_ausencia', 'guardar_plantilla'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     responder(['error' => 'Método no permitido'], 405);
 }
 
@@ -131,7 +132,7 @@ switch ($accion) {
             'SELECT codigo, nombre, tipo, obligatorio, activo, orden,
                     archivo_plantilla IS NOT NULL AS tiene_plantilla
              FROM documentos_base' . ($todos ? '' : ' WHERE activo = 1') . '
-             ORDER BY tipo = \'inscripcion\', orden, nombre'
+             ORDER BY tipo = \'actividad\', orden, nombre'
         )->fetchAll();
         foreach ($documentos as &$documento) {
             foreach (['obligatorio', 'activo', 'tiene_plantilla'] as $campo) {
@@ -321,6 +322,28 @@ switch ($accion) {
         }
         responder(['ok' => true]);
 
+    case 'revisar_ausencia':
+        // E-21: la autorización de ausencia de un evento se revisa igual que la circular.
+        exigirPermiso('documentos.revisar');
+        [$estado, $observaciones] = datosRevision();
+        $stmt = $db->prepare(
+            'UPDATE ausencias_evento
+             SET estado = ?, observaciones = ?, revisado_por = ?, revisado_en = NOW()
+             WHERE id_evento = ? AND id_educando = ?'
+        );
+        $stmt->execute([
+            $estado, $observaciones, $usuario['id'],
+            (int) ($_POST['evento'] ?? 0), (int) ($_POST['educando'] ?? 0),
+        ]);
+        if ($stmt->rowCount() === 0) {
+            $existe = $db->prepare('SELECT 1 FROM ausencias_evento WHERE id_evento = ? AND id_educando = ?');
+            $existe->execute([(int) ($_POST['evento'] ?? 0), (int) ($_POST['educando'] ?? 0)]);
+            if (!$existe->fetchColumn()) {
+                responder(['error' => 'No hay ninguna autorización de ausencia entregada para ese educando y evento'], 404);
+            }
+        }
+        responder(['ok' => true]);
+
     case 'guardar_plantilla':
         exigirPermiso('configuracion.gestionar');
         $codigo = trim((string) ($_POST['codigo'] ?? ''));
@@ -332,8 +355,14 @@ switch ($accion) {
         $obligatorio = filter_var($_POST['obligatorio'] ?? true, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
         $activo = filter_var($_POST['activo'] ?? true, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
         $orden = max(0, min(65535, (int) ($_POST['orden'] ?? 100)));
-        if ($actual && $actual['tipo'] === 'participacion' && !$activo) {
+        // E-21: la circular de participación se reconoce por su código (su tipo ahora es
+        // «actividad», como la autorización de ausencia). Los documentos por actividad no son
+        // obligatorios: se conserva su valor.
+        if ($codigo === 'participacion' && !$activo) {
             responder(['error' => 'La circular de participación no se puede desactivar'], 400);
+        }
+        if ($actual && $actual['tipo'] === 'actividad') {
+            $obligatorio = (int) $actual['obligatorio'];
         }
         $nuevoArchivo = null;
         if (isset($_FILES['plantilla']) && $_FILES['plantilla']['error'] !== UPLOAD_ERR_NO_FILE) {

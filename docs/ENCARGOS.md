@@ -2,7 +2,10 @@
 
 Estados: `pendiente`, `en curso`, `hecho` (rama sin fusionar), `fusionado`.
 
-Orden de ejecución (2026-12-09): E-24 → E-23 → E-20 → E-21 → E-28 → E-22 → E-32 → E-26 → E-25 → E-19. E-24 va primero porque
+Orden de ejecución (actualizado el 2026-12-14): E-24 → E-23 → E-20 → E-21 → E-36 (parte 1) → E-28 → E-22 → E-32 → E-35 →
+E-26 → E-25 → E-19 → E-36 (parte 2). E-36 (idiomas) se parte en dos: la base cuanto antes, para que los encargos siguientes
+ya nazcan con sus textos en los ficheros de idioma, y las traducciones al final, cuando los textos no cambien (decisión
+del usuario). E-35 va antes que E-26 (decisión del usuario). E-24 va primero porque
 aporta los datos (DNI, provincia, domicilio, relación) que necesita E-28; E-25 antes que E-19 porque la PWA se apoya en
 la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-32 (revisión de permisos) va
 después de E-22: no es urgente, pero tampoco de prioridad baja (decisión del usuario). E-27, E-29 y E-31 son de prioridad
@@ -238,6 +241,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: el tutor descarga las plantillas y sube los documentos de sus educandos (no de otros); el monitor los ve y
   los revisa; el administrador cambia las plantillas; volver a subir deja el documento pendiente; pruebas automáticas nuevas.
 - Nota (2026-11-23): `autorizacion_ausencia` sale de las fichas permanentes; pasa a entregarse por evento (E-21).
+- Cambio (E-21, 2026-12-10, decisión del usuario): el catálogo queda en dos grupos, fichas permanentes (`inscripcion`) y
+  documentos por actividad (`actividad`). La circular de participación pasa a `actividad` y se reconoce por su código
+  (`participacion`); el tipo `participacion` desaparece.
 - Estado: fusionado (rama `feat/E-14-documentacion`)
 
 ## E-15 · Inventario visual con arrastrar y soltar
@@ -386,7 +392,18 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Sección: la del propio educando (como en E-16). No existe «la sección de un evento con varias».
   - Hace falta una migración que ponga `activo = FALSE` en `autorizacion_ausencia` en las bases ya instaladas, porque
     `INSERT IGNORE` no cambia filas existentes; también se cambian `schema.sql` y `semillas/documentos-base.sql`.
-- Estado: pendiente
+- Decisiones del usuario (2026-12-10):
+  - **Cambia lo anterior:** en lugar de desactivarla (un documento inactivo no deja descargar su plantilla), el catálogo
+    tiene un tipo nuevo, `actividad`, con la autorización de ausencia y también la circular de participación. Configuración
+    los muestra en dos grupos: «Fichas permanentes» y «Por actividad». La autorización se puede desactivar ahí y entonces
+    deja de ofrecerse. Las entregas antiguas como ficha se conservan.
+  - El monitor también la entrega, en nombre de la familia y también fuera de plazo.
+  - Solo se entrega si el educando asiste. Si la respuesta pasa a «No», se conserva pero no se muestra.
+  - No entra en el ZIP de circulares.
+  - Sale en la ventana de documentación del educando, pestaña «Documentos de actividades».
+- Cambio (2026-12-10, decisión del usuario): sin columna «Acciones» en la vista del monitor; cada documento lleva sus
+  iconos en su celda (no se exportan) y la ventana del tutor usa la misma celda e iconos.
+- Estado: hecho (rama `feat/E-21-ausencia-por-actividad`, sin fusionar). Migración `2026-12-ausencia-por-actividad.sql`.
 
 ## E-22 · Vista de monitores del evento y ZIP de circulares por sección
 - Requisitos: RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (control de
@@ -700,6 +717,72 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Ajuste (2026-12-09, rama `feat/E-34-ajuste-colores`): rojo más fuerte (#d32f2f) y azul más azul (#bbdefb) por
   defecto; la muestra de Configuración imita la cabecera.
 - Estado: fusionado en main local (rama `feat/E-34-colores-panoleta`); falta el push
+
+## E-35 · Vista previa de los informes antes de exportarlos
+- Requisitos: RF-07, RNF-06. Pedido por el usuario el 2026-12-14. **Amplía la exportación existente y se relaciona con E-26.**
+  Apartados de la memoria afectados: 2.5 y 2.6 (junto con la exportación, ver E-26).
+- Hoy «Exportar» descarga el archivo (o abre la impresión) directamente: hasta abrirlo no se sabe qué filas, columnas o
+  filtros lleva. Se quiere ver el informe antes de exportarlo, sea cual sea el formato elegido.
+- Al pulsar «Exportar» se abre una ventana con la vista previa y los botones «Exportar» (o «Imprimir») y «Cancelar». No se
+  descarga ni se imprime nada hasta confirmar.
+- Se hace en el componente común `IngeriarExportacion` (`public/nucleo/exportacion.js`), para que lo tengan a la vez todas
+  las vistas que ya exportan (tablas, dashboard y asistencia de un evento) y las que añada E-26.
+- Vista previa según el formato (confirmado por el usuario el 2026-12-14):
+  - Imprimir y HTML: el informe con su aspecto final, sin botones ni filtros.
+  - CSV: una tabla por cada tabla exportada, con sus columnas y filas.
+  - JSON: el texto con sangría, con desplazamiento dentro de la ventana.
+  - `.ics` (cuando exista, E-26): la lista de eventos con su fecha, hora y lugar.
+- La vista previa y el archivo salen del mismo contenido, generado una sola vez: lo que se ve es lo que se exporta (filtro
+  aplicado, sin lo plegado ni lo marcado con `.no-exportar`).
+- Fuera del encargo (confirmado por el usuario el 2026-12-14): la exportación completa en JSON y las copias de seguridad de Configuración, y
+  el ZIP de circulares, porque son descargas de datos o archivos y no informes.
+- Sin librerías nuevas. No cambia los permisos: solo se muestra lo que el usuario ya tiene en pantalla.
+- Aceptación: en todas las vistas con «Exportar como...», cada formato abre su vista previa; cancelar no descarga nada; al
+  confirmar, el archivo contiene lo mismo que se ha visto; sin formato elegido o sin tablas que exportar se avisa como
+  ahora; la ventana se usa con teclado (foco, Escape) y en modo oscuro; casos nuevos en `docs/PLAN-PRUEBAS.md`.
+- Orden (decisión del usuario, 2026-12-14): antes de E-26, para que el calendario, las facturas y el inventario nazcan con vista previa.
+- Estado: pendiente
+
+## E-36 · Aplicación en varios idiomas (castellano, valenciano e inglés)
+- Requisitos: RNF-06, RNF-05, RF-07 (configuración). Pedido por el usuario el 2026-12-14. Apartados de la memoria afectados:
+  2.6 (requisito nuevo: la memoria no habla de idiomas), 2.5 y el módulo Desarrollo de interfaces.
+- Hoy los textos están escritos dentro del código: más de 300 en el cliente (`public/nucleo/`, `codigo.js`, `login.js`,
+  `instalador.js` y los HTML) y unos 180 mensajes de error en el servidor. Las fechas y los importes usan `es-ES` fijo.
+- **Parte 1: base y extracción de textos** (después de fusionar E-21 y antes de E-28):
+  - Un fichero JSON por idioma (`es.json`, `va.json`, `en.json`) con las mismas claves, agrupadas por vista
+    (`calendario.titulo`, `comun.guardar`). Añadir un idioma es añadir un fichero, sin tocar el código.
+  - Una función común sin librerías, en el cliente y en PHP, que recibe la clave y devuelve el texto, con variables
+    («Faltan {n} documentos») y singular y plural. Si falta una clave, se usa el castellano.
+  - Todos los textos actuales pasan a `es.json`, también los de `title`, `placeholder` y `aria-label`, los nombres de los
+    campos de los formularios y los mensajes de error del servidor. Se hace vista por vista, con un commit por vista.
+  - El idioma se aplica también a `<html lang>`, a las fechas y a los importes (`Intl`).
+  - El código no puede decidir nada comparando textos visibles: hoy `exportacion.js` descarta la columna que se llama
+    «Acciones», y dejaría de funcionar al traducirla. Se revisan todos los casos.
+  - Al terminar, la aplicación se ve igual que antes, en castellano.
+- **Parte 2: traducciones y selector** (después de E-19):
+  - `va.json` y `en.json` completos. Claude Code propone las traducciones y el usuario las revisa, sobre todo los términos
+    scouts (educando, ronda, sección, circular).
+  - El idioma se elige en Configuración (decisión del usuario, 2026-12-14), en un apartado nuevo «Mis preferencias» que
+    ven **todos los usuarios**, tutores incluidos. Hoy el botón «Configuración» solo aparece con `configuracion.gestionar`:
+    pasa a verse siempre, y los apartados actuales siguen exigiendo sus permisos, en el cliente y en el servidor.
+  - La elección se guarda en la cuenta del usuario (columna nueva en `usuarios`, con su migración). Cada usuario cambia solo
+    la suya: el servidor toma el usuario de la sesión, nunca de la petición.
+  - El administrador elige además el idioma por defecto del grupo, para quien no haya elegido ninguno. La pantalla de
+    acceso usa el último idioma usado en ese navegador o, si no hay, el del grupo.
+- Regla desde la parte 1: ningún encargo añade textos escritos en el código; van a `es.json`. Al cerrarla se propone añadir esta
+  regla a `CLAUDE.md`. El código, los comentarios y las claves siguen en español.
+- No se traduce: lo que escriben los usuarios (nombres de eventos, observaciones, material), los nombres configurables del
+  grupo (secciones, cargos, tipos de evento), los PDF de la FEV ni los valores guardados en la base de datos (`pendiente`,
+  `revisado`…), de los que solo se traduce cómo se muestran.
+- Decisiones del usuario (2026-12-14): el instalador no se traduce (sus textos se extraen, pero se queda en castellano) y los
+  informes exportados salen en el idioma de quien exporta, con los nombres de columna traducidos.
+- Aceptación de la parte 1: no quedan textos visibles escritos en el código (revisado con `git grep`); las pruebas
+  automáticas siguen pasando; una prueba nueva comprueba que toda clave usada existe en `es.json`.
+- Aceptación de la parte 2: se cambia de idioma sin volver a entrar y se conserva en otro dispositivo; los errores del servidor
+  salen en el idioma elegido; un tutor entra en Configuración, ve solo «Mis preferencias» y recibe un 403 si intenta
+  guardar la configuración del grupo; una prueba comprueba que los tres ficheros tienen las mismas claves y variables; las vistas
+  no se descolocan con los textos más largos, tampoco en móvil (E-25).
+- Estado: pendiente (partes 1 y 2)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

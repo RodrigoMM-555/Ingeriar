@@ -1,6 +1,142 @@
 {
     "tablas": [
         {
+            "nombre": "ausencias_evento",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_evento",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_educando",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "archivo",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "subido_por",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "fecha_subida",
+                    "tipo": "DATETIME",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "CURRENT_TIMESTAMP"
+                },
+                {
+                    "nombre": "estado",
+                    "tipo": "ENUM",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "pendiente",
+                    "valores": [
+                        "pendiente",
+                        "revisado",
+                        "corregir"
+                    ]
+                },
+                {
+                    "nombre": "observaciones",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "revisado_por",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "revisado_en",
+                    "tipo": "DATETIME",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [
+                [
+                    "id_evento",
+                    "id_educando"
+                ]
+            ],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_evento",
+                    "tabla": "eventos",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "id_educando",
+                    "tabla": "educandos",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "subido_por",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "revisado_por",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
             "nombre": "categorias_factura",
             "columnas": [
                 {
@@ -74,8 +210,8 @@
                     "sin_signo": false,
                     "defecto": "inscripcion",
                     "valores": [
-                        "participacion",
-                        "inscripcion"
+                        "inscripcion",
+                        "actividad"
                     ]
                 },
                 {

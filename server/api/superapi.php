@@ -105,6 +105,30 @@ function seccionEducando(PDO $db, ?string $nacimiento): ?string
         : seccionDeEducandoConCatalogo($nacimiento, $secciones);
 }
 
+// E-21: ¿se ofrece la autorización de ausencia? Solo si existe la tabla y el documento por
+// actividad está activo en el catálogo (el administrador puede desactivarlo).
+function ausenciaDisponible(PDO $db): bool
+{
+    return tablaExiste($db, 'ausencias_evento') && (bool) $db->query(
+        "SELECT activo FROM documentos_base WHERE codigo = 'autorizacion_ausencia' AND tipo = 'actividad'"
+    )->fetchColumn();
+}
+
+// E-21: autorizaciones de ausencia de un evento: [id_educando] = estado y observaciones.
+function ausenciasDeEvento(PDO $db, int $eventoId): array
+{
+    if (!tablaExiste($db, 'ausencias_evento')) {
+        return [];
+    }
+    $stmt = $db->prepare('SELECT id_educando, estado, observaciones FROM ausencias_evento WHERE id_evento = ?');
+    $stmt->execute([$eventoId]);
+    $ausencias = [];
+    foreach ($stmt->fetchAll() as $fila) {
+        $ausencias[(int) $fila['id_educando']] = $fila;
+    }
+    return $ausencias;
+}
+
 // Estado de la asistencia de un evento (dashboard y vista de asistencia del evento, E-22):
 // para cada educando activo de las secciones convocadas, su respuesta y, si el evento lleva
 // circular, si la ha entregado. Devuelve el recuento por sección y tramo (para la gráfica),
@@ -125,6 +149,7 @@ function estadoAsistenciaEvento(PDO $db, array $evento, array $convocatorias): a
     foreach ($stmt->fetchAll() as $respuesta) {
         $respuestas[(int) $respuesta['id_educando']] = $respuesta;
     }
+    $ausencias = ausenciasDeEvento($db, (int) $evento['id']);
     $secciones = [];
     $detalle = [];
     $filas = [];
@@ -163,6 +188,11 @@ function estadoAsistenciaEvento(PDO $db, array $evento, array $convocatorias): a
             'circular_entregada' => $entregada,
             'circular' => $circular,
             'observaciones_circular' => $circular === 'corregir' ? $respuesta['observaciones_circular'] : null,
+            // E-21: autorización de ausencia (opcional): null si no asiste o no la ha entregado.
+            // Si deja de asistir se conserva, pero no se muestra.
+            'ausencia' => $estado === 'si' ? ($ausencias[(int) $educando['id']]['estado'] ?? null) : null,
+            'observaciones_ausencia' => $estado === 'si' && ($ausencias[(int) $educando['id']]['estado'] ?? '') === 'corregir'
+                ? $ausencias[(int) $educando['id']]['observaciones'] : null,
         ];
     }
     return ['secciones' => $secciones, 'detalle' => $detalle, 'educandos' => $filas];
@@ -593,8 +623,15 @@ switch ($ruta) {
             }
             // Plazo de respuesta, para que el calendario lo muestre y bloquee fuera de él.
             $ventana = Evento::ventanaRespuestas($db, $eventoId);
+            // E-21: autorización de ausencia de cada educando (opcional, solo si asiste).
+            $ausencias = ausenciasDeEvento($db, $eventoId);
+            $conAusencia = ausenciaDisponible($db);
             $asistenciasFiltradas = [];
             foreach ($asistencias as $asistencia) {
+                $ausencia = $ausencias[(int) $asistencia['educando_id']] ?? null;
+                $asistencia['ausencia_disponible'] = $conAusencia;
+                $asistencia['estado_ausencia'] = $ausencia['estado'] ?? null;
+                $asistencia['observaciones_ausencia'] = $ausencia['observaciones'] ?? null;
                 $asistencia['respuestas_abiertas'] = (bool) ($ventana['abierta'] ?? false);
                 $asistencia['respuestas_desde'] = $ventana['desde']?->format('Y-m-d H:i:s');
                 $asistencia['respuestas_hasta'] = $ventana['hasta']?->format('Y-m-d H:i:s');
@@ -665,7 +702,22 @@ switch ($ruta) {
              ORDER BY e.fecha_inicio DESC"
         );
         $stmt->execute([$educandoId]);
-        responder($stmt->fetchAll());
+        $documentos = array_map(fn($fila) => $fila + ['tipo' => 'circular'], $stmt->fetchAll());
+        // E-21: también sus autorizaciones de ausencia, para tener el historial junto.
+        if (tablaExiste($db, 'ausencias_evento')) {
+            $stmt = $db->prepare(
+                "SELECT e.id AS evento_id, e.nombre AS evento, e.fecha_inicio, e.fecha_fin, a.estado
+                 FROM ausencias_evento a
+                 JOIN eventos e ON e.id = a.id_evento
+                 WHERE a.id_educando = ?"
+            );
+            $stmt->execute([$educandoId]);
+            foreach ($stmt->fetchAll() as $fila) {
+                $documentos[] = $fila + ['tipo' => 'ausencia'];
+            }
+            usort($documentos, fn($a, $b) => [$b['fecha_inicio'], $a['tipo']] <=> [$a['fecha_inicio'], $b['tipo']]);
+        }
+        responder($documentos);
 
     case 'catalogos':
         if (!tablaExiste($db, 'tipos_evento')
@@ -1250,6 +1302,24 @@ switch ($ruta) {
                     $asistenciasBorradas += $borrarAsistencia->rowCount();
                 }
             }
+            // E-21: las autorizaciones de ausencia de los eventos de la ronda (sus archivos
+            // están en la carpeta de la ronda; los que no, se borran como sueltos).
+            if (tablaExiste($db, 'ausencias_evento')) {
+                $ausenciasStmt = $db->prepare(
+                    'SELECT a.id, a.archivo FROM ausencias_evento a
+                     JOIN eventos e ON e.id = a.id_evento
+                     WHERE e.fecha_inicio >= ? AND e.fecha_inicio < ?'
+                );
+                $borrarAusencia = $db->prepare('DELETE FROM ausencias_evento WHERE id = ?');
+                foreach ($borrarRondas as $ronda) {
+                    [$desde, $hasta] = $limitesRonda($ronda);
+                    $ausenciasStmt->execute([$desde, (new DateTimeImmutable($hasta))->modify('+1 day')->format('Y-m-d')]);
+                    foreach ($ausenciasStmt->fetchAll() as $ausencia) {
+                        $archivosSueltos[] = $ausencia['archivo'];
+                        $borrarAusencia->execute([$ausencia['id']]);
+                    }
+                }
+            }
             // E-33: facturas de la ronda, en cualquier estado.
             $borrarFactura = $db->prepare('DELETE FROM facturas WHERE id = ?');
             foreach ($borrarRondas as $ronda) {
@@ -1409,7 +1479,8 @@ switch ($ruta) {
                    'roles_permisos',
                    'documentos_base',
                    'documentos_educando',
-                   'educandos_permisos'
+                   'educandos_permisos',
+                   'ausencias_evento'
                )
              ORDER BY TABLE_NAME"
         )->fetchAll(PDO::FETCH_COLUMN);
@@ -1606,7 +1677,10 @@ switch ($ruta) {
             'permisos' => [
                 'ver_circulares' => tienePermiso('documentos.ver_todos'),
                 'revisar_circulares' => tienePermiso('documentos.revisar'),
+                // E-21: el monitor también entrega la autorización de ausencia (fuera de plazo).
+                'subir_ausencias' => tienePermiso('documentos.revisar'),
             ],
+            'ausencia_disponible' => ausenciaDisponible($db),
         ] + estadoAsistenciaEvento($db, $evento, $convocatorias));
 
     case 'educandos_usuario':

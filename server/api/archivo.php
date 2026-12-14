@@ -8,12 +8,158 @@ require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../auth/registro.php';
 
+// Archivos de los eventos (circulares y, desde E-21, autorizaciones de ausencia).
+// Rutas (?tipo=):
+//   POST entrega             el tutor sube la circular de participación de su educando
+//   POST ausencia            E-21: el tutor (en plazo) o un monitor suben la autorización de ausencia
+//   GET  circular            plantilla en blanco de la circular de participación
+//   GET  entrega | preview   la circular entregada (o la imagen de su primera página)
+//   GET  ausencia | preview_ausencia   lo mismo con la autorización de ausencia
+//   GET  zip                 circulares entregadas de un evento (E-22)
+
+const FORMATOS_ENTREGA = [
+    'application/pdf' => 'pdf',
+    'image/jpeg' => 'jpg',
+    'image/png' => 'png',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+];
+
+function salirCon(int $codigo, string $mensaje): never
+{
+    http_response_code($codigo);
+    exit($mensaje);
+}
+
+// Comprueba el archivo subido (tamaño y tipo real) y devuelve su extensión.
+function extensionArchivoSubido(): string
+{
+    $archivo = $_FILES['archivo'] ?? null;
+    if (!$archivo || $archivo['error'] !== UPLOAD_ERR_OK) {
+        salirCon(400, 'No se ha recibido ningún archivo válido');
+    }
+    if ($archivo['size'] > 10 * 1024 * 1024) {
+        salirCon(413, 'El archivo no puede superar los 10 MB');
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name']);
+    if (!isset(FORMATOS_ENTREGA[$mime])) {
+        salirCon(415, 'Tipo de archivo no permitido');
+    }
+    return FORMATOS_ENTREGA[$mime];
+}
+
+// E-16: los archivos de un evento van a la ronda del evento (no a la del día en que se
+// suben) y a la sección que tendrá entonces el educando, porque las rondas vencidas se
+// borran enteras. Guarda el archivo subido con ese nombre y devuelve su ruta relativa.
+function guardarEnCarpetaDelEvento(PDO $db, int $educandoId, string $fechaInicio, string $nombreArchivo): string
+{
+    $educandoStmt = $db->prepare('SELECT nombre, apellidos, naz FROM educandos WHERE id = ?');
+    $educandoStmt->execute([$educandoId]);
+    $educando = $educandoStmt->fetch();
+    $secciones = $db->query(
+        'SELECT codigo, edad_minima, edad_maxima FROM secciones
+         WHERE activo = 1 ORDER BY orden, nombre'
+    )->fetchAll();
+    $fechaEvento = new DateTimeImmutable($fechaInicio);
+    $seccion = $educando
+        ? seccionDeEducandoConCatalogo($educando['naz'] ?? null, $secciones, $fechaEvento)
+        : null;
+    if (!$educando || !$seccion) {
+        salirCon(409, 'El educando no tiene una fecha de nacimiento válida para calcular su sección');
+    }
+    $rutaRelativa = implode('/', [
+        rondaActual($fechaEvento),
+        $seccion,
+        nombreCarpetaEducando($educandoId, $educando['nombre'], $educando['apellidos']),
+        $nombreArchivo,
+    ]);
+    $directorio = __DIR__ . '/../../storage/documentos/' . dirname($rutaRelativa);
+    if (!is_dir($directorio) && !mkdir($directorio, 0750, true)) {
+        salirCon(500, 'No se pudo preparar el almacenamiento');
+    }
+    if (!move_uploaded_file($_FILES['archivo']['tmp_name'], __DIR__ . '/../../storage/documentos/' . $rutaRelativa)) {
+        salirCon(500, 'No se pudo guardar el archivo');
+    }
+    return $rutaRelativa;
+}
+
+// Borra un archivo sustituido, si está dentro de storage/documentos y no es el nuevo.
+function borrarArchivoAnterior(?string $anterior, string $nuevo): void
+{
+    $base = realpath(__DIR__ . '/../../storage/documentos');
+    $rutaAnterior = $anterior && $base !== false ? realpath($base . '/' . ltrim($anterior, '/')) : false;
+    if ($rutaAnterior && str_starts_with($rutaAnterior, $base . DIRECTORY_SEPARATOR)
+        && is_file($rutaAnterior) && $rutaAnterior !== realpath($base . '/' . $nuevo)) {
+        unlink($rutaAnterior);
+    }
+}
 
 $db = obtenerConexion();
 $usuario = exigirUsuario($db);
 $tipo = $_GET['tipo'] ?? '';
 $eventoId = (int) ($_GET['evento'] ?? 0);
 $educandoId = (int) ($_GET['educando'] ?? 0);
+
+// E-21: autorización para ausentarse de la actividad. Opcional y solo si el educando
+// asiste. La entrega su tutor dentro del plazo del evento (E-18) o un monitor en nombre de
+// la familia, también fuera de plazo (como las fichas, E-14). Va junto a la circular.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'ausencia') {
+    $esMonitor = tienePermiso('documentos.revisar');
+    $esTutor = tienePermiso('asistencia.responder_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId);
+    if (!$esMonitor && !$esTutor) {
+        salirCon(403, 'Solo puedes entregar la autorización de tus educandos');
+    }
+    $educando = Educando::buscar($db, $educandoId);
+    if ($eventoId < 1 || $educando === null || !$educando->estaActivo()) {
+        salirCon(400, 'Datos de entrega no válidos');
+    }
+    $disponible = $db->query(
+        "SELECT activo FROM documentos_base WHERE codigo = 'autorizacion_ausencia' AND tipo = 'actividad'"
+    )->fetchColumn();
+    if (!$disponible) {
+        salirCon(409, 'El grupo no usa la autorización de ausencia');
+    }
+    $eventoStmt = $db->prepare(
+        "SELECT e.fecha_inicio, COALESCE(a.estado, 'pendiente') AS asistencia
+         FROM eventos e
+         LEFT JOIN educandos_asistencias a ON a.id_evento = e.id AND a.id_educando = ?
+         WHERE e.id = ?"
+    );
+    $eventoStmt->execute([$educandoId, $eventoId]);
+    $evento = $eventoStmt->fetch();
+    if (!$evento) {
+        salirCon(404, 'No se encontró el evento');
+    }
+    if ($evento['asistencia'] !== 'si') {
+        salirCon(409, 'La autorización de ausencia solo se entrega si el educando asiste');
+    }
+    if (!$esMonitor) {
+        $motivo = Evento::motivoVentanaCerrada(Evento::ventanaRespuestas($db, $eventoId));
+        if ($motivo !== null) {
+            salirCon(409, $motivo);
+        }
+    }
+    $extension = extensionArchivoSubido();
+    $rutaRelativa = guardarEnCarpetaDelEvento(
+        $db, $educandoId, $evento['fecha_inicio'],
+        'ausencia-evento-' . $eventoId . '-' . bin2hex(random_bytes(12)) . '.' . $extension
+    );
+    $anteriorStmt = $db->prepare('SELECT archivo FROM ausencias_evento WHERE id_evento = ? AND id_educando = ?');
+    $anteriorStmt->execute([$eventoId, $educandoId]);
+    $anterior = $anteriorStmt->fetchColumn();
+    // Volver a entregarla la deja pendiente de revisar.
+    $db->prepare(
+        "INSERT INTO ausencias_evento (id_evento, id_educando, archivo, subido_por, estado)
+         VALUES (?, ?, ?, ?, 'pendiente')
+         ON DUPLICATE KEY UPDATE archivo = VALUES(archivo), subido_por = VALUES(subido_por),
+             fecha_subida = NOW(), estado = 'pendiente', observaciones = NULL,
+             revisado_por = NULL, revisado_en = NULL"
+    )->execute([$eventoId, $educandoId, $rutaRelativa, $usuario['id']]);
+    borrarArchivoAnterior($anterior ?: null, $rutaRelativa);
+    registrarAcceso($db, $usuario, 'subir', 'ausencia', $educandoId, 'evento ' . $eventoId);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => true]);
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!tienePermiso('asistencia.responder_propios')) {
@@ -41,69 +187,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit($motivo);
     }
 
-    $archivo = $_FILES['archivo'] ?? null;
-    if (!$archivo || $archivo['error'] !== UPLOAD_ERR_OK) {
-        http_response_code(400);
-        exit('No se ha recibido ningún archivo válido');
-    }
-    if ($archivo['size'] > 10 * 1024 * 1024) {
-        http_response_code(413);
-        exit('El archivo no puede superar los 10 MB');
-    }
-
-    $permitidos = [
-        'application/pdf' => 'pdf',
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-    ];
-    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name']);
-    if (!isset($permitidos[$mime])) {
-        http_response_code(415);
-        exit('Tipo de archivo no permitido');
-    }
-
-    $educandoStmt = $db->prepare(
-        'SELECT nombre, apellidos, naz FROM educandos WHERE id = ?'
+    $extension = extensionArchivoSubido();
+    $rutaRelativa = guardarEnCarpetaDelEvento(
+        $db, $educandoId, $evento['fecha_inicio'], bin2hex(random_bytes(16)) . '.' . $extension
     );
-    $educandoStmt->execute([$educandoId]);
-    $educando = $educandoStmt->fetch();
-    $secciones = $db->query(
-        'SELECT codigo, edad_minima, edad_maxima FROM secciones
-         WHERE activo = 1 ORDER BY orden, nombre'
-    )->fetchAll();
-    // E-16: la circular va a la ronda del evento (no a la del día en que se sube) y a la
-    // sección que tendrá entonces, porque las rondas vencidas se borran enteras.
-    $fechaEvento = new DateTimeImmutable($evento['fecha_inicio']);
-    $seccion = $educando
-        ? seccionDeEducandoConCatalogo(
-            $educando['naz'] ?? null,
-            $secciones,
-            $fechaEvento
-        )
-        : null;
-    if (!$educando || !$seccion) {
-        http_response_code(409);
-        exit('El educando no tiene una fecha de nacimiento válida para calcular su sección');
-    }
-
-    $nombreArchivo = bin2hex(random_bytes(16)) . '.' . $permitidos[$mime];
-    $rutaRelativa = implode('/', [
-        rondaActual($fechaEvento),
-        $seccion,
-        nombreCarpetaEducando($educandoId, $educando['nombre'], $educando['apellidos']),
-        $nombreArchivo,
-    ]);
-    $directorio = __DIR__ . '/../../storage/documentos/' . dirname($rutaRelativa);
-    if (!is_dir($directorio) && !mkdir($directorio, 0750, true)) {
-        http_response_code(500);
-        exit('No se pudo preparar el almacenamiento');
-    }
-    $destino = __DIR__ . '/../../storage/documentos/' . $rutaRelativa;
-    if (!move_uploaded_file($archivo['tmp_name'], $destino)) {
-        http_response_code(500);
-        exit('No se pudo guardar el archivo');
-    }
 
     // E-22: si ya había una circular, el archivo anterior se borra al guardar la nueva.
     $anteriorStmt = $db->prepare(
@@ -122,12 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             circular_revisada_por = NULL, circular_revisada_en = NULL"
     );
     $stmt->execute([$educandoId, $eventoId, $rutaRelativa]);
-    $base = realpath(__DIR__ . '/../../storage/documentos');
-    $rutaAnterior = $anterior && $base !== false ? realpath($base . '/' . ltrim($anterior, '/')) : false;
-    if ($rutaAnterior && str_starts_with($rutaAnterior, $base . DIRECTORY_SEPARATOR)
-        && is_file($rutaAnterior) && $rutaAnterior !== realpath($destino)) {
-        unlink($rutaAnterior);
-    }
+    borrarArchivoAnterior($anterior ?: null, $rutaRelativa);
     registrarAcceso($db, $usuario, 'subir', 'entrega', $educandoId, 'evento ' . $eventoId);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['ok' => true, 'nombre' => $rutaRelativa]);
@@ -260,8 +342,7 @@ if ($tipo === 'circular') {
     try {
         $plantilla = $db->query(
             "SELECT archivo_plantilla FROM documentos_base
-             WHERE tipo = 'participacion' AND activo = 1 AND archivo_plantilla IS NOT NULL
-             ORDER BY orden LIMIT 1"
+             WHERE codigo = 'participacion' AND activo = 1 AND archivo_plantilla IS NOT NULL"
         )->fetchColumn();
         if ($plantilla) {
             $nombre = 'biblioteca/' . basename($plantilla);
@@ -292,6 +373,19 @@ if ($tipo === 'circular') {
     $ruta = $baseDocumentos !== false
         ? realpath($baseDocumentos . '/' . ltrim((string) $nombre, '/'))
         : false;
+} elseif ($tipo === 'ausencia' || $tipo === 'preview_ausencia') {
+    // E-21: la autorización de ausencia. Mismos permisos que la circular entregada.
+    if (!tienePermiso('documentos.ver_todos')
+        && !(tienePermiso('asistencia.responder_propios')
+            && Educando::esTutorDe($db, $usuario['id'], $educandoId))) {
+        salirCon(403, 'No tienes permisos para este documento');
+    }
+    $ausenciaStmt = $db->prepare('SELECT archivo FROM ausencias_evento WHERE id_evento = ? AND id_educando = ?');
+    $ausenciaStmt->execute([$eventoId, $educandoId]);
+    $nombre = $ausenciaStmt->fetchColumn() ?: null;
+    $ruta = $baseDocumentos !== false && $nombre
+        ? realpath($baseDocumentos . '/' . ltrim((string) $nombre, '/'))
+        : false;
 } else {
     http_response_code(400);
     exit('Tipo de archivo no válido');
@@ -308,19 +402,20 @@ if (
 }
 
 // Las entregas son documentación personal del educando: cada acceso queda registrado.
-if ($tipo === 'entrega' || $tipo === 'preview') {
+$esVistaPrevia = $tipo === 'preview' || $tipo === 'preview_ausencia';
+if ($tipo !== 'circular') {
     registrarAcceso(
         $db,
         $usuario,
-        $tipo === 'entrega' ? 'ver' : 'previsualizar',
-        'entrega',
+        $esVistaPrevia ? 'previsualizar' : 'ver',
+        $tipo === 'entrega' || $tipo === 'preview' ? 'entrega' : 'ausencia',
         $educandoId,
         'evento ' . $eventoId
     );
 }
 
 $mime = mime_content_type($ruta) ?: 'application/octet-stream';
-if ($tipo === 'preview' && $mime === 'application/pdf') {
+if ($esVistaPrevia && $mime === 'application/pdf') {
     $prefijo = tempnam(sys_get_temp_dir(), 'ingeriar-preview-');
     if ($prefijo === false) {
         http_response_code(500);

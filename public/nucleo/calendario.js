@@ -1,10 +1,12 @@
 class IngeriarCalendario {
-    constructor({contenedor = "section", utilidades, formulario}) {
+    constructor({contenedor = "section", utilidades, formulario, documentos}) {
         this.contenedor = typeof contenedor === "string"
             ? document.querySelector(contenedor)
             : contenedor;
         this.utilidades = utilidades;
         this.formulario = formulario;
+        // E-21: iconos y celdas de los documentos del evento, los mismos que ve el monitor.
+        this.documentos = documentos;
         this.usuario = null;
         this.eventos = [];
         this.tabla = "eventos";
@@ -415,16 +417,16 @@ class IngeriarCalendario {
             contenedorTabla.className = "contenedor-tabla-asistencias";
             const tabla = document.createElement("table");
             tabla.className = "tabla-asistencias";
-            const cabecera = document.createElement("thead");
-            cabecera.innerHTML = `
-                <tr>
-                    <th>Educando</th>
-                    <th>Sección</th>
-                    <th>Estado</th>
-                    <th>Asistencia</th>
-                    <th>Circular / entrega</th>
-                </tr>`;
-            tabla.appendChild(cabecera);
+            // E-21: una columna por documento del evento, como en la vista del monitor.
+            const conAusencia = Boolean(asistencias[0]?.ausencia_disponible);
+            const cabecera = tabla.createTHead().insertRow();
+            ["Educando", "Sección", "Estado", "Asistencia",
+                ...(evento.circular ? ["Circular"] : []),
+                ...(conAusencia ? ["Ausencia"] : [])].forEach((texto) => {
+                const th = document.createElement("th");
+                th.textContent = texto;
+                cabecera.appendChild(th);
+            });
             const cuerpo = document.createElement("tbody");
             tabla.appendChild(cuerpo);
             contenedorTabla.appendChild(tabla);
@@ -433,6 +435,8 @@ class IngeriarCalendario {
             const plazo = asistencias[0];
             const eventoPasado = plazo ? !plazo.respuestas_abiertas : this.eventoPasado(evento);
             const formatear = (valor) => this.formatearFechaEvento(valor);
+            // Motivo que se muestra en el icono de subir cuando ya no se puede entregar.
+            let motivoCerrado = null;
             if (eventoPasado) {
                 const aviso = document.createElement("p");
                 aviso.textContent = plazo && plazo.respuestas_desde && new Date(plazo.respuestas_desde.replace(" ", "T")) > new Date()
@@ -441,6 +445,7 @@ class IngeriarCalendario {
                         ? "El plazo para responder terminó el " + formatear(plazo.respuestas_hasta) + "; solo puedes consultar la información."
                         : "Este evento ya ha terminado; solo puedes consultar la información.";
                 aviso.className = "aviso-asistencia";
+                motivoCerrado = aviso.textContent;
                 this.formulario.contenedor.insertBefore(aviso, contenedorTabla);
             } else if (plazo && plazo.respuestas_hasta) {
                 const aviso = document.createElement("p");
@@ -479,6 +484,10 @@ class IngeriarCalendario {
                     radio.disabled = eventoPasado;
                     radio.addEventListener("change", () => {
                         asistencia.estado = valor;
+                        if (valor === "no") {
+                            // El servidor quita la circular entregada al decir que no asiste.
+                            asistencia.archivo_entrega = null;
+                        }
                         estadoTexto.textContent = valor === "si"
                             ? "Confirmada" : "No asiste";
                         this.utilidades.enviarJson(
@@ -497,73 +506,79 @@ class IngeriarCalendario {
                     respuesta.appendChild(etiqueta);
                 });
 
-                const entrega = document.createElement("td");
+                const celdaCircular = evento.circular ? document.createElement("td") : null;
+                const celdaAusencia = conAusencia ? document.createElement("td") : null;
                 const actualizarEntrega = () => {
-                    entrega.replaceChildren();
-                    if (!evento.circular || asistencia.estado !== "si") {
-                        entrega.textContent = evento.circular
-                            ? "No requiere entrega" : "Sin circular";
-                        return;
+                    if (celdaCircular) {
+                        this.pintarDocumentoTutor(celdaCircular, "circular", evento, asistencia, motivoCerrado, actualizarEntrega);
                     }
-                    if (evento.circular) {
-                        const descarga = document.createElement("a");
-                        descarga.href = "api/archivo.php?tipo=circular&evento=" + evento.id;
-                        descarga.textContent = "Descargar circular";
-                        descarga.target = "_blank";
-                        entrega.appendChild(descarga);
-                    }
-                    const subida = document.createElement("input");
-                    subida.type = "file";
-                    subida.accept = ".pdf,.jpg,.jpeg,.png,.docx";
-                    subida.disabled = eventoPasado;
-                    subida.addEventListener("change", () => {
-                        if (!subida.files[0]) {
-                            return;
-                        }
-                        const datos = new FormData();
-                        datos.append("archivo", subida.files[0]);
-                        fetch(
-                            "api/archivo.php?tipo=entrega&evento=" +
-                            evento.id + "&educando=" + asistencia.educando_id,
-                            {method: "POST", body: datos}
-                        ).then((respuesta) => {
-                            if (!respuesta.ok) {
-                                return respuesta.text().then((mensaje) => {
-                                    throw new Error(mensaje);
-                                });
-                            }
-
-                            asistencia.archivo_entrega = true;
-                            // E-22: una circular nueva vuelve a estar pendiente de revisar.
-                            asistencia.estado_circular = "pendiente";
-                            asistencia.observaciones_circular = null;
-                            actualizarEntrega();
-                        }).catch((error) => {
-                            entrega.append(" " + error.message);
-                        });
-                    });
-                    entrega.append(subida);
-                    if (asistencia.archivo_entrega) {
-                        const archivo = document.createElement("a");
-                        archivo.href = "api/archivo.php?tipo=entrega&evento=" +
-                            evento.id + "&educando=" + asistencia.educando_id;
-                        archivo.textContent = " Ver entrega";
-                        archivo.target = "_blank";
-                        entrega.appendChild(archivo);
-                        // E-22 (parte 2): resultado de la revisión del monitor.
-                        const revision = document.createElement("p");
-                        revision.className = "revision-circular revision-circular-" + asistencia.estado_circular;
-                        revision.textContent = {
-                            revisado: "Circular correcta",
-                            corregir: "A corregir: " + (asistencia.observaciones_circular || ""),
-                        }[asistencia.estado_circular] || "Pendiente de revisar";
-                        entrega.appendChild(revision);
+                    if (celdaAusencia) {
+                        this.pintarDocumentoTutor(celdaAusencia, "ausencia", evento, asistencia, motivoCerrado, actualizarEntrega);
                     }
                 };
                 actualizarEntrega();
-                fila.append(nombre, seccion, estado, respuesta, entrega);
+                fila.append(nombre, seccion, estado, respuesta, ...[celdaCircular, celdaAusencia].filter(Boolean));
                 cuerpo.appendChild(fila);
             });
+        });
+    }
+
+    // E-21: circular de participación o autorización de ausencia en la ventana del tutor, con
+    // la misma celda que ve el monitor (IngeriarDocumentos.pintarDocumentoEvento): estado y,
+    // debajo, ver la entregada, descargar la plantilla en blanco y subir o sustituir.
+    // Solo si el educando asiste; fuera de plazo, el icono de subir sale desactivado.
+    pintarDocumentoTutor(celda, tipo, evento, asistencia, motivoCerrado, repintar) {
+        if (asistencia.estado !== "si") {
+            this.documentos.pintarDocumentoEvento(celda, {});
+            return;
+        }
+        const esCircular = tipo === "circular";
+        const documento = esCircular ? "la circular" : "la autorización de ausencia";
+        const estado = esCircular
+            ? (asistencia.archivo_entrega ? asistencia.estado_circular || "pendiente" : "falta")
+            : asistencia.estado_ausencia;
+        const entregada = esCircular ? Boolean(asistencia.archivo_entrega) : Boolean(asistencia.estado_ausencia);
+        const consulta = "&evento=" + evento.id + "&educando=" + asistencia.educando_id;
+        const plantilla = this.documentos.enlaceIcono("descargar", "Descargar en blanco " + documento,
+            esCircular
+                ? "api/archivo.php?tipo=circular&evento=" + evento.id
+                : "api/documentos.php?accion=plantilla&codigo=autorizacion_ausencia");
+        plantilla.target = "_blank";
+        let ver = null;
+        if (entregada) {
+            ver = this.documentos.enlaceIcono("ver", "Ver " + documento + " entregada",
+                "api/archivo.php?tipo=" + (esCircular ? "entrega" : "ausencia") + consulta);
+            ver.target = "_blank";
+            ver.rel = "noopener";
+        }
+        const subir = this.documentos.crearBotonSubirArchivo(
+            (entregada ? "Sustituir " : "Entregar ") + documento + " de " + asistencia.nombre,
+            (archivo) => {
+                const datos = new FormData();
+                datos.append("archivo", archivo);
+                return this.utilidades.enviarArchivo(
+                    "api/archivo.php?tipo=" + (esCircular ? "entrega" : "ausencia") + consulta, datos
+                ).then(() => {
+                    // Lo nuevo vuelve a estar pendiente de revisar (E-22).
+                    if (esCircular) {
+                        asistencia.archivo_entrega = true;
+                        asistencia.estado_circular = "pendiente";
+                        asistencia.observaciones_circular = null;
+                    } else {
+                        asistencia.estado_ausencia = "pendiente";
+                        asistencia.observaciones_ausencia = null;
+                    }
+                    repintar();
+                });
+            },
+            motivoCerrado
+        );
+        this.documentos.pintarDocumentoEvento(celda, {
+            estado,
+            observaciones: esCircular ? asistencia.observaciones_circular : asistencia.observaciones_ausencia,
+            // Mismo orden que en la vista del monitor (ver, descargar, subir), para que cada
+            // icono quede en la misma posición en las dos.
+            iconos: [ver, plantilla, subir]
         });
     }
 

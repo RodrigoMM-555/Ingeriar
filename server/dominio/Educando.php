@@ -96,6 +96,12 @@ class Educando extends Modelo
             $stmt->execute([$this->id]);
             $archivos = [...$archivos, ...$stmt->fetchAll(PDO::FETCH_COLUMN)];
         }
+        // E-21: autorizaciones de ausencia de los eventos.
+        if ($db->query("SHOW TABLES LIKE 'ausencias_evento'")->fetchColumn()) {
+            $stmt = $db->prepare('SELECT archivo FROM ausencias_evento WHERE id_educando = ?');
+            $stmt->execute([$this->id]);
+            $archivos = [...$archivos, ...$stmt->fetchAll(PDO::FETCH_COLUMN)];
+        }
         return $archivos;
     }
 
@@ -106,6 +112,9 @@ class Educando extends Modelo
     {
         if ($db->query("SHOW TABLES LIKE 'documentos_educando'")->fetchColumn()) {
             $db->prepare('DELETE FROM documentos_educando WHERE id_educando = ?')->execute([$this->id]);
+        }
+        if ($db->query("SHOW TABLES LIKE 'ausencias_evento'")->fetchColumn()) {
+            $db->prepare('DELETE FROM ausencias_evento WHERE id_educando = ?')->execute([$this->id]);
         }
         // E-20: sus permisos (WhatsApp, volver solo, vehículo e imagen).
         if ($db->query("SHOW TABLES LIKE 'educandos_permisos'")->fetchColumn()) {
