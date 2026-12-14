@@ -403,7 +403,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Sale en la ventana de documentación del educando, pestaña «Documentos de actividades».
 - Cambio (2026-12-10, decisión del usuario): sin columna «Acciones» en la vista del monitor; cada documento lleva sus
   iconos en su celda (no se exportan) y la ventana del tutor usa la misma celda e iconos.
-- Estado: hecho (rama `feat/E-21-ausencia-por-actividad`, sin fusionar). Migración `2026-12-ausencia-por-actividad.sql`.
+- Estado: fusionado en `main` el 2026-12-14 (rama `feat/E-21-ausencia-por-actividad`). Migración `2026-12-ausencia-por-actividad.sql`.
 
 ## E-22 · Vista de monitores del evento y ZIP de circulares por sección
 - Requisitos: RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (control de
