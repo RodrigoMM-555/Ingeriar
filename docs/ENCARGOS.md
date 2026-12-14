@@ -2,10 +2,11 @@
 
 Estados: `pendiente`, `en curso`, `hecho` (rama sin fusionar), `fusionado`.
 
-Orden de ejecución (actualizado el 2026-12-14): E-24 → E-23 → E-20 → E-21 → E-36 (parte 1) → E-28 → E-22 → E-32 → E-35 →
-E-26 → E-25 → E-19 → E-36 (parte 2). E-36 (idiomas) se parte en dos: la base cuanto antes, para que los encargos siguientes
+Orden de ejecución (actualizado el 2026-12-14): E-24 → E-23 → E-20 → E-21 → E-36 (parte 1) → E-28 → E-22 → E-32 → E-37 →
+E-35 → E-26 → E-25 → E-19 → E-36 (parte 2). E-36 (idiomas) se parte en dos: la base cuanto antes, para que los encargos siguientes
 ya nazcan con sus textos en los ficheros de idioma, y las traducciones al final, cuando los textos no cambien (decisión
-del usuario). E-35 va antes que E-26 (decisión del usuario). E-24 va primero porque
+del usuario). E-35 va antes que E-26 (decisión del usuario). E-37 (privacidad) va
+después de E-32, que deja la tabla de quién ve cada dato (decisión del usuario). E-24 va primero porque
 aporta los datos (DNI, provincia, domicilio, relación) que necesita E-28; E-25 antes que E-19 porque la PWA se apoya en
 la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-32 (revisión de permisos) va
 después de E-22: no es urgente, pero tampoco de prioridad baja (decisión del usuario). E-27, E-29 y E-31 son de prioridad
@@ -757,7 +758,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     campos de los formularios y los mensajes de error del servidor. Se hace vista por vista, con un commit por vista.
   - El idioma se aplica también a `<html lang>`, a las fechas y a los importes (`Intl`).
   - El código no puede decidir nada comparando textos visibles: hoy `exportacion.js` descarta la columna que se llama
-    «Acciones», y dejaría de funcionar al traducirla. Se revisan todos los casos.
+    «Acciones», y dejaría de funcionar al traducirla. Se marca la columna con una clase (la ya existente `no-exportar`, en
+    su cabecera y en sus celdas) y la exportación mira la clase, no el texto (idea del usuario, 2026-12-14). Se revisan todos
+    los casos.
   - Al terminar, la aplicación se ve igual que antes, en castellano.
 - **Parte 2: traducciones y selector** (después de E-19):
   - `va.json` y `en.json` completos. Claude Code propone las traducciones y el usuario las revisa, sobre todo los términos
@@ -783,6 +786,57 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   guardar la configuración del grupo; una prueba comprueba que los tres ficheros tienen las mismas claves y variables; las vistas
   no se descolocan con los textos más largos, tampoco en móvil (E-25).
 - Estado: pendiente (partes 1 y 2)
+
+## E-37 · Política de privacidad y su aceptación
+- Requisitos: RNF-03, RF-01, RF-04, RF-07. Pedido por el usuario el 2026-12-14. Apartados de la memoria afectados: 2.6 (RNF-03) y
+  3.1 (seguridad y protección de datos).
+- Motivo: la aplicación guarda datos de menores, también de salud, y hoy no informa a las familias ni guarda constancia de
+  que hayan leído cómo se tratan. Marco legal: RGPD y LOPDGDD (Ley Orgánica 3/2018).
+- **El texto lo debe revisar el grupo o la FEV antes de usarlo con datos reales.** Claude Code redacta un borrador a partir de lo
+  que la aplicación guarda de verdad; no es asesoramiento legal.
+
+**Datos que tiene que explicar** (sacados de `schema.sql`; se repasan al empezar el encargo):
+- Usuarios: nombre, apellidos, correo, teléfono, DNI, domicilio, contraseña (solo su hash), cargos y relación con sus educandos.
+- Educandos: nombre, apellidos, DNI, fecha de nacimiento, fecha de baja y asistencia a las actividades.
+- Documentos: ficha de inscripción, **ficha sanitaria** (datos de salud, categoría especial del artículo 9 del RGPD), exclusión de
+  responsabilidad, circulares de participación y autorizaciones de ausencia, con sus observaciones y quién las revisó.
+- Permisos del educando (E-20): WhatsApp, volver solo a casa, vehículo privado y uso de imagen.
+- Fotografías de la galería, facturas de los monitores, registro de accesos (correo, acción, fecha e IP), copias de seguridad
+  y la cookie de sesión (propia y necesaria; no hay cookies de terceros).
+
+**Contenido de la política** (en lenguaje sencillo):
+- Quién es el responsable y cómo contactar, para qué se usa cada dato y con qué base legal, y quién puede verlo según su cargo (sale de
+  la tabla de E-32).
+- A quién se comunican los datos (por ejemplo, la FEV) y dónde se alojan: **lo tiene que decir el usuario**.
+- Cuánto se conservan (5 años por defecto, E-06, E-16 y E-33) y qué se borra.
+- Derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad, cómo ejercerlos, cómo retirar un
+  consentimiento y la posibilidad de reclamar ante la AEPD.
+
+**Aceptación en la aplicación**:
+- Las cuentas las crea el grupo, así que la política se muestra en el primer acceso. Sin aceptarla solo se puede leerla, aceptarla
+  o salir; el servidor lo comprueba en cada petición, no solo el cliente.
+- Se guarda quién la aceptó, qué versión y cuándo (tabla nueva con su migración). Si cambia de forma importante, se publica otra
+  versión y se vuelve a pedir; las anteriores se conservan.
+- La casilla no viene marcada. La política se puede leer sin entrar, desde la pantalla de acceso, y siempre desde «Mis
+  preferencias» (E-36). El administrador ve quién falta por aceptarla.
+- **Aceptar la política no concede ningún permiso.** El uso de imagen, WhatsApp, volver solo y el vehículo privado siguen siendo
+  decisiones aparte, con su documento (E-20): se puede decir que no y seguir usando la aplicación. Los datos de salud necesitan su
+  propio consentimiento expreso: se comprueba si la ficha sanitaria de la FEV ya lo recoge.
+- El nombre del grupo, el responsable y el contacto se rellenan en Configuración, porque el repositorio es público. Los textos siguen
+  E-36 y se traducen en su parte 2.
+
+**Huecos encontrados en el código** (a decidir con el usuario):
+- `registro_accesos` no se borra nunca, tampoco la IP: falta un plazo de conservación.
+- Las fotografías de la galería solo se borran a mano o al borrar su evento: no entran en las rondas vencidas (E-16) ni se borran con el educando.
+- El permiso de imagen (E-20) solo se anota: la galería no avisa al subir fotos de un evento con educandos sin ese permiso.
+- Los datos borrados siguen en las copias de seguridad hasta que estas se eliminan (E-12): la política debe decirlo.
+
+- Aceptación: un usuario nuevo no puede usar la aplicación ni la API hasta aceptar (403); la aceptación queda guardada con su versión y
+  su fecha; una versión nueva la vuelve a pedir; la política coincide con los datos, plazos y permisos reales del código;
+  pruebas automáticas nuevas y casos en `docs/PLAN-PRUEBAS.md`.
+- Debe mantenerse al día: cada encargo que guarde un dato personal nuevo actualiza la política (por ejemplo, E-19, que guarda datos en
+  el móvil).
+- Estado: pendiente
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
