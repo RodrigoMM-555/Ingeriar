@@ -1875,8 +1875,9 @@ body.modal-abierto{
     margin-bottom:20px;
 }
 
-.cabecera-calendario h2{
-    text-transform:capitalize;
+/* E-39: solo la primera letra en mayúscula ("Enero de 2027", no "Enero De 2027") */
+.cabecera-calendario h2::first-letter{
+    text-transform:uppercase;
 }
 
 .boton-navegacion-calendario{
@@ -1925,7 +1926,21 @@ body.modal-abierto{
     background:var(--color_superficie);
 }
 
-/* E-27: los días no se pulsan (solo sus eventos): sin puntero, sin hover y sin día seleccionado */
+/* E-39: el día se vuelve a poder marcar (deshace la decisión de E-27). El marcado lleva
+   borde y fondo del color corporativo para distinguirlo de hoy, que solo lleva el borde. */
+.cal-dia{
+    cursor:pointer;
+}
+
+.cal-seleccionado{
+    border-color:var(--color_corporativo);
+    background:color-mix(in srgb, var(--color_corporativo) 14%, var(--color_superficie));
+}
+
+.cal-dia:focus-visible{
+    outline:3px solid var(--color-foco);
+    outline-offset:2px;
+}
 
 .cal-hoy{
     box-shadow:inset 0 0 0 2px var(--color_corporativo);
@@ -2057,9 +2072,18 @@ body.modal-abierto{
 .detalle-calendario h3{
     margin:0 0 4px;
     overflow:hidden;
-    text-transform:capitalize;
     text-overflow:ellipsis;
     white-space:nowrap;
+}
+
+/* E-39: solo la primera letra en mayúscula ("Miércoles, 16 de diciembre"), no cada palabra */
+.detalle-calendario h3::first-letter{
+    text-transform:uppercase;
+}
+
+.detalle-calendario-vacio{
+    margin:0;
+    color:var(--color_secundario);
 }
 
 .detalle-evento{

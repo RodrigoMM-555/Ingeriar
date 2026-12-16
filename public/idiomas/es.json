@@ -312,7 +312,8 @@
         "ver_asistencia_de": "Ver la asistencia de {nombre}",
         "editar_evento": "Editar {nombre}",
         "nuevo_evento": "Nuevo evento",
-        "anadir_asistencia": "+ Asistencia"
+        "anadir_asistencia": "+ Asistencia",
+        "sin_eventos_dia": "No hay eventos este día."
     },
     "asistencia": {
         "titulo": "Asistencia: {nombre}",

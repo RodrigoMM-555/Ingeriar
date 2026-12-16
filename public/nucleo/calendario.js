@@ -11,6 +11,8 @@ class IngeriarCalendario {
         this.eventos = [];
         this.tabla = "eventos";
         this.fechaActual = new Date();
+        // E-39: día marcado en el calendario (YYYY-MM-DD) o null si no hay ninguno.
+        this.fechaSeleccionada = null;
         // E-22: abre la vista de asistencia de un evento (lo pone codigo.js).
         this.alVerAsistencia = null;
     }
@@ -87,6 +89,22 @@ class IngeriarCalendario {
             tramo.carril = carril;
         });
         return tramos;
+    }
+
+    // E-39: eventos que pasan por un día (también los de varios días).
+    obtenerEventosDia(fecha) {
+        return this.obtenerEventosMes().filter((evento) =>
+            evento.fecha_inicio.substring(0, 10) <= fecha && evento.fecha_fin.substring(0, 10) >= fecha);
+    }
+
+    // E-39: pulsar un día lo marca; pulsar el mismo otra vez quita la marca.
+    seleccionarFecha(fecha, conTeclado = false) {
+        this.fechaSeleccionada = this.fechaSeleccionada === fecha ? null : fecha;
+        this.render();
+        // Al volver a dibujar se pierde el foco: se devuelve al día para seguir con el teclado.
+        if (conTeclado) {
+            this.contenedor.querySelector('.cal-dia[data-fecha="' + fecha + '"]')?.focus();
+        }
     }
 
     obtenerEventosMes() {
@@ -190,6 +208,26 @@ class IngeriarCalendario {
                 if (fecha === hoy) {
                     celda.classList.add("cal-hoy");
                 }
+                // E-39: el día se puede marcar con el ratón o con el teclado (Intro o espacio).
+                const seleccionado = fecha === this.fechaSeleccionada;
+                if (seleccionado) {
+                    celda.classList.add("cal-seleccionado");
+                }
+                celda.tabIndex = 0;
+                celda.setAttribute("role", "button");
+                celda.setAttribute("aria-pressed", String(seleccionado));
+                celda.setAttribute("aria-label", idioma.fecha(new Date(año, mes, dia), {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long"
+                }));
+                celda.addEventListener("click", () => this.seleccionarFecha(fecha));
+                celda.addEventListener("keydown", (e) => {
+                    if (e.target === celda && (e.key === "Enter" || e.key === " ")) {
+                        e.preventDefault();
+                        this.seleccionarFecha(fecha, true);
+                    }
+                });
                 const numero = document.createElement("span");
                 numero.className = "cal-numero";
                 numero.textContent = String(dia);
@@ -257,11 +295,13 @@ class IngeriarCalendario {
         anterior.addEventListener("click", () => {
             this.fechaActual.setDate(1);
             this.fechaActual.setMonth(this.fechaActual.getMonth() - 1);
+            this.fechaSeleccionada = null;
             this.render();
         });
         siguiente.addEventListener("click", () => {
             this.fechaActual.setDate(1);
             this.fechaActual.setMonth(this.fechaActual.getMonth() + 1);
+            this.fechaSeleccionada = null;
             this.render();
         });
     }
@@ -278,11 +318,12 @@ class IngeriarCalendario {
     renderizarSeleccion() {
         const panel = document.createElement("div");
         panel.className = "detalle-calendario vista-superficie";
+        // E-39: con un día marcado, el panel muestra solo sus eventos; sin él, los del mes.
+        const dia = this.fechaSeleccionada;
         const titulo = document.createElement("h3");
-        titulo.textContent = idioma.fecha(this.fechaActual, {
-            month: "long",
-            year: "numeric"
-        });
+        titulo.textContent = dia
+            ? idioma.fecha(new Date(dia + "T00:00:00"), {weekday: "long", day: "numeric", month: "long"})
+            : idioma.fecha(this.fechaActual, {month: "long", year: "numeric"});
         panel.appendChild(titulo);
 
         if (!this.esTutor()) {
@@ -294,7 +335,14 @@ class IngeriarCalendario {
             panel.appendChild(nuevo);
         }
 
-        this.obtenerEventosMes().forEach((evento) => {
+        const eventos = dia ? this.obtenerEventosDia(dia) : this.obtenerEventosMes();
+        if (dia && eventos.length === 0) {
+            const vacio = document.createElement("p");
+            vacio.className = "detalle-calendario-vacio";
+            vacio.textContent = idioma.texto("calendario.sin_eventos_dia");
+            panel.appendChild(vacio);
+        }
+        eventos.forEach((evento) => {
             const fila = document.createElement("div");
             fila.className = "detalle-evento " + this.claseTipoEvento(evento);
             const nombre = document.createElement("span");
