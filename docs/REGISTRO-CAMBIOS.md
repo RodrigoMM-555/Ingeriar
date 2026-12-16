@@ -36,7 +36,7 @@ Añadir las entradas nuevas arriba. Formato:
   1. Nuevo usuario: Nombre, Apellidos, Email, Teléfono, Contraseña y Cargos con asterisco; DNI y domicilio sin él.
   2. Editar un usuario: la contraseña ya no lleva asterisco.
   3. Nuevo evento, nueva factura, subir fotos y nueva ubicación del inventario: asterisco y aviso; «Circular» sin él.
-  4. Pruebas automáticas: 203 de 203.
+  4. Pruebas automáticas: 204 de 204 (con E-28 debajo).
 - Impacto en la memoria (apartados que habría que revisar): 2.5 (formularios), RNF-06 (usabilidad y accesibilidad).
 - Pendiente o problemas: ninguno.
 
