@@ -79,6 +79,11 @@ class IngeriarFormulario {
             cancelar.className = "boton boton-cancelar";
             cancelar.onclick = () => this.cerrar();
             acciones.append(guardar, cancelar);
+            // E-39: al editar, el botón de borrar (o de dar de baja) va aquí, a la derecha.
+            const quitar = registro === null ? null : this.crearBotonQuitar(registro);
+            if (quitar) {
+                acciones.appendChild(quitar);
+            }
 
             return Promise.all([
                 ...columnasEditables.map((columna) =>
@@ -103,6 +108,62 @@ class IngeriarFormulario {
                 guardar.focus();
             });
         });
+    }
+
+    // Botón de la derecha del pie al editar (E-39), o null si no toca:
+    // - educandos activos: «Dar de baja», que pone la fecha de baja de hoy y guarda el
+    //   formulario por la ruta normal de editar (el borrado definitivo es de Configuración, E-06);
+    // - educandos de baja: ninguno;
+    // - el resto: «Borrar», con el permiso de borrado de la tabla. El servidor lo comprueba siempre.
+    crearBotonQuitar(registro) {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "boton boton-borrar boton-pie-derecha";
+        if (this.tabla === "educandos") {
+            if (registro.fecha_baja || !this.utilidades.puedeEnTabla("educandos", "escritura")) {
+                return null;
+            }
+            boton.textContent = idioma.texto("formulario.dar_de_baja");
+            boton.onclick = () => this.darDeBaja(registro);
+            return boton;
+        }
+        if (!this.utilidades.puedeEnTabla(this.tabla, "borrado")) {
+            return null;
+        }
+        boton.textContent = idioma.texto("comun.borrar");
+        boton.onclick = () => this.borrar(registro);
+        return boton;
+    }
+
+    darDeBaja(registro) {
+        const campo = this.formulario.elements.fecha_baja;
+        if (!campo || !confirm(idioma.texto("formulario.confirmar_baja", {
+            nombre: registro.nombre + " " + registro.apellidos
+        }))) {
+            return;
+        }
+        const hoy = new Date();
+        campo.value = hoy.getFullYear() + "-" + String(hoy.getMonth() + 1).padStart(2, "0") +
+            "-" + String(hoy.getDate()).padStart(2, "0");
+        // Se envía el formulario entero, con sus comprobaciones, como al pulsar Guardar.
+        this.formulario.requestSubmit();
+    }
+
+    borrar(registro) {
+        if (!confirm(idioma.textoOpcional(
+            "formulario.confirmar_borrar_" + this.tabla,
+            idioma.texto("formulario.confirmar_borrar")
+        ))) {
+            return Promise.resolve();
+        }
+        const datos = new FormData();
+        datos.append("tabla", this.tabla);
+        datos.append("id", registro[this.clavePrimaria]);
+        datos.append("primaryKey", this.clavePrimaria);
+        return this.utilidades.enviarFormulario("api/superapi.php?ruta=borrar", datos)
+            .then(() => Promise.resolve(this.alGuardar()))
+            .then(() => this.cerrar())
+            .catch((error) => alert(error.message));
     }
 
     // Formulario de eventos (E-18): el plazo de respuesta vacío usa el de su tipo (se indica

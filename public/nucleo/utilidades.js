@@ -6,6 +6,32 @@ class IngeriarUtilidades {
             Boolean(usuarioActual?.permisos?.includes(codigo));
     }
 
+    // Permisos por tabla y operación (E-13). Reflejo de PERMISOS_TABLAS de superapi.php, solo
+    // para decidir qué botones se muestran: el servidor comprueba siempre. Lo usan la tabla y,
+    // desde E-39, el formulario (botón de borrar).
+    permisosTabla(tabla, operacion) {
+        const mapa = {
+            usuarios: {escritura: ["usuarios.gestionar"]},
+            usuarios_educandos: {escritura: ["usuarios.gestionar"]},
+            educandos: {escritura: ["educandos.gestionar"], borrado: ["educandos.borrar"]},
+            eventos: {escritura: ["eventos.gestionar"]},
+            educandos_asistencias: {escritura: ["asistencia.gestionar"]},
+            // Las facturas se gestionan en su propia vista (E-05): aquí solo lectura.
+            facturas: {escritura: []},
+            registro_accesos: {escritura: []}
+        };
+        const definicion = mapa[tabla];
+        if (!definicion) {
+            return ["configuracion.gestionar"];
+        }
+        return definicion[operacion] || definicion.escritura;
+    }
+
+    // ¿Tiene el usuario alguno de los permisos de esa tabla para esa operación?
+    puedeEnTabla(tabla, operacion) {
+        return this.permisosTabla(tabla, operacion).some((permiso) => this.tienePermiso(permiso));
+    }
+
     // ---------- Miniaturas en segundo plano ----------
     // Galería, facturas y circulares usan un grupo fijo de Web Workers (hilos aparte) que se
     // crean una vez y se reutilizan: varias miniaturas se generan a la vez sin parar la

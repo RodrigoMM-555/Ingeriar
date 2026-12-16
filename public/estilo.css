@@ -1845,6 +1845,11 @@ body.modal-abierto{
     padding-top:10px;
 }
 
+/* E-39: borrar o dar de baja, separado a la derecha del pie del formulario. */
+.acciones-formulario .boton-pie-derecha{
+    margin-left:auto;
+}
+
 
 .sin-datos{
     padding:40px;

@@ -178,8 +178,7 @@
         "ausencia": "Autorización de ausencia · {evento} ({fecha})",
         "circular": "Circular · {evento} ({fecha})",
         "vista_previa": "Vista previa del documento",
-        "vista_previa_no": "Vista previa no disponible",
-        "confirmar_borrar": "¿Seguro que quieres borrar este registro?"
+        "vista_previa_no": "Vista previa no disponible"
     },
     "formulario": {
         "cerrar": "Cerrar formulario",
@@ -220,7 +219,11 @@
         "nuevo_facturas": "Nueva factura",
         "editar_facturas": "Editar factura",
         "nuevo_documentos_base": "Nueva plantilla",
-        "editar_documentos_base": "Editar plantilla"
+        "editar_documentos_base": "Editar plantilla",
+        "confirmar_borrar": "¿Seguro que quieres borrar este registro?",
+        "confirmar_borrar_eventos": "¿Seguro que quieres borrar este evento?",
+        "dar_de_baja": "Dar de baja",
+        "confirmar_baja": "¿Dar de baja a {nombre}? Pasará a los educandos dados de baja con la fecha de hoy."
     },
     "exportacion": {
         "elige_formato": "Selecciona un formato de exportación",
@@ -309,8 +312,7 @@
         "ver_asistencia_de": "Ver la asistencia de {nombre}",
         "editar_evento": "Editar {nombre}",
         "nuevo_evento": "Nuevo evento",
-        "anadir_asistencia": "+ Asistencia",
-        "confirmar_borrar": "¿Seguro que quieres borrar este evento?"
+        "anadir_asistencia": "+ Asistencia"
     },
     "asistencia": {
         "titulo": "Asistencia: {nombre}",

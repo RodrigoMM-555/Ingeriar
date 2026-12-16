@@ -115,24 +115,9 @@ class IngeriarTabla {
         this.datosPersonales = ["direccion", "codigo_postal", "municipio", "provincia", "DNI"];
     }
 
-    // Permisos por tabla y operación (E-13). Reflejo de PERMISOS_TABLAS de superapi.php,
-    // solo para decidir qué botones se muestran: el servidor comprueba siempre.
+    // Permisos de la tabla actual para una operación (el mapa está en utilidades.js).
     permisosTabla(operacion) {
-        const mapa = {
-            usuarios: {escritura: ["usuarios.gestionar"]},
-            usuarios_educandos: {escritura: ["usuarios.gestionar"]},
-            educandos: {escritura: ["educandos.gestionar"], borrado: ["educandos.borrar"]},
-            eventos: {escritura: ["eventos.gestionar"]},
-            educandos_asistencias: {escritura: ["asistencia.gestionar"]},
-            // Las facturas se gestionan en su propia vista (E-05): aquí solo lectura.
-            facturas: {escritura: []},
-            registro_accesos: {escritura: []}
-        };
-        const definicion = mapa[this.tabla];
-        if (!definicion) {
-            return ["configuracion.gestionar"];
-        }
-        return definicion[operacion] || definicion.escritura;
+        return this.utilidades.permisosTabla(this.tabla, operacion);
     }
 
     tieneAlguno(permisos) {
@@ -425,16 +410,8 @@ class IngeriarTabla {
                 registro,
                 datos.primaryKey
             );
-            let borrar = document.createElement("button");
-            borrar.textContent = idioma.texto("comun.borrar");
-            borrar.className = "boton boton-borrar";
-            borrar.onclick = () => this.borrar(
-                registro[datos.primaryKey],
-                datos.primaryKey
-            );
-            // El monitor da de baja a un educando (editándolo); borrar es del administrador.
-            borrar.hidden = !this.tieneAlguno(this.permisosTabla("borrado"));
-            celdaAcciones.append(editar, borrar);
+            // E-39: borrar (o dar de baja, en educandos) está dentro del formulario de edición.
+            celdaAcciones.append(editar);
             fila.appendChild(celdaAcciones);
             cuerpo.appendChild(fila);
             if (fila.filaDetalle) {
@@ -666,17 +643,4 @@ class IngeriarTabla {
         selector.addEventListener("change", filtrar);
     }
 
-    borrar(id, primaryKey = "id") {
-        if (!confirm(idioma.texto("tabla.confirmar_borrar"))) {
-            return;
-        }
-        let datos = new FormData();
-        datos.append("tabla", this.tabla);
-        datos.append("id", id);
-        datos.append("primaryKey", primaryKey);
-        return this.utilidades.enviarFormulario(
-            "api/superapi.php?ruta=borrar",
-            datos
-        ).then(() => this.cargar(this.tabla));
-    }
 }

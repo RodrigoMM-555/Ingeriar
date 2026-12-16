@@ -307,15 +307,8 @@ class IngeriarCalendario {
             accion.addEventListener("click", () => this.esTutor()
                 ? this.mostrarAsistencias(evento)
                 : this.editarEvento(evento));
+            // E-39: borrar el evento está dentro de su formulario de edición.
             fila.append(nombre, accion);
-            if (!this.esTutor()) {
-                const borrar = document.createElement("button");
-                borrar.type = "button";
-                borrar.className = "boton boton-borrar";
-                borrar.textContent = idioma.texto("comun.borrar");
-                borrar.addEventListener("click", () => this.borrarEvento(evento));
-                fila.appendChild(borrar);
-            }
             panel.appendChild(fila);
         });
 
@@ -346,22 +339,6 @@ class IngeriarCalendario {
     editarEvento(evento) {
         this.prepararFormulario();
         this.formulario.mostrar(evento, "id");
-    }
-
-    borrarEvento(evento) {
-        if (!confirm(idioma.texto("calendario.confirmar_borrar"))) {
-            return;
-        }
-
-        const datos = new FormData();
-        datos.append("tabla", this.tabla);
-        datos.append("id", evento.id);
-        datos.append("primaryKey", "id");
-
-        return this.utilidades.enviarFormulario(
-            "api/superapi.php?ruta=borrar",
-            datos
-        ).then(() => this.cargar(this.tabla));
     }
 
     // Datos del evento (responsable, fechas, lugar, tipo y secciones convocadas). Lo usan la
