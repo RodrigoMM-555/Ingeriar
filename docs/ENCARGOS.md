@@ -448,8 +448,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     generales (`IngeriarTablaComun`); un evento de una sola sección abre directamente su detalle; listas del detalle
     más claras. Impresión mejorada con estilos de impresión para toda la aplicación (opción 1, rama
     `feat/E-27-estilos-impresion`); la opción 2 (informe propio para imprimir) queda por si hace falta.
-- Estado: hecho. Parte 1 en main local (rama `feat/E-22-vista-asistencia-evento`); parte 2 en la rama
-  `feat/E-22-parte2-revision-zip`. Falta el push y probar el ZIP con `php-zip` instalado (MAN-82).
+- Estado: fusionado (ramas `feat/E-22-vista-asistencia-evento` y `feat/E-22-parte2-revision-zip`, actualizado el 2026-12-16).
 
 ## E-23 · Calendario con eventos multidía continuos
 - Requisitos: RF-03, RNF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (eventos).
