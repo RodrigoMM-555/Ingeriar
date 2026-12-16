@@ -40,14 +40,14 @@ function validarImagenFactura(): ?string
     }
     $maximo = tamanoMaximoArchivos();
     if (in_array($imagen['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $imagen['size'] > $maximo) {
-        responder(['error' => 'La imagen supera el tamaño máximo de ' . intdiv($maximo, 1024 * 1024) . ' MB'], 413);
+        responder(['error' => texto('errores.facturas.imagen_grande', ['n' => intdiv($maximo, 1024 * 1024)])], 413);
     }
     if ($imagen['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($imagen['tmp_name'])) {
-        responder(['error' => 'No se pudo recibir la imagen'], 400);
+        responder(['error' => texto('errores.facturas.imagen_no_recibida')], 400);
     }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($imagen['tmp_name']);
     if (!isset(FORMATOS_FACTURA[$mime])) {
-        responder(['error' => 'La imagen debe ser JPEG, PNG o WebP'], 415);
+        responder(['error' => texto('errores.facturas.imagen_tipo')], 415);
     }
     return FORMATOS_FACTURA[$mime];
 }
@@ -60,7 +60,7 @@ function guardarImagenFactura(int $facturaId, string $extension, string $fechaCo
     try {
         return guardarSubidoEn('facturas', carpetaFactura($fechaCompra), $nombre, $_FILES['imagen']['tmp_name']);
     } catch (RuntimeException) {
-        responder(['error' => 'No se pudo guardar la imagen de la factura'], 500);
+        responder(['error' => texto('errores.facturas.imagen_no_guardada')], 500);
     }
 }
 
@@ -88,30 +88,30 @@ function leerDatosFactura(PDO $db, array $usuario): array
 
     $errores = [];
     if ($numero === false) {
-        $errores[] = 'el número de factura';
+        $errores[] = texto('errores.facturas.campo_numero');
     }
     if ($cif === '' || strlen($cif) > 20) {
-        $errores[] = 'el CIF del proveedor';
+        $errores[] = texto('errores.facturas.campo_cif');
     }
     if ($emision === null) {
-        $errores[] = 'la fecha de emisión';
+        $errores[] = texto('errores.facturas.campo_emision');
     }
     if ($compra === null) {
-        $errores[] = 'la fecha de compra';
+        $errores[] = texto('errores.facturas.campo_compra');
     }
     if ($concepto === '' || strlen($concepto) > 1000) {
-        $errores[] = 'el concepto';
+        $errores[] = texto('errores.facturas.campo_concepto');
     }
     if (preg_match('/^\d{1,8}(\.\d{1,2})?$/', $precio) !== 1) {
-        $errores[] = 'el importe';
+        $errores[] = texto('errores.facturas.campo_importe');
     }
     $categoriaStmt = $db->prepare('SELECT 1 FROM categorias_factura WHERE codigo = ? AND activo = 1');
     $categoriaStmt->execute([$categoria]);
     if (!$categoriaStmt->fetchColumn()) {
-        $errores[] = 'la categoría';
+        $errores[] = texto('errores.facturas.campo_categoria');
     }
     if ($errores) {
-        responder(['error' => 'Revisa ' . implode(', ', $errores) . '.'], 400);
+        responder(['error' => texto('errores.facturas.revisa', ['campos' => implode(', ', $errores)])], 400);
     }
 
     $datos = [
@@ -127,7 +127,7 @@ function leerDatosFactura(PDO $db, array $usuario): array
     if (tienePermiso('facturas.gestionar_todas') && !empty($_POST['responsable_id'])) {
         $responsable = (int) $_POST['responsable_id'];
         if (!usuarioTienePermiso($db, $responsable, 'facturas.subir_propias')) {
-            responder(['error' => 'El responsable debe poder tener facturas (monitor)'], 400);
+            responder(['error' => texto('errores.facturas.responsable')], 400);
         }
         $datos['responsable_id'] = $responsable;
     }
@@ -139,7 +139,7 @@ $usuario = exigirUsuario($db);
 exigirPermiso('facturas.subir_propias', 'facturas.ver_todas');
 $accion = $_GET['accion'] ?? '';
 if (in_array($accion, ['crear', 'editar', 'borrar', 'estado'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    responder(['error' => 'Método no permitido'], 405);
+    responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
 }
 
 switch ($accion) {
@@ -179,15 +179,15 @@ switch ($accion) {
     case 'imagen':
         $factura = Factura::buscar($db, (int) ($_GET['id'] ?? 0));
         if ($factura === null || !$factura->puedeVerla($usuario)) {
-            responder(['error' => 'No tienes permisos para esta factura'], 403);
+            responder(['error' => texto('errores.facturas.sin_permisos')], 403);
         }
         $ruta = rutaImagenFactura($factura->imagen);
         if ($ruta === null) {
-            responder(['error' => 'Esta factura no tiene imagen'], 404);
+            responder(['error' => texto('errores.facturas.sin_imagen')], 404);
         }
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($ruta);
         if (!isset(FORMATOS_FACTURA[$mime])) {
-            responder(['error' => 'La imagen guardada no es válida'], 415);
+            responder(['error' => texto('errores.facturas.imagen_no_valida')], 415);
         }
         $disposicion = !empty($_GET['descargar']) ? 'attachment' : 'inline';
         header('Content-Type: ' . $mime);
@@ -204,7 +204,7 @@ switch ($accion) {
         $datos = leerDatosFactura($db, $usuario);
         $extension = validarImagenFactura();
         if ($extension === null) {
-            responder(['error' => 'La imagen de la factura es obligatoria'], 400);
+            responder(['error' => texto('errores.facturas.imagen_obligatoria')], 400);
         }
         $datos['responsable_id'] ??= $usuario['id'];
         $factura = (new Factura())->rellenar($datos);
@@ -221,7 +221,7 @@ switch ($accion) {
     case 'editar':
         $factura = Factura::buscar($db, (int) ($_POST['id'] ?? 0));
         if ($factura === null || !$factura->puedeVerla($usuario)) {
-            responder(['error' => 'No tienes permisos para esta factura'], 403);
+            responder(['error' => texto('errores.facturas.sin_permisos')], 403);
         }
         $motivo = $factura->motivoNoEditable($usuario);
         if ($motivo !== null) {
@@ -248,7 +248,7 @@ switch ($accion) {
     case 'borrar':
         $factura = Factura::buscar($db, (int) ($_POST['id'] ?? 0));
         if ($factura === null || !$factura->puedeVerla($usuario)) {
-            responder(['error' => 'No tienes permisos para esta factura'], 403);
+            responder(['error' => texto('errores.facturas.sin_permisos')], 403);
         }
         $motivo = $factura->motivoNoEditable($usuario);
         if ($motivo !== null) {
@@ -265,14 +265,14 @@ switch ($accion) {
         $factura = Factura::buscar($db, (int) ($_POST['id'] ?? 0));
         $estado = (string) ($_POST['estado'] ?? '');
         if ($factura === null) {
-            responder(['error' => 'No existe la factura'], 404);
+            responder(['error' => texto('errores.facturas.no_existe')], 404);
         }
         if (!in_array($estado, Factura::ESTADOS, true)) {
-            responder(['error' => 'Estado no válido'], 400);
+            responder(['error' => texto('errores.comun.estado_no_valido')], 400);
         }
         $factura->cambiarEstado($db, $estado, $usuario['id']);
         responder(['ok' => true]);
 
     default:
-        responder(['error' => 'Acción no válida'], 400);
+        responder(['error' => texto('errores.comun.accion_no_valida')], 400);
 }

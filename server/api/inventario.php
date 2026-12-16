@@ -87,7 +87,7 @@ $datos = $_SERVER['REQUEST_METHOD'] === 'POST'
     ? (json_decode(file_get_contents('php://input'), true) ?? [])
     : [];
 if ($accion !== 'datos' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    responder(['error' => 'Método no permitido'], 405);
+    responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
 }
 
 try {
@@ -376,7 +376,7 @@ try {
             responder(['ok' => true, 'listas' => $resultado['listas']]);
 
         default:
-            responder(['error' => 'Acción no válida'], 400);
+            responder(['error' => texto('errores.comun.accion_no_valida')], 400);
     }
 } catch (ErrorPeticion $error) {
     responder(['error' => $error->getMessage()], $error->getCode());

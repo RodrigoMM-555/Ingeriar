@@ -35,14 +35,14 @@ function extensionArchivoSubido(): string
 {
     $archivo = $_FILES['archivo'] ?? null;
     if (!$archivo || $archivo['error'] !== UPLOAD_ERR_OK) {
-        salirCon(400, 'No se ha recibido ningún archivo válido');
+        salirCon(400, texto('errores.archivo.no_valido'));
     }
     if ($archivo['size'] > 10 * 1024 * 1024) {
-        salirCon(413, 'El archivo no puede superar los 10 MB');
+        salirCon(413, texto('errores.comun.archivo_grande', ['n' => 10]));
     }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name']);
     if (!isset(FORMATOS_ENTREGA[$mime])) {
-        salirCon(415, 'Tipo de archivo no permitido');
+        salirCon(415, texto('errores.archivo.tipo'));
     }
     return FORMATOS_ENTREGA[$mime];
 }
@@ -64,7 +64,7 @@ function guardarEnCarpetaDelEvento(PDO $db, int $educandoId, string $fechaInicio
         ? seccionDeEducandoConCatalogo($educando['naz'] ?? null, $secciones, $fechaEvento)
         : null;
     if (!$educando || !$seccion) {
-        salirCon(409, 'El educando no tiene una fecha de nacimiento válida para calcular su sección');
+        salirCon(409, texto('errores.archivo.sin_nacimiento'));
     }
     $rutaRelativa = implode('/', [
         rondaActual($fechaEvento),
@@ -74,10 +74,10 @@ function guardarEnCarpetaDelEvento(PDO $db, int $educandoId, string $fechaInicio
     ]);
     $directorio = __DIR__ . '/../../storage/documentos/' . dirname($rutaRelativa);
     if (!is_dir($directorio) && !mkdir($directorio, 0750, true)) {
-        salirCon(500, 'No se pudo preparar el almacenamiento');
+        salirCon(500, texto('errores.archivo.almacenamiento'));
     }
     if (!move_uploaded_file($_FILES['archivo']['tmp_name'], __DIR__ . '/../../storage/documentos/' . $rutaRelativa)) {
-        salirCon(500, 'No se pudo guardar el archivo');
+        salirCon(500, texto('errores.comun.archivo_no_guardado'));
     }
     return $rutaRelativa;
 }
@@ -106,17 +106,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'ausencia') {
     $esMonitor = tienePermiso('documentos.revisar');
     $esTutor = tienePermiso('asistencia.responder_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId);
     if (!$esMonitor && !$esTutor) {
-        salirCon(403, 'Solo puedes entregar la autorización de tus educandos');
+        salirCon(403, texto('errores.archivo.ausencia_tus_educandos'));
     }
     $educando = Educando::buscar($db, $educandoId);
     if ($eventoId < 1 || $educando === null || !$educando->estaActivo()) {
-        salirCon(400, 'Datos de entrega no válidos');
+        salirCon(400, texto('errores.archivo.entrega_no_valida'));
     }
     $disponible = $db->query(
         "SELECT activo FROM documentos_base WHERE codigo = 'autorizacion_ausencia' AND tipo = 'actividad'"
     )->fetchColumn();
     if (!$disponible) {
-        salirCon(409, 'El grupo no usa la autorización de ausencia');
+        salirCon(409, texto('errores.archivo.sin_ausencias'));
     }
     $eventoStmt = $db->prepare(
         "SELECT e.fecha_inicio, COALESCE(a.estado, 'pendiente') AS asistencia
@@ -127,10 +127,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'ausencia') {
     $eventoStmt->execute([$educandoId, $eventoId]);
     $evento = $eventoStmt->fetch();
     if (!$evento) {
-        salirCon(404, 'No se encontró el evento');
+        salirCon(404, texto('errores.comun.evento_no_encontrado'));
     }
     if ($evento['asistencia'] !== 'si') {
-        salirCon(409, 'La autorización de ausencia solo se entrega si el educando asiste');
+        salirCon(409, texto('errores.archivo.ausencia_si_asiste'));
     }
     if (!$esMonitor) {
         $motivo = Evento::motivoVentanaCerrada(Evento::ventanaRespuestas($db, $eventoId));
@@ -164,21 +164,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'ausencia') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!tienePermiso('asistencia.responder_propios')) {
         http_response_code(403);
-        exit('Solo los tutores pueden subir entregas');
+        exit(texto('errores.archivo.solo_tutores'));
     }
     if (
         $tipo !== 'entrega' || $eventoId < 1 || $educandoId < 1
         || !Educando::esTutorDe($db, $usuario['id'], $educandoId)
     ) {
         http_response_code(400);
-        exit('Datos de entrega no válidos');
+        exit(texto('errores.archivo.entrega_no_valida'));
     }
     $eventoStmt = $db->prepare('SELECT circular, fecha_inicio, fecha_fin FROM eventos WHERE id = ?');
     $eventoStmt->execute([$eventoId]);
     $evento = $eventoStmt->fetch();
     if (!$evento || !$evento['circular']) {
         http_response_code(409);
-        exit('Este evento no requiere circular');
+        exit(texto('errores.archivo.sin_circular_evento'));
     }
     // E-18: solo dentro del plazo de respuesta del evento (o de su tipo).
     $motivo = Evento::motivoVentanaCerrada(Evento::ventanaRespuestas($db, $eventoId));
@@ -218,7 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if ($eventoId < 1) {
     http_response_code(400);
-    exit('Evento no válido');
+    exit(texto('errores.tutor.evento_no_valido'));
 }
 
 // E-22 (parte 2): las circulares entregadas de un evento en un ZIP, con el nombre de cada
@@ -228,11 +228,11 @@ if ($eventoId < 1) {
 if ($tipo === 'zip') {
     if (!tienePermiso('documentos.ver_todos')) {
         http_response_code(403);
-        exit('No tienes permisos para descargar las circulares');
+        exit(texto('errores.archivo.descargar_circulares'));
     }
     if (!class_exists('ZipArchive')) {
         http_response_code(501);
-        exit('El servidor no tiene la extensión zip de PHP (php-zip). Pide al administrador que la instale.');
+        exit(texto('errores.archivo.sin_zip'));
     }
     $seccionPedida = (string) ($_GET['seccion'] ?? '');
     $eventoStmt = $db->prepare('SELECT nombre, circular FROM eventos WHERE id = ?');
@@ -240,13 +240,13 @@ if ($tipo === 'zip') {
     $evento = $eventoStmt->fetch();
     if (!$evento || !$evento['circular']) {
         http_response_code(404);
-        exit('El evento no existe o no lleva circular');
+        exit(texto('errores.archivo.evento_sin_circular'));
     }
     // Misma sección que en la vista de asistencia (catálogo activo, edad de hoy).
     $secciones = $db->query(
         'SELECT codigo, nombre, edad_minima, edad_maxima FROM secciones WHERE activo = 1 ORDER BY orden, nombre'
     )->fetchAll();
-    $nombresSeccion = array_column($secciones, 'nombre', 'codigo') + ['sin_seccion' => 'Sin sección'];
+    $nombresSeccion = array_column($secciones, 'nombre', 'codigo') + ['sin_seccion' => texto('asistencia.sin_seccion')];
     $convocadas = Evento::convocatoriasDeTodos($db)[$eventoId] ?? [];
     $stmt = $db->prepare(
         "SELECT e.id, e.nombre, e.apellidos, e.naz, ea.archivo_entrega
@@ -287,14 +287,14 @@ if ($tipo === 'zip') {
     }
     if (!$archivos) {
         http_response_code(404);
-        exit('No hay circulares entregadas' . ($seccionPedida !== '' ? ' en esta sección' : '')
-            . ($faltan ? " (faltan $faltan)" : ''));
+        $mensaje = texto($seccionPedida !== '' ? 'errores.archivo.zip_vacio_seccion' : 'errores.archivo.zip_vacio');
+        exit($faltan ? texto('errores.archivo.zip_faltan', ['mensaje' => $mensaje, 'n' => $faltan]) : $mensaje);
     }
     $temporal = tempnam(sys_get_temp_dir(), 'ingeriar-zip-');
     $zip = new ZipArchive();
     if ($temporal === false || $zip->open($temporal, ZipArchive::OVERWRITE) !== true) {
         http_response_code(500);
-        exit('No se pudo preparar el ZIP');
+        exit(texto('errores.archivo.zip_no_preparado'));
     }
     foreach ($archivos as $nombre => $ruta) {
         $zip->addFile($ruta, $nombre);
@@ -329,13 +329,13 @@ $baseDocumentos = realpath(__DIR__ . '/../../storage/documentos');
 
 if (!$registro) {
     http_response_code(404);
-    exit('No se encontró el evento');
+    exit(texto('errores.comun.evento_no_encontrado'));
 }
 
 if ($tipo === 'circular') {
     if (!$registro['circular']) {
         http_response_code(404);
-        exit('Este evento no tiene circular');
+        exit(texto('errores.archivo.evento_sin_circular_corto'));
     }
     // E-14: la circular de participación es la plantilla del catálogo documentos_base.
     $nombre = null;
@@ -352,7 +352,7 @@ if ($tipo === 'circular') {
     }
     if ($nombre === null) {
         http_response_code(404);
-        exit('El grupo todavía no ha subido la circular de participación (Configuración → Documentos base)');
+        exit(texto('errores.archivo.sin_circular_grupo'));
     }
     $ruta = $baseDocumentos !== false
         ? realpath($baseDocumentos . '/' . $nombre)
@@ -360,14 +360,14 @@ if ($tipo === 'circular') {
 } elseif ($tipo === 'entrega' || $tipo === 'preview') {
     if ($registro['estado'] !== 'si') {
         http_response_code(409);
-        exit('La entrega solo está disponible cuando se confirma la asistencia');
+        exit(texto('errores.archivo.entrega_si_confirma'));
     }
     // Ver todas las entregas, o solo las de sus educandos si es su tutor.
     if (!tienePermiso('documentos.ver_todos')
         && !(tienePermiso('asistencia.responder_propios')
             && Educando::esTutorDe($db, $usuario['id'], $educandoId))) {
         http_response_code(403);
-        exit('No tienes permisos para este documento');
+        exit(texto('errores.comun.sin_permisos_documento'));
     }
     $nombre = $registro['archivo_entrega'];
     $ruta = $baseDocumentos !== false
@@ -378,7 +378,7 @@ if ($tipo === 'circular') {
     if (!tienePermiso('documentos.ver_todos')
         && !(tienePermiso('asistencia.responder_propios')
             && Educando::esTutorDe($db, $usuario['id'], $educandoId))) {
-        salirCon(403, 'No tienes permisos para este documento');
+        salirCon(403, texto('errores.comun.sin_permisos_documento'));
     }
     $ausenciaStmt = $db->prepare('SELECT archivo FROM ausencias_evento WHERE id_evento = ? AND id_educando = ?');
     $ausenciaStmt->execute([$eventoId, $educandoId]);
@@ -388,7 +388,7 @@ if ($tipo === 'circular') {
         : false;
 } else {
     http_response_code(400);
-    exit('Tipo de archivo no válido');
+    exit(texto('errores.archivo.tipo_no_valido'));
 }
 
 $baseDocumentos ??= realpath(__DIR__ . '/../../storage/documentos');
@@ -398,7 +398,7 @@ if (
     || !str_starts_with($ruta, $baseDocumentos . DIRECTORY_SEPARATOR)
 ) {
     http_response_code(404);
-    exit('No existe el archivo solicitado');
+    exit(texto('errores.archivo.no_existe'));
 }
 
 // Las entregas son documentación personal del educando: cada acceso queda registrado.
@@ -419,7 +419,7 @@ if ($esVistaPrevia && $mime === 'application/pdf') {
     $prefijo = tempnam(sys_get_temp_dir(), 'ingeriar-preview-');
     if ($prefijo === false) {
         http_response_code(500);
-        exit('No se pudo preparar la previsualización');
+        exit(texto('errores.archivo.previsualizacion_no_preparada'));
     }
     unlink($prefijo);
     $proceso = proc_open(
@@ -435,7 +435,7 @@ if ($esVistaPrevia && $mime === 'application/pdf') {
     );
     if (!is_resource($proceso)) {
         http_response_code(500);
-        exit('No se pudo generar la previsualización');
+        exit(texto('errores.archivo.previsualizacion_no_generada'));
     }
     stream_get_contents($tuberias[1]);
     $error = stream_get_contents($tuberias[2]);
@@ -445,7 +445,7 @@ if ($esVistaPrevia && $mime === 'application/pdf') {
     $vista = $prefijo . '.png';
     if ($codigo !== 0 || !is_file($vista)) {
         http_response_code(500);
-        exit('No se pudo generar la primera página del PDF: ' . trim($error));
+        exit(texto('errores.archivo.pdf_pagina', ['detalle' => trim($error)]));
     }
     header('Content-Type: image/png');
     header('Content-Length: ' . filesize($vista));

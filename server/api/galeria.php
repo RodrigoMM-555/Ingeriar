@@ -205,19 +205,19 @@ switch ($accion) {
     case 'ver':
         $foto = buscarFoto($db, (int) ($_GET['id'] ?? 0));
         if ($foto === null) {
-            responder(['error' => 'No existe la foto'], 404);
+            responder(['error' => texto('errores.galeria.no_existe')], 404);
         }
         $esVisible = filtroVisibilidad($db, $usuario);
         if (!$esVisible(['id' => $foto['id_evento'], 'fecha_inicio' => $foto['fecha_inicio']])) {
-            responder(['error' => 'No tienes permisos para ver esta foto'], 403);
+            responder(['error' => texto('errores.galeria.sin_permisos')], 403);
         }
         $ruta = rutaFoto($foto['archivo']);
         if ($ruta === null) {
-            responder(['error' => 'No se encuentra el archivo de la foto'], 404);
+            responder(['error' => texto('errores.galeria.sin_archivo')], 404);
         }
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($ruta);
         if (!isset(FORMATOS_GALERIA[$mime])) {
-            responder(['error' => 'El archivo guardado no es una imagen válida'], 415);
+            responder(['error' => texto('errores.galeria.no_imagen')], 415);
         }
         $disposicion = !empty($_GET['descargar']) ? 'attachment' : 'inline';
         header('Content-Type: ' . $mime);
@@ -231,7 +231,7 @@ switch ($accion) {
 
     case 'subir':
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            responder(['error' => 'Método no permitido'], 405);
+            responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
         }
         exigirPermiso('galeria.subir');
 
@@ -240,16 +240,15 @@ switch ($accion) {
         $eventoStmt->execute([$eventoId]);
         $evento = $eventoStmt->fetch();
         if (!$evento) {
-            responder(['error' => 'Selecciona un evento válido'], 400);
+            responder(['error' => texto('errores.galeria.evento_no_valido')], 400);
         }
 
         $archivos = archivosSubidos();
         if (!$archivos) {
-            responder(['error' => 'No se ha recibido ninguna foto'], 400);
+            responder(['error' => texto('errores.galeria.ninguna_foto')], 400);
         }
         if (count($archivos) > MAXIMO_FOTOS_POR_SUBIDA) {
-            responder(['error' => 'Se pueden subir como máximo '
-                . MAXIMO_FOTOS_POR_SUBIDA . ' fotos a la vez'], 400);
+            responder(['error' => texto('errores.galeria.maximo_fotos', ['n' => MAXIMO_FOTOS_POR_SUBIDA])], 400);
         }
 
         // Primero se validan todas; si una falla, no se guarda ninguna.
@@ -259,15 +258,17 @@ switch ($accion) {
             $nombre = limpiarNombreOriginal($archivo['name']);
             if (in_array($archivo['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
                 || $archivo['size'] > $maximo) {
-                responder(['error' => "«{$nombre}» supera el tamaño máximo de "
-                    . intdiv($maximo, 1024 * 1024) . ' MB'], 413);
+                responder(['error' => texto('errores.galeria.foto_grande', [
+                    'nombre' => $nombre,
+                    'n' => intdiv($maximo, 1024 * 1024),
+                ])], 413);
             }
             if ($archivo['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($archivo['tmp_name'])) {
-                responder(['error' => "No se pudo recibir «{$nombre}»"], 400);
+                responder(['error' => texto('errores.galeria.foto_no_recibida', ['nombre' => $nombre])], 400);
             }
             $mime = $tipoReal->file($archivo['tmp_name']);
             if (!isset(FORMATOS_GALERIA[$mime])) {
-                responder(['error' => "«{$nombre}» no es una imagen JPEG, PNG o WebP"], 415);
+                responder(['error' => texto('errores.galeria.foto_tipo', ['nombre' => $nombre])], 415);
             }
             $archivo['nombre_limpio'] = $nombre;
             $archivo['extension'] = FORMATOS_GALERIA[$mime];
@@ -287,8 +288,10 @@ switch ($accion) {
             try {
                 $relativa = guardarSubidoEn('galeria', $carpeta, $nombreDisco, $archivo['tmp_name']);
             } catch (RuntimeException) {
-                responder(['error' => 'No se pudo guardar «' . $archivo['nombre_limpio']
-                    . '». Se han guardado ' . $guardadas . ' fotos.'], 500);
+                responder(['error' => texto('errores.galeria.foto_no_guardada', [
+                    'nombre' => $archivo['nombre_limpio'],
+                    'n' => $guardadas,
+                ])], 500);
             }
             try {
                 $insertar->execute([$eventoId, $relativa, $archivo['nombre_limpio'], $usuario['id']]);
@@ -302,17 +305,17 @@ switch ($accion) {
 
     case 'borrar':
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            responder(['error' => 'Método no permitido'], 405);
+            responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
         }
         exigirPermiso('galeria.subir');
         $foto = buscarFoto($db, (int) ($_POST['id'] ?? 0));
         if ($foto === null) {
-            responder(['error' => 'No existe la foto'], 404);
+            responder(['error' => texto('errores.galeria.no_existe')], 404);
         }
         $db->prepare('DELETE FROM galeria_fotos WHERE id = ?')->execute([$foto['id']]);
         borrarDeAlmacen('galeria', $foto['archivo']);
         responder(['ok' => true]);
 
     default:
-        responder(['error' => 'Acción no válida'], 400);
+        responder(['error' => texto('errores.comun.accion_no_valida')], 400);
 }
