@@ -44,7 +44,6 @@ const CARPETA_PRUEBAS = 'pruebas-automaticas';
 // E-28: plantilla ficticia de la circular de participación (solo si el grupo no tiene ninguna).
 const PLANTILLA_CIRCULAR_PRUEBAS = 'prueba-automatica-circular.pdf';
 const PLANTILLA_AUSENCIA_PRUEBAS = 'prueba-automatica-ausencia.pdf';
-const DNI_MAYOR_PRUEBAS = '99999989Z';
 // Ronda ficticia muy antigua (2000-2001) para probar el borrado de rondas vencidas (E-16).
 const RONDA_ANTIGUA_PRUEBAS = '00-01';
 
@@ -332,7 +331,7 @@ function limpiarDatosPrueba(PDO $db): void
             }
         }
     }
-    $db->prepare("DELETE FROM educandos WHERE DNI LIKE '9999999_Z' OR DNI = ?")->execute([DNI_MAYOR_PRUEBAS]);
+    $db->prepare("DELETE FROM educandos WHERE DNI LIKE '9999999_Z'")->execute();
     $db->prepare('DELETE FROM registro_accesos WHERE usuario_email LIKE ?')->execute(['%' . DOMINIO_PRUEBAS]);
     $imagenes = $db->prepare('SELECT f.imagen_factura FROM facturas f JOIN usuarios u ON u.id = f.responsable_id
                               WHERE u.email LIKE ? AND f.imagen_factura IS NOT NULL');
@@ -1999,22 +1998,6 @@ try {
                               AND id_educando = ? AND detalle = ?");
         $stmt->execute([$educandoId, 'evento ' . $eventoCircular]);
         return (int) $stmt->fetchColumn() === 1 ?: 'descargas registradas: ' . $stmt->fetchColumn();
-    });
-    // Un mayor de edad con su propia cuenta vinculada a su ficha (sin relación) se autoriza a sí
-    // mismo: el nombre y el DNI del tutor son los de su ficha y no se marca ninguna casilla.
-    $educandoMayor = crearEducando($db, DNI_MAYOR_PRUEBAS, null, $tutorId);
-    $db->prepare("UPDATE educandos SET nombre = 'Mayor', naz = '2009-06-19' WHERE id = ?")->execute([$educandoMayor]);
-    prueba('CIR-16', 'Un mayor de edad se autoriza a sí mismo: sus datos en el hueco del tutor', fn() => $comprobarCampos(
-        $circular($tutor, $educandoMayor),
-        [
-            $campoDe('tutor.nombre_completo') => 'Mayor Prueba',
-            $campoDe('tutor.dni') => DNI_MAYOR_PRUEBAS,
-            $campoDe('tutor.relacion=madre') => 'Off',
-        ]
-    ));
-    prueba('CIR-17', 'La edad se cuenta el día del evento: con un día menos de 18 años, sigue el tutor', function () use ($db, $educandoMayor, $circular, $tutor, $comprobarCampos, $campoDe) {
-        $db->prepare("UPDATE educandos SET naz = '2009-06-20' WHERE id = ?")->execute([$educandoMayor]);
-        return $comprobarCampos($circular($tutor, $educandoMayor), [$campoDe('tutor.nombre_completo') => 'tutor Prueba']);
     });
 } finally {
     // Inventario: se dejan los ficheros como estaban antes de las pruebas.

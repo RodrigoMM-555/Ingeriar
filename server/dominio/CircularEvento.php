@@ -39,19 +39,6 @@ class CircularEvento
         $stmt->execute([$educandoId, $usuarioId]);
         $tutor = $stmt->fetch() ?: null;
 
-        // Un educando mayor de edad se autoriza a sí mismo con la circular de menores: tiene su
-        // propia cuenta vinculada a su ficha, sin relación, y firma como si fuera su tutor. Su
-        // nombre y su DNI se toman de la ficha, que siempre los tiene. La edad se cuenta el día
-        // en que empieza el evento.
-        if ($tutor && $educando && $tutor['relacion'] === null && $educando['naz']) {
-            $diaEvento = new DateTime(substr((string) ($evento['fecha_inicio'] ?? 'now'), 0, 10) ?: 'now');
-            if ((new DateTime($educando['naz']))->diff($diaEvento)->y >= 18) {
-                $tutor['nombre'] = $educando['nombre'];
-                $tutor['apellidos'] = $educando['apellidos'];
-                $tutor['DNI'] = $educando['DNI'];
-            }
-        }
-
         $configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true) ?: [];
 
         return [

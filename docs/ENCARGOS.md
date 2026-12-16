@@ -624,9 +624,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Decisiones del usuario (2026-12-17), **cambian el encargo**:
   - La autorización de ausencia también se descarga rellena (`autorizacion_ausencia.campos.json`), en esta misma rama.
   - No se usa la circular de mayores de edad: en el grupo, los mayores rellenan la de menores autorizándose a sí mismos.
-    En la aplicación tienen cuenta de usuario y ficha de educando vinculadas y se autorizan como si fueran sus padres: si
-    el vínculo no tiene relación y el educando tiene 18 años el día del evento, el hueco del tutor lleva el nombre y el DNI
-    de su ficha.
+    En la aplicación tienen cuenta de usuario y ficha de educando vinculadas y se autorizan como si fueran sus padres.
+    Sin reglas especiales ni relación nueva: usuario y ficha tienen los mismos datos, así que la circular sale bien.
+    `usuarios.DNI` sigue siendo opcional.
   - El monitor no necesita descargar la circular rellena de un educando: no se añade botón en su vista.
 - Estado: hecho en `feat/E-28-circulares-prerrellenadas`, pendiente de revisar y fusionar
 
