@@ -41,7 +41,7 @@ function peticion(accion, opciones = {}) {
     return fetch("api/instalar.php?accion=" + accion, opciones).then((respuesta) =>
         respuesta.json().then((datos) => {
             if (!respuesta.ok || datos.error) {
-                throw new Error(datos.error || "Error " + respuesta.status);
+                throw new Error(datos.error || idioma.texto("instalador.error_http", {estado: respuesta.status}));
             }
             return datos;
         })
@@ -65,18 +65,19 @@ function descargar(nombre, contenido, tipo) {
 
 // ---------- Pasos ----------
 
+// [número, clave del texto en instalador.*]
 const PASOS = [
-    [1, "Base de datos"],
-    [2, "Tablas"],
-    [3, "Datos iniciales"],
-    [4, "Revisar e instalar"]
+    [1, "paso_base"],
+    [2, "paso_tablas"],
+    [3, "paso_datos"],
+    [4, "paso_revisar"]
 ];
 
 function pintar() {
     const lista = document.querySelector("#pasos-instalador");
-    lista.replaceChildren(...PASOS.map(([numero, texto]) => crear("li", {
+    lista.replaceChildren(...PASOS.map(([numero, clave]) => crear("li", {
         className: numero === instalador.paso ? "activo" : (numero < instalador.paso ? "hecho" : ""),
-        textContent: texto,
+        textContent: idioma.texto("instalador." + clave),
         "aria-current": numero === instalador.paso ? "step" : "false"
     })));
     const contenedor = document.querySelector("#paso-instalador");
@@ -91,30 +92,28 @@ function irA(paso) {
     window.scrollTo(0, 0);
 }
 
-function navegacion(anterior, siguiente, textoSiguiente = "Siguiente") {
+function navegacion(anterior, siguiente, textoSiguiente = idioma.texto("instalador.siguiente")) {
     return crear("div", {className: "navegacion-instalador"},
-        anterior ? boton("← Anterior", "boton-cancelar", anterior) : "",
-        siguiente ? boton(textoSiguiente + " →", "boton-crear", siguiente) : "");
+        anterior ? boton(idioma.texto("instalador.anterior"), "boton-cancelar", anterior) : "",
+        siguiente ? boton(idioma.texto("instalador.con_flecha", {texto: textoSiguiente}), "boton-crear", siguiente) : "");
 }
 
 function pasoBase() {
     const caja = crear("div");
     caja.append(
-        crear("h2", {textContent: "1. Base de datos"}),
-        crear("p", {textContent: "Se instalará en la base «" + instalador.estado.base +
-            "». El usuario y la contraseña de MySQL se configuran en el servidor (variables " +
-            "de entorno de Apache), no aquí."})
+        crear("h2", {textContent: idioma.texto("instalador.base_titulo")}),
+        crear("p", {textContent: idioma.texto("instalador.base_ayuda", {base: instalador.estado.base})})
     );
     if (instalador.estado.token_requerido) {
         const token = crear("input", {type: "password", value: instalador.token, autocomplete: "off"});
         token.oninput = () => {
             instalador.token = token.value;
         };
-        caja.append(crear("label", {className: "campo"}, "Token de instalación (INGERIAR_TOKEN_INSTALACION)", token));
+        caja.append(crear("label", {className: "campo"}, idioma.texto("instalador.token"), token));
     }
-    const opciones = crear("fieldset", {className: "campo"}, crear("legend", {textContent: "¿Cómo quieres crear las tablas?"}));
-    [["asistente", "Con el asistente: elegir o modificar las tablas (recomendado)"],
-        ["archivo", "Subiendo un archivo schema.sql"]].forEach(([valor, texto]) => {
+    const opciones = crear("fieldset", {className: "campo"}, crear("legend", {textContent: idioma.texto("instalador.como_tablas")}));
+    [["asistente", idioma.texto("instalador.modo_asistente")],
+        ["archivo", idioma.texto("instalador.modo_archivo")]].forEach(([valor, texto]) => {
         const radio = crear("input", {type: "radio", name: "modo", value: valor, checked: instalador.modo === valor});
         radio.onchange = () => {
             instalador.modo = valor;
@@ -144,9 +143,8 @@ function cargarModeloIngeriar() {
 function pasoTablas() {
     const caja = crear("div");
     caja.append(
-        crear("h2", {textContent: "2. Tablas"}),
-        crear("p", {textContent: "Este es el modelo de Ingeriar. Puedes modificarlo, añadir tablas o " +
-            "guardarlo en JSON para reutilizarlo. Las claves foráneas se crean al final."})
+        crear("h2", {textContent: idioma.texto("instalador.tablas_titulo")}),
+        crear("p", {textContent: idioma.texto("instalador.tablas_ayuda")})
     );
     const archivoJson = crear("input", {type: "file", accept: "application/json,.json", hidden: true});
     archivoJson.onchange = () => {
@@ -155,28 +153,28 @@ function pasoTablas() {
             try {
                 const modelo = JSON.parse(lector.result);
                 if (!Array.isArray(modelo.tablas)) {
-                    throw new Error("El archivo no tiene «tablas»");
+                    throw new Error(idioma.texto("instalador.sin_tablas"));
                 }
                 instalador.modelo = modelo;
                 pintar();
             } catch (error) {
-                alert("No es un modelo válido: " + error.message);
+                alert(idioma.texto("instalador.modelo_no_valido", {error: error.message}));
             }
         };
         lector.readAsText(archivoJson.files[0]);
     };
     caja.append(crear("div", {className: "herramientas-instalador"},
-        boton("Cargar modelo de Ingeriar", "boton-editar", () => {
-            if (confirm("Se sustituirán las tablas actuales por el modelo de Ingeriar. ¿Seguir?")) {
+        boton(idioma.texto("instalador.cargar_modelo"), "boton-editar", () => {
+            if (confirm(idioma.texto("instalador.confirmar_sustituir"))) {
                 cargarModeloIngeriar().then(pintar);
             }
         }),
-        boton("Descargar modelo (JSON)", "boton-descargar", () =>
+        boton(idioma.texto("instalador.descargar_modelo"), "boton-descargar", () =>
             descargar("modelo-ingeriar.json", JSON.stringify(instalador.modelo, null, 2), "application/json")),
-        boton("Cargar modelo (JSON)", "boton-cancelar", () => archivoJson.click()),
+        boton(idioma.texto("instalador.cargar_json"), "boton-cancelar", () => archivoJson.click()),
         archivoJson,
-        boton("+ Nueva tabla", "boton-crear", () => {
-            const nombre = prompt("Nombre de la tabla (minúsculas y guiones bajos):");
+        boton(idioma.texto("instalador.nueva_tabla"), "boton-crear", () => {
+            const nombre = prompt(idioma.texto("instalador.nombre_tabla_pregunta"));
             if (nombre) {
                 instalador.modelo.tablas.push({
                     nombre, clave_primaria: ["id"], unicos: [], indices: [], foraneas: [],
@@ -193,19 +191,25 @@ function pasoTablas() {
 
 function editorTabla(tabla, indice) {
     const detalles = crear("details", {className: "tabla-instalador"});
-    const resumen = crear("summary", {textContent: tabla.nombre + " · " + tabla.columnas.length + " columnas" +
-        (tabla.foraneas.length ? " · " + tabla.foraneas.length + " claves foráneas" : "")});
+    const resumen = crear("summary", {textContent: idioma.texto(
+        tabla.foraneas.length ? "instalador.resumen_tabla_foraneas" : "instalador.resumen_tabla",
+        {
+            tabla: tabla.nombre,
+            columnas: idioma.texto("instalador.n_columnas", {n: tabla.columnas.length}),
+            foraneas: idioma.texto("instalador.n_foraneas", {n: tabla.foraneas.length})
+        }
+    )});
     detalles.append(resumen);
 
-    const nombre = crear("input", {value: tabla.nombre, "aria-label": "Nombre de la tabla"});
+    const nombre = crear("input", {value: tabla.nombre, "aria-label": idioma.texto("instalador.nombre_tabla")});
     nombre.onchange = () => {
         tabla.nombre = nombre.value.trim();
         pintar();
     };
     detalles.append(crear("div", {className: "fila-instalador"},
-        crear("label", {}, "Nombre ", nombre),
-        boton("Borrar tabla", "boton-borrar", () => {
-            if (confirm("¿Quitar la tabla «" + tabla.nombre + "» del modelo?")) {
+        crear("label", {}, idioma.texto("instalador.nombre") + " ", nombre),
+        boton(idioma.texto("instalador.borrar_tabla"), "boton-borrar", () => {
+            if (confirm(idioma.texto("instalador.confirmar_quitar_tabla", {tabla: tabla.nombre}))) {
                 instalador.modelo.tablas.splice(indice, 1);
                 pintar();
             }
@@ -215,10 +219,11 @@ function editorTabla(tabla, indice) {
     const cuerpo = crear("tbody");
     tabla.columnas.forEach((columna, posicion) => cuerpo.append(filaColumna(tabla, columna, posicion)));
     detalles.append(crear("div", {className: "contenedor-tabla-roles"}, crear("table", {className: "tabla-roles tabla-columnas"},
-        crear("thead", {}, crear("tr", {}, ...["Columna", "Tipo", "Longitud / valores", "Nulo", "Por defecto",
-            "Clave", "Auto", "Único", "Sin signo", ""].map((texto) => crear("th", {textContent: texto, scope: "col"})))),
+        crear("thead", {}, crear("tr", {}, ...["columna", "tipo", "longitud", "nulo", "defecto",
+            "clave", "auto", "unico", "sin_signo"].map((clave) => idioma.texto("instalador.columna_" + clave))
+            .concat("").map((texto) => crear("th", {textContent: texto, scope: "col"})))),
         cuerpo)));
-    detalles.append(boton("+ Columna", "boton-cancelar", () => {
+    detalles.append(boton(idioma.texto("instalador.nueva_columna"), "boton-cancelar", () => {
         tabla.columnas.push({nombre: "columna_" + (tabla.columnas.length + 1), tipo: "VARCHAR", longitud: 100,
             nulo: true, auto: false, sin_signo: false, defecto: null});
         pintar();
@@ -227,8 +232,8 @@ function editorTabla(tabla, indice) {
     // Índices únicos compuestos
     const unicos = crear("input", {
         value: tabla.unicos.filter((u) => u.length > 1).map((u) => u.join(",")).join("; "),
-        placeholder: "id_usuario,id_educando; otra,combinacion",
-        "aria-label": "Índices únicos de varias columnas"
+        placeholder: idioma.texto("instalador.unicos_ejemplo"),
+        "aria-label": idioma.texto("instalador.unicos_aria")
     });
     unicos.onchange = () => {
         const simples = tabla.unicos.filter((u) => u.length === 1);
@@ -236,12 +241,12 @@ function editorTabla(tabla, indice) {
             .filter((u) => u.length > 1);
         tabla.unicos = [...simples, ...compuestos];
     };
-    detalles.append(crear("label", {className: "campo"}, "Únicos de varias columnas (separados por «;»)", unicos));
+    detalles.append(crear("label", {className: "campo"}, idioma.texto("instalador.unicos"), unicos));
 
     // Claves foráneas
-    detalles.append(crear("h4", {textContent: "Claves foráneas"}));
+    detalles.append(crear("h4", {textContent: idioma.texto("instalador.foraneas")}));
     tabla.foraneas.forEach((foranea, posicion) => detalles.append(filaForanea(tabla, foranea, posicion)));
-    detalles.append(boton("+ Clave foránea", "boton-cancelar", () => {
+    detalles.append(boton(idioma.texto("instalador.nueva_foranea"), "boton-cancelar", () => {
         tabla.foraneas.push({columna: tabla.columnas[0]?.nombre || "", tabla: instalador.modelo.tablas[0]?.nombre || "",
             referencia: "id", al_borrar: "RESTRICT", al_actualizar: "CASCADE", nombre: null});
         pintar();
@@ -267,8 +272,8 @@ function filaColumna(tabla, columna, posicion) {
         const anterior = columna.nombre;
         columna.nombre = valor.trim();
         tabla.clave_primaria = tabla.clave_primaria.map((c) => c === anterior ? columna.nombre : c);
-    }, "Nombre de la columna"));
-    const tipo = crear("select", {"aria-label": "Tipo de " + columna.nombre},
+    }, idioma.texto("instalador.nombre_columna")));
+    const tipo = crear("select", {"aria-label": idioma.texto("instalador.tipo_de", {columna: columna.nombre})},
         ...TIPOS.map((t) => crear("option", {value: t, textContent: t})));
     tipo.value = columna.tipo;
     tipo.onchange = () => {
@@ -279,31 +284,31 @@ function filaColumna(tabla, columna, posicion) {
     if (["VARCHAR", "CHAR"].includes(columna.tipo)) {
         celda(texto(columna.longitud ?? 100, (v) => {
             columna.longitud = parseInt(v, 10) || 1;
-        }, "Longitud"));
+        }, idioma.texto("instalador.longitud")));
     } else if (columna.tipo === "DECIMAL") {
         celda(texto((columna.precision ?? 10) + "," + (columna.escala ?? 2), (v) => {
             const [precision, escala] = v.split(",").map((n) => parseInt(n, 10));
             columna.precision = precision || 10;
             columna.escala = escala || 0;
-        }, "Precisión y escala"));
+        }, idioma.texto("instalador.precision")));
     } else if (columna.tipo === "ENUM") {
         celda(texto((columna.valores || []).join(","), (v) => {
             columna.valores = v.split(",").map((valor) => valor.trim()).filter(Boolean);
-        }, "Valores separados por comas"));
+        }, idioma.texto("instalador.valores_enum")));
     } else {
         celda("");
     }
     celda(casilla(columna.nulo, (v) => {
         columna.nulo = v;
-    }, "Admite nulo"));
+    }, idioma.texto("instalador.admite_nulo")));
     celda(texto(columna.defecto === null || columna.defecto === undefined ? "" : String(columna.defecto), (v) => {
         columna.defecto = v === "" ? null : v;
-    }, "Valor por defecto"));
+    }, idioma.texto("instalador.valor_defecto")));
     celda(casilla(tabla.clave_primaria.includes(columna.nombre), (v) => {
         tabla.clave_primaria = v
             ? [...tabla.clave_primaria, columna.nombre]
             : tabla.clave_primaria.filter((c) => c !== columna.nombre);
-    }, "Clave primaria"));
+    }, idioma.texto("instalador.clave_primaria")));
     celda(casilla(columna.auto, (v) => {
         columna.auto = v;
     }, "AUTO_INCREMENT"));
@@ -312,11 +317,11 @@ function filaColumna(tabla, columna, posicion) {
         tabla.unicos = v
             ? [...tabla.unicos, [columna.nombre]]
             : tabla.unicos.filter((u) => !(u.length === 1 && u[0] === columna.nombre));
-    }, "Único"));
+    }, idioma.texto("instalador.unico")));
     celda(["INT", "SMALLINT", "TINYINT"].includes(columna.tipo)
         ? casilla(columna.sin_signo, (v) => {
             columna.sin_signo = v;
-        }, "Sin signo")
+        }, idioma.texto("instalador.sin_signo"))
         : "");
     celda(boton("×", "boton-mini boton-mini-borrar", () => {
         tabla.columnas.splice(posicion, 1);
@@ -337,24 +342,24 @@ function filaForanea(tabla, foranea, posicion) {
     return crear("div", {className: "fila-instalador fila-foranea"},
         selector(tabla.columnas.map((c) => c.nombre), foranea.columna, (v) => {
             foranea.columna = v;
-        }, "Columna"),
+        }, idioma.texto("instalador.columna")),
         " → ",
         selector(instalador.modelo.tablas.map((t) => t.nombre), foranea.tabla, (v) => {
             foranea.tabla = v;
             pintar();
-        }, "Tabla destino"),
+        }, idioma.texto("instalador.tabla_destino")),
         " . ",
         selector((destino?.columnas || []).map((c) => c.nombre), foranea.referencia, (v) => {
             foranea.referencia = v;
-        }, "Columna destino"),
+        }, idioma.texto("instalador.columna_destino")),
         " ON DELETE ",
         selector(ACCIONES_FK, foranea.al_borrar, (v) => {
             foranea.al_borrar = v;
-        }, "Al borrar"),
+        }, idioma.texto("instalador.al_borrar")),
         " ON UPDATE ",
         selector(ACCIONES_FK, foranea.al_actualizar, (v) => {
             foranea.al_actualizar = v;
-        }, "Al actualizar"),
+        }, idioma.texto("instalador.al_actualizar")),
         boton("×", "boton-mini boton-mini-borrar", () => {
             tabla.foraneas.splice(posicion, 1);
             pintar();
@@ -369,15 +374,15 @@ function pasoArchivo() {
         instalador.archivoSql = archivo.files[0] || null;
     };
     return crear("div", {},
-        crear("h2", {textContent: "2. Archivo schema.sql"}),
-        crear("p", {textContent: "Se admiten CREATE TABLE, INSERT y ALTER TABLE … ADD. Se rechazan DROP, " +
-            "GRANT, LOAD, INTO OUTFILE y similares. CREATE DATABASE y USE se ignoran: se usa la base " +
-            "configurada. Máximo 1 MB."}),
-        crear("label", {className: "campo"}, "Archivo", archivo),
-        instalador.archivoSql ? crear("p", {textContent: "Elegido: " + instalador.archivoSql.name}) : "",
+        crear("h2", {textContent: idioma.texto("instalador.archivo_titulo")}),
+        crear("p", {textContent: idioma.texto("instalador.archivo_ayuda")}),
+        crear("label", {className: "campo"}, idioma.texto("instalador.archivo"), archivo),
+        instalador.archivoSql
+            ? crear("p", {textContent: idioma.texto("instalador.elegido", {nombre: instalador.archivoSql.name})})
+            : "",
         navegacion(() => irA(1), () => {
             if (!instalador.archivoSql) {
-                alert("Elige el archivo schema.sql.");
+                alert(idioma.texto("instalador.elige_archivo"));
                 return;
             }
             irA(3);
@@ -388,8 +393,8 @@ function pasoArchivo() {
 
 function pasoDatos() {
     const caja = crear("div");
-    caja.append(crear("h2", {textContent: "3. Datos iniciales y primer administrador"}));
-    const semillas = crear("fieldset", {className: "campo"}, crear("legend", {textContent: "Datos iniciales"}));
+    caja.append(crear("h2", {textContent: idioma.texto("instalador.datos_titulo")}));
+    const semillas = crear("fieldset", {className: "campo"}, crear("legend", {textContent: idioma.texto("instalador.datos")}));
     instalador.estado.semillas.forEach((semilla) => {
         const casilla = crear("input", {type: "checkbox", checked: instalador.semillas.includes(semilla.codigo)});
         casilla.onchange = () => {
@@ -400,15 +405,15 @@ function pasoDatos() {
         semillas.append(crear("label", {className: "opcion-instalador"}, casilla, " " + semilla.nombre));
     });
     if (instalador.modo === "archivo") {
-        semillas.append(crear("small", {textContent: "Si tu schema.sql ya incluye estos datos, no hace falta marcarlos."}));
+        semillas.append(crear("small", {textContent: idioma.texto("instalador.datos_ya_incluidos")}));
     }
     caja.append(semillas);
 
     const administrador = crear("fieldset", {className: "campo"},
-        crear("legend", {textContent: "Primer administrador (solo si todavía no hay usuarios)"}));
-    [["nombre", "Nombre", "text"], ["apellidos", "Apellidos", "text"], ["email", "Email", "email"],
-        ["telefono", "Teléfono", "tel"], ["contrasena", "Contraseña (8 caracteres, con un número o símbolo)", "password"]]
-        .forEach(([clave, texto, tipo]) => {
+        crear("legend", {textContent: idioma.texto("instalador.administrador")}));
+    [["nombre", "text"], ["apellidos", "text"], ["email", "email"], ["telefono", "tel"], ["contrasena", "password"]]
+        .forEach(([clave, tipo]) => {
+            const texto = idioma.texto("instalador.admin_" + clave);
             const campo = crear("input", {type: tipo, value: instalador.administrador[clave],
                 autocomplete: tipo === "password" ? "new-password" : "off"});
             campo.oninput = () => {
@@ -424,10 +429,10 @@ function pasoDatos() {
 
 function pasoRevisar() {
     const caja = crear("div");
-    caja.append(crear("h2", {textContent: "4. Revisar e instalar"}));
+    caja.append(crear("h2", {textContent: idioma.texto("instalador.revisar_titulo")}));
     const resultado = crear("div", {className: "resultado-instalador"});
     if (instalador.modo === "asistente") {
-        const vista = crear("pre", {className: "sql-instalador", textContent: "Generando el SQL…"});
+        const vista = crear("pre", {className: "sql-instalador", textContent: idioma.texto("instalador.generando")});
         enviarJson("vista_previa", {modelo: instalador.modelo})
             .then((datos) => {
                 instalador.sql = datos.sql;
@@ -438,17 +443,19 @@ function pasoRevisar() {
                 resultado.replaceChildren(crear("p", {className: "aviso-error", textContent: error.message}));
             });
         caja.append(
-            crear("p", {textContent: "Este es el SQL que se ejecutará. Revísalo antes de instalar."}),
+            crear("p", {textContent: idioma.texto("instalador.sql_ayuda")}),
             vista,
-            boton("Descargar schema.sql", "boton-descargar", () => descargar("schema.sql", instalador.sql, "text/plain"))
+            boton(idioma.texto("instalador.descargar_sql"), "boton-descargar", () => descargar("schema.sql", instalador.sql, "text/plain"))
         );
     } else {
-        caja.append(crear("p", {textContent: "Se validará y ejecutará «" + instalador.archivoSql.name + "»."}));
+        caja.append(crear("p", {textContent: idioma.texto("instalador.se_ejecutara", {archivo: instalador.archivoSql.name})}));
     }
-    caja.append(crear("p", {textContent: "Datos iniciales: " + (instalador.semillas.length ? instalador.semillas.join(", ") : "ninguno") +
-        ". Administrador: " + (instalador.administrador.email || "no se crea") + "."}));
-    const instalar = boton("Instalar", "boton-crear", () => {
-        if (!confirm("Se crearán las tablas en «" + instalador.estado.base + "». ¿Instalar?")) {
+    caja.append(crear("p", {textContent: idioma.texto("instalador.resumen", {
+        semillas: instalador.semillas.length ? instalador.semillas.join(", ") : idioma.texto("instalador.ninguno"),
+        administrador: instalador.administrador.email || idioma.texto("instalador.no_se_crea")
+    })}));
+    const instalar = boton(idioma.texto("instalador.instalar"), "boton-crear", () => {
+        if (!confirm(idioma.texto("instalador.confirmar_instalar", {base: instalador.estado.base}))) {
             return;
         }
         instalar.disabled = true;
@@ -465,9 +472,9 @@ function pasoRevisar() {
             promesa = peticion("instalar_sql", {method: "POST", body: datos});
         }
         promesa.then((datos) => {
-            resultado.replaceChildren(crear("h3", {textContent: "Instalación completada"}),
+            resultado.replaceChildren(crear("h3", {textContent: idioma.texto("instalador.completada")}),
                 crear("ul", {}, ...datos.mensajes.map((mensaje) => crear("li", {textContent: mensaje}))),
-                crear("a", {className: "boton boton-crear", href: "login.html", textContent: "Ir a iniciar sesión"}));
+                crear("a", {className: "boton boton-crear", href: "login.html", textContent: idioma.texto("instalador.ir_login")}));
         }).catch((error) => {
             resultado.replaceChildren(crear("p", {className: "aviso-error", textContent: error.message}));
             instalar.disabled = false;
@@ -479,24 +486,20 @@ function pasoRevisar() {
 
 // ---------- Inicio ----------
 
-peticion("estado").then((estado) => {
+// Primero los textos (si el fichero no carga, se ven las claves) y después el estado.
+idioma.cargar().catch(() => {}).then(() => peticion("estado")).then((estado) => {
     instalador.estado = estado;
     instalador.semillas = estado.semillas.map((semilla) => semilla.codigo);
     const texto = document.querySelector("#estado-instalador");
     if (!estado.puede_instalar) {
-        texto.textContent = "La aplicación ya está instalada. Para volver a ejecutar el instalador, " +
-            "inicia sesión como administrador.";
+        texto.textContent = idioma.texto("instalador.ya_instalada");
         texto.className = "aviso-error";
         return;
     }
-    texto.textContent = estado.en_uso
-        ? "La aplicación ya está en uso: estás reinstalando como administrador (las tablas existentes no se borran)."
-        : "Instalación nueva.";
+    texto.textContent = idioma.texto(estado.en_uso ? "instalador.en_uso" : "instalador.nueva");
     // E-22: sin php-zip no se pueden descargar las circulares de una sección en un ZIP.
     if ((estado.extensiones_faltan || []).includes("zip")) {
-        texto.after(crear("p", {className: "aviso-error", textContent: "Falta la extensión zip de PHP " +
-            "(paquete php-zip): no se podrán descargar las circulares en un ZIP. Instálala y " +
-            "reinicia Apache; el resto de la aplicación funciona igual."}));
+        texto.after(crear("p", {className: "aviso-error", textContent: idioma.texto("instalador.falta_zip")}));
     }
     pintar();
 }).catch((error) => {

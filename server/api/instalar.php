@@ -21,14 +21,17 @@ require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../instalacion/ModeloDatos.php';
 
+// El nombre de cada semilla está en el fichero de idioma: instalador.semilla_<código> (E-36).
 const SEMILLAS = [
-    'catalogos' => ['archivo' => 'catalogos.sql', 'tabla' => 'categorias_factura',
-        'nombre' => 'Catálogos: tipos de evento, secciones y categorías de factura'],
-    'roles' => ['archivo' => 'roles-permisos.sql', 'tabla' => 'roles_permisos',
-        'nombre' => 'Cargos y permisos (administrador, monitor, tutor, tesorería)'],
-    'documentos' => ['archivo' => 'documentos-base.sql', 'tabla' => 'documentos_base',
-        'nombre' => 'Documentos base (fichas de inscripción y circular de participación)'],
+    'catalogos' => ['archivo' => 'catalogos.sql', 'tabla' => 'categorias_factura'],
+    'roles' => ['archivo' => 'roles-permisos.sql', 'tabla' => 'roles_permisos'],
+    'documentos' => ['archivo' => 'documentos-base.sql', 'tabla' => 'documentos_base'],
 ];
+
+function nombreSemilla(string $codigo): string
+{
+    return texto('instalador.semilla_' . $codigo);
+}
 const TAMANO_MAXIMO_SQL = 1048576;
 
 function nombreBase(): string
@@ -76,12 +79,11 @@ function tokenRequerido(): string
 function exigirAcceso(string $token): void
 {
     if (instalacionEnUso() && !puedeReinstalar()) {
-        responder(['error' => 'La aplicación ya está instalada. Solo un administrador con la sesión iniciada '
-            . 'puede volver a ejecutar el instalador.'], 403);
+        responder(['error' => texto('errores.instalador.ya_instalada')], 403);
     }
     $requerido = tokenRequerido();
     if ($requerido !== '' && !hash_equals($requerido, $token)) {
-        responder(['error' => 'El token de instalación no es correcto'], 403);
+        responder(['error' => texto('errores.instalador.token')], 403);
     }
 }
 
@@ -108,10 +110,10 @@ function validarAdministrador(array $datos): ?array
         return null;
     }
     if (in_array('', $administrador, true)) {
-        throw new InvalidArgumentException('Para crear el administrador hay que rellenar todos sus campos');
+        throw new InvalidArgumentException(texto('errores.instalador.administrador_campos'));
     }
     if (filter_var($administrador['email'], FILTER_VALIDATE_EMAIL) === false) {
-        throw new InvalidArgumentException('El email del administrador no es válido');
+        throw new InvalidArgumentException(texto('errores.instalador.administrador_email'));
     }
     $error = validarContrasena($administrador['contrasena']);
     if ($error !== null) {
@@ -133,27 +135,30 @@ function datosIniciales(PDO $db, array $semillas, ?array $administrador): array
             }
             $semilla = SEMILLAS[$codigo];
             if (!$db->query("SHOW TABLES LIKE " . $db->quote($semilla['tabla']))->fetchColumn()) {
-                throw new InvalidArgumentException("No se pueden cargar «{$semilla['nombre']}»: falta la tabla {$semilla['tabla']}");
+                throw new InvalidArgumentException(texto('errores.instalador.falta_tabla_semilla', [
+                    'nombre' => nombreSemilla($codigo),
+                    'tabla' => $semilla['tabla'],
+                ]));
             }
             foreach (ModeloDatos::dividirSentencias(file_get_contents(__DIR__ . '/../data/semillas/' . $semilla['archivo'])) as $sentencia) {
                 $db->exec($sentencia);
             }
-            $mensajes[] = "Cargados: {$semilla['nombre']}.";
+            $mensajes[] = texto('instalador.cargados', ['nombre' => nombreSemilla($codigo)]);
         }
         if ($administrador !== null) {
             if (!$db->query("SHOW TABLES LIKE 'usuarios_roles'")->fetchColumn()
                 || !$db->query("SELECT 1 FROM roles WHERE codigo = 'administrador'")->fetchColumn()) {
-                throw new InvalidArgumentException('Para crear el administrador hacen falta las tablas y los cargos (marca «Cargos y permisos»)');
+                throw new InvalidArgumentException(texto('errores.instalador.faltan_cargos'));
             }
             if ((int) $db->query('SELECT COUNT(*) FROM usuarios')->fetchColumn() > 0) {
-                $mensajes[] = 'Ya existen usuarios: no se ha creado el administrador.';
+                $mensajes[] = texto('instalador.ya_hay_usuarios');
             } else {
                 $db->prepare('INSERT INTO usuarios (nombre, apellidos, email, telefono, `contraseña`) VALUES (?, ?, ?, ?, ?)')
                     ->execute([$administrador['nombre'], $administrador['apellidos'], $administrador['email'],
                         $administrador['telefono'], cifrarContrasena($administrador['contrasena'])]);
                 $db->prepare("INSERT INTO usuarios_roles (id_usuario, codigo_rol) VALUES (?, 'administrador')")
                     ->execute([(int) $db->lastInsertId()]);
-                $mensajes[] = "Se ha creado el administrador {$administrador['email']}.";
+                $mensajes[] = texto('instalador.administrador_creado', ['email' => $administrador['email']]);
             }
         }
         $db->commit();
@@ -172,7 +177,10 @@ function ejecutarSentencias(PDO $db, array $sentencias): void
         try {
             $db->exec($sentencia);
         } catch (PDOException $error) {
-            throw new RuntimeException('Falló la sentencia ' . ($numero + 1) . ': ' . $error->getMessage());
+            throw new RuntimeException(texto('errores.instalador.sentencia_fallida', [
+                'n' => $numero + 1,
+                'detalle' => $error->getMessage(),
+            ]));
         }
     }
 }
@@ -193,8 +201,8 @@ try {
                 // E-22: extensiones opcionales que faltan (la aplicación funciona sin ellas,
                 // pero alguna función avisa de que no está disponible).
                 'extensiones_faltan' => class_exists('ZipArchive') ? [] : ['zip'],
-                'semillas' => array_map(fn($codigo, $semilla) => ['codigo' => $codigo, 'nombre' => $semilla['nombre']],
-                    array_keys(SEMILLAS), SEMILLAS),
+                'semillas' => array_map(fn($codigo) => ['codigo' => $codigo, 'nombre' => nombreSemilla($codigo)],
+                    array_keys(SEMILLAS)),
             ]);
 
         case 'modelo':
@@ -209,7 +217,7 @@ try {
 
         case 'instalar':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                responder(['error' => 'Método no permitido'], 405);
+                responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
             }
             exigirAcceso((string) ($datos['token'] ?? ''));
             $modelo = ModeloDatos::validar((array) ($datos['modelo'] ?? []));
@@ -219,26 +227,29 @@ try {
             ejecutarSentencias($db, $sentencias);
             $mensajes = datosIniciales($db, (array) ($datos['semillas'] ?? []), $administrador);
             responder(['ok' => true, 'mensajes' => [
-                'Base de datos «' . nombreBase() . '»: ' . count($modelo['tablas']) . ' tablas y '
-                    . (count($sentencias) - count($modelo['tablas'])) . ' claves foráneas.',
+                texto('instalador.resultado_asistente', [
+                    'base' => nombreBase(),
+                    'tablas' => texto('instalador.n_tablas', ['n' => count($modelo['tablas'])]),
+                    'foraneas' => texto('instalador.n_foraneas', ['n' => count($sentencias) - count($modelo['tablas'])]),
+                ]),
                 ...$mensajes,
             ]]);
 
         case 'instalar_sql':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                responder(['error' => 'Método no permitido'], 405);
+                responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
             }
             exigirAcceso((string) ($datos['token'] ?? ''));
             $archivo = $_FILES['archivo'] ?? null;
             if (!$archivo || $archivo['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($archivo['tmp_name'])) {
-                responder(['error' => 'No se ha recibido el archivo schema.sql'], 400);
+                responder(['error' => texto('errores.instalador.sin_archivo')], 400);
             }
             if ($archivo['size'] > TAMANO_MAXIMO_SQL) {
-                responder(['error' => 'El archivo supera el máximo de 1 MB'], 413);
+                responder(['error' => texto('errores.instalador.archivo_grande')], 413);
             }
             $sql = (string) file_get_contents($archivo['tmp_name']);
             if (!esUtf8Valido($sql)) {
-                responder(['error' => 'El archivo debe estar en UTF-8'], 400);
+                responder(['error' => texto('errores.instalador.utf8')], 400);
             }
             // Se valida el archivo entero antes de ejecutar nada.
             $sentencias = [];
@@ -251,27 +262,29 @@ try {
                 }
             }
             if (!$sentencias) {
-                responder(['error' => 'El archivo no contiene sentencias que ejecutar'], 400);
+                responder(['error' => texto('errores.instalador.sin_sentencias')], 400);
             }
             $administrador = validarAdministrador((array) ($datos['administrador'] ?? []));
             $db = conexionInstalacion();
             ejecutarSentencias($db, $sentencias);
             $mensajes = datosIniciales($db, (array) ($datos['semillas'] ?? []), $administrador);
             responder(['ok' => true, 'mensajes' => [
-                count($sentencias) . ' sentencias ejecutadas en «' . nombreBase() . '»'
-                    . ($omitidas ? " ({$omitidas} CREATE DATABASE / USE omitidas: se usa la base configurada)." : '.'),
+                texto($omitidas ? 'instalador.resultado_archivo_omitidas' : 'instalador.resultado_archivo', [
+                    'sentencias' => texto('instalador.n_sentencias', ['n' => count($sentencias)]),
+                    'base' => nombreBase(),
+                    'omitidas' => $omitidas,
+                ]),
                 ...$mensajes,
             ]]);
 
         default:
-            responder(['error' => 'Acción no válida'], 400);
+            responder(['error' => texto('errores.comun.accion_no_valida')], 400);
     }
 } catch (InvalidArgumentException $error) {
     responder(['error' => $error->getMessage()], 400);
 } catch (Throwable $error) {
     if ($error instanceof PDOException && (int) ($error->errorInfo[1] ?? 0) === 1698) {
-        responder(['error' => 'No se pudo autenticar MySQL. No uses root desde PHP; crea el usuario '
-            . 'ingeriar_app y configura INGERIAR_DB_USER e INGERIAR_DB_PASSWORD.'], 500);
+        responder(['error' => texto('errores.instalador.mysql_root')], 500);
     }
     responder(['error' => $error->getMessage()], 500);
 }
