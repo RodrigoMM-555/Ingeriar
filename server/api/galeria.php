@@ -66,7 +66,7 @@ function rondaDeFecha(string $fecha): array
     [$inicio, $fin] = explode('-', $codigo);
     return [
         'codigo' => $codigo,
-        'nombre' => 'Ronda 20' . $inicio . '-20' . $fin,
+        'nombre' => texto('galeria.ronda', ['inicio' => '20' . $inicio, 'fin' => '20' . $fin]),
     ];
 }
 

@@ -339,5 +339,35 @@
         "plantilla_actual": "Plantilla actual",
         "sin_plantilla": "Sin plantilla",
         "nueva_plantilla": "Nueva plantilla"
+    },
+    "galeria": {
+        "subir_fotos": "+ Subir fotos",
+        "eventos": {
+            "uno": "{n} evento",
+            "otros": "{n} eventos"
+        },
+        "fotos": {
+            "uno": "{n} foto",
+            "otros": "{n} fotos"
+        },
+        "ubicacion": "Ubicación en la galería",
+        "todas_rondas": "Todas las rondas",
+        "vacia_editor": "Todavía no hay fotos. Usa «Subir fotos» para añadir las primeras.",
+        "vacia_tutor": "Todavía no hay fotos de las secciones de tus educandos.",
+        "ver_foto": "Ver {nombre}",
+        "visor": "Visor de fotos",
+        "descargar": "Descargar",
+        "foto_anterior": "Foto anterior",
+        "foto_siguiente": "Foto siguiente",
+        "cerrar_visor": "Cerrar visor",
+        "posicion": "{nombre} ({actual} de {total})",
+        "confirmar_borrar": "¿Borrar «{nombre}»? No se puede deshacer.",
+        "titulo_subir": "Subir fotos",
+        "evento": "Evento",
+        "fotos_formatos": "Fotos (JPEG, PNG o WebP)",
+        "ayuda_subir": "La galería se ordena sola por ronda y tipo de evento.",
+        "subir": "Subir",
+        "subiendo": "Subiendo…",
+        "ronda": "Ronda {inicio}-{fin}"
     }
 }
