@@ -15,7 +15,10 @@ class CircularPdf
     public static array $camposNoEncontrados = [];
 
     // $valores: [nombre del campo => texto] para los campos de texto y [nombre => true] para
-    // marcar una casilla. Los valores vacíos o false se dejan como están.
+    // marcar una casilla. Los valores vacíos o false se dejan como están. En un desplegable
+    // (por ejemplo el día, el mes y el año de la firma) el valor tiene que ser una de sus
+    // opciones; si no lo es y es un número, se elige la opción en esa posición (mes 12 →
+    // «diciembre», en el idioma del PDF). Si no encaja, se anota como no encontrado.
     public static function rellenar(string $pdf, array $valores): string
     {
         self::$camposNoEncontrados = [];
@@ -74,7 +77,14 @@ class CircularPdf
             $valor = $pendientes[$nombre];
             unset($pendientes[$nombre]);
             $tipo = trim($campo['FT'] ?? '');
-            if ($tipo === '/Tx') {
+            if ($tipo === '/Ch') {
+                $valor = self::opcionLista((string) $valor, $campo, $objetos);
+                if ($valor === null) {
+                    $pendientes[$nombre] = true;
+                    continue;
+                }
+            }
+            if ($tipo === '/Tx' || $tipo === '/Ch') {
                 $campo['V'] = self::cadenaPdf((string) $valor);
                 // El aspecto (lo que se ve) lo dibujamos aquí: si se deja al visor, cada uno lo
                 // hace a su manera y algunos pierden las tildes con la fuente del formulario.
@@ -280,6 +290,27 @@ class CircularPdf
         return '<</Type/XObject/Subtype/Form/BBox[0 0 ' . $numero($ancho) . ' ' . $numero($alto) . ']'
             . '/Resources<</Font<</Helv ' . $fuente . ' 0 R>>>>/Length ' . strlen($contenido) . ">>\nstream\n"
             . $contenido . "\nendstream";
+    }
+
+    // Opción de un desplegable para $valor (ver rellenar()), o null si no encaja. En un
+    // desplegable editable (bit 19 de /Ff) vale cualquier texto.
+    private static function opcionLista(string $valor, array $campo, array $objetos): ?string
+    {
+        if (((int) ($campo['Ff'] ?? 0)) & (1 << 18)) {
+            return $valor;
+        }
+        $lista = trim(self::resolver($campo['Opt'] ?? '', $objetos));
+        $interior = substr($lista, 1, -1);
+        // Cada opción es un texto o un par [valor texto visible]: vale el primero.
+        $elementos = str_contains($interior, '[')
+            ? (preg_match_all('/\[\s*(\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>)/', $interior, $partes) ? $partes[1] : [])
+            : (preg_match_all('/\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>/', $interior, $partes) ? $partes[0] : []);
+        $opciones = array_values(array_filter(array_map([self::class, 'leerCadena'], $elementos), 'is_string'));
+        if (in_array($valor, $opciones, true)) {
+            return $valor;
+        }
+        $posicion = ctype_digit($valor) ? (int) $valor : 0;
+        return $posicion >= 1 && $posicion <= count($opciones) ? $opciones[$posicion - 1] : null;
     }
 
     // «12 0 R» → 12; otra cosa → null.

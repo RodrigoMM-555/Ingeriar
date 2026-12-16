@@ -479,7 +479,7 @@ y el mapa columna → propiedad; `Modelo` aporta `desdeFila`, `rellenar`, `busca
 | `Evento` | `convocatoriasDeTodos`, `convocaA(convocadas, secciones)`, `haTerminado`, `archivosGaleria`. |
 | `Factura` | `esDe`, `puedeVerla`, `motivoNoEditable` (pagada, de otro…), `cambiarEstado` (anota quién y cuándo), `listadoPara(usuario)`. |
 | `Usuario` | `nombreCompleto`, `cargosDeTodos`, `asignarCargos`, `asignarEducandos`; el JSON nunca incluye la contraseña. |
-| `CircularPdf` (E-28) | `rellenar(pdf, valores)`: escribe los valores de los campos de un PDF de formulario (AcroForm) con una actualización incremental y dibuja su aspecto (Helvetica WinAnsi, con tildes); `valoresCampos`, `nombresCampos`. Sin librerías; solo tabla de referencias clásica. |
+| `CircularPdf` (E-28) | `rellenar(pdf, valores)`: escribe los valores de los campos de un PDF de formulario (AcroForm) con una actualización incremental y dibuja su aspecto (Helvetica WinAnsi, con tildes); texto, casillas y desplegables (una opción de la lista o, con un número, la de esa posición); `valoresCampos`, `nombresCampos`. Sin librerías; solo tabla de referencias clásica. |
 | `CircularEvento` (E-28) | `datos(db, evento, educando, usuario)` (tutor: quien descarga si lo es; si no, el primer tutor vinculado), `correspondencia(código)` (`server/data/plantillas/<código>.campos.json`), `valores`, `rellenar`. |
 | `AlmacenJson` | `leer` (bloqueo compartido), `modificar` (bloqueo exclusivo, valida dentro, escribe en temporal y `rename`), `nuevoId`. |
 
@@ -868,7 +868,8 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 ### 2026-12-17 (E-28 autorización de ausencia rellenada)
 
 - La autorización de ausencia también se descarga rellena (`autorizacion_ausencia.campos.json`). Los mayores de edad
-  usan la circular de menores con su propia cuenta, sin reglas especiales.
+  usan la circular de menores con su propia cuenta, sin reglas especiales. La fecha de la firma es la del día de la
+  descarga (en la ausencia, desplegables de día, mes y año).
 
 ### 2026-12-16 (E-28 circulares prerrellenadas)
 

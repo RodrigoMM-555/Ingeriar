@@ -39,6 +39,10 @@ class CircularEvento
         $stmt->execute([$educandoId, $usuarioId]);
         $tutor = $stmt->fetch() ?: null;
 
+        // El día lo da MySQL, como la fecha del registro de accesos: PHP puede no tener la zona
+        // horaria configurada (UTC) y a medianoche saldría el día anterior.
+        $hoy = new DateTime((string) $db->query('SELECT CURDATE()')->fetchColumn());
+
         $configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true) ?: [];
 
         return [
@@ -59,6 +63,12 @@ class CircularEvento
             'tutor.municipio' => (string) ($tutor['municipio'] ?? ''),
             'tutor.provincia' => (string) ($tutor['provincia'] ?? ''),
             'tutor.relacion' => (string) ($tutor['relacion'] ?? ''),
+            // Fecha de la firma: la del día en que se descarga. Por partes para los PDF que la
+            // piden en desplegables (el mes como número: se elige su opción en el idioma del PDF).
+            'descarga.fecha' => $hoy->format('d/m/Y'),
+            'descarga.dia' => $hoy->format('j'),
+            'descarga.mes' => $hoy->format('n'),
+            'descarga.anio' => $hoy->format('Y'),
         ];
     }
 
