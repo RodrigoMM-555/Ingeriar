@@ -262,6 +262,20 @@ class IngeriarUtilidades {
             .replace(/^-|-$/g, "") || "otro");
     }
 
+    // E-40: aviso «Los campos marcados con * son obligatorios» al principio del formulario,
+    // solo si tiene algún campo obligatorio (los Sí/No no cuentan: siempre tienen uno marcado).
+    // El asterisco lo pone el CSS a partir del atributo required.
+    avisoObligatorios(formulario) {
+        formulario.querySelector(":scope > .aviso-obligatorios")?.remove();
+        if (!formulario.querySelector(".campo :is(input, select, textarea):required:not(.campo-si-no *)")) {
+            return;
+        }
+        const aviso = document.createElement("p");
+        aviso.className = "aviso-obligatorios";
+        aviso.textContent = idioma.texto("formulario.aviso_obligatorios");
+        formulario.prepend(aviso);
+    }
+
     // Pie de un apartado de Configuración con su botón Guardar (E-18). Marca el apartado
     // al cambiar algo («Cambios sin guardar») y lo desmarca al guardar. Los campos dentro de
     // un elemento con data-sin-cambios (por ejemplo, el alta de un cargo) no cuentan.

@@ -914,7 +914,26 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   permiso no aparece el botón y el servidor responde 403; el calendario empieza sin día seleccionado, filtra el panel al
   pulsar un día (incluidos los eventos de varios días) y vuelve a la lista del mes al pulsarlo otra vez; el dashboard muestra
   la gráfica del próximo evento y las flechas recorren los 5 siguientes; las pruebas automáticas siguen pasando.
-- Estado: hecho en `feat/E-39-borrar-formulario-dia-dashboard`, pendiente de revisar y fusionar
+- Estado: fusionado (rama `feat/E-39-borrar-formulario-dia-dashboard`)
+
+## E-40 · Marcar en los formularios qué campos son obligatorios
+- Requisitos: RNF-06 (usabilidad y accesibilidad). Pedido por el usuario el 2026-12-17. Apartados de la memoria afectados:
+  2.5 (formularios), 3.x (interfaz).
+- Hoy el formulario genérico ya sabe qué campos son obligatorios: `superapi.php` envía `required` según la base de datos
+  (columna `NOT NULL`) y `formulario.js` lo pone en el control al clonar la plantilla. El navegador impide guardar con un
+  obligatorio vacío, pero no se ve cuáles son hasta intentarlo.
+- Marca: un asterisco tras la etiqueta de cada campo obligatorio, puesto solo con CSS (`.campo:has(:required)`), sin tocar
+  las plantillas: sigue también a los campos que cambian de obligatorio a opcional (la contraseña, obligatoria solo al crear).
+  Para los lectores de pantalla el asterisco no se lee (ya anuncian «obligatorio» por el atributo `required`).
+- Aviso al principio de cada formulario con algún obligatorio: «Los campos marcados con * son obligatorios» (`es.json`).
+- Formularios: el genérico (tablas), facturas, subir fotos de la galería e inventario. No llevan marca los Sí/No (siempre
+  tienen una opción marcada) ni el alta de cargos de Configuración (dos casillas sin etiqueta, ambas obligatorias).
+- Se empieza ya, en una rama que sale de `feat/E-28-circulares-prerrellenadas` (sin fusionar), porque comparte archivos con
+  ella (decisión del usuario: hacerlo ahora). Hay que fusionar E-28 antes que E-40.
+- Aceptación: en cada formulario los obligatorios llevan asterisco y los opcionales no; al editar un usuario la contraseña
+  no lo lleva y al crearlo sí; el aviso sale solo si hay obligatorios; las pruebas automáticas siguen pasando.
+- Los grupos de opciones obligatorios (los cargos del usuario) llevan el asterisco tras su leyenda.
+- Estado: hecho en `feat/E-40-campos-obligatorios`, pendiente de revisar y fusionar (después de E-28)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

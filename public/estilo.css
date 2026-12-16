@@ -1810,6 +1810,26 @@ body.modal-abierto{
     color:#444;
 }
 
+/* E-40: asterisco tras la etiqueta de los campos obligatorios, sacado del atributo required
+   (que viene de la base de datos). Sigue solo a los campos que cambian de obligatorio a
+   opcional. Si la etiqueta envuelve al control (inventario), el asterisco va tras su texto.
+   En un grupo de opciones (los cargos) va tras su leyenda; los Sí/No no lo llevan porque
+   siempre tienen una opción marcada.
+   El «/ ""» evita que los lectores de pantalla lo lean: ya dicen «obligatorio». */
+.campo:has(> :is(input, select, textarea):required) > label::after,
+.campo > label:has(> :is(input, select, textarea):required) > .texto-etiqueta::after,
+fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
+    content:" *" / "";
+    color:var(--color-peligro);
+}
+
+.aviso-obligatorios{
+    grid-column:1 / -1;
+    margin:0 0 14px;
+    font-size:13px;
+    color:var(--color_secundario);
+}
+
 .titulo-configuracion{
     grid-column:1 / -1;
     margin:10px 0 4px;

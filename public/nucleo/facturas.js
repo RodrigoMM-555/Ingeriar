@@ -428,6 +428,7 @@ class IngeriarFacturas {
                 guardar.disabled = false;
             });
         };
+        this.utilidades.avisoObligatorios(formulario);
         contenedor.appendChild(formulario);
         formulario.querySelector("input").focus();
     }
