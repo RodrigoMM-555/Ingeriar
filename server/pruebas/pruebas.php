@@ -188,8 +188,9 @@ function esperar(array $respuesta, int $codigo): bool|string
 
 // E-28: PDF de formulario mínimo y ficticio (una página A4) con campos de texto y casillas,
 // como las circulares de la FEV: tabla de referencias clásica y casillas cuyo estado marcado se
-// llama «No». Sin campos, es un PDF normal sin formulario.
-function crearPdfFormulario(array $textos, array $casillas = []): string
+// llama «No». $listas: desplegables [nombre => opciones], como la fecha de la autorización de
+// ausencia. Sin campos, es un PDF normal sin formulario.
+function crearPdfFormulario(array $textos, array $casillas = [], array $listas = []): string
 {
     $objetos = [];
     $anotaciones = [];
@@ -208,6 +209,13 @@ function crearPdfFormulario(array $textos, array $casillas = []): string
         $objetos[$marcada] = "<</Type/XObject/Subtype/Form/BBox[0 0 12 12]/Length 15>>\nstream\n0 0 12 12 re f\nendstream";
         $objetos[$siguiente] = "<</Type/Annot/Subtype/Widget/FT/Btn/T({$nombre})/Rect[100 {$y} 112 " . ($y + 12) . ']'
             . "/V/Off/AS/Off/AP<</N<</Off {$apagada} 0 R/No {$marcada} 0 R>>>>/F 4/P 3 0 R>>";
+        $anotaciones[] = $siguiente++;
+        $y -= 25;
+    }
+    foreach ($listas as $nombre => $opciones) {
+        $lista = implode('', array_map(fn($opcion) => "({$opcion})", $opciones));
+        $objetos[$siguiente] = "<</Type/Annot/Subtype/Widget/FT/Ch/Ff 131072/T({$nombre})/Opt[{$lista}]"
+            . "/Rect[100 {$y} 200 " . ($y + 20) . ']/DA(0 g /F0 10 Tf)/F 4/P 3 0 R>>';
         $anotaciones[] = $siguiente++;
         $y -= 25;
     }
@@ -1870,6 +1878,17 @@ try {
         return ($leidos['Text1'] ?? null) === 'Sí' && CircularPdf::$camposNoEncontrados === ['NoExiste']
             ?: json_encode([$leidos, CircularPdf::$camposNoEncontrados]);
     });
+    prueba('CIR-16', 'Desplegables: una opción de la lista, un número elige esa posición y lo que no encaja se anota', function () {
+        $pdf = crearPdfFormulario([], [], [
+            'Dia' => ['1', '2', '17'],
+            'Mes' => ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+            'Anio' => ['2025', '2026'],
+        ]);
+        $leidos = CircularPdf::valoresCampos(CircularPdf::rellenar($pdf, ['Dia' => '17', 'Mes' => '12', 'Anio' => '2040']));
+        return ($leidos['Dia'] ?? null) === '17' && ($leidos['Mes'] ?? null) === 'diciembre' && !isset($leidos['Anio'])
+            && CircularPdf::$camposNoEncontrados === ['Anio']
+            ?: json_encode([$leidos, CircularPdf::$camposNoEncontrados], JSON_UNESCAPED_UNICODE);
+    });
     prueba('CIR-04', 'Una plantilla sin campos de formulario sale igual (en blanco)', function () {
         $sinCampos = crearPdfFormulario([]);
         return CircularPdf::rellenar($sinCampos, ['Text1' => 'x']) === $sinCampos ?: 'el PDF ha cambiado';
@@ -1928,7 +1947,7 @@ try {
         ->execute([$tutorId, $educandoId]);
     $circular = fn(ClienteHttp $cliente, int $educando) =>
         $cliente->get("/api/archivo.php?tipo=circular&evento={$eventoCircular}&educando={$educando}");
-    prueba('CIR-06', 'El tutor descarga la circular con los datos del evento, del educando y suyos', function () use ($circular, $tutor, $educandoId, $campoDe, $plantillaGrupo) {
+    prueba('CIR-06', 'El tutor descarga la circular con los datos del evento, del educando, suyos y la fecha del día', function () use ($circular, $tutor, $educandoId, $campoDe, $plantillaGrupo, $db) {
         $respuesta = $circular($tutor, $educandoId);
         if (esperar($respuesta, 200) !== true) {
             return esperar($respuesta, 200);
@@ -1938,6 +1957,7 @@ try {
             $campoDe('evento.nombre') => 'Prueba automática circular rellenada',
             $campoDe('evento.lugar') => 'Albergue «La Senda»',
             $campoDe('evento.fecha_inicio') => '19/06/2027',
+            $campoDe('descarga.fecha') => $db->query("SELECT DATE_FORMAT(CURDATE(), '%d/%m/%Y')")->fetchColumn(),
             $campoDe('educando.nombre_completo') => 'Educando Prueba',
             $campoDe('educando.fecha_nacimiento') => '01/03/2015',
             $campoDe('tutor.nombre_completo') => 'tutor Prueba',

@@ -18,19 +18,26 @@ Añadir las entradas nuevas arriba. Formato:
 ## 2026-12-17 · E-28 (ampliación) · Autorización de ausencia rellenada
 - Rama / commit: `feat/E-28-circulares-prerrellenadas` (sobre la entrada del 2026-12-16).
 - Qué se ha hecho: la autorización de ausencia (E-21) también se descarga rellena desde la ventana del tutor: actividad,
-  nombre y DNI del tutor, casilla madre/padre/tutor legal, nombre y DNI del educando y grupo. Los mayores de edad usan los documentos de menores con su
+  nombre y DNI del tutor, casilla madre/padre/tutor legal, nombre y DNI del educando, grupo y la fecha de la firma (el día de la descarga, también en la
+  circular de participación). Los mayores de edad usan los documentos de menores con su
   propia cuenta, sin trato especial.
 - Archivos creados o modificados:
   - Nuevo: `server/data/plantillas/autorizacion_ausencia.campos.json`.
   - `server/api/archivo.php` (GET `tipo=plantilla_ausencia&evento=&educando=`), `public/nucleo/calendario.js`
     (enlace del tutor), `public/idiomas/es.json`
     (`asistencia.descargar_rellena_ausencia` sustituye a `descargar_blanco_ausencia`), `public/index.html` (versión),
-    `server/pruebas/pruebas.php` (CIR-12 a CIR-15).
+    `server/pruebas/pruebas.php` (CIR-12 a CIR-16), `server/dominio/CircularPdf.php` (desplegables),
+    `server/dominio/CircularEvento.php` (fecha de la descarga), `participacion.campos.json` (`Text30`).
 - Decisiones técnicas y motivo:
   - Misma ruta que la circular (`archivo.php`), mismos permisos, `no-store` y registro (`descargar`, `ausencia`). En
     blanco se sigue descargando desde `documentos.php?accion=plantilla`.
-  - Se dejan en blanco `Text9` (repite la actividad), desde y hasta, quién se hace responsable, consentimientos, lugar y
-    fecha: solo los sabe la familia.
+  - La actividad va en sus dos campos (`Text1` y `Text9`, «a ausentarse de la actividad»). Se dejan en blanco desde y
+    hasta, quién se hace responsable, consentimientos y el lugar de la firma: solo los sabe la familia.
+  - Fecha de la firma: el día de la descarga (decisión del usuario), tomado de MySQL como el registro de accesos (PHP no
+    tiene zona horaria configurada y a medianoche daría el día anterior). En la autorización de ausencia son tres
+    desplegables (día, mes por nombre y año): `CircularPdf` elige la opción igual al valor o, si el valor es un número,
+    la de esa posición (mes 12 → «diciembre», en el idioma del PDF, sin depender de la extensión `intl`). Un valor que no
+    encaja (un año fuera de la lista) se anota y se deja en blanco.
   - Mayores de edad: en el grupo, los mayores rellenan la circular de menores autorizándose a sí mismos. En la aplicación
     tienen cuenta de usuario y ficha de educando vinculadas (sin relación, E-24); como ambas tienen sus mismos datos, la
     circular sale bien sin ninguna regla especial (decisión del usuario). Si su usuario no tiene DNI (es opcional), ese
@@ -41,8 +48,8 @@ Añadir las entradas nuevas arriba. Formato:
 - Cómo probarlo (pasos):
   1. En Configuración, subir «Autorización ausentarse actividades_Cast.pdf» como plantilla de la autorización de ausencia.
   2. Como tutor, en un evento con «Sí», pulsar el icono de descarga de la columna de ausencia: sale rellena.
-  3. Pruebas automáticas: 203 de 203.
-- Visores probados: poppler y Chrome con la plantilla real de la FEV.
+  3. Pruebas automáticas: 204 de 204.
+- Visores probados: poppler, Chrome y Firefox (también los desplegables de la fecha) con la plantilla real de la FEV.
 - Impacto en la memoria (apartados que habría que revisar): 2.6 (RF-03, autorización de ausencia rellena; mayores de edad
   con la circular de menores y su propia cuenta).
 - Pendiente o problemas: probar en Acrobat y en el visor del móvil.

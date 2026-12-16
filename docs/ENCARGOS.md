@@ -595,7 +595,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     `Text11` provincia, y `Text28` y `Text29` (nombre y DNI de quien firma). La calidad (`Button4` madre, `Button5` padre,
     `Button6` tutor legal) sale de la relación con el educando.
   - Se dejan en blanco, porque decide el tutor: los consentimientos de datos y declaraciones (`Button22` a `Button27`), `Text8`
-    y `Text9` (número y puerta, mientras la dirección sea un solo campo), la fecha `Text30` y la firma.
+    y `Text9` (número y puerta, mientras la dirección sea un solo campo) y la firma. La fecha `Text30` se rellena con el día
+    de la descarga (decisión del usuario, 2026-12-17).
 - La correspondencia se guarda en un archivo JSON junto a cada plantilla (`<código>.campos.json`: campo del PDF → dato). Si
   el administrador cambia la plantilla por otra con otros nombres de campo, hay que actualizar ese archivo. Un campo que no existe
   se ignora y se anota, sin fallar. Una plantilla sin campos de formulario se descarga tal cual, en blanco.
@@ -628,6 +629,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     Sin reglas especiales ni relación nueva: usuario y ficha tienen los mismos datos, así que la circular sale bien.
     `usuarios.DNI` sigue siendo opcional.
   - El monitor no necesita descargar la circular rellena de un educando: no se añade botón en su vista.
+  - En la autorización de ausencia la actividad va también en «a ausentarse de la actividad». En las dos, la fecha de la
+    firma es la del día en que se descarga.
 - Estado: hecho en `feat/E-28-circulares-prerrellenadas`, pendiente de revisar y fusionar
 
 ## E-29 · Comisiones (propuesta, sin empezar)
