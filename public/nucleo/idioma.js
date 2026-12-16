@@ -101,9 +101,15 @@ class IngeriarIdioma {
         return this.numero(valor, {style: "currency", currency: "EUR"});
     }
 
-    // Acepta Date o las fechas de MySQL («2026-12-16» y «2026-12-16 18:30:00»).
+    // Acepta Date o las fechas de MySQL («2026-12-16» y «2026-12-16 18:30:00»). Una fecha
+    // sin hora se lee a las 00:00 de la hora local: sola, el navegador la tomaría en UTC y
+    // en algunas zonas horarias mostraría el día anterior.
     convertirFecha(valor) {
-        return valor instanceof Date ? valor : new Date(String(valor).replace(" ", "T"));
+        if (valor instanceof Date) {
+            return valor;
+        }
+        const texto = String(valor);
+        return new Date(texto.length === 10 ? texto + "T00:00:00" : texto.replace(" ", "T"));
     }
 
     aplicar(raiz) {

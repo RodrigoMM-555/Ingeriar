@@ -40,8 +40,8 @@ class IngeriarTablaComun {
                     return celda.dataset.orden ?? celda.textContent;
                 };
                 filas.sort((a, b) => ascendente
-                    ? valor(a).localeCompare(valor(b), "es", {numeric: true})
-                    : valor(b).localeCompare(valor(a), "es", {numeric: true}));
+                    ? valor(a).localeCompare(valor(b), idioma.local(), {numeric: true})
+                    : valor(b).localeCompare(valor(a), idioma.local(), {numeric: true}));
                 filas.forEach((fila) => {
                     cuerpo.appendChild(fila);
                     if (fila.filaDetalle) {
@@ -59,7 +59,7 @@ class IngeriarTablaComun {
         controles.className = "controles-filtro";
         const selector = document.createElement("select");
         selector.className = "selector-columna";
-        selector.setAttribute("aria-label", "Columna por la que buscar");
+        selector.setAttribute("aria-label", idioma.texto("tabla.columna_buscar"));
         columnas.forEach(([clave, texto]) => {
             const opcion = document.createElement("option");
             opcion.value = clave;
@@ -68,9 +68,9 @@ class IngeriarTablaComun {
         });
         const buscador = document.createElement("input");
         buscador.type = "search";
-        buscador.placeholder = "Buscar...";
+        buscador.placeholder = idioma.texto("tabla.buscar");
         buscador.className = "buscador-tabla";
-        buscador.setAttribute("aria-label", "Buscar en la tabla");
+        buscador.setAttribute("aria-label", idioma.texto("tabla.buscar_aria"));
         controles.append(selector, buscador);
         return {controles, selector, buscador};
     }
@@ -111,13 +111,8 @@ class IngeriarTabla {
         this.exportacion = exportacion;
         this.tabla = "";
         // E-24: datos personales del usuario que van en la fila desplegable.
-        this.datosPersonales = [
-            ["direccion", "Dirección"],
-            ["codigo_postal", "Código postal"],
-            ["municipio", "Municipio"],
-            ["provincia", "Provincia"],
-            ["DNI", "DNI"]
-        ];
+        // Sus nombres visibles salen de «campos» en el fichero de idioma (E-36).
+        this.datosPersonales = ["direccion", "codigo_postal", "municipio", "provincia", "DNI"];
     }
 
     // Permisos por tabla y operación (E-13). Reflejo de PERMISOS_TABLAS de superapi.php,
@@ -179,16 +174,16 @@ class IngeriarTabla {
         let cabecera = document.createElement("div");
         cabecera.className = "cabecera-tabla";
         let titulo = document.createElement("h2");
-        titulo.textContent = this.utilidades.capitalizar(this.tabla);
+        titulo.textContent = this.utilidades.nombreTabla(this.tabla);
         if (this.utilidades.tienePermiso("configuracion.gestionar")) {
             let exportacion = document.createElement("div");
             exportacion.className = "controles-exportacion";
             let formato = document.createElement("select");
             formato.className = "selector-exportacion";
-            formato.setAttribute("aria-label", "Formato de exportación");
+            formato.setAttribute("aria-label", idioma.texto("tabla.formato_exportacion"));
             [
-                ["", "Exportar como..."],
-                ["imprimir", "Imprimir"],
+                ["", idioma.texto("tabla.exportar_como")],
+                ["imprimir", idioma.texto("tabla.imprimir")],
                 ["html", "HTML"],
                 ["json", "JSON"],
                 ["csv", "CSV"]
@@ -199,7 +194,7 @@ class IngeriarTabla {
                 formato.appendChild(opcion);
             });
             let botonExportar = document.createElement("button");
-            botonExportar.textContent = "Exportar";
+            botonExportar.textContent = idioma.texto("tabla.exportar");
             botonExportar.className = "boton boton-exportar";
             exportacion.append(formato, botonExportar);
             this.exportacion.conectarControles(formato, botonExportar);
@@ -212,7 +207,7 @@ class IngeriarTabla {
         let filtros = document.createElement("div");
         filtros.className = "filtros-tabla";
         let nuevo = document.createElement("button");
-        nuevo.textContent = "+ Nuevo";
+        nuevo.textContent = idioma.texto("tabla.nuevo");
         nuevo.className = "boton boton-crear";
         nuevo.onclick = () => this.formulario.mostrar(
             null,
@@ -226,7 +221,7 @@ class IngeriarTabla {
             this.contenedor.appendChild(filtros);
             let mensaje = document.createElement("p");
             mensaje.className = "sin-datos";
-            mensaje.textContent = "No hay registros en esta entidad.";
+            mensaje.textContent = idioma.texto("tabla.sin_registros");
             this.contenedor.appendChild(mensaje);
             return;
         }
@@ -237,7 +232,7 @@ class IngeriarTabla {
                 ["responsable_id", "imagen_factura"].includes(nombre)) &&
             !(this.tabla === "usuarios" &&
                 ["roles_codigos", "rol_basico", "puede_tener_facturas", "educandos_vinculados",
-                    ...this.datosPersonales.map(([campo]) => campo)].includes(nombre)) &&
+                    ...this.datosPersonales].includes(nombre)) &&
             // E-24: la edad se muestra junto a la fecha de nacimiento, no en su columna.
             // E-27: los usuarios relacionados van en la fila desplegable «▸ Datos».
             // E-20: los permisos van en sus cuatro columnas propias, después de las demás.
@@ -246,9 +241,7 @@ class IngeriarTabla {
         // El filtro va por nombre de columna: las tablas de educandos activos y de bajas no
         // tienen las mismas columnas.
         const {controles: controlesFiltro, selector, buscador} = IngeriarTablaComun.crearControlesFiltro(
-            nombres.map((nombre) => [nombre, nombre === "responsable_nombre"
-                ? "Responsable"
-                : this.utilidades.capitalizar(nombre)])
+            nombres.map((nombre) => [nombre, this.utilidades.nombreCampo(nombre)])
         );
         filtros.append(controlesFiltro, nuevo);
         this.contenedor.appendChild(filtros);
@@ -262,7 +255,7 @@ class IngeriarTabla {
             const nombresActivos = nombres.filter((nombre) => nombre !== "fecha_baja");
 
             let tablaActivos = this.crearTabla(activos, nombresActivos, datos);
-            tablaActivos.elemento.setAttribute("aria-label", "Educandos activos");
+            tablaActivos.elemento.setAttribute("aria-label", idioma.texto("tabla.educandos_activos"));
             this.contenedor.appendChild(tablaActivos.elemento);
             tablas.push(tablaActivos);
 
@@ -271,9 +264,9 @@ class IngeriarTabla {
                 let plegable = document.createElement("details");
                 plegable.className = "tabla-plegable";
                 let resumen = document.createElement("summary");
-                resumen.textContent = "Educandos dados de baja (" + bajas.length + ")";
+                resumen.textContent = idioma.texto("tabla.educandos_baja_contador", {n: bajas.length});
                 let tablaBajas = this.crearTabla(bajas, nombres, datos);
-                tablaBajas.elemento.setAttribute("aria-label", "Educandos dados de baja");
+                tablaBajas.elemento.setAttribute("aria-label", idioma.texto("tabla.educandos_baja"));
                 plegable.append(resumen, tablaBajas.elemento);
                 this.contenedor.appendChild(plegable);
                 tablas.push(tablaBajas);
@@ -296,9 +289,7 @@ class IngeriarTabla {
 
         nombres.forEach((nombre) => {
             let th = document.createElement("th");
-            th.textContent = nombre === "responsable_nombre"
-                ? "Responsable"
-                : this.utilidades.capitalizar(nombre);
+            th.textContent = this.utilidades.nombreCampo(nombre);
             filaCabecera.appendChild(th);
         });
 
@@ -313,9 +304,11 @@ class IngeriarTabla {
             filaCabecera.appendChild(th);
         });
 
+        // E-36: la columna de botones se marca con «no-exportar»: la exportación mira la clase
+        // y no el texto «Acciones», que cambia con el idioma.
         let acciones = document.createElement("th");
-        acciones.className = "columna-acciones";
-        acciones.textContent = "Acciones";
+        acciones.className = "columna-acciones no-exportar";
+        acciones.textContent = idioma.texto("tabla.acciones");
         filaCabecera.appendChild(acciones);
         cabeceraTabla.appendChild(filaCabecera);
         tabla.append(cabeceraTabla, cuerpo);
@@ -328,7 +321,7 @@ class IngeriarTabla {
             if (this.tabla === "educandos" && registro.fecha_baja) {
                 // Educando dado de baja: se conserva hasta que vence el plazo.
                 fila.classList.add("fila-baja");
-                fila.title = "Dado de baja el " + registro.fecha_baja;
+                fila.title = idioma.texto("tabla.dado_de_baja", {fecha: registro.fecha_baja});
             }
             nombres.forEach((nombre, indice) => {
                 let celda = document.createElement("td");
@@ -368,22 +361,24 @@ class IngeriarTabla {
             });
 
             let celdaAcciones = document.createElement("td");
-            celdaAcciones.className = "acciones";
+            celdaAcciones.className = "acciones no-exportar";
             // E-24: el DNI y el domicilio del usuario van en una fila desplegable. El servidor
             // solo los envía a quien gestiona usuarios.
             if (this.tabla === "usuarios" &&
-                this.datosPersonales.some(([campo]) => campo in registro)) {
+                this.datosPersonales.some((campo) => campo in registro)) {
                 const contenido = document.createElement("div");
                 contenido.appendChild(this.crearDatosPersonales(registro));
                 // E-27: debajo, los educandos relacionados y su relación.
                 if (Array.isArray(registro.educandos_vinculados)) {
                     contenido.appendChild(this.crearListaRelacionados(
                         registro.educandos_vinculados.map((vinculado) => ({
-                            nombre: vinculado.nombre + (vinculado.baja ? " (baja)" : ""),
+                            nombre: vinculado.baja
+                                ? idioma.texto("tabla.nombre_baja", {nombre: vinculado.nombre})
+                                : vinculado.nombre,
                             relacion: vinculado.relacion
                         })),
-                        "Educandos relacionados",
-                        "Ningún educando relacionado."
+                        idioma.texto("tabla.educandos_relacionados"),
+                        idioma.texto("tabla.ningun_educando")
                     ));
                 }
                 fila.filaDetalle = this.crearFilaDetalle(contenido, nombres.length + permisos.length + 1);
@@ -403,13 +398,14 @@ class IngeriarTabla {
                 let info = document.createElement("button");
                 info.type = "button";
                 info.className = "boton-icono icono-documentacion";
-                info.title = "Ver documentación";
-                info.setAttribute("aria-label", "Ver documentación de " +
-                    registro.nombre + " " + registro.apellidos);
+                info.title = idioma.texto("tabla.ver_documentacion");
+                info.setAttribute("aria-label", idioma.texto("tabla.ver_documentacion_de", {
+                    nombre: registro.nombre + " " + registro.apellidos
+                }));
                 if (this.documentos) {
                     info.appendChild(this.documentos.icono("documentacion"));
                 } else {
-                    info.textContent = "Docs";
+                    info.textContent = idioma.texto("tabla.docs");
                 }
                 info.onclick = () => this.mostrarDocumentosEducando(registro);
                 celdaAcciones.appendChild(info);
@@ -423,14 +419,14 @@ class IngeriarTabla {
                 return;
             }
             let editar = document.createElement("button");
-            editar.textContent = "Editar";
+            editar.textContent = idioma.texto("comun.editar");
             editar.className = "boton boton-editar";
             editar.onclick = () => this.formulario.mostrar(
                 registro,
                 datos.primaryKey
             );
             let borrar = document.createElement("button");
-            borrar.textContent = "Borrar";
+            borrar.textContent = idioma.texto("comun.borrar");
             borrar.className = "boton boton-borrar";
             borrar.onclick = () => this.borrar(
                 registro[datos.primaryKey],
@@ -457,29 +453,35 @@ class IngeriarTabla {
         const celda = document.createElement("td");
         const valor = permiso?.concedido;
         const clave = valor === true ? "si" : (valor === false ? "no" : "sin-datos");
-        const texto = {si: "Sí", no: "No", "sin-datos": "Sin datos"}[clave];
+        const texto = {
+            si: idioma.texto("comun.si"),
+            no: idioma.texto("comun.no"),
+            "sin-datos": idioma.texto("tabla.permiso_sin_datos")
+        }[clave];
         celda.className = "celda-permiso permiso-" + clave;
         const simbolo = document.createElement("span");
         simbolo.setAttribute("role", "img");
-        simbolo.setAttribute("aria-label", nombre + ": " + texto);
+        simbolo.setAttribute("aria-label", idioma.texto("tabla.permiso_aria", {permiso: nombre, valor: texto}));
         simbolo.textContent = {si: "✓", no: "✗", "sin-datos": "—"}[clave];
         celda.appendChild(simbolo);
         celda.title = valor === true || valor === false
-            ? texto + " · " + (permiso.documento || "Documento") + ", " +
-                new Date(String(permiso.fecha).replace(" ", "T")).toLocaleDateString("es-ES")
-            : "Sin datos: falta revisar un documento que lo recoja";
+            ? idioma.texto("tabla.permiso_detalle", {
+                valor: texto,
+                documento: permiso.documento || idioma.texto("tabla.documento"),
+                fecha: idioma.fecha(permiso.fecha)
+            })
+            : idioma.texto("tabla.permiso_sin_revisar");
         return celda;
     }
 
     // E-24: «12/03/2014 (12 años)». La edad la calcula el servidor a la fecha de hoy.
     mostrarFechaNacimiento(celda, registro) {
-        const [ano, mes, dia] = String(registro.naz).split("-");
         celda.dataset.orden = registro.naz;
-        celda.textContent = dia + "/" + mes + "/" + ano;
+        celda.textContent = idioma.fecha(registro.naz, {day: "2-digit", month: "2-digit", year: "numeric"});
         if (registro.edad !== null && registro.edad !== undefined) {
             const edad = document.createElement("small");
             edad.className = "edad-educando";
-            edad.textContent = " (" + registro.edad + (registro.edad === 1 ? " año)" : " años)");
+            edad.textContent = " " + idioma.texto("tabla.edad", {n: registro.edad});
             celda.appendChild(edad);
         }
     }
@@ -489,12 +491,12 @@ class IngeriarTabla {
         const boton = document.createElement("button");
         boton.type = "button";
         boton.className = "boton boton-detalle";
-        boton.textContent = "▸ Datos";
+        boton.textContent = "▸ " + idioma.texto("tabla.datos");
         boton.setAttribute("aria-expanded", "false");
         boton.onclick = () => {
             filaDetalle.hidden = !filaDetalle.hidden;
             boton.setAttribute("aria-expanded", String(!filaDetalle.hidden));
-            boton.textContent = (filaDetalle.hidden ? "▸" : "▾") + " Datos";
+            boton.textContent = (filaDetalle.hidden ? "▸ " : "▾ ") + idioma.texto("tabla.datos");
         };
         return boton;
     }
@@ -515,9 +517,9 @@ class IngeriarTabla {
     crearDatosPersonales(registro) {
         const lista = document.createElement("dl");
         lista.className = "datos-detalle";
-        this.datosPersonales.forEach(([campo, etiqueta]) => {
+        this.datosPersonales.forEach((campo) => {
             const termino = document.createElement("dt");
-            termino.textContent = etiqueta;
+            termino.textContent = this.utilidades.nombreCampo(campo);
             const valor = document.createElement("dd");
             valor.textContent = registro[campo] || "—";
             lista.append(termino, valor);
@@ -527,8 +529,8 @@ class IngeriarTabla {
 
     // E-27: personas relacionadas y su relación (madre, padre, tutor legal). Sirve para los
     // usuarios de un educando y para los educandos de un usuario.
-    crearListaRelacionados(relacionados, textoTitulo = "Usuarios relacionados",
-        textoVacio = "Ningún usuario relacionado.") {
+    crearListaRelacionados(relacionados, textoTitulo = idioma.texto("tabla.usuarios_relacionados"),
+        textoVacio = idioma.texto("tabla.ningun_usuario")) {
         const bloque = document.createElement("div");
         bloque.className = "detalle-relacionados";
         const titulo = document.createElement("h4");
@@ -540,14 +542,14 @@ class IngeriarTabla {
             bloque.appendChild(vacio);
             return bloque;
         }
-        const nombresRelacion = {madre: "Madre", padre: "Padre", tutor_legal: "Tutor legal"};
         const lista = document.createElement("dl");
         lista.className = "lista-relacionados";
         relacionados.forEach((relacionado) => {
             const nombre = document.createElement("dt");
             nombre.textContent = relacionado.nombre;
             const relacion = document.createElement("dd");
-            relacion.textContent = nombresRelacion[relacionado.relacion] || "Sin indicar";
+            relacion.textContent = idioma.textoOpcional("relaciones." + relacionado.relacion,
+                idioma.texto("relaciones.sin_indicar"));
             lista.append(nombre, relacion);
         });
         bloque.appendChild(lista);
@@ -587,19 +589,20 @@ class IngeriarTabla {
                 pestanas.appendChild(boton);
                 return boton;
             };
-            const pestanaFichas = this.documentos ? crearPestana("Fichas de inscripción", panelFichas) : null;
-            const pestanaCirculares = crearPestana("Documentos de actividades (" + documentos.length + ")", rejilla);
+            const pestanaFichas = this.documentos ? crearPestana(idioma.texto("tabla.fichas"), panelFichas) : null;
+            const pestanaCirculares = crearPestana(idioma.texto("tabla.actividades", {n: documentos.length}), rejilla);
             // El título y las pestañas forman la cabecera fija de la ventana (E-27).
             contenedor.append(
                 this.utilidades.crearCabeceraModal(
-                    "Documentación: " + educando.nombre + " " + educando.apellidos, pestanas
+                    idioma.texto("tabla.documentacion_de", {nombre: educando.nombre + " " + educando.apellidos}),
+                    pestanas
                 ),
                 panelFichas,
                 rejilla
             );
             if (this.documentos) {
                 panelFichas.appendChild(this.documentos.crearBloqueInscripcion(educando, (resumen) => {
-                    pestanaFichas.textContent = "Fichas de inscripción (" + resumen + ")";
+                    pestanaFichas.textContent = idioma.texto("tabla.fichas_resumen", {resumen});
                 }, () => {
                     // E-20: si se han guardado permisos, la tabla se recarga al cerrar la ventana.
                     this.formulario.alCerrar = () => this.cargar(this.tabla);
@@ -608,7 +611,7 @@ class IngeriarTabla {
             (pestanaFichas || pestanaCirculares).click();
             if (!documentos.length) {
                 const mensaje = document.createElement("p");
-                mensaje.textContent = "No hay documentos de actividades subidos.";
+                mensaje.textContent = idioma.texto("tabla.sin_actividades");
                 rejilla.appendChild(mensaje);
             }
             documentos.forEach((documento) => {
@@ -623,8 +626,10 @@ class IngeriarTabla {
                     documento.evento_id + "&educando=" + educando.id;
                 enlace.target = "_blank";
                 enlace.rel = "noopener";
-                enlace.textContent = (esAusencia ? "Autorización de ausencia · " : "Circular · ") +
-                    documento.evento + " (" + documento.fecha_inicio.substring(0, 10) + ")";
+                enlace.textContent = idioma.texto(esAusencia ? "tabla.ausencia" : "tabla.circular", {
+                    evento: documento.evento,
+                    fecha: documento.fecha_inicio.substring(0, 10)
+                });
                 enlace.className = "documento-enlace";
                 fila.append(vista, enlace);
                 rejilla.appendChild(fila);
@@ -641,14 +646,15 @@ class IngeriarTabla {
     // Vista previa de una circular: la misma cola y los mismos trabajadores que las
     // miniaturas de la galería (los PDF llegan ya convertidos en imagen desde el servidor).
     crearVistaPrevia(url, contenedor) {
-        contenedor.textContent = "Cargando…";
-        this.utilidades.encolarMiniatura(url, contenedor, "Vista previa del documento", "Vista previa no disponible");
+        contenedor.textContent = idioma.texto("comun.cargando");
+        this.utilidades.encolarMiniatura(url, contenedor, idioma.texto("tabla.vista_previa"),
+            idioma.texto("tabla.vista_previa_no"));
     }
 
     configurarFiltros(selector, buscador, tablas) {
         let mensaje = document.createElement("p");
         mensaje.className = "sin-datos";
-        mensaje.textContent = "No hay coincidencias para la búsqueda.";
+        mensaje.textContent = idioma.texto("tabla.sin_coincidencias");
         mensaje.style.display = "none";
         this.contenedor.appendChild(mensaje);
 
@@ -661,7 +667,7 @@ class IngeriarTabla {
     }
 
     borrar(id, primaryKey = "id") {
-        if (!confirm("¿Seguro que quieres borrar este registro?")) {
+        if (!confirm(idioma.texto("tabla.confirmar_borrar"))) {
             return;
         }
         let datos = new FormData();

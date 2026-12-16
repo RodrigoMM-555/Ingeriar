@@ -261,7 +261,7 @@ function cargarEntidades(promesaConfiguracion) {
             datos.forEach(function (dato) {
                 if (!entidadesOcultas.includes(dato)) {
                     let enlace = document.createElement("a");
-                    enlace.textContent = idioma.textoOpcional("tablas." + dato, utilidades.capitalizar(dato));
+                    enlace.textContent = utilidades.nombreTabla(dato);
                     enlace.dataset.clave = dato;
                     enlace.href = "#";
                     enlace.onclick = function (evento) {

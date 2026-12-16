@@ -20,7 +20,7 @@ class IngeriarExportacion {
                 this.exportarCsv();
                 break;
             default:
-                throw new Error("Selecciona un formato de exportación");
+                throw new Error(idioma.texto("exportacion.elige_formato"));
         }
     }
 
@@ -41,10 +41,10 @@ class IngeriarExportacion {
     exportarHtml() {
         const contenido = this.crearContenidoExportable();
         const documento = `<!doctype html>
-            <html lang="es">
+            <html lang="${idioma.codigo}">
             <head>
                 <meta charset="utf-8">
-                <title>Informe de Ingeriar</title>
+                <title>${idioma.texto("exportacion.titulo_informe")}</title>
                 <style>${this.obtenerEstilos()}
                     main{
                         margin: 20px;
@@ -83,7 +83,7 @@ class IngeriarExportacion {
         const tablas = this.obtenerTablas();
 
         if (!tablas.length) {
-            throw new Error("No hay tablas visibles para exportar");
+            throw new Error(idioma.texto("exportacion.sin_tablas"));
         }
 
         const lineas = [];
@@ -117,14 +117,17 @@ class IngeriarExportacion {
                 const cabeceras = Array.from(
                     tabla.querySelectorAll("thead th")
                 );
+                // E-36: las columnas que no se exportan (los botones) llevan la clase
+                // «no-exportar»; antes se buscaba el texto «Acciones», que cambia con el idioma.
                 const indices = cabeceras
                     .map((cabecera, indice) => ({
                         nombre: cabecera.textContent
                             .replace("↕", "")
                             .trim(),
-                        indice
+                        indice,
+                        exportar: !cabecera.classList.contains("no-exportar")
                     }))
-                    .filter((columna) => columna.nombre !== "Acciones");
+                    .filter((columna) => columna.exportar);
                 // La fila desplegable de un usuario (E-24) no es un registro.
                 const registros = Array.from(
                     tabla.querySelectorAll("tbody tr:not(.fila-detalle)")
@@ -151,7 +154,7 @@ class IngeriarExportacion {
     obtenerTituloTabla(tabla) {
         // E-27: las tablas de educandos ya no tienen caption; su nombre va en aria-label.
         return tabla.caption?.textContent || tabla.getAttribute("aria-label") ||
-            this.contenedor.querySelector("h2")?.textContent || "Tabla";
+            this.contenedor.querySelector("h2")?.textContent || idioma.texto("exportacion.tabla");
     }
 
     crearContenidoExportable() {
