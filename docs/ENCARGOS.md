@@ -631,7 +631,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - El monitor no necesita descargar la circular rellena de un educando: no se añade botón en su vista.
   - En la autorización de ausencia la actividad va también en «a ausentarse de la actividad». En las dos, la fecha de la
     firma es la del día en que se descarga.
-- Estado: hecho en `feat/E-28-circulares-prerrellenadas`, pendiente de revisar y fusionar
+- Estado: fusionado (rama `feat/E-28-circulares-prerrellenadas`)
 
 ## E-29 · Comisiones (propuesta, sin empezar)
 - Requisitos: RF-01, RF-07, RNF-06. Propuesto por el usuario. Prioridad baja. **No empezar** hasta que el usuario diga qué
@@ -933,7 +933,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: en cada formulario los obligatorios llevan asterisco y los opcionales no; al editar un usuario la contraseña
   no lo lleva y al crearlo sí; el aviso sale solo si hay obligatorios; las pruebas automáticas siguen pasando.
 - Los grupos de opciones obligatorios (los cargos del usuario) llevan el asterisco tras su leyenda.
-- Estado: hecho en `feat/E-40-campos-obligatorios`, pendiente de revisar y fusionar (después de E-28)
+- Estado: fusionado (rama `feat/E-40-campos-obligatorios`)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
