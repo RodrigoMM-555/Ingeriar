@@ -1,0 +1,26 @@
+{
+    "_comentario": "E-28: campos de la circular de participación de la FEV («Autorización participación actividad_Cast.pdf», menores de edad) y el dato que va en cada uno. Si se sube otra plantilla con otros nombres de campo, hay que cambiar este archivo. Las casillas llevan «dato=valor» y se marcan si el dato vale eso. Los campos que no salen aquí se dejan en blanco (Text8 y Text9 número y puerta, Button22 a Button27 consentimientos, Text30 fecha).",
+    "campos": {
+        "Text1": "evento.nombre",
+        "Text2": "tutor.nombre_completo",
+        "Text3": "tutor.dni",
+        "Button4": "tutor.relacion=madre",
+        "Button5": "tutor.relacion=padre",
+        "Button6": "tutor.relacion=tutor_legal",
+        "Text7": "tutor.direccion",
+        "Text10": "tutor.municipio",
+        "Text11": "tutor.provincia",
+        "Text12": "educando.nombre_completo",
+        "Text13": "educando.dni",
+        "Text14": "educando.fecha_nacimiento",
+        "Text15": "grupo.nombre",
+        "Text16": "evento.fecha_inicio",
+        "Text17": "evento.fecha_fin",
+        "Text18": "evento.lugar",
+        "Text19": "evento.municipio",
+        "Text20": "evento.provincia",
+        "Text21": "evento.responsable",
+        "Text28": "tutor.nombre_completo",
+        "Text29": "tutor.dni"
+    }
+}

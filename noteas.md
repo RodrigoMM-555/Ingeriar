@@ -432,7 +432,9 @@ instalador vacío. Entre paréntesis, el permiso necesario.
 | `conservacion_rondas` | GET / POST | Rondas vencidas; POST borra su carpeta, sus asistencias y sus facturas con sus imágenes (`conservacion.gestionar`). |
 
 **`archivo.php`** (circulares de eventos):
-GET `tipo=circular&evento=` (plantilla en blanco), GET `tipo=entrega&evento=&educando=`
+GET `tipo=circular&evento=` (plantilla en blanco; con `&educando=`, rellena con los datos del
+evento, del educando y de su tutor, E-28: solo su tutor o `documentos.ver_todos`, no se guarda
+y cada descarga va a `registro_accesos`), GET `tipo=entrega&evento=&educando=`
 (ver la entregada) y `tipo=preview` (miniatura; PDF con `pdftoppm`); POST `tipo=entrega`
 con `archivo` (tutor del educando, evento con circular y sin terminar; deja la circular
 «por revisar» y borra la anterior). GET `tipo=zip&evento=&seccion=` (E-22): las circulares
@@ -476,6 +478,8 @@ y el mapa columna → propiedad; `Modelo` aporta `desdeFila`, `rellenar`, `busca
 | `Evento` | `convocatoriasDeTodos`, `convocaA(convocadas, secciones)`, `haTerminado`, `archivosGaleria`. |
 | `Factura` | `esDe`, `puedeVerla`, `motivoNoEditable` (pagada, de otro…), `cambiarEstado` (anota quién y cuándo), `listadoPara(usuario)`. |
 | `Usuario` | `nombreCompleto`, `cargosDeTodos`, `asignarCargos`, `asignarEducandos`; el JSON nunca incluye la contraseña. |
+| `CircularPdf` (E-28) | `rellenar(pdf, valores)`: escribe los valores de los campos de un PDF de formulario (AcroForm) con una actualización incremental y dibuja su aspecto (Helvetica WinAnsi, con tildes); `valoresCampos`, `nombresCampos`. Sin librerías; solo tabla de referencias clásica. |
+| `CircularEvento` (E-28) | `datos(db, evento, educando, usuario)` (tutor: quien descarga si lo es; si no, el primer tutor vinculado), `correspondencia(código)` (`server/data/plantillas/<código>.campos.json`), `valores`, `rellenar`. |
 | `AlmacenJson` | `leer` (bloqueo compartido), `modificar` (bloqueo exclusivo, valida dentro, escribe en temporal y `rename`), `nuevoId`. |
 
 Las rutas genéricas de `superapi.php` siguen trabajando con filas (se adaptan a cualquier
@@ -854,6 +858,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-16 (E-28 circulares prerrellenadas)
+
+- La circular de participación se descarga rellena con los datos del evento, del educando y de su tutor (campos
+  editables, casilla madre/padre/tutor legal). PHP puro: actualización incremental del PDF y aspecto de cada campo.
+  Correspondencia en `server/data/plantillas/participacion.campos.json`.
 
 ### 2026-12-16 (E-39 borrar en el formulario, día seleccionado y asistencias de los próximos eventos)
 

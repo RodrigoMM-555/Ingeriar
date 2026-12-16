@@ -25,6 +25,7 @@ require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
+require_once __DIR__ . '/../dominio/CircularEvento.php';
 require_once __DIR__ . '/../idioma/idioma.php';
 
 $argumentos = array_slice($argv, 1);
@@ -40,6 +41,8 @@ $formatoMarkdown = in_array('--markdown', $argumentos, true);
 const DOMINIO_PRUEBAS = '@pruebas.ingeriar.test';
 const CONTRASENA_PRUEBAS = 'pruebas-2026';
 const CARPETA_PRUEBAS = 'pruebas-automaticas';
+// E-28: plantilla ficticia de la circular de participación (solo si el grupo no tiene ninguna).
+const PLANTILLA_CIRCULAR_PRUEBAS = 'prueba-automatica-circular.pdf';
 // Ronda ficticia muy antigua (2000-2001) para probar el borrado de rondas vencidas (E-16).
 const RONDA_ANTIGUA_PRUEBAS = '00-01';
 
@@ -182,6 +185,53 @@ function esperar(array $respuesta, int $codigo): bool|string
         : "se esperaba {$codigo} y llegó {$respuesta['codigo']}: " . substr($respuesta['texto'], 0, 120);
 }
 
+// E-28: PDF de formulario mínimo y ficticio (una página A4) con campos de texto y casillas,
+// como las circulares de la FEV: tabla de referencias clásica y casillas cuyo estado marcado se
+// llama «No». Sin campos, es un PDF normal sin formulario.
+function crearPdfFormulario(array $textos, array $casillas = []): string
+{
+    $objetos = [];
+    $anotaciones = [];
+    $siguiente = 6;
+    $y = 800;
+    foreach ($textos as $nombre) {
+        $objetos[$siguiente] = "<</Type/Annot/Subtype/Widget/FT/Tx/T({$nombre})/Rect[100 {$y} 400 " . ($y + 20) . ']'
+            . '/DA(0 g /F0 10 Tf)/MK<</BC[0 0 0]/BG[1 1 1]>>/F 4/P 3 0 R>>';
+        $anotaciones[] = $siguiente++;
+        $y -= 25;
+    }
+    foreach ($casillas as $nombre) {
+        $apagada = $siguiente++;
+        $marcada = $siguiente++;
+        $objetos[$apagada] = "<</Type/XObject/Subtype/Form/BBox[0 0 12 12]/Length 0>>\nstream\n\nendstream";
+        $objetos[$marcada] = "<</Type/XObject/Subtype/Form/BBox[0 0 12 12]/Length 15>>\nstream\n0 0 12 12 re f\nendstream";
+        $objetos[$siguiente] = "<</Type/Annot/Subtype/Widget/FT/Btn/T({$nombre})/Rect[100 {$y} 112 " . ($y + 12) . ']'
+            . "/V/Off/AS/Off/AP<</N<</Off {$apagada} 0 R/No {$marcada} 0 R>>>>/F 4/P 3 0 R>>";
+        $anotaciones[] = $siguiente++;
+        $y -= 25;
+    }
+    $referencias = implode(' ', array_map(fn($numero) => "{$numero} 0 R", $anotaciones));
+    $conFormulario = $anotaciones !== [];
+    $objetos[1] = '<</Type/Catalog/Pages 2 0 R' . ($conFormulario ? '/AcroForm 4 0 R' : '') . '>>';
+    $objetos[2] = '<</Type/Pages/Kids[3 0 R]/Count 1>>';
+    $objetos[3] = '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]' . ($conFormulario ? "/Annots[{$referencias}]" : '') . '>>';
+    $objetos[4] = "<</Fields[{$referencias}]/DR<</Font<</F0 5 0 R>>>>>>";
+    $objetos[5] = '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>';
+    ksort($objetos);
+    $pdf = "%PDF-1.7\n";
+    $posiciones = [];
+    foreach ($objetos as $numero => $cuerpo) {
+        $posiciones[$numero] = strlen($pdf);
+        $pdf .= "{$numero} 0 obj\n{$cuerpo}\nendobj\n";
+    }
+    $xref = strlen($pdf);
+    $pdf .= "xref\n0 " . (max(array_keys($objetos)) + 1) . "\n0000000000 65535 f \n";
+    for ($numero = 1; $numero <= max(array_keys($objetos)); $numero++) {
+        $pdf .= sprintf('%010d 00000 n', $posiciones[$numero] ?? 0) . " \n";
+    }
+    return $pdf . "trailer\n<</Size " . (max(array_keys($objetos)) + 1) . "/Root 1 0 R>>\nstartxref\n{$xref}\n%%EOF\n";
+}
+
 // PNG mínimo válido generado sin la extensión gd.
 function crearPng(string $ruta): void
 {
@@ -267,6 +317,15 @@ function limpiarDatosPrueba(PDO $db): void
             }
         }
         $db->query("DELETE FROM documentos_base WHERE codigo LIKE 'prueba\\_%'");
+    }
+    // E-28: plantilla ficticia de la circular, si la puso la prueba (no había ninguna).
+    if ($db->query("SHOW TABLES LIKE 'documentos_base'")->fetchColumn()) {
+        $db->prepare("UPDATE documentos_base SET archivo_plantilla = NULL WHERE codigo = 'participacion' AND archivo_plantilla = ?")
+            ->execute([PLANTILLA_CIRCULAR_PRUEBAS]);
+        $rutaPlantilla = __DIR__ . '/../../storage/documentos/biblioteca/' . PLANTILLA_CIRCULAR_PRUEBAS;
+        if (is_file($rutaPlantilla)) {
+            unlink($rutaPlantilla);
+        }
     }
     $db->prepare("DELETE FROM educandos WHERE DNI LIKE '9999999_Z'")->execute();
     $db->prepare('DELETE FROM registro_accesos WHERE usuario_email LIKE ?')->execute(['%' . DOMINIO_PRUEBAS]);
@@ -1790,6 +1849,111 @@ try {
     } finally {
         unlink($copiaFalsa);
     }
+
+    echo "\nCirculares prerrellenadas (E-28)\n";
+    $pdfPrueba = crearPdfFormulario(['Text1', 'Text2', 'Text12'], ['Button4', 'Button5']);
+    prueba('CIR-01', 'Rellena los campos de texto y conserva tildes, eñes y paréntesis', function () use ($pdfPrueba) {
+        $valores = ['Text1' => 'Acampada (Peñíscola) «invierno»', 'Text2' => 'Ángela Muñoz', 'Text12' => 'Íñigo Pérez'];
+        $leidos = CircularPdf::valoresCampos(CircularPdf::rellenar($pdfPrueba, $valores));
+        return array_intersect_key($leidos, $valores) == $valores ?: json_encode($leidos, JSON_UNESCAPED_UNICODE);
+    });
+    prueba('CIR-02', 'Marca la casilla pedida con su estado «marcada» y deja las demás', function () use ($pdfPrueba) {
+        $leidos = CircularPdf::valoresCampos(CircularPdf::rellenar($pdfPrueba, ['Button4' => true, 'Button5' => false]));
+        return ($leidos['Button4'] ?? null) === 'No' && ($leidos['Button5'] ?? null) === 'Off' ?: json_encode($leidos);
+    });
+    prueba('CIR-03', 'Un campo que el PDF no tiene se anota y no impide rellenar el resto', function () use ($pdfPrueba) {
+        $leidos = CircularPdf::valoresCampos(CircularPdf::rellenar($pdfPrueba, ['Text1' => 'Sí', 'NoExiste' => 'x']));
+        return ($leidos['Text1'] ?? null) === 'Sí' && CircularPdf::$camposNoEncontrados === ['NoExiste']
+            ?: json_encode([$leidos, CircularPdf::$camposNoEncontrados]);
+    });
+    prueba('CIR-04', 'Una plantilla sin campos de formulario sale igual (en blanco)', function () {
+        $sinCampos = crearPdfFormulario([]);
+        return CircularPdf::rellenar($sinCampos, ['Text1' => 'x']) === $sinCampos ?: 'el PDF ha cambiado';
+    });
+    prueba('CIR-05', 'La actualización añadida es un PDF válido: cada referencia nueva apunta a su objeto', function () use ($pdfPrueba) {
+        $relleno = CircularPdf::rellenar($pdfPrueba, ['Text1' => 'Prueba', 'Button4' => true]);
+        if (!str_starts_with($relleno, $pdfPrueba)) {
+            return 'no se ha conservado el original';
+        }
+        preg_match('/startxref\s+(\d+)\s+%%EOF\s*$/', $relleno, $fin);
+        preg_match_all('/(\d+) 1\n(\d{10}) 00000 n /', substr($relleno, (int) $fin[1]), $entradas, PREG_SET_ORDER);
+        foreach ($entradas as [, $numero, $posicion]) {
+            if (substr($relleno, (int) $posicion, strlen($numero) + 6) !== $numero . ' 0 obj') {
+                return "el objeto {$numero} no está donde dice la tabla";
+            }
+        }
+        preg_match('/startxref\s+(\d+)/', $pdfPrueba, $anterior);
+        return count($entradas) > 0 && str_contains($relleno, '/Prev ' . $anterior[1]) ?: 'falta la tabla o /Prev';
+    });
+
+    // Circular de un evento: si el grupo no tiene plantilla, la prueba pone una ficticia con los
+    // campos de la correspondencia y la quita al terminar; si la tiene, se usa la del grupo.
+    $plantillaGrupo = $db->query("SELECT archivo_plantilla FROM documentos_base WHERE codigo = 'participacion'")->fetchColumn();
+    $correspondencia = CircularEvento::correspondencia('participacion');
+    $campoDe = fn(string $dato) => array_search($dato, $correspondencia, true);
+    if (!$plantillaGrupo) {
+        $textos = array_keys(array_filter($correspondencia, fn($dato) => !str_contains($dato, '=')));
+        $casillas = array_keys(array_filter($correspondencia, fn($dato) => str_contains($dato, '=')));
+        file_put_contents(__DIR__ . '/../../storage/documentos/biblioteca/' . PLANTILLA_CIRCULAR_PRUEBAS,
+            crearPdfFormulario($textos, $casillas));
+        $db->prepare("UPDATE documentos_base SET archivo_plantilla = ? WHERE codigo = 'participacion'")
+            ->execute([PLANTILLA_CIRCULAR_PRUEBAS]);
+    }
+    $eventoCircular = crearEvento($db, 'Prueba automática circular rellenada', 'tropa', '2027-06-19');
+    $db->prepare("UPDATE eventos SET circular = 1, lugar = 'Albergue «La Senda»' WHERE id = ?")->execute([$eventoCircular]);
+    $db->prepare("UPDATE usuarios_educandos SET relacion = 'madre' WHERE id_usuario = ? AND id_educando = ?")
+        ->execute([$tutorId, $educandoId]);
+    $circular = fn(ClienteHttp $cliente, int $educando) =>
+        $cliente->get("/api/archivo.php?tipo=circular&evento={$eventoCircular}&educando={$educando}");
+    prueba('CIR-06', 'El tutor descarga la circular con los datos del evento, del educando y suyos', function () use ($circular, $tutor, $educandoId, $campoDe, $plantillaGrupo) {
+        $respuesta = $circular($tutor, $educandoId);
+        if (esperar($respuesta, 200) !== true) {
+            return esperar($respuesta, 200);
+        }
+        $leidos = CircularPdf::valoresCampos($respuesta['texto']);
+        $esperados = [
+            $campoDe('evento.nombre') => 'Prueba automática circular rellenada',
+            $campoDe('evento.lugar') => 'Albergue «La Senda»',
+            $campoDe('evento.fecha_inicio') => '19/06/2027',
+            $campoDe('educando.nombre_completo') => 'Educando Prueba',
+            $campoDe('educando.fecha_nacimiento') => '01/03/2015',
+            $campoDe('tutor.nombre_completo') => 'tutor Prueba',
+            $campoDe('tutor.relacion=madre') => 'No',
+            $campoDe('tutor.relacion=padre') => 'Off',
+        ];
+        // Con la plantilla real del grupo solo se comprueban los campos que tenga.
+        if ($plantillaGrupo) {
+            $esperados = array_intersect_key($esperados, array_flip(CircularPdf::nombresCampos($respuesta['texto'])));
+        }
+        unset($esperados['']);
+        return array_intersect_key($leidos, $esperados) == $esperados
+            && str_contains($respuesta['cabeceras']['cache-control'] ?? '', 'no-store')
+            ?: json_encode([$leidos, $respuesta['cabeceras']['cache-control'] ?? null], JSON_UNESCAPED_UNICODE);
+    });
+    $educandoAjeno = crearEducando($db, '99999990Z', null, null);
+    prueba('CIR-07', 'Un tutor no descarga la circular de un educando que no es suyo → 403', fn() =>
+        esperar($circular($tutor, $educandoAjeno), 403));
+    prueba('CIR-08', 'Un educando que no existe → 404', fn() => esperar($circular($scouter, 999999999), 404));
+    prueba('CIR-09', 'Un monitor la descarga con los datos del tutor del educando (opción B)', function () use ($circular, $scouter, $educandoId, $campoDe) {
+        $respuesta = $circular($scouter, $educandoId);
+        $leidos = CircularPdf::valoresCampos($respuesta['texto']);
+        $campo = $campoDe('tutor.nombre_completo');
+        return esperar($respuesta, 200) === true && ($campo === false || ($leidos[$campo] ?? null) === 'tutor Prueba')
+            ?: json_encode([$respuesta['codigo'], $leidos], JSON_UNESCAPED_UNICODE);
+    });
+    prueba('CIR-10', 'Cada descarga de la circular rellenada queda en el registro de accesos', function () use ($db, $educandoId, $eventoCircular) {
+        $stmt = $db->prepare("SELECT COUNT(*) FROM registro_accesos WHERE accion = 'descargar' AND recurso = 'circular'
+                              AND id_educando = ? AND detalle = ?");
+        $stmt->execute([$educandoId, 'evento ' . $eventoCircular]);
+        return (int) $stmt->fetchColumn() === 2 ?: 'descargas registradas: ' . $stmt->fetchColumn();
+    });
+    prueba('CIR-11', 'Sin educando, la circular se descarga en blanco como antes', function () use ($tutor, $eventoCircular, $db) {
+        $respuesta = $tutor->get("/api/archivo.php?tipo=circular&evento={$eventoCircular}");
+        $plantilla = basename((string) $db->query("SELECT archivo_plantilla FROM documentos_base WHERE codigo = 'participacion'")->fetchColumn());
+        return esperar($respuesta, 200) === true
+            && $respuesta['texto'] === file_get_contents(__DIR__ . '/../../storage/documentos/biblioteca/' . $plantilla)
+            ?: 'no es la plantilla en blanco';
+    });
 } finally {
     // Inventario: se dejan los ficheros como estaban antes de las pruebas.
     foreach ($copiaInventario as $ruta => $contenido) {

@@ -617,7 +617,11 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Decisiones del usuario (2026-12-09): las columnas `provincia` de `eventos` y `relacion` de `usuarios_educandos` se
   crean en E-24. La circular de mayores de edad es otro PDF y queda fuera de este encargo. Hoy el calendario muestra
   `eventos.comunidad` con la etiqueta «Provincia» (`calendario.js:314`); se corrige al añadir `provincia`.
-- Estado: pendiente
+- Decisiones del usuario (2026-12-16): la circular buena es «Autorización participación actividad_Cast.pdf» (la misma del
+  estudio; la correspondencia provisional coincide campo a campo). Si descarga un monitor, los datos del tutor son los del
+  primer tutor vinculado al educando (opción B). La correspondencia va en `server/data/plantillas/participacion.campos.json`
+  y no junto a la plantilla, porque `storage/` no está en el repositorio y las plantillas subidas tienen nombre aleatorio.
+- Estado: hecho en `feat/E-28-circulares-prerrellenadas`, pendiente de revisar y fusionar
 
 ## E-29 · Comisiones (propuesta, sin empezar)
 - Requisitos: RF-01, RF-07, RNF-06. Propuesto por el usuario. Prioridad baja. **No empezar** hasta que el usuario diga qué

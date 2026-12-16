@@ -6,13 +6,15 @@ require_once __DIR__ . '/comun.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
+require_once __DIR__ . '/../dominio/CircularEvento.php';
 require_once __DIR__ . '/../auth/registro.php';
 
 // Archivos de los eventos (circulares y, desde E-21, autorizaciones de ausencia).
 // Rutas (?tipo=):
 //   POST entrega             el tutor sube la circular de participación de su educando
 //   POST ausencia            E-21: el tutor (en plazo) o un monitor suben la autorización de ausencia
-//   GET  circular            plantilla en blanco de la circular de participación
+//   GET  circular            plantilla en blanco de la circular de participación; con
+//                            &educando=, rellena con sus datos, los del evento y los del tutor (E-28)
 //   GET  entrega | preview   la circular entregada (o la imagen de su primera página)
 //   GET  ausencia | preview_ausencia   lo mismo con la autorización de ausencia
 //   GET  zip                 circulares entregadas de un evento (E-22)
@@ -354,6 +356,20 @@ if ($tipo === 'circular') {
         http_response_code(404);
         exit(texto('errores.archivo.sin_circular_grupo'));
     }
+    // E-28: la circular rellena lleva datos personales: solo la descarga el tutor de ese
+    // educando o quien ve toda la documentación.
+    if ($educandoId > 0) {
+        $existe = $db->prepare('SELECT 1 FROM educandos WHERE id = ?');
+        $existe->execute([$educandoId]);
+        if (!$existe->fetchColumn()) {
+            salirCon(404, texto('errores.archivo.educando_no_encontrado'));
+        }
+        if (!tienePermiso('documentos.ver_todos')
+            && !(tienePermiso('asistencia.responder_propios')
+                && Educando::esTutorDe($db, $usuario['id'], $educandoId))) {
+            salirCon(403, texto('errores.comun.sin_permisos_documento'));
+        }
+    }
     $ruta = $baseDocumentos !== false
         ? realpath($baseDocumentos . '/' . $nombre)
         : false;
@@ -399,6 +415,27 @@ if (
 ) {
     http_response_code(404);
     exit(texto('errores.archivo.no_existe'));
+}
+
+// E-28: circular rellena. Se genera al momento y no se guarda; cada descarga queda
+// registrada. Si la plantilla no es un PDF con campos, sale en blanco.
+if ($tipo === 'circular' && $educandoId > 0) {
+    $contenido = (string) file_get_contents($ruta);
+    if (mime_content_type($ruta) === 'application/pdf') {
+        $contenido = CircularEvento::rellenar(
+            $contenido,
+            'participacion',
+            CircularEvento::datos($db, $eventoId, $educandoId, (int) $usuario['id'])
+        );
+    }
+    registrarAcceso($db, $usuario, 'descargar', 'circular', $educandoId, 'evento ' . $eventoId);
+    header('Content-Type: ' . (mime_content_type($ruta) ?: 'application/octet-stream'));
+    header('Content-Length: ' . strlen($contenido));
+    header('Content-Disposition: inline; filename="circular-evento-' . $eventoId . '.'
+        . (pathinfo($ruta, PATHINFO_EXTENSION) ?: 'pdf') . '"');
+    header('Cache-Control: no-store');
+    echo $contenido;
+    exit;
 }
 
 // Las entregas son documentación personal del educando: cada acceso queda registrado.

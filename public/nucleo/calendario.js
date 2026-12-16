@@ -569,9 +569,13 @@ class IngeriarCalendario {
             : asistencia.estado_ausencia;
         const entregada = esCircular ? Boolean(asistencia.archivo_entrega) : Boolean(asistencia.estado_ausencia);
         const consulta = "&evento=" + evento.id + "&educando=" + asistencia.educando_id;
-        const plantilla = this.documentos.enlaceIcono("descargar", idioma.texto("asistencia.descargar_blanco_" + tipo),
+        // E-28: la circular sale rellena con los datos del evento, del educando y del tutor.
+        const plantilla = this.documentos.enlaceIcono("descargar",
             esCircular
-                ? "api/archivo.php?tipo=circular&evento=" + evento.id
+                ? idioma.texto("asistencia.descargar_rellena_circular")
+                : idioma.texto("asistencia.descargar_blanco_ausencia"),
+            esCircular
+                ? "api/archivo.php?tipo=circular" + consulta
                 : "api/documentos.php?accion=plantilla&codigo=autorizacion_ausencia");
         plantilla.target = "_blank";
         let ver = null;

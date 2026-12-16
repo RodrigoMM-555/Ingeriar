@@ -337,7 +337,7 @@
         "plazo_terminado": "El plazo para responder terminó el {fecha}; solo puedes consultar la información.",
         "evento_terminado": "Este evento ya ha terminado; solo puedes consultar la información.",
         "responder_hasta": "Puedes responder hasta el {fecha}.",
-        "descargar_blanco_circular": "Descargar en blanco la circular",
+        "descargar_rellena_circular": "Descargar la circular rellenada",
         "descargar_blanco_ausencia": "Descargar en blanco la autorización de ausencia",
         "ver_entregada_circular": "Ver la circular entregada",
         "ver_entregada_ausencia": "Ver la autorización de ausencia entregada",
@@ -912,6 +912,7 @@
             "entrega_si_confirma": "La entrega solo está disponible cuando se confirma la asistencia",
             "tipo_no_valido": "Tipo de archivo no válido",
             "no_existe": "No existe el archivo solicitado",
+            "educando_no_encontrado": "Educando no encontrado",
             "previsualizacion_no_preparada": "No se pudo preparar la previsualización",
             "previsualizacion_no_generada": "No se pudo generar la previsualización",
             "pdf_pagina": "No se pudo generar la primera página del PDF: {detalle}"

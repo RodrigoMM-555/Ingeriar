@@ -15,6 +15,48 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-16 · E-28 · Circulares de evento prerrellenadas
+- Rama / commit: `feat/E-28-circulares-prerrellenadas`.
+- Qué se ha hecho: al descargar la circular de un evento para un educando, el servidor devuelve la plantilla de la FEV con
+  los campos ya rellenos y editables: datos del evento (nombre, fechas, lugar, municipio, provincia, responsable), del
+  grupo (nombre), del educando (nombre, DNI, fecha de nacimiento) y del tutor (nombre, DNI, dirección, municipio, provincia,
+  casilla madre/padre/tutor legal y nombre y DNI de quien firma). Se dejan en blanco número, puerta, consentimientos, fecha
+  y firma. El icono de descarga de la ventana del tutor pasa a «Descargar la circular rellenada».
+- Archivos creados o modificados:
+  - Nuevos: `server/dominio/CircularPdf.php`, `server/dominio/CircularEvento.php`,
+    `server/data/plantillas/participacion.campos.json`.
+  - `server/api/archivo.php` (`tipo=circular&educando=`), `public/nucleo/calendario.js` (enlace del tutor),
+    `public/idiomas/es.json`, `public/index.html` (versión), `server/pruebas/pruebas.php` (CIR-01 a CIR-11).
+- Decisiones técnicas y motivo:
+  - Sin librerías: se añade al PDF una actualización incremental (copias de los campos con `/V` y una tabla de
+    referencias nueva con `/Prev`), como hace un visor al guardar. El original no se toca y los campos siguen editables.
+  - El aspecto de cada campo relleno lo dibuja el servidor (Helvetica con codificación WinAnsi, el fondo y el borde del
+    campo). Con solo `NeedAppearances` cada visor lo redibujaba a su manera y poppler perdía las tildes. Las fuentes del
+    formulario sin codificación pasan a WinAnsi para que tampoco se pierdan al corregir un campo.
+  - Las casillas usan el dibujo de «marcada» que ya trae el PDF (en las de la FEV ese estado se llama «No»).
+  - La correspondencia campo → dato está en `server/data/plantillas/<código>.campos.json` (en el repositorio) y no junto a
+    la plantilla en `storage/`, que no se versiona y donde las plantillas tienen nombre aleatorio. Un campo que la plantilla
+    no tiene se anota en el registro de errores de PHP y no impide la descarga.
+  - Si descarga un monitor, los datos del tutor son los del primer tutor vinculado (decisión del usuario, opción B).
+  - Solo PDF con tabla de referencias clásica, sin flujos de objetos y sin cifrar (como las circulares de la FEV); con otro
+    formato, sin campos o con una plantilla que no es PDF, se descarga en blanco.
+  - Privacidad: el PDF se genera al momento, no se guarda, se envía con `Cache-Control: no-store` y cada descarga queda en
+    `registro_accesos` (`descargar`, `circular`).
+- Requisitos que cubre (RF/RNF): RF-04 (circular prerrellenada), RF-03, RNF-03.
+- Cómo probarlo (pasos):
+  1. En Configuración, subir «Autorización participación actividad_Cast.pdf» como plantilla de la circular de participación.
+  2. Como tutor, abrir un evento con circular, marcar «Sí» en un educando y pulsar el icono de descarga: sale la circular
+     rellena; los campos se pueden corregir.
+  3. Pedir `api/archivo.php?tipo=circular&evento=<id>&educando=<otro>` con un educando ajeno: 403.
+  4. `php server/pruebas/pruebas.php <url> --confirmar`: 199 de 199.
+- Visores probados: Chrome (PDFium), Firefox (pdf.js, leyendo los campos con WebDriver BiDi) y poppler (`pdftoppm`).
+  Falta probar en Acrobat y en el visor del móvil.
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (RF-04: la circular se rellena; ya lo preveía), 2.5
+  (gestión documental: descarga rellena y registro de accesos).
+- Pendiente o problemas: la circular de mayores de edad y la autorización de ausencia (E-21) usarán el mismo mecanismo
+  con su propio `.campos.json` cuando haya PDF. La vista de asistencia del monitor no tiene botón para descargar la circular
+  rellena de un educando (el servidor ya lo permite).
+
 ## 2026-12-16 · E-39 · Borrar dentro del formulario, día seleccionado en el calendario y asistencias de los próximos eventos
 - Rama / commit: `feat/E-39-borrar-formulario-dia-dashboard` (`2a93674` parte 1, `2db0b4b` parte 2, `2c697df` parte 3).
 - Qué se ha hecho: el botón «Borrar» sale de las filas de las tablas y del panel lateral del calendario y pasa al pie del
