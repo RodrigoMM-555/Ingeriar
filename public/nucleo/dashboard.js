@@ -29,8 +29,11 @@ class IngeriarDashboard {
     async render({recargar = false} = {}) {
         const desplazamiento = this.contenedor.scrollTop;
         if (!recargar) {
-            this.contenedor.innerHTML =
-                '<p class="vacio">Cargando dashboard...</p>';
+            this.contenedor.innerHTML = "";
+            const cargando = document.createElement("p");
+            cargando.className = "vacio";
+            cargando.textContent = idioma.texto("dashboard.cargando");
+            this.contenedor.appendChild(cargando);
         }
 
         try {
@@ -62,7 +65,7 @@ class IngeriarDashboard {
             const mensaje = document.createElement("p");
             mensaje.className = "sin-datos";
             mensaje.textContent =
-                "No se pudo cargar el dashboard: " + error.message;
+                idioma.texto("dashboard.error_cargar", {error: error.message});
             this.contenedor.appendChild(mensaje);
         }
     }
@@ -79,10 +82,11 @@ class IngeriarDashboard {
         exportacion.className = "controles-exportacion";
         const formato = document.createElement("select");
         formato.className = "selector-exportacion";
-        formato.setAttribute("aria-label", "Formato de exportación");
+        // Mismos textos que los controles de exportación de las tablas.
+        formato.setAttribute("aria-label", idioma.texto("tabla.formato_exportacion"));
         [
-            ["", "Exportar como..."],
-            ["imprimir", "Imprimir"],
+            ["", idioma.texto("tabla.exportar_como")],
+            ["imprimir", idioma.texto("tabla.imprimir")],
             ["html", "HTML"],
             ["json", "JSON"],
             ["csv", "CSV"]
@@ -93,20 +97,20 @@ class IngeriarDashboard {
             formato.appendChild(opcion);
         });
         const botonExportar = document.createElement("button");
-        botonExportar.textContent = "Exportar";
+        botonExportar.textContent = idioma.texto("tabla.exportar");
         botonExportar.className = "boton boton-exportar";
         exportacion.append(formato, botonExportar);
         this.exportacion.conectarControles(formato, botonExportar);
 
         const titulo = document.createElement("h2");
-        titulo.textContent = "Dashboard";
+        titulo.textContent = idioma.texto("menu.dashboard");
 
+        // Una descripción por rol; un rol sin la suya usa la general.
         const descripcion = document.createElement("p");
-        descripcion.textContent = {
-            administrador: "Visión general de la gestión y los recursos.",
-            scouter: "Resumen de tus actividades y gastos registrados.",
-            tutor: "Información importante sobre tus educandos y actividades."
-        }[rol] || "Resumen de la actividad.";
+        descripcion.textContent = idioma.textoOpcional(
+            "dashboard.descripcion_" + rol,
+            idioma.texto("dashboard.descripcion")
+        );
 
         const textos = document.createElement("div");
         textos.append(titulo, descripcion);
@@ -118,7 +122,7 @@ class IngeriarDashboard {
         const zona = document.createElement("section");
         zona.className = "dashboard-bloque dashboard-resumen";
         const titulo = document.createElement("h3");
-        titulo.textContent = "Próximas actividades";
+        titulo.textContent = idioma.texto("dashboard.proximas_actividades");
         zona.appendChild(titulo);
         // Próximo sábado, próxima acampada (con cuánto falta), próximo evento de otro
         // tipo y cumpleaños de la semana, de domingo a sábado.
@@ -128,18 +132,25 @@ class IngeriarDashboard {
         const fecha = (dato) => this.formatearFecha(dato.fecha_inicio);
         const cumpleanos = resumen.cumpleanos || [];
         const tarjetas = [
-            ["Próximo sábado", ...evento(resumen.proximo_sabado, "No hay sábados", fecha)],
-            ["Próxima acampada", ...evento(resumen.proxima_acampada, "No hay acampadas",
-                (dato) => this.tiempoHasta(dato.fecha_inicio))],
-            ["Próximo evento", ...evento(resumen.proximo_otro, "No hay otros eventos", fecha)],
+            [idioma.texto("dashboard.proximo_sabado"),
+                ...evento(resumen.proximo_sabado, idioma.texto("dashboard.sin_sabados"), fecha)],
+            [idioma.texto("dashboard.proxima_acampada"),
+                ...evento(resumen.proxima_acampada, idioma.texto("dashboard.sin_acampadas"),
+                    (dato) => this.tiempoHasta(dato.fecha_inicio))],
+            [idioma.texto("dashboard.proximo_evento"),
+                ...evento(resumen.proximo_otro, idioma.texto("dashboard.sin_otros_eventos"), fecha)],
             // Los tutores no reciben cumpleaños (null): su tarjeta no aparece.
             resumen.cumpleanos === null ? null : [
-                "Cumpleaños (" + this.formatearDiaMes(resumen.semana_desde) + " – " +
-                    this.formatearDiaMes(resumen.semana_hasta) + ")",
+                idioma.texto("dashboard.cumpleanos_semana", {
+                    desde: this.formatearDiaMes(resumen.semana_desde),
+                    hasta: this.formatearDiaMes(resumen.semana_hasta)
+                }),
                 cumpleanos.length,
-                cumpleanos.map((cumple) =>
-                    `${cumple.nombre}, ${cumple.edad} (${this.formatearDiaMes(cumple.fecha)})`
-                ).join(" · ") || "Ninguno esta semana"
+                cumpleanos.map((cumple) => idioma.texto("dashboard.cumpleanos_persona", {
+                    nombre: cumple.nombre,
+                    edad: cumple.edad,
+                    fecha: this.formatearDiaMes(cumple.fecha)
+                })).join(" · ") || idioma.texto("dashboard.sin_cumpleanos")
             ]
         ];
         tarjetas.filter(Boolean).forEach(([nombre, valor, detalle]) => {
@@ -162,12 +173,15 @@ class IngeriarDashboard {
         zona.className = "dashboard-bloque dashboard-asistencias";
         const titulo = document.createElement("h3");
         titulo.textContent = datos.evento
-            ? `Asistencias del sábado: ${datos.evento.nombre} (${this.formatearFecha(datos.evento.fecha_inicio)})`
-            : "Asistencias del próximo sábado";
+            ? idioma.texto("dashboard.asistencias_sabado", {
+                nombre: datos.evento.nombre,
+                fecha: this.formatearFecha(datos.evento.fecha_inicio)
+            })
+            : idioma.texto("dashboard.asistencias_proximo_sabado");
         zona.appendChild(titulo);
         if (!datos.evento) {
             const mensaje = document.createElement("p");
-            mensaje.textContent = "No hay un sábado próximo en el calendario.";
+            mensaje.textContent = idioma.texto("dashboard.sin_sabado_proximo");
             zona.appendChild(mensaje);
             return zona;
         }
@@ -182,8 +196,10 @@ class IngeriarDashboard {
     crearGraficaAsistencia(datos, alCambiarSeccion = null) {
         const conCircular = Boolean(datos.evento.circular);
         const etiquetas = conCircular
-            ? ["Asiste y entregó", "Asiste sin circular", "Sin responder", "No asiste"]
-            : ["Asiste", "Sin responder", "No asiste"];
+            ? ["asiste_entrego", "asiste_sin_circular", "sin_responder", "no_asiste"]
+                .map((clave) => idioma.texto("dashboard." + clave))
+            : ["asiste", "sin_responder", "no_asiste"]
+                .map((clave) => idioma.texto("dashboard." + clave));
         // Un solo anillo doble: secciones dentro y, por fuera, sus tramos con los tonos de su color.
         const codigos = this.ordenarSecciones(Object.keys(datos.secciones || {}));
         const grupos = codigos.map((seccion) => {
@@ -205,11 +221,12 @@ class IngeriarDashboard {
             tarjeta.replaceChildren();
             const ayuda = document.createElement("p");
             ayuda.className = "ayuda-grafica";
-            ayuda.textContent = "Pulsa una sección para ver su detalle.";
+            ayuda.textContent = idioma.texto("dashboard.pulsa_seccion");
             tarjeta.appendChild(ayuda);
             const grafica = document.createElement("div");
             tarjeta.appendChild(grafica);
-            this.graficas.crearAnilloAgrupado(grafica, grupos, etiquetas, "educandos", (indice) => {
+            this.graficas.crearAnilloAgrupado(grafica, grupos, etiquetas,
+                idioma.texto("dashboard.educandos"), (indice) => {
                 mostrarSeccion(indice);
                 if (alCambiarSeccion) {
                     alCambiarSeccion(codigos[indice]);
@@ -231,7 +248,7 @@ class IngeriarDashboard {
             volver.hidden = grupos.length === 1;
             volver.type = "button";
             volver.className = "boton boton-cancelar no-exportar";
-            volver.textContent = "← Todas las secciones";
+            volver.textContent = idioma.texto("dashboard.todas_secciones");
             volver.onclick = () => {
                 mostrarTodas();
                 if (alCambiarSeccion) {
@@ -252,7 +269,7 @@ class IngeriarDashboard {
             }));
             const cuerpo = document.createElement("div");
             cuerpo.className = "detalle-seccion-sabado";
-            cuerpo.appendChild(this.graficas.crearAnilloSimple(partes, "educandos"));
+            cuerpo.appendChild(this.graficas.crearAnilloSimple(partes, idioma.texto("dashboard.educandos")));
             // Quién está en cada tramo (para saber a quién falta que responda o que entregue).
             // Arriba, un resumen con todos los tramos y su número; debajo, solo las listas de
             // los tramos que tienen a alguien, a todo el ancho y en tantas columnas como quepan.
@@ -281,7 +298,10 @@ class IngeriarDashboard {
                 const tono = document.createElement("span");
                 tono.className = "muestra-color";
                 tono.style.background = parte.color;
-                encabezado.append(tono, parte.nombre + " (" + parte.valor + ")");
+                encabezado.append(tono, idioma.texto("dashboard.tramo_numero", {
+                    tramo: parte.nombre,
+                    n: parte.valor
+                }));
                 const lista = document.createElement("ul");
                 parte.personas.forEach((persona) => {
                     const elemento = document.createElement("li");
@@ -358,12 +378,12 @@ class IngeriarDashboard {
         const zona = document.createElement("section");
         zona.className = "dashboard-bloque dashboard-tutor";
         const titulo = document.createElement("h3");
-        titulo.textContent = "Pendientes de este mes";
+        titulo.textContent = idioma.texto("dashboard.pendientes_mes");
         zona.appendChild(titulo);
         if (!pendientes.length) {
             const vacio = document.createElement("p");
             vacio.className = "sin-datos";
-            vacio.textContent = "No tienes nada pendiente este mes.";
+            vacio.textContent = idioma.texto("dashboard.sin_pendientes");
             zona.appendChild(vacio);
             return zona;
         }
@@ -401,12 +421,14 @@ class IngeriarDashboard {
             if (primero.cierra) {
                 const cierra = document.createElement("span");
                 cierra.className = "fecha-evento-pendiente";
-                cierra.textContent = "· responde antes del " + this.formatearDiaMes(primero.cierra) +
-                    " a las " + primero.cierra.substring(11, 16);
+                cierra.textContent = idioma.texto("dashboard.responde_antes", {
+                    fecha: this.formatearDiaMes(primero.cierra),
+                    hora: primero.cierra.substring(11, 16)
+                });
                 cabecera.appendChild(cierra);
             }
             if (primero.circular) {
-                cabecera.appendChild(etiqueta("Necesita circular", "etiqueta-circular"));
+                cabecera.appendChild(etiqueta(idioma.texto("dashboard.necesita_circular"), "etiqueta-circular"));
             }
             const hijos = document.createElement("div");
             hijos.className = "educandos-evento-pendiente";
@@ -424,15 +446,17 @@ class IngeriarDashboard {
                 const educando = document.createElement("strong");
                 educando.textContent = pendiente.nombre || pendiente.educando;
                 const acciones = {
-                    confirmar: "Confirmar asistencia de ",
-                    documentacion: "Entregar la circular de ",
-                    corregir: "Corregir la circular de ",
+                    confirmar: "dashboard.confirmar_asistencia_de",
+                    documentacion: "dashboard.entregar_circular_de",
+                    corregir: "dashboard.corregir_circular_de",
                 };
-                ficha.title = (this.alAbrirPendiente ? acciones[pendiente.motivo] : "") + pendiente.educando;
+                ficha.title = this.alAbrirPendiente
+                    ? idioma.texto(acciones[pendiente.motivo], {nombre: pendiente.educando})
+                    : pendiente.educando;
                 ficha.append(educando, {
-                    confirmar: () => etiqueta("Confirmar asistencia", "etiqueta-confirmar"),
-                    documentacion: () => etiqueta("Falta la circular", "etiqueta-falta-documentacion"),
-                    corregir: () => etiqueta("Circular a corregir", "etiqueta-falta-documentacion"),
+                    confirmar: () => etiqueta(idioma.texto("dashboard.confirmar_asistencia"), "etiqueta-confirmar"),
+                    documentacion: () => etiqueta(idioma.texto("dashboard.falta_circular"), "etiqueta-falta-documentacion"),
+                    corregir: () => etiqueta(idioma.texto("dashboard.circular_corregir"), "etiqueta-falta-documentacion"),
                 }[pendiente.motivo]());
                 // E-22 (parte 2): qué ha pedido corregir el monitor.
                 if (pendiente.motivo === "corregir" && pendiente.observaciones) {
@@ -456,19 +480,23 @@ class IngeriarDashboard {
         const zona = document.createElement("section");
         zona.className = "dashboard-bloque dashboard-tesoreria";
         const titulo = document.createElement("h3");
-        titulo.textContent = "Facturas";
+        titulo.textContent = idioma.texto("menu.facturas");
         zona.appendChild(titulo);
         const columnas = document.createElement("div");
         columnas.className = "columnas-tesoreria";
         [
-            ["Pendientes de revisar", tesoreria.por_revisar || [], "pendiente"],
-            ["Pendientes de pagar", tesoreria.por_pagar || [], "revisada"],
+            [idioma.texto("dashboard.pendientes_revisar"), tesoreria.por_revisar || [], "pendiente"],
+            [idioma.texto("dashboard.pendientes_pagar"), tesoreria.por_pagar || [], "revisada"],
         ].forEach(([texto, facturas, estado]) => {
             const columna = document.createElement("section");
             columna.className = "columna-facturas columna-" + estado;
             const cabecera = document.createElement("h3");
             const total = facturas.reduce((suma, factura) => suma + Number(factura.precio), 0);
-            cabecera.textContent = texto + " (" + facturas.length + ") · " + this.formatearImporte(total);
+            cabecera.textContent = idioma.texto("dashboard.columna_facturas", {
+                columna: texto,
+                n: facturas.length,
+                total: idioma.importe(total)
+            });
             columna.appendChild(cabecera);
             // Se muestran las más antiguas; el resto se consulta en Facturas.
             const maximo = 8;
@@ -479,22 +507,25 @@ class IngeriarDashboard {
                 concepto.textContent = factura.concepto;
                 const importe = document.createElement("span");
                 importe.className = "importe-factura-dashboard";
-                importe.textContent = this.formatearImporte(factura.precio);
+                importe.textContent = idioma.importe(factura.precio);
                 const detalle = document.createElement("small");
-                detalle.textContent = factura.responsable + " · " + this.formatearFecha(factura.fecha_compra);
+                detalle.textContent = idioma.texto("dashboard.factura_detalle", {
+                    responsable: factura.responsable,
+                    fecha: this.formatearFecha(factura.fecha_compra)
+                });
                 ficha.append(concepto, importe, detalle);
                 columna.appendChild(ficha);
             });
             if (facturas.length > maximo) {
                 const resto = document.createElement("p");
                 resto.className = "resto-facturas";
-                resto.textContent = "Y " + (facturas.length - maximo) + " más en el apartado Facturas.";
+                resto.textContent = idioma.texto("dashboard.mas_facturas", {n: facturas.length - maximo});
                 columna.appendChild(resto);
             }
             if (!facturas.length) {
                 const vacio = document.createElement("p");
                 vacio.className = "sin-datos";
-                vacio.textContent = "Ninguna.";
+                vacio.textContent = idioma.texto("dashboard.ninguna");
                 columna.appendChild(vacio);
             }
             columnas.appendChild(columna);
@@ -503,16 +534,12 @@ class IngeriarDashboard {
         return zona;
     }
 
-    formatearImporte(valor) {
-        return Number(valor).toLocaleString("es-ES", {style: "currency", currency: "EUR"});
-    }
-
     // Calendario del tutor: próximos eventos del trimestre de las secciones de sus educandos.
     renderCalendarioTutor(eventos) {
         const zona = document.createElement("section");
         zona.className = "dashboard-bloque dashboard-tutor";
         const titulo = document.createElement("h3");
-        titulo.textContent = "Calendario del trimestre";
+        titulo.textContent = idioma.texto("dashboard.calendario_trimestre");
         zona.appendChild(titulo);
         const calendario = document.createElement("div");
         calendario.className = "mini-calendario";
@@ -524,19 +551,18 @@ class IngeriarDashboard {
             calendario.appendChild(dia);
         });
         if (!eventos.length) {
-            calendario.textContent = "No hay más eventos este trimestre.";
+            calendario.textContent = idioma.texto("dashboard.sin_eventos_trimestre");
         }
         zona.appendChild(calendario);
         return zona;
     }
 
     formatearFecha(valor) {
-        return new Date(String(valor).replace(" ", "T"))
-            .toLocaleDateString("es-ES", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric"
-            });
+        return idioma.fecha(valor, {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+        });
     }
 
     // «dom 15/11»
@@ -544,16 +570,16 @@ class IngeriarDashboard {
         if (!valor) {
             return "";
         }
-        return new Date(String(valor).substring(0, 10) + "T00:00:00")
-            .toLocaleDateString("es-ES", {weekday: "short", day: "2-digit", month: "2-digit"});
+        return idioma.fecha(String(valor).substring(0, 10),
+            {weekday: "short", day: "2-digit", month: "2-digit"});
     }
 
     tiempoHasta(valor) {
-        const diferencia = new Date(String(valor).replace(" ", "T")) - new Date();
+        const diferencia = idioma.convertirFecha(valor) - new Date();
         if (diferencia <= 0) {
-            return "Ya ha comenzado";
+            return idioma.texto("dashboard.ya_comenzado");
         }
         const dias = Math.ceil(diferencia / 86400000);
-        return `Faltan ${dias} día${dias === 1 ? "" : "s"} (${this.formatearFecha(valor)})`;
+        return idioma.texto("dashboard.faltan_dias", {n: dias, fecha: this.formatearFecha(valor)});
     }
 }
