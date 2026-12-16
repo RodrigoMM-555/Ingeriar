@@ -25,6 +25,7 @@ require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
+require_once __DIR__ . '/../idioma/idioma.php';
 
 $argumentos = array_slice($argv, 1);
 $base = rtrim((string) ($argumentos[0] ?? ''), '/');
@@ -449,6 +450,44 @@ try {
     prueba('AUT-07', 'Contraseña guardada en claro no da acceso → 401', fn() => (new ClienteHttp($base))
         ->iniciarSesion('enclaro' . DOMINIO_PRUEBAS) === 401 ?: 'permitió el acceso');
     prueba('AUT-08', 'API sin sesión → 401', fn() => esperar($anonimo->get('/api/superapi.php?ruta=usuario_actual'), 401));
+
+    echo "\nTextos e idiomas (E-36)\n";
+    $raiz = realpath(__DIR__ . '/../..');
+    prueba('IDI-01', 'es.json es JSON válido y tiene el código regional', function () use ($raiz) {
+        $textos = json_decode((string) file_get_contents($raiz . '/public/idiomas/es.json'), true);
+        return is_array($textos) && is_string($textos['idioma']['local'] ?? null) ?: json_last_error_msg();
+    });
+    prueba('IDI-02', 'Toda clave de texto usada en el código existe en es.json', function () use ($raiz) {
+        $textos = textosIdioma('es');
+        // Las definiciones (idioma.js e idioma.php) llevan claves de ejemplo en los comentarios.
+        $excluidos = [$raiz . '/public/nucleo/idioma.js', $raiz . '/server/idioma/idioma.php'];
+        $faltan = [];
+        foreach (['public', 'server'] as $carpeta) {
+            $archivos = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(
+                $raiz . '/' . $carpeta, FilesystemIterator::SKIP_DOTS));
+            foreach ($archivos as $archivo) {
+                $ruta = $archivo->getPathname();
+                if (!preg_match('/\.(js|html|php)$/', $ruta) || in_array($ruta, $excluidos, true)
+                    || str_contains($ruta, '/server/pruebas/')) {
+                    continue;
+                }
+                $contenido = (string) file_get_contents($ruta);
+                // texto("grupo.clave") en JS y PHP, y data-texto*="grupo.clave" en HTML y JS.
+                preg_match_all('/\btexto\(\s*["\']([a-z0-9_]+(?:\.[a-z0-9_]+)+)["\']/', $contenido, $llamadas);
+                preg_match_all('/data-texto(?:-[a-z-]+)?="([a-z0-9_]+(?:\.[a-z0-9_]+)+)"/', $contenido, $atributos);
+                foreach ([...$llamadas[1], ...$atributos[1]] as $clave) {
+                    $valor = buscarTexto($textos, $clave);
+                    if (!is_string($valor) && !is_string($valor['otros'] ?? null)) {
+                        $faltan[] = substr($ruta, strlen($raiz) + 1) . ': ' . $clave;
+                    }
+                }
+            }
+        }
+        return $faltan === [] ?: implode(', ', array_unique($faltan));
+    });
+    prueba('IDI-03', 'texto() en el servidor devuelve el texto o, si falta, la propia clave', fn() =>
+        texto('idioma.local') === 'es-ES' && texto('no.existe') === 'no.existe'
+            ?: texto('idioma.local') . ' / ' . texto('no.existe'));
 
     echo "\nContraseñas\n";
     $nuevoUsuario = fn(string $contrasena, string $email = 'nuevo') => $admin->post('/api/superapi.php?ruta=crear', [

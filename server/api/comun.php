@@ -2,6 +2,9 @@
 
 // Funciones comunes de las API (E-02): antes había una copia en cada archivo.
 
+// E-36: texto() para los mensajes de error en el idioma del usuario.
+require_once __DIR__ . '/../idioma/idioma.php';
+
 // Responde en JSON y termina la petición. También la usan sesion.php y permisos.php
 // para los errores 401 y 403.
 function responder($datos, int $estado = 200): never

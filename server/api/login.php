@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
+require_once __DIR__ . '/../idioma/idioma.php';
 
 function responderLogin(array $datos, int $estado = 200): never
 {

@@ -329,7 +329,11 @@ function crearRedimensionable(elemento) {
 }
 
 function iniciarAplicacion() {
-    utilidades.obtenerJson("api/superapi.php?ruta=usuario_actual")
+    // E-36: los textos se cargan antes de pintar nada. Si el fichero de idioma no llega, la
+    // aplicación sigue y muestra las claves, en lugar de mandar al usuario al login.
+    idioma.cargar()
+        .catch(() => {})
+        .then(() => utilidades.obtenerJson("api/superapi.php?ruta=usuario_actual"))
         .then((datos) => {
             usuarioActual = datos.usuario;
             calendario.establecerUsuario(usuarioActual);

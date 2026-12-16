@@ -1,3 +1,6 @@
+// E-36: textos de la pantalla de acceso.
+idioma.cargar().catch(() => {});
+
 // Vuelta desde la aplicación tras cerrar la sesión por inactividad (E-18).
 if (new URLSearchParams(window.location.search).has("caducada")) {
     const aviso = document.querySelector("#error-login");
