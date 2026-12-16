@@ -10,7 +10,7 @@ require_once __DIR__ . '/../auth/registro.php';
 
 // La sesión se comprueba antes de abrir la base de datos; el permiso, al recargarlo.
 if (usuarioActual() === null) {
-    responder(['error' => 'No autenticado'], 401);
+    responder(['error' => texto('errores.comun.no_autenticado')], 401);
 }
 $db = obtenerConexion();
 $usuario = exigirUsuario($db);

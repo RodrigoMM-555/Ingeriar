@@ -55,10 +55,10 @@ function datosRevision(): array
     $estado = (string) ($_POST['estado'] ?? '');
     $observaciones = trim((string) ($_POST['observaciones'] ?? ''));
     if (!in_array($estado, ['revisado', 'corregir'], true)) {
-        responder(['error' => 'Estado no válido'], 400);
+        responder(['error' => texto('errores.comun.estado_no_valido')], 400);
     }
     if ($estado === 'corregir' && $observaciones === '') {
-        responder(['error' => 'Indica qué hay que corregir'], 400);
+        responder(['error' => texto('errores.documentos.indica_correccion')], 400);
     }
     preg_match('/^.{0,255}/su', $observaciones, $recorte);
     return [$estado, $recorte[0] !== '' ? $recorte[0] : null];
@@ -69,18 +69,18 @@ function validarArchivo(string $campo, array $formatos): string
 {
     $archivo = $_FILES[$campo] ?? null;
     if (!$archivo || $archivo['error'] === UPLOAD_ERR_NO_FILE) {
-        responder(['error' => 'No se ha recibido ningún archivo'], 400);
+        responder(['error' => texto('errores.comun.ningun_archivo')], 400);
     }
     $maximo = tamanoMaximoArchivos();
     if (in_array($archivo['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $archivo['size'] > $maximo) {
-        responder(['error' => 'El archivo supera el tamaño máximo de ' . intdiv($maximo, 1024 * 1024) . ' MB'], 413);
+        responder(['error' => texto('errores.comun.archivo_grande', ['n' => intdiv($maximo, 1024 * 1024)])], 413);
     }
     if ($archivo['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($archivo['tmp_name'])) {
-        responder(['error' => 'No se pudo recibir el archivo'], 400);
+        responder(['error' => texto('errores.comun.archivo_no_recibido')], 400);
     }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name']);
     if (!isset($formatos[$mime])) {
-        responder(['error' => 'Formato no admitido: usa PDF, JPEG, PNG o DOCX'], 415);
+        responder(['error' => texto('errores.documentos.formato')], 415);
     }
     return $formatos[$mime];
 }
@@ -122,7 +122,7 @@ $db = obtenerConexion();
 $usuario = exigirUsuario($db);
 $accion = $_GET['accion'] ?? '';
 if (in_array($accion, ['subir', 'revisar', 'revisar_circular', 'revisar_ausencia', 'guardar_plantilla'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    responder(['error' => 'Método no permitido'], 405);
+    responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
 }
 
 switch ($accion) {
@@ -148,7 +148,7 @@ switch ($accion) {
         $documento = documentoBase($db, (string) ($_GET['codigo'] ?? ''));
         $ruta = $documento ? rutaSegura('biblioteca/' . basename((string) $documento['archivo_plantilla'])) : null;
         if ($documento === null || !$documento['activo'] || $ruta === null) {
-            responder(['error' => 'Este documento todavía no tiene plantilla'], 404);
+            responder(['error' => texto('errores.documentos.sin_plantilla')], 404);
         }
         $extension = pathinfo($ruta, PATHINFO_EXTENSION);
         servirArchivo($ruta, $documento['codigo'] . '.' . $extension, true);
@@ -156,7 +156,7 @@ switch ($accion) {
     case 'educando':
         $educandoId = (int) ($_GET['id'] ?? 0);
         if (!puedeVerEducando($db, $usuario, $educandoId)) {
-            responder(['error' => 'No tienes permisos para la documentación de este educando'], 403);
+            responder(['error' => texto('errores.documentos.sin_permisos_educando')], 403);
         }
         $stmt = $db->prepare(
             "SELECT b.codigo, b.nombre, b.obligatorio, b.archivo_plantilla IS NOT NULL AS tiene_plantilla,
@@ -183,7 +183,7 @@ switch ($accion) {
                 // Permisos que recoge este documento y su valor actual (puede venir de otro).
                 'permisos' => array_map(fn($codigo) => [
                     'codigo' => $codigo,
-                    'nombre' => PermisoEducando::NOMBRES[$codigo],
+                    'nombre' => PermisoEducando::nombres()[$codigo],
                     'concedido' => $permisosEducando[$codigo]['concedido'],
                 ], PermisoEducando::delDocumento($fila['codigo'])),
                 'entrega' => $fila['id'] === null ? null : [
@@ -209,11 +209,11 @@ switch ($accion) {
         $stmt->execute([(int) ($_GET['id'] ?? 0)]);
         $entrega = $stmt->fetch();
         if (!$entrega || !puedeVerEducando($db, $usuario, (int) $entrega['id_educando'])) {
-            responder(['error' => 'No tienes permisos para este documento'], 403);
+            responder(['error' => texto('errores.comun.sin_permisos_documento')], 403);
         }
         $ruta = rutaSegura($entrega['archivo']);
         if ($ruta === null) {
-            responder(['error' => 'No se encuentra el archivo'], 404);
+            responder(['error' => texto('errores.comun.archivo_no_encontrado')], 404);
         }
         // Documentación personal del educando: cada acceso queda registrado.
         registrarAcceso($db, $usuario, 'ver', 'documento_inscripcion', (int) $entrega['id_educando'], $entrega['codigo_documento']);
@@ -225,15 +225,15 @@ switch ($accion) {
         $puede = tienePermiso('documentos.revisar')
             || (tienePermiso('documentos.subir_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId));
         if (!$puede) {
-            responder(['error' => 'Solo puedes entregar la documentación de tus educandos'], 403);
+            responder(['error' => texto('errores.documentos.solo_tus_educandos')], 403);
         }
         $documento = documentoBase($db, $codigo);
         if ($documento === null || $documento['tipo'] !== 'inscripcion' || !$documento['activo']) {
-            responder(['error' => 'Documento no válido'], 400);
+            responder(['error' => texto('errores.documentos.no_valido')], 400);
         }
         $educando = Educando::buscar($db, $educandoId);
         if ($educando === null || !$educando->estaActivo()) {
-            responder(['error' => 'El educando no existe o está dado de baja'], 400);
+            responder(['error' => texto('errores.documentos.educando_baja')], 400);
         }
         $extension = validarArchivo('archivo', FORMATOS_DOCUMENTO);
 
@@ -246,10 +246,10 @@ switch ($accion) {
         ]);
         $destino = baseDocumentos() . '/' . $relativa;
         if (!is_dir(dirname($destino)) && !mkdir(dirname($destino), 0770, true)) {
-            responder(['error' => 'No se pudo preparar la carpeta del educando'], 500);
+            responder(['error' => texto('errores.documentos.carpeta_educando')], 500);
         }
         if (!move_uploaded_file($_FILES['archivo']['tmp_name'], $destino)) {
-            responder(['error' => 'No se pudo guardar el archivo'], 500);
+            responder(['error' => texto('errores.comun.archivo_no_guardado')], 500);
         }
 
         // Volver a entregar sustituye al anterior y queda pendiente de revisión.
@@ -277,7 +277,7 @@ switch ($accion) {
         $entregaStmt->execute([(int) ($_POST['id'] ?? 0)]);
         $entrega = $entregaStmt->fetch();
         if (!$entrega) {
-            responder(['error' => 'No existe el documento'], 404);
+            responder(['error' => texto('errores.documentos.no_existe')], 404);
         }
         // E-20: un documento correcto no quiere decir que la familia conceda el permiso: quien
         // revisa indica lo que ha marcado. «A corregir» no cambia los permisos.
@@ -318,7 +318,7 @@ switch ($accion) {
             (int) ($_POST['evento'] ?? 0), (int) ($_POST['educando'] ?? 0),
         ]);
         if ($stmt->rowCount() === 0) {
-            responder(['error' => 'No hay ninguna circular entregada para ese educando y evento'], 404);
+            responder(['error' => texto('errores.documentos.sin_circular')], 404);
         }
         responder(['ok' => true]);
 
@@ -339,7 +339,7 @@ switch ($accion) {
             $existe = $db->prepare('SELECT 1 FROM ausencias_evento WHERE id_evento = ? AND id_educando = ?');
             $existe->execute([(int) ($_POST['evento'] ?? 0), (int) ($_POST['educando'] ?? 0)]);
             if (!$existe->fetchColumn()) {
-                responder(['error' => 'No hay ninguna autorización de ausencia entregada para ese educando y evento'], 404);
+                responder(['error' => texto('errores.documentos.sin_ausencia')], 404);
             }
         }
         responder(['ok' => true]);
@@ -349,7 +349,7 @@ switch ($accion) {
         $codigo = trim((string) ($_POST['codigo'] ?? ''));
         $nombre = trim((string) ($_POST['nombre'] ?? ''));
         if (preg_match('/^[a-z][a-z0-9_]{1,49}$/', $codigo) !== 1 || $nombre === '') {
-            responder(['error' => 'El documento necesita un código (minúsculas, números y _) y un nombre'], 400);
+            responder(['error' => texto('errores.documentos.codigo_nombre')], 400);
         }
         $actual = documentoBase($db, $codigo);
         $obligatorio = filter_var($_POST['obligatorio'] ?? true, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
@@ -359,7 +359,7 @@ switch ($accion) {
         // «actividad», como la autorización de ausencia). Los documentos por actividad no son
         // obligatorios: se conserva su valor.
         if ($codigo === 'participacion' && !$activo) {
-            responder(['error' => 'La circular de participación no se puede desactivar'], 400);
+            responder(['error' => texto('errores.documentos.circular_fija')], 400);
         }
         if ($actual && $actual['tipo'] === 'actividad') {
             $obligatorio = (int) $actual['obligatorio'];
@@ -369,7 +369,7 @@ switch ($accion) {
             $extension = validarArchivo('plantilla', FORMATOS_DOCUMENTO);
             $nuevoArchivo = $codigo . '-' . bin2hex(random_bytes(8)) . '.' . $extension;
             if (!move_uploaded_file($_FILES['plantilla']['tmp_name'], baseDocumentos() . '/biblioteca/' . $nuevoArchivo)) {
-                responder(['error' => 'No se pudo guardar la plantilla'], 500);
+                responder(['error' => texto('errores.documentos.plantilla_no_guardada')], 500);
             }
         }
         if ($actual === null) {
@@ -392,5 +392,5 @@ switch ($accion) {
         responder(['ok' => true]);
 
     default:
-        responder(['error' => 'Acción no válida'], 400);
+        responder(['error' => texto('errores.comun.accion_no_valida')], 400);
 }

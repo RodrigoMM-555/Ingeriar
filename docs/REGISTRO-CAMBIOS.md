@@ -15,6 +15,51 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-16 · E-36 (parte 1) · Base de idiomas y textos fuera del código
+- Rama / commit: `feat/E-36-idiomas-parte1` (de `05befa9` a `785331c`, un commit por vista).
+- Qué se ha hecho: todos los textos visibles de la aplicación pasan a `public/idiomas/es.json`, agrupados por vista
+  (unas 980 claves). El cliente los lee con la clase `IngeriarIdioma` (`idioma.texto()`) y el servidor con `texto()`
+  de `server/idioma/idioma.php`, que usa el mismo fichero. Las fechas, los números y los importes se muestran con
+  `Intl` según el idioma, y `<html lang>` también. La aplicación se ve igual que antes, en castellano, salvo pequeñas
+  correcciones (singulares, nombres de campo con tildes, títulos «Nuevo educando»).
+- Archivos creados o modificados:
+  - Nuevos: `public/idiomas/es.json`, `public/nucleo/idioma.js`, `server/idioma/idioma.php`.
+  - Cliente: todos los módulos de `public/nucleo/`, `codigo.js`, `login.js`, `instalador.js`, `index.html`,
+    `login.html`, `instalador.html` y `estilo.css`.
+  - Servidor: todas las API de `server/api/`, `server/auth/`, `server/dominio/`, `server/data/almacenamiento.php`,
+    `server/data/database.php`, `server/servicios/salida.php`, `server/copias/comun-copias.php` y
+    `server/instalacion/ModeloDatos.php`.
+  - Pruebas: `server/pruebas/pruebas.php` (IDI-01 a IDI-03; AUT-03 compara con `texto()`).
+- Decisiones técnicas y motivo:
+  - Sin librerías y sin la extensión intl de PHP, que no viene instalada en todos los servidores. En el cliente se usa
+    `Intl` del navegador (fechas, números, importes y regla de plural); en PHP, la regla «1 → uno, el resto → otros».
+  - Las frases con datos son una sola clave con variables (`{nombre}`, `{n}`), nunca trozos unidos en el código,
+    porque cada idioma ordena la frase a su manera. Los plurales son `{"uno": …, "otros": …}`.
+  - Si falta una clave en un idioma se usa la castellana, y si tampoco existe, la propia clave.
+  - `textoOpcional()` para los textos que dependen de un dato: nombres de tablas y campos, la descripción del
+    dashboard por cargo y el título del formulario por tabla («Nuevo educando», «Nueva factura»).
+  - El código no decide nada por un texto visible: la exportación descarta la columna de acciones por la clase
+    `no-exportar`, no por llamarse «Acciones».
+  - Los valores guardados no se traducen (estados, «uds» del inventario, nombres de tipos de evento antiguos). Las
+    constantes de PHP no pueden llamar a `texto()`, así que `PermisoEducando::NOMBRES` pasa a `CODIGOS` con el método
+    `nombres()`, y el instalador saca los nombres de las semillas con `nombreSemilla()`.
+  - El instalador sigue en castellano (decisión del usuario), pero sus textos también están en `es.json`. Los scripts
+    de terminal (`copia.php`, `restaurar.php`, migraciones, `generar-modelo.php`) se quedan con sus mensajes en el
+    código: solo los ve quien administra el servidor.
+  - Nueva norma en `CLAUDE.md`: ningún texto visible se escribe en el código.
+- Requisitos que cubre (RF/RNF): RNF-06 y RNF-05 (base para varios idiomas), RF-07 (la configuración también usa
+  los textos del fichero).
+- Cómo probarlo (pasos): `php server/pruebas/pruebas.php <url> --confirmar` contra una base de pruebas (188 de 188;
+  IDI-02 comprueba que toda clave usada en `public/` y `server/` existe en `es.json`) y
+  `pruebas-instalador.php` contra una base vacía (7 de 7). Recorrer todas las vistas: los textos son los de antes. Cambiar
+  un texto en `es.json` y ver que cambia en la pantalla sin tocar el código.
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (requisito nuevo de idiomas), 2.5 (textos e
+  interfaz), Desarrollo de interfaces (internacionalización con `Intl` y ficheros de textos) y la descripción de
+  la arquitectura (nuevos `idioma.js` e `idioma.php`).
+- Pendiente o problemas: parte 2 de E-36 (`va.json` y `en.json`, selector en «Mis preferencias», idioma guardado en
+  la cuenta). `idiomaActual()` devuelve siempre `es` hasta entonces. IDI-02 no comprueba las claves que se forman
+  uniendo un prefijo y un código (`configuracion.campo_` + clave…); esas se revisaron a mano en el navegador.
+
 ## 2026-12-10 · E-21 · Misma celda de documentos para el monitor y el tutor
 - Rama / commit: `feat/E-21-ausencia-por-actividad`
 - Qué se ha hecho: la vista de asistencia del monitor pierde la columna «Acciones»: cada documento del evento

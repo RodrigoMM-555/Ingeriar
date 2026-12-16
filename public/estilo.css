@@ -129,7 +129,6 @@
 .fecha-evento-pendiente{
     color:var(--color_secundario);
     font-size:13px;
-    text-transform:capitalize;
 }
 
 .educandos-evento-pendiente{

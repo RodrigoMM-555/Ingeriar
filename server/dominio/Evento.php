@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Modelo.php';
+require_once __DIR__ . '/../idioma/idioma.php';
 
 // Evento del calendario (tabla eventos) y sus convocatorias por sección (eventos_secciones).
 class Evento extends Modelo
@@ -92,15 +93,21 @@ class Evento extends Modelo
     public static function motivoVentanaCerrada(?array $ventana): ?string
     {
         if ($ventana === null) {
-            return 'El evento no existe';
+            return texto('errores.comun.evento_no_existe');
         }
         if ($ventana['abierta']) {
             return null;
         }
         $ahora = new DateTimeImmutable();
         return $ventana['desde'] !== null && $ahora < $ventana['desde']
-            ? 'Las respuestas de este evento se abren el ' . $ventana['desde']->format('d/m/Y \a \l\a\s H:i')
-            : 'El plazo para responder terminó el ' . $ventana['hasta']->format('d/m/Y \a \l\a\s H:i');
+            ? texto('errores.evento.se_abren', [
+                'fecha' => $ventana['desde']->format('d/m/Y'),
+                'hora' => $ventana['desde']->format('H:i'),
+            ])
+            : texto('errores.evento.plazo_terminado', [
+                'fecha' => $ventana['hasta']->format('d/m/Y'),
+                'hora' => $ventana['hasta']->format('H:i'),
+            ]);
     }
 
     // ¿Ya ha terminado? (no se pueden registrar asistencias ni entregas)

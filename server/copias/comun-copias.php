@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../idioma/idioma.php';
+
 // Funciones comunes de las copias de seguridad (E-12): copia.php, restaurar.php y la API.
 //
 // Configuración por variables de entorno (las mismas que usa Apache para la base de datos):
@@ -21,7 +23,8 @@ function carpetaCopias(): string
 {
     $carpeta = variableEntorno('INGERIAR_COPIAS_DESTINO', __DIR__ . '/../../copias');
     if (!is_dir($carpeta) && !mkdir($carpeta, 0700, true)) {
-        throw new RuntimeException("No se pudo crear la carpeta de copias: {$carpeta}");
+        // E-36: este mensaje llega a Configuración (api/copias.php); el resto son de terminal.
+        throw new RuntimeException(texto('errores.copias.carpeta', ['carpeta' => $carpeta]));
     }
     return realpath($carpeta);
 }

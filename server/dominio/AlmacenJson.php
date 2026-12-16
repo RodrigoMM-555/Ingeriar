@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../idioma/idioma.php';
+
 // Almacén de documentos JSON en ficheros (E-04): la «base documental» del inventario.
 //
 // - Los ficheros están en storage/inventario/, fuera de la carpeta pública: solo PHP
@@ -18,14 +20,14 @@ class AlmacenJson
     {
         $this->carpeta = $carpeta ?? __DIR__ . '/../../storage/inventario';
         if (!is_dir($this->carpeta) && !mkdir($this->carpeta, 0770, true)) {
-            throw new RuntimeException('No se pudo crear la carpeta del inventario');
+            throw new RuntimeException(texto('errores.inventario.carpeta'));
         }
     }
 
     private function ruta(string $nombre): string
     {
         if (preg_match('/^[a-z0-9_-]+$/', $nombre) !== 1) {
-            throw new InvalidArgumentException('Nombre de documento no válido');
+            throw new InvalidArgumentException(texto('errores.inventario.documento_no_valido'));
         }
         return $this->carpeta . '/' . $nombre . '.json';
     }
@@ -35,7 +37,7 @@ class AlmacenJson
     {
         $bloqueo = fopen($this->carpeta . '/.bloqueo', 'c');
         if ($bloqueo === false || !flock($bloqueo, $tipo)) {
-            throw new RuntimeException('No se pudo bloquear el inventario');
+            throw new RuntimeException(texto('errores.inventario.bloqueo'));
         }
         return $bloqueo;
     }
@@ -48,7 +50,7 @@ class AlmacenJson
         }
         $datos = json_decode((string) file_get_contents($ruta), true);
         if (!is_array($datos)) {
-            throw new RuntimeException("El fichero {$nombre}.json está dañado");
+            throw new RuntimeException(texto('errores.inventario.danado', ['nombre' => $nombre]));
         }
         return $datos + $porDefecto;
     }
@@ -78,7 +80,7 @@ class AlmacenJson
                 if (is_file($temporal)) {
                     unlink($temporal);
                 }
-                throw new RuntimeException('No se pudo guardar el inventario');
+                throw new RuntimeException(texto('errores.inventario.no_guardado'));
             }
             return $datos;
         } finally {

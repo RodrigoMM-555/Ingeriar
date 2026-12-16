@@ -40,11 +40,11 @@ switch ($_GET['accion'] ?? '') {
         $nombre = (string) ($_GET['nombre'] ?? '');
         // Solo nombres de copia: impide rutas como «../config.php».
         if (!esNombreDeCopia($nombre)) {
-            responder(['error' => 'Nombre de copia no válido'], 400);
+            responder(['error' => texto('errores.copias.nombre_no_valido')], 400);
         }
         $ruta = $carpeta . '/' . $nombre;
         if (!is_file($ruta) || !is_readable($ruta)) {
-            responder(['error' => 'No existe esa copia'], 404);
+            responder(['error' => texto('errores.copias.no_existe')], 404);
         }
         registrarAcceso($db, $usuario, 'descargar', 'copia_seguridad', null, $nombre);
         header('Content-Type: application/octet-stream');
@@ -56,5 +56,5 @@ switch ($_GET['accion'] ?? '') {
         exit;
 
     default:
-        responder(['error' => 'Acción no válida'], 400);
+        responder(['error' => texto('errores.comun.accion_no_valida')], 400);
 }

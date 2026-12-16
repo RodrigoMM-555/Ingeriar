@@ -64,13 +64,13 @@ class IngeriarGaleria {
         const cabecera = document.createElement("div");
         cabecera.className = "cabecera-galeria";
         const titulo = document.createElement("h2");
-        titulo.textContent = "Galería";
+        titulo.textContent = idioma.texto("menu.galeria");
         cabecera.appendChild(titulo);
         if (this.datos.puede_editar) {
             const subir = document.createElement("button");
             subir.type = "button";
             subir.className = "boton boton-crear";
-            subir.textContent = "+ Subir fotos";
+            subir.textContent = idioma.texto("galeria.subir_fotos");
             subir.onclick = () => this.mostrarFormularioSubida();
             cabecera.appendChild(subir);
         }
@@ -92,8 +92,8 @@ class IngeriarGaleria {
         } else if (this.ruta.ronda) {
             this.renderCarpetas(contenido, this.rondaActual().tipos.map((tipo) => ({
                 nombre: tipo.nombre,
-                detalle: tipo.eventos.length + (tipo.eventos.length === 1
-                    ? " evento · " : " eventos · ") + this.textoFotos(this.contarFotos(tipo)),
+                detalle: idioma.texto("galeria.eventos", {n: tipo.eventos.length}) + " · " +
+                    this.textoFotos(this.contarFotos(tipo)),
                 abrir: () => this.abrir({tipo: tipo.codigo})
             })));
         } else {
@@ -115,8 +115,8 @@ class IngeriarGaleria {
         const migas = document.createElement("div");
         migas.className = "migas-galeria";
         migas.setAttribute("role", "navigation");
-        migas.setAttribute("aria-label", "Ubicación en la galería");
-        const niveles = [{texto: "Todas las rondas", ruta: {ronda: null, tipo: null, evento: null}}];
+        migas.setAttribute("aria-label", idioma.texto("galeria.ubicacion"));
+        const niveles = [{texto: idioma.texto("galeria.todas_rondas"), ruta: {ronda: null, tipo: null, evento: null}}];
         if (this.ruta.ronda) {
             niveles.push({
                 texto: this.rondaActual().nombre,
@@ -162,8 +162,8 @@ class IngeriarGaleria {
             const vacio = document.createElement("p");
             vacio.className = "sin-datos";
             vacio.textContent = this.datos.puede_editar
-                ? "Todavía no hay fotos. Usa «Subir fotos» para añadir las primeras."
-                : "Todavía no hay fotos de las secciones de tus educandos.";
+                ? idioma.texto("galeria.vacia_editor")
+                : idioma.texto("galeria.vacia_tutor");
             contenido.appendChild(vacio);
             return;
         }
@@ -194,8 +194,8 @@ class IngeriarGaleria {
             const boton = document.createElement("button");
             boton.type = "button";
             boton.className = "miniatura-foto";
-            boton.setAttribute("aria-label", "Ver " + foto.nombre);
-            boton.textContent = "Cargando…";
+            boton.setAttribute("aria-label", idioma.texto("galeria.ver_foto", {nombre: foto.nombre}));
+            boton.textContent = idioma.texto("comun.cargando");
             boton.onclick = () => this.abrirVisor(evento, indice);
             rejilla.appendChild(boton);
             this.utilidades.encolarMiniatura(this.urlFoto(foto.id), boton, foto.nombre);
@@ -215,7 +215,7 @@ class IngeriarGaleria {
         visor.className = "visor-galeria";
         visor.setAttribute("role", "dialog");
         visor.setAttribute("aria-modal", "true");
-        visor.setAttribute("aria-label", "Visor de fotos");
+        visor.setAttribute("aria-label", idioma.texto("galeria.visor"));
 
         const imagen = document.createElement("img");
         const pie = document.createElement("div");
@@ -223,28 +223,31 @@ class IngeriarGaleria {
         const nombre = document.createElement("span");
         const descargar = document.createElement("a");
         descargar.className = "boton boton-descargar";
-        descargar.textContent = "Descargar";
+        descargar.textContent = idioma.texto("galeria.descargar");
         pie.append(nombre, descargar);
 
         const borrar = document.createElement("button");
         if (this.datos.puede_editar) {
             borrar.type = "button";
             borrar.className = "boton boton-borrar";
-            borrar.textContent = "Borrar";
+            borrar.textContent = idioma.texto("comun.borrar");
             pie.appendChild(borrar);
         }
 
-        const anterior = this.crearBotonVisor("‹", "Foto anterior", "visor-anterior");
-        const siguiente = this.crearBotonVisor("›", "Foto siguiente", "visor-siguiente");
-        const cerrar = this.crearBotonVisor("×", "Cerrar visor", "visor-cerrar");
+        const anterior = this.crearBotonVisor("‹", idioma.texto("galeria.foto_anterior"), "visor-anterior");
+        const siguiente = this.crearBotonVisor("›", idioma.texto("galeria.foto_siguiente"), "visor-siguiente");
+        const cerrar = this.crearBotonVisor("×", idioma.texto("galeria.cerrar_visor"), "visor-cerrar");
 
         const mostrar = (nuevoIndice) => {
             indice = (nuevoIndice + evento.fotos.length) % evento.fotos.length;
             const foto = evento.fotos[indice];
             imagen.src = this.urlFoto(foto.id);
             imagen.alt = foto.nombre;
-            nombre.textContent = foto.nombre + " (" + (indice + 1) + " de " +
-                evento.fotos.length + ")";
+            nombre.textContent = idioma.texto("galeria.posicion", {
+                nombre: foto.nombre,
+                actual: indice + 1,
+                total: evento.fotos.length
+            });
             descargar.href = this.urlFoto(foto.id, true);
             anterior.hidden = siguiente.hidden = evento.fotos.length < 2;
         };
@@ -300,7 +303,7 @@ class IngeriarGaleria {
     }
 
     borrarFoto(foto) {
-        if (!confirm("¿Borrar «" + foto.nombre + "»? No se puede deshacer.")) {
+        if (!confirm(idioma.texto("galeria.confirmar_borrar", {nombre: foto.nombre}))) {
             return;
         }
         const datos = new FormData();
@@ -320,7 +323,7 @@ class IngeriarGaleria {
                 const contenedor = document.querySelector("#contenedor-formulario");
                 contenedor.replaceChildren();
 
-                const titulo = this.utilidades.crearCabeceraModal("Subir fotos");
+                const titulo = this.utilidades.crearCabeceraModal(idioma.texto("galeria.titulo_subir"));
 
                 const formulario = document.createElement("form");
                 formulario.className = "formulario vista-superficie vista-formulario";
@@ -328,7 +331,7 @@ class IngeriarGaleria {
                 const campoEvento = document.createElement("div");
                 campoEvento.className = "campo";
                 const etiquetaEvento = document.createElement("label");
-                etiquetaEvento.textContent = "Evento";
+                etiquetaEvento.textContent = idioma.texto("galeria.evento");
                 etiquetaEvento.htmlFor = "galeria-evento";
                 const selector = document.createElement("select");
                 selector.id = "galeria-evento";
@@ -352,7 +355,7 @@ class IngeriarGaleria {
                 const campoFotos = document.createElement("div");
                 campoFotos.className = "campo";
                 const etiquetaFotos = document.createElement("label");
-                etiquetaFotos.textContent = "Fotos (JPEG, PNG o WebP)";
+                etiquetaFotos.textContent = idioma.texto("galeria.fotos_formatos");
                 etiquetaFotos.htmlFor = "galeria-fotos";
                 const fotos = document.createElement("input");
                 fotos.type = "file";
@@ -362,7 +365,7 @@ class IngeriarGaleria {
                 fotos.required = true;
                 fotos.accept = "image/jpeg,image/png,image/webp";
                 const ayuda = document.createElement("small");
-                ayuda.textContent = "La galería se ordena sola por ronda y tipo de evento.";
+                ayuda.textContent = idioma.texto("galeria.ayuda_subir");
                 campoFotos.append(etiquetaFotos, fotos, ayuda);
 
                 const acciones = document.createElement("div");
@@ -370,11 +373,11 @@ class IngeriarGaleria {
                 const guardar = document.createElement("button");
                 guardar.type = "submit";
                 guardar.className = "boton boton-crear";
-                guardar.textContent = "Subir";
+                guardar.textContent = idioma.texto("galeria.subir");
                 const cancelar = document.createElement("button");
                 cancelar.type = "button";
                 cancelar.className = "boton boton-cancelar";
-                cancelar.textContent = "Cancelar";
+                cancelar.textContent = idioma.texto("comun.cancelar");
                 cancelar.onclick = () => this.cerrarModal();
                 acciones.append(guardar, cancelar);
 
@@ -382,7 +385,7 @@ class IngeriarGaleria {
                 formulario.onsubmit = (envio) => {
                     envio.preventDefault();
                     guardar.disabled = true;
-                    guardar.textContent = "Subiendo…";
+                    guardar.textContent = idioma.texto("galeria.subiendo");
                     this.utilidades.enviarFormulario(
                         "api/galeria.php?accion=subir",
                         new FormData(formulario)
@@ -392,7 +395,7 @@ class IngeriarGaleria {
                     }).catch((error) => {
                         alert(error.message);
                         guardar.disabled = false;
-                        guardar.textContent = "Subir";
+                        guardar.textContent = idioma.texto("galeria.subir");
                     });
                 };
 
@@ -410,12 +413,12 @@ class IngeriarGaleria {
         document.body.classList.remove("modal-abierto");
     }
 
+    // «12/03/2026» en castellano; el formato sigue al idioma (E-36).
     formatearFecha(fecha) {
-        const [ano, mes, dia] = String(fecha).substring(0, 10).split("-");
-        return dia + "/" + mes + "/" + ano;
+        return idioma.fecha(String(fecha).substring(0, 10), {day: "2-digit", month: "2-digit", year: "numeric"});
     }
 
     textoFotos(cantidad) {
-        return cantidad + (cantidad === 1 ? " foto" : " fotos");
+        return idioma.texto("galeria.fotos", {n: cantidad});
     }
 }

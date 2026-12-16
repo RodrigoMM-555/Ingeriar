@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../idioma/idioma.php';
+
 function obtenerConexion(bool $incluirBase = true): PDO
 {
     $obtenerVariable = static function (string $nombre, string $porDefecto = ''): string {
@@ -19,10 +21,7 @@ function obtenerConexion(bool $incluirBase = true): PDO
     $contrasena = $obtenerVariable('INGERIAR_DB_PASSWORD', 'contraseña1234$');
 
     if ($contrasena === '') {
-        throw new RuntimeException(
-            'Falta INGERIAR_DB_PASSWORD. Configúrala en el VirtualHost de Apache '
-            . 'y reinicia Apache.'
-        );
+        throw new RuntimeException(texto('errores.base_datos.sin_contrasena'));
     }
 
     $dsn = "mysql:host={$host};port={$puerto};"

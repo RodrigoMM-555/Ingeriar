@@ -6,11 +6,9 @@ class IngeriarFacturas {
         this.utilidades = utilidades;
         this.contenedor = contenedor;
         this.datos = {permisos: {}, facturas: [], responsables: []};
-        this.columnas = [
-            {estado: "pendiente", titulo: "Pendientes"},
-            {estado: "revisada", titulo: "Revisadas"},
-            {estado: "pagada", titulo: "Pagadas"}
-        ];
+        // Los textos de cada estado salen del fichero de idioma (E-36): facturas.columna_*,
+        // facturas.estado_* y facturas.marcar_*.
+        this.columnas = ["pendiente", "revisada", "pagada"].map((estado) => ({estado}));
     }
 
     cargar() {
@@ -30,14 +28,16 @@ class IngeriarFacturas {
         const cabecera = document.createElement("div");
         cabecera.className = "cabecera-galeria";
         const titulo = document.createElement("h2");
-        titulo.textContent = (this.datos.permisos.ver_todas ? "Facturas" : "Mis facturas") +
-            (this.datos.ronda_actual ? " · ronda " + this.datos.ronda_actual : "");
+        const textoTitulo = idioma.texto(this.datos.permisos.ver_todas ? "menu.facturas" : "facturas.mis_facturas");
+        titulo.textContent = this.datos.ronda_actual
+            ? idioma.texto("facturas.con_ronda", {titulo: textoTitulo, ronda: this.datos.ronda_actual})
+            : textoTitulo;
         cabecera.appendChild(titulo);
         if (this.datos.permisos.subir || this.datos.permisos.gestionar_todas) {
             const nueva = document.createElement("button");
             nueva.type = "button";
             nueva.className = "boton boton-crear";
-            nueva.textContent = "+ Nueva factura";
+            nueva.textContent = idioma.texto("facturas.nueva");
             nueva.onclick = () => this.mostrarFormulario(null);
             cabecera.appendChild(nueva);
         }
@@ -48,7 +48,7 @@ class IngeriarFacturas {
         const rondaActual = this.datos.ronda_actual || "";
         const actuales = this.datos.facturas.filter((factura) => !factura.ronda || factura.ronda >= rondaActual);
         const anteriores = this.datos.facturas.filter((factura) => factura.ronda && factura.ronda < rondaActual);
-        seccion.appendChild(this.crearTablero(actuales, rondaActual ? " · ronda " + rondaActual : ""));
+        seccion.appendChild(this.crearTablero(actuales, rondaActual));
         // Un desplegable por ronda anterior, de la más reciente a la más antigua.
         const porRonda = new Map();
         anteriores.forEach((factura) => {
@@ -62,31 +62,42 @@ class IngeriarFacturas {
             const plegable = document.createElement("details");
             plegable.className = "tabla-plegable plegable-facturas";
             const resumen = document.createElement("summary");
-            resumen.textContent = "Ronda " + ronda + " (" + this.textoFacturas(facturas.length) + ")";
-            plegable.append(resumen, this.crearTablero(facturas, " · ronda " + ronda));
+            resumen.textContent = idioma.texto("facturas.ronda_anterior", {
+                ronda,
+                facturas: this.textoFacturas(facturas.length)
+            });
+            plegable.append(resumen, this.crearTablero(facturas, ronda));
             seccion.appendChild(plegable);
         });
     }
 
     textoFacturas(numero) {
-        return numero + (numero === 1 ? " factura" : " facturas");
+        return idioma.texto("facturas.facturas", {n: numero});
     }
 
-    crearTablero(facturas, sufijo) {
+    // «ronda»: la de las facturas del tablero, para el nombre accesible de cada columna.
+    crearTablero(facturas, ronda) {
         const tablero = document.createElement("div");
         tablero.className = "tablero-facturas";
-        this.columnas.forEach((columna) => tablero.appendChild(this.crearColumna(columna, facturas, sufijo)));
+        this.columnas.forEach((columna) => tablero.appendChild(this.crearColumna(columna, facturas, ronda)));
         return tablero;
     }
 
-    crearColumna(columna, todas, sufijo) {
+    crearColumna(columna, todas, ronda) {
         const facturas = todas.filter((factura) => factura.estado === columna.estado);
         const elemento = document.createElement("section");
         elemento.className = "columna-facturas columna-" + columna.estado;
-        elemento.setAttribute("aria-label", columna.titulo + sufijo);
+        const nombreColumna = idioma.texto("facturas.columna_" + columna.estado);
+        elemento.setAttribute("aria-label", ronda
+            ? idioma.texto("facturas.con_ronda", {titulo: nombreColumna, ronda})
+            : nombreColumna);
         const titulo = document.createElement("h3");
         const total = facturas.reduce((suma, factura) => suma + Number(factura.precio), 0);
-        titulo.textContent = columna.titulo + " (" + facturas.length + ") · " + this.formatearImporte(total);
+        titulo.textContent = idioma.texto("facturas.titulo_columna", {
+            columna: nombreColumna,
+            n: facturas.length,
+            importe: this.formatearImporte(total)
+        });
         elemento.appendChild(titulo);
 
         // Arrastrar entre columnas: solo con permiso para cambiar estados.
@@ -111,7 +122,7 @@ class IngeriarFacturas {
         if (facturas.length === 0) {
             const vacio = document.createElement("p");
             vacio.className = "sin-datos";
-            vacio.textContent = "Ninguna factura.";
+            vacio.textContent = idioma.texto("facturas.ninguna");
             elemento.appendChild(vacio);
         }
         if (!this.datos.permisos.ver_todas) {
@@ -129,7 +140,7 @@ class IngeriarFacturas {
             grupos.get(factura.responsable_id).push(factura);
         });
         [...grupos.values()]
-            .sort((a, b) => a[0].responsable_nombre.localeCompare(b[0].responsable_nombre, "es"))
+            .sort((a, b) => a[0].responsable_nombre.localeCompare(b[0].responsable_nombre, idioma.local()))
             .forEach((grupo) => {
                 const plegable = document.createElement("details");
                 plegable.className = "grupo-responsable";
@@ -155,10 +166,10 @@ class IngeriarFacturas {
         const abrir = document.createElement("button");
         abrir.type = "button";
         abrir.className = "abrir-factura";
-        abrir.setAttribute("aria-label", "Ver la factura " + factura.concepto);
+        abrir.setAttribute("aria-label", idioma.texto("facturas.ver_factura", {concepto: factura.concepto}));
         const miniatura = document.createElement("span");
         miniatura.className = "miniatura-factura";
-        miniatura.textContent = factura.tiene_imagen ? "Cargando…" : "Sin imagen";
+        miniatura.textContent = idioma.texto(factura.tiene_imagen ? "comun.cargando" : "facturas.sin_imagen");
         const datos = document.createElement("span");
         datos.className = "datos-factura";
         const concepto = document.createElement("strong");
@@ -194,11 +205,15 @@ class IngeriarFacturas {
         const indice = this.columnas.findIndex((columna) => columna.estado === factura.estado);
         const anterior = this.columnas[indice - 1];
         const siguiente = this.columnas[indice + 1];
+        // Antes el texto salía de quitar la «s» final al título de la columna; ahora cada
+        // estado tiene su nombre en singular en el fichero de idioma.
         if (anterior) {
-            acciones.appendChild(this.crearBotonEstado("← " + anterior.titulo.slice(0, -1), factura, anterior.estado));
+            acciones.appendChild(this.crearBotonEstado("← " + idioma.texto("facturas.estado_" + anterior.estado),
+                factura, anterior.estado));
         }
         if (siguiente) {
-            acciones.appendChild(this.crearBotonEstado(siguiente.titulo.slice(0, -1) + " →", factura, siguiente.estado));
+            acciones.appendChild(this.crearBotonEstado(idioma.texto("facturas.estado_" + siguiente.estado) + " →",
+                factura, siguiente.estado));
         }
         return acciones;
     }
@@ -208,7 +223,7 @@ class IngeriarFacturas {
         boton.type = "button";
         boton.className = "boton boton-estado";
         boton.textContent = texto;
-        boton.setAttribute("aria-label", "Marcar «" + factura.concepto + "» como " + estado);
+        boton.setAttribute("aria-label", idioma.texto("facturas.marcar_" + estado, {concepto: factura.concepto}));
         boton.onclick = () => this.cambiarEstado(factura, estado);
         return boton;
     }
@@ -223,7 +238,7 @@ class IngeriarFacturas {
     }
 
     mostrarDetalle(factura) {
-        const {modal, contenedor} = this.abrirModal("Factura " + factura.numero_fact);
+        const {modal, contenedor} = this.abrirModal(idioma.texto("facturas.factura_numero", {numero: factura.numero_fact}));
         const detalle = document.createElement("div");
         detalle.className = "detalle-factura";
         if (factura.tiene_imagen) {
@@ -233,23 +248,27 @@ class IngeriarFacturas {
             enlace.rel = "noopener";
             const imagen = document.createElement("img");
             imagen.src = this.urlImagen(factura.id);
-            imagen.alt = "Imagen de la factura " + factura.concepto;
+            imagen.alt = idioma.texto("facturas.imagen_de", {concepto: factura.concepto});
             enlace.appendChild(imagen);
             detalle.appendChild(enlace);
         }
         const lista = document.createElement("dl");
         [
-            ["Concepto", factura.concepto],
-            ["Importe", this.formatearImporte(factura.precio)],
-            ["Estado", factura.estado],
-            ["Número", factura.numero_fact],
-            ["CIF del proveedor", factura.CIF_prov],
-            ["Fecha de emisión", this.formatearFecha(factura.fecha_emision)],
-            ["Fecha de compra", this.formatearFecha(factura.fecha_compra)],
-            ["Categoría", this.nombreCategoria(factura.categoria)],
-            ["Responsable", factura.responsable_nombre],
-            ["Último cambio de estado", factura.estado_cambiado_en
-                ? factura.estado_cambiado_por_nombre + " · " + factura.estado_cambiado_en
+            [this.utilidades.nombreCampo("concepto"), factura.concepto],
+            [idioma.texto("facturas.importe"), this.formatearImporte(factura.precio)],
+            [this.utilidades.nombreCampo("estado"),
+                idioma.textoOpcional("facturas.estado_" + factura.estado, factura.estado)],
+            [this.utilidades.nombreCampo("numero_fact"), factura.numero_fact],
+            [this.utilidades.nombreCampo("CIF_prov"), factura.CIF_prov],
+            [this.utilidades.nombreCampo("fecha_emision"), this.formatearFecha(factura.fecha_emision)],
+            [this.utilidades.nombreCampo("fecha_compra"), this.formatearFecha(factura.fecha_compra)],
+            [this.utilidades.nombreCampo("categoria"), this.nombreCategoria(factura.categoria)],
+            [this.utilidades.nombreCampo("responsable_nombre"), factura.responsable_nombre],
+            [idioma.texto("facturas.ultimo_cambio"), factura.estado_cambiado_en
+                ? idioma.texto("facturas.cambio_por", {
+                    nombre: factura.estado_cambiado_por_nombre,
+                    fecha: factura.estado_cambiado_en
+                })
                 : "—"]
         ].forEach(([termino, valor]) => {
             const dt = document.createElement("dt");
@@ -267,25 +286,25 @@ class IngeriarFacturas {
             const descargar = document.createElement("a");
             descargar.className = "boton boton-descargar";
             descargar.href = this.urlImagen(factura.id) + "&descargar=1";
-            descargar.textContent = "Descargar imagen";
+            descargar.textContent = idioma.texto("facturas.descargar_imagen");
             acciones.appendChild(descargar);
         }
         if (factura.editable) {
             const editar = document.createElement("button");
             editar.type = "button";
             editar.className = "boton boton-editar";
-            editar.textContent = "Editar";
+            editar.textContent = idioma.texto("comun.editar");
             editar.onclick = () => this.mostrarFormulario(factura);
             const borrar = document.createElement("button");
             borrar.type = "button";
             borrar.className = "boton boton-borrar";
-            borrar.textContent = "Borrar";
+            borrar.textContent = idioma.texto("comun.borrar");
             borrar.onclick = () => this.borrar(factura);
             acciones.append(editar, borrar);
         } else if (factura.estado === "pagada") {
             const aviso = document.createElement("p");
             aviso.className = "aviso-factura";
-            aviso.textContent = "Las facturas pagadas no se pueden modificar.";
+            aviso.textContent = idioma.texto("facturas.pagada_no_editable");
             acciones.appendChild(aviso);
         }
         contenedor.appendChild(acciones);
@@ -293,7 +312,7 @@ class IngeriarFacturas {
     }
 
     mostrarFormulario(factura) {
-        const {contenedor} = this.abrirModal(factura ? "Editar factura" : "Nueva factura");
+        const {contenedor} = this.abrirModal(idioma.texto(factura ? "facturas.editar" : "facturas.nueva_titulo"));
         const formulario = document.createElement("form");
         formulario.className = "formulario vista-superficie vista-formulario";
         const campo = (nombre, texto, tipo, valor, opciones = {}) => {
@@ -317,17 +336,19 @@ class IngeriarFacturas {
             formulario.appendChild(grupo);
             return control;
         };
-        campo("numero_fact", "Número de factura", "number", factura?.numero_fact, {atributos: {min: 1}});
-        campo("CIF_prov", "CIF del proveedor", "text", factura?.CIF_prov, {atributos: {maxLength: 20}});
-        campo("fecha_emision", "Fecha de emisión", "date", factura?.fecha_emision?.substring(0, 10));
-        campo("fecha_compra", "Fecha de compra", "date", factura?.fecha_compra?.substring(0, 10));
-        campo("concepto", "Concepto", "textarea", factura?.concepto, {atributos: {maxLength: 1000}});
-        campo("precio", "Importe (€)", "number", factura?.precio, {atributos: {min: 0, step: "0.01"}});
+        // Los nombres de los campos son los de «campos» en el fichero de idioma (E-36).
+        const nombre = (campoTabla) => this.utilidades.nombreCampo(campoTabla);
+        campo("numero_fact", nombre("numero_fact"), "number", factura?.numero_fact, {atributos: {min: 1}});
+        campo("CIF_prov", nombre("CIF_prov"), "text", factura?.CIF_prov, {atributos: {maxLength: 20}});
+        campo("fecha_emision", nombre("fecha_emision"), "date", factura?.fecha_emision?.substring(0, 10));
+        campo("fecha_compra", nombre("fecha_compra"), "date", factura?.fecha_compra?.substring(0, 10));
+        campo("concepto", nombre("concepto"), "textarea", factura?.concepto, {atributos: {maxLength: 1000}});
+        campo("precio", idioma.texto("facturas.importe_euros"), "number", factura?.precio, {atributos: {min: 0, step: "0.01"}});
 
         const grupoCategoria = document.createElement("div");
         grupoCategoria.className = "campo";
         const etiquetaCategoria = document.createElement("label");
-        etiquetaCategoria.textContent = "Categoría";
+        etiquetaCategoria.textContent = nombre("categoria");
         etiquetaCategoria.htmlFor = "factura-categoria";
         const categoria = document.createElement("select");
         categoria.id = "factura-categoria";
@@ -350,7 +371,7 @@ class IngeriarFacturas {
             const grupo = document.createElement("div");
             grupo.className = "campo";
             const etiqueta = document.createElement("label");
-            etiqueta.textContent = "Responsable";
+            etiqueta.textContent = nombre("responsable_nombre");
             etiqueta.htmlFor = "factura-responsable";
             const selector = document.createElement("select");
             selector.id = "factura-responsable";
@@ -368,7 +389,7 @@ class IngeriarFacturas {
 
         const imagen = campo(
             "imagen",
-            factura ? "Cambiar la imagen (opcional)" : "Imagen de la factura (JPEG, PNG o WebP)",
+            idioma.texto(factura ? "facturas.cambiar_imagen" : "facturas.imagen_formatos"),
             "file",
             undefined,
             {required: !factura, atributos: {accept: "image/jpeg,image/png,image/webp"}}
@@ -380,11 +401,11 @@ class IngeriarFacturas {
         const guardar = document.createElement("button");
         guardar.type = "submit";
         guardar.className = "boton boton-crear";
-        guardar.textContent = "Guardar";
+        guardar.textContent = idioma.texto("comun.guardar");
         const cancelar = document.createElement("button");
         cancelar.type = "button";
         cancelar.className = "boton boton-cancelar";
-        cancelar.textContent = "Cancelar";
+        cancelar.textContent = idioma.texto("comun.cancelar");
         cancelar.onclick = () => this.cerrarModal();
         acciones.append(guardar, cancelar);
         formulario.appendChild(acciones);
@@ -412,7 +433,7 @@ class IngeriarFacturas {
     }
 
     borrar(factura) {
-        if (!confirm("¿Borrar la factura «" + factura.concepto + "»? No se puede deshacer.")) {
+        if (!confirm(idioma.texto("facturas.confirmar_borrar", {concepto: factura.concepto}))) {
             return;
         }
         const datos = new FormData();
@@ -457,11 +478,13 @@ class IngeriarFacturas {
     }
 
     formatearImporte(valor) {
-        return Number(valor).toLocaleString("es-ES", {style: "currency", currency: "EUR"});
+        return idioma.importe(valor);
     }
 
+    // «12/03/2026» en castellano; el formato sigue al idioma (E-36).
     formatearFecha(fecha) {
-        const [ano, mes, dia] = String(fecha || "").substring(0, 10).split("-");
-        return dia ? dia + "/" + mes + "/" + ano : "";
+        return fecha
+            ? idioma.fecha(String(fecha).substring(0, 10), {day: "2-digit", month: "2-digit", year: "numeric"})
+            : "";
     }
 }

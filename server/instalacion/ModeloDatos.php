@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../idioma/idioma.php';
+
 //
 // Un modelo es un JSON con las tablas, sus columnas, claves, índices y claves foráneas:
 //
@@ -39,56 +41,61 @@ class ModeloDatos
     {
         $tablas = $modelo['tablas'] ?? null;
         if (!is_array($tablas) || !$tablas) {
-            self::error('El modelo no tiene tablas');
+            self::error(texto('errores.modelo.sin_tablas'));
         }
         $normalizado = [];
         $nombresTablas = [];
         foreach ($tablas as $tabla) {
             $nombre = $tabla['nombre'] ?? '';
             if (!self::identificadorValido($nombre)) {
-                self::error("Nombre de tabla no válido: «{$nombre}»");
+                self::error(texto('errores.modelo.tabla_no_valida', ['tabla' => $nombre]));
             }
             if (isset($nombresTablas[$nombre])) {
-                self::error("La tabla «{$nombre}» está repetida");
+                self::error(texto('errores.modelo.tabla_repetida', ['tabla' => $nombre]));
             }
             $nombresTablas[$nombre] = true;
             $columnas = [];
             foreach ((array) ($tabla['columnas'] ?? []) as $columna) {
                 $columna = self::validarColumna($nombre, $columna);
                 if (isset($columnas[$columna['nombre']])) {
-                    self::error("La columna «{$columna['nombre']}» está repetida en «{$nombre}»");
+                    self::error(texto('errores.modelo.columna_repetida', ['columna' => $columna['nombre'], 'tabla' => $nombre]));
                 }
                 $columnas[$columna['nombre']] = $columna;
             }
             if (!$columnas) {
-                self::error("La tabla «{$nombre}» no tiene columnas");
+                self::error(texto('errores.modelo.sin_columnas', ['tabla' => $nombre]));
             }
+            // $que: clave del texto que nombra la lista (errores.modelo.que_*).
             $existeColumna = function ($lista, string $que) use ($columnas, $nombre): array {
                 $lista = array_values(array_filter((array) $lista, fn($c) => $c !== ''));
                 foreach ($lista as $columna) {
                     if (!isset($columnas[$columna])) {
-                        self::error("{$que} de «{$nombre}» usa una columna que no existe: «{$columna}»");
+                        self::error(texto('errores.modelo.columna_no_existe', [
+                            'que' => texto($que),
+                            'tabla' => $nombre,
+                            'columna' => $columna,
+                        ]));
                     }
                 }
                 return $lista;
             };
-            $primaria = $existeColumna($tabla['clave_primaria'] ?? [], 'La clave primaria');
+            $primaria = $existeColumna($tabla['clave_primaria'] ?? [], 'errores.modelo.que_primaria');
             if (!$primaria) {
-                self::error("La tabla «{$nombre}» necesita una clave primaria");
+                self::error(texto('errores.modelo.sin_primaria', ['tabla' => $nombre]));
             }
             foreach ($columnas as $columna) {
                 if ($columna['auto'] && !in_array($columna['nombre'], $primaria, true)) {
-                    self::error("En «{$nombre}», AUTO_INCREMENT solo se admite en la clave primaria");
+                    self::error(texto('errores.modelo.auto_primaria', ['tabla' => $nombre]));
                 }
             }
             $normalizado[] = [
                 'nombre' => $nombre,
                 'columnas' => array_values($columnas),
                 'clave_primaria' => $primaria,
-                'unicos' => array_map(fn($u) => $existeColumna($u, 'Un índice único'), (array) ($tabla['unicos'] ?? [])),
+                'unicos' => array_map(fn($u) => $existeColumna($u, 'errores.modelo.que_unico'), (array) ($tabla['unicos'] ?? [])),
                 'indices' => array_map(fn($i) => [
-                    'nombre' => self::identificadorValido($i['nombre'] ?? '') ? $i['nombre'] : self::error("Índice sin nombre válido en «{$nombre}»"),
-                    'columnas' => $existeColumna($i['columnas'] ?? [], 'Un índice'),
+                    'nombre' => self::identificadorValido($i['nombre'] ?? '') ? $i['nombre'] : self::error(texto('errores.modelo.indice_sin_nombre', ['tabla' => $nombre])),
+                    'columnas' => $existeColumna($i['columnas'] ?? [], 'errores.modelo.que_indice'),
                 ], (array) ($tabla['indices'] ?? [])),
                 'foraneas' => $tabla['foraneas'] ?? [],
             ];
@@ -102,19 +109,24 @@ class ModeloDatos
                 $destino = $foranea['tabla'] ?? '';
                 $referencia = $foranea['referencia'] ?? '';
                 if (!in_array($columna, array_column($tabla['columnas'], 'nombre'), true)) {
-                    self::error("Clave foránea de «{$tabla['nombre']}» sobre una columna que no existe: «{$columna}»");
+                    self::error(texto('errores.modelo.foranea_columna', ['tabla' => $tabla['nombre'], 'columna' => $columna]));
                 }
                 if (!isset($indice[$destino]) || !in_array($referencia, array_column($indice[$destino]['columnas'], 'nombre'), true)) {
-                    self::error("La clave foránea «{$tabla['nombre']}.{$columna}» apunta a «{$destino}.{$referencia}», que no existe");
+                    self::error(texto('errores.modelo.foranea_destino', [
+                        'tabla' => $tabla['nombre'],
+                        'columna' => $columna,
+                        'destino' => $destino,
+                        'referencia' => $referencia,
+                    ]));
                 }
                 $alBorrar = strtoupper($foranea['al_borrar'] ?? 'RESTRICT');
                 $alActualizar = strtoupper($foranea['al_actualizar'] ?? 'RESTRICT');
                 if (!in_array($alBorrar, self::ACCIONES_FK, true) || !in_array($alActualizar, self::ACCIONES_FK, true)) {
-                    self::error("Acción ON DELETE/ON UPDATE no válida en «{$tabla['nombre']}.{$columna}»");
+                    self::error(texto('errores.modelo.foranea_accion', ['tabla' => $tabla['nombre'], 'columna' => $columna]));
                 }
                 $nombreFk = $foranea['nombre'] ?? null;
                 if ($nombreFk !== null && $nombreFk !== '' && !self::identificadorValido($nombreFk)) {
-                    self::error("Nombre de clave foránea no válido: «{$nombreFk}»");
+                    self::error(texto('errores.modelo.foranea_nombre', ['nombre' => $nombreFk]));
                 }
                 $foraneas[] = ['columna' => $columna, 'tabla' => $destino, 'referencia' => $referencia,
                     'al_borrar' => $alBorrar, 'al_actualizar' => $alActualizar, 'nombre' => $nombreFk ?: null];
@@ -129,11 +141,11 @@ class ModeloDatos
     {
         $nombre = $columna['nombre'] ?? '';
         if (!self::identificadorValido($nombre)) {
-            self::error("Nombre de columna no válido en «{$tabla}»: «{$nombre}»");
+            self::error(texto('errores.modelo.columna_no_valida', ['tabla' => $tabla, 'columna' => $nombre]));
         }
         $tipo = strtoupper((string) ($columna['tipo'] ?? ''));
         if (!in_array($tipo, self::TIPOS, true)) {
-            self::error("Tipo no válido en «{$tabla}.{$nombre}»: «{$tipo}»");
+            self::error(texto('errores.modelo.tipo_no_valido', ['tabla' => $tabla, 'columna' => $nombre, 'tipo' => $tipo]));
         }
         $resultado = [
             'nombre' => $nombre,
@@ -146,7 +158,7 @@ class ModeloDatos
         if (in_array($tipo, ['VARCHAR', 'CHAR'], true)) {
             $longitud = (int) ($columna['longitud'] ?? 0);
             if ($longitud < 1 || $longitud > ($tipo === 'CHAR' ? 255 : 16383)) {
-                self::error("Longitud no válida en «{$tabla}.{$nombre}»");
+                self::error(texto('errores.modelo.longitud', ['tabla' => $tabla, 'columna' => $nombre]));
             }
             $resultado['longitud'] = $longitud;
         }
@@ -154,7 +166,7 @@ class ModeloDatos
             $precision = (int) ($columna['precision'] ?? 10);
             $escala = (int) ($columna['escala'] ?? 2);
             if ($precision < 1 || $precision > 65 || $escala < 0 || $escala > 30 || $escala > $precision) {
-                self::error("Precisión o escala no válidas en «{$tabla}.{$nombre}»");
+                self::error(texto('errores.modelo.precision', ['tabla' => $tabla, 'columna' => $nombre]));
             }
             $resultado['precision'] = $precision;
             $resultado['escala'] = $escala;
@@ -162,15 +174,15 @@ class ModeloDatos
         if ($tipo === 'ENUM') {
             $valores = array_values(array_filter(array_map('strval', (array) ($columna['valores'] ?? [])), fn($v) => $v !== ''));
             if (!$valores) {
-                self::error("El ENUM «{$tabla}.{$nombre}» necesita valores");
+                self::error(texto('errores.modelo.enum', ['tabla' => $tabla, 'columna' => $nombre]));
             }
             $resultado['valores'] = $valores;
         }
         if ($resultado['auto'] && !in_array($tipo, self::ENTEROS, true)) {
-            self::error("AUTO_INCREMENT solo en columnas enteras («{$tabla}.{$nombre}»)");
+            self::error(texto('errores.modelo.auto_entero', ['tabla' => $tabla, 'columna' => $nombre]));
         }
         if ($resultado['defecto'] === 'CURRENT_TIMESTAMP' && $tipo !== 'DATETIME') {
-            self::error("CURRENT_TIMESTAMP solo como valor por defecto de DATETIME («{$tabla}.{$nombre}»)");
+            self::error(texto('errores.modelo.current_timestamp', ['tabla' => $tabla, 'columna' => $nombre]));
         }
         return $resultado;
     }
@@ -375,7 +387,10 @@ class ModeloDatos
             // ON UPDATE / ON DELETE de las claves foráneas sí se admiten.
             $limpia = preg_replace('/\bON\s+(UPDATE|DELETE)\b/i', '', $sinCadenas);
             if (preg_match('/\b(DROP|GRANT|REVOKE|LOAD|OUTFILE|DUMPFILE|DELETE|UPDATE|TRUNCATE|RENAME|CALL|PROCEDURE|FUNCTION|TRIGGER|EVENT|USER|SHUTDOWN|HANDLER|PREPARE|EXECUTE|DELIMITER)\b/i', $limpia, $peligrosa)) {
-                self::error('Sentencia no permitida (contiene ' . strtoupper($peligrosa[1]) . '): ' . self::resumen($sentencia));
+                self::error(texto('errores.modelo.sentencia_peligrosa', [
+                    'palabra' => strtoupper($peligrosa[1]),
+                    'sentencia' => self::resumen($sentencia),
+                ]));
             }
         }
         if (preg_match('/^(CREATE\s+DATABASE|USE)\b/i', $sentencia)) {
@@ -384,7 +399,7 @@ class ModeloDatos
         if (preg_match('/^(CREATE\s+TABLE|INSERT\s+(IGNORE\s+)?INTO|ALTER\s+TABLE\s+\S+\s+ADD)\b/i', $sentencia)) {
             return 'ejecutar';
         }
-        self::error('Solo se admiten CREATE TABLE, INSERT y ALTER TABLE … ADD: ' . self::resumen($sentencia));
+        self::error(texto('errores.modelo.sentencia_no_admitida', ['sentencia' => self::resumen($sentencia)]));
     }
 
     private static function resumen(string $sentencia): string

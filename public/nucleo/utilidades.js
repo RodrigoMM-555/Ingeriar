@@ -42,7 +42,7 @@ class IngeriarUtilidades {
     }
 
     // Pide la miniatura de «url» para «contenedor». «sinVista»: texto si no se puede generar.
-    encolarMiniatura(url, contenedor, nombre, sinVista = "Sin vista previa") {
+    encolarMiniatura(url, contenedor, nombre, sinVista = idioma.texto("comun.sin_vista_previa")) {
         // El Web Worker resuelve las rutas relativas desde su propia carpeta (nucleo/),
         // así que se le pasa la dirección completa.
         const tarea = {url: new URL(url, document.baseURI).href, contenedor, nombre, sinVista};
@@ -115,6 +115,16 @@ class IngeriarUtilidades {
     }
 
     // Nombres de los cargos del usuario actual, por ejemplo «Monitor · Tesorería».
+    // E-36: nombres visibles de lo que viene de la base de datos. Si hay traducción en el
+    // fichero de idioma se usa; si no (una tabla o columna nueva), el nombre capitalizado.
+    nombreTabla(tabla) {
+        return idioma.textoOpcional("tablas." + tabla, this.capitalizar(tabla));
+    }
+
+    nombreCampo(campo) {
+        return idioma.textoOpcional("campos." + campo, this.capitalizar(campo));
+    }
+
     nombreCargos(usuario) {
         return (usuario?.roles || []).map((rol) => rol.nombre).join(" · ");
     }
@@ -163,7 +173,7 @@ class IngeriarUtilidades {
                 this.comprobarSesion(respuesta, datos);
                 if (!respuesta.ok) {
                     throw new Error(
-                        datos.error || "No se pudo obtener la información"
+                        datos.error || idioma.texto("comun.error_obtener")
                     );
                 }
                 return datos;
@@ -180,7 +190,7 @@ class IngeriarUtilidades {
                 this.comprobarSesion(respuesta, resultado);
                 if (!respuesta.ok || resultado.error) {
                     throw new Error(
-                        resultado.error || "No se pudo completar la operación"
+                        resultado.error || idioma.texto("comun.error_operacion")
                     );
                 }
                 return resultado;
@@ -194,7 +204,7 @@ class IngeriarUtilidades {
         return fetch(url, {method: "POST", body: datos}).then((respuesta) => respuesta.ok
             ? respuesta.json()
             : respuesta.text().then((mensaje) => {
-                throw new Error(mensaje || "No se pudo entregar el archivo");
+                throw new Error(mensaje || idioma.texto("comun.error_entregar"));
             }));
     }
 
@@ -208,7 +218,7 @@ class IngeriarUtilidades {
                 this.comprobarSesion(respuesta, resultado);
                 if (!respuesta.ok || resultado.error) {
                     throw new Error(
-                        resultado.error || "No se pudo completar la operación"
+                        resultado.error || idioma.texto("comun.error_operacion")
                     );
                 }
                 return resultado;
@@ -229,12 +239,12 @@ class IngeriarUtilidades {
     // Pie de un apartado de Configuración con su botón Guardar (E-18). Marca el apartado
     // al cambiar algo («Cambios sin guardar») y lo desmarca al guardar. Los campos dentro de
     // un elemento con data-sin-cambios (por ejemplo, el alta de un cargo) no cuentan.
-    crearAccionesGuardar(caja, alGuardar, texto = "Guardar") {
+    crearAccionesGuardar(caja, alGuardar, texto = idioma.texto("comun.guardar")) {
         const acciones = document.createElement("div");
         acciones.className = "acciones-caja";
         const aviso = document.createElement("span");
         aviso.className = "aviso-cambios";
-        aviso.textContent = "Cambios sin guardar";
+        aviso.textContent = idioma.texto("comun.cambios_sin_guardar");
         aviso.hidden = true;
         const boton = document.createElement("button");
         boton.type = "button";

@@ -2,21 +2,22 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>Ingeriar | Acceso</title>
-    <link rel="stylesheet" href="estilo.css?v=20261210g">
+    <title data-texto="login.titulo_pagina"></title>
+    <link rel="stylesheet" href="estilo.css?v=20261216j">
 </head>
 <body>
     <main class="pantalla-login">
         <form id="formulario-login" class="formulario-login vista-superficie">
-            <h1>Acceso a Ingeriar</h1>
-            <label for="email">Email</label>
+            <h1 data-texto="login.titulo"></h1>
+            <label for="email" data-texto="login.email"></label>
             <input id="email" name="email" type="email" required autocomplete="username">
-            <label for="contrasena">Contraseña</label>
+            <label for="contrasena" data-texto="login.contrasena"></label>
             <input id="contrasena" name="contrasena" type="password" required autocomplete="current-password">
-            <button class="boton boton-crear" type="submit">Entrar</button>
+            <button class="boton boton-crear" type="submit" data-texto="login.entrar"></button>
             <p id="error-login" class="error-login" role="alert" hidden></p>
         </form>
     </main>
-    <script src="login.js?v=20261210g"></script>
+    <script src="nucleo/idioma.js?v=20261216c"></script>
+    <script src="login.js?v=20261216b"></script>
 </body>
 </html>

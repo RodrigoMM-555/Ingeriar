@@ -784,7 +784,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   salen en el idioma elegido; un tutor entra en Configuración, ve solo «Mis preferencias» y recibe un 403 si intenta
   guardar la configuración del grupo; una prueba comprueba que los tres ficheros tienen las mismas claves y variables; las vistas
   no se descolocan con los textos más largos, tampoco en móvil (E-25).
-- Estado: pendiente (partes 1 y 2)
+- Estado: parte 1 hecha (rama `feat/E-36-idiomas-parte1`, actualizado el 2026-12-16); parte 2 pendiente.
 
 ## E-37 · Política de privacidad y su aceptación
 - Requisitos: RNF-03, RF-01, RF-04, RF-07. Pedido por el usuario el 2026-12-14. Apartados de la memoria afectados: 2.6 (RNF-03) y

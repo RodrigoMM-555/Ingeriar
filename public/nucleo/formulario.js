@@ -46,9 +46,14 @@ class IngeriarFormulario {
                         columna.name === "seccion")
             );
             this.contenedor.innerHTML = "";
-            this.contenedor.appendChild(this.utilidades.crearCabeceraModal(registro === null
-                ? "Nuevo " + this.utilidades.capitalizar(this.tabla)
-                : "Editar " + this.utilidades.capitalizar(this.tabla)));
+            // Título propio por tabla («Nuevo educando», «Nueva factura»): el nombre de la tabla
+            // va en plural y cada idioma concuerda el género a su manera. Si una tabla no lo
+            // tiene, se usa el general con el nombre de la tabla.
+            const accion = registro === null ? "nuevo" : "editar";
+            this.contenedor.appendChild(this.utilidades.crearCabeceraModal(idioma.textoOpcional(
+                "formulario." + accion + "_" + this.tabla,
+                idioma.texto("formulario." + accion, {tabla: this.utilidades.nombreTabla(this.tabla)})
+            )));
 
             this.formulario = document.createElement("form");
             this.formulario.className =
@@ -66,11 +71,11 @@ class IngeriarFormulario {
             acciones.className = "acciones-formulario";
             let guardar = document.createElement("button");
             guardar.type = "submit";
-            guardar.textContent = "Guardar";
+            guardar.textContent = idioma.texto("comun.guardar");
             guardar.className = "boton boton-crear";
             let cancelar = document.createElement("button");
             cancelar.type = "button";
-            cancelar.textContent = "Cancelar";
+            cancelar.textContent = idioma.texto("comun.cancelar");
             cancelar.className = "boton boton-cancelar";
             cancelar.onclick = () => this.cerrar();
             acciones.append(guardar, cancelar);
@@ -123,13 +128,19 @@ class IngeriarFormulario {
             const datos = tipoActual();
             if (apertura) {
                 apertura.min = "0";
-                apertura.placeholder = "Según el tipo: " + (datos.apertura_dias == null
-                    ? "siempre abierto" : datos.apertura_dias + " días antes");
+                apertura.placeholder = idioma.texto("formulario.segun_tipo", {
+                    valor: datos.apertura_dias == null
+                        ? idioma.texto("formulario.siempre_abierto")
+                        : idioma.texto("formulario.dias_antes", {n: datos.apertura_dias})
+                });
             }
             if (cierre) {
                 cierre.min = "0";
-                cierre.placeholder = "Según el tipo: " + (datos.cierre_horas == null
-                    ? "hasta que termina" : datos.cierre_horas + " horas antes");
+                cierre.placeholder = idioma.texto("formulario.segun_tipo", {
+                    valor: datos.cierre_horas == null
+                        ? idioma.texto("formulario.hasta_que_termina")
+                        : idioma.texto("formulario.horas_antes", {n: datos.cierre_horas})
+                });
             }
         };
         // Horario: al crear, el inicio toma la hora del tipo y el fin el mismo día a su hora,
@@ -217,32 +228,19 @@ class IngeriarFormulario {
         let instancia = this.plantilla(columna).content.cloneNode(true);
         let etiqueta = instancia.querySelector("label");
         let control = instancia.querySelector("input, select");
-        // Nombres claros para el plazo de respuesta del evento (E-18) y para los datos
-        // personales (E-24), que con capitalizar() perderían las tildes.
-        const etiquetasEvento = {
-            apertura_dias: "Abrir respuestas (días antes)",
-            cierre_horas: "Cerrar respuestas (horas antes)"
-        };
-        const etiquetasCampos = {
-            DNI: "DNI",
-            direccion: "Dirección",
-            codigo_postal: "Código postal",
-            naz: "Fecha de nacimiento"
-        };
-        etiqueta.textContent = this.tabla === "eventos" && etiquetasEvento[columna.name]
-            ? etiquetasEvento[columna.name]
-            : etiquetasCampos[columna.name] || this.utilidades.capitalizar(columna.name);
+        // E-36: el nombre del campo sale de «campos» en el fichero de idioma.
+        etiqueta.textContent = this.utilidades.nombreCampo(columna.name);
         control.name = columna.name;
         control.required = columna.required;
         // E-24: el código postal y el DNI se comprueban en el servidor; aquí solo se orienta.
         if (columna.name === "codigo_postal") {
             control.pattern = "[0-9]{5}";
             control.inputMode = "numeric";
-            control.title = "5 números";
+            control.title = idioma.texto("formulario.codigo_postal_ayuda");
         }
         if (this.tabla === "usuarios" && columna.name === "DNI") {
             control.pattern = "([0-9]{8}|[XYZxyz][0-9]{7})[A-Za-z]";
-            control.title = "8 números y una letra, o un NIE (X, Y o Z, 7 números y una letra)";
+            control.title = idioma.texto("formulario.dni_ayuda");
         }
 
         let limite = this.utilidades.limiteTexto(columna.type);
@@ -269,8 +267,8 @@ class IngeriarFormulario {
             control.minLength = minima;
             control.required = registro === null;
             control.placeholder = registro === null
-                ? "Mínimo " + minima + " caracteres, con un número o símbolo"
-                : "Dejar vacía para no cambiarla";
+                ? idioma.texto("formulario.contrasena_nueva", {n: minima})
+                : idioma.texto("formulario.contrasena_mantener");
             return Promise.resolve(instancia);
         }
 
@@ -300,8 +298,8 @@ class IngeriarFormulario {
                     valor: "",
                     etiqueta: this.tabla === "eventos" &&
                         columna.name === "seccion"
-                        ? "Todas"
-                        : "-- Sin asignar --"
+                        ? idioma.texto("formulario.todas")
+                        : idioma.texto("formulario.sin_asignar")
                 });
             }
 
@@ -327,13 +325,13 @@ class IngeriarFormulario {
         const grupo = document.createElement("fieldset");
         grupo.className = "campo campo-si-no";
         const leyenda = document.createElement("legend");
-        leyenda.textContent = this.utilidades.capitalizar(columna.name);
+        leyenda.textContent = this.utilidades.nombreCampo(columna.name);
         grupo.appendChild(leyenda);
         const valorActual = registro?.[columna.name] ?? columna.defaultValue;
         const marcado = ["1", 1, true, "true"].includes(valorActual) ? "1" : "0";
         const opciones = document.createElement("div");
         opciones.className = "opciones-si-no";
-        [["1", "Sí"], ["0", "No"]].forEach(([valor, texto]) => {
+        [["1", idioma.texto("comun.si")], ["0", idioma.texto("comun.no")]].forEach(([valor, texto]) => {
             const etiqueta = document.createElement("label");
             const control = document.createElement("input");
             control.type = "radio";
@@ -348,6 +346,8 @@ class IngeriarFormulario {
         return grupo;
     }
 
+    // Nombre visible de un valor de una lista (ENUM). Se guarda en la base tal cual; solo se
+    // traduce cómo se muestra, con «valores.<columna>.<valor>» en el fichero de idioma (E-36).
     etiquetaOpcion(columna, valor) {
         if (
             (this.tabla === "eventos" && columna.name === "tipo") ||
@@ -368,7 +368,7 @@ class IngeriarFormulario {
                 }
             }
         }
-        return this.utilidades.capitalizar(valor);
+        return idioma.textoOpcional("valores." + columna.name + "." + valor, this.utilidades.capitalizar(valor));
     }
 
     crearControlSecciones(registro) {
@@ -379,13 +379,13 @@ class IngeriarFormulario {
             ).filter((seccion) => Number(seccion.activo) === 1 ||
                 seccion.activo === true);
         } catch (error) {
-            throw new Error("No se pudieron cargar las secciones");
+            throw new Error(idioma.texto("formulario.error_secciones"));
         }
         const convocadas = new Set(registro?.convocatorias || []);
         const grupo = document.createElement("fieldset");
         grupo.className = "campo campo-secciones";
         const leyenda = document.createElement("legend");
-        leyenda.textContent = "Secciones convocadas";
+        leyenda.textContent = idioma.texto("formulario.secciones_convocadas");
         grupo.appendChild(leyenda);
 
         const todas = document.createElement("label");
@@ -394,7 +394,7 @@ class IngeriarFormulario {
         todasControl.type = "checkbox";
         todasControl.name = "convocatorias_todas";
         todasControl.checked = registro === null || convocadas.size === 0;
-        todas.append(todasControl, " Todas las secciones");
+        todas.append(todasControl, " " + idioma.texto("formulario.todas_secciones"));
         grupo.appendChild(todas);
 
         const convocadasNoActivas = Array.from(convocadas)
@@ -403,7 +403,7 @@ class IngeriarFormulario {
             ))
             .map((codigo) => ({
                 codigo,
-                nombre: codigo + " (sección archivada)",
+                nombre: idioma.texto("formulario.seccion_archivada", {codigo}),
                 activo: false
             }));
         [...secciones, ...convocadasNoActivas].forEach((seccion) => {
@@ -468,14 +468,12 @@ class IngeriarFormulario {
             const grupo = document.createElement("fieldset");
             grupo.className = "campo campo-educandos";
             const leyenda = document.createElement("legend");
-            leyenda.textContent = "Educandos relacionados";
+            leyenda.textContent = idioma.texto("formulario.educandos_relacionados");
             const lista = document.createElement("div");
             lista.className = "lista-vinculos";
             const relaciones = [
-                ["", "-- Relación sin indicar --"],
-                ["madre", "Madre"],
-                ["padre", "Padre"],
-                ["tutor_legal", "Tutor legal"]
+                ["", idioma.texto("formulario.relacion_sin_indicar")],
+                ...["madre", "padre", "tutor_legal"].map((relacion) => [relacion, idioma.texto("relaciones." + relacion)])
             ];
             const crearSelect = (opciones, valor, nombre, etiqueta) => {
                 const control = document.createElement("select");
@@ -491,7 +489,7 @@ class IngeriarFormulario {
                 return control;
             };
             const opcionesEducando = [
-                ["", "-- Elige un educando --"],
+                ["", idioma.texto("formulario.elige_educando")],
                 ...educandos.map((educando) => [
                     String(educando.id),
                     this.etiquetaRelacion(educando)
@@ -503,12 +501,12 @@ class IngeriarFormulario {
                 const quitar = document.createElement("button");
                 quitar.type = "button";
                 quitar.className = "boton boton-borrar";
-                quitar.textContent = "Quitar";
+                quitar.textContent = idioma.texto("formulario.quitar");
                 quitar.onclick = () => fila.remove();
                 fila.append(
                     crearSelect(opcionesEducando, vinculo ? String(vinculo.id) : "",
-                        "vinculo_educando", "Educando"),
-                    crearSelect(relaciones, vinculo?.relacion, "vinculo_relacion", "Relación"),
+                        "vinculo_educando", idioma.texto("formulario.educando")),
+                    crearSelect(relaciones, vinculo?.relacion, "vinculo_relacion", idioma.texto("formulario.relacion")),
                     quitar
                 );
                 lista.appendChild(fila);
@@ -518,7 +516,7 @@ class IngeriarFormulario {
             const anadir = document.createElement("button");
             anadir.type = "button";
             anadir.className = "boton boton-crear";
-            anadir.textContent = "+ Añadir educando";
+            anadir.textContent = idioma.texto("formulario.anadir_educando");
             anadir.onclick = () => anadirFila().querySelector("select").focus();
             grupo.append(leyenda, lista, anadir);
             this.controlEducandos = grupo;
@@ -535,7 +533,7 @@ class IngeriarFormulario {
                 const grupo = document.createElement("fieldset");
                 grupo.className = "campo campo-cargos";
                 const leyenda = document.createElement("legend");
-                leyenda.textContent = "Cargos";
+                leyenda.textContent = idioma.texto("formulario.cargos");
                 grupo.appendChild(leyenda);
 
                 const crearOpcion = (rol, tipo) => {
@@ -560,7 +558,7 @@ class IngeriarFormulario {
                 const adicionales = activos.filter((rol) => !rol.basico);
                 if (adicionales.length > 0) {
                     const titulo = document.createElement("small");
-                    titulo.textContent = "Cargos adicionales (opcionales)";
+                    titulo.textContent = idioma.texto("formulario.cargos_adicionales");
                     const lista = document.createElement("div");
                     lista.className = "lista-cargos";
                     adicionales.forEach((rol) => lista.appendChild(crearOpcion(rol, "checkbox")));
@@ -651,7 +649,7 @@ class IngeriarFormulario {
                 relacion: fila.querySelector('[name="vinculo_relacion"]').value || null
             })).filter((vinculo) => vinculo.id > 0);
             if (new Set(vinculos.map((vinculo) => vinculo.id)).size !== vinculos.length) {
-                alert("Un educando aparece dos veces en Educandos relacionados.");
+                alert(idioma.texto("formulario.educando_repetido"));
                 return Promise.resolve();
             }
             datos.educandos_relacionados = vinculos;
@@ -666,7 +664,7 @@ class IngeriarFormulario {
                 )
             ).filter((control) => control.checked);
             if (!todas && seleccionadas.length === 0) {
-                alert("Selecciona al menos una sección o marca Todas.");
+                alert(idioma.texto("formulario.elige_seccion"));
                 return Promise.resolve();
             }
             datos.convocatorias = todas

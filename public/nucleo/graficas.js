@@ -28,15 +28,12 @@ class DarkorangeGraficas {
         }
 
         const datos = valores.map((valor, indice) => ({
-            label: String(etiquetas[indice] ?? `Elemento ${indice + 1}`),
+            label: String(etiquetas[indice] ?? idioma.texto("graficas.elemento", {n: indice + 1})),
             valor: Math.max(0, Number(valor) || 0)
         }));
 
         if (!datos.length || !datos.some((dato) => dato.valor)) {
-            elemento.insertAdjacentHTML(
-                "beforeend",
-                '<p class="vacio">Sin datos para representar</p>'
-            );
+            elemento.appendChild(this.crearAvisoSinDatos());
             return;
         }
 
@@ -75,11 +72,12 @@ class DarkorangeGraficas {
         const total = grupos.reduce((suma, grupo) =>
             suma + grupo.valores.reduce((parcial, valor) => parcial + valor, 0), 0);
         if (!total) {
-            elemento.insertAdjacentHTML("beforeend", '<p class="vacio">Sin datos para representar</p>');
+            elemento.appendChild(this.crearAvisoSinDatos());
             return;
         }
 
-        const svg = this.crearNodo("svg", {viewBox: "0 0 320 320", role: "img", "aria-label": textoCentro || "Gráfica"});
+        const svg = this.crearNodo("svg", {viewBox: "0 0 320 320", role: "img",
+            "aria-label": textoCentro || idioma.texto("graficas.grafica")});
         svg.classList.add("grafica-svg", "grafica-agrupada");
         const tooltip = this.obtenerTooltip();
         const centro = 160;
@@ -120,7 +118,8 @@ class DarkorangeGraficas {
             grupo.valores.forEach((valor, indice) => {
                 const amplitud = valor / total * Math.PI * 2;
                 sector(152, 104, anguloParte, amplitud, grupo.tonos[indice],
-                    {label: grupo.nombre + " · " + etiquetas[indice], valor}, totalGrupo, indiceGrupo);
+                    {label: idioma.texto("graficas.parte", {grupo: grupo.nombre, parte: etiquetas[indice]}), valor},
+                    totalGrupo, indiceGrupo);
                 anguloParte += amplitud;
             });
             angulo += amplitudGrupo;
@@ -137,7 +136,7 @@ class DarkorangeGraficas {
         const tabla = document.createElement("table");
         tabla.className = "tabla-grafica-agrupada";
         const cabecera = document.createElement("tr");
-        ["", ...etiquetas, "Total"].forEach((texto) => {
+        ["", ...etiquetas, idioma.texto("graficas.total")].forEach((texto) => {
             const celda = document.createElement("th");
             celda.textContent = texto;
             cabecera.appendChild(celda);
@@ -156,7 +155,7 @@ class DarkorangeGraficas {
                 const boton = document.createElement("button");
                 boton.type = "button";
                 boton.className = "boton-grupo-grafica";
-                boton.title = "Ver el detalle de " + grupo.nombre;
+                boton.title = idioma.texto("graficas.ver_detalle", {nombre: grupo.nombre});
                 boton.append(muestra, grupo.nombre);
                 boton.onclick = () => alElegir(indiceGrupo);
                 nombre.appendChild(boton);
@@ -188,7 +187,8 @@ class DarkorangeGraficas {
     // centro. Devuelve el SVG (lo coloca quien lo llama).
     static crearAnilloSimple(partes, textoCentro = "") {
         const total = partes.reduce((suma, parte) => suma + parte.valor, 0);
-        const svg = this.crearNodo("svg", {viewBox: "0 0 320 320", role: "img", "aria-label": textoCentro || "Gráfica"});
+        const svg = this.crearNodo("svg", {viewBox: "0 0 320 320", role: "img",
+            "aria-label": textoCentro || idioma.texto("graficas.grafica")});
         svg.classList.add("grafica-svg", "grafica-agrupada");
         const tooltip = this.obtenerTooltip();
         const centro = 160;
@@ -221,6 +221,14 @@ class DarkorangeGraficas {
         leyenda.textContent = textoCentro;
         svg.append(numero, leyenda);
         return svg;
+    }
+
+    // Aviso de gráfica vacía.
+    static crearAvisoSinDatos() {
+        const aviso = document.createElement("p");
+        aviso.className = "vacio";
+        aviso.textContent = idioma.texto("graficas.sin_datos");
+        return aviso;
     }
 
     static crearSvg(tipo, titulo) {
@@ -262,13 +270,17 @@ class DarkorangeGraficas {
 
     static activarTooltip(figura, dato, total, tooltip) {
         figura.addEventListener("mousemove", (evento) => {
-            const numero = new Intl.NumberFormat("es-ES", {
-                maximumFractionDigits: 2
-            }).format(dato.valor);
-            const porcentaje = (dato.valor / total * 100).toFixed(1);
+            const numero = idioma.numero(dato.valor, {maximumFractionDigits: 2});
+            const porcentaje = idioma.numero(dato.valor / total * 100, {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1
+            });
 
-            tooltip.textContent =
-                `${dato.label}: ${numero} (${porcentaje}%)`;
+            tooltip.textContent = idioma.texto("graficas.tooltip", {
+                etiqueta: dato.label,
+                numero,
+                porcentaje
+            });
             tooltip.style.display = "block";
             tooltip.style.left = Math.min(
                 evento.clientX + 12,
@@ -338,9 +350,9 @@ class DarkorangeGraficas {
                 fill: "#333"
             });
 
-            texto.textContent = new Intl.NumberFormat("es-ES", {
+            texto.textContent = idioma.numero(total, {
                 notation: total > 9999 ? "compact" : "standard"
-            }).format(total);
+            });
             svg.appendChild(texto);
         }
 

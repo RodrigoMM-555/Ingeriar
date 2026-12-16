@@ -3,16 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Instalador de Ingeriar</title>
-    <link rel="stylesheet" href="estilo.css?v=20261210g">
+    <title data-texto="instalador.titulo"></title>
+    <link rel="stylesheet" href="estilo.css?v=20261216j">
 </head>
 <body class="pagina-instalador">
     <main class="instalador">
-        <h1>Instalador de Ingeriar</h1>
-        <p id="estado-instalador">Comprobando el estado de la instalación…</p>
-        <ol class="pasos-instalador" id="pasos-instalador" aria-label="Pasos de la instalación"></ol>
+        <h1 data-texto="instalador.titulo"></h1>
+        <p id="estado-instalador" data-texto="instalador.comprobando"></p>
+        <ol class="pasos-instalador" id="pasos-instalador" data-texto-aria-label="instalador.pasos_aria"></ol>
         <section id="paso-instalador" class="vista-superficie paso-instalador" aria-live="polite"></section>
     </main>
-    <script src="instalador.js?v=20261118r"></script>
+    <script src="nucleo/idioma.js?v=20261216c"></script>
+    <script src="instalador.js?v=20261216k"></script>
 </body>
 </html>

@@ -78,14 +78,14 @@ function exigirUsuario(PDO $db): array
     if ($minutos > 0 && time() - $ultima > $minutos * 60) {
         $_SESSION = [];
         session_destroy();
-        responder(['error' => 'La sesión se ha cerrado por inactividad', 'sesion_caducada' => true], 401);
+        responder(['error' => texto('errores.sesion.caducada'), 'sesion_caducada' => true], 401);
     }
     $_SESSION['ultima_actividad'] = time();
     $usuario = cargarPermisosUsuario($db, (int) $sesion['id']);
     if ($usuario === null) {
         $_SESSION = [];
         session_destroy();
-        responder(['error' => 'No autenticado'], 401);
+        responder(['error' => texto('errores.comun.no_autenticado')], 401);
     }
     $_SESSION['usuario'] = $usuario;
     return $usuario;
@@ -112,7 +112,7 @@ function tieneAlgunPermiso(array $codigos): bool
 function exigirPermiso(string ...$codigos): void
 {
     if (!tieneAlgunPermiso($codigos)) {
-        responder(['error' => 'No tienes permisos para esta operación'], 403);
+        responder(['error' => texto('errores.comun.sin_permisos')], 403);
     }
 }
 
@@ -150,18 +150,18 @@ function validarRolesUsuario(PDO $db, array $codigos): ?string
 {
     $codigos = array_values(array_unique(array_map('strval', $codigos)));
     if (!$codigos) {
-        return 'El usuario debe tener un cargo básico';
+        return texto('errores.cargos.sin_basico');
     }
     $marcas = implode(',', array_fill(0, count($codigos), '?'));
     $stmt = $db->prepare("SELECT codigo, basico FROM roles WHERE activo = 1 AND codigo IN ({$marcas})");
     $stmt->execute($codigos);
     $encontrados = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
     if (count($encontrados) !== count($codigos)) {
-        return 'Algún cargo no existe o está desactivado';
+        return texto('errores.cargos.no_existe');
     }
     $basicos = count(array_filter($encontrados, fn($basico) => (bool) $basico));
     if ($basicos !== 1) {
-        return 'El usuario debe tener exactamente un cargo básico (administrador, monitor o tutor)';
+        return texto('errores.cargos.un_basico');
     }
     return null;
 }
