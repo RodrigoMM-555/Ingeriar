@@ -1639,7 +1639,7 @@ switch ($ruta) {
             'columnas' => $columnas,
             'registros' => $registros,
             'primaryKey' => $clavePrimaria,
-        ] + ($tabla === 'educandos' ? ['permisos_educando' => PermisoEducando::NOMBRES] : []));
+        ] + ($tabla === 'educandos' ? ['permisos_educando' => PermisoEducando::nombres()] : []));
 
     case 'columnas':
         $tabla = $_GET['tabla'] ?? '';

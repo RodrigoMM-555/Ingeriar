@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Modelo.php';
+require_once __DIR__ . '/../idioma/idioma.php';
 require_once __DIR__ . '/../auth/permisos.php';
 
 // Factura (tabla facturas, E-05) con sus reglas: quién la ve, quién la edita y el
@@ -54,16 +55,16 @@ class Factura extends Modelo
     public function motivoNoEditable(array $usuario): ?string
     {
         if ($this->estado === 'pagada') {
-            return 'Una factura pagada no se puede modificar';
+            return texto('errores.facturas.pagada');
         }
         if (tienePermiso('facturas.gestionar_todas')) {
             return null;
         }
         if (!$this->esDe($usuario) || !tienePermiso('facturas.subir_propias')) {
-            return 'Solo puedes modificar tus propias facturas';
+            return texto('errores.facturas.solo_propias');
         }
         if ($this->estado !== 'pendiente') {
-            return 'Solo se pueden modificar las facturas pendientes';
+            return texto('errores.facturas.solo_pendientes');
         }
         return null;
     }
@@ -72,7 +73,7 @@ class Factura extends Modelo
     public function cambiarEstado(PDO $db, string $estado, int $usuarioId): void
     {
         if (!in_array($estado, self::ESTADOS, true)) {
-            throw new InvalidArgumentException('Estado no válido');
+            throw new InvalidArgumentException(texto('errores.comun.estado_no_valido'));
         }
         $this->estado = $estado;
         $this->estadoCambiadoPor = $usuarioId;

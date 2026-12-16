@@ -1,18 +1,25 @@
 <?php
 
+require_once __DIR__ . '/../idioma/idioma.php';
+
 // Permisos de cada educando (E-20): grupos de WhatsApp, volver solo a casa, viaje en vehículo
 // privado y uso de imagen. Los anota a mano el monitor al marcar como correcto un documento
 // que los recoge: un documento correcto no quiere decir que el permiso sea un «sí», porque la
 // familia puede haber rellenado bien la circular y haber dicho que no. Vale la última revisión.
 class PermisoEducando
 {
-    // Código del permiso y nombre corto (cabecera de la tabla de educandos y panel de revisión).
-    public const NOMBRES = [
-        'whatsapp' => 'WhatsApp',
-        'volver_solo' => 'Volver solo',
-        'vehiculo' => 'Vehículo privado',
-        'imagen' => 'Imagen y vídeo',
-    ];
+    // Códigos de los permisos. El nombre corto (cabecera de la tabla de educandos y panel de
+    // revisión) está en el fichero de idioma: permisos_educando.<código> (E-36).
+    public const CODIGOS = ['whatsapp', 'volver_solo', 'vehiculo', 'imagen'];
+
+    // [código => nombre corto] en el idioma del usuario.
+    public static function nombres(): array
+    {
+        return array_combine(
+            self::CODIGOS,
+            array_map(fn(string $codigo) => texto('permisos_educando.' . $codigo), self::CODIGOS)
+        );
+    }
 
     // Permisos que recoge cada documento de inscripción. La ficha lleva las cuatro casillas;
     // cada circular específica, solo la suya. Las dos de imagen actualizan el mismo permiso.
@@ -63,7 +70,7 @@ class PermisoEducando
     {
         $guardados = self::deTodos($db, $educandoId)[$educandoId] ?? [];
         $permisos = [];
-        foreach (array_keys(self::NOMBRES) as $codigo) {
+        foreach (self::CODIGOS as $codigo) {
             $permisos[$codigo] = $guardados[$codigo] ?? ['concedido' => null, 'documento' => null, 'fecha' => null];
         }
         return $permisos;
@@ -78,7 +85,7 @@ class PermisoEducando
             $valor = $recibidos[$codigo] ?? '';
             if (!in_array($valor, ['si', 'no'], true)) {
                 throw new InvalidArgumentException(
-                    'Indica si la familia concede el permiso «' . self::NOMBRES[$codigo] . '»'
+                    texto('errores.permisos_educando.indica', ['permiso' => self::nombres()[$codigo]])
                 );
             }
             $valores[$codigo] = $valor === 'si';

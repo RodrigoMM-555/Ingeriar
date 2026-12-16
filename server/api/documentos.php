@@ -183,7 +183,7 @@ switch ($accion) {
                 // Permisos que recoge este documento y su valor actual (puede venir de otro).
                 'permisos' => array_map(fn($codigo) => [
                     'codigo' => $codigo,
-                    'nombre' => PermisoEducando::NOMBRES[$codigo],
+                    'nombre' => PermisoEducando::nombres()[$codigo],
                     'concedido' => $permisosEducando[$codigo]['concedido'],
                 ], PermisoEducando::delDocumento($fila['codigo'])),
                 'entrega' => $fila['id'] === null ? null : [

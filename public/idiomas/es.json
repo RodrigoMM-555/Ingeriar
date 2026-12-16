@@ -844,7 +844,10 @@
             "sin_imagen": "Esta factura no tiene imagen",
             "imagen_no_valida": "La imagen guardada no es válida",
             "imagen_obligatoria": "La imagen de la factura es obligatoria",
-            "no_existe": "No existe la factura"
+            "no_existe": "No existe la factura",
+            "pagada": "Una factura pagada no se puede modificar",
+            "solo_propias": "Solo puedes modificar tus propias facturas",
+            "solo_pendientes": "Solo se pueden modificar las facturas pendientes"
         },
         "galeria": {
             "no_existe": "No existe la foto",
@@ -911,6 +914,62 @@
         "copias": {
             "nombre_no_valido": "Nombre de copia no válido",
             "no_existe": "No existe esa copia"
+        },
+        "evento": {
+            "se_abren": "Las respuestas de este evento se abren el {fecha} a las {hora}",
+            "plazo_terminado": "El plazo para responder terminó el {fecha} a las {hora}"
+        },
+        "permisos_educando": {
+            "indica": "Indica si la familia concede el permiso «{permiso}»"
+        },
+        "inventario": {
+            "carpeta": "No se pudo crear la carpeta del inventario",
+            "documento_no_valido": "Nombre de documento no válido",
+            "bloqueo": "No se pudo bloquear el inventario",
+            "danado": "El fichero {nombre}.json está dañado",
+            "no_guardado": "No se pudo guardar el inventario",
+            "revisa_texto": "Revisa {campo} (obligatorio, máximo {maximo} caracteres)",
+            "cantidad": "La cantidad de {campo} debe ser un número entero entre 0 y {maximo}",
+            "campo_nombre_ubicacion": "el nombre de la ubicación",
+            "campo_ubicacion": "una ubicación",
+            "campo_nombre_material": "el nombre del material",
+            "campo_unidad": "la unidad",
+            "campo_notas": "las notas",
+            "campo_movimiento": "lo que se mueve",
+            "campo_nombre_compra": "el nombre de la compra",
+            "campo_compra": "una compra",
+            "campo_nombre_lista": "el nombre de la lista",
+            "campo_nombre": "el nombre",
+            "ubicacion_superior": "La ubicación superior no existe",
+            "ubicacion_no_existe": "La ubicación no existe",
+            "dentro_de_si": "Una ubicación no puede ir dentro de sí misma",
+            "con_ubicaciones": "La ubicación tiene otras ubicaciones dentro: muévelas o bórralas antes",
+            "con_material": "La ubicación tiene material: muévelo antes de borrarla",
+            "ubicacion_material": "Alguna ubicación del material no existe",
+            "material_no_existe": "El material no existe",
+            "origen_destino": "La ubicación de origen o de destino no existe",
+            "mismo_sitio": "El origen y el destino son la misma ubicación",
+            "cuantas": "Indica cuántas unidades se mueven",
+            "solo_hay": "En el origen solo hay {n}",
+            "material_lista": "Algún material de la lista ya no existe en el inventario",
+            "ubicacion_lista": "Alguna ubicación de la lista ya no existe",
+            "solo_hay_en": "De «{material}» solo hay {n} en «{ubicacion}»",
+            "lista_no_existe": "La lista no existe"
+        },
+        "almacenamiento": {
+            "tipo_desconocido": "Tipo de almacén desconocido: {tipo}",
+            "carpeta_tipo": "No se pudo preparar la carpeta de {tipo}",
+            "carpeta": "No se pudo preparar la carpeta {carpeta}",
+            "no_movido": "No se pudo mover {archivo}"
+        },
+        "base_datos": {
+            "sin_contrasena": "Falta INGERIAR_DB_PASSWORD. Configúrala en el VirtualHost de Apache y reinicia Apache."
         }
+    },
+    "permisos_educando": {
+        "whatsapp": "WhatsApp",
+        "volver_solo": "Volver solo",
+        "vehiculo": "Vehículo privado",
+        "imagen": "Imagen y vídeo"
     }
 }

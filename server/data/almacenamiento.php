@@ -13,17 +13,18 @@
 // scripts de línea de comandos.
 
 require_once __DIR__ . '/secciones.php';
+require_once __DIR__ . '/../idioma/idioma.php';
 
 const TIPOS_ALMACEN = ['galeria', 'facturas'];
 
 function baseAlmacen(string $tipo): string
 {
     if (!in_array($tipo, TIPOS_ALMACEN, true)) {
-        throw new InvalidArgumentException("Tipo de almacén desconocido: {$tipo}");
+        throw new InvalidArgumentException(texto('errores.almacenamiento.tipo_desconocido', ['tipo' => $tipo]));
     }
     $directorio = __DIR__ . '/../../storage/' . $tipo;
     if (!is_dir($directorio) && !mkdir($directorio, 0770, true)) {
-        throw new RuntimeException("No se pudo preparar la carpeta de {$tipo}");
+        throw new RuntimeException(texto('errores.almacenamiento.carpeta_tipo', ['tipo' => $tipo]));
     }
     return realpath($directorio);
 }
@@ -65,10 +66,10 @@ function guardarSubidoEn(string $tipo, string $carpeta, string $nombre, string $
 {
     $directorio = baseAlmacen($tipo) . DIRECTORY_SEPARATOR . $carpeta;
     if (!is_dir($directorio) && !mkdir($directorio, 0770, true)) {
-        throw new RuntimeException('No se pudo preparar la carpeta ' . $carpeta);
+        throw new RuntimeException(texto('errores.almacenamiento.carpeta', ['carpeta' => $carpeta]));
     }
     if (!move_uploaded_file($temporal, $directorio . DIRECTORY_SEPARATOR . $nombre)) {
-        throw new RuntimeException('No se pudo guardar el archivo');
+        throw new RuntimeException(texto('errores.comun.archivo_no_guardado'));
     }
     return $carpeta . '/' . $nombre;
 }
@@ -105,10 +106,10 @@ function recolocarEnAlmacen(string $tipo, string $relativa, string $carpeta): st
     }
     $destino = baseAlmacen($tipo) . DIRECTORY_SEPARATOR . $nueva;
     if (!is_dir(dirname($destino)) && !mkdir(dirname($destino), 0770, true)) {
-        throw new RuntimeException('No se pudo preparar la carpeta ' . $carpeta);
+        throw new RuntimeException(texto('errores.almacenamiento.carpeta', ['carpeta' => $carpeta]));
     }
     if (!rename($origen, $destino)) {
-        throw new RuntimeException('No se pudo mover ' . $relativa);
+        throw new RuntimeException(texto('errores.almacenamiento.no_movido', ['archivo' => $relativa]));
     }
     quitarCarpetasVacias($tipo, dirname($origen));
     return $nueva;

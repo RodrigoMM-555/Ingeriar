@@ -44,7 +44,7 @@ function textoValido($valor, string $campo, int $maximo = 100, bool $obligatorio
     $texto = trim((string) $valor);
     preg_match_all('/./su', $texto, $caracteres);
     if (($obligatorio && $texto === '') || count($caracteres[0]) > $maximo) {
-        fallar("Revisa {$campo} (obligatorio, máximo {$maximo} caracteres)");
+        fallar(texto('errores.inventario.revisa_texto', ['campo' => $campo, 'maximo' => $maximo]));
     }
     return $texto;
 }
@@ -53,7 +53,7 @@ function cantidadValida($valor, string $campo): int
 {
     $cantidad = filter_var($valor, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => CANTIDAD_MAXIMA]]);
     if ($cantidad === false) {
-        fallar("La cantidad de {$campo} debe ser un número entero entre 0 y " . CANTIDAD_MAXIMA);
+        fallar(texto('errores.inventario.cantidad', ['campo' => $campo, 'maximo' => CANTIDAD_MAXIMA]));
     }
     return $cantidad;
 }
@@ -101,21 +101,21 @@ try {
         case 'guardar_ubicacion':
             $resultado = $almacen->modificar('inventario', INVENTARIO_VACIO, function (array $inventario) use ($datos) {
                 $id = $datos['id'] ?? null;
-                $nombre = textoValido($datos['nombre'] ?? '', 'el nombre de la ubicación');
+                $nombre = textoValido($datos['nombre'] ?? '', texto('errores.inventario.campo_nombre_ubicacion'));
                 $padre = ($datos['padre'] ?? '') === '' ? null : (string) $datos['padre'];
                 $indice = porId($inventario['ubicaciones']);
                 if ($padre !== null && !isset($indice[$padre])) {
-                    fallar('La ubicación superior no existe');
+                    fallar(texto('errores.inventario.ubicacion_superior'));
                 }
                 if ($id === null) {
                     $inventario['ubicaciones'][] = ['id' => AlmacenJson::nuevoId('u'), 'nombre' => $nombre, 'padre' => $padre];
                     return $inventario;
                 }
                 if (!isset($indice[$id])) {
-                    fallar('La ubicación no existe', 404);
+                    fallar(texto('errores.inventario.ubicacion_no_existe'), 404);
                 }
                 if ($padre !== null && estaDentroDe($inventario['ubicaciones'], $padre, $id)) {
-                    fallar('Una ubicación no puede ir dentro de sí misma');
+                    fallar(texto('errores.inventario.dentro_de_si'));
                 }
                 foreach ($inventario['ubicaciones'] as &$ubicacion) {
                     if ($ubicacion['id'] === $id) {
@@ -133,13 +133,13 @@ try {
                 $id = (string) ($datos['id'] ?? '');
                 foreach ($inventario['ubicaciones'] as $ubicacion) {
                     if ($ubicacion['padre'] === $id) {
-                        fallar('La ubicación tiene otras ubicaciones dentro: muévelas o bórralas antes', 409);
+                        fallar(texto('errores.inventario.con_ubicaciones'), 409);
                     }
                 }
                 foreach ($inventario['materiales'] as $material) {
                     foreach ($material['existencias'] as $existencia) {
                         if ($existencia['ubicacion'] === $id && $existencia['cantidad'] > 0) {
-                            fallar('La ubicación tiene material: muévelo antes de borrarla', 409);
+                            fallar(texto('errores.inventario.con_material'), 409);
                         }
                     }
                 }
@@ -159,17 +159,17 @@ try {
                 foreach ((array) ($datos['existencias'] ?? []) as $existencia) {
                     $ubicacion = (string) ($existencia['ubicacion'] ?? '');
                     if (!isset($ubicaciones[$ubicacion])) {
-                        fallar('Alguna ubicación del material no existe');
+                        fallar(texto('errores.inventario.ubicacion_material'));
                     }
-                    $cantidad = cantidadValida($existencia['cantidad'] ?? '', 'una ubicación');
+                    $cantidad = cantidadValida($existencia['cantidad'] ?? '', texto('errores.inventario.campo_ubicacion'));
                     // Si la misma ubicación aparece dos veces, se suman.
                     $existencias[$ubicacion] = ($existencias[$ubicacion] ?? 0) + $cantidad;
                 }
                 $material = [
                     'id' => $id ?? AlmacenJson::nuevoId('m'),
-                    'nombre' => textoValido($datos['nombre'] ?? '', 'el nombre del material'),
-                    'unidad' => textoValido($datos['unidad'] ?? 'uds', 'la unidad', 20, false) ?: 'uds',
-                    'notas' => textoValido($datos['notas'] ?? '', 'las notas', 500, false),
+                    'nombre' => textoValido($datos['nombre'] ?? '', texto('errores.inventario.campo_nombre_material')),
+                    'unidad' => textoValido($datos['unidad'] ?? 'uds', texto('errores.inventario.campo_unidad'), 20, false) ?: 'uds',
+                    'notas' => textoValido($datos['notas'] ?? '', texto('errores.inventario.campo_notas'), 500, false),
                     'existencias' => array_map(
                         fn($ubicacion, $cantidad) => ['ubicacion' => $ubicacion, 'cantidad' => $cantidad],
                         array_keys($existencias),
@@ -181,7 +181,7 @@ try {
                     return $inventario;
                 }
                 if (!isset(porId($inventario['materiales'])[$id])) {
-                    fallar('El material no existe', 404);
+                    fallar(texto('errores.inventario.material_no_existe'), 404);
                 }
                 foreach ($inventario['materiales'] as &$existente) {
                     if ($existente['id'] === $id) {
@@ -211,16 +211,16 @@ try {
                 $materialId = (string) ($datos['material'] ?? '');
                 $origen = (string) ($datos['origen'] ?? '');
                 $destino = (string) ($datos['destino'] ?? '');
-                $cantidad = cantidadValida($datos['cantidad'] ?? '', 'lo que se mueve');
+                $cantidad = cantidadValida($datos['cantidad'] ?? '', texto('errores.inventario.campo_movimiento'));
                 $ubicaciones = porId($inventario['ubicaciones']);
                 if (!isset($ubicaciones[$origen], $ubicaciones[$destino])) {
-                    fallar('La ubicación de origen o de destino no existe', 404);
+                    fallar(texto('errores.inventario.origen_destino'), 404);
                 }
                 if ($origen === $destino) {
-                    fallar('El origen y el destino son la misma ubicación');
+                    fallar(texto('errores.inventario.mismo_sitio'));
                 }
                 if ($cantidad === 0) {
-                    fallar('Indica cuántas unidades se mueven');
+                    fallar(texto('errores.inventario.cuantas'));
                 }
                 foreach ($inventario['materiales'] as &$material) {
                     if ($material['id'] !== $materialId) {
@@ -233,7 +233,7 @@ try {
                         }
                     }
                     if ($hay < $cantidad) {
-                        fallar("En el origen solo hay {$hay}", 409);
+                        fallar(texto('errores.inventario.solo_hay', ['n' => $hay]), 409);
                     }
                     $cantidades = array_column($material['existencias'], 'cantidad', 'ubicacion');
                     $cantidades[$origen] -= $cantidad;
@@ -247,7 +247,7 @@ try {
                     }
                     return $inventario;
                 }
-                fallar('El material no existe', 404);
+                fallar(texto('errores.inventario.material_no_existe'), 404);
             });
             responder(['ok' => true, 'inventario' => $resultado]);
 
@@ -259,7 +259,7 @@ try {
             foreach ((array) ($datos['lineas'] ?? []) as $linea) {
                 $materialId = (string) ($linea['material'] ?? '');
                 if (!isset($materiales[$materialId])) {
-                    fallar('Algún material de la lista ya no existe en el inventario');
+                    fallar(texto('errores.inventario.material_lista'));
                 }
                 $material = $materiales[$materialId];
                 $stock = array_column($material['existencias'], 'cantidad', 'ubicacion');
@@ -271,12 +271,15 @@ try {
                         continue;
                     }
                     if (!isset($ubicaciones[$ubicacion])) {
-                        fallar('Alguna ubicación de la lista ya no existe');
+                        fallar(texto('errores.inventario.ubicacion_lista'));
                     }
                     // No se puede coger de un sitio más de lo que hay allí.
                     if ($cantidad > ($stock[$ubicacion] ?? 0)) {
-                        fallar("De «{$material['nombre']}» solo hay " . ($stock[$ubicacion] ?? 0)
-                            . " en «{$ubicaciones[$ubicacion]['nombre']}»");
+                        fallar(texto('errores.inventario.solo_hay_en', [
+                            'material' => $material['nombre'],
+                            'n' => $stock[$ubicacion] ?? 0,
+                            'ubicacion' => $ubicaciones[$ubicacion]['nombre'],
+                        ]));
                     }
                     $tomas[] = ['ubicacion' => $ubicacion, 'cantidad' => $cantidad];
                 }
@@ -296,11 +299,11 @@ try {
             $compras = [];
             foreach ((array) ($datos['compras'] ?? []) as $compra) {
                 $compras[] = [
-                    'nombre' => textoValido($compra['nombre'] ?? '', 'el nombre de la compra'),
-                    'cantidad' => cantidadValida($compra['cantidad'] ?? 0, 'una compra'),
+                    'nombre' => textoValido($compra['nombre'] ?? '', texto('errores.inventario.campo_nombre_compra')),
+                    'cantidad' => cantidadValida($compra['cantidad'] ?? 0, texto('errores.inventario.campo_compra')),
                 ];
             }
-            $nombre = textoValido($datos['nombre'] ?? '', 'el nombre de la lista', 150);
+            $nombre = textoValido($datos['nombre'] ?? '', texto('errores.inventario.campo_nombre_lista'), 150);
             $id = $datos['id'] ?? null;
             $resultado = $almacen->modificar('listas', LISTAS_VACIAS, function (array $documento) use (
                 $id, $nombre, $datos, $lineas, $compras, $usuario
@@ -333,7 +336,7 @@ try {
                 }
                 unset($existente);
                 if (!$encontrada) {
-                    fallar('La lista no existe', 404);
+                    fallar(texto('errores.inventario.lista_no_existe'), 404);
                 }
                 return $documento;
             });
@@ -341,12 +344,12 @@ try {
 
         case 'copiar_lista':
             // Plantilla → lista nueva, lista → plantilla, o una versión nueva de una plantilla.
-            $nombre = textoValido($datos['nombre'] ?? '', 'el nombre', 150);
+            $nombre = textoValido($datos['nombre'] ?? '', texto('errores.inventario.campo_nombre'), 150);
             $nuevoId = AlmacenJson::nuevoId('l');
             $resultado = $almacen->modificar('listas', LISTAS_VACIAS, function (array $documento) use ($datos, $nombre, $nuevoId, $usuario) {
                 $origen = porId($documento['listas'])[(string) ($datos['id'] ?? '')] ?? null;
                 if ($origen === null) {
-                    fallar('La lista no existe', 404);
+                    fallar(texto('errores.inventario.lista_no_existe'), 404);
                 }
                 $ahora = date('Y-m-d H:i:s');
                 $documento['listas'][] = [
