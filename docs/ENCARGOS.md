@@ -2,7 +2,7 @@
 
 Estados: `pendiente`, `en curso`, `hecho` (rama sin fusionar), `fusionado`.
 
-Orden de ejecución (actualizado el 2026-12-14): E-24 → E-23 → E-20 → E-21 → E-36 (parte 1) → E-28 → E-22 → E-32 → E-37 → E-38 →
+Orden de ejecución (actualizado el 2026-12-14): E-24 → E-23 → E-20 → E-21 → E-36 (parte 1) → E-39 → E-28 → E-22 → E-32 → E-37 → E-38 →
 E-35 → E-26 → E-25 → E-19 → E-36 (parte 2). E-36 (idiomas) se parte en dos: la base cuanto antes, para que los encargos siguientes
 ya nazcan con sus textos en los ficheros de idioma, y las traducciones al final, cuando los textos no cambien (decisión
 del usuario). E-35 va antes que E-26 (decisión del usuario). E-37 (privacidad) va
@@ -866,6 +866,40 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   educando desde la tabla ni por la API (ni activo ni de baja); el permiso `educandos.borrar` ya no existe; la Conservación
   sigue borrando los vencidos con su documentación; una carpeta de fichas sin educando aparece en la ronda en la que vence y se
   borra con ella; una carpeta de un educando existente no se borra; pruebas automáticas nuevas y casos en `docs/PLAN-PRUEBAS.md`.
+- Nota (2026-12-16, E-39): el botón «Dar de baja» no va en la fila de la tabla, sino en el formulario de edición del educando
+  activo, abajo a la derecha. Si E-39 se hace antes, E-38 lo encuentra ya ahí y solo cambia lo que hace el servidor.
+- Estado: pendiente
+
+## E-39 · Borrar dentro del formulario, día seleccionado en el calendario y asistencias de los próximos eventos
+- Requisitos: RF-03, RF-04 (calendario y asistencias), RF-02 (educandos), RNF-03. Pedido por el usuario el 2026-12-16.
+  Apartados de la memoria afectados: 2.5 (calendario, dashboard, tablas de educandos y usuarios).
+- Se empieza después de fusionar E-36 (parte 1) en `main`, porque toca los mismos archivos (decisión del usuario).
+- Antes se valoró quitar el panel lateral del calendario y poner botones en cada evento o una ficha intermedia al pulsarlo.
+  Se descarta (decisión del usuario): el pulsar un evento sigue llevando directo a lo que toca (tutor: rellenar la asistencia;
+  monitor: vista de asistencia), sin pantallas intermedias, y el panel lateral se queda.
+- **Parte 1 · Borrar dentro del formulario de edición**:
+  - Eventos y usuarios: el botón «Borrar» sale del panel lateral del calendario y de las filas de la tabla de usuarios, y pasa
+    al formulario de edición, abajo a la derecha, con confirmación. Solo al editar (no al crear) y solo con el permiso de
+    borrado de esa tabla; el servidor lo sigue comprobando como ahora. En la fila queda «Editar».
+  - Educandos: lo mismo con el botón de dar de baja, que pasa de la fila de la tabla al formulario de edición del educando
+    activo, con el texto «Dar de baja». En un educando de baja no hay botón. El resto de E-38 (que el servidor nunca borre
+    educandos por la ruta genérica, quitar `educandos.borrar`, carpetas sin educando) se queda en E-38.
+- **Parte 2 · Día seleccionado en el calendario** (vuelve atrás la decisión de E-27 de que los días no sean pulsables):
+  - Al entrar no hay ningún día seleccionado y el panel lateral muestra todos los eventos del mes, como ahora.
+  - Al pulsar un día se marca y el panel muestra solo los eventos de ese día, también los de varios días que pasan por él.
+    Al volver a pulsar el mismo día se quita la selección y vuelve la lista del mes; al pulsar otro, cambia.
+  - Pulsar la barra de un evento sigue haciendo lo de ahora y no selecciona el día. El día también se selecciona con el teclado.
+- **Parte 3 · Dashboard: asistencias de los próximos eventos**:
+  - El bloque «Asistencias del próximo sábado» pasa a mostrar el próximo evento de cualquier tipo, con dos flechas ‹ › junto
+    al nombre para pasar por los próximos 5 eventos.
+  - El servidor envía los 5 eventos con su estado de asistencia en la misma respuesta (misma cuenta que la vista de
+    asistencia, E-22) y con el mismo permiso que hoy (`asistencia.ver_todas`); las flechas cambian la gráfica sin esperar.
+  - La tarjeta «Próximo sábado» del resumen no cambia.
+- Los textos nuevos van a `es.json` (norma de E-36).
+- Aceptación: borrar un evento o un usuario y dar de baja un educando solo se puede desde su formulario de edición; sin
+  permiso no aparece el botón y el servidor responde 403; el calendario empieza sin día seleccionado, filtra el panel al
+  pulsar un día (incluidos los eventos de varios días) y vuelve a la lista del mes al pulsarlo otra vez; el dashboard muestra
+  la gráfica del próximo evento y las flechas recorren los 5 siguientes; las pruebas automáticas siguen pasando.
 - Estado: pendiente
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
