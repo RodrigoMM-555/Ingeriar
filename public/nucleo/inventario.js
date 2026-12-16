@@ -438,7 +438,10 @@ class IngeriarInventario {
             const grupo = document.createElement("div");
             grupo.className = "campo campo-cantidad-mover";
             const etiqueta = document.createElement("label");
-            etiqueta.textContent = maximo === null ? idioma.texto("inventario.cantidad") : idioma.texto("inventario.cantidad_rango", {maximo});
+            const textoEtiqueta = document.createElement("span");
+            textoEtiqueta.className = "texto-etiqueta";
+            textoEtiqueta.textContent = maximo === null ? idioma.texto("inventario.cantidad") : idioma.texto("inventario.cantidad_rango", {maximo});
+            etiqueta.appendChild(textoEtiqueta);
             const numero = document.createElement("input");
             numero.type = "number";
             numero.min = 1;
@@ -1369,7 +1372,11 @@ class IngeriarInventario {
         const grupo = document.createElement("div");
         grupo.className = "campo";
         const etiqueta = document.createElement("label");
-        etiqueta.textContent = texto;
+        // E-40: el texto en su propio elemento, para que el asterisco de obligatorio vaya tras él.
+        const textoEtiqueta = document.createElement("span");
+        textoEtiqueta.className = "texto-etiqueta";
+        textoEtiqueta.textContent = texto;
+        etiqueta.appendChild(textoEtiqueta);
         const control = document.createElement("input");
         control.type = "text";
         control.value = valor;
@@ -1408,6 +1415,7 @@ class IngeriarInventario {
         guardar.textContent = textoGuardar;
         acciones.append(guardar, this.boton(idioma.texto("comun.cancelar"), "boton-cancelar", cerrar));
         formulario.appendChild(acciones);
+        this.utilidades.avisoObligatorios(formulario);
         formulario.onsubmit = (envio) => {
             envio.preventDefault();
             alGuardar().catch((error) => alert(error.message));

@@ -860,6 +860,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-17 (E-40 campos obligatorios)
+
+- Los campos obligatorios llevan asterisco (CSS con `:has(:required)`, a partir del `required` que ya llega de la base de
+  datos) y los formularios con alguno, el aviso «Los campos marcados con * son obligatorios» (`utilidades.avisoObligatorios`).
+
 ### 2026-12-17 (E-28 autorización de ausencia rellenada)
 
 - La autorización de ausencia también se descarga rellena (`autorizacion_ausencia.campos.json`). Los mayores de edad

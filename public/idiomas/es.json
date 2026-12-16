@@ -182,6 +182,7 @@
     },
     "formulario": {
         "cerrar": "Cerrar formulario",
+        "aviso_obligatorios": "Los campos marcados con * son obligatorios",
         "nuevo": "Nuevo {tabla}",
         "editar": "Editar {tabla}",
         "segun_tipo": "Según el tipo: {valor}",

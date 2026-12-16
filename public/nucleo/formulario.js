@@ -103,6 +103,7 @@ class IngeriarFormulario {
                 }
                 this.formulario.onsubmit = (evento) =>
                     this.guardar(evento, columnasEditables, registro);
+                this.utilidades.avisoObligatorios(this.formulario);
                 this.contenedor.appendChild(this.formulario);
                 this.modal.hidden = false;
                 document.body.classList.add("modal-abierto");

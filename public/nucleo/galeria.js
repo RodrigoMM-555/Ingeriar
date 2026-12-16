@@ -382,6 +382,7 @@ class IngeriarGaleria {
                 acciones.append(guardar, cancelar);
 
                 formulario.append(campoEvento, campoFotos, acciones);
+                this.utilidades.avisoObligatorios(formulario);
                 formulario.onsubmit = (envio) => {
                     envio.preventDefault();
                     guardar.disabled = true;

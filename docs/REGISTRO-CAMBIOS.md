@@ -15,6 +15,31 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-40 · Marcar en los formularios qué campos son obligatorios
+- Rama / commit: `feat/E-40-campos-obligatorios` (sale de `feat/E-28-circulares-prerrellenadas`: fusionar E-28 antes).
+- Qué se ha hecho: los campos obligatorios llevan un asterisco rojo tras su etiqueta y los formularios con alguno
+  empiezan con «Los campos marcados con * son obligatorios». En el formulario genérico (todas las tablas), facturas,
+  subida de fotos de la galería e inventario.
+- Archivos creados o modificados: `public/estilo.css` (asterisco y aviso), `public/nucleo/utilidades.js`
+  (`avisoObligatorios`), `public/nucleo/formulario.js`, `facturas.js`, `galeria.js` e `inventario.js` (llaman al aviso;
+  en inventario el texto de la etiqueta va en un `span.texto-etiqueta`), `public/idiomas/es.json`
+  (`formulario.aviso_obligatorios`), `index.html`, `login.html` e `instalador.html` (versiones).
+- Decisiones técnicas y motivo:
+  - Las plantillas `<template>` no cambian: el servidor ya envía `required` según la base de datos (`NOT NULL`) y
+    `formulario.js` lo pone en el control. El asterisco lo pone el CSS con `:has(:required)`, así sigue solo a los campos
+    que cambian (la contraseña, obligatoria solo al crear un usuario).
+  - `content: " *" / ""`: el asterisco no lo leen los lectores de pantalla, que ya anuncian «obligatorio».
+  - Grupos de opciones obligatorios (los cargos del usuario): el asterisco va tras la leyenda. Los Sí/No no lo llevan
+    porque siempre tienen una opción marcada; el alta de cargos de Configuración tampoco (casillas sin etiqueta).
+- Requisitos que cubre (RF/RNF): RNF-06.
+- Cómo probarlo (pasos):
+  1. Nuevo usuario: Nombre, Apellidos, Email, Teléfono, Contraseña y Cargos con asterisco; DNI y domicilio sin él.
+  2. Editar un usuario: la contraseña ya no lleva asterisco.
+  3. Nuevo evento, nueva factura, subir fotos y nueva ubicación del inventario: asterisco y aviso; «Circular» sin él.
+  4. Pruebas automáticas: 203 de 203.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (formularios), RNF-06 (usabilidad y accesibilidad).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-17 · E-28 (ampliación) · Autorización de ausencia rellenada
 - Rama / commit: `feat/E-28-circulares-prerrellenadas` (sobre la entrada del 2026-12-16).
 - Qué se ha hecho: la autorización de ausencia (E-21) también se descarga rellena desde la ventana del tutor: actividad,
