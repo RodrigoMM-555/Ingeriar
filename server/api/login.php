@@ -14,7 +14,7 @@ function responderLogin(array $datos, int $estado = 200): never
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    responderLogin(['error' => 'Método no permitido'], 405);
+    responderLogin(['error' => texto('errores.comun.metodo_no_permitido')], 405);
 }
 
 $datos = json_decode(file_get_contents('php://input'), true);
@@ -22,7 +22,7 @@ $email = trim((string) ($datos['email'] ?? ''));
 $contrasena = (string) ($datos['contrasena'] ?? '');
 
 if ($email === '' || $contrasena === '') {
-    responderLogin(['error' => 'Email y contraseña son obligatorios'], 400);
+    responderLogin(['error' => texto('errores.login.obligatorios')], 400);
 }
 
 try {
@@ -34,22 +34,19 @@ try {
     $stmt->execute([$email]);
     $usuario = $stmt->fetch();
 } catch (Throwable $error) {
-    responderLogin([
-        'error' => 'No se pudo conectar con la base de datos. '
-            . 'Comprueba la configuración de MySQL y Apache.'
-    ], 500);
+    responderLogin(['error' => texto('errores.login.base_datos')], 500);
 }
 
 if (!$usuario) {
     // Se calcula un hash igualmente para que la respuesta tarde lo mismo
     // tanto si el email existe como si no.
     password_verify($contrasena, HASH_COMPARACION_VACIA);
-    responderLogin(['error' => 'Email o contraseña incorrectos'], 401);
+    responderLogin(['error' => texto('errores.login.incorrectos')], 401);
 }
 
 $guardada = (string) $usuario['contraseña'];
 if (!verificarContrasena($contrasena, $guardada)) {
-    responderLogin(['error' => 'Email o contraseña incorrectos'], 401);
+    responderLogin(['error' => texto('errores.login.incorrectos')], 401);
 }
 
 // Migración transparente: si la contraseña estaba en sha256 (versiones anteriores)

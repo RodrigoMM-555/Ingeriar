@@ -728,5 +728,29 @@
         "al_terminar": "Al terminar",
         "anadir": "+ Añadir",
         "tipos_ayuda": "Empieza y Termina se proponen al crear un evento de ese tipo. Abre: cuántos días antes del inicio pueden las familias empezar a responder y subir la circular (vacío: siempre). Cierra: cuántas horas antes del inicio deja de poder responderse (vacío: hasta que termina). Cada evento puede cambiar estos plazos."
+    },
+    "errores": {
+        "comun": {
+            "metodo_no_permitido": "Método no permitido",
+            "no_autenticado": "No autenticado",
+            "sin_permisos": "No tienes permisos para esta operación"
+        },
+        "login": {
+            "obligatorios": "Email y contraseña son obligatorios",
+            "base_datos": "No se pudo conectar con la base de datos. Comprueba la configuración de MySQL y Apache.",
+            "incorrectos": "Email o contraseña incorrectos"
+        },
+        "sesion": {
+            "caducada": "La sesión se ha cerrado por inactividad"
+        },
+        "cargos": {
+            "sin_basico": "El usuario debe tener un cargo básico",
+            "no_existe": "Algún cargo no existe o está desactivado",
+            "un_basico": "El usuario debe tener exactamente un cargo básico (administrador, monitor o tutor)"
+        },
+        "contrasena": {
+            "corta": "La contraseña debe tener al menos {n} caracteres",
+            "sin_simbolo": "La contraseña debe incluir al menos un número o un carácter especial"
+        }
     }
 }

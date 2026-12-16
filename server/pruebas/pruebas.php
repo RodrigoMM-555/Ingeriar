@@ -435,7 +435,7 @@ try {
         $anonimo->json('/api/login.php', ['email' => 'admin' . DOMINIO_PRUEBAS, 'contrasena' => 'otra-1234']), 401));
     prueba('AUT-03', 'Login con email inexistente → 401 (mismo mensaje)', function () use ($anonimo) {
         $respuesta = $anonimo->json('/api/login.php', ['email' => 'nadie' . DOMINIO_PRUEBAS, 'contrasena' => 'otra-1234']);
-        return esperar($respuesta, 401) === true && ($respuesta['json']['error'] ?? '') === 'Email o contraseña incorrectos'
+        return esperar($respuesta, 401) === true && ($respuesta['json']['error'] ?? '') === texto('errores.login.incorrectos')
             ?: 'respuesta distinta: ' . $respuesta['texto'];
     });
     prueba('AUT-04', 'Login sin datos → 400', fn() => esperar($anonimo->json('/api/login.php', []), 400));

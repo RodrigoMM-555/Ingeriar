@@ -1,5 +1,8 @@
 <?php
 
+// E-36: texto() para los mensajes de error.
+require_once __DIR__ . '/../idioma/idioma.php';
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_set_cookie_params([
         'httponly' => true,
@@ -18,7 +21,7 @@ function exigirAutenticacion(): array
 {
     $usuario = usuarioActual();
     if ($usuario === null) {
-        responder(['error' => 'No autenticado'], 401);
+        responder(['error' => texto('errores.comun.no_autenticado')], 401);
     }
     return $usuario;
 }

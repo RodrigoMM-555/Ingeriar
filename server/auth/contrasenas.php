@@ -3,6 +3,9 @@
 // Funciones comunes para guardar y comprobar contraseñas de usuarios.
 // Se usan desde el inicio de sesión, el alta y edición de usuarios y el instalador.
 
+// E-36: texto() para los mensajes de error (el instalador no carga comun.php).
+require_once __DIR__ . '/../idioma/idioma.php';
+
 // Longitud mínima por defecto; el administrador la cambia en Configuración (E-18).
 const CONTRASENA_LONGITUD_MINIMA = 8;
 
@@ -27,10 +30,10 @@ function validarContrasena(string $contrasena): ?string
     $longitud = (int) preg_match_all('/./su', $contrasena);
     $minima = longitudMinimaContrasena();
     if ($longitud < $minima) {
-        return 'La contraseña debe tener al menos ' . $minima . ' caracteres';
+        return texto('errores.contrasena.corta', ['n' => $minima]);
     }
     if (preg_match('/[^\p{L}]/u', $contrasena) !== 1) {
-        return 'La contraseña debe incluir al menos un número o un carácter especial';
+        return texto('errores.contrasena.sin_simbolo');
     }
     return null;
 }
