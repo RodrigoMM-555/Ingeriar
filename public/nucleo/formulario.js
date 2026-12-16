@@ -46,9 +46,14 @@ class IngeriarFormulario {
                         columna.name === "seccion")
             );
             this.contenedor.innerHTML = "";
-            this.contenedor.appendChild(this.utilidades.crearCabeceraModal(registro === null
-                ? idioma.texto("formulario.nuevo", {tabla: this.utilidades.nombreTabla(this.tabla)})
-                : idioma.texto("formulario.editar", {tabla: this.utilidades.nombreTabla(this.tabla)})));
+            // Título propio por tabla («Nuevo educando», «Nueva factura»): el nombre de la tabla
+            // va en plural y cada idioma concuerda el género a su manera. Si una tabla no lo
+            // tiene, se usa el general con el nombre de la tabla.
+            const accion = registro === null ? "nuevo" : "editar";
+            this.contenedor.appendChild(this.utilidades.crearCabeceraModal(idioma.textoOpcional(
+                "formulario." + accion + "_" + this.tabla,
+                idioma.texto("formulario." + accion, {tabla: this.utilidades.nombreTabla(this.tabla)})
+            )));
 
             this.formulario = document.createElement("form");
             this.formulario.className =

@@ -17,7 +17,7 @@ class IngeriarConfiguracion {
             "api/superapi.php?ruta=configuracion"
         ).then((datos) => {
             document.querySelector(this.nombre).textContent =
-                datos.nombre_grupo || "Nombre del grupo";
+                datos.nombre_grupo || idioma.texto("configuracion.nombre_grupo");
             document.title = "Ingeriar | " +
                 (datos.nombre_grupo || "Ingeriar");
             this.aplicarConfiguracion(datos);
@@ -104,12 +104,15 @@ class IngeriarConfiguracion {
         boton.textContent = "⚙";
         boton.className = "botonConfiguracion";
         boton.type = "button";
+        // El botón solo lleva el icono: el nombre, para el lector de pantalla y al pasar el ratón.
+        boton.title = idioma.texto("configuracion.abrir");
+        boton.setAttribute("aria-label", boton.title);
         boton.onclick = () => this.mostrar().catch((error) => {
             const seccion = document.querySelector("main > section");
             if (seccion) {
                 seccion.className = "vista vista-configuracion";
                 seccion.textContent =
-                    "No se pudo cargar la configuración: " + error.message;
+                    idioma.texto("configuracion.error_cargar", {error: error.message});
             }
         });
         document.querySelector(this.cabecera).appendChild(boton);
@@ -124,52 +127,39 @@ class IngeriarConfiguracion {
             this.configuracionActual = configuracion;
             let seccion = document.querySelector("main > section");
             if (!seccion) {
-                throw new Error("No se encontró el contenedor principal");
+                throw new Error(idioma.texto("configuracion.sin_contenedor"));
             }
             seccion.className = "vista vista-configuracion";
             seccion.innerHTML = "";
 
             let titulo = document.createElement("h2");
-            titulo.textContent = "Configuración";
+            titulo.textContent = idioma.texto("configuracion.titulo");
             seccion.appendChild(titulo);
 
+            // [apartado, [[campo, tipo], …]]: los textos son configuracion.apartado_<apartado>
+            // y configuracion.campo_<campo> en el fichero de idioma.
             const apartados = [
-                ["Identidad del grupo", [
-                    ["nombre_grupo", "Nombre del grupo", "text"],
-                    ["logo_archivo", "Logo del grupo", "file"]
+                ["identidad", [["nombre_grupo", "text"], ["logo_archivo", "file"]]],
+                ["apariencia", [
+                    ["color", "color"], ["color_secundario", "color"],
+                    ["modo_oscuro", "checkbox"], ["colores_panoleta", "colores"]
                 ]],
-                ["Apariencia", [
-                    ["color", "Color principal", "color"],
-                    ["color_secundario", "Color secundario", "color"],
-                    ["modo_oscuro", "Modo oscuro", "checkbox"],
-                    ["colores_panoleta", "Colores de la pañoleta", "colores"]
+                ["informacion", [
+                    ["cif", "text"], ["direccion", "text"], ["municipio", "text"],
+                    ["provincia", "text"], ["telefono", "tel"], ["correo", "email"],
+                    ["coordinador", "text"]
                 ]],
-                ["Información del grupo", [
-                    ["cif", "CIF", "text"], ["direccion", "Dirección", "text"],
-                    ["municipio", "Municipio", "text"],
-                    ["provincia", "Provincia", "text"],
-                    ["telefono", "Teléfono", "tel"],
-                    ["correo", "Correo", "email"],
-                    ["coordinador", "Coordinador", "text"]
-                ]],
-                ["Usuarios y educandos", [
-                    ["formato_nombre", "Formato del nombre", "select"],
-                    ["mostrar_educandos_sin_seccion", "Mostrar educandos sin sección", "checkbox"]
-                ]],
-                ["Archivos", [
-                    ["tamano_maximo_archivos_mb", "Tamaño máximo de archivos (MB)", "number"],
-                    ["formatos_entrega", "Formatos de entrega", "text"]
-                ]],
-                ["Seguridad de las cuentas", [
-                    ["contrasena_longitud_minima", "Longitud mínima de las contraseñas", "number"],
-                    ["sesion_inactividad_minutos", "Cerrar la sesión tras estos minutos sin actividad (0 = nunca)", "number"]
-                ]],
-                ["Conservación de datos", [
-                    ["plazo_conservacion_anos", "Años que se conservan los datos de un educando dado de baja y las circulares y facturas de una ronda", "number"]
-                ]]
+                ["usuarios", [["formato_nombre", "select"], ["mostrar_educandos_sin_seccion", "checkbox"]]],
+                ["archivos", [["tamano_maximo_archivos_mb", "number"], ["formatos_entrega", "text"]]],
+                ["seguridad", [["contrasena_longitud_minima", "number"], ["sesion_inactividad_minutos", "number"]]],
+                ["conservacion", [["plazo_conservacion_anos", "number"]]]
             ];
-            apartados.forEach(([nombre, campos]) => {
-                seccion.appendChild(this.crearApartadoGeneral(nombre, campos, configuracion));
+            apartados.forEach(([apartado, campos]) => {
+                seccion.appendChild(this.crearApartadoGeneral(
+                    idioma.texto("configuracion.apartado_" + apartado),
+                    campos.map(([clave, tipo]) => [clave, idioma.texto("configuracion.campo_" + clave), tipo]),
+                    configuracion
+                ));
             });
             seccion.appendChild(this.crearApartadoMenu(configuracion.orden_menu));
             seccion.appendChild(this.crearApartadoListas(configuracion.catalogos || {
@@ -222,7 +212,7 @@ class IngeriarConfiguracion {
         const anadir = document.createElement("button");
         anadir.type = "button";
         anadir.className = "boton boton-crear";
-        anadir.textContent = "+ Añadir color";
+        anadir.textContent = idioma.texto("configuracion.anadir_color");
         const actualizar = () => {
             const valores = contenedor.valor();
             franja.style.background = this.franjasPanoleta(valores);
@@ -237,12 +227,12 @@ class IngeriarConfiguracion {
             const entrada = document.createElement("input");
             entrada.type = "color";
             entrada.value = color;
-            entrada.setAttribute("aria-label", "Color de la pañoleta");
+            entrada.setAttribute("aria-label", idioma.texto("configuracion.color_panoleta"));
             entrada.addEventListener("input", actualizar);
             const quitar = document.createElement("button");
             quitar.type = "button";
             quitar.className = "boton boton-borrar";
-            quitar.textContent = "Quitar";
+            quitar.textContent = idioma.texto("configuracion.quitar");
             quitar.onclick = () => {
                 fila.remove();
                 actualizar();
@@ -297,7 +287,8 @@ class IngeriarConfiguracion {
             if (tipo === "select") {
                 entrada = document.createElement("select");
                 const opciones = clave === "formato_nombre"
-                    ? [["nombre_apellidos", "Nombre Apellidos"], ["apellidos_nombre", "Apellidos, Nombre"]]
+                    ? ["nombre_apellidos", "apellidos_nombre"]
+                        .map((valor) => [valor, idioma.texto("configuracion." + valor)])
                     : [];
                 opciones.forEach(([valor, textoOpcion]) => {
                     const opcion = document.createElement("option");
@@ -355,10 +346,9 @@ class IngeriarConfiguracion {
 
     // Orden del menú lateral: las entradas actuales del menú, con flechas para moverlas.
     crearApartadoMenu(ordenGuardado) {
-        const caja = this.crearCaja("Menú de navegación");
+        const caja = this.crearCaja(idioma.texto("configuracion.menu"));
         const ayuda = document.createElement("p");
-        ayuda.textContent = "Orden de las entradas del menú lateral para todos los usuarios " +
-            "(cada uno solo ve las que permite su cargo).";
+        ayuda.textContent = idioma.texto("configuracion.menu_ayuda");
         const lista = document.createElement("ol");
         lista.className = "lista-orden-menu";
         const pintar = (claves) => {
@@ -384,14 +374,14 @@ class IngeriarConfiguracion {
                 subir.type = "button";
                 subir.className = "boton boton-mini";
                 subir.textContent = "↑";
-                subir.title = "Subir " + nombre.textContent;
+                subir.title = idioma.texto("configuracion.subir", {nombre: nombre.textContent});
                 subir.disabled = indice === 0;
                 subir.onclick = () => mover(-1);
                 const bajar = document.createElement("button");
                 bajar.type = "button";
                 bajar.className = "boton boton-mini";
                 bajar.textContent = "↓";
-                bajar.title = "Bajar " + nombre.textContent;
+                bajar.title = idioma.texto("configuracion.bajar", {nombre: nombre.textContent});
                 bajar.disabled = indice === orden.length - 1;
                 bajar.onclick = () => mover(1);
                 fila.append(nombre, subir, bajar);
@@ -404,7 +394,7 @@ class IngeriarConfiguracion {
         const restablecer = document.createElement("button");
         restablecer.type = "button";
         restablecer.className = "boton boton-cancelar";
-        restablecer.textContent = "Orden por defecto";
+        restablecer.textContent = idioma.texto("configuracion.orden_defecto");
         restablecer.onclick = () => {
             pintar(IngeriarConfiguracion.ORDEN_MENU_PREDETERMINADO);
             lista.dispatchEvent(new Event("change", {bubbles: true}));
@@ -424,10 +414,13 @@ class IngeriarConfiguracion {
 
     // Listas de la aplicación: tipos de evento, secciones y categorías se guardan juntas.
     crearApartadoListas(catalogos) {
-        const caja = this.crearCaja("Listas de la aplicación");
-        const tipos = this.crearEditorCatalogo("Tipos de evento", catalogos.tipos_evento || [], "tipos");
-        const secciones = this.crearEditorCatalogo("Secciones", catalogos.secciones || [], "secciones");
-        const categorias = this.crearEditorCatalogo("Categorías de facturas", catalogos.categorias_factura || [], "categorias");
+        const caja = this.crearCaja(idioma.texto("configuracion.listas"));
+        const tipos = this.crearEditorCatalogo(idioma.texto("configuracion.tipos_evento"),
+            catalogos.tipos_evento || [], "tipos");
+        const secciones = this.crearEditorCatalogo(idioma.texto("configuracion.secciones"),
+            catalogos.secciones || [], "secciones");
+        const categorias = this.crearEditorCatalogo(idioma.texto("configuracion.categorias_factura"),
+            catalogos.categorias_factura || [], "categorias");
         caja.append(tipos, secciones, categorias);
         caja.appendChild(this.utilidades.crearAccionesGuardar(caja, () =>
             this.utilidades.enviarJson("api/superapi.php?ruta=catalogos", {
@@ -443,17 +436,15 @@ class IngeriarConfiguracion {
     // Acceso al instalador (E-18). Con datos ya instalados, el instalador exige la sesión de
     // un administrador y no borra nada: sirve para revisar o crear tablas que falten.
     crearBloqueInstalacion() {
-        const caja = this.crearCaja("Instalación");
+        const caja = this.crearCaja(idioma.texto("configuracion.instalacion"));
         const ayuda = document.createElement("p");
-        ayuda.textContent = "El instalador crea las tablas y los datos iniciales en la base de datos " +
-            "configurada en el servidor. Con la aplicación ya en uso solo puede abrirlo un administrador. " +
-            "Antes de usarlo, descarga una copia de seguridad.";
+        ayuda.textContent = idioma.texto("configuracion.instalacion_ayuda");
         const enlace = document.createElement("a");
         enlace.className = "boton boton-editar";
         enlace.href = "instalador.html";
         enlace.target = "_blank";
         enlace.rel = "noopener";
-        enlace.textContent = "Abrir el instalador";
+        enlace.textContent = idioma.texto("configuracion.abrir_instalador");
         caja.append(ayuda, enlace);
         return caja;
     }
@@ -465,14 +456,12 @@ class IngeriarConfiguracion {
         bloque.className = "caja-configuracion vista-superficie";
         const titulo = document.createElement("h3");
         titulo.className = "titulo-configuracion";
-        titulo.textContent = "Cargos y permisos";
+        titulo.textContent = idioma.texto("configuracion.roles");
         const ayuda = document.createElement("p");
-        ayuda.textContent = "Cada usuario tiene un cargo básico (administrador, monitor o " +
-            "tutor) y puede tener cargos adicionales. Sus permisos son la suma de los de " +
-            "todos sus cargos. Los cambios se aplican en la siguiente acción de cada usuario.";
+        ayuda.textContent = idioma.texto("configuracion.roles_ayuda");
         const contenido = document.createElement("div");
         contenido.className = "contenedor-tabla-roles";
-        contenido.textContent = "Cargando…";
+        contenido.textContent = idioma.texto("comun.cargando");
         bloque.append(titulo, ayuda, contenido);
 
         const alta = document.createElement("div");
@@ -511,7 +500,7 @@ class IngeriarConfiguracion {
         tabla.className = "tabla-roles";
         const cabecera = document.createElement("tr");
         const vacia = document.createElement("th");
-        vacia.textContent = "Permiso";
+        vacia.textContent = idioma.texto("configuracion.permiso");
         vacia.scope = "col";
         cabecera.appendChild(vacia);
         const columnas = datos.roles.map((rol) => {
@@ -521,15 +510,15 @@ class IngeriarConfiguracion {
             nombre.type = "text";
             nombre.value = rol.nombre;
             nombre.disabled = rol.codigo === "administrador";
-            nombre.setAttribute("aria-label", "Nombre del cargo " + rol.codigo);
+            nombre.setAttribute("aria-label", idioma.texto("configuracion.nombre_cargo", {codigo: rol.codigo}));
             const tipo = document.createElement("small");
-            tipo.textContent = rol.basico ? "Básico" : "Adicional";
+            tipo.textContent = idioma.texto(rol.basico ? "configuracion.basico" : "configuracion.adicional");
             const activo = document.createElement("label");
             const casillaActivo = document.createElement("input");
             casillaActivo.type = "checkbox";
             casillaActivo.checked = rol.activo;
             casillaActivo.disabled = rol.basico;
-            activo.append(casillaActivo, " Activo");
+            activo.append(casillaActivo, " " + idioma.texto("configuracion.activo"));
             celda.append(nombre, tipo, activo);
             cabecera.appendChild(celda);
             return {rol, nombre, casillaActivo, casillas: []};
@@ -554,7 +543,10 @@ class IngeriarConfiguracion {
                 casilla.disabled = columna.rol.codigo === "administrador";
                 casilla.setAttribute(
                     "aria-label",
-                    permiso.descripcion + " para " + columna.rol.nombre
+                    idioma.texto("configuracion.permiso_para", {
+                        permiso: permiso.descripcion,
+                        cargo: columna.rol.nombre
+                    })
                 );
                 columna.casillas.push(casilla);
                 celda.appendChild(casilla);
@@ -574,18 +566,18 @@ class IngeriarConfiguracion {
         // Crear un cargo es una acción propia: no cuenta como cambio sin guardar.
         formulario.dataset.sinCambios = "1";
         const codigo = document.createElement("input");
-        codigo.placeholder = "código (p. ej. secretaria)";
+        codigo.placeholder = idioma.texto("configuracion.codigo_cargo_placeholder");
         codigo.pattern = "[a-z][a-z0-9_]{1,49}";
         codigo.required = true;
-        codigo.setAttribute("aria-label", "Código del cargo nuevo");
+        codigo.setAttribute("aria-label", idioma.texto("configuracion.codigo_cargo"));
         const nombre = document.createElement("input");
-        nombre.placeholder = "Nombre visible (p. ej. Secretaría)";
+        nombre.placeholder = idioma.texto("configuracion.nombre_cargo_placeholder");
         nombre.required = true;
-        nombre.setAttribute("aria-label", "Nombre del cargo nuevo");
+        nombre.setAttribute("aria-label", idioma.texto("configuracion.nombre_cargo_nuevo"));
         const crear = document.createElement("button");
         crear.type = "submit";
         crear.className = "boton";
-        crear.textContent = "+ Nuevo cargo adicional";
+        crear.textContent = idioma.texto("configuracion.nuevo_cargo");
         formulario.append(codigo, nombre, crear);
         formulario.onsubmit = (envio) => {
             envio.preventDefault();
@@ -606,9 +598,9 @@ class IngeriarConfiguracion {
         bloque.className = "caja-configuracion vista-superficie";
         const titulo = document.createElement("h3");
         titulo.className = "titulo-configuracion";
-        titulo.textContent = "Datos vencidos";
+        titulo.textContent = idioma.texto("configuracion.vencidos");
         const contenido = document.createElement("div");
-        contenido.textContent = "Cargando…";
+        contenido.textContent = idioma.texto("comun.cargando");
         bloque.append(titulo, contenido);
 
         const crearCasilla = (nombre, valor, texto) => {
@@ -628,14 +620,15 @@ class IngeriarConfiguracion {
         ).then((datos) => {
             contenido.replaceChildren();
             const ayuda = document.createElement("p");
-            ayuda.textContent = "Se borran definitivamente los educandos dados de baja " +
-                "hace " + datos.plazo_anos + " años o más (baja anterior o igual al " +
-                datos.fecha_limite + "), con sus fichas permanentes, entregas y asistencias.";
+            ayuda.textContent = idioma.texto("configuracion.vencidos_ayuda", {
+                n: datos.plazo_anos,
+                fecha: idioma.fecha(datos.fecha_limite)
+            });
             contenido.appendChild(ayuda);
             if (datos.educandos.length === 0) {
                 const vacio = document.createElement("p");
                 vacio.className = "sin-datos";
-                vacio.textContent = "No hay datos vencidos.";
+                vacio.textContent = idioma.texto("configuracion.sin_vencidos");
                 contenido.appendChild(vacio);
                 return;
             }
@@ -645,23 +638,29 @@ class IngeriarConfiguracion {
                 lista.appendChild(crearCasilla(
                     "educandos",
                     educando.id,
-                    educando.nombre + " " + educando.apellidos +
-                    " · baja " + educando.fecha_baja + " · " +
-                    educando.archivos + " archivos"
+                    idioma.texto("configuracion.educando_vencido", {
+                        nombre: educando.nombre,
+                        apellidos: educando.apellidos,
+                        fecha: idioma.fecha(educando.fecha_baja),
+                        archivos: idioma.texto("configuracion.n_archivos", {n: educando.archivos})
+                    })
                 ));
             });
             contenido.appendChild(lista);
             if (datos.tutores_sin_educandos.length > 0) {
                 const textoTutores = document.createElement("p");
-                textoTutores.textContent = "Estos tutores se quedarían sin educandos. " +
-                    "Marca los que quieras borrar también:";
+                textoTutores.textContent = idioma.texto("configuracion.tutores_sin_educandos");
                 const listaTutores = document.createElement("div");
                 listaTutores.className = "lista-vencidos";
                 datos.tutores_sin_educandos.forEach((tutor) => {
                     const casilla = crearCasilla(
                         "tutores",
                         tutor.id,
-                        tutor.nombre + " " + tutor.apellidos + " (" + tutor.email + ")"
+                        idioma.texto("configuracion.tutor_vencido", {
+                            nombre: tutor.nombre,
+                            apellidos: tutor.apellidos,
+                            email: tutor.email
+                        })
                     );
                     casilla.querySelector("input").checked = false;
                     listaTutores.appendChild(casilla);
@@ -671,7 +670,7 @@ class IngeriarConfiguracion {
             const borrar = document.createElement("button");
             borrar.type = "button";
             borrar.className = "boton boton-borrar";
-            borrar.textContent = "Eliminar definitivamente";
+            borrar.textContent = idioma.texto("configuracion.eliminar_definitivamente");
             borrar.onclick = () => {
                 const marcados = (nombre) => Array.from(
                     contenido.querySelectorAll('input[name="' + nombre + '"]:checked')
@@ -681,21 +680,24 @@ class IngeriarConfiguracion {
                     tutores: marcados("tutores")
                 };
                 if (seleccion.educandos.length + seleccion.tutores.length === 0) {
-                    alert("No hay nada seleccionado.");
+                    alert(idioma.texto("configuracion.nada_seleccionado"));
                     return;
                 }
-                if (!confirm("Se borrarán " + seleccion.educandos.length +
-                    " educandos y " + seleccion.tutores.length +
-                    " tutores con sus archivos. No se puede deshacer. ¿Continuar?")) {
+                if (!confirm(idioma.texto("configuracion.confirmar_vencidos", {
+                    educandos: idioma.texto("configuracion.n_educandos", {n: seleccion.educandos.length}),
+                    tutores: idioma.texto("configuracion.n_tutores", {n: seleccion.tutores.length})
+                }))) {
                     return;
                 }
                 this.utilidades.enviarJson(
                     "api/superapi.php?ruta=conservacion",
                     seleccion
                 ).then((resultado) => {
-                    alert("Borrados: " + resultado.educandos + " educandos, " +
-                        resultado.tutores + " tutores y " +
-                        resultado.archivos + " archivos.");
+                    alert(idioma.texto("configuracion.borrados_vencidos", {
+                        educandos: idioma.texto("configuracion.n_educandos", {n: resultado.educandos}),
+                        tutores: idioma.texto("configuracion.n_tutores", {n: resultado.tutores}),
+                        archivos: idioma.texto("configuracion.n_archivos", {n: resultado.archivos})
+                    }));
                     return cargar();
                 }).catch((error) => alert(error.message));
             };
@@ -715,9 +717,9 @@ class IngeriarConfiguracion {
         bloque.className = "caja-configuracion vista-superficie";
         const titulo = document.createElement("h3");
         titulo.className = "titulo-configuracion";
-        titulo.textContent = "Rondas vencidas";
+        titulo.textContent = idioma.texto("configuracion.rondas_vencidas");
         const contenido = document.createElement("div");
-        contenido.textContent = "Cargando…";
+        contenido.textContent = idioma.texto("comun.cargando");
         bloque.append(titulo, contenido);
 
         const cargar = () => this.utilidades.obtenerJson(
@@ -725,15 +727,12 @@ class IngeriarConfiguracion {
         ).then((datos) => {
             contenido.replaceChildren();
             const ayuda = document.createElement("p");
-            ayuda.textContent = "Pasados " + datos.plazo_anos + " años desde el final de una ronda " +
-                "(31 de agosto) se borran sus circulares, las respuestas de asistencia de sus " +
-                "eventos, de todos los educandos, y sus facturas (por la fecha de compra, en " +
-                "cualquier estado) con sus imágenes. Las fichas permanentes no se borran aquí.";
+            ayuda.textContent = idioma.texto("configuracion.rondas_ayuda", {n: datos.plazo_anos});
             contenido.appendChild(ayuda);
             if (datos.rondas.length === 0) {
                 const vacio = document.createElement("p");
                 vacio.className = "sin-datos";
-                vacio.textContent = "No hay rondas vencidas.";
+                vacio.textContent = idioma.texto("configuracion.sin_rondas");
                 contenido.appendChild(vacio);
                 return;
             }
@@ -747,36 +746,41 @@ class IngeriarConfiguracion {
                 casilla.name = "rondas";
                 casilla.value = ronda.ronda;
                 casilla.checked = true;
-                etiqueta.append(casilla, " Ronda " + ronda.ronda + " (" + ronda.desde + " a " +
-                    ronda.hasta + ") · " + ronda.archivos + " archivos · " +
-                    ronda.asistencias + " respuestas de asistencia · " +
-                    ronda.facturas + (ronda.facturas === 1 ? " factura" : " facturas"));
+                etiqueta.append(casilla, " " + idioma.texto("configuracion.ronda_vencida", {
+                    ronda: ronda.ronda,
+                    desde: idioma.fecha(ronda.desde),
+                    hasta: idioma.fecha(ronda.hasta),
+                    archivos: idioma.texto("configuracion.n_archivos", {n: ronda.archivos}),
+                    asistencias: idioma.texto("configuracion.n_respuestas", {n: ronda.asistencias}),
+                    facturas: idioma.texto("configuracion.n_facturas", {n: ronda.facturas})
+                }));
                 lista.appendChild(etiqueta);
             });
             const borrar = document.createElement("button");
             borrar.type = "button";
             borrar.className = "boton boton-borrar";
-            borrar.textContent = "Eliminar rondas";
+            borrar.textContent = idioma.texto("configuracion.eliminar_rondas");
             borrar.onclick = () => {
                 const rondas = Array.from(
                     contenido.querySelectorAll('input[name="rondas"]:checked')
                 ).map((casilla) => casilla.value);
                 if (rondas.length === 0) {
-                    alert("No hay ninguna ronda seleccionada.");
+                    alert(idioma.texto("configuracion.ninguna_ronda"));
                     return;
                 }
-                if (!confirm("Se borrarán las circulares, las asistencias y las facturas de las rondas " +
-                    rondas.join(", ") + ". No se puede deshacer. ¿Continuar?")) {
+                if (!confirm(idioma.texto("configuracion.confirmar_rondas", {rondas: rondas.join(", ")}))) {
                     return;
                 }
                 this.utilidades.enviarJson(
                     "api/superapi.php?ruta=conservacion_rondas",
                     {rondas}
                 ).then((resultado) => {
-                    alert("Borradas las rondas " + resultado.rondas.join(", ") + ": " +
-                        resultado.archivos + " archivos, " +
-                        resultado.asistencias + " respuestas de asistencia y " +
-                        resultado.facturas + " facturas.");
+                    alert(idioma.texto("configuracion.borradas_rondas", {
+                        rondas: resultado.rondas.join(", "),
+                        archivos: idioma.texto("configuracion.n_archivos", {n: resultado.archivos}),
+                        asistencias: idioma.texto("configuracion.n_respuestas", {n: resultado.asistencias}),
+                        facturas: idioma.texto("configuracion.n_facturas", {n: resultado.facturas})
+                    }));
                     return cargar();
                 }).catch((error) => alert(error.message));
             };
@@ -796,15 +800,13 @@ class IngeriarConfiguracion {
         bloque.className = "caja-configuracion vista-superficie";
         const titulo = document.createElement("h3");
         titulo.className = "titulo-configuracion";
-        titulo.textContent = "Exportación de datos en JSON";
+        titulo.textContent = idioma.texto("configuracion.exportacion_json");
         const ayuda = document.createElement("p");
-        ayuda.textContent =
-            "Descarga todas las tablas en un archivo JSON (sin contraseñas ni archivos). " +
-            "No sustituye a las copias de seguridad. Contiene datos personales.";
+        ayuda.textContent = idioma.texto("configuracion.exportacion_json_ayuda");
         const enlace = document.createElement("a");
         enlace.href = "servicios/salida.php";
         enlace.className = "boton boton-descargar";
-        enlace.textContent = "Descargar JSON";
+        enlace.textContent = idioma.texto("configuracion.descargar_json");
         bloque.append(titulo, ayuda, enlace);
         return bloque;
     }
@@ -815,13 +817,11 @@ class IngeriarConfiguracion {
         bloque.className = "caja-configuracion vista-superficie";
         const titulo = document.createElement("h3");
         titulo.className = "titulo-configuracion";
-        titulo.textContent = "Copias de seguridad";
+        titulo.textContent = idioma.texto("configuracion.copias");
         const ayuda = document.createElement("p");
-        ayuda.textContent = "Base de datos y archivos (documentos, facturas, galería, " +
-            "inventario) en un único archivo. Se generan automáticamente en el servidor; " +
-            "aquí se descargan. Cada descarga queda registrada.";
+        ayuda.textContent = idioma.texto("configuracion.copias_ayuda");
         const contenido = document.createElement("div");
-        contenido.textContent = "Cargando…";
+        contenido.textContent = idioma.texto("comun.cargando");
         bloque.append(titulo, ayuda, contenido);
 
         this.utilidades.obtenerJson("api/copias.php?accion=listar").then((datos) => {
@@ -833,18 +833,18 @@ class IngeriarConfiguracion {
                 contenido.appendChild(parrafo);
             };
             if (!datos.carpeta_legible) {
-                aviso("El servidor web no puede leer la carpeta de copias. Programa la copia con el mismo usuario que Apache.");
+                aviso(idioma.texto("configuracion.copias_sin_permiso"));
             }
             const ultima = datos.copias[0];
             if (!ultima) {
-                aviso("Todavía no hay ninguna copia. Programa server/copias/copia.php con cron (ver noteas.md).");
+                aviso(idioma.texto("configuracion.copias_ninguna"));
             } else {
-                const dias = (Date.now() - new Date(ultima.fecha.replace(" ", "T"))) / 86400000;
+                const dias = (Date.now() - idioma.convertirFecha(ultima.fecha)) / 86400000;
                 if (dias > 7) {
-                    aviso("La última copia tiene más de una semana: revisa que la tarea programada funcione.");
+                    aviso(idioma.texto("configuracion.copias_antigua"));
                 }
                 if (!ultima.cifrada) {
-                    aviso("La última copia no está cifrada y contiene datos de menores. Define INGERIAR_COPIAS_CLAVE en el servidor.");
+                    aviso(idioma.texto("configuracion.copias_sin_cifrar_aviso"));
                 }
             }
             const lista = document.createElement("ul");
@@ -852,12 +852,18 @@ class IngeriarConfiguracion {
             datos.copias.forEach((copia, indice) => {
                 const elemento = document.createElement("li");
                 const texto = document.createElement("span");
-                texto.textContent = copia.fecha + " · " + (copia.tamano / 1048576).toFixed(1) + " MB · " +
-                    (copia.cifrada ? "cifrada" : "sin cifrar");
+                texto.textContent = idioma.texto("configuracion.copia", {
+                    fecha: idioma.fechaHora(copia.fecha),
+                    tamano: idioma.numero(copia.tamano / 1048576, {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1
+                    }),
+                    cifrado: idioma.texto(copia.cifrada ? "configuracion.cifrada" : "configuracion.sin_cifrar")
+                });
                 const enlace = document.createElement("a");
                 enlace.className = "boton " + (indice === 0 ? "boton-descargar" : "boton-cancelar");
                 enlace.href = "api/copias.php?accion=descargar&nombre=" + encodeURIComponent(copia.nombre);
-                enlace.textContent = indice === 0 ? "Descargar la última" : "Descargar";
+                enlace.textContent = idioma.texto(indice === 0 ? "configuracion.descargar_ultima" : "configuracion.descargar");
                 elemento.append(texto, enlace);
                 lista.appendChild(elemento);
             });
@@ -865,7 +871,7 @@ class IngeriarConfiguracion {
             if (datos.registro.length > 0) {
                 const detalles = document.createElement("details");
                 const resumen = document.createElement("summary");
-                resumen.textContent = "Registro de las últimas ejecuciones";
+                resumen.textContent = idioma.texto("configuracion.registro_copias");
                 const registro = document.createElement("pre");
                 registro.className = "registro-copias";
                 registro.textContent = datos.registro.join("\n");
@@ -881,14 +887,15 @@ class IngeriarConfiguracion {
     // Editor de un catálogo. Todas las filas (y la cabecera) usan la misma rejilla para
     // que las columnas queden alineadas. tipo: «tipos», «secciones» o «categorias».
     crearEditorCatalogo(titulo, elementos, tipo) {
+        // [campo, tipo de control]; el texto de cada columna es configuracion.columna_<campo>.
         const columnas = {
-            tipos: [["codigo", "Código", "text"], ["nombre", "Nombre visible", "text"], ["color", "Color", "color"],
-                ["hora_inicio", "Empieza", "time"], ["hora_fin", "Termina", "time"],
-                ["apertura_dias", "Abre (días antes)", "number"], ["cierre_horas", "Cierra (horas antes)", "number"]],
-            secciones: [["codigo", "Código", "text"], ["nombre", "Nombre visible", "text"], ["color", "Color", "color"],
-                ["edad_minima", "Edad mín.", "number"], ["edad_maxima", "Edad máx.", "number"]],
-            categorias: [["codigo", "Código", "text"], ["nombre", "Nombre visible", "text"]]
-        }[tipo];
+            tipos: [["codigo", "text"], ["nombre", "text"], ["color", "color"],
+                ["hora_inicio", "time"], ["hora_fin", "time"],
+                ["apertura_dias", "number"], ["cierre_horas", "number"]],
+            secciones: [["codigo", "text"], ["nombre", "text"], ["color", "color"],
+                ["edad_minima", "number"], ["edad_maxima", "number"]],
+            categorias: [["codigo", "text"], ["nombre", "text"]]
+        }[tipo].map(([campo, tipoCampo]) => [campo, idioma.texto("configuracion.columna_" + campo), tipoCampo]);
         const bloque = document.createElement("section");
         bloque.className = "bloque-catalogo";
         const encabezado = document.createElement("h3");
@@ -899,7 +906,7 @@ class IngeriarConfiguracion {
         lista.dataset.tipo = tipo;
         const cabecera = document.createElement("div");
         cabecera.className = "fila-catalogo cabecera-catalogo";
-        [...columnas.map(([, texto]) => texto), "Activo", ""].forEach((texto) => {
+        [...columnas.map(([, texto]) => texto), idioma.texto("configuracion.activo"), ""].forEach((texto) => {
             const celda = document.createElement("span");
             celda.textContent = texto;
             cabecera.appendChild(celda);
@@ -915,8 +922,8 @@ class IngeriarConfiguracion {
                 control.setAttribute("aria-label", texto);
                 if (tipoCampo === "number") {
                     control.min = "0";
-                    control.placeholder = campo === "apertura_dias" ? "Siempre"
-                        : campo === "cierre_horas" ? "Al terminar" : "";
+                    control.placeholder = campo === "apertura_dias" ? idioma.texto("configuracion.siempre")
+                        : campo === "cierre_horas" ? idioma.texto("configuracion.al_terminar") : "";
                 }
                 if (tipoCampo === "text") {
                     control.placeholder = texto;
@@ -929,11 +936,11 @@ class IngeriarConfiguracion {
             casilla.type = "checkbox";
             casilla.dataset.campo = "activo";
             casilla.checked = elemento.activo === undefined ? true : Boolean(Number(elemento.activo) || elemento.activo === true);
-            activo.append(casilla, " Activo");
+            activo.append(casilla, " " + idioma.texto("configuracion.activo"));
             const quitar = document.createElement("button");
             quitar.type = "button";
             quitar.className = "boton boton-borrar";
-            quitar.textContent = "Quitar";
+            quitar.textContent = idioma.texto("configuracion.quitar");
             // Quitar archiva (activo = 0) para conservar el histórico.
             quitar.onclick = () => {
                 casilla.checked = false;
@@ -947,16 +954,13 @@ class IngeriarConfiguracion {
         const nuevo = document.createElement("button");
         nuevo.type = "button";
         nuevo.className = "boton boton-anadir-catalogo";
-        nuevo.textContent = "+ Añadir";
+        nuevo.textContent = idioma.texto("configuracion.anadir");
         nuevo.onclick = () => añadir();
         bloque.append(encabezado, lista, nuevo);
         if (tipo === "tipos") {
             const ayuda = document.createElement("p");
             ayuda.className = "ayuda-catalogo";
-            ayuda.textContent = "Empieza y Termina se proponen al crear un evento de ese tipo. Abre: cuántos días " +
-                "antes del inicio pueden las familias empezar a responder y subir la circular (vacío: siempre). " +
-                "Cierra: cuántas horas antes del inicio deja de poder responderse (vacío: hasta que termina). " +
-                "Cada evento puede cambiar estos plazos.";
+            ayuda.textContent = idioma.texto("configuracion.tipos_ayuda");
             bloque.appendChild(ayuda);
         }
         return bloque;
