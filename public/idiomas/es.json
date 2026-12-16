@@ -369,5 +369,41 @@
         "subir": "Subir",
         "subiendo": "Subiendo…",
         "ronda": "Ronda {inicio}-{fin}"
+    },
+    "facturas": {
+        "columna_pendiente": "Pendientes",
+        "columna_revisada": "Revisadas",
+        "columna_pagada": "Pagadas",
+        "estado_pendiente": "Pendiente",
+        "estado_revisada": "Revisada",
+        "estado_pagada": "Pagada",
+        "marcar_pendiente": "Marcar «{concepto}» como pendiente",
+        "marcar_revisada": "Marcar «{concepto}» como revisada",
+        "marcar_pagada": "Marcar «{concepto}» como pagada",
+        "mis_facturas": "Mis facturas",
+        "con_ronda": "{titulo} · ronda {ronda}",
+        "nueva": "+ Nueva factura",
+        "ronda_anterior": "Ronda {ronda} ({facturas})",
+        "facturas": {
+            "uno": "{n} factura",
+            "otros": "{n} facturas"
+        },
+        "titulo_columna": "{columna} ({n}) · {importe}",
+        "ninguna": "Ninguna factura.",
+        "ver_factura": "Ver la factura {concepto}",
+        "sin_imagen": "Sin imagen",
+        "factura_numero": "Factura {numero}",
+        "imagen_de": "Imagen de la factura {concepto}",
+        "importe": "Importe",
+        "ultimo_cambio": "Último cambio de estado",
+        "cambio_por": "{nombre} · {fecha}",
+        "descargar_imagen": "Descargar imagen",
+        "pagada_no_editable": "Las facturas pagadas no se pueden modificar.",
+        "editar": "Editar factura",
+        "nueva_titulo": "Nueva factura",
+        "importe_euros": "Importe (€)",
+        "cambiar_imagen": "Cambiar la imagen (opcional)",
+        "imagen_formatos": "Imagen de la factura (JPEG, PNG o WebP)",
+        "confirmar_borrar": "¿Borrar la factura «{concepto}»? No se puede deshacer."
     }
 }
