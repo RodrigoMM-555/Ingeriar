@@ -56,7 +56,9 @@ Añadir las entradas nuevas arriba. Formato:
   asistencias de los próximos eventos; tablas de educandos y usuarios: borrar y dar de baja en el formulario).
   Las capturas del calendario, del dashboard y de las tablas han cambiado.
 - Pendiente o problemas: el resto de E-38 (el servidor no borra educandos por la ruta genérica, quitar
-  `educandos.borrar`) sigue pendiente. «Nuevo evento» no rellena la fecha del día marcado (no se pidió).
+  `educandos.borrar`) sigue pendiente.
+- Ajuste (pedido después): con un día marcado, «Nuevo evento» abre el formulario con ese día como inicio y fin, a la hora
+  del tipo elegido (`formulario.mostrar(null, "id", {fecha})`); sin día marcado, las fechas salen vacías como antes.
 
 ## 2026-12-16 · E-36 (parte 1) · Base de idiomas y textos fuera del código
 - Rama / commit: `feat/E-36-idiomas-parte1` (de `05befa9` a `785331c`, un commit por vista).

@@ -381,7 +381,8 @@ class IngeriarCalendario {
 
     crearEvento() {
         this.prepararFormulario();
-        this.formulario.mostrar(null, "id");
+        // E-39: con un día marcado, el evento nuevo empieza ese día.
+        this.formulario.mostrar(null, "id", {fecha: this.fechaSeleccionada});
     }
 
     editarEvento(evento) {

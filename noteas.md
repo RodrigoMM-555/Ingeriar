@@ -570,7 +570,8 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 - Día seleccionado (E-39): al entrar no hay ninguno y el panel lateral lista los eventos del
   mes. Al pulsar un día (o Intro/espacio con el foco en él) se marca y el panel lista solo los
   eventos que pasan por ese día; al pulsarlo otra vez se desmarca. Cambiar de mes lo desmarca.
-  Pulsar la barra de un evento no marca el día.
+  Pulsar la barra de un evento no marca el día. Con un día marcado, «Nuevo evento» empieza y
+  acaba ese día, a la hora del tipo.
 - Un evento convoca a unas secciones; sin ninguna, a todas. El formulario tiene casillas y
   «Todas las secciones».
 - El tutor responde sí o no por cada educando convocado **dentro del plazo de respuesta**

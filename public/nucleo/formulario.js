@@ -31,7 +31,8 @@ class IngeriarFormulario {
         });
     }
 
-    mostrar(registro = null, clavePrimaria = "id") {
+    // fecha (E-39): día con el que empieza un evento nuevo (el día marcado en el calendario).
+    mostrar(registro = null, clavePrimaria = "id", {fecha = null} = {}) {
         this.modal.classList.remove("modal-asistencia");
         this.tabla = tablaActual;
         this.clavePrimaria = clavePrimaria || "id";
@@ -98,7 +99,7 @@ class IngeriarFormulario {
                 );
                 this.formulario.appendChild(acciones);
                 if (this.tabla === "eventos") {
-                    this.configurarEvento(registro);
+                    this.configurarEvento(registro, fecha);
                 }
                 this.formulario.onsubmit = (evento) =>
                     this.guardar(evento, columnasEditables, registro);
@@ -168,7 +169,7 @@ class IngeriarFormulario {
 
     // Formulario de eventos (E-18): el plazo de respuesta vacío usa el de su tipo (se indica
     // en el campo) y, al crear, se propone el horario del tipo.
-    configurarEvento(registro) {
+    configurarEvento(registro, fecha = null) {
         let tipos = [];
         try {
             tipos = JSON.parse(document.documentElement.dataset.tiposEvento || "[]");
@@ -225,6 +226,15 @@ class IngeriarFormulario {
                 fin.value = dia + "T" + datos.hora_fin;
             }
         };
+        // E-39: un evento nuevo desde un día marcado empieza y acaba ese día, a la hora del tipo
+        // si ya hay uno elegido; al elegir el tipo después, se aplica su horario como siempre.
+        if (registro === null && fecha && inicio) {
+            const datos = tipoActual();
+            inicio.value = fecha + "T" + (datos.hora_inicio || "00:00");
+            if (fin) {
+                fin.value = fecha + "T" + (datos.hora_fin || "00:00");
+            }
+        }
         tipo.addEventListener("change", () => {
             actualizarPlazos();
             aplicarHorario(true);
