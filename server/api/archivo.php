@@ -15,6 +15,8 @@ require_once __DIR__ . '/../auth/registro.php';
 //   POST ausencia            E-21: el tutor (en plazo) o un monitor suben la autorización de ausencia
 //   GET  circular            plantilla en blanco de la circular de participación; con
 //                            &educando=, rellena con sus datos, los del evento y los del tutor (E-28)
+//   GET  plantilla_ausencia  E-28: autorización de ausencia rellena para &educando= (en blanco
+//                            se descarga desde documentos.php?accion=plantilla)
 //   GET  entrega | preview   la circular entregada (o la imagen de su primera página)
 //   GET  ausencia | preview_ausencia   lo mismo con la autorización de ausencia
 //   GET  zip                 circulares entregadas de un evento (E-22)
@@ -334,18 +336,22 @@ if (!$registro) {
     exit(texto('errores.comun.evento_no_encontrado'));
 }
 
-if ($tipo === 'circular') {
-    if (!$registro['circular']) {
+if ($tipo === 'circular' || $tipo === 'plantilla_ausencia') {
+    $esCircular = $tipo === 'circular';
+    if ($esCircular && !$registro['circular']) {
         http_response_code(404);
         exit(texto('errores.archivo.evento_sin_circular_corto'));
     }
-    // E-14: la circular de participación es la plantilla del catálogo documentos_base.
+    // E-14: la circular de participación y la autorización de ausencia son plantillas del
+    // catálogo documentos_base.
     $nombre = null;
     try {
-        $plantilla = $db->query(
+        $plantillaStmt = $db->prepare(
             "SELECT archivo_plantilla FROM documentos_base
-             WHERE codigo = 'participacion' AND activo = 1 AND archivo_plantilla IS NOT NULL"
-        )->fetchColumn();
+             WHERE codigo = ? AND activo = 1 AND archivo_plantilla IS NOT NULL"
+        );
+        $plantillaStmt->execute([$esCircular ? 'participacion' : 'autorizacion_ausencia']);
+        $plantilla = $plantillaStmt->fetchColumn();
         if ($plantilla) {
             $nombre = 'biblioteca/' . basename($plantilla);
         }
@@ -354,11 +360,12 @@ if ($tipo === 'circular') {
     }
     if ($nombre === null) {
         http_response_code(404);
-        exit(texto('errores.archivo.sin_circular_grupo'));
+        exit(texto($esCircular ? 'errores.archivo.sin_circular_grupo' : 'errores.archivo.sin_ausencias'));
     }
-    // E-28: la circular rellena lleva datos personales: solo la descarga el tutor de ese
-    // educando o quien ve toda la documentación.
-    if ($educandoId > 0) {
+    // E-28: el documento relleno lleva datos personales: solo lo descarga el tutor de ese
+    // educando o quien ve toda la documentación. La autorización de ausencia por esta ruta
+    // siempre sale rellena, así que necesita el educando.
+    if ($educandoId > 0 || !$esCircular) {
         $existe = $db->prepare('SELECT 1 FROM educandos WHERE id = ?');
         $existe->execute([$educandoId]);
         if (!$existe->fetchColumn()) {
@@ -417,21 +424,22 @@ if (
     exit(texto('errores.archivo.no_existe'));
 }
 
-// E-28: circular rellena. Se genera al momento y no se guarda; cada descarga queda
-// registrada. Si la plantilla no es un PDF con campos, sale en blanco.
-if ($tipo === 'circular' && $educandoId > 0) {
+// E-28: circular o autorización de ausencia rellenas. Se generan al momento y no se guardan;
+// cada descarga queda registrada. Si la plantilla no es un PDF con campos, sale en blanco.
+if (($tipo === 'circular' && $educandoId > 0) || $tipo === 'plantilla_ausencia') {
     $contenido = (string) file_get_contents($ruta);
     if (mime_content_type($ruta) === 'application/pdf') {
         $contenido = CircularEvento::rellenar(
             $contenido,
-            'participacion',
+            $tipo === 'circular' ? 'participacion' : 'autorizacion_ausencia',
             CircularEvento::datos($db, $eventoId, $educandoId, (int) $usuario['id'])
         );
     }
-    registrarAcceso($db, $usuario, 'descargar', 'circular', $educandoId, 'evento ' . $eventoId);
+    $recurso = $tipo === 'circular' ? 'circular' : 'ausencia';
+    registrarAcceso($db, $usuario, 'descargar', $recurso, $educandoId, 'evento ' . $eventoId);
     header('Content-Type: ' . (mime_content_type($ruta) ?: 'application/octet-stream'));
     header('Content-Length: ' . strlen($contenido));
-    header('Content-Disposition: inline; filename="circular-evento-' . $eventoId . '.'
+    header('Content-Disposition: inline; filename="' . $recurso . '-evento-' . $eventoId . '.'
         . (pathinfo($ruta, PATHINFO_EXTENSION) ?: 'pdf') . '"');
     header('Cache-Control: no-store');
     echo $contenido;
@@ -440,7 +448,7 @@ if ($tipo === 'circular' && $educandoId > 0) {
 
 // Las entregas son documentación personal del educando: cada acceso queda registrado.
 $esVistaPrevia = $tipo === 'preview' || $tipo === 'preview_ausencia';
-if ($tipo !== 'circular') {
+if ($tipo !== 'circular' && $tipo !== 'plantilla_ausencia') {
     registrarAcceso(
         $db,
         $usuario,

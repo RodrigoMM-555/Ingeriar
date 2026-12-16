@@ -43,6 +43,8 @@ const CONTRASENA_PRUEBAS = 'pruebas-2026';
 const CARPETA_PRUEBAS = 'pruebas-automaticas';
 // E-28: plantilla ficticia de la circular de participación (solo si el grupo no tiene ninguna).
 const PLANTILLA_CIRCULAR_PRUEBAS = 'prueba-automatica-circular.pdf';
+const PLANTILLA_AUSENCIA_PRUEBAS = 'prueba-automatica-ausencia.pdf';
+const DNI_MAYOR_PRUEBAS = '99999989Z';
 // Ronda ficticia muy antigua (2000-2001) para probar el borrado de rondas vencidas (E-16).
 const RONDA_ANTIGUA_PRUEBAS = '00-01';
 
@@ -318,16 +320,19 @@ function limpiarDatosPrueba(PDO $db): void
         }
         $db->query("DELETE FROM documentos_base WHERE codigo LIKE 'prueba\\_%'");
     }
-    // E-28: plantilla ficticia de la circular, si la puso la prueba (no había ninguna).
+    // E-28: plantillas ficticias de la circular y de la autorización de ausencia, si las puso
+    // la prueba (no había ninguna).
     if ($db->query("SHOW TABLES LIKE 'documentos_base'")->fetchColumn()) {
-        $db->prepare("UPDATE documentos_base SET archivo_plantilla = NULL WHERE codigo = 'participacion' AND archivo_plantilla = ?")
-            ->execute([PLANTILLA_CIRCULAR_PRUEBAS]);
-        $rutaPlantilla = __DIR__ . '/../../storage/documentos/biblioteca/' . PLANTILLA_CIRCULAR_PRUEBAS;
-        if (is_file($rutaPlantilla)) {
-            unlink($rutaPlantilla);
+        foreach (['participacion' => PLANTILLA_CIRCULAR_PRUEBAS, 'autorizacion_ausencia' => PLANTILLA_AUSENCIA_PRUEBAS] as $codigo => $archivo) {
+            $db->prepare('UPDATE documentos_base SET archivo_plantilla = NULL WHERE codigo = ? AND archivo_plantilla = ?')
+                ->execute([$codigo, $archivo]);
+            $rutaPlantilla = __DIR__ . '/../../storage/documentos/biblioteca/' . $archivo;
+            if (is_file($rutaPlantilla)) {
+                unlink($rutaPlantilla);
+            }
         }
     }
-    $db->prepare("DELETE FROM educandos WHERE DNI LIKE '9999999_Z'")->execute();
+    $db->prepare("DELETE FROM educandos WHERE DNI LIKE '9999999_Z' OR DNI = ?")->execute([DNI_MAYOR_PRUEBAS]);
     $db->prepare('DELETE FROM registro_accesos WHERE usuario_email LIKE ?')->execute(['%' . DOMINIO_PRUEBAS]);
     $imagenes = $db->prepare('SELECT f.imagen_factura FROM facturas f JOIN usuarios u ON u.id = f.responsable_id
                               WHERE u.email LIKE ? AND f.imagen_factura IS NOT NULL');
@@ -1888,17 +1893,36 @@ try {
 
     // Circular de un evento: si el grupo no tiene plantilla, la prueba pone una ficticia con los
     // campos de la correspondencia y la quita al terminar; si la tiene, se usa la del grupo.
-    $plantillaGrupo = $db->query("SELECT archivo_plantilla FROM documentos_base WHERE codigo = 'participacion'")->fetchColumn();
-    $correspondencia = CircularEvento::correspondencia('participacion');
-    $campoDe = fn(string $dato) => array_search($dato, $correspondencia, true);
-    if (!$plantillaGrupo) {
-        $textos = array_keys(array_filter($correspondencia, fn($dato) => !str_contains($dato, '=')));
-        $casillas = array_keys(array_filter($correspondencia, fn($dato) => str_contains($dato, '=')));
-        file_put_contents(__DIR__ . '/../../storage/documentos/biblioteca/' . PLANTILLA_CIRCULAR_PRUEBAS,
-            crearPdfFormulario($textos, $casillas));
-        $db->prepare("UPDATE documentos_base SET archivo_plantilla = ? WHERE codigo = 'participacion'")
-            ->execute([PLANTILLA_CIRCULAR_PRUEBAS]);
-    }
+    // Lo mismo con la autorización de ausencia.
+    $prepararPlantilla = function (string $codigo, string $archivoPrueba) use ($db): array {
+        $stmt = $db->prepare('SELECT archivo_plantilla FROM documentos_base WHERE codigo = ?');
+        $stmt->execute([$codigo]);
+        $delGrupo = $stmt->fetchColumn();
+        $correspondencia = CircularEvento::correspondencia($codigo);
+        if (!$delGrupo) {
+            $textos = array_keys(array_filter($correspondencia, fn($dato) => !str_contains($dato, '=')));
+            $casillas = array_keys(array_filter($correspondencia, fn($dato) => str_contains($dato, '=')));
+            file_put_contents(__DIR__ . '/../../storage/documentos/biblioteca/' . $archivoPrueba,
+                crearPdfFormulario($textos, $casillas));
+            $db->prepare('UPDATE documentos_base SET archivo_plantilla = ? WHERE codigo = ?')
+                ->execute([$archivoPrueba, $codigo]);
+        }
+        return [(bool) $delGrupo, fn(string $dato) => array_search($dato, $correspondencia, true)];
+    };
+    [$plantillaGrupo, $campoDe] = $prepararPlantilla('participacion', PLANTILLA_CIRCULAR_PRUEBAS);
+    [$ausenciaGrupo, $campoAusencia] = $prepararPlantilla('autorizacion_ausencia', PLANTILLA_AUSENCIA_PRUEBAS);
+    // Solo se comprueban los campos que tenga la plantilla (la del grupo puede ser otra).
+    $comprobarCampos = function (array $respuesta, array $esperados): bool|string {
+        if (esperar($respuesta, 200) !== true) {
+            return esperar($respuesta, 200);
+        }
+        $leidos = CircularPdf::valoresCampos($respuesta['texto']);
+        $esperados = array_intersect_key($esperados, array_flip(CircularPdf::nombresCampos($respuesta['texto'])));
+        unset($esperados['']);
+        return $esperados !== [] && array_intersect_key($leidos, $esperados) == $esperados
+            && str_contains($respuesta['cabeceras']['cache-control'] ?? '', 'no-store')
+            ?: json_encode([$leidos, $respuesta['cabeceras']['cache-control'] ?? null], JSON_UNESCAPED_UNICODE);
+    };
     $eventoCircular = crearEvento($db, 'Prueba automática circular rellenada', 'tropa', '2027-06-19');
     $db->prepare("UPDATE eventos SET circular = 1, lugar = 'Albergue «La Senda»' WHERE id = ?")->execute([$eventoCircular]);
     $db->prepare("UPDATE usuarios_educandos SET relacion = 'madre' WHERE id_usuario = ? AND id_educando = ?")
@@ -1953,6 +1977,44 @@ try {
         return esperar($respuesta, 200) === true
             && $respuesta['texto'] === file_get_contents(__DIR__ . '/../../storage/documentos/biblioteca/' . $plantilla)
             ?: 'no es la plantilla en blanco';
+    });
+    $ausencia = fn(ClienteHttp $cliente, int $educando) =>
+        $cliente->get("/api/archivo.php?tipo=plantilla_ausencia&evento={$eventoCircular}&educando={$educando}");
+    prueba('CIR-12', 'El tutor descarga la autorización de ausencia rellenada', fn() => $comprobarCampos(
+        $ausencia($tutor, $educandoId),
+        [
+            $campoAusencia('evento.nombre') => 'Prueba automática circular rellenada',
+            $campoAusencia('educando.nombre_completo') => 'Educando Prueba',
+            $campoAusencia('tutor.nombre_completo') => 'tutor Prueba',
+            $campoAusencia('tutor.relacion=madre') => 'No',
+            $campoAusencia('tutor.relacion=padre') => 'Off',
+        ]
+    ));
+    prueba('CIR-13', 'Un tutor no descarga la autorización de ausencia de un educando que no es suyo → 403', fn() =>
+        esperar($ausencia($tutor, $educandoAjeno), 403));
+    prueba('CIR-14', 'La autorización de ausencia rellenada necesita el educando → 404', fn() =>
+        esperar($tutor->get("/api/archivo.php?tipo=plantilla_ausencia&evento={$eventoCircular}"), 404));
+    prueba('CIR-15', 'Cada descarga de la autorización de ausencia rellenada queda en el registro', function () use ($db, $educandoId, $eventoCircular) {
+        $stmt = $db->prepare("SELECT COUNT(*) FROM registro_accesos WHERE accion = 'descargar' AND recurso = 'ausencia'
+                              AND id_educando = ? AND detalle = ?");
+        $stmt->execute([$educandoId, 'evento ' . $eventoCircular]);
+        return (int) $stmt->fetchColumn() === 1 ?: 'descargas registradas: ' . $stmt->fetchColumn();
+    });
+    // Un mayor de edad con su propia cuenta vinculada a su ficha (sin relación) se autoriza a sí
+    // mismo: el nombre y el DNI del tutor son los de su ficha y no se marca ninguna casilla.
+    $educandoMayor = crearEducando($db, DNI_MAYOR_PRUEBAS, null, $tutorId);
+    $db->prepare("UPDATE educandos SET nombre = 'Mayor', naz = '2009-06-19' WHERE id = ?")->execute([$educandoMayor]);
+    prueba('CIR-16', 'Un mayor de edad se autoriza a sí mismo: sus datos en el hueco del tutor', fn() => $comprobarCampos(
+        $circular($tutor, $educandoMayor),
+        [
+            $campoDe('tutor.nombre_completo') => 'Mayor Prueba',
+            $campoDe('tutor.dni') => DNI_MAYOR_PRUEBAS,
+            $campoDe('tutor.relacion=madre') => 'Off',
+        ]
+    ));
+    prueba('CIR-17', 'La edad se cuenta el día del evento: con un día menos de 18 años, sigue el tutor', function () use ($db, $educandoMayor, $circular, $tutor, $comprobarCampos, $campoDe) {
+        $db->prepare("UPDATE educandos SET naz = '2009-06-20' WHERE id = ?")->execute([$educandoMayor]);
+        return $comprobarCampos($circular($tutor, $educandoMayor), [$campoDe('tutor.nombre_completo') => 'tutor Prueba']);
     });
 } finally {
     // Inventario: se dejan los ficheros como estaban antes de las pruebas.

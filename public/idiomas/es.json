@@ -338,7 +338,7 @@
         "evento_terminado": "Este evento ya ha terminado; solo puedes consultar la información.",
         "responder_hasta": "Puedes responder hasta el {fecha}.",
         "descargar_rellena_circular": "Descargar la circular rellenada",
-        "descargar_blanco_ausencia": "Descargar en blanco la autorización de ausencia",
+        "descargar_rellena_ausencia": "Descargar la autorización de ausencia rellenada",
         "ver_entregada_circular": "Ver la circular entregada",
         "ver_entregada_ausencia": "Ver la autorización de ausencia entregada",
         "entregar_circular": "Entregar la circular de {nombre}",

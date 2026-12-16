@@ -15,6 +15,40 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-28 (ampliación) · Autorización de ausencia rellenada y mayores de edad
+- Rama / commit: `feat/E-28-circulares-prerrellenadas` (sobre la entrada del 2026-12-16).
+- Qué se ha hecho: la autorización de ausencia (E-21) también se descarga rellena desde la ventana del tutor: actividad,
+  nombre y DNI del tutor, casilla madre/padre/tutor legal, nombre y DNI del educando y grupo. Un educando mayor de edad se
+  autoriza a sí mismo con los documentos de menores: si el vínculo de quien descarga no tiene relación y el educando tiene
+  18 años el día en que empieza el evento, el nombre y el DNI del tutor son los de su ficha.
+- Archivos creados o modificados:
+  - Nuevo: `server/data/plantillas/autorizacion_ausencia.campos.json`.
+  - `server/api/archivo.php` (GET `tipo=plantilla_ausencia&evento=&educando=`), `server/dominio/CircularEvento.php`
+    (regla de mayores), `public/nucleo/calendario.js` (enlace del tutor), `public/idiomas/es.json`
+    (`asistencia.descargar_rellena_ausencia` sustituye a `descargar_blanco_ausencia`), `public/index.html` (versión),
+    `server/pruebas/pruebas.php` (CIR-12 a CIR-17).
+- Decisiones técnicas y motivo:
+  - Misma ruta que la circular (`archivo.php`), mismos permisos, `no-store` y registro (`descargar`, `ausencia`). En
+    blanco se sigue descargando desde `documentos.php?accion=plantilla`.
+  - Se dejan en blanco `Text9` (repite la actividad), desde y hasta, quién se hace responsable, consentimientos, lugar y
+    fecha: solo los sabe la familia.
+  - Mayores de edad: en el grupo, los mayores rellenan la circular de menores autorizándose a sí mismos. En la aplicación
+    tienen cuenta de usuario y ficha de educando vinculadas (sin relación, E-24). Se toman nombre y DNI de la ficha porque
+    el DNI del usuario es opcional y el del educando no. No se usa la circular de mayores de edad de la FEV.
+  - El monitor no necesita descargar los documentos rellenos de un educando: no se añade botón (el servidor lo sigue
+    permitiendo con `documentos.ver_todos`, como las entregas).
+- Requisitos que cubre (RF/RNF): RF-03, RF-04, RNF-03.
+- Cómo probarlo (pasos):
+  1. En Configuración, subir «Autorización ausentarse actividades_Cast.pdf» como plantilla de la autorización de ausencia.
+  2. Como tutor, en un evento con «Sí», pulsar el icono de descarga de la columna de ausencia: sale rellena.
+  3. Con un usuario vinculado a un educando mayor de edad sin relación: la circular lleva su nombre y DNI de educando
+     en el hueco del tutor y ninguna casilla marcada.
+  4. Pruebas automáticas: 205 de 205.
+- Visores probados: poppler y Chrome con la plantilla real de la FEV.
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (RF-03, autorización de ausencia rellena; mayores de edad
+  con la circular de menores).
+- Pendiente o problemas: probar en Acrobat y en el visor del móvil.
+
 ## 2026-12-16 · E-28 · Circulares de evento prerrellenadas
 - Rama / commit: `feat/E-28-circulares-prerrellenadas`.
 - Qué se ha hecho: al descargar la circular de un evento para un educando, el servidor devuelve la plantilla de la FEV con
@@ -53,9 +87,7 @@ Añadir las entradas nuevas arriba. Formato:
   Falta probar en Acrobat y en el visor del móvil.
 - Impacto en la memoria (apartados que habría que revisar): 2.6 (RF-04: la circular se rellena; ya lo preveía), 2.5
   (gestión documental: descarga rellena y registro de accesos).
-- Pendiente o problemas: la circular de mayores de edad y la autorización de ausencia (E-21) usarán el mismo mecanismo
-  con su propio `.campos.json` cuando haya PDF. La vista de asistencia del monitor no tiene botón para descargar la circular
-  rellena de un educando (el servidor ya lo permite).
+- Pendiente o problemas: la autorización de ausencia y los mayores de edad, en la ampliación del 2026-12-17.
 
 ## 2026-12-16 · E-39 · Borrar dentro del formulario, día seleccionado en el calendario y asistencias de los próximos eventos
 - Rama / commit: `feat/E-39-borrar-formulario-dia-dashboard` (`2a93674` parte 1, `2db0b4b` parte 2, `2c697df` parte 3).

@@ -621,6 +621,13 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   estudio; la correspondencia provisional coincide campo a campo). Si descarga un monitor, los datos del tutor son los del
   primer tutor vinculado al educando (opción B). La correspondencia va en `server/data/plantillas/participacion.campos.json`
   y no junto a la plantilla, porque `storage/` no está en el repositorio y las plantillas subidas tienen nombre aleatorio.
+- Decisiones del usuario (2026-12-17), **cambian el encargo**:
+  - La autorización de ausencia también se descarga rellena (`autorizacion_ausencia.campos.json`), en esta misma rama.
+  - No se usa la circular de mayores de edad: en el grupo, los mayores rellenan la de menores autorizándose a sí mismos.
+    En la aplicación tienen cuenta de usuario y ficha de educando vinculadas y se autorizan como si fueran sus padres: si
+    el vínculo no tiene relación y el educando tiene 18 años el día del evento, el hueco del tutor lleva el nombre y el DNI
+    de su ficha.
+  - El monitor no necesita descargar la circular rellena de un educando: no se añade botón en su vista.
 - Estado: hecho en `feat/E-28-circulares-prerrellenadas`, pendiente de revisar y fusionar
 
 ## E-29 · Comisiones (propuesta, sin empezar)

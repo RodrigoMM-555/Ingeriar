@@ -1,0 +1,14 @@
+{
+    "_comentario": "E-28: campos de la autorización de ausencia de la FEV («Autorización ausentarse actividades_Cast.pdf») y el dato que va en cada uno. Si se sube otra plantilla con otros nombres de campo, hay que cambiar este archivo. Las casillas llevan «dato=valor» y se marcan si el dato vale eso. Los campos que no salen aquí se dejan en blanco (Text9 repite la actividad, Text11 y Text12 desde y hasta, Text13 quién se hace responsable, Button14 a Button18 consentimientos, Text19 y Choice20 a Choice22 lugar y fecha de la firma).",
+    "campos": {
+        "Text1": "evento.nombre",
+        "Text2": "tutor.nombre_completo",
+        "Text3": "tutor.dni",
+        "Button4": "tutor.relacion=madre",
+        "Button5": "tutor.relacion=padre",
+        "Button6": "tutor.relacion=tutor_legal",
+        "Text7": "educando.nombre_completo",
+        "Text8": "educando.dni",
+        "Text10": "grupo.nombre"
+    }
+}
