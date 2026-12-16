@@ -470,22 +470,19 @@ switch ($ruta) {
         // Bloques del dashboard según los permisos (E-13). Con varios cargos se suman los
         // bloques de cada uno.
         if (tienePermiso('asistencia.ver_todas')) {
-            $sabado = $sabadosProximos[0] ?? null;
-            $asistenciaSabado = [];
-            // Nombres de cada tramo por sección, para la vista ampliada de una sección.
-            $detalleSabado = [];
-            if ($sabado) {
-                $sabado['circular'] = (bool) $sabado['circular'];
+            // E-39: asistencia de los cinco próximos eventos de cualquier tipo (antes, solo
+            // del próximo sábado). El cliente pasa de uno a otro con las flechas.
+            $datos['asistencias_eventos'] = array_map(function (array $evento) use ($db, $convocatoriasDashboard): array {
+                $evento['circular'] = (bool) $evento['circular'];
                 // Misma cuenta que la vista de asistencia del evento (E-22).
-                $estadoSabado = estadoAsistenciaEvento($db, $sabado, $convocatoriasDashboard[$sabado['id']] ?? []);
-                $asistenciaSabado = $estadoSabado['secciones'];
-                $detalleSabado = $estadoSabado['detalle'];
-            }
-            $datos['asistencias_sabado'] = [
-                'evento' => $sabado,
-                'secciones' => $asistenciaSabado,
-                'detalle' => $detalleSabado,
-            ];
+                $estado = estadoAsistenciaEvento($db, $evento, $convocatoriasDashboard[(int) $evento['id']] ?? []);
+                return [
+                    'evento' => $evento,
+                    'secciones' => $estado['secciones'],
+                    // Nombres de cada tramo por sección, para la vista ampliada de una sección.
+                    'detalle' => $estado['detalle'],
+                ];
+            }, array_slice($eventosVisibles, 0, 5));
         }
 
         if (tienePermiso('asistencia.responder_propios')) {

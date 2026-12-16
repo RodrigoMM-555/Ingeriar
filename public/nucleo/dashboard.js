@@ -8,6 +8,8 @@ class IngeriarDashboard {
         this.exportacion = exportacion;
         // Abre la ventana de asistencia de un evento (la pone codigo.js con el calendario).
         this.alAbrirPendiente = alAbrirPendiente;
+        // E-39: id del evento cuya asistencia se ve en el dashboard (null: el primero).
+        this.eventoAsistencia = null;
     }
 
     nombreSeccion(codigo) {
@@ -29,6 +31,8 @@ class IngeriarDashboard {
     async render({recargar = false} = {}) {
         const desplazamiento = this.contenedor.scrollTop;
         if (!recargar) {
+            // Al entrar se vuelve al primer evento; al recargar se queda el que se veía.
+            this.eventoAsistencia = null;
             this.contenedor.innerHTML = "";
             const cargando = document.createElement("p");
             cargando.className = "vacio";
@@ -43,9 +47,9 @@ class IngeriarDashboard {
             this.renderCabecera(datos.rol);
             this.contenedor.appendChild(this.renderResumen(datos.resumen));
             // Los bloques dependen de los permisos (E-13): aparecen si el servidor los envía.
-            if (datos.asistencias_sabado) {
+            if (datos.asistencias_eventos) {
                 this.contenedor.appendChild(
-                    this.renderAsistenciasSabado(datos.asistencias_sabado)
+                    this.renderAsistenciasEventos(datos.asistencias_eventos)
                 );
             }
             // Tutor: pendientes y calendario en dos bloques separados.
@@ -165,27 +169,63 @@ class IngeriarDashboard {
         return zona;
     }
 
-    // Asistencias del próximo sábado (2026-11-17): un anillo doble con las secciones por
-    // dentro y, por fuera, sus tramos con los tonos de su color, de claro a oscuro: asiste y
-    // ha entregado la circular, asiste sin entregarla, no ha respondido y no asiste.
-    renderAsistenciasSabado(datos = {}) {
+    // Asistencias de los próximos eventos (E-39; antes, solo del próximo sábado): un anillo
+    // doble con las secciones por dentro y, por fuera, sus tramos con los tonos de su color,
+    // de claro a oscuro: asiste y ha entregado la circular, asiste sin entregarla, no ha
+    // respondido y no asiste. Las flechas pasan de un evento a otro (hasta cinco).
+    renderAsistenciasEventos(eventos = []) {
         const zona = document.createElement("section");
         zona.className = "dashboard-bloque dashboard-asistencias";
-        const titulo = document.createElement("h3");
-        titulo.textContent = datos.evento
-            ? idioma.texto("dashboard.asistencias_sabado", {
-                nombre: datos.evento.nombre,
-                fecha: this.formatearFecha(datos.evento.fecha_inicio)
-            })
-            : idioma.texto("dashboard.asistencias_proximo_sabado");
-        zona.appendChild(titulo);
-        if (!datos.evento) {
+        if (eventos.length === 0) {
+            const titulo = document.createElement("h3");
+            titulo.textContent = idioma.texto("dashboard.asistencias_proximos");
             const mensaje = document.createElement("p");
-            mensaje.textContent = idioma.texto("dashboard.sin_sabado_proximo");
-            zona.appendChild(mensaje);
+            mensaje.textContent = idioma.texto("dashboard.sin_eventos_proximos");
+            zona.append(titulo, mensaje);
             return zona;
         }
-        zona.appendChild(this.crearGraficaAsistencia(datos));
+        let indice = Math.max(0, eventos.findIndex((datos) => datos.evento.id === this.eventoAsistencia));
+
+        const cabecera = document.createElement("div");
+        cabecera.className = "cabecera-asistencias";
+        const crearFlecha = (clave, texto) => {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = "boton boton-navegacion-calendario no-exportar";
+            boton.setAttribute("aria-label", idioma.texto(clave));
+            boton.title = idioma.texto(clave);
+            boton.textContent = texto;
+            // Con un solo evento no hay a dónde ir.
+            boton.hidden = eventos.length === 1;
+            return boton;
+        };
+        const anterior = crearFlecha("dashboard.evento_anterior", "‹");
+        const siguiente = crearFlecha("dashboard.evento_siguiente", "›");
+        const titulo = document.createElement("h3");
+        cabecera.append(anterior, titulo, siguiente);
+        const grafica = document.createElement("div");
+        zona.append(cabecera, grafica);
+
+        const mostrar = () => {
+            const datos = eventos[indice];
+            this.eventoAsistencia = datos.evento.id;
+            titulo.textContent = idioma.texto("dashboard.asistencias_evento", {
+                nombre: datos.evento.nombre,
+                fecha: this.formatearFecha(datos.evento.fecha_inicio)
+            });
+            anterior.disabled = indice === 0;
+            siguiente.disabled = indice === eventos.length - 1;
+            grafica.replaceChildren(this.crearGraficaAsistencia(datos));
+        };
+        anterior.addEventListener("click", () => {
+            indice--;
+            mostrar();
+        });
+        siguiente.addEventListener("click", () => {
+            indice++;
+            mostrar();
+        });
+        mostrar();
         return zona;
     }
 

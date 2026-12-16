@@ -39,6 +39,20 @@
     margin:0 0 16px;
 }
 
+/* E-39: título del evento entre las flechas que pasan al anterior o al siguiente */
+.cabecera-asistencias{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+}
+
+.cabecera-asistencias h3{
+    flex:1;
+    margin:0;
+    text-align:center;
+}
+
 /* Tesorería: facturas por revisar y por pagar (reutiliza las columnas del tablero) */
 .columnas-tesoreria{
     display:grid;

@@ -1423,17 +1423,23 @@ try {
         return array_values($secciones) === [] || array_values($secciones) === ['colonia'] ?: json_encode($secciones);
     });
     prueba('ASI-04', 'Un evento que no existe → 404', fn() => esperar($vistaAsistencia($scouter, 999999999), 404));
-    prueba('ASI-05', 'El dashboard y la vista dan el mismo recuento para el próximo sábado', function () use ($scouter, $vistaAsistencia) {
-        $sabado = $scouter->get('/api/superapi.php?ruta=dashboard')['json']['asistencias_sabado'] ?? null;
-        if (!is_array($sabado)) {
-            return 'el dashboard no trae asistencias_sabado';
+    prueba('ASI-05', 'El dashboard y la vista dan el mismo recuento en los próximos eventos (E-39)', function () use ($scouter, $vistaAsistencia) {
+        $eventos = $scouter->get('/api/superapi.php?ruta=dashboard')['json']['asistencias_eventos'] ?? null;
+        if (!is_array($eventos) || count($eventos) > 5) {
+            return 'el dashboard no trae asistencias_eventos o trae más de cinco';
         }
-        if (empty($sabado['evento'])) {
-            return true;
+        $anterior = '';
+        foreach ($eventos as $datos) {
+            if ($datos['evento']['fecha_inicio'] < $anterior) {
+                return 'los eventos no van por fecha';
+            }
+            $anterior = $datos['evento']['fecha_inicio'];
+            $vista = $vistaAsistencia($scouter, (int) $datos['evento']['id'])['json'] ?? [];
+            if (($vista['secciones'] ?? null) != $datos['secciones'] || ($vista['detalle'] ?? null) != $datos['detalle']) {
+                return json_encode([$datos['evento']['id'], $datos['secciones'], $vista['secciones'] ?? null]);
+            }
         }
-        $vista = $vistaAsistencia($scouter, (int) $sabado['evento']['id'])['json'] ?? [];
-        return ($vista['secciones'] ?? null) == $sabado['secciones'] && ($vista['detalle'] ?? null) == $sabado['detalle']
-            ?: json_encode([$sabado['secciones'], $vista['secciones'] ?? null]);
+        return true;
     });
 
     echo "\nRevisión y descarga de circulares (E-22, parte 2)\n";
