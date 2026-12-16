@@ -73,6 +73,13 @@ class IngeriarIdioma {
             nombre in variables ? String(variables[nombre]) : marca);
     }
 
+    // Para nombres que vienen de la base de datos (tablas, columnas): si hay traducción se usa;
+    // si no (por ejemplo, una tabla creada desde el instalador), se usa «respaldo».
+    textoOpcional(clave, respaldo) {
+        const valor = this.buscar(this.textos, clave) ?? this.buscar(this.textosBase, clave);
+        return valor === undefined ? respaldo : this.texto(clave);
+    }
+
     // Código regional para Intl (es-ES, ca-ES-valencia, en-GB…), sacado del propio fichero.
     local() {
         return this.texto("idioma.local");

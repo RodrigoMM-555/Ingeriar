@@ -2,5 +2,46 @@
     "idioma": {
         "nombre": "Castellano",
         "local": "es-ES"
+    },
+    "login": {
+        "titulo_pagina": "Ingeriar | Acceso",
+        "titulo": "Acceso a Ingeriar",
+        "email": "Email",
+        "contrasena": "Contraseña",
+        "entrar": "Entrar",
+        "sesion_caducada": "La sesión se ha cerrado por inactividad. Vuelve a entrar.",
+        "respuesta_no_valida": "El servidor no devolvió una respuesta válida",
+        "error": "No se pudo iniciar sesión"
+    },
+    "cabecera": {
+        "salir": "Salir"
+    },
+    "menu": {
+        "dashboard": "Dashboard",
+        "calendario": "Calendario",
+        "galeria": "Galería",
+        "facturas": "Facturas",
+        "inventario": "Inventario",
+        "salir_sin_guardar": "Hay cambios sin guardar en Configuración. ¿Salir igualmente?",
+        "error_cargar_tabla": "No se pudo cargar {tabla}: {error}"
+    },
+    "tablas": {
+        "usuarios": "Usuarios",
+        "educandos": "Educandos",
+        "eventos": "Eventos",
+        "facturas": "Facturas",
+        "registro_accesos": "Registro Accesos",
+        "usuarios_educandos": "Usuarios Educandos",
+        "educandos_asistencias": "Educandos Asistencias",
+        "documentos_base": "Documentos Base",
+        "documentos_educando": "Documentos Educando",
+        "educandos_permisos": "Educandos Permisos",
+        "ausencias_evento": "Ausencias Evento"
+    },
+    "formulario": {
+        "cerrar": "Cerrar formulario"
+    },
+    "dashboard": {
+        "evento_no_encontrado": "No se encuentra el evento."
     }
 }

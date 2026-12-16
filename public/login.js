@@ -1,12 +1,12 @@
-// E-36: textos de la pantalla de acceso.
-idioma.cargar().catch(() => {});
-
-// Vuelta desde la aplicación tras cerrar la sesión por inactividad (E-18).
-if (new URLSearchParams(window.location.search).has("caducada")) {
-    const aviso = document.querySelector("#error-login");
-    aviso.textContent = "La sesión se ha cerrado por inactividad. Vuelve a entrar.";
-    aviso.hidden = false;
-}
+// E-36: textos de la pantalla de acceso. El aviso de sesión caducada espera a los textos.
+idioma.cargar().catch(() => {}).then(() => {
+    // Vuelta desde la aplicación tras cerrar la sesión por inactividad (E-18).
+    if (new URLSearchParams(window.location.search).has("caducada")) {
+        const aviso = document.querySelector("#error-login");
+        aviso.textContent = idioma.texto("login.sesion_caducada");
+        aviso.hidden = false;
+    }
+});
 
 document.querySelector("#formulario-login").addEventListener("submit", (evento) => {
     evento.preventDefault();
@@ -27,11 +27,11 @@ document.querySelector("#formulario-login").addEventListener("submit", (evento) 
             datos = JSON.parse(texto);
         } catch {
             throw new Error(
-                texto.trim() || "El servidor no devolvió una respuesta válida"
+                texto.trim() || idioma.texto("login.respuesta_no_valida")
             );
         }
         if (!respuesta.ok || datos.error) {
-            throw new Error(datos.error || "No se pudo iniciar sesión");
+            throw new Error(datos.error || idioma.texto("login.error"));
         }
         window.location.href = "index.html";
     })).catch((fallo) => {

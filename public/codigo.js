@@ -36,7 +36,7 @@ const dashboard = new IngeriarDashboard({
             .then((datos) => {
                 const evento = (datos.registros || []).find((registro) => String(registro.id) === String(eventoId));
                 if (!evento) {
-                    throw new Error("No se encuentra el evento.");
+                    throw new Error(idioma.texto("dashboard.evento_no_encontrado"));
                 }
                 formulario.alCerrar = () => {
                     if (vistaActual === "dashboard") {
@@ -89,7 +89,7 @@ const inventario = new IngeriarInventario({
 document.addEventListener("click", (evento) => {
     const enlace = evento.target.closest("#entidades a, #modulos a");
     if (enlace && configuracion.hayCambiosSinGuardar() &&
-        !confirm("Hay cambios sin guardar en Configuración. ¿Salir igualmente?")) {
+        !confirm(idioma.texto("menu.salir_sin_guardar"))) {
         evento.preventDefault();
         evento.stopImmediatePropagation();
     }
@@ -120,7 +120,7 @@ function marcarEnlaceActivo(enlace) {
 function crearEnlaceDashboard() {
     let enlace = document.createElement("a");
     enlace.href = "#";
-    enlace.textContent = "Dashboard";
+    enlace.textContent = idioma.texto("menu.dashboard");
     enlace.dataset.clave = "dashboard";
     enlace.onclick = function (evento) {
         evento.preventDefault();
@@ -135,7 +135,7 @@ function crearEnlaceDashboard() {
 function crearEnlaceCalendario() {
     let enlace = document.createElement("a");
     enlace.href = "#";
-    enlace.textContent = "Calendario";
+    enlace.textContent = idioma.texto("menu.calendario");
     enlace.dataset.clave = "calendario";
     enlace.onclick = function (evento) {
         evento.preventDefault();
@@ -151,7 +151,7 @@ function crearEnlaceCalendario() {
 function crearEnlaceGaleria() {
     let enlace = document.createElement("a");
     enlace.href = "#";
-    enlace.textContent = "Galería";
+    enlace.textContent = idioma.texto("menu.galeria");
     enlace.dataset.clave = "galeria";
     enlace.onclick = function (evento) {
         evento.preventDefault();
@@ -172,7 +172,7 @@ function crearEnlaceFacturas() {
     }
     let enlace = document.createElement("a");
     enlace.href = "#";
-    enlace.textContent = "Facturas";
+    enlace.textContent = idioma.texto("menu.facturas");
     enlace.dataset.clave = "facturas";
     enlace.onclick = function (evento) {
         evento.preventDefault();
@@ -192,7 +192,7 @@ function crearEnlaceInventario() {
     }
     let enlace = document.createElement("a");
     enlace.href = "#";
-    enlace.textContent = "Inventario";
+    enlace.textContent = idioma.texto("menu.inventario");
     enlace.dataset.clave = "inventario";
     enlace.onclick = function (evento) {
         evento.preventDefault();
@@ -261,7 +261,7 @@ function cargarEntidades(promesaConfiguracion) {
             datos.forEach(function (dato) {
                 if (!entidadesOcultas.includes(dato)) {
                     let enlace = document.createElement("a");
-                    enlace.textContent = utilidades.capitalizar(dato);
+                    enlace.textContent = idioma.textoOpcional("tablas." + dato, utilidades.capitalizar(dato));
                     enlace.dataset.clave = dato;
                     enlace.href = "#";
                     enlace.onclick = function (evento) {
@@ -275,8 +275,10 @@ function cargarEntidades(promesaConfiguracion) {
                             seccion.innerHTML = "";
                             const mensaje = document.createElement("p");
                             mensaje.className = "aviso-error";
-                            mensaje.textContent =
-                                "No se pudo cargar " + dato + ": " + error.message;
+                            mensaje.textContent = idioma.texto("menu.error_cargar_tabla", {
+                                tabla: enlace.textContent,
+                                error: error.message
+                            });
                             seccion.appendChild(mensaje);
                         });
                     };
