@@ -15,7 +15,7 @@ class IngeriarDocumentos {
         const bloque = document.createElement("section");
         bloque.className = "bloque-inscripcion";
         const contenido = document.createElement("div");
-        contenido.textContent = "Cargando…";
+        contenido.textContent = idioma.texto("comun.cargando");
         bloque.appendChild(contenido);
 
         const cargar = () => this.utilidades.obtenerJson(
@@ -40,12 +40,12 @@ class IngeriarDocumentos {
 
     crearResumenInscripcion(datos, entregados, obligatorios) {
         const contar = (estado) => datos.documentos.filter((documento) => documento.entrega?.estado === estado).length;
-        const partes = [entregados + " de " + obligatorios + " obligatorias entregadas"];
+        const partes = [idioma.texto("documentos.resumen_entregadas", {entregados, obligatorios})];
         if (contar("pendiente")) {
-            partes.push(contar("pendiente") + " por revisar");
+            partes.push(idioma.texto("documentos.resumen_por_revisar", {n: contar("pendiente")}));
         }
         if (contar("corregir")) {
-            partes.push(contar("corregir") + " a corregir");
+            partes.push(idioma.texto("documentos.resumen_a_corregir", {n: contar("corregir")}));
         }
         return this.parrafo(partes.join(" · "), "resumen-inscripcion");
     }
@@ -65,19 +65,19 @@ class IngeriarDocumentos {
     // Columnas de iconos de esta ventana: las mismas en todas las filas para que queden alineadas.
     accionesVisibles(datos) {
         return [
-            {clave: "plantilla", icono: "descargar", texto: "Plantilla en blanco"},
-            {clave: "ver", icono: "ver", texto: "Ver entregado"},
-            ...(datos.puede_subir ? [{clave: "subir", icono: "subir", texto: "Subir o sustituir"}] : []),
+            {clave: "plantilla", icono: "descargar"},
+            {clave: "ver", icono: "ver"},
+            ...(datos.puede_subir ? [{clave: "subir", icono: "subir"}] : []),
             ...(datos.puede_revisar ? [
-                {clave: "correcto", icono: "correcto", texto: "Correcto"},
-                {clave: "corregir", icono: "corregir", texto: "Pedir corrección"}
+                {clave: "correcto", icono: "correcto"},
+                {clave: "corregir", icono: "corregir"}
             ] : [])
-        ];
+        ].map((accion) => ({...accion, texto: idioma.texto("documentos.leyenda_" + accion.clave)}));
     }
 
     crearTablaInscripcion(educando, datos, recargar, alCambiarPermisos = null) {
         if (datos.documentos.length === 0) {
-            return this.parrafo("No hay documentos de inscripción configurados.", "sin-datos");
+            return this.parrafo(idioma.texto("documentos.sin_documentos"), "sin-datos");
         }
         const acciones = this.accionesVisibles(datos);
         const lista = document.createElement("div");
@@ -93,7 +93,7 @@ class IngeriarDocumentos {
             titulo.textContent = documento.nombre;
             nombre.appendChild(titulo);
             if (!documento.obligatorio) {
-                nombre.appendChild(this.parrafo("Opcional", "detalle-inscripcion"));
+                nombre.appendChild(this.parrafo(idioma.texto("documentos.opcional"), "detalle-inscripcion"));
             }
 
             // Cada columna de iconos tiene siempre su hueco, aunque la acción no aplique.
@@ -113,10 +113,10 @@ class IngeriarDocumentos {
             acciones.forEach((accion) => {
                 let elemento = null;
                 if (accion.clave === "plantilla" && documento.tiene_plantilla) {
-                    elemento = this.enlaceIcono("descargar", "Descargar en blanco: " + documento.nombre,
+                    elemento = this.enlaceIcono("descargar", idioma.texto("documentos.descargar_blanco", {nombre: documento.nombre}),
                         "api/documentos.php?accion=plantilla&codigo=" + encodeURIComponent(documento.codigo));
                 } else if (accion.clave === "ver" && entrega) {
-                    elemento = this.enlaceIcono("ver", "Ver entregado: " + documento.nombre,
+                    elemento = this.enlaceIcono("ver", idioma.texto("documentos.ver_entregado", {nombre: documento.nombre}),
                         "api/documentos.php?accion=ver&id=" + entrega.id);
                     elemento.target = "_blank";
                     elemento.rel = "noopener";
@@ -146,15 +146,19 @@ class IngeriarDocumentos {
         const estado = document.createElement("div");
         estado.className = "estado-inscripcion";
         const etiqueta = document.createElement("span");
-        const textos = {pendiente: "Por revisar", revisado: "Revisado", corregir: "A corregir"};
         const clave = entrega ? entrega.estado : "falta";
         etiqueta.className = "etiqueta-estado estado-" + clave;
-        etiqueta.textContent = entrega ? (textos[entrega.estado] || entrega.estado) : "Sin entregar";
+        etiqueta.textContent = entrega
+            ? idioma.textoOpcional("documentos.estado_" + entrega.estado, entrega.estado)
+            : idioma.texto("documentos.sin_entregar");
         estado.appendChild(etiqueta);
         if (entrega) {
             const detalles = {
-                pendiente: "Entregado el " + this.formatearFecha(entrega.fecha_subida),
-                revisado: (entrega.revisado_por || "Un monitor") + " · " + this.formatearFecha(entrega.revisado_en),
+                pendiente: idioma.texto("documentos.entregado_el", {fecha: this.formatearFecha(entrega.fecha_subida)}),
+                revisado: idioma.texto("documentos.revisado_por", {
+                    revisor: entrega.revisado_por || idioma.texto("documentos.un_monitor"),
+                    fecha: this.formatearFecha(entrega.revisado_en)
+                }),
                 corregir: entrega.observaciones || ""
             };
             estado.appendChild(this.parrafo(detalles[entrega.estado] || "", "detalle-inscripcion"));
@@ -205,7 +209,7 @@ class IngeriarDocumentos {
     // Botón de subida: abre el selector de archivos y entrega en cuanto se elige uno.
     crearBotonSubir(educando, documento, recargar) {
         return this.crearBotonSubirArchivo(
-            (documento.entrega ? "Sustituir: " : "Subir: ") + documento.nombre,
+            idioma.texto(documento.entrega ? "documentos.sustituir" : "documentos.subir", {nombre: documento.nombre}),
             (archivo) => {
                 const datos = new FormData();
                 datos.append("id_educando", educando.id);
@@ -228,7 +232,9 @@ class IngeriarDocumentos {
         archivo.type = "file";
         archivo.accept = ".pdf,.jpg,.jpeg,.png,.docx";
         archivo.disabled = Boolean(desactivado);
-        archivo.setAttribute("aria-label", desactivado ? texto + " (" + desactivado + ")" : texto);
+        archivo.setAttribute("aria-label", desactivado
+            ? idioma.texto("documentos.subir_desactivado", {texto, motivo: desactivado})
+            : texto);
         archivo.onchange = () => {
             if (!archivo.files[0]) {
                 return;
@@ -250,12 +256,11 @@ class IngeriarDocumentos {
     // En «iconos», null deja un hueco: así los iconos quedan alineados en todas las filas.
     // Sin iconos (por ejemplo, si el educando no asiste) solo se ve el estado.
     pintarDocumentoEvento(celda, {estado = null, observaciones = null, iconos = []}) {
-        const textos = {falta: "Falta", pendiente: "Por revisar", revisado: "Correcta", corregir: "A corregir"};
         celda.replaceChildren();
         celda.className = "celda-documento-evento";
         const texto = document.createElement("span");
         texto.className = "estado-documento-evento" + (estado ? " circular-" + estado : "");
-        texto.textContent = textos[estado] || "—";
+        texto.textContent = estado ? idioma.textoOpcional("documentos.evento_" + estado, "—") : "—";
         celda.appendChild(texto);
         if (estado === "corregir" && observaciones) {
             const detalle = document.createElement("small");
@@ -318,7 +323,7 @@ class IngeriarDocumentos {
     // (E-20: abrir el panel de permisos). El icono del estado actual queda marcado.
     crearBotonRevision(estado, {nombre, estadoActual, observacionesActuales = "", enviar, alPulsar = null}) {
         const icono = estado === "revisado" ? "correcto" : "corregir";
-        const texto = (estado === "revisado" ? "Marcar como correcto: " : "Pedir corrección: ") + nombre;
+        const texto = idioma.texto(estado === "revisado" ? "documentos.marcar_correcto" : "documentos.pedir_correccion", {nombre});
         const boton = document.createElement("button");
         boton.type = "button";
         boton.className = "boton-icono icono-" + icono + (estadoActual === estado ? " marcado" : "");
@@ -332,7 +337,7 @@ class IngeriarDocumentos {
             }
             let observaciones = "";
             if (estado === "corregir") {
-                observaciones = prompt("¿Qué hay que corregir en «" + nombre + "»?", observacionesActuales || "") || "";
+                observaciones = prompt(idioma.texto("documentos.que_corregir", {nombre}), observacionesActuales || "") || "";
                 if (observaciones.trim() === "") {
                     return;
                 }
@@ -351,13 +356,12 @@ class IngeriarDocumentos {
         panel.hidden = true;
         const cabecera = document.createElement("div");
         cabecera.className = "cabecera-panel-permisos";
-        const ver = this.enlaceIcono("ver", "Ver entregado: " + documento.nombre,
+        const ver = this.enlaceIcono("ver", idioma.texto("documentos.ver_entregado", {nombre: documento.nombre}),
             "api/documentos.php?accion=ver&id=" + documento.entrega.id);
         ver.target = "_blank";
         ver.rel = "noopener";
         cabecera.append(
-            this.parrafo("Marca lo que ha indicado la familia en «" + documento.nombre +
-                "». Que el documento esté bien no quiere decir que el permiso sea un sí.", "detalle-inscripcion"),
+            this.parrafo(idioma.texto("documentos.permisos_ayuda", {nombre: documento.nombre}), "detalle-inscripcion"),
             ver
         );
         panel.appendChild(cabecera);
@@ -367,7 +371,7 @@ class IngeriarDocumentos {
             const leyenda = document.createElement("legend");
             leyenda.textContent = permiso.nombre;
             fila.appendChild(leyenda);
-            [["si", "Sí", true], ["no", "No", false]].forEach(([valor, texto, concedido]) => {
+            [["si", idioma.texto("comun.si"), true], ["no", idioma.texto("comun.no"), false]].forEach(([valor, texto, concedido]) => {
                 const etiqueta = document.createElement("label");
                 etiqueta.className = "opcion-permiso";
                 const radio = document.createElement("input");
@@ -386,11 +390,11 @@ class IngeriarDocumentos {
         const guardar = document.createElement("button");
         guardar.type = "submit";
         guardar.className = "boton boton-crear";
-        guardar.textContent = "Guardar como correcto";
+        guardar.textContent = idioma.texto("documentos.guardar_correcto");
         const cancelar = document.createElement("button");
         cancelar.type = "button";
         cancelar.className = "boton boton-cancelar";
-        cancelar.textContent = "Cancelar";
+        cancelar.textContent = idioma.texto("comun.cancelar");
         cancelar.onclick = () => {
             panel.reset();
             panel.hidden = true;
@@ -427,13 +431,11 @@ class IngeriarDocumentos {
         bloque.className = "caja-configuracion vista-superficie";
         const titulo = document.createElement("h3");
         titulo.className = "titulo-configuracion";
-        titulo.textContent = "Documentos base y plantillas";
+        titulo.textContent = idioma.texto("documentos.plantillas_titulo");
         const ayuda = document.createElement("p");
-        ayuda.textContent = "Fichas permanentes, que las familias entregan una vez al inscribir a un " +
-            "educando, y documentos por actividad, que se entregan en cada evento. " +
-            "Sube aquí las plantillas en blanco de tu grupo.";
+        ayuda.textContent = idioma.texto("documentos.plantillas_ayuda");
         const contenido = document.createElement("div");
-        contenido.textContent = "Cargando…";
+        contenido.textContent = idioma.texto("comun.cargando");
         bloque.append(titulo, ayuda, contenido);
 
         const cargar = () => this.utilidades.obtenerJson("api/documentos.php?accion=plantillas&todos=1")
@@ -446,12 +448,12 @@ class IngeriarDocumentos {
                     subtitulo.textContent = texto;
                     contenido.appendChild(subtitulo);
                 };
-                grupo("Fichas permanentes");
+                grupo(idioma.texto("documentos.fichas_permanentes"));
                 documentos.filter((documento) => documento.tipo !== "actividad").forEach((documento) => {
                     contenido.appendChild(this.crearFilaPlantilla(documento));
                 });
                 contenido.appendChild(this.crearFilaPlantilla(null));
-                grupo("Por actividad");
+                grupo(idioma.texto("documentos.por_actividad"));
                 documentos.filter((documento) => documento.tipo === "actividad").forEach((documento) => {
                     contenido.appendChild(this.crearFilaPlantilla(documento));
                 });
@@ -504,7 +506,7 @@ class IngeriarDocumentos {
         };
         const celdaNombre = celda("celda-plantilla-nombre");
         if (nuevo) {
-            celdaNombre.appendChild(campo("text", "codigo", "", "código (p. ej. ficha_campamento)"));
+            celdaNombre.appendChild(campo("text", "codigo", "", idioma.texto("documentos.codigo_ejemplo")));
         } else {
             const codigo = document.createElement("input");
             codigo.type = "hidden";
@@ -512,22 +514,22 @@ class IngeriarDocumentos {
             codigo.value = documento.codigo;
             celdaNombre.appendChild(codigo);
         }
-        celdaNombre.appendChild(campo("text", "nombre", documento?.nombre, "Nombre visible"));
+        celdaNombre.appendChild(campo("text", "nombre", documento?.nombre, idioma.texto("documentos.nombre_visible")));
         const celdaOpciones = celda("celda-plantilla-opciones");
         // E-21: la circular de participación se reconoce por su código. Los documentos por
         // actividad no son obligatorios; la autorización de ausencia se puede desactivar.
         if (documento?.codigo === "participacion") {
             const nota = document.createElement("small");
-            nota.textContent = "Se pide en los eventos con circular";
+            nota.textContent = idioma.texto("documentos.se_pide_con_circular");
             celdaOpciones.appendChild(nota);
         } else if (documento?.tipo === "actividad") {
             const nota = document.createElement("small");
-            nota.textContent = "Opcional en cada evento";
-            celdaOpciones.append(campo("checkbox", "activo", documento.activo, "Activo"), nota);
+            nota.textContent = idioma.texto("documentos.opcional_evento");
+            celdaOpciones.append(campo("checkbox", "activo", documento.activo, idioma.texto("documentos.activo")), nota);
         } else {
             celdaOpciones.append(
-                campo("checkbox", "obligatorio", documento?.obligatorio ?? true, "Obligatorio"),
-                campo("checkbox", "activo", documento?.activo ?? true, "Activo")
+                campo("checkbox", "obligatorio", documento?.obligatorio ?? true, idioma.texto("documentos.obligatorio")),
+                campo("checkbox", "activo", documento?.activo ?? true, idioma.texto("documentos.activo"))
             );
         }
         const orden = document.createElement("input");
@@ -541,15 +543,15 @@ class IngeriarDocumentos {
             const actual = document.createElement("a");
             actual.className = "boton boton-descargar";
             actual.href = "api/documentos.php?accion=plantilla&codigo=" + encodeURIComponent(documento.codigo);
-            actual.textContent = "Plantilla actual";
+            actual.textContent = idioma.texto("documentos.plantilla_actual");
             celdaActual.appendChild(actual);
         } else if (!nuevo) {
             const falta = document.createElement("small");
             falta.className = "estado-documento estado-falta";
-            falta.textContent = "Sin plantilla";
+            falta.textContent = idioma.texto("documentos.sin_plantilla");
             celdaActual.appendChild(falta);
         }
-        const archivo = campo("file", "plantilla", null, "Nueva plantilla");
+        const archivo = campo("file", "plantilla", null, idioma.texto("documentos.nueva_plantilla"));
         archivo.querySelector("input").accept = ".pdf,.jpg,.jpeg,.png,.docx";
         celda("celda-plantilla-archivo").appendChild(archivo);
 
@@ -577,8 +579,10 @@ class IngeriarDocumentos {
         return formulario;
     }
 
+    // «12/03/2026» en castellano; el formato sigue al idioma (E-36).
     formatearFecha(fecha) {
-        const [ano, mes, dia] = String(fecha || "").substring(0, 10).split("-");
-        return dia ? dia + "/" + mes + "/" + ano : "";
+        return fecha
+            ? idioma.fecha(String(fecha).substring(0, 10), {day: "2-digit", month: "2-digit", year: "numeric"})
+            : "";
     }
 }

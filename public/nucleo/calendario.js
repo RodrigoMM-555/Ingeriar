@@ -465,7 +465,10 @@ class IngeriarCalendario {
                 nombre.textContent = asistencia.nombre + " " + asistencia.apellidos;
                 const seccion = document.createElement("td");
                 seccion.className = "celda-seccion";
-                seccion.textContent = asistencia.seccion || idioma.texto("asistencia.sin_determinar");
+                // El servidor envía el código de la sección; se muestra su nombre del catálogo.
+                seccion.textContent = asistencia.seccion
+                    ? this.nombreSeccion(asistencia.seccion)
+                    : idioma.texto("asistencia.sin_determinar");
                 const estado = document.createElement("td");
                 const estadoTexto = document.createElement("span");
                 estadoTexto.className = "estado-asistencia";
