@@ -733,7 +733,16 @@
         "comun": {
             "metodo_no_permitido": "Método no permitido",
             "no_autenticado": "No autenticado",
-            "sin_permisos": "No tienes permisos para esta operación"
+            "sin_permisos": "No tienes permisos para esta operación",
+            "ruta_no_encontrada": "Ruta no encontrada",
+            "tabla_no_valida": "Nombre de tabla no válido",
+            "tabla_no_existe": "La tabla no existe",
+            "sin_tabla": "No se ha indicado ninguna tabla",
+            "datos_incorrectos": "Datos incorrectos",
+            "borrado_incompleto": "No se pudo completar el borrado: {detalle}",
+            "falta_migracion": "Falta crear la tabla {tabla}. Ejecuta la migración de noteas.md",
+            "evento_no_existe": "El evento no existe",
+            "facturas_en_su_vista": "Las facturas se gestionan desde la vista Facturas"
         },
         "login": {
             "obligatorios": "Email y contraseña son obligatorios",
@@ -746,11 +755,67 @@
         "cargos": {
             "sin_basico": "El usuario debe tener un cargo básico",
             "no_existe": "Algún cargo no existe o está desactivado",
-            "un_basico": "El usuario debe tener exactamente un cargo básico (administrador, monitor o tutor)"
+            "un_basico": "El usuario debe tener exactamente un cargo básico (administrador, monitor o tutor)",
+            "codigo_no_valido": "El código del cargo solo admite minúsculas, números y guiones bajos",
+            "sin_nombre": "El cargo necesita un nombre",
+            "administrador_fijo": "Los permisos del administrador no se pueden cambiar",
+            "basicos_activos": "Los cargos básicos no se pueden desactivar",
+            "permiso_no_existe": "Algún permiso no existe",
+            "sin_gestor": "No se puede: nadie podría gestionar los cargos",
+            "sin_gestor_borrar": "No se puede borrar: nadie podría gestionar los cargos"
         },
         "contrasena": {
             "corta": "La contraseña debe tener al menos {n} caracteres",
             "sin_simbolo": "La contraseña debe incluir al menos un número o un carácter especial"
+        },
+        "registro": {
+            "no_modificable": "El registro de accesos no se puede modificar"
+        },
+        "tutor": {
+            "solo_tutores": "Solo los tutores pueden usar esta ruta",
+            "evento_no_valido": "Evento no válido",
+            "asistencia_no_valida": "Datos de asistencia no válidos",
+            "educando_no_valido": "Educando no válido"
+        },
+        "catalogos": {
+            "faltan": "Faltan los catálogos. Ejecuta la migración de catálogos.",
+            "sin_permisos": "No tienes permisos para modificar catálogos",
+            "no_validos": "Los catálogos no son válidos",
+            "codigo_no_valido": "El código de catálogo no es válido",
+            "color": "El color debe tener el formato #rrggbb",
+            "hora": "La hora debe tener el formato HH:MM",
+            "numero": "{campo}: debe ser un número entre 0 y {maximo}",
+            "elemento_no_valido": "Elemento no válido en {catalogo}",
+            "codigos_repetidos": "Hay códigos repetidos en {catalogo}",
+            "nombre_no_valido": "El nombre de catálogo no es válido",
+            "edades": "El intervalo de edades no es válido",
+            "no_guardados": "No se pudieron guardar los catálogos"
+        },
+        "configuracion": {
+            "sin_logo": "No hay logo configurado",
+            "no_valida": "La configuración no es válida",
+            "panoleta_numero": "La pañoleta debe tener entre 1 y 8 colores",
+            "panoleta_color": "Los colores de la pañoleta deben tener el formato #rrggbb",
+            "logo_no_valido": "El logo no es válido o supera los 5 MB",
+            "logo_tipo": "El logo debe ser JPEG, PNG o WebP",
+            "logo_carpeta": "No se pudo preparar el almacenamiento del logo",
+            "logo_no_guardado": "No se pudo guardar el logo",
+            "no_guardada": "No se pudo guardar la configuración"
+        },
+        "conservacion": {
+            "nada_seleccionado": "No hay nada vencido seleccionado",
+            "sin_gestor": "el sistema se quedaría sin nadie que gestione los cargos",
+            "ninguna_ronda": "No hay ninguna ronda vencida seleccionada"
+        },
+        "tablas": {
+            "relacion_no_valida": "La relación con el educando no es válida",
+            "tipo_evento_obligatorio": "El tipo de evento es obligatorio",
+            "tipo_evento_no_existe": "El tipo de evento no existe",
+            "nacimiento_obligatorio": "La fecha de nacimiento es obligatoria",
+            "contrasena_obligatoria": "La contraseña es obligatoria",
+            "dni_no_valido": "El DNI debe tener 8 números y una letra (o un NIE: X, Y o Z, 7 números y una letra)",
+            "dni_repetido": "Ya hay otro usuario con ese DNI",
+            "codigo_postal": "El código postal debe tener 5 números"
         }
     }
 }

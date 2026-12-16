@@ -45,7 +45,7 @@ function identificadorValido(string $identificador): bool
 function comprobarTabla(PDO $db, string $tabla): void
 {
     if (!identificadorValido($tabla)) {
-        responder(['error' => 'Nombre de tabla no válido']);
+        responder(['error' => texto('errores.comun.tabla_no_valida')]);
     }
 
     $stmt = $db->prepare(
@@ -54,7 +54,7 @@ function comprobarTabla(PDO $db, string $tabla): void
     );
     $stmt->execute([$tabla]);
     if (!$stmt->fetchColumn()) {
-        responder(['error' => 'La tabla no existe']);
+        responder(['error' => texto('errores.comun.tabla_no_existe')]);
     }
 }
 
@@ -343,8 +343,8 @@ function exigirPermisoTabla(array $usuario, string $tabla, string $operacion): v
 {
     if (!tieneAlgunPermiso(permisosTabla($tabla, $operacion))) {
         responder(['error' => $tabla === 'registro_accesos' && $operacion !== 'lectura'
-            ? 'El registro de accesos no se puede modificar'
-            : 'No tienes permisos para esta operación'], 403);
+            ? texto('errores.registro.no_modificable')
+            : texto('errores.comun.sin_permisos')], 403);
     }
 }
 
@@ -588,13 +588,13 @@ switch ($ruta) {
 
     case 'asistencia_tutor':
         if (!tienePermiso('asistencia.responder_propios')) {
-            responder(['error' => 'Solo los tutores pueden usar esta ruta'], 403);
+            responder(['error' => texto('errores.tutor.solo_tutores')], 403);
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $eventoId = (int) ($_GET['evento'] ?? 0);
             if ($eventoId < 1) {
-                responder(['error' => 'Evento no válido'], 400);
+                responder(['error' => texto('errores.tutor.evento_no_valido')], 400);
             }
             $stmt = $db->prepare(
                 "SELECT e.id, e.nombre, e.circular,
@@ -656,7 +656,7 @@ switch ($ruta) {
                 || !in_array($estado, ['pendiente', 'si', 'no'], true)
                 || !Educando::esTutorDe($db, $usuario['id'], $educandoId)
             ) {
-                responder(['error' => 'Datos de asistencia no válidos'], 400);
+                responder(['error' => texto('errores.tutor.asistencia_no_valida')], 400);
             }
             // E-18: solo dentro del plazo de respuesta del evento (o de su tipo).
             $motivo = Evento::motivoVentanaCerrada(Evento::ventanaRespuestas($db, $eventoId));
@@ -683,7 +683,7 @@ switch ($ruta) {
             }
             responder(['ok' => true]);
         }
-        responder(['error' => 'Método no permitido'], 405);
+        responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
 
     case 'educando_documentos':
         $educandoId = (int) ($_GET['educando'] ?? 0);
@@ -691,7 +691,7 @@ switch ($ruta) {
             || (tienePermiso('asistencia.responder_propios')
                 && Educando::esTutorDe($db, $usuario['id'], $educandoId));
         if ($educandoId < 1 || !$puedeConsultar) {
-            responder(['error' => 'Educando no válido'], 403);
+            responder(['error' => texto('errores.tutor.educando_no_valido')], 403);
         }
         $stmt = $db->prepare(
             "SELECT e.id AS evento_id, e.nombre AS evento, e.fecha_inicio,
@@ -723,7 +723,7 @@ switch ($ruta) {
         if (!tablaExiste($db, 'tipos_evento')
             || !tablaExiste($db, 'secciones')
             || !tablaExiste($db, 'categorias_factura')) {
-            responder(['error' => 'Faltan los catálogos. Ejecuta la migración de catálogos.'], 500);
+            responder(['error' => texto('errores.catalogos.faltan')], 500);
         }
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             // Quien no gestiona eventos ni configuración (el tutor) solo ve los activos.
@@ -731,7 +731,7 @@ switch ($ruta) {
         }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST'
             || !tienePermiso('configuracion.gestionar')) {
-            responder(['error' => 'No tienes permisos para modificar catálogos'], 403);
+            responder(['error' => texto('errores.catalogos.sin_permisos')], 403);
         }
         $recibida = json_decode(file_get_contents('php://input'), true);
         if (!is_array($recibida)
@@ -740,13 +740,13 @@ switch ($ruta) {
             || !is_array($recibida['tipos_evento'])
             || !is_array($recibida['secciones'])
             || !is_array($recibida['categorias_factura'])) {
-            responder(['error' => 'Los catálogos no son válidos'], 400);
+            responder(['error' => texto('errores.catalogos.no_validos')], 400);
         }
         $validarCodigo = static function ($codigo): string {
             $codigo = trim((string) $codigo);
             if ($codigo === '' || strlen($codigo) > 50
                 || preg_match('/^[\p{L}][\p{L}\p{N}_ -]*$/u', $codigo) !== 1) {
-                responder(['error' => 'El código de catálogo no es válido'], 400);
+                responder(['error' => texto('errores.catalogos.codigo_no_valido')], 400);
             }
             return $codigo;
         };
@@ -757,7 +757,7 @@ switch ($ruta) {
                 return null;
             }
             if (preg_match('/^#[0-9a-fA-F]{6}$/', $valor) !== 1) {
-                responder(['error' => 'El color debe tener el formato #rrggbb'], 400);
+                responder(['error' => texto('errores.catalogos.color')], 400);
             }
             return strtolower($valor);
         };
@@ -767,17 +767,22 @@ switch ($ruta) {
                 return null;
             }
             if (preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', substr($valor, 0, 5)) !== 1) {
-                responder(['error' => 'La hora debe tener el formato HH:MM'], 400);
+                responder(['error' => texto('errores.catalogos.hora')], 400);
             }
             return substr($valor, 0, 5);
         };
+        // $campo: clave del nombre de la columna en el fichero de idioma (la misma que
+        // muestra Configuración), para nombrarla en el mensaje de error.
         $validarNumero = static function ($valor, int $maximo, string $campo): ?int {
             if ($valor === null || trim((string) $valor) === '') {
                 return null;
             }
             $numero = filter_var($valor, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => $maximo]]);
             if ($numero === false) {
-                responder(['error' => "{$campo} debe ser un número entre 0 y {$maximo}"], 400);
+                responder(['error' => texto('errores.catalogos.numero', [
+                    'campo' => texto($campo),
+                    'maximo' => $maximo,
+                ])], 400);
             }
             return $numero;
         };
@@ -789,16 +794,20 @@ switch ($ruta) {
             $codigos = [];
             foreach ($elementos as $indice => $elemento) {
                 if (!is_array($elemento)) {
-                    responder(['error' => 'Elemento inválido en ' . $tabla], 400);
+                    responder(['error' => texto('errores.catalogos.elemento_no_valido', [
+                        'catalogo' => texto('configuracion.' . $tabla),
+                    ])], 400);
                 }
                 $codigo = $validarCodigo($elemento['codigo'] ?? '');
                 if (isset($codigos[$codigo])) {
-                    responder(['error' => 'Hay códigos repetidos en ' . $tabla], 400);
+                    responder(['error' => texto('errores.catalogos.codigos_repetidos', [
+                        'catalogo' => texto('configuracion.' . $tabla),
+                    ])], 400);
                 }
                 $codigos[$codigo] = true;
                 $nombre = trim((string) ($elemento['nombre'] ?? ''));
                 if ($nombre === '' || strlen($nombre) > 100) {
-                    responder(['error' => 'El nombre de catálogo no es válido'], 400);
+                    responder(['error' => texto('errores.catalogos.nombre_no_valido')], 400);
                 }
                 $activo = !empty($elemento['activo']) ? 1 : 0;
                 $orden = max(0, (int) ($elemento['orden'] ?? $indice));
@@ -823,8 +832,8 @@ switch ($ruta) {
                     $stmt->execute([
                         $codigo, $nombre, $validarColor($elemento['color'] ?? null),
                         $validarHora($elemento['hora_inicio'] ?? null), $validarHora($elemento['hora_fin'] ?? null),
-                        $validarNumero($elemento['apertura_dias'] ?? null, 365, 'Los días de apertura'),
-                        $validarNumero($elemento['cierre_horas'] ?? null, 720, 'Las horas de cierre'),
+                        $validarNumero($elemento['apertura_dias'] ?? null, 365, 'configuracion.columna_apertura_dias'),
+                        $validarNumero($elemento['cierre_horas'] ?? null, 720, 'configuracion.columna_cierre_horas'),
                         $activo, $orden,
                     ]);
                 } else {
@@ -835,7 +844,7 @@ switch ($ruta) {
                         $elemento['edad_maxima'] === null
                         ? null : max(0, min(120, (int) $elemento['edad_maxima']));
                     if ($minima !== null && $maxima !== null && $minima > $maxima) {
-                        responder(['error' => 'El intervalo de edades no es válido'], 400);
+                        responder(['error' => texto('errores.catalogos.edades')], 400);
                     }
                     $stmt = $db->prepare(
                         'INSERT INTO secciones
@@ -862,7 +871,7 @@ switch ($ruta) {
             $db->commit();
         } catch (PDOException $error) {
             $db->rollBack();
-            responder(['error' => 'No se pudieron guardar los catálogos'], 500);
+            responder(['error' => texto('errores.catalogos.no_guardados')], 500);
         }
         responder(['ok' => true, 'catalogos' => catalogos($db)]);
 
@@ -878,7 +887,7 @@ switch ($ruta) {
             $archivo = $configuracion['logo_archivo'] ?? '';
             $rutaLogo = __DIR__ . '/../../storage/configuracion/' . basename($archivo);
             if (!$archivo || !is_file($rutaLogo)) {
-                responder(['error' => 'No hay logo configurado'], 404);
+                responder(['error' => texto('errores.configuracion.sin_logo')], 404);
             }
             $mime = (new finfo(FILEINFO_MIME_TYPE))->file($rutaLogo);
             header('Content-Type: ' . $mime);
@@ -911,7 +920,7 @@ switch ($ruta) {
             }
             responder(is_array($configuracion)
                 ? $configuracion
-                : ['error' => 'La configuración no es válida']);
+                : ['error' => texto('errores.configuracion.no_valida')]);
         }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exigirPermiso('configuracion.gestionar');
@@ -919,7 +928,7 @@ switch ($ruta) {
                 ? json_decode($_POST['configuracion'], true)
                 : json_decode(file_get_contents('php://input'), true);
             if (!is_array($recibida)) {
-                responder(['error' => 'La configuración no es válida']);
+                responder(['error' => texto('errores.configuracion.no_valida')]);
             }
             $actual = json_decode(file_get_contents($rutaConfiguracion), true);
             $configuracion = is_array($actual) ? $actual : [];
@@ -969,12 +978,12 @@ switch ($ruta) {
             if (array_key_exists('colores_panoleta', $recibida)) {
                 $colores = $recibida['colores_panoleta'];
                 if (!is_array($colores) || count($colores) < 1 || count($colores) > 8) {
-                    responder(['error' => 'La pañoleta debe tener entre 1 y 8 colores'], 400);
+                    responder(['error' => texto('errores.configuracion.panoleta_numero')], 400);
                 }
                 $validos = [];
                 foreach (array_values($colores) as $color) {
                     if (!is_string($color) || preg_match('/^#[0-9a-fA-F]{6}$/', $color) !== 1) {
-                        responder(['error' => 'Los colores de la pañoleta deben tener el formato #rrggbb'], 400);
+                        responder(['error' => texto('errores.configuracion.panoleta_color')], 400);
                     }
                     $validos[] = strtolower($color);
                 }
@@ -1007,7 +1016,7 @@ switch ($ruta) {
             $logo = $_FILES['logo'] ?? null;
             if ($logo && $logo['error'] !== UPLOAD_ERR_NO_FILE) {
                 if ($logo['error'] !== UPLOAD_ERR_OK || $logo['size'] > 5 * 1024 * 1024) {
-                    responder(['error' => 'El logo no es válido o supera los 5 MB'], 400);
+                    responder(['error' => texto('errores.configuracion.logo_no_valido')], 400);
                 }
                 $permitidos = [
                     'image/jpeg' => 'jpg',
@@ -1016,16 +1025,16 @@ switch ($ruta) {
                 ];
                 $mime = (new finfo(FILEINFO_MIME_TYPE))->file($logo['tmp_name']);
                 if (!isset($permitidos[$mime])) {
-                    responder(['error' => 'El logo debe ser JPEG, PNG o WebP'], 415);
+                    responder(['error' => texto('errores.configuracion.logo_tipo')], 415);
                 }
                 $directorio = __DIR__ . '/../../storage/configuracion';
                 if (!is_dir($directorio) && !mkdir($directorio, 0750, true)) {
-                    responder(['error' => 'No se pudo preparar el almacenamiento del logo'], 500);
+                    responder(['error' => texto('errores.configuracion.logo_carpeta')], 500);
                 }
                 $nombre = 'logo-' . bin2hex(random_bytes(12))
                     . '.' . $permitidos[$mime];
                 if (!move_uploaded_file($logo['tmp_name'], $directorio . '/' . $nombre)) {
-                    responder(['error' => 'No se pudo guardar el logo'], 500);
+                    responder(['error' => texto('errores.configuracion.logo_no_guardado')], 500);
                 }
                 $configuracion['logo_archivo'] = $nombre;
             }
@@ -1033,11 +1042,11 @@ switch ($ruta) {
                 $rutaConfiguracion,
                 json_encode($configuracion, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
             ) === false) {
-                responder(['error' => 'No se pudo guardar la configuración']);
+                responder(['error' => texto('errores.configuracion.no_guardada')]);
             }
             responder(['ok' => true]);
         }
-        responder(['error' => 'Método no permitido']);
+        responder(['error' => texto('errores.comun.metodo_no_permitido')]);
 
     case 'conservacion':
         // E-06: educandos dados de baja cuyo plazo de conservación ha vencido.
@@ -1093,7 +1102,7 @@ switch ($ruta) {
             ]);
         }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            responder(['error' => 'Método no permitido'], 405);
+            responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
         }
 
         $datos = json_decode(file_get_contents('php://input'), true);
@@ -1107,7 +1116,7 @@ switch ($ruta) {
             array_map('intval', (array) ($datos['tutores'] ?? []))
         ));
         if (!$borrarEducandos && !$borrarTutores) {
-            responder(['error' => 'No hay nada vencido seleccionado'], 400);
+            responder(['error' => texto('errores.conservacion.nada_seleccionado')], 400);
         }
 
         $archivos = [];
@@ -1129,12 +1138,12 @@ switch ($ruta) {
                 $borrarTutor->execute([$tutorId, $tutorId]);
             }
             if (usuariosQueGestionanRoles($db) === 0) {
-                throw new RuntimeException('el sistema se quedaría sin nadie que gestione los cargos');
+                throw new RuntimeException(texto('errores.conservacion.sin_gestor'));
             }
             $db->commit();
         } catch (Throwable $error) {
             $db->rollBack();
-            responder(['error' => 'No se pudo completar el borrado: ' . $error->getMessage()], 500);
+            responder(['error' => texto('errores.comun.borrado_incompleto', ['detalle' => $error->getMessage()])], 500);
         }
 
         // Los archivos se borran después de confirmar el borrado en la base de datos.
@@ -1271,7 +1280,7 @@ switch ($ruta) {
             ]);
         }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            responder(['error' => 'Método no permitido'], 405);
+            responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
         }
 
         $datos = json_decode(file_get_contents('php://input'), true);
@@ -1281,7 +1290,7 @@ switch ($ruta) {
             array_map('strval', (array) ($datos['rondas'] ?? []))
         ));
         if (!$borrarRondas) {
-            responder(['error' => 'No hay ninguna ronda vencida seleccionada'], 400);
+            responder(['error' => texto('errores.conservacion.ninguna_ronda')], 400);
         }
 
         $archivosSueltos = [];
@@ -1334,7 +1343,7 @@ switch ($ruta) {
             $db->commit();
         } catch (Throwable $error) {
             $db->rollBack();
-            responder(['error' => 'No se pudo completar el borrado: ' . $error->getMessage()], 500);
+            responder(['error' => texto('errores.comun.borrado_incompleto', ['detalle' => $error->getMessage()])], 500);
         }
 
         // Los archivos se borran después de confirmar el borrado en la base de datos: primero
@@ -1403,7 +1412,7 @@ switch ($ruta) {
             ]);
         }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            responder(['error' => 'Método no permitido'], 405);
+            responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
         }
         exigirPermiso('roles.gestionar');
         $datos = json_decode(file_get_contents('php://input'), true);
@@ -1413,10 +1422,10 @@ switch ($ruta) {
         $orden = max(0, min(65535, (int) ($datos['orden'] ?? 100)));
         $permisosRol = array_values(array_unique(array_map('strval', (array) ($datos['permisos'] ?? []))));
         if (preg_match('/^[a-z][a-z0-9_]{1,49}$/', $codigo) !== 1) {
-            responder(['error' => 'El código del cargo solo admite minúsculas, números y guiones bajos'], 400);
+            responder(['error' => texto('errores.cargos.codigo_no_valido')], 400);
         }
         if ($nombre === '') {
-            responder(['error' => 'El cargo necesita un nombre'], 400);
+            responder(['error' => texto('errores.cargos.sin_nombre')], 400);
         }
         $actualStmt = $db->prepare('SELECT basico FROM roles WHERE codigo = ?');
         $actualStmt->execute([$codigo]);
@@ -1424,17 +1433,17 @@ switch ($ruta) {
         $esBasico = $basicoActual !== false && (bool) $basicoActual;
         if ($codigo === 'administrador') {
             // Evitar el bloqueo: el administrador conserva siempre sus permisos y no se desactiva.
-            responder(['error' => 'Los permisos del administrador no se pueden cambiar'], 400);
+            responder(['error' => texto('errores.cargos.administrador_fijo')], 400);
         }
         if ($esBasico && !$activo) {
-            responder(['error' => 'Los cargos básicos no se pueden desactivar'], 400);
+            responder(['error' => texto('errores.cargos.basicos_activos')], 400);
         }
         if ($permisosRol) {
             $marcas = implode(',', array_fill(0, count($permisosRol), '?'));
             $existentes = $db->prepare("SELECT COUNT(*) FROM permisos WHERE codigo IN ({$marcas})");
             $existentes->execute($permisosRol);
             if ((int) $existentes->fetchColumn() !== count($permisosRol)) {
-                responder(['error' => 'Algún permiso no existe'], 400);
+                responder(['error' => texto('errores.cargos.permiso_no_existe')], 400);
             }
         }
 
@@ -1454,7 +1463,7 @@ switch ($ruta) {
         }
         if (usuariosQueGestionanRoles($db) === 0) {
             $db->rollBack();
-            responder(['error' => 'No se puede: nadie podría gestionar los cargos'], 400);
+            responder(['error' => texto('errores.cargos.sin_gestor')], 400);
         }
         $db->commit();
         responder(['ok' => true]);
@@ -1492,7 +1501,7 @@ switch ($ruta) {
     case 'tabla':
         $tabla = $_GET['tabla'] ?? '';
         if ($tabla === '') {
-            responder(['error' => 'No se ha indicado ninguna tabla']);
+            responder(['error' => texto('errores.comun.sin_tabla')]);
         }
         exigirPermisoTabla($usuario, $tabla, 'lectura');
         $columnas = obtenerColumnas($db, $tabla);
@@ -1636,7 +1645,7 @@ switch ($ruta) {
         $tabla = $_GET['tabla'] ?? '';
         exigirPermisoTabla($usuario, $tabla, 'lectura');
         if ($tabla === '') {
-            responder(['error' => 'No se ha indicado ninguna tabla']);
+            responder(['error' => texto('errores.comun.sin_tabla')]);
         }
         $columnas = obtenerColumnas($db, $tabla);
         if ($tabla === 'usuarios') {
@@ -1657,7 +1666,7 @@ switch ($ruta) {
         $stmt->execute([$eventoId]);
         $evento = $stmt->fetch();
         if (!$evento) {
-            responder(['error' => 'El evento no existe'], 404);
+            responder(['error' => texto('errores.comun.evento_no_existe')], 404);
         }
         $evento['circular'] = (bool) $evento['circular'];
         $convocatorias = tablaExiste($db, 'eventos_secciones')
@@ -1701,15 +1710,15 @@ switch ($ruta) {
         $tabla = $_POST['tabla'] ?? '';
         $datos = json_decode($_POST['datos'] ?? '{}', true);
         if ($tabla === '' || !is_array($datos)) {
-            responder(['error' => 'Datos incorrectos']);
+            responder(['error' => texto('errores.comun.datos_incorrectos')]);
         }
         if ($tabla === 'facturas') {
-            responder(['error' => 'Las facturas se gestionan desde la vista Facturas'], 400);
+            responder(['error' => texto('errores.comun.facturas_en_su_vista')], 400);
         }
         exigirPermisoTabla($usuario, $tabla, 'escritura');
         if ($tabla === 'eventos' && !tablaExiste($db, 'eventos_secciones')) {
             responder([
-                'error' => 'Falta crear la tabla eventos_secciones. Ejecuta la migración de noteas.md'
+                'error' => texto('errores.comun.falta_migracion', ['tabla' => 'eventos_secciones'])
             ], 500);
         }
         // Educandos del usuario: [id_educando => relación o null]. E-24: cada uno llega como
@@ -1724,7 +1733,7 @@ switch ($ruta) {
                 $relacion = is_array($vinculo) ? ($vinculo['relacion'] ?? null) : null;
                 $relacion = $relacion === '' ? null : $relacion;
                 if ($relacion !== null && !in_array($relacion, Usuario::RELACIONES, true)) {
-                    responder(['error' => 'La relación con el educando no es válida'], 400);
+                    responder(['error' => texto('errores.tablas.relacion_no_valida')], 400);
                 }
                 $educandosRelacionados[$idEducando] = $relacion;
             }
@@ -1745,14 +1754,14 @@ switch ($ruta) {
         if ($tabla === 'eventos') {
             if (!isset($datosValidos['tipo'])
                 || !is_string($datosValidos['tipo'])) {
-                responder(['error' => 'El tipo de evento es obligatorio'], 400);
+                responder(['error' => texto('errores.tablas.tipo_evento_obligatorio')], 400);
             }
             $tipoStmt = $db->prepare(
                 'SELECT 1 FROM tipos_evento WHERE codigo = ?'
             );
             $tipoStmt->execute([$datosValidos['tipo']]);
             if (!$tipoStmt->fetchColumn()) {
-                responder(['error' => 'El tipo de evento no existe'], 400);
+                responder(['error' => texto('errores.tablas.tipo_evento_no_existe')], 400);
             }
             if (array_key_exists('circular', $datosValidos)) {
                 $datosValidos['circular'] = filter_var(
@@ -1776,7 +1785,7 @@ switch ($ruta) {
         // E-24: la fecha de nacimiento es obligatoria (con ella se calculan la edad y la sección).
         if ($tabla === 'educandos' && ($ruta === 'crear' || array_key_exists('naz', $datosValidos))
             && trim((string) ($datosValidos['naz'] ?? '')) === '') {
-            responder(['error' => 'La fecha de nacimiento es obligatoria'], 400);
+            responder(['error' => texto('errores.tablas.nacimiento_obligatorio')], 400);
         }
         if ($tabla === 'usuarios') {
             // La contraseña se guarda siempre con password_hash. Al editar, si llega
@@ -1784,7 +1793,7 @@ switch ($ruta) {
             $contrasena = (string) ($datosValidos['contraseña'] ?? '');
             unset($datosValidos['contraseña']);
             if ($contrasena === '' && $ruta === 'crear') {
-                responder(['error' => 'La contraseña es obligatoria'], 400);
+                responder(['error' => texto('errores.tablas.contrasena_obligatoria')], 400);
             }
             if ($contrasena !== '') {
                 $errorContrasena = validarContrasena($contrasena);
@@ -1804,19 +1813,19 @@ switch ($ruta) {
             if (isset($datosValidos['DNI'])) {
                 $datosValidos['DNI'] = strtoupper($datosValidos['DNI']);
                 if (!preg_match('/^([0-9]{8}|[XYZ][0-9]{7})[A-Z]$/', $datosValidos['DNI'])) {
-                    responder(['error' => 'El DNI debe tener 8 números y una letra (o un NIE: X, Y o Z, 7 números y una letra)'], 400);
+                    responder(['error' => texto('errores.tablas.dni_no_valido')], 400);
                 }
                 $dniStmt = $db->prepare('SELECT 1 FROM usuarios WHERE DNI = ? AND id <> ?');
                 $dniStmt->execute([$datosValidos['DNI'], $ruta === 'editar' ? (int) ($_POST['id'] ?? 0) : 0]);
                 if ($dniStmt->fetchColumn()) {
-                    responder(['error' => 'Ya hay otro usuario con ese DNI'], 400);
+                    responder(['error' => texto('errores.tablas.dni_repetido')], 400);
                 }
             }
             if (isset($datosValidos['codigo_postal']) && !preg_match('/^[0-9]{5}$/', $datosValidos['codigo_postal'])) {
-                responder(['error' => 'El código postal debe tener 5 números'], 400);
+                responder(['error' => texto('errores.tablas.codigo_postal')], 400);
             }
             if ($rolesUsuario === null && $ruta === 'crear') {
-                responder(['error' => 'El usuario debe tener un cargo básico'], 400);
+                responder(['error' => texto('errores.cargos.sin_basico')], 400);
             }
             if ($rolesUsuario !== null) {
                 $errorRoles = validarRolesUsuario($db, $rolesUsuario);
@@ -1866,7 +1875,7 @@ switch ($ruta) {
             }
             if (usuariosQueGestionanRoles($db) === 0) {
                 $db->rollBack();
-                responder(['error' => 'No se puede: nadie podría gestionar los cargos'], 400);
+                responder(['error' => texto('errores.cargos.sin_gestor')], 400);
             }
         }
         if ($tabla === 'eventos') {
@@ -1898,7 +1907,7 @@ switch ($ruta) {
         $tabla = $_POST['tabla'] ?? '';
         $id = $_POST['id'] ?? '';
         if ($tabla === 'facturas') {
-            responder(['error' => 'Las facturas se gestionan desde la vista Facturas'], 400);
+            responder(['error' => texto('errores.comun.facturas_en_su_vista')], 400);
         }
         exigirPermisoTabla($usuario, $tabla, 'borrado');
         $columnas = obtenerColumnas($db, $tabla);
@@ -1913,7 +1922,7 @@ switch ($ruta) {
         $db->prepare($sql)->execute([$id]);
         if ($tabla === 'usuarios' && usuariosQueGestionanRoles($db) === 0) {
             $db->rollBack();
-            responder(['error' => 'No se puede borrar: nadie podría gestionar los cargos'], 400);
+            responder(['error' => texto('errores.cargos.sin_gestor_borrar')], 400);
         }
         $db->commit();
         foreach ($fotosEvento as $archivo) {
@@ -1922,5 +1931,5 @@ switch ($ruta) {
         responder(['ok' => true]);
 
     default:
-        responder(['error' => 'Ruta no encontrada']);
+        responder(['error' => texto('errores.comun.ruta_no_encontrada')]);
 }
