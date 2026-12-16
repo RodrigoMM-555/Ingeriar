@@ -31,3 +31,5 @@ partir de este repositorio. Este archivo y los de `docs/` son el puente entre am
 5. No editar la memoria del proyecto (no está en este repositorio).
 6. Si un cambio contradice lo que dice un requisito (RF/RNF) o un encargo, avisar en lugar de decidirlo solo.
 7. Código y comentarios en español. Mantener el estilo existente (nombres en español, `estilo.css` por secciones).
+8. Ningún texto visible se escribe en el código: va a `public/idiomas/es.json` y se usa con `idioma.texto()` en el
+   cliente o `texto()` en PHP. El código, los comentarios y las claves siguen en español.

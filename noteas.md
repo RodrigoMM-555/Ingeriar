@@ -495,6 +495,8 @@ tabla); las reglas de negocio están en estas clases.
 - `server/data/secciones.php`: `rondaActual(fecha)`, `seccionDeEducando`,
   `seccionDeEducandoConCatalogo`, `nombreCarpetaEducando`.
 - `server/data/almacenamiento.php`: ver §11.
+- `server/idioma/idioma.php` (E-36): `texto($clave, $variables)` con los mismos ficheros y reglas que el cliente;
+  `idiomaActual()` devuelve `es` hasta la parte 2.
 
 ## 14. Cliente: módulos JavaScript
 
@@ -517,6 +519,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `inventario.js` · `IngeriarInventario` | Plano y tabla del inventario, arrastrar y soltar, listas con reparto automático, documento para imprimir. |
 | `configuracion.js` · `IngeriarConfiguracion` | Configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. |
+| `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. |
 | `documento-preview-worker.js` | Web Worker que descarga una imagen, la reduce a 320×240 con `OffscreenCanvas` y devuelve un JPEG; cada mensaje lleva un `id` y la respuesta lo devuelve. |
 
 **Miniaturas en segundo plano** (`IngeriarUtilidades`): `iniciarTrabajadores()` crea una
@@ -844,6 +847,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-16 (E-36 parte 1: textos en `es.json`)
+
+- Todos los textos visibles pasan a `public/idiomas/es.json` (cliente, mensajes del servidor e instalador). Se leen
+  con `idioma.texto()` en el cliente y `texto()` en PHP, con variables y plurales; fechas e importes con `Intl`.
+  Norma nueva en `CLAUDE.md`: ningún texto visible en el código.
 
 ### 2026-12-10 (E-21 autorización de ausencia por actividad)
 
