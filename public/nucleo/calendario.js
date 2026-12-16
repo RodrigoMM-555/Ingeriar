@@ -144,18 +144,19 @@ class IngeriarCalendario {
 
         const cabecera = document.createElement("div");
         cabecera.className = "cabecera-calendario";
-        const anterior = this.crearBoton("Mes anterior", "‹");
+        const anterior = this.crearBoton(idioma.texto("calendario.mes_anterior"), "‹");
         const titulo = document.createElement("h2");
-        titulo.textContent = this.fechaActual.toLocaleDateString("es-ES", {
+        titulo.textContent = idioma.fecha(this.fechaActual, {
             month: "long",
             year: "numeric"
         });
-        const siguiente = this.crearBoton("Mes siguiente", "›");
+        const siguiente = this.crearBoton(idioma.texto("calendario.mes_siguiente"), "›");
         cabecera.append(anterior, titulo, siguiente);
 
         const grid = document.createElement("div");
         grid.className = "calendario-grid";
-        ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
+        ["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
+            .map((dia) => idioma.texto("calendario.dias." + dia))
             .forEach((dia) => {
                 const elemento = document.createElement("div");
                 elemento.className = "cal-dia-semana";
@@ -217,12 +218,12 @@ class IngeriarCalendario {
                 }
                 elemento.style.gridColumn = (desde - primero + 1) + " / span " + (hasta - desde + 1);
                 elemento.style.gridRow = String(carril + 2);
-                elemento.textContent = evento.nombre || "Evento";
+                elemento.textContent = evento.nombre || idioma.texto("calendario.evento");
                 elemento.title = this.esTutor()
-                    ? "Indicar asistencia"
-                    : (this.puedeVerAsistencia()
-                        ? "Ver la asistencia de " + (evento.nombre || "evento")
-                        : "Editar " + (evento.nombre || "evento"));
+                    ? idioma.texto("calendario.indicar_asistencia")
+                    : idioma.texto(this.puedeVerAsistencia() ? "calendario.ver_asistencia_de" : "calendario.editar_evento", {
+                        nombre: evento.nombre || idioma.texto("calendario.evento_sin_nombre")
+                    });
                 elemento.addEventListener("click", (e) => {
                     e.stopPropagation();
                     // Tutor: responder. Monitor y administración: vista de asistencia (E-22);
@@ -278,7 +279,7 @@ class IngeriarCalendario {
         const panel = document.createElement("div");
         panel.className = "detalle-calendario vista-superficie";
         const titulo = document.createElement("h3");
-        titulo.textContent = this.fechaActual.toLocaleDateString("es-ES", {
+        titulo.textContent = idioma.fecha(this.fechaActual, {
             month: "long",
             year: "numeric"
         });
@@ -288,7 +289,7 @@ class IngeriarCalendario {
             const nuevo = document.createElement("button");
             nuevo.type = "button";
             nuevo.className = "boton boton-crear";
-            nuevo.textContent = "Nuevo evento";
+            nuevo.textContent = idioma.texto("calendario.nuevo_evento");
             nuevo.addEventListener("click", () => this.crearEvento());
             panel.appendChild(nuevo);
         }
@@ -297,12 +298,12 @@ class IngeriarCalendario {
             const fila = document.createElement("div");
             fila.className = "detalle-evento " + this.claseTipoEvento(evento);
             const nombre = document.createElement("span");
-            nombre.textContent = evento.nombre || "Evento";
+            nombre.textContent = evento.nombre || idioma.texto("calendario.evento");
             const accion = document.createElement("button");
             accion.type = "button";
             accion.className = "boton " + (this.esTutor()
                 ? "boton-crear" : "boton-editar");
-            accion.textContent = this.esTutor() ? "+ Asistencia" : "Editar";
+            accion.textContent = idioma.texto(this.esTutor() ? "calendario.anadir_asistencia" : "comun.editar");
             accion.addEventListener("click", () => this.esTutor()
                 ? this.mostrarAsistencias(evento)
                 : this.editarEvento(evento));
@@ -311,7 +312,7 @@ class IngeriarCalendario {
                 const borrar = document.createElement("button");
                 borrar.type = "button";
                 borrar.className = "boton boton-borrar";
-                borrar.textContent = "Borrar";
+                borrar.textContent = idioma.texto("comun.borrar");
                 borrar.addEventListener("click", () => this.borrarEvento(evento));
                 fila.appendChild(borrar);
             }
@@ -348,7 +349,7 @@ class IngeriarCalendario {
     }
 
     borrarEvento(evento) {
-        if (!confirm("¿Seguro que quieres borrar este evento?")) {
+        if (!confirm(idioma.texto("calendario.confirmar_borrar"))) {
             return;
         }
 
@@ -369,20 +370,21 @@ class IngeriarCalendario {
         const informacion = document.createElement("div");
         informacion.className = "informacion-evento vista-superficie";
         const datosEvento = [
-            ["Responsable", evento.responsable_nombre],
-            ["Fecha de inicio", this.formatearFechaEvento(evento.fecha_inicio)],
-            ["Fecha de fin", this.formatearFechaEvento(evento.fecha_fin)],
-            ["Lugar", evento.lugar],
-            ["Municipio", evento.municipio],
-            ["Provincia", evento.provincia],
-            ["Comunidad", evento.comunidad],
-            ["Tipo", this.nombreTipoEvento(evento.tipo)],
-            ["Secciones convocadas", evento.convocatorias?.length
-                ? evento.convocatorias.map((seccion) =>
-                    this.nombreSeccion(seccion)
-                ).join(", ")
-                : "Todas"]
-        ];
+            // Los nombres de los datos son los de los campos del formulario (E-36).
+            ["responsable_nombre", evento.responsable_nombre],
+            ["fecha_inicio", this.formatearFechaEvento(evento.fecha_inicio)],
+            ["fecha_fin", this.formatearFechaEvento(evento.fecha_fin)],
+            ["lugar", evento.lugar],
+            ["municipio", evento.municipio],
+            ["provincia", evento.provincia],
+            ["comunidad", evento.comunidad],
+            ["tipo", this.nombreTipoEvento(evento.tipo)]
+        ].map(([campo, valor]) => [this.utilidades.nombreCampo(campo), valor]);
+        datosEvento.push([idioma.texto("formulario.secciones_convocadas"), evento.convocatorias?.length
+            ? evento.convocatorias.map((seccion) =>
+                this.nombreSeccion(seccion)
+            ).join(", ")
+            : idioma.texto("formulario.todas")]);
         datosEvento.forEach(([etiqueta, valor]) => {
             const dato = document.createElement("div");
             dato.className = "dato-evento";
@@ -390,7 +392,7 @@ class IngeriarCalendario {
             nombre.className = "dato-evento-etiqueta";
             nombre.textContent = etiqueta;
             const contenido = document.createElement("strong");
-            contenido.textContent = valor || "Sin indicar";
+            contenido.textContent = valor || idioma.texto("comun.sin_indicar");
             dato.append(nombre, contenido);
             informacion.appendChild(dato);
         });
@@ -406,7 +408,7 @@ class IngeriarCalendario {
             this.formulario.contenedor.replaceChildren();
 
             this.formulario.contenedor.appendChild(
-                this.utilidades.crearCabeceraModal("Asistencia: " + evento.nombre)
+                this.utilidades.crearCabeceraModal(idioma.texto("asistencia.titulo", {nombre: evento.nombre}))
             );
 
             this.formulario.modal.classList.add("modal-asistencia");
@@ -420,11 +422,11 @@ class IngeriarCalendario {
             // E-21: una columna por documento del evento, como en la vista del monitor.
             const conAusencia = Boolean(asistencias[0]?.ausencia_disponible);
             const cabecera = tabla.createTHead().insertRow();
-            ["Educando", "Sección", "Estado", "Asistencia",
-                ...(evento.circular ? ["Circular"] : []),
-                ...(conAusencia ? ["Ausencia"] : [])].forEach((texto) => {
+            ["educando", "seccion", "estado", "asistencia",
+                ...(evento.circular ? ["circular"] : []),
+                ...(conAusencia ? ["ausencia"] : [])].forEach((columna) => {
                 const th = document.createElement("th");
-                th.textContent = texto;
+                th.textContent = idioma.texto("asistencia." + columna);
                 cabecera.appendChild(th);
             });
             const cuerpo = document.createElement("tbody");
@@ -440,16 +442,16 @@ class IngeriarCalendario {
             if (eventoPasado) {
                 const aviso = document.createElement("p");
                 aviso.textContent = plazo && plazo.respuestas_desde && new Date(plazo.respuestas_desde.replace(" ", "T")) > new Date()
-                    ? "Las respuestas se abren el " + formatear(plazo.respuestas_desde) + "."
+                    ? idioma.texto("asistencia.se_abren", {fecha: formatear(plazo.respuestas_desde)})
                     : plazo
-                        ? "El plazo para responder terminó el " + formatear(plazo.respuestas_hasta) + "; solo puedes consultar la información."
-                        : "Este evento ya ha terminado; solo puedes consultar la información.";
+                        ? idioma.texto("asistencia.plazo_terminado", {fecha: formatear(plazo.respuestas_hasta)})
+                        : idioma.texto("asistencia.evento_terminado");
                 aviso.className = "aviso-asistencia";
                 motivoCerrado = aviso.textContent;
                 this.formulario.contenedor.insertBefore(aviso, contenedorTabla);
             } else if (plazo && plazo.respuestas_hasta) {
                 const aviso = document.createElement("p");
-                aviso.textContent = "Puedes responder hasta el " + formatear(plazo.respuestas_hasta) + ".";
+                aviso.textContent = idioma.texto("asistencia.responder_hasta", {fecha: formatear(plazo.respuestas_hasta)});
                 aviso.className = "aviso-asistencia aviso-plazo";
                 this.formulario.contenedor.insertBefore(aviso, contenedorTabla);
             }
@@ -463,13 +465,13 @@ class IngeriarCalendario {
                 nombre.textContent = asistencia.nombre + " " + asistencia.apellidos;
                 const seccion = document.createElement("td");
                 seccion.className = "celda-seccion";
-                seccion.textContent = asistencia.seccion || "Sin determinar";
+                seccion.textContent = asistencia.seccion || idioma.texto("asistencia.sin_determinar");
                 const estado = document.createElement("td");
                 const estadoTexto = document.createElement("span");
                 estadoTexto.className = "estado-asistencia";
-                estadoTexto.textContent = asistencia.estado === "pendiente"
-                    ? "Pendiente"
-                    : asistencia.estado === "si" ? "Confirmada" : "No asiste";
+                estadoTexto.textContent = idioma.texto(asistencia.estado === "pendiente"
+                    ? "asistencia.pendiente"
+                    : asistencia.estado === "si" ? "asistencia.confirmada" : "asistencia.no_asiste");
                 estado.appendChild(estadoTexto);
 
                 const respuesta = document.createElement("td");
@@ -488,8 +490,8 @@ class IngeriarCalendario {
                             // El servidor quita la circular entregada al decir que no asiste.
                             asistencia.archivo_entrega = null;
                         }
-                        estadoTexto.textContent = valor === "si"
-                            ? "Confirmada" : "No asiste";
+                        estadoTexto.textContent = idioma.texto(valor === "si"
+                            ? "asistencia.confirmada" : "asistencia.no_asiste");
                         this.utilidades.enviarJson(
                             "api/superapi.php?ruta=asistencia_tutor",
                             {
@@ -502,7 +504,7 @@ class IngeriarCalendario {
                         });
                         actualizarEntrega();
                     });
-                    etiqueta.append(radio, valor === "si" ? " Sí" : " No");
+                    etiqueta.append(radio, " " + idioma.texto(valor === "si" ? "comun.si" : "comun.no"));
                     respuesta.appendChild(etiqueta);
                 });
 
@@ -533,26 +535,25 @@ class IngeriarCalendario {
             return;
         }
         const esCircular = tipo === "circular";
-        const documento = esCircular ? "la circular" : "la autorización de ausencia";
         const estado = esCircular
             ? (asistencia.archivo_entrega ? asistencia.estado_circular || "pendiente" : "falta")
             : asistencia.estado_ausencia;
         const entregada = esCircular ? Boolean(asistencia.archivo_entrega) : Boolean(asistencia.estado_ausencia);
         const consulta = "&evento=" + evento.id + "&educando=" + asistencia.educando_id;
-        const plantilla = this.documentos.enlaceIcono("descargar", "Descargar en blanco " + documento,
+        const plantilla = this.documentos.enlaceIcono("descargar", idioma.texto("asistencia.descargar_blanco_" + tipo),
             esCircular
                 ? "api/archivo.php?tipo=circular&evento=" + evento.id
                 : "api/documentos.php?accion=plantilla&codigo=autorizacion_ausencia");
         plantilla.target = "_blank";
         let ver = null;
         if (entregada) {
-            ver = this.documentos.enlaceIcono("ver", "Ver " + documento + " entregada",
+            ver = this.documentos.enlaceIcono("ver", idioma.texto("asistencia.ver_entregada_" + tipo),
                 "api/archivo.php?tipo=" + (esCircular ? "entrega" : "ausencia") + consulta);
             ver.target = "_blank";
             ver.rel = "noopener";
         }
         const subir = this.documentos.crearBotonSubirArchivo(
-            (entregada ? "Sustituir " : "Entregar ") + documento + " de " + asistencia.nombre,
+            idioma.texto("asistencia." + (entregada ? "sustituir_" : "entregar_") + tipo, {nombre: asistencia.nombre}),
             (archivo) => {
                 const datos = new FormData();
                 datos.append("archivo", archivo);
@@ -584,12 +585,12 @@ class IngeriarCalendario {
 
     formatearFechaEvento(valor) {
         if (!valor) {
-            return "Sin indicar";
+            return idioma.texto("comun.sin_indicar");
         }
-        const fecha = new Date(String(valor).replace(" ", "T"));
+        const fecha = idioma.convertirFecha(valor);
         return Number.isNaN(fecha.getTime())
             ? String(valor)
-            : fecha.toLocaleString("es-ES", {
+            : idioma.fechaHora(fecha, {
                 dateStyle: "medium",
                 timeStyle: "short"
             });

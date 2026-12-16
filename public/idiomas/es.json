@@ -15,7 +15,8 @@
         "sin_vista_previa": "Sin vista previa",
         "error_obtener": "No se pudo obtener la información",
         "error_operacion": "No se pudo completar la operación",
-        "error_entregar": "No se pudo entregar el archivo"
+        "error_entregar": "No se pudo entregar el archivo",
+        "sin_indicar": "Sin indicar"
     },
     "login": {
         "titulo_pagina": "Ingeriar | Acceso",
@@ -219,5 +220,78 @@
     },
     "dashboard": {
         "evento_no_encontrado": "No se encuentra el evento."
+    },
+    "calendario": {
+        "mes_anterior": "Mes anterior",
+        "mes_siguiente": "Mes siguiente",
+        "dias": {
+            "lun": "Lun",
+            "mar": "Mar",
+            "mie": "Mié",
+            "jue": "Jue",
+            "vie": "Vie",
+            "sab": "Sáb",
+            "dom": "Dom"
+        },
+        "evento": "Evento",
+        "evento_sin_nombre": "evento",
+        "indicar_asistencia": "Indicar asistencia",
+        "ver_asistencia_de": "Ver la asistencia de {nombre}",
+        "editar_evento": "Editar {nombre}",
+        "nuevo_evento": "Nuevo evento",
+        "anadir_asistencia": "+ Asistencia",
+        "confirmar_borrar": "¿Seguro que quieres borrar este evento?"
+    },
+    "asistencia": {
+        "titulo": "Asistencia: {nombre}",
+        "educando": "Educando",
+        "nombre": "Nombre",
+        "apellidos": "Apellidos",
+        "seccion": "Sección",
+        "estado": "Estado",
+        "asistencia": "Asistencia",
+        "circular": "Circular",
+        "ausencia": "Ausencia",
+        "pendiente": "Pendiente",
+        "confirmada": "Confirmada",
+        "no_asiste": "No asiste",
+        "sin_responder": "Sin responder",
+        "sin_seccion": "Sin sección",
+        "sin_determinar": "Sin determinar",
+        "se_abren": "Las respuestas se abren el {fecha}.",
+        "plazo_terminado": "El plazo para responder terminó el {fecha}; solo puedes consultar la información.",
+        "evento_terminado": "Este evento ya ha terminado; solo puedes consultar la información.",
+        "responder_hasta": "Puedes responder hasta el {fecha}.",
+        "descargar_blanco_circular": "Descargar en blanco la circular",
+        "descargar_blanco_ausencia": "Descargar en blanco la autorización de ausencia",
+        "ver_entregada_circular": "Ver la circular entregada",
+        "ver_entregada_ausencia": "Ver la autorización de ausencia entregada",
+        "entregar_circular": "Entregar la circular de {nombre}",
+        "sustituir_circular": "Sustituir la circular de {nombre}",
+        "entregar_ausencia": "Entregar la autorización de ausencia de {nombre}",
+        "sustituir_ausencia": "Sustituir la autorización de ausencia de {nombre}",
+        "volver": "← Volver al calendario",
+        "sin_convocados": "No hay educandos convocados a este evento.",
+        "familias_podran": "Las familias podrán responder desde el {desde} hasta el {hasta}.",
+        "familias_podran_circular": "Las familias podrán responder y entregar la circular desde el {desde} hasta el {hasta}.",
+        "familias_pueden": "Las familias pueden responder hasta el {hasta}.",
+        "familias_pueden_circular": "Las familias pueden responder y entregar la circular hasta el {hasta}.",
+        "plazo_termino": "El plazo para responder terminó el {hasta}.",
+        "plazo_termino_circular": "El plazo para responder y entregar la circular terminó el {hasta}.",
+        "circular_de": "la circular de {nombre}",
+        "ausencia_de": "la autorización de ausencia de {nombre}",
+        "ver_documento": "Ver {documento}",
+        "descargar_documento": "Descargar {documento}",
+        "descargar_todas_zip": "Descargar todas las circulares (ZIP)",
+        "descargar_seccion_zip": "Descargar circulares de {seccion} (ZIP)",
+        "sin_circular": "Este evento no lleva circular",
+        "nadie_entrego": "Nadie ha entregado todavía la circular",
+        "preparando_zip": "Preparando el ZIP…",
+        "error_zip": "No se pudo descargar el ZIP",
+        "zip_circulares": {
+            "uno": "{n} circular en el ZIP",
+            "otros": "{n} circulares en el ZIP"
+        },
+        "zip_faltan": "; faltan {n} por entregar."
     }
 }

@@ -42,10 +42,10 @@ class IngeriarAsistenciaEvento {
         const volver = document.createElement("button");
         volver.type = "button";
         volver.className = "boton boton-cancelar no-exportar";
-        volver.textContent = "← Volver al calendario";
+        volver.textContent = idioma.texto("asistencia.volver");
         volver.onclick = () => this.alVolver && this.alVolver();
         const titulo = document.createElement("h2");
-        titulo.textContent = "Asistencia: " + evento.nombre;
+        titulo.textContent = idioma.texto("asistencia.titulo", {nombre: evento.nombre});
         const izquierda = document.createElement("div");
         izquierda.className = "titulo-asistencia-evento";
         izquierda.append(volver, titulo);
@@ -71,7 +71,7 @@ class IngeriarAsistenciaEvento {
         if (!datos.educandos.length) {
             const vacio = document.createElement("p");
             vacio.className = "sin-datos";
-            vacio.textContent = "No hay educandos convocados a este evento.";
+            vacio.textContent = idioma.texto("asistencia.sin_convocados");
             seccion.appendChild(vacio);
             return;
         }
@@ -79,17 +79,15 @@ class IngeriarAsistenciaEvento {
         const {tabla, nombres} = this.crearTabla(evento, datos.educandos);
         // Mismo buscador y orden que las tablas generales (IngeriarTablaComun). El filtro de
         // sección de la gráfica se suma al del buscador.
-        const textos = {nombre: "Nombre", apellidos: "Apellidos", seccion: "Sección",
-            asistencia: "Asistencia", circular: "Circular", ausencia: "Ausencia"};
         const {controles, selector, buscador} = IngeriarTablaComun.crearControlesFiltro(
-            nombres.map((clave) => [clave, textos[clave]])
+            nombres.map((clave) => [clave, idioma.texto("asistencia." + clave)])
         );
         const filtros = document.createElement("div");
         filtros.className = "filtros-tabla";
         filtros.appendChild(controles);
         const sinCoincidencias = document.createElement("p");
         sinCoincidencias.className = "sin-datos";
-        sinCoincidencias.textContent = "No hay coincidencias para la búsqueda.";
+        sinCoincidencias.textContent = idioma.texto("tabla.sin_coincidencias");
         sinCoincidencias.hidden = true;
         let seccionElegida = null;
         const filtrar = () => {
@@ -126,10 +124,10 @@ class IngeriarAsistenciaEvento {
         controles.className = "controles-exportacion";
         const formato = document.createElement("select");
         formato.className = "selector-exportacion";
-        formato.setAttribute("aria-label", "Formato de exportación");
+        formato.setAttribute("aria-label", idioma.texto("tabla.formato_exportacion"));
         [
-            ["", "Exportar como..."],
-            ["imprimir", "Imprimir"],
+            ["", idioma.texto("tabla.exportar_como")],
+            ["imprimir", idioma.texto("tabla.imprimir")],
             ["html", "HTML"],
             ["csv", "CSV"],
             ["json", "JSON"]
@@ -142,7 +140,7 @@ class IngeriarAsistenciaEvento {
         const boton = document.createElement("button");
         boton.type = "button";
         boton.className = "boton boton-exportar";
-        boton.textContent = "Exportar";
+        boton.textContent = idioma.texto("tabla.exportar");
         this.exportacion.conectarControles(formato, boton);
         controles.append(formato, boton);
         return controles;
@@ -153,14 +151,15 @@ class IngeriarAsistenciaEvento {
         const formatear = (valor) => this.calendario.formatearFechaEvento(valor);
         const aviso = document.createElement("p");
         aviso.className = "aviso-asistencia aviso-plazo-evento";
-        const accion = evento.circular ? "responder y entregar la circular" : "responder";
+        // Frases completas, con y sin circular, para que se puedan traducir enteras (E-36).
+        const conCircular = evento.circular ? "_circular" : "";
+        const fechas = {desde: formatear(plazo.desde), hasta: formatear(plazo.hasta)};
         if (plazo.desde && new Date(plazo.desde.replace(" ", "T")) > new Date()) {
-            aviso.textContent = "Las familias podrán " + accion + " desde el " + formatear(plazo.desde) +
-                " hasta el " + formatear(plazo.hasta) + ".";
+            aviso.textContent = idioma.texto("asistencia.familias_podran" + conCircular, fechas);
         } else if (plazo.abierto) {
-            aviso.textContent = "Las familias pueden " + accion + " hasta el " + formatear(plazo.hasta) + ".";
+            aviso.textContent = idioma.texto("asistencia.familias_pueden" + conCircular, fechas);
         } else {
-            aviso.textContent = "El plazo para " + accion + " terminó el " + formatear(plazo.hasta) + ".";
+            aviso.textContent = idioma.texto("asistencia.plazo_termino" + conCircular, fechas);
         }
         return aviso;
     }
@@ -169,28 +168,29 @@ class IngeriarAsistenciaEvento {
         const tabla = document.createElement("table");
         tabla.className = "tabla-asistencia-evento vista-superficie";
         // Nombre de la tabla para el lector de pantalla y para el título al exportar.
-        tabla.setAttribute("aria-label", "Asistencia: " + evento.nombre);
-        const columnas = ["Nombre", "Apellidos", "Sección", "Asistencia"];
+        tabla.setAttribute("aria-label", idioma.texto("asistencia.titulo", {nombre: evento.nombre}));
         const nombres = ["nombre", "apellidos", "seccion", "asistencia"];
         if (evento.circular) {
-            columnas.push("Circular");
             nombres.push("circular");
         }
         // E-21: autorización de ausencia. Cada documento lleva sus iconos en su propia celda,
         // debajo del estado (no se exportan ni se imprimen): ya no hay columna «Acciones».
         if (this.conAusencia) {
-            columnas.push("Ausencia");
             nombres.push("ausencia");
         }
         const cabecera = tabla.createTHead().insertRow();
-        columnas.forEach((texto) => {
+        nombres.forEach((columna) => {
             const th = document.createElement("th");
             th.scope = "col";
-            th.textContent = texto;
+            th.textContent = idioma.texto("asistencia." + columna);
             cabecera.appendChild(th);
         });
         const cuerpo = tabla.createTBody();
-        const textoAsistencia = {si: "Sí", no: "No", pendiente: "Sin responder"};
+        const textoAsistencia = {
+            si: idioma.texto("comun.si"),
+            no: idioma.texto("comun.no"),
+            pendiente: idioma.texto("asistencia.sin_responder")
+        };
         // Por sección (orden del catálogo) y, dentro, por apellidos (ya vienen así).
         const orden = this.dashboard.ordenarSecciones([...new Set(educandos.map((fila) => fila.seccion))]);
         [...educandos]
@@ -202,7 +202,7 @@ class IngeriarAsistenciaEvento {
                 const valores = [
                     educando.nombre,
                     educando.apellidos,
-                    educando.seccion === "sin_seccion" ? "Sin sección" : this.dashboard.nombreSeccion(educando.seccion),
+                    this.nombreSeccion(educando.seccion),
                     textoAsistencia[educando.asistencia] || educando.asistencia
                 ];
                 valores.forEach((valor, indice) => {
@@ -240,7 +240,7 @@ class IngeriarAsistenciaEvento {
             estado: educando.circular,
             observaciones: educando.observaciones_circular,
             iconos: educando.circular ? this.iconosDocumento({
-                nombre: "la circular de " + educando.nombre + " " + educando.apellidos,
+                nombre: idioma.texto("asistencia.circular_de", {nombre: educando.nombre + " " + educando.apellidos}),
                 url: "api/archivo.php?tipo=entrega&evento=" + encodeURIComponent(evento.id) +
                     "&educando=" + encodeURIComponent(educando.id),
                 entregada,
@@ -262,7 +262,8 @@ class IngeriarAsistenciaEvento {
     // circular y, además, entregarla en nombre de la familia.
     pintarAusencia(celda, evento, educando, repintar) {
         const asiste = educando.asistencia === "si";
-        const nombre = "la autorización de ausencia de " + educando.nombre + " " + educando.apellidos;
+        const nombreCompleto = educando.nombre + " " + educando.apellidos;
+        const nombre = idioma.texto("asistencia.ausencia_de", {nombre: nombreCompleto});
         this.documentos.pintarDocumentoEvento(celda, {
             estado: educando.ausencia,
             observaciones: educando.observaciones_ausencia,
@@ -273,7 +274,9 @@ class IngeriarAsistenciaEvento {
                 entregada: Boolean(educando.ausencia),
                 subir: this.permisos.subir_ausencias
                     ? this.documentos.crearBotonSubirArchivo(
-                        (educando.ausencia ? "Sustituir " : "Entregar ") + nombre,
+                        idioma.texto(educando.ausencia ? "asistencia.sustituir_ausencia" : "asistencia.entregar_ausencia", {
+                            nombre: nombreCompleto
+                        }),
                         (archivo) => this.documentos.subirAusencia(evento.id, educando.id, archivo).then(() => {
                             educando.ausencia = "pendiente";
                             educando.observaciones_ausencia = null;
@@ -299,10 +302,10 @@ class IngeriarAsistenciaEvento {
         const iconos = [];
         if (this.permisos.ver_circulares) {
             if (entregada) {
-                const ver = this.documentos.enlaceIcono("ver", "Ver " + nombre, url);
+                const ver = this.documentos.enlaceIcono("ver", idioma.texto("asistencia.ver_documento", {documento: nombre}), url);
                 ver.target = "_blank";
                 ver.rel = "noopener";
-                const descargar = this.documentos.enlaceIcono("descargar", "Descargar " + nombre, url);
+                const descargar = this.documentos.enlaceIcono("descargar", idioma.texto("asistencia.descargar_documento", {documento: nombre}), url);
                 descargar.download = "";
                 iconos.push(ver, descargar);
             } else {
@@ -346,32 +349,31 @@ class IngeriarAsistenciaEvento {
         const aviso = document.createElement("span");
         aviso.className = "aviso-descarga";
         aviso.setAttribute("role", "status");
-        const nombre = (seccion) => seccion === "sin_seccion" ? "Sin sección" : this.dashboard.nombreSeccion(seccion);
         const elegir = (nuevo) => {
             codigo = nuevo === null && codigos.length === 1 ? codigos[0] : nuevo;
             const entregadas = codigo === null
                 ? codigos.reduce((total, seccion) => total + (secciones[seccion].asiste_entregada || 0), 0)
                 : (secciones[codigo]?.asiste_entregada || 0);
             boton.textContent = codigo === null
-                ? "Descargar todas las circulares (ZIP)"
-                : "Descargar circulares de " + nombre(codigo) + " (ZIP)";
+                ? idioma.texto("asistencia.descargar_todas_zip")
+                : idioma.texto("asistencia.descargar_seccion_zip", {seccion: this.nombreSeccion(codigo)});
             // Sin circular, «asiste_entregada» cuenta a todos los que asisten: no vale como recuento.
             const motivo = !evento.circular
-                ? "Este evento no lleva circular"
-                : (!entregadas ? "Nadie ha entregado todavía la circular" : "");
+                ? idioma.texto("asistencia.sin_circular")
+                : (!entregadas ? idioma.texto("asistencia.nadie_entrego") : "");
             boton.disabled = motivo !== "";
             boton.title = motivo;
             aviso.textContent = motivo;
         };
         boton.onclick = () => {
             boton.disabled = true;
-            aviso.textContent = "Preparando el ZIP…";
+            aviso.textContent = idioma.texto("asistencia.preparando_zip");
             fetch("api/archivo.php?tipo=zip&evento=" + encodeURIComponent(evento.id) +
                 (codigo === null ? "" : "&seccion=" + encodeURIComponent(codigo)))
                 .then((respuesta) => {
                     if (!respuesta.ok) {
                         return respuesta.text().then((mensaje) => {
-                            throw new Error(mensaje || "No se pudo descargar el ZIP");
+                            throw new Error(mensaje || idioma.texto("asistencia.error_zip"));
                         });
                     }
                     const entregadas = Number(respuesta.headers.get("X-Circulares-Entregadas") || 0);
@@ -387,8 +389,8 @@ class IngeriarAsistenciaEvento {
                         enlace.remove();
                         // Se libera después: si se libera en el acto, algún navegador cancela la descarga.
                         setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
-                        aviso.textContent = entregadas + (entregadas === 1 ? " circular" : " circulares") +
-                            " en el ZIP" + (faltan ? "; faltan " + faltan + " por entregar." : ".");
+                        aviso.textContent = idioma.texto("asistencia.zip_circulares", {n: entregadas}) +
+                            (faltan ? idioma.texto("asistencia.zip_faltan", {n: faltan}) : ".");
                     });
                 })
                 .catch((error) => {
@@ -411,8 +413,15 @@ class IngeriarAsistenciaEvento {
 
     // El nombre de la tabla (lector de pantalla y título al exportar) indica la sección elegida.
     nombrarTabla(tabla, evento, codigo) {
-        tabla.setAttribute("aria-label", "Asistencia: " + evento.nombre + (codigo === null
+        tabla.setAttribute("aria-label", idioma.texto("asistencia.titulo", {nombre: evento.nombre}) + (codigo === null
             ? ""
-            : " · " + (codigo === "sin_seccion" ? "Sin sección" : this.dashboard.nombreSeccion(codigo))));
+            : " · " + this.nombreSeccion(codigo)));
+    }
+
+    // Nombre de una sección; «sin_seccion» agrupa a quien no tiene sección a la fecha del evento.
+    nombreSeccion(codigo) {
+        return codigo === "sin_seccion"
+            ? idioma.texto("asistencia.sin_seccion")
+            : this.dashboard.nombreSeccion(codigo);
     }
 }

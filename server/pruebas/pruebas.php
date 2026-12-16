@@ -472,8 +472,10 @@ try {
                     continue;
                 }
                 $contenido = (string) file_get_contents($ruta);
-                // texto("grupo.clave") en JS y PHP, y data-texto*="grupo.clave" en HTML y JS.
-                preg_match_all('/\btexto\(\s*["\']([a-z0-9_]+(?:\.[a-z0-9_]+)+)["\']/', $contenido, $llamadas);
+                // texto("grupo.clave") en JS y PHP, y data-texto*="grupo.clave" en HTML y JS. Solo
+                // las claves escritas enteras: si sigue un «+», es un prefijo que se completa en el
+                // código (por ejemplo, "asistencia.entregar_" + tipo) y no se puede comprobar aquí.
+                preg_match_all('/\btexto\(\s*["\']([a-z0-9_]+(?:\.[a-z0-9_]+)+)["\']\s*[,)]/', $contenido, $llamadas);
                 preg_match_all('/data-texto(?:-[a-z-]+)?="([a-z0-9_]+(?:\.[a-z0-9_]+)+)"/', $contenido, $atributos);
                 foreach ([...$llamadas[1], ...$atributos[1]] as $clave) {
                     $valor = buscarTexto($textos, $clave);
