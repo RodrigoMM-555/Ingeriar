@@ -2,7 +2,7 @@
 
 Estados: `pendiente`, `en curso`, `hecho` (rama sin fusionar), `fusionado`.
 
-Orden de ejecución (actualizado el 2026-12-14): E-24 → E-23 → E-20 → E-21 → E-36 (parte 1) → E-28 → E-22 → E-32 → E-37 →
+Orden de ejecución (actualizado el 2026-12-14): E-24 → E-23 → E-20 → E-21 → E-36 (parte 1) → E-28 → E-22 → E-32 → E-37 → E-38 →
 E-35 → E-26 → E-25 → E-19 → E-36 (parte 2). E-36 (idiomas) se parte en dos: la base cuanto antes, para que los encargos siguientes
 ya nazcan con sus textos en los ficheros de idioma, y las traducciones al final, cuando los textos no cambien (decisión
 del usuario). E-35 va antes que E-26 (decisión del usuario). E-37 (privacidad) va
@@ -836,6 +836,37 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   pruebas automáticas nuevas y casos en `docs/PLAN-PRUEBAS.md`.
 - Debe mantenerse al día: cada encargo que guarde un dato personal nuevo actualiza la política (por ejemplo, E-19, que guarda datos en
   el móvil).
+- Estado: pendiente
+
+## E-38 · Dar de baja desde la tabla y borrado de educandos solo desde Configuración
+- Requisitos: RF-02, RF-04, RNF-03. Pedido por el usuario el 2026-12-16. Apartados de la memoria afectados: 2.5 (gestión de
+  educandos) y 2.6 (RF-02 y RNF-03, conservación de datos).
+- Motivo: hoy el botón «Borrar» de la tabla de educandos (ruta genérica `borrar` de `superapi.php`) borra al educando al
+  momento, esté activo o de baja y sin esperar al plazo de E-06. Las filas dependientes se van en cascada, pero sus archivos
+  se quedan en `storage/` sin nada que los liste.
+- **No cambia E-06** (decisión del usuario): el borrado definitivo sigue siendo solo el del proceso de Configuración, para los
+  educandos con 5 años o más de baja (el plazo configurable), junto con toda su documentación.
+- Dar de baja: el botón «Borrar» de la tabla de educandos activos pasa a ser «Dar de baja». Pone `fecha_baja` con la fecha de
+  hoy, previa confirmación, y el educando pasa a la tabla de bajas. Lo puede hacer cualquiera con `educandos.gestionar` (monitor
+  y administrador) sobre cualquier educando activo. El servidor lo aplica en la ruta `borrar`: con la tabla `educandos` nunca
+  ejecuta un `DELETE`, aunque se llame a la API directamente.
+- Tabla de bajas: no tiene botón de borrar para nadie, tampoco para el administrador. El servidor rechaza borrar un educando de
+  baja por la ruta genérica (400).
+- Se retira el permiso `educandos.borrar`, que deja de usarse (el borrado de vencidos usa `conservacion.gestionar`): migración
+  que lo quita de `permisos` y `roles_permisos`, y se quita de `schema.sql`, de la semilla y de `PERMISOS_TABLAS` / `tabla.js`.
+- Fichas permanentes sin educando: si un educando desapareciera de la base sin pasar por la Conservación (por ejemplo, borrado a
+  mano en la base de datos), sus circulares y autorizaciones de ausencia ya se borran con su ronda (E-16), porque están en
+  `<ronda>/<sección>/<educando>/`. Sus fichas permanentes (`permanente/<id>-<nombre>-<apellidos>/`) no estaban en ninguna ronda
+  y se quedaban para siempre. Regla (decisión del usuario): el borrado de rondas vencidas también borra las carpetas de
+  `permanente/` cuyo id ya no existe en `educandos`, cuando la ronda de su archivo más reciente (por la fecha del archivo) está
+  vencida. Se conservan así al menos 5 años desde la última entrega, por seguridad, y no se guardan sin límite.
+- Se muestran en Configuración, en el apartado de rondas vencidas, antes de borrarlas: carpeta (con nombre del educando) y
+  número de archivos, dentro de la ronda en la que vencen. Las carpetas de educandos que siguen en la base no se tocan nunca
+  desde aquí. Queda constancia en `registro_accesos`.
+- Aceptación: un monitor da de baja a un educando activo y este pasa a la tabla de bajas sin perder datos; nadie puede borrar un
+  educando desde la tabla ni por la API (ni activo ni de baja); el permiso `educandos.borrar` ya no existe; la Conservación
+  sigue borrando los vencidos con su documentación; una carpeta de fichas sin educando aparece en la ronda en la que vence y se
+  borra con ella; una carpeta de un educando existente no se borra; pruebas automáticas nuevas y casos en `docs/PLAN-PRUEBAS.md`.
 - Estado: pendiente
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
