@@ -57,7 +57,7 @@ class IngeriarInventario {
     hijas(padre) {
         return this.inventario.ubicaciones
             .filter((ubicacion) => ubicacion.padre === padre)
-            .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+            .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma.local()));
     }
 
     // «Trastero › Zona A › Estantería 1»
@@ -68,7 +68,7 @@ class IngeriarInventario {
             partes.unshift(actual.nombre);
             actual = this.ubicacion(actual.padre);
         }
-        return partes.join(" › ") || "(ubicación borrada)";
+        return partes.join(" › ") || idioma.texto("inventario.ubicacion_borrada");
     }
 
     // La ubicación y todas las que tiene dentro.
@@ -100,7 +100,7 @@ class IngeriarInventario {
                 cantidad: material.existencias.find((existencia) => existencia.ubicacion === ubicacionId)?.cantidad || 0
             }))
             .filter((elemento) => elemento.cantidad > 0)
-            .sort((a, b) => a.material.nombre.localeCompare(b.material.nombre, "es"));
+            .sort((a, b) => a.material.nombre.localeCompare(b.material.nombre, idioma.local()));
     }
 
     // ---------- Arrastrar y soltar (E-15) ----------
@@ -168,7 +168,7 @@ class IngeriarInventario {
         contenedor.className = "pestana-inventario";
         const selector = document.createElement("div");
         selector.className = "selector-vista-inventario";
-        [["tabla", "Tabla"], ["plano", "Plano"]].forEach(([valor, texto]) => {
+        [["tabla", idioma.texto("inventario.vista_tabla")], ["plano", idioma.texto("inventario.vista_plano")]].forEach(([valor, texto]) => {
             const boton = this.boton(texto, this.vistaInventario === valor ? "boton-editar" : "boton-cancelar", () => {
                 this.vistaInventario = valor;
                 this.render();
@@ -191,8 +191,8 @@ class IngeriarInventario {
         const botones = document.createElement("div");
         botones.className = "botones-plano";
         botones.append(
-            this.boton("+ Ubicación", "boton-crear", () => this.formularioUbicacion(null, null)),
-            this.boton("+ Material", "boton-crear", () => this.formularioMaterial(null))
+            this.boton(idioma.texto("inventario.anadir_ubicacion"), "boton-crear", () => this.formularioUbicacion(null, null)),
+            this.boton(idioma.texto("inventario.anadir_material"), "boton-crear", () => this.formularioMaterial(null))
         );
         herramientas.append(buscador, botones);
         const plano = this.crearPlano("inventario");
@@ -202,9 +202,7 @@ class IngeriarInventario {
         };
         panel.append(
             herramientas,
-            this.parrafo("Arrastra una ficha a otra caja para mover material. Arrastra el título de una caja " +
-                "dentro de otra para reorganizar, o al fondo para que sea una ubicación principal. " +
-                "Pulsa una ficha para editar el material.", "ayuda-inventario"),
+            this.parrafo(idioma.texto("inventario.ayuda_plano"), "ayuda-inventario"),
             plano
         );
         return panel;
@@ -214,9 +212,9 @@ class IngeriarInventario {
         const buscador = document.createElement("input");
         buscador.type = "search";
         buscador.className = "buscador-tabla";
-        buscador.placeholder = "Buscar material…";
+        buscador.placeholder = idioma.texto("inventario.buscar_material");
         buscador.value = this.busqueda;
-        buscador.setAttribute("aria-label", "Buscar material");
+        buscador.setAttribute("aria-label", idioma.texto("inventario.buscar_material_aria"));
         return buscador;
     }
 
@@ -244,12 +242,12 @@ class IngeriarInventario {
         if (modo === "inventario") {
             const sinExistencias = this.inventario.materiales
                 .filter((material) => this.total(material) === 0)
-                .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+                .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma.local()));
             if (sinExistencias.length > 0) {
                 const caja = document.createElement("section");
                 caja.className = "caja-ubicacion caja-sin-existencias";
                 const titulo = document.createElement("strong");
-                titulo.textContent = "Sin existencias";
+                titulo.textContent = idioma.texto("inventario.sin_existencias");
                 const fichas = document.createElement("div");
                 fichas.className = "fichas-caja";
                 sinExistencias.forEach((material) => fichas.appendChild(this.crearFicha(material, null, 0, modo)));
@@ -258,7 +256,7 @@ class IngeriarInventario {
             }
         }
         if (this.inventario.ubicaciones.length === 0) {
-            plano.appendChild(this.parrafo("Empieza creando una ubicación, por ejemplo «Trastero» o «Local».", "sin-datos"));
+            plano.appendChild(this.parrafo(idioma.texto("inventario.empieza"), "sin-datos"));
         }
         this.marcarBusqueda(plano);
         return plano;
@@ -277,14 +275,14 @@ class IngeriarInventario {
         if (modo === "inventario") {
             // El título es el asa para arrastrar la caja.
             cabecera.classList.add("asa-caja");
-            cabecera.title = "Arrastra para meter «" + ubicacion.nombre + "» en otra ubicación";
+            cabecera.title = idioma.texto("inventario.arrastra_caja", {nombre: ubicacion.nombre});
             this.hacerArrastrable(cabecera, {tipo: "ubicacion", id: ubicacion.id});
             const acciones = document.createElement("span");
             acciones.className = "acciones-ubicacion";
             acciones.append(
-                this.boton("+", "boton-mini", () => this.formularioUbicacion(null, ubicacion.id), "Añadir dentro de " + ubicacion.nombre),
-                this.boton("✎", "boton-mini", () => this.formularioUbicacion(ubicacion, ubicacion.padre), "Renombrar o mover " + ubicacion.nombre),
-                this.boton("×", "boton-mini boton-mini-borrar", () => this.borrarUbicacion(ubicacion), "Borrar " + ubicacion.nombre)
+                this.boton("+", "boton-mini", () => this.formularioUbicacion(null, ubicacion.id), idioma.texto("inventario.anadir_dentro", {nombre: ubicacion.nombre})),
+                this.boton("✎", "boton-mini", () => this.formularioUbicacion(ubicacion, ubicacion.padre), idioma.texto("inventario.renombrar_mover", {nombre: ubicacion.nombre})),
+                this.boton("×", "boton-mini boton-mini-borrar", () => this.borrarUbicacion(ubicacion), idioma.texto("inventario.borrar_nombre", {nombre: ubicacion.nombre}))
             );
             cabecera.appendChild(acciones);
             // Soltar sobre la caja de origen (o dentro de la caja que se arrastra) no hace
@@ -316,7 +314,7 @@ class IngeriarInventario {
         // Con varias sububicaciones la caja se ensancha (ver ajustarAnchos).
         caja.dataset.columnas = String(Math.max(1, hijas.length));
         if (fichas.children.length === 0 && hijas.length === 0) {
-            fichas.appendChild(this.parrafo("Vacía", "caja-vacia"));
+            fichas.appendChild(this.parrafo(idioma.texto("inventario.vacia"), "caja-vacia"));
         }
         caja.appendChild(fichas);
         if (hijas.length > 0) {
@@ -358,22 +356,22 @@ class IngeriarInventario {
         ficha.append(nombre, numero);
 
         if (modo === "inventario") {
-            nombre.setAttribute("aria-label", "Editar " + material.nombre);
+            nombre.setAttribute("aria-label", idioma.texto("inventario.editar_nombre", {nombre: material.nombre}));
             nombre.onclick = () => this.formularioMaterial(material);
             if (ubicacionId) {
                 this.hacerArrastrable(ficha, {tipo: "material", material: material.id, ubicacion: ubicacionId});
                 ficha.appendChild(this.boton("⇄", "boton-ficha", () => this.moverConSelector(material, ubicacionId),
-                    "Mover " + material.nombre + " de " + this.ruta(ubicacionId) + " a otra ubicación"));
+                    idioma.texto("inventario.mover_a_otra", {nombre: material.nombre, ruta: this.ruta(ubicacionId)})));
             }
         } else {
             nombre.tabIndex = -1;
             if (cantidad > 0) {
                 this.hacerArrastrable(ficha, {tipo: "material", material: material.id, ubicacion: ubicacionId});
                 ficha.appendChild(this.boton("→", "boton-ficha", () => this.mover(material.id, ubicacionId),
-                    "Llevar " + material.nombre + " de " + this.ruta(ubicacionId)));
+                    idioma.texto("inventario.llevar", {nombre: material.nombre, ruta: this.ruta(ubicacionId)})));
             } else {
                 ficha.classList.add("agotada");
-                ficha.title = "Ya te llevas todo lo que hay aquí";
+                ficha.title = idioma.texto("inventario.agotada");
             }
         }
         return ficha;
@@ -386,8 +384,13 @@ class IngeriarInventario {
         if (!material || hay === 0) {
             return;
         }
-        this.pedirCantidad("Mover material",
-            "«" + material.nombre + "»: de " + this.ruta(origen) + " a " + this.ruta(destino) + ". Hay " + hay + ".",
+        this.pedirCantidad(idioma.texto("inventario.mover_material"),
+            idioma.texto("inventario.mover_de_a", {
+                nombre: material.nombre,
+                origen: this.ruta(origen),
+                destino: this.ruta(destino),
+                hay
+            }),
             hay)
             .then((respuesta) => respuesta && this.enviarMovimiento(material, origen, destino, respuesta.cantidad));
     }
@@ -399,10 +402,11 @@ class IngeriarInventario {
             .filter((opcion) => opcion.id !== origen)
             .map((opcion) => ({valor: opcion.id, texto: opcion.ruta}));
         if (destinos.length === 0) {
-            alert("No hay otra ubicación a la que moverlo.");
+            alert(idioma.texto("inventario.sin_destino"));
             return;
         }
-        this.pedirCantidad("Mover material", "«" + material.nombre + "» desde " + this.ruta(origen) + ". Hay " + hay + ".",
+        this.pedirCantidad(idioma.texto("inventario.mover_material"),
+            idioma.texto("inventario.mover_desde", {nombre: material.nombre, origen: this.ruta(origen), hay}),
             hay, destinos)
             .then((respuesta) => respuesta && this.enviarMovimiento(material, origen, respuesta.destino, respuesta.cantidad));
     }
@@ -430,11 +434,11 @@ class IngeriarInventario {
         return new Promise((resolver) => {
             const {formulario, cerrar} = this.abrirModal(titulo);
             formulario.appendChild(this.parrafo(texto, "ayuda-inventario"));
-            const selector = destinos ? this.campoSelector(formulario, "A dónde", destinos, destinos[0].valor) : null;
+            const selector = destinos ? this.campoSelector(formulario, idioma.texto("inventario.a_donde"), destinos, destinos[0].valor) : null;
             const grupo = document.createElement("div");
             grupo.className = "campo campo-cantidad-mover";
             const etiqueta = document.createElement("label");
-            etiqueta.textContent = maximo === null ? "Cantidad" : "Cantidad (de 1 a " + maximo + ")";
+            etiqueta.textContent = maximo === null ? idioma.texto("inventario.cantidad") : idioma.texto("inventario.cantidad_rango", {maximo});
             const numero = document.createElement("input");
             numero.type = "number";
             numero.min = 1;
@@ -469,7 +473,7 @@ class IngeriarInventario {
                 const cantidad = Math.min(maximo ?? Infinity, Math.max(1, parseInt(numero.value, 10) || 0));
                 terminar({cantidad, destino: selector?.value});
                 return Promise.resolve();
-            }, "Aceptar");
+            }, idioma.texto("inventario.aceptar"));
             numero.focus();
             numero.select();
         });
@@ -485,11 +489,11 @@ class IngeriarInventario {
         const cabecera = document.createElement("div");
         cabecera.className = "cabecera-galeria";
         const titulo = document.createElement("h2");
-        titulo.textContent = "Inventario";
+        titulo.textContent = idioma.texto("menu.inventario");
         const pestanas = document.createElement("div");
         pestanas.className = "pestanas-inventario";
         pestanas.setAttribute("role", "tablist");
-        [["inventario", "Material y ubicaciones"], ["listas", "Listas de material"]].forEach(([valor, texto]) => {
+        [["inventario", idioma.texto("inventario.material_ubicaciones")], ["listas", idioma.texto("inventario.listas_material")]].forEach(([valor, texto]) => {
             const boton = document.createElement("button");
             boton.type = "button";
             boton.className = "boton " + (this.pestana === valor ? "boton-crear" : "boton-cancelar");
@@ -497,7 +501,7 @@ class IngeriarInventario {
             boton.setAttribute("aria-selected", String(this.pestana === valor));
             boton.textContent = texto;
             boton.onclick = () => {
-                if (this.cambiosSinGuardar && !confirm("Hay cambios sin guardar en la lista. ¿Salir igualmente?")) {
+                if (this.cambiosSinGuardar && !confirm(idioma.texto("inventario.salir_lista"))) {
                     return;
                 }
                 this.cambiosSinGuardar = false;
@@ -543,19 +547,19 @@ class IngeriarInventario {
         const arbol = document.createElement("section");
         arbol.className = "panel-inventario vista-superficie";
         const tituloArbol = document.createElement("h3");
-        tituloArbol.textContent = "Ubicaciones";
-        const nuevaRaiz = this.boton("+ Ubicación", "boton-crear", () => this.formularioUbicacion(null, null));
+        tituloArbol.textContent = idioma.texto("inventario.ubicaciones");
+        const nuevaRaiz = this.boton(idioma.texto("inventario.anadir_ubicacion"), "boton-crear", () => this.formularioUbicacion(null, null));
         // Quita el filtro de ubicación. Sin filtro se ve todo: queda desactivado y en gris; con
         // filtro, con el color de acción (antes iba al revés y parecía activo cuando no servía).
-        const todas = this.boton("Todo el material", this.filtroUbicacion ? "boton-editar" : "boton-cancelar", () => {
+        const todas = this.boton(idioma.texto("inventario.todo_material"), this.filtroUbicacion ? "boton-editar" : "boton-cancelar", () => {
             this.filtroUbicacion = null;
             this.render();
         });
         todas.disabled = !this.filtroUbicacion;
-        todas.title = this.filtroUbicacion ? "Quitar el filtro y ver todo el material" : "Ya se ve todo el material";
+        todas.title = idioma.texto(this.filtroUbicacion ? "inventario.quitar_filtro" : "inventario.ya_todo");
         arbol.append(tituloArbol, nuevaRaiz, todas, this.crearArbol(null));
         if (this.inventario.ubicaciones.length === 0) {
-            arbol.appendChild(this.parrafo("Empieza creando una ubicación, por ejemplo «Trastero» o «Local».", "sin-datos"));
+            arbol.appendChild(this.parrafo(idioma.texto("inventario.empieza"), "sin-datos"));
         }
 
         rejilla.append(arbol, this.renderMateriales());
@@ -576,15 +580,15 @@ class IngeriarInventario {
                 this.render();
             });
             nombre.title = seleccionada
-                ? "Quitar el filtro y ver todo el material"
-                : "Ver el material de " + this.ruta(ubicacion.id);
+                ? idioma.texto("inventario.quitar_filtro")
+                : idioma.texto("inventario.ver_material_de", {ruta: this.ruta(ubicacion.id)});
             nombre.setAttribute("aria-pressed", String(seleccionada));
             const acciones = document.createElement("span");
             acciones.className = "acciones-ubicacion";
             acciones.append(
-                this.boton("+", "boton-mini", () => this.formularioUbicacion(null, ubicacion.id), "Añadir dentro de " + ubicacion.nombre),
-                this.boton("✎", "boton-mini", () => this.formularioUbicacion(ubicacion, ubicacion.padre), "Renombrar o mover " + ubicacion.nombre),
-                this.boton("×", "boton-mini boton-mini-borrar", () => this.borrarUbicacion(ubicacion), "Borrar " + ubicacion.nombre)
+                this.boton("+", "boton-mini", () => this.formularioUbicacion(null, ubicacion.id), idioma.texto("inventario.anadir_dentro", {nombre: ubicacion.nombre})),
+                this.boton("✎", "boton-mini", () => this.formularioUbicacion(ubicacion, ubicacion.padre), idioma.texto("inventario.renombrar_mover", {nombre: ubicacion.nombre})),
+                this.boton("×", "boton-mini boton-mini-borrar", () => this.borrarUbicacion(ubicacion), idioma.texto("inventario.borrar_nombre", {nombre: ubicacion.nombre}))
             );
             fila.append(nombre, acciones);
             elemento.appendChild(fila);
@@ -600,17 +604,19 @@ class IngeriarInventario {
         const panel = document.createElement("section");
         panel.className = "panel-inventario vista-superficie";
         const titulo = document.createElement("h3");
-        titulo.textContent = this.filtroUbicacion ? "Material en " + this.ruta(this.filtroUbicacion) : "Todo el material";
+        titulo.textContent = this.filtroUbicacion
+            ? idioma.texto("inventario.material_en", {ruta: this.ruta(this.filtroUbicacion)})
+            : idioma.texto("inventario.todo_material");
 
         const herramientas = document.createElement("div");
         herramientas.className = "filtros-tabla";
         const buscador = document.createElement("input");
         buscador.type = "search";
         buscador.className = "buscador-tabla";
-        buscador.placeholder = "Buscar material…";
+        buscador.placeholder = idioma.texto("inventario.buscar_material");
         buscador.value = this.busqueda;
-        buscador.setAttribute("aria-label", "Buscar material");
-        const nuevo = this.boton("+ Material", "boton-crear", () => this.formularioMaterial(null));
+        buscador.setAttribute("aria-label", idioma.texto("inventario.buscar_material_aria"));
+        const nuevo = this.boton(idioma.texto("inventario.anadir_material"), "boton-crear", () => this.formularioMaterial(null));
         herramientas.append(buscador, nuevo);
 
         const contenedorTabla = document.createElement("div");
@@ -632,18 +638,18 @@ class IngeriarInventario {
             .filter((material) => !dentro || material.existencias.some(
                 (existencia) => dentro.has(existencia.ubicacion) && existencia.cantidad > 0
             ))
-            .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+            .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma.local()));
     }
 
     crearTablaMateriales() {
         const materiales = this.materialesFiltrados();
         if (materiales.length === 0) {
-            return this.parrafo("No hay material que coincida.", "sin-datos");
+            return this.parrafo(idioma.texto("inventario.sin_coincidencias"), "sin-datos");
         }
         const tabla = document.createElement("table");
         tabla.className = "tabla-inventario";
         const cabecera = document.createElement("tr");
-        ["Material", "Total", "Dónde está", ""].forEach((texto) => {
+        [idioma.texto("inventario.columna_material"), idioma.texto("inventario.columna_total"), idioma.texto("inventario.columna_donde"), ""].forEach((texto) => {
             const celda = document.createElement("th");
             celda.textContent = texto;
             cabecera.appendChild(celda);
@@ -670,9 +676,9 @@ class IngeriarInventario {
             const acciones = document.createElement("td");
             acciones.className = "acciones";
             acciones.append(
-                this.boton("Editar", "boton-editar", () => this.formularioMaterial(material)),
-                this.boton("Borrar", "boton-borrar", () => {
-                    if (confirm("¿Borrar «" + material.nombre + "» del inventario?")) {
+                this.boton(idioma.texto("comun.editar"), "boton-editar", () => this.formularioMaterial(material)),
+                this.boton(idioma.texto("comun.borrar"), "boton-borrar", () => {
+                    if (confirm(idioma.texto("inventario.confirmar_borrar_material", {nombre: material.nombre}))) {
                         this.enviar("borrar_material", {id: material.id}).then(() => this.render())
                             .catch((error) => alert(error.message));
                     }
@@ -685,10 +691,10 @@ class IngeriarInventario {
     }
 
     formularioUbicacion(ubicacion, padre) {
-        const {formulario, cerrar} = this.abrirModal(ubicacion ? "Editar ubicación" : "Nueva ubicación");
-        const nombre = this.campoTexto(formulario, "Nombre", ubicacion?.nombre || "", true);
-        const selector = this.campoSelector(formulario, "Dentro de", [
-            {valor: "", texto: "(ninguna: ubicación principal)"},
+        const {formulario, cerrar} = this.abrirModal(idioma.texto(ubicacion ? "inventario.editar_ubicacion" : "inventario.nueva_ubicacion"));
+        const nombre = this.campoTexto(formulario, idioma.texto("inventario.nombre"), ubicacion?.nombre || "", true);
+        const selector = this.campoSelector(formulario, idioma.texto("inventario.dentro_de"), [
+            {valor: "", texto: idioma.texto("inventario.ninguna_principal")},
             ...this.ubicacionesOrdenadas()
                 .filter((opcion) => !ubicacion || !this.descendientes(ubicacion.id).includes(opcion.id))
                 .map((opcion) => ({valor: opcion.id, texto: opcion.ruta}))
@@ -705,7 +711,7 @@ class IngeriarInventario {
     }
 
     borrarUbicacion(ubicacion) {
-        if (!confirm("¿Borrar la ubicación «" + this.ruta(ubicacion.id) + "»?")) {
+        if (!confirm(idioma.texto("inventario.confirmar_borrar_ubicacion", {ruta: this.ruta(ubicacion.id)}))) {
             return;
         }
         this.enviar("borrar_ubicacion", {id: ubicacion.id})
@@ -719,15 +725,17 @@ class IngeriarInventario {
     }
 
     formularioMaterial(material) {
-        const {formulario, cerrar} = this.abrirModal(material ? "Editar material" : "Nuevo material");
-        const nombre = this.campoTexto(formulario, "Nombre", material?.nombre || "", true);
-        const unidad = this.campoTexto(formulario, "Unidad (uds, cajas, metros…)", material?.unidad || "uds", false);
-        const notas = this.campoTexto(formulario, "Notas", material?.notas || "", false);
+        const {formulario, cerrar} = this.abrirModal(idioma.texto(material ? "inventario.editar_material" : "inventario.nuevo_material"));
+        const nombre = this.campoTexto(formulario, idioma.texto("inventario.nombre"), material?.nombre || "", true);
+        const unidad = this.campoTexto(formulario, idioma.texto("inventario.unidad"),
+            // «uds» es el valor que se guarda por defecto, no un texto que se muestre traducido.
+            material?.unidad || "uds", false);
+        const notas = this.campoTexto(formulario, idioma.texto("inventario.notas"), material?.notas || "", false);
 
         const grupo = document.createElement("fieldset");
         grupo.className = "campo campo-existencias";
         const leyenda = document.createElement("legend");
-        leyenda.textContent = "Dónde está y cuánto hay";
+        leyenda.textContent = idioma.texto("inventario.donde_cuanto");
         const filas = document.createElement("div");
         filas.className = "filas-existencias";
         const opciones = this.ubicacionesOrdenadas().map((opcion) => ({valor: opcion.id, texto: opcion.ruta}));
@@ -735,7 +743,7 @@ class IngeriarInventario {
             const fila = document.createElement("div");
             fila.className = "fila-existencia";
             const selector = document.createElement("select");
-            selector.setAttribute("aria-label", "Ubicación");
+            selector.setAttribute("aria-label", idioma.texto("inventario.ubicacion"));
             opciones.forEach((opcion) => {
                 const elemento = document.createElement("option");
                 elemento.value = opcion.valor;
@@ -748,8 +756,8 @@ class IngeriarInventario {
             numero.min = 0;
             numero.step = 1;
             numero.value = cantidad;
-            numero.setAttribute("aria-label", "Cantidad");
-            fila.append(selector, numero, this.boton("×", "boton-mini boton-mini-borrar", () => fila.remove(), "Quitar esta ubicación"));
+            numero.setAttribute("aria-label", idioma.texto("inventario.cantidad"));
+            fila.append(selector, numero, this.boton("×", "boton-mini boton-mini-borrar", () => fila.remove(), idioma.texto("inventario.quitar_ubicacion")));
             filas.appendChild(fila);
         };
         (material?.existencias || []).forEach((existencia) => anadirFila(existencia.ubicacion, existencia.cantidad));
@@ -758,9 +766,9 @@ class IngeriarInventario {
         }
         grupo.append(leyenda, filas);
         if (opciones.length > 0) {
-            grupo.appendChild(this.boton("+ Otra ubicación", "boton-cancelar", () => anadirFila()));
+            grupo.appendChild(this.boton(idioma.texto("inventario.otra_ubicacion"), "boton-cancelar", () => anadirFila()));
         } else {
-            grupo.appendChild(this.parrafo("Crea antes alguna ubicación.", "sin-datos"));
+            grupo.appendChild(this.parrafo(idioma.texto("inventario.crea_ubicacion"), "sin-datos"));
         }
         formulario.appendChild(grupo);
 
@@ -785,8 +793,8 @@ class IngeriarInventario {
     renderListas() {
         const rejilla = document.createElement("div");
         rejilla.className = "rejilla-inventario rejilla-listas";
-        [[false, "Listas", "Cada salida tiene su lista: qué llevamos, de dónde se coge y qué hay que comprar."],
-            [true, "Plantillas", "Listas que se reutilizan cada año. Se pueden modificar y guardar como versión nueva."]]
+        [[false, idioma.texto("inventario.listas"), idioma.texto("inventario.listas_ayuda")],
+            [true, idioma.texto("inventario.plantillas"), idioma.texto("inventario.plantillas_ayuda")]]
             .forEach(([esPlantilla, titulo, ayuda]) => {
                 const panel = document.createElement("section");
                 panel.className = "panel-inventario vista-superficie";
@@ -794,7 +802,7 @@ class IngeriarInventario {
                 encabezado.textContent = titulo;
                 panel.append(encabezado, this.parrafo(ayuda, "ayuda-inventario"));
                 if (!esPlantilla) {
-                    panel.appendChild(this.boton("+ Nueva lista", "boton-crear", () => this.abrirLista({
+                    panel.appendChild(this.boton(idioma.texto("inventario.nueva_lista"), "boton-crear", () => this.abrirLista({
                         id: null, nombre: "", es_plantilla: false, origen: null, lineas: [], compras: []
                     })));
                 }
@@ -802,8 +810,8 @@ class IngeriarInventario {
                     .sort((a, b) => String(b.actualizada).localeCompare(String(a.actualizada)));
                 if (elementos.length === 0) {
                     panel.appendChild(this.parrafo(esPlantilla
-                        ? "Todavía no hay plantillas. Abre una lista y pulsa «Guardar como plantilla»."
-                        : "Todavía no hay listas.", "sin-datos"));
+                        ? idioma.texto("inventario.sin_plantillas")
+                        : idioma.texto("inventario.sin_listas"), "sin-datos"));
                 }
                 elementos.forEach((lista) => panel.appendChild(this.crearTarjetaLista(lista)));
                 rejilla.appendChild(panel);
@@ -818,17 +826,20 @@ class IngeriarInventario {
         nombre.textContent = lista.nombre;
         const detalle = document.createElement("small");
         const origen = this.listas.find((otra) => otra.id === lista.origen);
-        detalle.textContent = lista.lineas.length + " materiales · " + this.formatearFecha(lista.actualizada) +
-            (lista.actualizada_por ? " · " + lista.actualizada_por : "") +
-            (origen ? " · basada en «" + origen.nombre + "»" : "");
+        detalle.textContent = [
+            idioma.texto("inventario.materiales", {n: lista.lineas.length}),
+            this.formatearFecha(lista.actualizada),
+            lista.actualizada_por,
+            origen ? idioma.texto("inventario.basada_en", {nombre: origen.nombre}) : null
+        ].filter(Boolean).join(" · ");
         const acciones = document.createElement("div");
         acciones.className = "acciones-lista";
-        acciones.appendChild(this.boton("Abrir", "boton-editar", () => this.abrirLista(structuredClone(lista))));
+        acciones.appendChild(this.boton(idioma.texto("inventario.abrir"), "boton-editar", () => this.abrirLista(structuredClone(lista))));
         if (lista.es_plantilla) {
-            acciones.appendChild(this.boton("Usar para una salida", "boton-crear", () => this.copiar(lista, false)));
+            acciones.appendChild(this.boton(idioma.texto("inventario.usar_salida"), "boton-crear", () => this.copiar(lista, false)));
         }
-        acciones.appendChild(this.boton("Borrar", "boton-borrar", () => {
-            if (confirm("¿Borrar «" + lista.nombre + "»?")) {
+        acciones.appendChild(this.boton(idioma.texto("comun.borrar"), "boton-borrar", () => {
+            if (confirm(idioma.texto("inventario.confirmar_borrar_lista", {nombre: lista.nombre}))) {
                 this.enviar("borrar_lista", {id: lista.id}).then(() => this.render())
                     .catch((error) => alert(error.message));
             }
@@ -839,7 +850,7 @@ class IngeriarInventario {
 
     copiar(lista, esPlantilla) {
         const nombre = prompt(
-            esPlantilla ? "Nombre de la plantilla:" : "Nombre de la lista (por ejemplo «Acampada de verano 2027»):",
+            idioma.texto(esPlantilla ? "inventario.nombre_plantilla" : "inventario.nombre_lista_ejemplo"),
             esPlantilla ? lista.nombre : lista.nombre + " " + new Date().getFullYear()
         );
         if (!nombre) {
@@ -893,7 +904,7 @@ class IngeriarInventario {
         const existencias = (material?.existencias || [])
             .filter((existencia) => existencia.cantidad > 0 && this.ubicacion(existencia.ubicacion))
             .sort((a, b) => orden(a.ubicacion) - orden(b.ubicacion) || b.cantidad - a.cantidad ||
-                this.ruta(a.ubicacion).localeCompare(this.ruta(b.ubicacion), "es"));
+                this.ruta(a.ubicacion).localeCompare(this.ruta(b.ubicacion), idioma.local()));
         let resto = Number(linea.necesarios || 0);
         linea.tomas = [];
         existencias.forEach((existencia) => {
@@ -914,9 +925,8 @@ class IngeriarInventario {
         }
         const linea = this.lineaDe(materialId);
         const hay = material.existencias.find((existencia) => existencia.ubicacion === ubicacionId)?.cantidad || 0;
-        this.pedirCantidad(linea ? "Cambiar lo que se necesita" : "Añadir a la lista",
-            "¿Cuántos «" + material.nombre + "» necesitáis? Se cogen primero de " + this.ruta(ubicacionId) +
-            " (hay " + hay + "), lo que falte de otras ubicaciones y, si no llega, va a «Hay que comprar».",
+        this.pedirCantidad(idioma.texto(linea ? "inventario.cambiar_necesario" : "inventario.anadir_lista"),
+            idioma.texto("inventario.cuantos_necesitais", {nombre: material.nombre, ruta: this.ruta(ubicacionId), hay}),
             null, null, linea ? Number(linea.necesarios) || 1 : Math.max(1, hay))
             .then((respuesta) => respuesta && this.necesitar(material, respuesta.cantidad, ubicacionId));
     }
@@ -945,24 +955,24 @@ class IngeriarInventario {
         const nombre = document.createElement("input");
         nombre.type = "text";
         nombre.className = "nombre-lista";
-        nombre.placeholder = "Nombre de la lista";
+        nombre.placeholder = idioma.texto("inventario.nombre_lista");
         nombre.value = this.lista.nombre;
-        nombre.setAttribute("aria-label", "Nombre de la lista");
+        nombre.setAttribute("aria-label", idioma.texto("inventario.nombre_lista"));
         nombre.oninput = () => {
             this.lista.nombre = nombre.value;
             this.cambiosSinGuardar = true;
         };
         barra.appendChild(nombre);
         if (this.lista.es_plantilla) {
-            barra.appendChild(this.parrafo("Plantilla", "etiqueta-plantilla"));
+            barra.appendChild(this.parrafo(idioma.texto("inventario.plantilla"), "etiqueta-plantilla"));
         }
         barra.append(
-            this.boton("Guardar", "boton-crear", () => this.guardarLista()),
-            this.boton(this.lista.es_plantilla ? "Guardar como versión nueva" : "Guardar como plantilla",
+            this.boton(idioma.texto("comun.guardar"), "boton-crear", () => this.guardarLista()),
+            this.boton(idioma.texto(this.lista.es_plantilla ? "inventario.guardar_version" : "inventario.guardar_plantilla"),
                 "boton-editar", () => this.guardarLista().then((guardada) => guardada && this.copiar(guardada, true))),
-            this.boton("Documento para imprimir", "boton-descargar", () => this.imprimir()),
-            this.boton("Volver", "boton-cancelar", () => {
-                if (this.cambiosSinGuardar && !confirm("Hay cambios sin guardar. ¿Volver igualmente?")) {
+            this.boton(idioma.texto("inventario.documento_imprimir"), "boton-descargar", () => this.imprimir()),
+            this.boton(idioma.texto("inventario.volver"), "boton-cancelar", () => {
+                if (this.cambiosSinGuardar && !confirm(idioma.texto("inventario.salir_sin_guardar"))) {
                     return;
                 }
                 this.lista = null;
@@ -971,7 +981,7 @@ class IngeriarInventario {
             })
         );
         if (this.lista.es_plantilla && this.lista.id) {
-            barra.appendChild(this.boton("Usar para una salida", "boton-crear", () => this.copiar(this.lista, false)));
+            barra.appendChild(this.boton(idioma.texto("inventario.usar_salida"), "boton-crear", () => this.copiar(this.lista, false)));
         }
         contenedor.appendChild(barra);
 
@@ -988,7 +998,7 @@ class IngeriarInventario {
         const panel = document.createElement("section");
         panel.className = "panel-inventario vista-superficie";
         const titulo = document.createElement("h3");
-        titulo.textContent = "Lo que hay";
+        titulo.textContent = idioma.texto("inventario.lo_que_hay");
         const buscador = this.buscadorPlano();
         const plano = this.crearPlano("lista");
         buscador.oninput = () => {
@@ -996,8 +1006,7 @@ class IngeriarInventario {
             this.marcarBusqueda(plano);
         };
         panel.append(titulo,
-            this.parrafo("Arrastra una ficha a la derecha o pulsa «→» para añadirla: el material se cogerá " +
-                "primero de esa ubicación. Las cifras son lo que queda después de la lista.", "ayuda-inventario"),
+            this.parrafo(idioma.texto("inventario.ayuda_disponible"), "ayuda-inventario"),
             buscador, plano);
         return panel;
     }
@@ -1011,7 +1020,7 @@ class IngeriarInventario {
             (arrastre) => this.mover(arrastre.material, arrastre.ubicacion));
 
         const tituloNecesitamos = document.createElement("h3");
-        tituloNecesitamos.textContent = "Lo que necesitamos";
+        tituloNecesitamos.textContent = idioma.texto("inventario.lo_que_necesitamos");
         panel.append(tituloNecesitamos, this.crearAnadir());
         const tenemos = document.createElement("div");
         const comprar = document.createElement("div");
@@ -1022,11 +1031,11 @@ class IngeriarInventario {
             comprar.replaceChildren(...this.bloqueComprar());
         };
         if (this.lista.lineas.length === 0 && this.lista.compras.length === 0) {
-            panel.appendChild(this.parrafo("Todavía no hay nada. Arrastra material del plano o escríbelo arriba.", "sin-datos"));
+            panel.appendChild(this.parrafo(idioma.texto("inventario.lista_vacia"), "sin-datos"));
         }
         this.lista.lineas.forEach((linea, indice) => {
             const material = this.material(linea.material);
-            panel.appendChild(this.crearNecesidad(linea.nombre, material ? "" : "ya no está en el inventario",
+            panel.appendChild(this.crearNecesidad(linea.nombre, material ? "" : idioma.texto("inventario.ya_no_esta"),
                 linea.necesarios, (valor) => {
                     linea.necesarios = valor;
                     this.repartir(linea);
@@ -1034,16 +1043,16 @@ class IngeriarInventario {
                 }, () => this.lista.lineas.splice(indice, 1)));
         });
         this.lista.compras.forEach((compra, indice) => {
-            panel.appendChild(this.crearNecesidad(compra.nombre, "no está en el inventario", compra.cantidad, (valor) => {
+            panel.appendChild(this.crearNecesidad(compra.nombre, idioma.texto("inventario.no_esta"), compra.cantidad, (valor) => {
                 compra.cantidad = valor;
                 pintar();
             }, () => this.lista.compras.splice(indice, 1)));
         });
 
         const tituloTenemos = document.createElement("h3");
-        tituloTenemos.textContent = "Material que tenemos y dónde está";
+        tituloTenemos.textContent = idioma.texto("inventario.tenemos_donde");
         const tituloComprar = document.createElement("h3");
-        tituloComprar.textContent = "Hay que comprar";
+        tituloComprar.textContent = idioma.texto("inventario.hay_que_comprar");
         panel.append(tituloTenemos, tenemos, tituloComprar, comprar);
         pintar();
         return panel;
@@ -1056,14 +1065,14 @@ class IngeriarInventario {
         formulario.className = "anadir-lista";
         const nombre = document.createElement("input");
         nombre.type = "text";
-        nombre.placeholder = "Material (del inventario o no)";
-        nombre.setAttribute("aria-label", "Material que se necesita");
+        nombre.placeholder = idioma.texto("inventario.material_necesario");
+        nombre.setAttribute("aria-label", idioma.texto("inventario.material_necesario_aria"));
         nombre.setAttribute("list", "materiales-inventario");
         const sugerencias = document.createElement("datalist");
         sugerencias.id = "materiales-inventario";
         this.inventario.materiales
             .map((material) => material.nombre)
-            .sort((a, b) => a.localeCompare(b, "es"))
+            .sort((a, b) => a.localeCompare(b, idioma.local()))
             .forEach((texto) => {
                 const opcion = document.createElement("option");
                 opcion.value = texto;
@@ -1075,11 +1084,11 @@ class IngeriarInventario {
         cantidad.step = 1;
         cantidad.value = 1;
         cantidad.className = "campo-cantidad";
-        cantidad.setAttribute("aria-label", "Cuántos se necesitan");
+        cantidad.setAttribute("aria-label", idioma.texto("inventario.cuantos"));
         const anadir = document.createElement("button");
         anadir.type = "submit";
         anadir.className = "boton boton-crear";
-        anadir.textContent = "+ Añadir";
+        anadir.textContent = idioma.texto("inventario.anadir");
         formulario.append(nombre, sugerencias, cantidad, anadir);
         formulario.onsubmit = (envio) => {
             envio.preventDefault();
@@ -1121,12 +1130,12 @@ class IngeriarInventario {
         }
         const etiqueta = document.createElement("label");
         etiqueta.className = "etiqueta-necesarios";
-        etiqueta.append("Necesarios ", this.campoNumero(valor, "Necesarios de " + nombre, alCambiar));
+        etiqueta.append(idioma.texto("inventario.necesarios") + " ", this.campoNumero(valor, idioma.texto("inventario.necesarios_de", {nombre}), alCambiar));
         fila.append(texto, etiqueta, this.boton("×", "boton-mini boton-mini-borrar", () => {
             alQuitar();
             this.cambiosSinGuardar = true;
             this.render();
-        }, "Quitar " + nombre + " de la lista"));
+        }, idioma.texto("inventario.quitar_de_lista", {nombre})));
         return fila;
     }
 
@@ -1134,7 +1143,7 @@ class IngeriarInventario {
     bloqueTenemos() {
         const lineas = this.lista.lineas.filter((linea) => linea.tomas.length > 0);
         if (lineas.length === 0) {
-            return [this.parrafo("No se coge nada del inventario.", "sin-datos")];
+            return [this.parrafo(idioma.texto("inventario.nada_inventario"), "sin-datos")];
         }
         return lineas.map((linea) => {
             const bloque = document.createElement("div");
@@ -1142,24 +1151,28 @@ class IngeriarInventario {
             const cabecera = document.createElement("div");
             cabecera.className = "cabecera-linea";
             const nombre = document.createElement("strong");
-            nombre.textContent = linea.nombre + ": " + this.cogido(linea) + " de " + linea.necesarios;
+            nombre.textContent = idioma.texto("inventario.cogido_de", {
+                nombre: linea.nombre,
+                cogido: this.cogido(linea),
+                necesarios: linea.necesarios
+            });
             cabecera.appendChild(nombre);
             if (linea.preferidas.length > 0) {
-                cabecera.appendChild(this.boton("Reparto automático", "boton-mini", () => {
+                cabecera.appendChild(this.boton(idioma.texto("inventario.reparto_automatico"), "boton-mini", () => {
                     linea.preferidas = [];
                     this.repartir(linea);
                     this.cambiosSinGuardar = true;
                     this.render();
-                }, "Repartir " + linea.nombre + " empezando por donde más hay"));
+                }, idioma.texto("inventario.repartir", {nombre: linea.nombre})));
             }
             const lista = document.createElement("ul");
             lista.className = "lista-tomas";
             linea.tomas.forEach((toma) => {
                 const elemento = document.createElement("li");
-                elemento.textContent = "Coger " + toma.cantidad + " de " + this.ruta(toma.ubicacion);
+                elemento.textContent = idioma.texto("inventario.coger", {cantidad: toma.cantidad, ruta: this.ruta(toma.ubicacion)});
                 if (linea.preferidas.includes(toma.ubicacion)) {
                     const elegida = document.createElement("small");
-                    elegida.textContent = " · elegida";
+                    elegida.textContent = " · " + idioma.texto("inventario.elegida");
                     elemento.appendChild(elegida);
                 }
                 lista.appendChild(elemento);
@@ -1174,16 +1187,16 @@ class IngeriarInventario {
         const filas = [
             ...this.lista.lineas.filter((linea) => this.aComprar(linea) > 0).map((linea) => {
                 const material = this.material(linea.material);
-                const motivo = !material ? "ya no está en el inventario"
-                    : this.total(material) === 0 ? "no queda en el inventario"
-                        : "solo hay " + this.cogido(linea) + " en el inventario";
+                const motivo = !material ? idioma.texto("inventario.ya_no_esta")
+                    : this.total(material) === 0 ? idioma.texto("inventario.no_queda")
+                        : idioma.texto("inventario.solo_hay", {n: this.cogido(linea)});
                 return [linea.nombre, this.aComprar(linea), motivo];
             }),
             ...this.lista.compras.filter((compra) => Number(compra.cantidad) > 0)
-                .map((compra) => [compra.nombre, compra.cantidad, "no está en el inventario"])
+                .map((compra) => [compra.nombre, compra.cantidad, idioma.texto("inventario.no_esta")])
         ];
         if (filas.length === 0) {
-            return [this.parrafo("No hay que comprar nada.", "sin-datos")];
+            return [this.parrafo(idioma.texto("inventario.nada_comprar"), "sin-datos")];
         }
         return filas.map(([nombre, cantidad, motivo]) => {
             const fila = document.createElement("div");
@@ -1202,7 +1215,7 @@ class IngeriarInventario {
 
     guardarLista() {
         if (!this.lista.nombre.trim()) {
-            alert("Pon un nombre a la lista.");
+            alert(idioma.texto("inventario.pon_nombre"));
             return Promise.resolve(null);
         }
         return this.enviar("guardar_lista", this.lista)
@@ -1223,11 +1236,12 @@ class IngeriarInventario {
     imprimir() {
         const ventana = window.open("", "_blank");
         if (!ventana) {
-            alert("El navegador ha bloqueado la ventana del documento.");
+            alert(idioma.texto("inventario.ventana_bloqueada"));
             return;
         }
         const documento = ventana.document;
-        documento.title = this.lista.nombre || "Lista de material";
+        documento.documentElement.lang = idioma.codigo;
+        documento.title = this.lista.nombre || idioma.texto("inventario.lista_material");
         const estilo = documento.createElement("style");
         estilo.textContent = "body{font-family:sans-serif;margin:24px;color:#222}" +
             "h1{margin:0 0 4px}h2{margin:24px 0 8px;font-size:18px}" +
@@ -1245,10 +1259,9 @@ class IngeriarInventario {
             return elemento;
         };
         const cuerpo = documento.body;
-        crear("h1", this.lista.nombre || "Lista de material", cuerpo);
-        crear("p", "Generada el " + new Date().toLocaleDateString("es-ES") +
-            ". La lista no descuenta del inventario.", cuerpo);
-        const boton = crear("button", "Imprimir o guardar como PDF", cuerpo);
+        crear("h1", this.lista.nombre || idioma.texto("inventario.lista_material"), cuerpo);
+        crear("p", idioma.texto("inventario.generada", {fecha: idioma.fecha(new Date())}), cuerpo);
+        const boton = crear("button", idioma.texto("inventario.imprimir_pdf"), cuerpo);
         boton.onclick = () => ventana.print();
 
         // Qué coger, agrupado por ubicación para recogerlo de una vez.
@@ -1258,15 +1271,15 @@ class IngeriarInventario {
                 (porUbicacion[this.ruta(toma.ubicacion)] ??= []).push([linea.nombre, toma.cantidad]);
             }
         }));
-        crear("h2", "Material que hay que coger", cuerpo);
+        crear("h2", idioma.texto("inventario.hay_que_coger"), cuerpo);
         if (Object.keys(porUbicacion).length === 0) {
-            crear("p", "Nada.", cuerpo);
+            crear("p", idioma.texto("inventario.nada"), cuerpo);
         }
-        Object.keys(porUbicacion).sort((a, b) => a.localeCompare(b, "es")).forEach((ruta) => {
+        Object.keys(porUbicacion).sort((a, b) => a.localeCompare(b, idioma.local())).forEach((ruta) => {
             crear("h3", ruta, cuerpo);
             const tabla = crear("table", undefined, cuerpo);
             const cabecera = crear("tr", undefined, tabla);
-            ["✓", "Material", "Cantidad"].forEach((texto) => crear("th", texto, cabecera));
+            ["✓", idioma.texto("inventario.columna_material"), idioma.texto("inventario.cantidad")].forEach((texto) => crear("th", texto, cabecera));
             porUbicacion[ruta].forEach(([nombre, cantidad]) => {
                 const fila = crear("tr", undefined, tabla);
                 crear("td", "☐", fila).className = "casilla";
@@ -1281,13 +1294,13 @@ class IngeriarInventario {
             ...this.lista.compras.filter((compra) => compra.nombre.trim())
                 .map((compra) => [compra.nombre, compra.cantidad])
         ];
-        crear("h2", "Hay que comprar", cuerpo);
+        crear("h2", idioma.texto("inventario.hay_que_comprar"), cuerpo);
         if (compras.length === 0) {
-            crear("p", "Nada.", cuerpo);
+            crear("p", idioma.texto("inventario.nada"), cuerpo);
         } else {
             const tabla = crear("table", undefined, cuerpo);
             const cabecera = crear("tr", undefined, tabla);
-            ["✓", "Qué", "Cantidad"].forEach((texto) => crear("th", texto, cabecera));
+            ["✓", idioma.texto("inventario.que"), idioma.texto("inventario.cantidad")].forEach((texto) => crear("th", texto, cabecera));
             compras.forEach(([nombre, cantidad]) => {
                 const fila = crear("tr", undefined, tabla);
                 crear("td", "☐", fila).className = "casilla";
@@ -1386,14 +1399,14 @@ class IngeriarInventario {
         return control;
     }
 
-    accionesFormulario(formulario, cerrar, alGuardar, textoGuardar = "Guardar") {
+    accionesFormulario(formulario, cerrar, alGuardar, textoGuardar = idioma.texto("comun.guardar")) {
         const acciones = document.createElement("div");
         acciones.className = "acciones-formulario";
         const guardar = document.createElement("button");
         guardar.type = "submit";
         guardar.className = "boton boton-crear";
         guardar.textContent = textoGuardar;
-        acciones.append(guardar, this.boton("Cancelar", "boton-cancelar", cerrar));
+        acciones.append(guardar, this.boton(idioma.texto("comun.cancelar"), "boton-cancelar", cerrar));
         formulario.appendChild(acciones);
         formulario.onsubmit = (envio) => {
             envio.preventDefault();
@@ -1401,8 +1414,10 @@ class IngeriarInventario {
         };
     }
 
+    // «12/03/2026» en castellano; el formato sigue al idioma (E-36).
     formatearFecha(fecha) {
-        const [ano, mes, dia] = String(fecha || "").substring(0, 10).split("-");
-        return dia ? dia + "/" + mes + "/" + ano : "";
+        return fecha
+            ? idioma.fecha(String(fecha).substring(0, 10), {day: "2-digit", month: "2-digit", year: "numeric"})
+            : "";
     }
 }
