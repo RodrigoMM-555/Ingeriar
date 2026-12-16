@@ -913,7 +913,8 @@
         },
         "copias": {
             "nombre_no_valido": "Nombre de copia no válido",
-            "no_existe": "No existe esa copia"
+            "no_existe": "No existe esa copia",
+            "carpeta": "No se pudo crear la carpeta de copias: {carpeta}"
         },
         "evento": {
             "se_abren": "Las respuestas de este evento se abren el {fecha} a las {hora}",
