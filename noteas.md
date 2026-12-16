@@ -545,12 +545,14 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 - **Próximas actividades** (todos): próximo sábado, próxima acampada (cuánto falta),
   próximo evento de otro tipo y, salvo para tutores, cumpleaños de la semana (domingo a
   sábado). Para un tutor, solo eventos que convocan a las secciones de sus educandos.
-- **Asistencias del sábado** (`asistencia.ver_todas`): anillo doble. Dentro, una porción
+- **Asistencias de los próximos eventos** (`asistencia.ver_todas`, E-39): el servidor envía
+  los cinco próximos eventos de cualquier tipo en `asistencias_eventos` y las flechas ‹ ›
+  junto al título pasan de uno a otro sin volver a pedir datos. Anillo doble. Dentro, una porción
   por sección; fuera, sus tramos (asiste con circular, asiste sin ella, sin responder, no
   asiste) en tonos del color de la sección, con una tabla de cifras. Al pulsar una sección
   (en el anillo o su nombre en la tabla) la tarjeta muestra su detalle: un anillo grande
   con sus tramos y la lista de educandos de cada tramo (el servidor envía los nombres en
-  `asistencias_sabado.detalle`); «← Todas las secciones» vuelve.
+  `asistencias_eventos[i].detalle`); «← Todas las secciones» vuelve.
 - **Pendientes de este mes** (tutor): una tarjeta por evento de este mes sin terminar
   (nombre, día y «Necesita circular» si la lleva) y dentro una ficha por educando, con su
   nombre y el color de su sección, si falta confirmar la asistencia o, si va, entregar la
@@ -565,6 +567,10 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
   a su último día en esa semana; si cruza de semana o de mes, el tramo tiene la esquina recta
   en ese lado. Los carriles se reparten una vez para todo el mes
   (`IngeriarCalendario.calcularCarriles`), así un evento va a la misma altura en todas sus filas.
+- Día seleccionado (E-39): al entrar no hay ninguno y el panel lateral lista los eventos del
+  mes. Al pulsar un día (o Intro/espacio con el foco en él) se marca y el panel lista solo los
+  eventos que pasan por ese día; al pulsarlo otra vez se desmarca. Cambiar de mes lo desmarca.
+  Pulsar la barra de un evento no marca el día.
 - Un evento convoca a unas secciones; sin ninguna, a todas. El formulario tiene casillas y
   «Todas las secciones».
 - El tutor responde sí o no por cada educando convocado **dentro del plazo de respuesta**
@@ -588,7 +594,7 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
   registro de accesos). La tabla de asistencias solo la edita quien tiene
   `asistencia.gestionar`.
 - **Vista de asistencia de un evento** (E-22, parte 1): se abre al pulsar un evento en el
-  calendario (`asistencia.ver_todas`); editar y borrar están en el panel lateral. Plazo para responder, la gráfica del dashboard
+  calendario (`asistencia.ver_todas`); editar está en el panel lateral y borrar, dentro del formulario (E-39). Plazo para responder, la gráfica del dashboard
   (`IngeriarDashboard.crearGraficaAsistencia`) y una tabla por educando con su respuesta
   y, si hay circular, si la ha entregado. Pulsar una sección filtra la tabla; se exporta lo
   que se ve. El recuento sale de `estadoAsistenciaEvento()`, el mismo que el dashboard.
@@ -847,6 +853,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-16 (E-39 borrar en el formulario, día seleccionado y asistencias de los próximos eventos)
+
+- Borrar (eventos, usuarios y demás tablas) y «Dar de baja» (educandos activos) pasan al pie del formulario de edición;
+  salen de las filas y del panel del calendario. Vuelve el día seleccionado en el calendario (deshace E-27) y el
+  dashboard muestra la asistencia de los cinco próximos eventos con flechas.
 
 ### 2026-12-16 (E-36 parte 1: textos en `es.json`)
 

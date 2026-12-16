@@ -900,7 +900,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   permiso no aparece el botón y el servidor responde 403; el calendario empieza sin día seleccionado, filtra el panel al
   pulsar un día (incluidos los eventos de varios días) y vuelve a la lista del mes al pulsarlo otra vez; el dashboard muestra
   la gráfica del próximo evento y las flechas recorren los 5 siguientes; las pruebas automáticas siguen pasando.
-- Estado: pendiente
+- Estado: hecho en `feat/E-39-borrar-formulario-dia-dashboard`, pendiente de revisar y fusionar
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

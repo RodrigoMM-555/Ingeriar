@@ -15,6 +15,49 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-16 · E-39 · Borrar dentro del formulario, día seleccionado en el calendario y asistencias de los próximos eventos
+- Rama / commit: `feat/E-39-borrar-formulario-dia-dashboard` (`2a93674` parte 1, `2db0b4b` parte 2, `2c697df` parte 3).
+- Qué se ha hecho: el botón «Borrar» sale de las filas de las tablas y del panel lateral del calendario y pasa al pie del
+  formulario de edición, a la derecha; en los educandos activos ese botón es «Dar de baja» (pone la fecha de baja de hoy y
+  guarda). En el calendario se puede volver a marcar un día: el panel lateral muestra solo sus eventos (también los de
+  varios días) y al pulsarlo otra vez vuelve la lista del mes. El dashboard muestra la asistencia del próximo evento de
+  cualquier tipo, con flechas ‹ › para recorrer los cinco próximos.
+- Archivos creados o modificados:
+  - `public/nucleo/formulario.js` (`crearBotonQuitar`, `darDeBaja`, `borrar`), `public/nucleo/tabla.js` (sin «Borrar»
+    en la fila), `public/nucleo/utilidades.js` (`permisosTabla` y `puedeEnTabla`, antes dentro de la tabla).
+  - `public/nucleo/calendario.js` (`fechaSeleccionada`, `seleccionarFecha`, `obtenerEventosDia`, panel filtrado; sin
+    «Borrar» en el panel), `public/nucleo/dashboard.js` (`renderAsistenciasEventos` en lugar de `renderAsistenciasSabado`).
+  - `server/api/superapi.php` (`asistencias_eventos` en lugar de `asistencias_sabado`), `server/pruebas/pruebas.php` (ASI-05).
+  - `public/idiomas/es.json`, `public/estilo.css`, versiones en `index.html`, `login.html` e `instalador.html`.
+- Decisiones técnicas y motivo:
+  - Se descartó quitar el panel del calendario o añadir una ficha intermedia (decisión del usuario): pulsar un evento
+    sigue llevando directo a lo que toca.
+  - «Dar de baja» no llama a una ruta nueva: rellena `fecha_baja` en el propio formulario y lo envía, así pasa por la
+    misma validación y los mismos permisos que «Guardar». El servidor sigue comprobando el permiso de borrado.
+  - Los permisos por tabla del cliente (`permisosTabla`) se mueven a `utilidades.js` para que la tabla y el formulario
+    usen el mismo mapa (solo deciden qué botones se ven).
+  - El día marcado se dibuja con borde y fondo del color corporativo para distinguirlo de hoy (solo borde). Las casillas
+    tienen `role="button"`, `tabindex` y `aria-pressed` y se marcan con Intro o espacio. Cambiar de mes quita la marca.
+  - El servidor envía los cinco eventos de una vez (misma cuenta que la vista de asistencia, E-22), así las flechas no
+    esperan. Al recargar el dashboard se queda en el evento que se veía; al entrar, vuelve al primero.
+  - Los títulos del mes («Enero de 2027») y del día del panel usan `::first-letter` en lugar de `capitalize`, que ponía
+    en mayúscula cada palabra («Enero De 2027»).
+- Requisitos que cubre (RF/RNF): RF-02, RF-03, RF-04, RNF-03.
+- Cómo probarlo (pasos):
+  1. Educandos: la fila solo tiene «Editar»; en un educando activo el formulario tiene «Dar de baja» a la derecha y pide
+     confirmación; en uno de baja no aparece. Usuarios y eventos: «Borrar» en el formulario de edición, no al crear.
+  2. Calendario: sin día marcado se ven los eventos del mes; pulsar un día filtra el panel («No hay eventos este día.» si
+     no hay), pulsarlo otra vez lo desmarca; con el teclado, Tab hasta el día e Intro. En enero de 2027, el día 15 muestra
+     la acampada y la excursión de dos días.
+  3. Dashboard (administración o monitor): el bloque de asistencias muestra el próximo evento; ‹ › recorren cinco y se
+     desactivan en los extremos. El tutor no ve el bloque.
+  4. `php server/pruebas/pruebas.php <url> --confirmar`: 188 de 188.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (calendario: día seleccionado y panel; dashboard:
+  asistencias de los próximos eventos; tablas de educandos y usuarios: borrar y dar de baja en el formulario).
+  Las capturas del calendario, del dashboard y de las tablas han cambiado.
+- Pendiente o problemas: el resto de E-38 (el servidor no borra educandos por la ruta genérica, quitar
+  `educandos.borrar`) sigue pendiente. «Nuevo evento» no rellena la fecha del día marcado (no se pidió).
+
 ## 2026-12-16 · E-36 (parte 1) · Base de idiomas y textos fuera del código
 - Rama / commit: `feat/E-36-idiomas-parte1` (de `05befa9` a `785331c`, un commit por vista).
 - Qué se ha hecho: todos los textos visibles de la aplicación pasan a `public/idiomas/es.json`, agrupados por vista
