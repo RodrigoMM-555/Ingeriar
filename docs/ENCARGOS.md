@@ -460,7 +460,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: evento de miércoles a sábado en una sola barra; evento de jueves a martes en dos tramos; carril constante;
   eventos de un día sin cambios; comprobación a mano con eventos de ejemplo en `demo.sql`.
 - Decisión del usuario (2026-12-09): el tramo que continúa en otra semana u otro mes lleva la esquina recta en ese lado.
-- Estado: fusionado en `main` local el 2026-12-09 (rama `feat/E-23-calendario-multidia`; falta el push)
+- Estado: fusionado en `main` local el 2026-12-09 (rama `feat/E-23-calendario-multidia`)
 
 ## E-24 · Edad de los educandos y domicilio de los usuarios
 - Requisitos: RF-02, RF-01. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RF-02 «Edad y fecha de nacimiento»; RF-01).
@@ -499,7 +499,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     de relación.
   - Aceptación ajustada: un usuario se guarda sin domicilio; un código postal mal escrito se rechaza; la fila desplegable
     muestra los datos; la edad cambia el día del cumpleaños; insertar un educando sin fecha de nacimiento falla.
-- Estado: fusionado en `main` local el 2026-12-09 (rama `feat/E-24-edad-domicilio`; falta el push)
+- Estado: fusionado en `main` local el 2026-12-09 (rama `feat/E-24-edad-domicilio`)
 
 ## E-25 · Adaptación a móvil de todas las vistas
 - Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RNF 1 y 2: la
@@ -712,7 +712,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   PRM-09 (AUS-07 cambia: el monitor ya no la entrega fuera de plazo).
 - Ajuste (2026-12-17, misma rama): nadie edita ni borra una factura revisada o pagada (tampoco tesorería) y a las de un
   usuario borrado no se les cambia el responsable. Pruebas PRM-10 y PRM-11.
-- Estado: hecho (rama `feat/E-32-revision-permisos`, sin fusionar)
+- Estado: fusionado en `main` el 2026-12-17 (rama `feat/E-32-revision-permisos`). Migración `2026-12-revision-permisos.sql`.
 
 ## E-33 · Facturas por ronda y borrado de las facturas vencidas
 - Requisitos: RF-05, RF-04, RNF-03. Pedido por el usuario el 2026-12-09. **Amplía E-05, E-16 y E-17.**
@@ -732,7 +732,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   para todas, y cada responsable de una columna es un desplegable con su número de facturas e importe. Después,
   columnas con fondo de su color y responsables plegados al cargar (rama `feat/E-33-columnas-facturas`), siempre
   apilados arriba (rama `fix/E-33-apilar-responsables`).
-- Estado: fusionado en main local (rama `feat/E-33-facturas-por-ronda`); falta el push
+- Estado: fusionado en main local (rama `feat/E-33-facturas-por-ronda`)
 
 ## E-34 · Colores de la pañoleta en la cabecera
 - Requisitos: RF-07 (configuración), RNF de usabilidad. Pedido por el usuario el 2026-12-09.
@@ -743,7 +743,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   guardar; pruebas nuevas.
 - Ajuste (2026-12-09, rama `feat/E-34-ajuste-colores`): rojo más fuerte (#d32f2f) y azul más azul (#bbdefb) por
   defecto; la muestra de Configuración imita la cabecera.
-- Estado: fusionado en main local (rama `feat/E-34-colores-panoleta`); falta el push
+- Estado: fusionado en main local (rama `feat/E-34-colores-panoleta`)
 
 ## E-35 · Vista previa de los informes antes de exportarlos
 - Requisitos: RF-07, RNF-06. Pedido por el usuario el 2026-12-14. **Amplía la exportación existente y se relaciona con E-26.**
@@ -990,7 +990,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Antes de borrar nada comprueba que puede borrar todo lo de `storage/`; si no, sale sin tocar nada. Por eso se lanza con
   el usuario de Apache (`sudo -u www-data`).
 - Lo común con `datos-ejemplo.php` pasa a `server/pruebas/comun-ejemplo.php`.
-- Estado: hecho (sin fusionar)
+- Estado: fusionado en `main` el 2026-12-17 (rama `feat/E-43-datos-ejemplo-casos`)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
