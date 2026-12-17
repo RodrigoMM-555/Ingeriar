@@ -15,6 +15,17 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-44 · Tabla o plano en el editor de listas (descartado)
+- Rama / commit: `feat/E-44-lista-tabla-plano`: hecho en `13acbdc` y deshecho en `200a8ce`.
+- Qué se ha hecho: se añadió una vista de tabla al panel «Lo que hay» del editor de una lista y, a petición del usuario,
+  se quitó: el editor de la lista se queda solo con el plano, como antes. La pestaña Inventario sigue con tabla y plano.
+- Archivos creados o modificados: ninguno en el resultado final (solo `docs/ENCARGOS.md`, `noteas.md` y este registro).
+- Decisiones técnicas y motivo: se deshace con `git revert` para que quede en el historial y se pueda recuperar.
+- Requisitos que cubre (RF/RNF): ninguno.
+- Cómo probarlo (pasos): abrir una lista de material: «Lo que hay» se ve como plano, sin botones de vista.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-17 · E-26 · Exportación del calendario, las facturas y el inventario
 - Rama / commit: `feat/E-26-exportaciones` (sin fusionar).
 - Qué se ha hecho: el calendario, las facturas y el inventario tienen el selector «Exportar como...» con Imprimir/PDF,

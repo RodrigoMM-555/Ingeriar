@@ -1002,7 +1002,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Lo común con `datos-ejemplo.php` pasa a `server/pruebas/comun-ejemplo.php`.
 - Estado: fusionado en `main` el 2026-12-17 (rama `feat/E-43-datos-ejemplo-casos`)
 
-## E-44 · Elegir tabla o plano al preparar una lista de material (propuesta, sin empezar)
+## E-44 · Elegir tabla o plano al preparar una lista de material (descartado)
 - Requisitos: RF-06. Pedido por el usuario el 2026-12-17, al hablar de E-26.
 - Hoy el editor de una lista muestra el inventario solo como plano (a la izquierda) y la pestaña Inventario deja elegir
   entre tabla y plano. Se añade el mismo selector «Tabla / Plano» al editor de la lista.
@@ -1012,7 +1012,10 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - La vista elegida se recuerda al cambiar entre la pestaña Inventario y el editor de la lista (a confirmar).
 - Aceptación: con la vista de tabla se prepara una lista igual que con el plano, sin arrastrar; el reparto, lo que hay
   que comprar y el documento salen iguales.
-- Estado: propuesto (no iniciado)
+- 2026-12-17: se hizo (commit `13acbdc`) y, al verlo, el usuario decidió quitar la vista de tabla y dejar el editor de
+  la lista solo con el plano, como estaba. Se deshizo con `git revert` (commit `200a8ce`). Si se retoma, el código
+  está en `13acbdc`.
+- Estado: descartado
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
