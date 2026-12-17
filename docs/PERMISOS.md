@@ -151,8 +151,8 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Entrar en Facturas | `facturas` (todas las acciones) | `facturas.subir_propias` o `facturas.ver_todas` | A, M, Ts | — |
 | Ver la lista y las imágenes | `facturas` `listar`, `imagen`; `super` `tabla` | El de entrar | A, M, Ts | Sin `facturas.ver_todas`, solo las propias (responsable). |
 | Crear | `facturas` `crear` | `facturas.subir_propias` o `facturas.gestionar_todas` | A, M, Ts | La imagen es obligatoria y empieza pendiente. Con `gestionar_todas` se elige el responsable entre quienes tienen `subir_propias`. E-32: el responsable siempre tiene que tener `subir_propias` (un tutor con tesorería no puede ponerla a su nombre, 400). |
-| Editar y borrar | `facturas` `editar`, `borrar` | Depende del estado | A, Ts (cualquiera no pagada); M (las suyas pendientes) | Pagada: nadie (409). Con `gestionar_todas`: cualquiera no pagada. Si no, solo las propias, con `subir_propias` y pendientes. |
-| Ver y gestionar las de usuarios borrados | `facturas` | Como las demás | A, Ts | E-32: conservan el nombre del responsable («… (usuario borrado)») y su estado; al no tener dueño, solo las edita quien tiene `gestionar_todas`. |
+| Editar y borrar | `facturas` `editar`, `borrar` | Depende del estado | A, Ts (cualquiera pendiente); M (las suyas pendientes) | E-32: solo pendientes, para todos (revisada, 403; pagada, 409). Para corregir una revisada, tesorería la devuelve antes a pendiente. Con `gestionar_todas`, cualquiera; si no, solo las propias con `subir_propias`. |
+| Ver y gestionar las de usuarios borrados | `facturas` | Como las demás | A, Ts | E-32: conservan el nombre del responsable («… (usuario borrado)») y su estado, en cualquier estado. Solo las edita quien tiene `gestionar_todas`, y su responsable no se puede cambiar (400). |
 | Cambiar el estado (revisar, pagar, devolver) | `facturas` `estado`; dashboard | `facturas.cambiar_estado` | A, Ts | También en sus propias facturas. |
 | Crear, editar o borrar desde la API genérica | `super` `crear`, `editar`, `borrar` | — | Nadie | 400: las facturas solo se escriben desde su vista. |
 | Borrar las de una ronda vencida | `super` `conservacion_rondas` | `conservacion.gestionar` | A | En cualquier estado, con sus imágenes. |
@@ -205,6 +205,6 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | 7 | El monitor recibía el email y el teléfono de todos los usuarios. | **Hecho:** la lista de usuarios, sin `usuarios.gestionar`, solo trae a los posibles responsables y sin datos de contacto. El email y el teléfono de las familias salen en «▸ Datos» de cada educando. |
 | 8 | El tutor recibía todos los eventos del calendario. | **Hecho:** solo los de las secciones de sus educandos y los que son para todos. |
 | 9 | El tutor pierde el acceso a los documentos al darse de baja su educando, pero ve las fotos. | Se deja así. La galería se replanteará como álbum histórico (encargo propuesto **E-41**). |
-| 10 | Borrar a un usuario con facturas fallaba. | **Hecho:** las facturas se conservan con su nombre y estado. Tesorería pasa a tener `facturas.gestionar_todas`: ve, edita y cambia el estado de todas (como el administrador). |
+| 10 | Borrar a un usuario con facturas fallaba. | **Hecho:** las facturas se conservan con su nombre y estado. Tesorería pasa a tener `facturas.gestionar_todas`: ve, edita y cambia el estado de todas (como el administrador). Ajuste posterior: nadie edita ni borra una factura revisada o pagada, y a las de usuarios borrados no se les cambia el responsable. |
 | 11 | No hay inventario de solo lectura. | Se deja así: lo ven y modifican todos los monitores. |
 | 12 | Quién borra educandos. | Ver 2 (E-38). |

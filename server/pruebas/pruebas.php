@@ -2117,6 +2117,22 @@ try {
             && $editar === 200 && $responsableTrasEditar === null && $buscar($scouter) === null
             ?: json_encode([$borrar['texto'], $fila, $enTesoreria, $editar, $responsableTrasEditar]);
     });
+    prueba('PRM-10', 'Nadie edita una factura revisada (403), ni tesorería; tesorería la devuelve a pendiente y entonces sí', function () use ($apiFacturas, $tesorero, $admin, $facturaTesoreria, $camposFactura, $estadoFactura) {
+        $apiFacturas($tesorero, 'estado', ['id' => (string) $facturaTesoreria, 'estado' => 'revisada']);
+        $tesoreria = $apiFacturas($tesorero, 'editar', $camposFactura('Prueba E-32 revisada', ['id' => (string) $facturaTesoreria]))['codigo'];
+        $administrador = $apiFacturas($admin, 'borrar', ['id' => (string) $facturaTesoreria])['codigo'];
+        $devolver = $apiFacturas($tesorero, 'estado', ['id' => (string) $facturaTesoreria, 'estado' => 'pendiente'])['codigo'];
+        $editar = $apiFacturas($tesorero, 'editar', $camposFactura('Prueba E-32 corregida', ['id' => (string) $facturaTesoreria]))['codigo'];
+        $factura = $estadoFactura($facturaTesoreria);
+        return $tesoreria === 403 && $administrador === 403 && $devolver === 200 && $editar === 200
+            && $factura['concepto'] === 'Prueba E-32 corregida' ?: json_encode([$tesoreria, $administrador, $devolver, $editar, $factura]);
+    });
+    prueba('PRM-11', 'A una factura de un usuario borrado no se le cambia el responsable (400)', function () use ($apiFacturas, $tesorero, $facturaBorrado, $camposFactura, $monitor2Id, $db) {
+        $cambiar = $apiFacturas($tesorero, 'editar', $camposFactura('Prueba E-32 usuario borrado',
+            ['id' => (string) $facturaBorrado, 'responsable_id' => (string) $monitor2Id]))['codigo'];
+        $responsable = $db->query('SELECT responsable_id FROM facturas WHERE id = ' . $facturaBorrado)->fetchColumn();
+        return $cambiar === 400 && $responsable === null ?: json_encode([$cambiar, $responsable]);
+    });
 } finally {
     // Inventario: se dejan los ficheros como estaban antes de las pruebas.
     foreach ($copiaInventario as $ruta => $contenido) {

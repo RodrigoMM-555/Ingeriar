@@ -52,21 +52,23 @@ class Factura extends Modelo
     }
 
     // ¿Se pueden cambiar los datos o borrarla? Devuelve null si sí, o el motivo.
-    // Pagada: nadie. Con facturas.gestionar_todas (administración y tesorería, E-32): cualquiera,
-    // también las de usuarios borrados. Si no, la propia y pendiente.
+    // E-32 (ajuste del usuario): solo mientras está pendiente, para todos; pagada, nadie. Si hay
+    // que corregir una revisada, tesorería la devuelve antes a pendiente. Con
+    // facturas.gestionar_todas (administración y tesorería) cualquiera, también las de usuarios
+    // borrados; si no, solo la propia.
     public function motivoNoEditable(array $usuario): ?string
     {
         if ($this->estado === 'pagada') {
             return texto('errores.facturas.pagada');
+        }
+        if ($this->estado !== 'pendiente') {
+            return texto('errores.facturas.solo_pendientes');
         }
         if (tienePermiso('facturas.gestionar_todas')) {
             return null;
         }
         if (!$this->esDe($usuario) || !tienePermiso('facturas.subir_propias')) {
             return texto('errores.facturas.solo_propias');
-        }
-        if ($this->estado !== 'pendiente') {
-            return texto('errores.facturas.solo_pendientes');
         }
         return null;
     }

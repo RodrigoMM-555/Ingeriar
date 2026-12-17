@@ -710,6 +710,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   desde la tabla se deja para E-38. El resto se queda como está.
 - Paso 3 hecho el 2026-12-17 en la misma rama, con la migración `2026-12-revision-permisos.sql` y las pruebas PRM-01 a
   PRM-09 (AUS-07 cambia: el monitor ya no la entrega fuera de plazo).
+- Ajuste (2026-12-17, misma rama): nadie edita ni borra una factura revisada o pagada (tampoco tesorería) y a las de un
+  usuario borrado no se les cambia el responsable. Pruebas PRM-10 y PRM-11.
 - Estado: hecho (rama `feat/E-32-revision-permisos`, sin fusionar)
 
 ## E-33 · Facturas por ronda y borrado de las facturas vencidas
@@ -958,6 +960,22 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   miembro»); qué pasa con los educandos sin permiso de imagen (E-20) en un álbum abierto; si se importan las fotos
   del Drive y cómo (por ronda y evento, E-17); si los tutores pasan a ver todas las rondas. Son fotos de menores: hay que
   revisarlo con la política de privacidad (E-37).
+- Estado: propuesto (no iniciado)
+
+## E-42 · Cargo básico «comité» (propuesta, sin empezar)
+- Requisitos: RF-01 (usuarios y roles), RNF-03. Propuesto por el usuario el 2026-12-17, al revisar los permisos de las
+  facturas (E-32). Se empieza después de fusionar E-32, en su propia rama.
+- Cargos básicos: administrador, monitor, tutor (el usuario normal; el código interno y el nombre visible siguen siendo
+  «tutor») y **comité**, para las familias que están en el comité del grupo.
+- Comité tiene los mismos permisos que un tutor (sus educandos, responder asistencias y entregar documentos). Ve más
+  solo si se le suma un cargo adicional (por ejemplo, tesorería).
+- Los tutores **no** pueden tener cargos adicionales; el monitor y el comité sí (el administrador ya los tiene todos).
+  El servidor rechaza con 400 un tutor con cargos adicionales (`validarRolesUsuario`).
+- Migración: los tutores que hoy tienen algún cargo adicional pasan a comité, para que ninguno quede en un estado que ya
+  no se permite. Revisar las reglas que preguntan por el cargo `tutor` (por ejemplo, los tutores que la conservación
+  ofrece borrar) y las pruebas que usan un tutor con tesorería.
+- Aceptación: crear un usuario de comité con tesorería funciona y ve todas las facturas; un tutor con tesorería → 400;
+  comité sin cargos adicionales ve lo mismo que un tutor; pruebas automáticas de cada regla.
 - Estado: propuesto (no iniciado)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)

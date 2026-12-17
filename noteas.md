@@ -652,11 +652,12 @@ seguían en el grupo.
 
 Tablero Pendientes → Revisadas → Pagadas. Cada monitor ve, edita y borra solo las suyas
 mientras están pendientes; la imagen es obligatoria. Tesorería y administración ven todas
-(agrupadas por responsable), las editan y cambian el estado con botones o arrastrando; una
-pagada no se edita ni se borra. Se guarda quién y cuándo cambió el estado.
+(agrupadas por responsable), editan cualquier pendiente y cambian el estado con botones o
+arrastrando. Una revisada o pagada no la edita ni la borra nadie (E-32); para corregir una
+revisada, tesorería la devuelve a pendiente. Se guarda quién y cuándo cambió el estado.
 E-32: al borrar un usuario, sus facturas se quedan en su estado con su nombre
 (`facturas.responsable_nombre`, «Juan Pérez (usuario borrado)») y `responsable_id` a NULL;
-solo las gestionan tesorería y administración.
+solo las gestionan tesorería y administración, y no se les cambia el responsable.
 El tablero muestra solo la ronda actual (por la fecha de compra); las facturas de rondas
 anteriores van debajo, en un desplegable por ronda. Para tesorería, cada responsable de
 una columna es un desplegable (plegado al cargar, en orden alfabético) con su número de
@@ -870,6 +871,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-17 (E-32 ajuste de facturas)
+
+- Nadie edita ni borra una factura revisada o pagada (tampoco tesorería ni administración); a las de un usuario borrado
+  no se les cambia el responsable (400; en el formulario, desplegable desactivado). Pruebas PRM-10 y PRM-11.
+- Propuesto E-42: cargo básico «comité».
 
 ### 2026-12-17 (E-32 paso 3, cambios de permisos)
 

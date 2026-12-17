@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-32 (ajuste) · Facturas: solo se editan las pendientes
+- Rama / commit: `feat/E-32-revision-permisos` (sin fusionar).
+- Qué se ha hecho: a petición del usuario, nadie edita ni borra una factura revisada o pagada, tampoco tesorería ni
+  administración (antes podían editar las revisadas). A las facturas de un usuario borrado no se les puede cambiar el
+  responsable, para que no se pierda a quién eran.
+- Archivos creados o modificados: `server/dominio/Factura.php` (`motivoNoEditable`), `server/api/facturas.php`,
+  `public/nucleo/facturas.js` (desplegable del responsable desactivado), `public/idiomas/es.json`
+  (`errores.facturas.responsable_borrado`), `server/pruebas/pruebas.php` (PRM-10 y PRM-11), `docs/PERMISOS.md`,
+  `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md` (E-42 propuesto) y `noteas.md`.
+- Decisiones técnicas y motivo: para corregir una revisada, tesorería la devuelve a «pendiente», la edita y la vuelve a
+  pasar a revisada; así ninguna factura revisada cambia sin dejar rastro del cambio de estado. El borrado sigue la misma
+  regla que la edición. Si llega un responsable nuevo para una factura sin dueño, 400.
+- Requisitos que cubre (RF/RNF): RF-05, RNF-03.
+- Cómo probarlo (pasos): `pruebas.php` (215 de 215, con PRM-10 y PRM-11) y la manual MAN-85.
+- Impacto en la memoria (apartados que habría que revisar): facturas (RF-05): quién edita y en qué estado.
+- Pendiente o problemas: E-42 (cargo básico «comité») queda propuesto para después de fusionar E-32.
+
 ## 2026-12-17 · E-32 (pasos 2 y 3) · Cambios de permisos decididos por el usuario
 - Rama / commit: `feat/E-32-revision-permisos` (sin fusionar).
 - Qué se ha hecho: se aplican las decisiones del usuario sobre la tabla del paso 1 (`docs/PERMISOS.md`, apartado

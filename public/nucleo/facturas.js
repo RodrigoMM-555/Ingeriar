@@ -379,11 +379,12 @@ class IngeriarFacturas {
             const selector = document.createElement("select");
             selector.id = "factura-responsable";
             selector.name = "responsable_id";
-            // E-32: una factura de un usuario borrado lo conserva mientras no se elija otro
-            // (sin valor, el servidor no cambia el responsable).
+            // E-32: una factura de un usuario borrado sigue a su nombre y no se puede cambiar: el
+            // desplegable solo lo muestra y va desactivado (no se envía).
             const opciones = factura?.responsable_borrado
-                ? [{id: "", nombre: factura.responsable_nombre}, ...this.datos.responsables]
+                ? [{id: "", nombre: factura.responsable_nombre}]
                 : this.datos.responsables;
+            selector.disabled = Boolean(factura?.responsable_borrado);
             opciones.forEach((responsable) => {
                 const opcion = document.createElement("option");
                 opcion.value = responsable.id;
