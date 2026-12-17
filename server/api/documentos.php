@@ -8,6 +8,7 @@
 //   ver                GET   abre un documento entregado (&id=)
 //   subir              POST  entrega un documento (id_educando, codigo, archivo)
 //   revisar            POST  un monitor lo marca revisado o a corregir (id, estado, observaciones)
+//                            E-32: entregar (subir) es solo cosa del tutor del educando
 //                            E-20: si el documento recoge permisos, al marcarlo correcto
 //                            exige permisos[codigo] = si | no para cada uno
 //   revisar_circular   POST  lo mismo con la circular de un evento (evento, educando, estado, observaciones)
@@ -42,10 +43,19 @@ function baseDocumentos(): string
 }
 
 // ¿Puede ver la documentación de este educando? Monitores y administración, o su tutor.
+// E-32: el tutor se comprueba con educandos.ver_propios, igual en todas las rutas que leen
+// lo de sus educandos (archivo.php, educando_documentos).
 function puedeVerEducando(PDO $db, array $usuario, int $educandoId): bool
 {
     return tieneAlgunPermiso(['documentos.ver_todos', 'documentos.revisar'])
-        || (tienePermiso('documentos.subir_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId));
+        || (tienePermiso('educandos.ver_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId));
+}
+
+// ¿Puede entregar las fichas de este educando? E-32: solo su familia; los monitores ya no
+// las entregan en su nombre (decisión del usuario, 2026-12-17).
+function puedeEntregar(PDO $db, array $usuario, int $educandoId): bool
+{
+    return tienePermiso('documentos.subir_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId);
 }
 
 // Estado y observaciones de una revisión (documentos y circulares). «A corregir» exige
@@ -199,8 +209,7 @@ switch ($accion) {
         }
         responder([
             'documentos' => $documentos,
-            'puede_subir' => tienePermiso('documentos.revisar')
-                || (tienePermiso('documentos.subir_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId)),
+            'puede_subir' => puedeEntregar($db, $usuario, $educandoId),
             'puede_revisar' => tienePermiso('documentos.revisar'),
         ]);
 
@@ -222,9 +231,7 @@ switch ($accion) {
     case 'subir':
         $educandoId = (int) ($_POST['id_educando'] ?? 0);
         $codigo = (string) ($_POST['codigo'] ?? '');
-        $puede = tienePermiso('documentos.revisar')
-            || (tienePermiso('documentos.subir_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId));
-        if (!$puede) {
+        if (!puedeEntregar($db, $usuario, $educandoId)) {
             responder(['error' => texto('errores.documentos.solo_tus_educandos')], 403);
         }
         $documento = documentoBase($db, $codigo);

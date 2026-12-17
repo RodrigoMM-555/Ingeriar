@@ -12,6 +12,8 @@
 // Reglas: el monitor edita o borra sus facturas solo mientras están pendientes; una
 // factura pagada no la edita ni la borra nadie (tesorería puede devolverla a revisada);
 // nadie cambia un estado sin facturas.cambiar_estado, ni siquiera en las suyas.
+// E-32: administración y tesorería (facturas.gestionar_todas) editan y borran cualquier factura
+// no pagada, también las de usuarios borrados, que conservan el nombre del responsable.
 
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/../data/almacenamiento.php';
@@ -207,6 +209,11 @@ switch ($accion) {
             responder(['error' => texto('errores.facturas.imagen_obligatoria')], 400);
         }
         $datos['responsable_id'] ??= $usuario['id'];
+        // E-32: tesorería gestiona todas las facturas, pero si no puede tener facturas propias
+        // (un tutor con tesorería) tiene que elegir como responsable a quien sí pueda.
+        if (!usuarioTienePermiso($db, (int) $datos['responsable_id'], 'facturas.subir_propias')) {
+            responder(['error' => texto('errores.facturas.responsable')], 400);
+        }
         $factura = (new Factura())->rellenar($datos);
         $factura->estado = 'pendiente';
 

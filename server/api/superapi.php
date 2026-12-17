@@ -559,9 +559,9 @@ switch ($ruta) {
         if (tienePermiso('facturas.cambiar_estado')) {
             $facturasAbiertas = $consultarTodos(
                 "SELECT f.id, f.concepto, f.precio, f.fecha_compra, f.estado,
-                        CONCAT(u.nombre, ' ', u.apellidos) AS responsable
+                        COALESCE(CONCAT(u.nombre, ' ', u.apellidos), f.responsable_nombre) AS responsable
                  FROM facturas f
-                 JOIN usuarios u ON u.id = f.responsable_id
+                 LEFT JOIN usuarios u ON u.id = f.responsable_id
                  WHERE f.estado IN ('pendiente', 'revisada')
                  ORDER BY f.fecha_compra, f.id"
             );
@@ -684,8 +684,9 @@ switch ($ruta) {
 
     case 'educando_documentos':
         $educandoId = (int) ($_GET['educando'] ?? 0);
+        // E-32: el tutor, con el mismo permiso en todas las rutas que leen lo de sus educandos.
         $puedeConsultar = tienePermiso('documentos.ver_todos')
-            || (tienePermiso('asistencia.responder_propios')
+            || (tienePermiso('educandos.ver_propios')
                 && Educando::esTutorDe($db, $usuario['id'], $educandoId));
         if ($educandoId < 1 || !$puedeConsultar) {
             responder(['error' => texto('errores.tutor.educando_no_valido')], 403);
@@ -1510,9 +1511,9 @@ switch ($ruta) {
             }
         }
         $sql = $tabla === 'facturas'
-            ? 'SELECT f.*, CONCAT(u.nombre, \' \', u.apellidos) AS responsable_nombre
+            ? 'SELECT f.*, COALESCE(CONCAT(u.nombre, \' \', u.apellidos), f.responsable_nombre) AS responsable_nombre
                FROM facturas f
-               JOIN usuarios u ON u.id = f.responsable_id'
+               LEFT JOIN usuarios u ON u.id = f.responsable_id'
             : ($tabla === 'eventos'
                 ? 'SELECT e.*, CONCAT(u.nombre, \' \', u.apellidos)
                        AS responsable_nombre
@@ -1546,7 +1547,17 @@ switch ($ruta) {
             // los cargos se añaden desde usuarios_roles.
             // E-24: el DNI y el domicilio solo los ve quien gestiona usuarios; el monitor
             // ve la lista para elegir responsables y no los necesita.
-            $ocultas = tienePermiso('usuarios.gestionar') ? [] : Usuario::DATOS_PERSONALES;
+            // E-32: tampoco el email ni el teléfono, y solo recibe a los posibles responsables
+            // (quien puede llevar eventos o tener facturas), no a las familias.
+            $gestionaUsuarios = tienePermiso('usuarios.gestionar');
+            $ocultas = $gestionaUsuarios ? [] : [...Usuario::DATOS_PERSONALES, ...Usuario::DATOS_CONTACTO];
+            if (!$gestionaUsuarios) {
+                $responsables = array_flip(Usuario::posiblesResponsables($db));
+                $registros = array_values(array_filter(
+                    $registros,
+                    fn($registro) => isset($responsables[(int) $registro['id']])
+                ));
+            }
             $columnas = array_values(array_filter(
                 $columnas,
                 fn($columna) => $columna['tipo_formulario'] !== 'PASSWORD' && $columna['name'] !== 'rol'
@@ -1596,6 +1607,22 @@ switch ($ruta) {
                     $seccionesPorEvento[$registro['id']] ?? [];
             }
             unset($registro);
+            // E-32: quien no ve todos los educandos (el tutor) solo recibe los eventos que
+            // convocan alguna sección de sus educandos activos, y los que son para todos. Es
+            // el mismo criterio que el dashboard.
+            if (!tienePermiso('educandos.ver_todos')) {
+                $seccionesTutor = [];
+                foreach (Educando::deTutor($db, $usuario['id']) as $educando) {
+                    $seccion = seccionEducando($db, $educando->nacimiento);
+                    if ($seccion) {
+                        $seccionesTutor[] = $seccion;
+                    }
+                }
+                $registros = array_values(array_filter(
+                    $registros,
+                    fn($registro) => Evento::convocaA($registro['convocatorias'], $seccionesTutor)
+                ));
+            }
         }
         if ($tabla === 'educandos') {
             // Usuarios relacionados con cada educando y su relación, para la fila desplegable.
@@ -1604,8 +1631,10 @@ switch ($ruta) {
             $relacionados = null;
             if (tienePermiso('educandos.ver_todos') && tienePermiso('usuarios.ver')) {
                 $relacionados = [];
+                // E-32: con su email y teléfono, para contactar con la familia desde aquí (los
+                // monitores ya no los reciben en la lista de usuarios).
                 $stmt = $db->query(
-                    'SELECT ue.id_educando, u.nombre, u.apellidos, ue.relacion
+                    'SELECT ue.id_educando, u.nombre, u.apellidos, u.email, u.telefono, ue.relacion
                      FROM usuarios_educandos ue
                      JOIN usuarios u ON u.id = ue.id_usuario
                      ORDER BY u.apellidos, u.nombre'
@@ -1614,6 +1643,8 @@ switch ($ruta) {
                     $relacionados[$fila['id_educando']][] = [
                         'nombre' => $fila['nombre'] . ' ' . $fila['apellidos'],
                         'relacion' => $fila['relacion'],
+                        'email' => $fila['email'],
+                        'telefono' => $fila['telefono'],
                     ];
                 }
             }
@@ -1647,7 +1678,11 @@ switch ($ruta) {
         $columnas = obtenerColumnas($db, $tabla);
         if ($tabla === 'usuarios') {
             // Los cargos se eligen con un control propio, no con la columna antigua.
-            $columnas = array_values(array_filter($columnas, fn($columna) => $columna['name'] !== 'rol'));
+            // E-32: sin usuarios.gestionar, tampoco los datos personales ni los de contacto.
+            $ocultas = tienePermiso('usuarios.gestionar')
+                ? ['rol']
+                : ['rol', ...Usuario::DATOS_PERSONALES, ...Usuario::DATOS_CONTACTO];
+            $columnas = array_values(array_filter($columnas, fn($columna) => !in_array($columna['name'], $ocultas, true)));
         }
         responder($columnas);
 
@@ -1683,8 +1718,7 @@ switch ($ruta) {
             'permisos' => [
                 'ver_circulares' => tienePermiso('documentos.ver_todos'),
                 'revisar_circulares' => tienePermiso('documentos.revisar'),
-                // E-21: el monitor también entrega la autorización de ausencia (fuera de plazo).
-                'subir_ausencias' => tienePermiso('documentos.revisar'),
+                // E-32: el monitor ya no entrega la autorización de ausencia por la familia.
             ],
             'ausencia_disponible' => ausenciaDisponible($db),
         ] + estadoAsistenciaEvento($db, $evento, $convocatorias));
@@ -1916,6 +1950,10 @@ switch ($ruta) {
             : [];
         $sql = 'DELETE FROM `' . str_replace('`', '``', $tabla) . '` WHERE `' . $pk . '` = ?';
         $db->beginTransaction();
+        if ($tabla === 'usuarios') {
+            // E-32: sus facturas se quedan, con su nombre (antes impedían borrarlo).
+            Usuario::conservarFacturas($db, (int) $id);
+        }
         $db->prepare($sql)->execute([$id]);
         if ($tabla === 'usuarios' && usuariosQueGestionanRoles($db) === 0) {
             $db->rollBack();

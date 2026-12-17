@@ -232,8 +232,8 @@ class IngeriarAsistenciaEvento {
     }
 
     // Circular de participación: estado y, debajo, ver, descargar, correcta y corregir. Solo
-    // se pide a quien asiste; al resto, «—». Tiene los mismos huecos que «Ausencia» (el de
-    // subir queda vacío: la circular la entrega la familia), para que las dos se vean igual.
+    // se pide a quien asiste; al resto, «—». Tiene los mismos huecos que «Ausencia», para que
+    // las dos se vean igual. Las dos las entrega solo la familia (E-32).
     pintarCircular(celda, evento, educando, repintar) {
         const entregada = ["pendiente", "revisado", "corregir"].includes(educando.circular);
         this.documentos.pintarDocumentoEvento(celda, {
@@ -244,7 +244,6 @@ class IngeriarAsistenciaEvento {
                 url: "api/archivo.php?tipo=entrega&evento=" + encodeURIComponent(evento.id) +
                     "&educando=" + encodeURIComponent(educando.id),
                 entregada,
-                subir: null,
                 estadoActual: educando.circular,
                 observacionesActuales: educando.observaciones_circular,
                 revisar: (estado, observaciones) => this.enviarRevision("revisar_circular", evento, educando, estado, observaciones)
@@ -259,7 +258,7 @@ class IngeriarAsistenciaEvento {
     }
 
     // E-21: autorización de ausencia (opcional, solo si asiste). Los mismos iconos que la
-    // circular y, además, entregarla en nombre de la familia.
+    // circular. E-32: el monitor ya no la entrega en nombre de la familia.
     pintarAusencia(celda, evento, educando, repintar) {
         const asiste = educando.asistencia === "si";
         const nombreCompleto = educando.nombre + " " + educando.apellidos;
@@ -272,18 +271,6 @@ class IngeriarAsistenciaEvento {
                 url: "api/archivo.php?tipo=ausencia&evento=" + encodeURIComponent(evento.id) +
                     "&educando=" + encodeURIComponent(educando.id),
                 entregada: Boolean(educando.ausencia),
-                subir: this.permisos.subir_ausencias
-                    ? this.documentos.crearBotonSubirArchivo(
-                        idioma.texto(educando.ausencia ? "asistencia.sustituir_ausencia" : "asistencia.entregar_ausencia", {
-                            nombre: nombreCompleto
-                        }),
-                        (archivo) => this.documentos.subirAusencia(evento.id, educando.id, archivo).then(() => {
-                            educando.ausencia = "pendiente";
-                            educando.observaciones_ausencia = null;
-                            repintar();
-                        })
-                    )
-                    : null,
                 estadoActual: educando.ausencia,
                 observacionesActuales: educando.observaciones_ausencia,
                 revisar: (estado, observaciones) => this.enviarRevision("revisar_ausencia", evento, educando, estado, observaciones)
@@ -296,9 +283,9 @@ class IngeriarAsistenciaEvento {
         });
     }
 
-    // Los cinco huecos de iconos de un documento del evento, en este orden: ver, descargar,
-    // subir, correcta y corregir. Los que no se pueden usar (o no tocan) quedan vacíos.
-    iconosDocumento({nombre, url, entregada, subir, estadoActual, observacionesActuales, revisar}) {
+    // Los cuatro huecos de iconos de un documento del evento, en este orden: ver, descargar,
+    // correcta y corregir. Los que no se pueden usar (o no tocan) quedan vacíos.
+    iconosDocumento({nombre, url, entregada, estadoActual, observacionesActuales, revisar}) {
         const iconos = [];
         if (this.permisos.ver_circulares) {
             if (entregada) {
@@ -311,9 +298,6 @@ class IngeriarAsistenciaEvento {
             } else {
                 iconos.push(null, null);
             }
-        }
-        if (this.permisos.subir_ausencias) {
-            iconos.push(subir);
         }
         if (this.permisos.revisar_circulares) {
             ["revisado", "corregir"].forEach((estado) => {

@@ -1,7 +1,8 @@
 # Quién puede ver, crear, editar, borrar, entregar y revisar cada cosa (E-32)
 
 Tabla sacada del código el 2026-12-17 (rama `feat/E-32-revision-permisos`, sobre `main` en `618d29a`), no de la
-documentación. Recoge lo que comprueba el **servidor**; la interfaz solo oculta botones y no cuenta.
+documentación, y actualizada con los cambios del paso 3 (marcados «E-32»). Recoge lo que comprueba el **servidor**;
+la interfaz solo oculta botones y no cuenta.
 
 - Cargos: **A** administrador · **M** monitor (`scouter`) · **T** tutor · **Ts** tesorería (cargo adicional, se suma
   al básico). «Sesión» = cualquier usuario con la sesión iniciada.
@@ -34,7 +35,7 @@ documentación. Recoge lo que comprueba el **servidor**; la interfaz solo oculta
 | `facturas.subir_propias` | ✓ | ✓ | | |
 | `facturas.ver_todas` | ✓ | | | ✓ |
 | `facturas.cambiar_estado` | ✓ | | | ✓ |
-| `facturas.gestionar_todas` | ✓ | | | |
+| `facturas.gestionar_todas` | ✓ | | | ✓ (E-32) |
 | `inventario.gestionar` | ✓ | ✓ | | |
 | `configuracion.gestionar` | ✓ | | | |
 | `roles.gestionar` | ✓ | | | |
@@ -49,11 +50,12 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Acción | Dónde | Permiso | Cargos | Reglas |
 |---|---|---|---|---|
 | Ver sus propios datos y permisos | `super` `usuario_actual` | Sesión | Todos | — |
-| Ver la lista de usuarios | `super` `tabla`, `columnas` | `usuarios.ver` o `usuarios.gestionar` | A, M | Sin `usuarios.gestionar` se quitan DNI, dirección, código postal, municipio y provincia; nombre, email y teléfono sí se ven. El hash de la contraseña no sale nunca. |
+| Ver la lista completa de usuarios | `super` `tabla`, `columnas` | `usuarios.gestionar` | A | El hash de la contraseña no sale nunca. |
+| Ver la lista de posibles responsables | `super` `tabla`, `columnas` | `usuarios.ver` | M | E-32: solo los usuarios con `eventos.gestionar` o `facturas.subir_propias` (no las familias), y sin DNI, domicilio, email ni teléfono. Sirve para elegir el responsable de un evento. |
 | Ver la opción «Usuarios» del menú | `super` `entidades` | `usuarios.gestionar` | A | El monitor recibe la lista, pero no tiene la opción en el menú. |
 | Ver los educandos vinculados de cada usuario | `super` `tabla` (fila «▸ Datos»), `educandos_usuario` | `usuarios.gestionar` | A | Incluye los dados de baja, marcados. |
 | Crear y editar (incluidos cargos y educandos vinculados) | `super` `crear`, `editar` | `usuarios.gestionar` | A | Exactamente un cargo básico; contraseña obligatoria al crear y con la longitud mínima; DNI y código postal válidos y DNI no repetido; se rechaza si nadie quedaría con `roles.gestionar`. |
-| Borrar | `super` `borrar` | `usuarios.gestionar` | A | Se rechaza si nadie quedaría con `roles.gestionar`. Si el usuario es responsable de alguna factura, la base de datos lo impide (`ON DELETE RESTRICT`) y sale un error genérico. |
+| Borrar | `super` `borrar` | `usuarios.gestionar` | A | Se rechaza si nadie quedaría con `roles.gestionar`. E-32: sus facturas se conservan, en su estado, con su nombre («Juan Pérez (usuario borrado)»). |
 
 ## 2. Cargos y permisos
 
@@ -67,7 +69,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 
 | Acción | Dónde | Permiso | Cargos | Reglas |
 |---|---|---|---|---|
-| Ver todos | `super` `tabla` | `educandos.ver_todos` | A, M | Con `usuarios.ver`, también los usuarios relacionados y su relación. |
+| Ver todos | `super` `tabla` | `educandos.ver_todos` | A, M | Con `usuarios.ver`, también los usuarios relacionados, su relación y (E-32) su email y teléfono, en la fila «▸ Datos». |
 | Ver los suyos | `super` `tabla` | `educandos.ver_propios` | T | Solo los vinculados en `usuarios_educandos` y activos; sin usuarios relacionados. |
 | Ver los permisos del educando (E-20) | `super` `tabla` | El de ver | A, M, T | Los mismos educandos que ya ve. |
 | Ver los cumpleaños de la semana | `super` `dashboard` | `educandos.ver_todos` | A, M | Al tutor no se le envían. |
@@ -80,7 +82,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Acción | Dónde | Permiso | Cargos | Reglas |
 |---|---|---|---|---|
 | Ver | `super` `tabla` | `educandos.ver_todos` | A, M | Salen al final de la misma tabla. El tutor deja de verlos. |
-| Ver sus fichas, circulares y ausencias | `documentos`, `archivo` | `documentos.ver_todos` (o `documentos.revisar` para las fichas) | A, M | El tutor pierde el acceso: `Educando::esTutorDe` solo cuenta los activos. |
+| Ver sus fichas, circulares y ausencias | `documentos`, `archivo` | `documentos.ver_todos` (o `documentos.revisar` para las fichas) | A, M | El tutor pierde el acceso: `Educando::esTutorDe` solo cuenta los activos (se deja así, decisión del usuario). |
 | Ver las fotos de cuando estaban activos | `galeria` | `galeria.ver` | A, M, T | El tutor sigue viendo los eventos anteriores a la baja. |
 | Editar o reactivar (vaciar `fecha_baja`) | `super` `editar` | `educandos.gestionar` | A, M | Sin regla propia: el monitor puede reactivarlos. |
 | Entregar documentos o ausencias | `documentos` `subir`, `archivo` | — | Nadie | Se rechaza si el educando no está activo. |
@@ -91,7 +93,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 
 | Acción | Dónde | Permiso | Cargos | Reglas |
 |---|---|---|---|---|
-| Ver el calendario | `super` `tabla` | `eventos.ver` | A, M, T | La tabla devuelve **todos** los eventos también al tutor; solo el dashboard le filtra los que convocan a la sección de sus educandos. |
+| Ver el calendario | `super` `tabla` | `eventos.ver` | A, M, T | E-32: sin `educandos.ver_todos` (el tutor), solo los eventos que convocan alguna sección de sus educandos activos y los que son para todos, como en el dashboard. |
 | Ver la opción «Eventos» del menú | `super` `entidades` | `eventos.gestionar` | A, M | — |
 | Ver los catálogos inactivos (tipos, secciones…) | `super` `catalogos` GET | `eventos.gestionar` o `configuracion.gestionar` | A, M | El resto solo recibe los activos. |
 | Crear y editar | `super` `crear`, `editar` | `eventos.gestionar` | A, M | El tipo es obligatorio y debe existir; solo convocatorias de secciones existentes. Cualquier monitor edita cualquier evento, también los pasados. |
@@ -115,8 +117,8 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver los documentos activos y descargar la plantilla en blanco | `documentos` `plantillas`, `plantilla` | Sesión | Todos | — |
 | Ver también los inactivos | `documentos` `plantillas&todos=1` | `configuracion.gestionar` | A | — |
 | Crear o cambiar un documento y su plantilla | `documentos` `guardar_plantilla` | `configuracion.gestionar` | A | La circular de participación no se desactiva. |
-| Ver el estado y abrir las fichas de un educando | `documentos` `educando`, `ver` | `documentos.ver_todos` o `documentos.revisar`, o `documentos.subir_propios` y ser su tutor | A, M; T (los suyos) | Cada apertura queda en el registro de accesos. |
-| Entregar una ficha | `documentos` `subir` | `documentos.revisar`, o `documentos.subir_propios` y ser su tutor | A, M (en nombre de la familia); T (los suyos) | Educando activo, documento de inscripción activo, tipo real con `finfo`. Volver a entregar la deja pendiente. Queda en el registro. |
+| Ver el estado y abrir las fichas de un educando | `documentos` `educando`, `ver` | `documentos.ver_todos` o `documentos.revisar`, o `educandos.ver_propios` y ser su tutor | A, M; T (los suyos) | Cada apertura queda en el registro de accesos. |
+| Entregar una ficha | `documentos` `subir` | `documentos.subir_propios` y ser su tutor | T (los suyos) | E-32: el monitor ya no la entrega en nombre de la familia. Educando activo, documento de inscripción activo, tipo real con `finfo`. Volver a entregar la deja pendiente. Queda en el registro. |
 | Revisar (correcta o a corregir) | `documentos` `revisar` | `documentos.revisar` | A, M | «A corregir» exige observaciones; «correcta» exige los permisos de E-20 si el documento los recoge. |
 | Borrar | — | No hay ruta | — | Se sustituye al volver a entregarla; se borra con el educando por conservación. |
 
@@ -125,11 +127,11 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Acción | Dónde | Permiso | Cargos | Reglas |
 |---|---|---|---|---|
 | Descargar la circular en blanco | `archivo` `circular` sin educando | Sesión | Todos | El evento debe llevar circular. |
-| Descargar la circular o la ausencia rellenas (E-28) | `archivo` `circular`, `plantilla_ausencia` con educando | `documentos.ver_todos`, o `asistencia.responder_propios` y ser su tutor | A, M; T (los suyos) | Queda en el registro. |
-| Entregar la circular | `archivo` POST `entrega` | `asistencia.responder_propios` y ser su tutor | T | El evento lleva circular y está en plazo. Una nueva la deja pendiente de revisar. **El monitor no puede entregarla por la familia** (observación 5). |
-| Entregar la autorización de ausencia | `archivo` POST `ausencia` | `documentos.revisar`, o `asistencia.responder_propios` y ser su tutor | A, M; T (los suyos) | Educando activo que asiste («sí»). El tutor, solo en plazo; el monitor, también fuera de plazo. |
-| Ver una circular o ausencia entregada | `archivo` `entrega`, `preview`, `ausencia`, `preview_ausencia` | `documentos.ver_todos`, o `asistencia.responder_propios` y ser su tutor | A, M; T (los suyos) | Queda en el registro. |
-| Ver el historial de documentos de un educando | `super` `educando_documentos` | `documentos.ver_todos`, o `asistencia.responder_propios` y ser su tutor | A, M; T (los suyos) | — |
+| Descargar la circular o la ausencia rellenas (E-28) | `archivo` `circular`, `plantilla_ausencia` con educando | `documentos.ver_todos`, o `educandos.ver_propios` y ser su tutor | A, M; T (los suyos) | Queda en el registro. |
+| Entregar la circular | `archivo` POST `entrega` | `asistencia.responder_propios` y ser su tutor | T | El evento lleva circular y está en plazo. Una nueva la deja pendiente de revisar. |
+| Entregar la autorización de ausencia | `archivo` POST `ausencia` | `asistencia.responder_propios` y ser su tutor | T | E-32: el monitor ya no la entrega por la familia. Educando activo que asiste («sí»), solo en plazo. |
+| Ver una circular o ausencia entregada | `archivo` `entrega`, `preview`, `ausencia`, `preview_ausencia` | `documentos.ver_todos`, o `educandos.ver_propios` y ser su tutor | A, M; T (los suyos) | Queda en el registro. |
+| Ver el historial de documentos de un educando | `super` `educando_documentos` | `documentos.ver_todos`, o `educandos.ver_propios` y ser su tutor | A, M; T (los suyos) | — |
 | Revisar una circular o una ausencia | `documentos` `revisar_circular`, `revisar_ausencia` | `documentos.revisar` | A, M | La circular, solo si el educando asiste. |
 | Descargar el ZIP de circulares de un evento o una sección | `archivo` `zip` | `documentos.ver_todos` | A, M | Queda en el registro. |
 | Borrar | — | No hay ruta | — | Se sustituyen al volver a entregarlas; se borran por ronda (`conservacion.gestionar`, A). |
@@ -148,8 +150,9 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 |---|---|---|---|---|
 | Entrar en Facturas | `facturas` (todas las acciones) | `facturas.subir_propias` o `facturas.ver_todas` | A, M, Ts | — |
 | Ver la lista y las imágenes | `facturas` `listar`, `imagen`; `super` `tabla` | El de entrar | A, M, Ts | Sin `facturas.ver_todas`, solo las propias (responsable). |
-| Crear | `facturas` `crear` | `facturas.subir_propias` o `facturas.gestionar_todas` | A, M | La imagen es obligatoria y empieza pendiente. Con `gestionar_todas` se elige el responsable entre quienes tienen `subir_propias`. Un tutor con tesorería no puede crear. |
-| Editar y borrar | `facturas` `editar`, `borrar` | Depende del estado | A (cualquiera no pagada); M (las suyas pendientes) | Pagada: nadie (409). Con `gestionar_todas`: cualquiera no pagada. Si no, solo las propias, con `subir_propias` y pendientes. |
+| Crear | `facturas` `crear` | `facturas.subir_propias` o `facturas.gestionar_todas` | A, M, Ts | La imagen es obligatoria y empieza pendiente. Con `gestionar_todas` se elige el responsable entre quienes tienen `subir_propias`. E-32: el responsable siempre tiene que tener `subir_propias` (un tutor con tesorería no puede ponerla a su nombre, 400). |
+| Editar y borrar | `facturas` `editar`, `borrar` | Depende del estado | A, Ts (cualquiera no pagada); M (las suyas pendientes) | Pagada: nadie (409). Con `gestionar_todas`: cualquiera no pagada. Si no, solo las propias, con `subir_propias` y pendientes. |
+| Ver y gestionar las de usuarios borrados | `facturas` | Como las demás | A, Ts | E-32: conservan el nombre del responsable («… (usuario borrado)») y su estado; al no tener dueño, solo las edita quien tiene `gestionar_todas`. |
 | Cambiar el estado (revisar, pagar, devolver) | `facturas` `estado`; dashboard | `facturas.cambiar_estado` | A, Ts | También en sus propias facturas. |
 | Crear, editar o borrar desde la API genérica | `super` `crear`, `editar`, `borrar` | — | Nadie | 400: las facturas solo se escriben desde su vista. |
 | Borrar las de una ronda vencida | `super` `conservacion_rondas` | `conservacion.gestionar` | A | En cualquier estado, con sus imágenes. |
@@ -187,38 +190,21 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Escribir | Solo el servidor (`registrarAcceso`) | — | — | Se registran: abrir y entregar fichas; entregar circulares y ausencias; descargar circulares rellenas, entregas, ausencias y ZIP; descargar copias y la exportación; borrados de conservación. |
 | Editar o borrar | `super` `editar`, `borrar` | — | Nadie | 403 con su propio mensaje. |
 
-## Observaciones para el paso 2 (a decidir por el usuario)
+## Decisiones del paso 2 (usuario, 2026-12-17)
 
-Son lo que llama la atención al juntar todo. Ninguna se ha cambiado.
+Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla, marcado «E-32».
 
-1. **`configuracion.gestionar` da acceso de escritura a tablas sensibles por la API genérica.** Con ese permiso se
-   pueden borrar o editar directamente `roles_permisos`, `usuarios_roles` o `documentos_educando` con
-   `super?ruta=borrar`. Así se salta `roles.gestionar` y la protección para no quedarse sin administrador. Ejemplo:
-   borrar en `roles_permisos` con `id=administrador` quita todos los permisos al administrador. Hoy solo lo tiene el
-   administrador, pero un cargo nuevo con `configuracion.gestionar` lo heredaría. Propuesta: añadir estas tablas a
-   `PERMISOS_TABLAS` sin escritura (como `registro_accesos`), o como mínimo las de cargos y documentos.
-2. **Borrar un educando o un evento desde la tabla deja sus archivos en `storage/`.** La cascada borra las filas
-   (fichas, circulares, ausencias), pero los archivos quedan huérfanos y ya no se pueden encontrar ni borrar desde la
-   aplicación. La conservación sí los borra (`borrarConDependencias` y `archivos`). Va unido a E-38 (borrado de
-   educandos solo desde Configuración).
-3. **El tutor se comprueba con permisos distintos según la ruta.** Las fichas usan `documentos.subir_propios`; las
-   circulares, las ausencias y el historial usan `asistencia.responder_propios`. Con los cargos actuales da igual,
-   pero un cargo con solo uno de los dos tendría un acceso a medias.
-4. **El monitor puede reactivar a un dado de baja** (vaciar `fecha_baja`) y editarlo como uno activo. ¿Debe
-   reactivarlo solo el administrador, o con otro permiso?
-5. **El monitor no puede entregar la circular en nombre de la familia**, pero sí la ficha y la autorización de
-   ausencia (también fuera de plazo). ¿Se le permite, como en las otras dos?
-6. **Cualquier monitor edita o borra cualquier evento** (también los pasados) **y cualquier foto** de la galería.
-   ¿Basta así, o se limita al responsable del evento o a quien subió la foto?
-7. **El monitor ve el email y el teléfono de todos los usuarios**, también de las familias (`usuarios.ver`, para
-   elegir responsables). Enlaza con E-37 (privacidad).
-8. **El tutor recibe todos los eventos del calendario**, también los que no convocan a sus educandos (el dashboard
-   sí los filtra). ¿Se filtran también en el calendario?
-9. **Al dejar de estar activo, el tutor pierde el acceso** a las fichas, circulares y ausencias de su educando, pero
-   sigue viendo las fotos de entonces. ¿Es lo que se quiere?
-10. **Borrar a un usuario con facturas falla con un error genérico** de la base de datos (`ON DELETE RESTRICT`).
-    Habría que avisar con un mensaje claro o impedirlo antes.
-11. **No hay permiso de solo lectura del inventario** (p. ej., para que un tutor vea las listas de material de un
-    campamento). ¿Hace falta?
-12. **Borrar educandos** (la pregunta inicial del encargo): hoy uno a uno solo con `educandos.borrar` (A) y en bloque
-    por conservación (A, a los 5 años). E-38 propone que solo se borren desde Configuración.
+| # | Observación | Decisión |
+|---|---|---|
+| 1 | `configuracion.gestionar` puede escribir `roles_permisos` y `usuarios_roles` por la API genérica y saltarse `roles.gestionar`. | Se deja así: `configuracion.gestionar` solo lo tiene el administrador y no lo tendrá otro cargo. |
+| 2 | Borrar un educando o un evento desde la tabla deja sus archivos en `storage/`. | Los educandos no se borran desde la tabla: solo se dan de baja y el administrador los borra desde Configuración con todos sus documentos. Se hace en **E-38**. Los archivos de las circulares y ausencias de un **evento** borrado: sin decidir. |
+| 3 | El tutor se comprobaba con permisos distintos según la ruta. | **Hecho:** para ver lo de sus educandos, siempre `educandos.ver_propios` y ser su tutor. Para entregar, fichas con `documentos.subir_propios`; circulares y ausencias con `asistencia.responder_propios`. |
+| 4 | El monitor puede reactivar a un dado de baja. | Se deja así. |
+| 5 | El monitor no entregaba la circular, pero sí la ficha y la ausencia. | **Hecho:** el monitor no entrega nada en nombre de las familias (ni fichas ni ausencias). Cambia lo decidido en E-14 y E-21. |
+| 6 | Cualquier monitor edita cualquier evento y cualquier foto. | Se deja así (eventos, educandos y fotos). Más adelante quizá un cargo adicional para editar educandos. |
+| 7 | El monitor recibía el email y el teléfono de todos los usuarios. | **Hecho:** la lista de usuarios, sin `usuarios.gestionar`, solo trae a los posibles responsables y sin datos de contacto. El email y el teléfono de las familias salen en «▸ Datos» de cada educando. |
+| 8 | El tutor recibía todos los eventos del calendario. | **Hecho:** solo los de las secciones de sus educandos y los que son para todos. |
+| 9 | El tutor pierde el acceso a los documentos al darse de baja su educando, pero ve las fotos. | Se deja así. La galería se replanteará como álbum histórico (encargo propuesto **E-41**). |
+| 10 | Borrar a un usuario con facturas fallaba. | **Hecho:** las facturas se conservan con su nombre y estado. Tesorería pasa a tener `facturas.gestionar_todas`: ve, edita y cambia el estado de todas (como el administrador). |
+| 11 | No hay inventario de solo lectura. | Se deja así: lo ven y modifican todos los monitores. |
+| 12 | Quién borra educandos. | Ver 2 (E-38). |

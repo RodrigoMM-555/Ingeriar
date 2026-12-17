@@ -285,14 +285,6 @@ class IngeriarDocumentos {
         }
     }
 
-    // E-21: sube la autorización de ausencia de un educando para un evento.
-    subirAusencia(eventoId, educandoId, archivo) {
-        const datos = new FormData();
-        datos.append("archivo", archivo);
-        return this.utilidades.enviarArchivo("api/archivo.php?tipo=ausencia&evento=" +
-            encodeURIComponent(eventoId) + "&educando=" + encodeURIComponent(educandoId), datos);
-    }
-
     // Revisión de una ficha de inscripción. Con «panel» (E-20), «correcto» lo abre en lugar de
     // enviar directamente: hay que indicar antes los permisos.
     crearBotonRevisar(documento, estado, recargar, panel = null) {

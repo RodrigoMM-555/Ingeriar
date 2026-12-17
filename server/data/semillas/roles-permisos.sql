@@ -27,14 +27,14 @@ INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
     ('facturas.subir_propias', 'Subir y gestionar sus propias facturas'),
     ('facturas.ver_todas', 'Ver las facturas de todos'),
     ('facturas.cambiar_estado', 'Cambiar el estado de cualquier factura'),
-    ('facturas.gestionar_todas', 'Editar y borrar facturas de otros'),
+    ('facturas.gestionar_todas', 'Editar y borrar las facturas de todos'),
     ('configuracion.gestionar', 'Cambiar la configuración del grupo y los catálogos'),
     ('roles.gestionar', 'Crear cargos y editar sus permisos'),
     ('copia.descargar', 'Descargar copias de seguridad'),
     ('conservacion.gestionar', 'Eliminar los datos vencidos de educandos dados de baja'),
     ('registro.ver', 'Consultar el registro de accesos'),
     ('documentos.subir_propios', 'Entregar la documentación de inscripción de sus educandos'),
-    ('documentos.revisar', 'Revisar la documentación de inscripción y entregarla en nombre de las familias'),
+    ('documentos.revisar', 'Revisar la documentación de inscripción, las circulares y las autorizaciones de ausencia'),
     ('inventario.gestionar', 'Gestionar el inventario de material y las listas de material');
 
 -- El administrador tiene todos los permisos salvo los de tutor («sus» educandos), que
@@ -62,4 +62,6 @@ INSERT IGNORE INTO roles_permisos (codigo_rol, codigo_permiso) VALUES
     ('tutor', 'galeria.ver'),
     ('tutor', 'documentos.subir_propios'),
     ('tesoreria', 'facturas.ver_todas'),
-    ('tesoreria', 'facturas.cambiar_estado');
+    ('tesoreria', 'facturas.cambiar_estado'),
+    -- E-32: tesorería ve, edita y cambia el estado de todas las facturas.
+    ('tesoreria', 'facturas.gestionar_todas');
