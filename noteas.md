@@ -526,7 +526,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `documentos.js` · `IngeriarDocumentos` | Fichas de inscripción de un educando (descargar plantilla, entregar, revisar) y el bloque de plantillas de Configuración. |
 | `inventario.js` · `IngeriarInventario` | Plano y tabla del inventario, arrastrar y soltar, listas con reparto automático, documento para imprimir. |
 | `configuracion.js` · `IngeriarConfiguracion` | Configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
-| `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. |
+| `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. |
 | `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. |
 | `documento-preview-worker.js` | Web Worker que descarga una imagen, la reduce a 320×240 con `OffscreenCanvas` y devuelve un JPEG; cada mensaje lleva un `id` y la respuesta lo devuelve. |
 
@@ -575,6 +575,8 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
   a su último día en esa semana; si cruza de semana o de mes, el tramo tiene la esquina recta
   en ese lado. Los carriles se reparten una vez para todo el mes
   (`IngeriarCalendario.calcularCarriles`), así un evento va a la misma altura en todas sus filas.
+- Exportar (E-26): los eventos del mes que se ve en Imprimir/PDF, HTML, CSV, JSON y `.ics`
+  (RFC 5545, para el calendario del móvil o Google Calendar; horas locales, UID `evento-<id>@ingeriar`).
 - Día seleccionado (E-39): al entrar no hay ninguno y el panel lateral lista los eventos del
   mes. Al pulsar un día (o Intro/espacio con el foco en él) se marca y el panel lista solo los
   eventos que pasan por ese día; al pulsarlo otra vez se desmarca. Cambiar de mes lo desmarca.
@@ -662,6 +664,8 @@ El tablero muestra solo la ronda actual (por la fecha de compra); las facturas d
 anteriores van debajo, en un desplegable por ronda. Para tesorería, cada responsable de
 una columna es un desplegable (plegado al cargar, en orden alfabético) con su número de
 facturas e importe. Cada columna tiene un fondo teñido de su color (E-33).
+Exportar (E-26): todas las facturas que ve el usuario, sin imágenes, una sección por ronda
+con el resumen por estado; el CSV y el JSON llevan una fila por factura con su ronda.
 
 ### 15.6 Inventario y listas de material
 
@@ -675,8 +679,10 @@ facturas e importe. Cada columna tiene un fondo teñido de su color (E-33).
 - **Listas**: se dice cuánto se necesita de cada cosa; `repartir` coge primero de las
   ubicaciones elegidas arrastrando y después de donde más hay; lo que falta y lo que no
   está en el inventario sale en «Hay que comprar». La lista no descuenta del inventario y
-  genera un documento para imprimir agrupado por ubicación. Las listas se guardan como
-  plantilla y se reutilizan.
+  genera un documento para imprimir agrupado por ubicación (desde E-26 se imprime
+  directamente, sin pestaña intermedia). Las listas se guardan como plantilla y se reutilizan.
+- **Exportar** (E-26): lo que se ve del inventario (en la tabla, con el filtro de ubicación
+  y la búsqueda; en el plano, todo), una tabla por ubicación y el total de cada material.
 
 ### 15.7 Configuración
 
@@ -892,6 +898,11 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-17 (E-26 exportación del calendario, las facturas y el inventario)
+
+- Calendario, facturas e inventario se exportan en Imprimir/PDF, HTML, CSV y JSON (el
+  calendario, también en `.ics`); imprimir ya no abre una pestaña intermedia. E-44 propuesto.
 
 ### 2026-12-17 (E-43 datos de ejemplo por casos de uso)
 

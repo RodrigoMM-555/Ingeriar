@@ -282,9 +282,16 @@ class IngeriarCalendario {
             grid.appendChild(fila);
         }
 
+        // E-26: exportar los eventos del mes que se ve (también como .ics).
+        const barra = document.createElement("div");
+        barra.className = "barra-exportacion";
+        barra.appendChild(IngeriarExportacion.crearControles(
+            (formato) => this.exportarMes(formato),
+            [["ics", idioma.texto("calendario.formato_ics")]]));
+
         const principal = document.createElement("div");
         principal.className = "calendario-principal";
-        principal.append(cabecera, grid);
+        principal.append(barra, cabecera, grid);
 
         const calendario = document.createElement("div");
         calendario.className = "contenedor-calendario";
@@ -611,6 +618,105 @@ class IngeriarCalendario {
             // icono quede en la misma posición en las dos.
             iconos: [ver, plantilla, subir]
         });
+    }
+
+    // ---------- E-26: exportación del mes ----------
+
+    exportarMes(formato) {
+        const eventos = this.obtenerEventosMes();
+        const mes = this.fechaActual.getFullYear() + "-" + String(this.fechaActual.getMonth() + 1).padStart(2, "0");
+        if (formato === "ics") {
+            if (!eventos.length) {
+                throw new Error(idioma.texto("calendario.sin_eventos_mes"));
+            }
+            IngeriarExportacion.descargar(this.crearIcs(eventos), "ingeriar-calendario-" + mes + ".ics",
+                "text/calendar;charset=utf-8");
+            return;
+        }
+        const columnas = ["evento", "tipo", "inicio", "fin", "lugar", "secciones", "responsable"]
+            .map((columna) => idioma.texto("calendario.columna_" + columna));
+        const filas = eventos.map((evento) => [
+            evento.nombre || idioma.texto("calendario.evento_sin_nombre"),
+            this.nombreTipoEvento(evento.tipo),
+            this.formatearFechaEvento(evento.fecha_inicio),
+            this.formatearFechaEvento(evento.fecha_fin),
+            this.lugarEvento(evento),
+            this.seccionesEvento(evento),
+            evento.responsable_nombre || ""
+        ]);
+        const informeTitulo = idioma.texto("calendario.titulo_informe", {
+            mes: idioma.fecha(this.fechaActual, {month: "long", year: "numeric"})
+        });
+        IngeriarExportacion.exportarInforme(formato, {
+            titulo: informeTitulo,
+            subtitulo: idioma.texto("exportacion.generado", {fecha: idioma.fecha(new Date())}),
+            archivo: "ingeriar-calendario-" + mes,
+            secciones: [{
+                vacio: idioma.texto("calendario.sin_eventos_mes"),
+                tablas: filas.length ? [{titulo: "", columnas, filas}] : []
+            }],
+            datos: [{titulo: informeTitulo, columnas, filas}]
+        });
+    }
+
+    lugarEvento(evento) {
+        return [evento.lugar, evento.municipio, evento.provincia].filter((parte) => parte).join(", ");
+    }
+
+    seccionesEvento(evento) {
+        return (evento.convocatorias || []).map((seccion) => this.nombreSeccion(seccion)).join(", ");
+    }
+
+    // Archivo iCalendar (RFC 5545) para importar los eventos en el calendario del móvil o
+    // en Google Calendar. Las horas van sin zona horaria: se leen como hora local.
+    crearIcs(eventos) {
+        const fecha = (valor) => String(valor).replace(/[-:]/g, "").replace(" ", "T").substring(0, 15);
+        const escapar = (texto) => String(texto ?? "").replaceAll("\\", "\\\\").replaceAll(";", "\\;")
+            .replaceAll(",", "\\,").replace(/\r?\n/g, "\\n");
+        // Las líneas no pueden pasar de 75 bytes: se parten y la continuación empieza por un espacio.
+        const plegar = (linea) => {
+            const codificador = new TextEncoder();
+            const partes = [];
+            let actual = "";
+            for (const caracter of linea) {
+                if (codificador.encode(actual + caracter).length > 73) {
+                    partes.push(actual);
+                    actual = " ";
+                }
+                actual += caracter;
+            }
+            partes.push(actual);
+            return partes.join("\r\n");
+        };
+        const marca = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+        const lineas = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Ingeriar//Calendario//ES",
+            "CALSCALE:GREGORIAN",
+            "METHOD:PUBLISH",
+            "X-WR-CALNAME:" + escapar(idioma.texto("calendario.nombre_ics"))
+        ];
+        eventos.forEach((evento) => {
+            const descripcion = [
+                idioma.texto("calendario.columna_tipo") + ": " + this.nombreTipoEvento(evento.tipo),
+                this.seccionesEvento(evento) && idioma.texto("calendario.columna_secciones") + ": " + this.seccionesEvento(evento),
+                evento.responsable_nombre && idioma.texto("calendario.columna_responsable") + ": " + evento.responsable_nombre
+            ].filter((linea) => linea).join("\n");
+            lineas.push(
+                "BEGIN:VEVENT",
+                "UID:evento-" + evento.id + "@ingeriar",
+                "DTSTAMP:" + marca,
+                "DTSTART:" + fecha(evento.fecha_inicio),
+                "DTEND:" + fecha(evento.fecha_fin),
+                "SUMMARY:" + escapar(evento.nombre || idioma.texto("calendario.evento_sin_nombre")),
+                ...(this.lugarEvento(evento) ? ["LOCATION:" + escapar(this.lugarEvento(evento))] : []),
+                "DESCRIPTION:" + escapar(descripcion),
+                "END:VEVENT"
+            );
+        });
+        lineas.push("END:VCALENDAR");
+        return lineas.map(plegar).join("\r\n") + "\r\n";
     }
 
     formatearFechaEvento(valor) {
