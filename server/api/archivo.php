@@ -12,7 +12,8 @@ require_once __DIR__ . '/../auth/registro.php';
 // Archivos de los eventos (circulares y, desde E-21, autorizaciones de ausencia).
 // Rutas (?tipo=):
 //   POST entrega             el tutor sube la circular de participación de su educando
-//   POST ausencia            E-21: el tutor (en plazo) o un monitor suben la autorización de ausencia
+//   POST ausencia            E-21: el tutor sube la autorización de ausencia en plazo (E-32: los
+//                            monitores ya no la entregan en nombre de la familia)
 //   GET  circular            plantilla en blanco de la circular de participación; con
 //                            &educando=, rellena con sus datos, los del evento y los del tutor (E-28)
 //   GET  plantilla_ausencia  E-28: autorización de ausencia rellena para &educando= (en blanco
@@ -104,12 +105,11 @@ $eventoId = (int) ($_GET['evento'] ?? 0);
 $educandoId = (int) ($_GET['educando'] ?? 0);
 
 // E-21: autorización para ausentarse de la actividad. Opcional y solo si el educando
-// asiste. La entrega su tutor dentro del plazo del evento (E-18) o un monitor en nombre de
-// la familia, también fuera de plazo (como las fichas, E-14). Va junto a la circular.
+// asiste. La entrega su tutor dentro del plazo del evento (E-18). Va junto a la circular.
+// E-32: los monitores ya no la entregan en nombre de la familia (decisión del usuario).
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'ausencia') {
-    $esMonitor = tienePermiso('documentos.revisar');
     $esTutor = tienePermiso('asistencia.responder_propios') && Educando::esTutorDe($db, $usuario['id'], $educandoId);
-    if (!$esMonitor && !$esTutor) {
+    if (!$esTutor) {
         salirCon(403, texto('errores.archivo.ausencia_tus_educandos'));
     }
     $educando = Educando::buscar($db, $educandoId);
@@ -136,11 +136,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'ausencia') {
     if ($evento['asistencia'] !== 'si') {
         salirCon(409, texto('errores.archivo.ausencia_si_asiste'));
     }
-    if (!$esMonitor) {
-        $motivo = Evento::motivoVentanaCerrada(Evento::ventanaRespuestas($db, $eventoId));
-        if ($motivo !== null) {
-            salirCon(409, $motivo);
-        }
+    $motivo = Evento::motivoVentanaCerrada(Evento::ventanaRespuestas($db, $eventoId));
+    if ($motivo !== null) {
+        salirCon(409, $motivo);
     }
     $extension = extensionArchivoSubido();
     $rutaRelativa = guardarEnCarpetaDelEvento(
@@ -372,7 +370,7 @@ if ($tipo === 'circular' || $tipo === 'plantilla_ausencia') {
             salirCon(404, texto('errores.archivo.educando_no_encontrado'));
         }
         if (!tienePermiso('documentos.ver_todos')
-            && !(tienePermiso('asistencia.responder_propios')
+            && !(tienePermiso('educandos.ver_propios')
                 && Educando::esTutorDe($db, $usuario['id'], $educandoId))) {
             salirCon(403, texto('errores.comun.sin_permisos_documento'));
         }
@@ -387,7 +385,7 @@ if ($tipo === 'circular' || $tipo === 'plantilla_ausencia') {
     }
     // Ver todas las entregas, o solo las de sus educandos si es su tutor.
     if (!tienePermiso('documentos.ver_todos')
-        && !(tienePermiso('asistencia.responder_propios')
+        && !(tienePermiso('educandos.ver_propios')
             && Educando::esTutorDe($db, $usuario['id'], $educandoId))) {
         http_response_code(403);
         exit(texto('errores.comun.sin_permisos_documento'));
@@ -399,7 +397,7 @@ if ($tipo === 'circular' || $tipo === 'plantilla_ausencia') {
 } elseif ($tipo === 'ausencia' || $tipo === 'preview_ausencia') {
     // E-21: la autorización de ausencia. Mismos permisos que la circular entregada.
     if (!tienePermiso('documentos.ver_todos')
-        && !(tienePermiso('asistencia.responder_propios')
+        && !(tienePermiso('educandos.ver_propios')
             && Educando::esTutorDe($db, $usuario['id'], $educandoId))) {
         salirCon(403, texto('errores.comun.sin_permisos_documento'));
     }

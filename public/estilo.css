@@ -1663,6 +1663,15 @@ tr.fila-detalle td{
     color:var(--color_secundario);
 }
 
+/* E-32: en educandos, email y teléfono de cada familia en dos columnas más. */
+.lista-relacionados.con-contacto{
+    grid-template-columns:minmax(12rem, max-content) max-content max-content max-content;
+}
+
+.lista-relacionados a{
+    overflow-wrap:anywhere;
+}
+
 
 /* ==================== FORMULARIOS Y MODALES ==================== */
 

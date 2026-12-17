@@ -857,10 +857,19 @@
                 {
                     "nombre": "responsable_id",
                     "tipo": "INT",
-                    "nulo": false,
+                    "nulo": true,
                     "auto": false,
                     "sin_signo": true,
                     "defecto": null
+                },
+                {
+                    "nombre": "responsable_nombre",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
                 },
                 {
                     "nombre": "numero_fact",
@@ -979,7 +988,7 @@
                     "columna": "responsable_id",
                     "tabla": "usuarios",
                     "referencia": "id",
-                    "al_borrar": "RESTRICT",
+                    "al_borrar": "SET NULL",
                     "al_actualizar": "CASCADE",
                     "nombre": "fk_facturas_responsable"
                 }

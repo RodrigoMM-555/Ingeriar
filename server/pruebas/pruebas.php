@@ -349,6 +349,8 @@ function limpiarDatosPrueba(PDO $db): void
     }
     $db->prepare('DELETE f FROM facturas f JOIN usuarios u ON u.id = f.responsable_id WHERE u.email LIKE ?')
         ->execute(['%' . DOMINIO_PRUEBAS]);
+    // E-32: facturas de prueba que se quedaron sin usuario al borrarlo.
+    $db->prepare("DELETE FROM facturas WHERE responsable_id IS NULL AND concepto LIKE 'Prueba E-32%'")->execute();
     $db->prepare('DELETE FROM usuarios WHERE email LIKE ?')->execute(['%' . DOMINIO_PRUEBAS]);
     $db->prepare("DELETE FROM roles WHERE codigo LIKE 'prueba\\_%'")->execute();
     $db->prepare("DELETE FROM tipos_evento WHERE codigo LIKE 'prueba\\_%'")->execute();
@@ -1793,10 +1795,11 @@ try {
         $total = (int) $db->query("SELECT COUNT(*) FROM ausencias_evento WHERE id_educando = {$educandoId}")->fetchColumn();
         return esperar($respuesta, 200) === true && $total === 2 ?: json_encode([$respuesta['texto'], $total]);
     });
-    prueba('AUS-07', 'Fuera de plazo el tutor no la entrega (409), pero un monitor sí', function () use ($tutor, $scouter, $subirAusencia, $eventoAusenciaCerrado, $educandoId) {
+    // E-32: el monitor ya no la entrega en nombre de la familia, ni fuera de plazo.
+    prueba('AUS-07', 'Fuera de plazo el tutor no la entrega (409) y un monitor tampoco (403)', function () use ($tutor, $scouter, $subirAusencia, $eventoAusenciaCerrado, $educandoId) {
         $delTutor = $subirAusencia($tutor, $eventoAusenciaCerrado, $educandoId)['codigo'];
-        $delMonitor = $subirAusencia($scouter, $eventoAusenciaCerrado, $educandoId);
-        return $delTutor === 409 && esperar($delMonitor, 200) === true ?: json_encode([$delTutor, $delMonitor['texto']]);
+        $delMonitor = $subirAusencia($scouter, $eventoAusenciaCerrado, $educandoId)['codigo'];
+        return $delTutor === 409 && $delMonitor === 403 ?: json_encode([$delTutor, $delMonitor]);
     });
     prueba('AUS-08', 'Un tutor no la revisa (403); corregir exige decir qué (400); el monitor la marca correcta', function () use ($tutor, $scouter, $revisarAusencia, $filaAusencia, $eventoAusencia) {
         $tutorCodigo = $revisarAusencia($tutor, 'revisado')['codigo'];
@@ -2018,6 +2021,117 @@ try {
                               AND id_educando = ? AND detalle = ?");
         $stmt->execute([$educandoId, 'evento ' . $eventoCircular]);
         return (int) $stmt->fetchColumn() === 1 ?: 'descargas registradas: ' . $stmt->fetchColumn();
+    });
+    echo "\nRevisión de permisos (E-32)\n";
+    // Cambia un permiso del cargo tutor durante la comprobación y lo restaura siempre. Los
+    // permisos se recargan en cada petición, así que el cambio tiene efecto inmediato.
+    $sinPermisoTutor = function (string $permiso, callable $comprobacion) use ($db) {
+        $db->prepare("DELETE FROM roles_permisos WHERE codigo_rol = 'tutor' AND codigo_permiso = ?")->execute([$permiso]);
+        try {
+            return $comprobacion();
+        } finally {
+            $db->prepare("INSERT IGNORE INTO roles_permisos (codigo_rol, codigo_permiso) VALUES ('tutor', ?)")->execute([$permiso]);
+        }
+    };
+    $lecturasTutor = fn() => [
+        'circular' => $tutor->get("/api/archivo.php?tipo=entrega&evento={$eventoTropa}&educando={$educandoId}")['codigo'],
+        'historial' => $tutor->get('/api/superapi.php?ruta=educando_documentos&educando=' . $educandoId)['codigo'],
+        'fichas' => $estadoDocumentos($tutor, $educandoId)['codigo'],
+    ];
+    prueba('PRM-01', 'Un monitor no entrega fichas en nombre de la familia (403) y no se le ofrece', function () use ($entregar, $scouter, $estadoDocumentos, $educandoId) {
+        $entrega = $entregar($scouter, $educandoId)['codigo'];
+        $puedeSubir = $estadoDocumentos($scouter, $educandoId)['json']['puede_subir'] ?? null;
+        return $entrega === 403 && $puedeSubir === false ?: json_encode([$entrega, $puedeSubir]);
+    });
+    prueba('PRM-02', 'Un monitor no entrega la autorización de ausencia, ni en plazo (403)', function () use ($subirAusencia, $scouter, $eventoAusencia, $educandoId, $vistaAsistencia) {
+        $entrega = $subirAusencia($scouter, $eventoAusencia, $educandoId)['codigo'];
+        $permisos = $vistaAsistencia($scouter, $eventoAusencia)['json']['permisos'] ?? [];
+        return $entrega === 403 && !array_key_exists('subir_ausencias', $permisos) ?: json_encode([$entrega, $permisos]);
+    });
+    prueba('PRM-03', 'El tutor ve lo de su educando con educandos.ver_propios en todas las rutas (sin él, 403)', function () use ($sinPermisoTutor, $lecturasTutor) {
+        $sinResponder = $sinPermisoTutor('asistencia.responder_propios', $lecturasTutor);
+        $sinVer = $sinPermisoTutor('educandos.ver_propios', $lecturasTutor);
+        return array_unique(array_values($sinResponder)) === [200] && array_unique(array_values($sinVer)) === [403]
+            ?: json_encode(['sin responder_propios' => $sinResponder, 'sin ver_propios' => $sinVer]);
+    });
+    prueba('PRM-04', 'El calendario del tutor solo trae los eventos de las secciones de sus educandos y los de todos', function () use ($tutor, $scouter, $eventoTropa, $eventoColonia, $eventoFuturo) {
+        $ids = fn(ClienteHttp $cliente) => array_map('intval', array_column(
+            (array) ($cliente->get('/api/superapi.php?ruta=tabla&tabla=eventos')['json']['registros'] ?? []), 'id'));
+        $delTutor = $ids($tutor);
+        $delMonitor = $ids($scouter);
+        return in_array($eventoTropa, $delTutor, true) && in_array($eventoFuturo, $delTutor, true)
+            && !in_array($eventoColonia, $delTutor, true) && in_array($eventoColonia, $delMonitor, true)
+            ?: 'tutor: tropa ' . var_export(in_array($eventoTropa, $delTutor, true), true)
+                . ', colonia ' . var_export(in_array($eventoColonia, $delTutor, true), true);
+    });
+    prueba('PRM-05', 'El monitor solo recibe de la lista de usuarios a los posibles responsables, sin email ni teléfono', function () use ($scouter, $admin, $tutorId) {
+        $respuesta = $scouter->get('/api/superapi.php?ruta=tabla&tabla=usuarios')['json'] ?? [];
+        $registros = (array) ($respuesta['registros'] ?? []);
+        $ids = array_map('intval', array_column($registros, 'id'));
+        $conContacto = array_filter($registros, fn($registro) => isset($registro['email']) || isset($registro['telefono']));
+        $columnas = array_column((array) ($scouter->get('/api/superapi.php?ruta=columnas&tabla=usuarios')['json'] ?? []), 'name');
+        $delAdmin = array_map('intval', array_column(
+            (array) ($admin->get('/api/superapi.php?ruta=tabla&tabla=usuarios')['json']['registros'] ?? []), 'id'));
+        return $registros && !in_array($tutorId, $ids, true) && !$conContacto
+            && !array_intersect(['email', 'telefono'], $columnas) && in_array($tutorId, $delAdmin, true)
+            ?: json_encode(['tutor en la lista' => in_array($tutorId, $ids, true), 'con contacto' => count($conContacto), 'columnas' => $columnas]);
+    });
+    prueba('PRM-06', 'En educandos, el monitor recibe el email y el teléfono de los relacionados', function () use ($scouter, $educandoId) {
+        $educando = array_values(array_filter(
+            (array) ($scouter->get('/api/superapi.php?ruta=tabla&tabla=educandos')['json']['registros'] ?? []),
+            fn($registro) => (int) $registro['id'] === $educandoId))[0] ?? [];
+        $tutor = array_values(array_filter((array) ($educando['relacionados'] ?? []),
+            fn($relacionado) => $relacionado['email'] === 'tutor' . DOMINIO_PRUEBAS))[0] ?? null;
+        return $tutor && $tutor['telefono'] === '699000003' ?: json_encode($educando['relacionados'] ?? null);
+    });
+    $facturaTesoreria = crearFactura($db, $monitor2Id, 'Prueba E-32 tesorería');
+    prueba('PRM-07', 'Tesorería edita la factura de otro; un monitor no (403)', function () use ($apiFacturas, $tutorTesorero, $scouter, $facturaTesoreria, $camposFactura, $estadoFactura) {
+        $monitor = $apiFacturas($scouter, 'editar', $camposFactura('Prueba E-32 por el monitor', ['id' => (string) $facturaTesoreria]))['codigo'];
+        $tesoreria = $apiFacturas($tutorTesorero, 'editar', $camposFactura('Prueba E-32 por tesorería', ['id' => (string) $facturaTesoreria]));
+        $factura = $estadoFactura($facturaTesoreria);
+        return $monitor === 403 && esperar($tesoreria, 200) === true && $factura['concepto'] === 'Prueba E-32 por tesorería'
+            ?: json_encode([$monitor, $tesoreria['texto'], $factura]);
+    });
+    prueba('PRM-08', 'Un tutor con tesorería no crea facturas a su nombre (400), sí para un monitor', function () use ($apiFacturas, $tutorTesorero, $camposFactura, $conImagen, $monitor2Id, $db) {
+        $propia = $apiFacturas($tutorTesorero, 'crear', $conImagen($camposFactura('Prueba E-32 a su nombre')))['codigo'];
+        $ajena = $apiFacturas($tutorTesorero, 'crear', $conImagen($camposFactura('Prueba E-32 para un monitor', ['responsable_id' => (string) $monitor2Id])));
+        $responsable = $db->query("SELECT responsable_id FROM facturas WHERE concepto = 'Prueba E-32 para un monitor'")->fetchColumn();
+        return $propia === 400 && esperar($ajena, 200) === true && (int) $responsable === $monitor2Id
+            ?: json_encode([$propia, $ajena['texto'], $responsable]);
+    });
+    $borradoId = crearUsuario($db, 'borrado', 'scouter', '699000098');
+    $facturaBorrado = crearFactura($db, $borradoId, 'Prueba E-32 usuario borrado');
+    prueba('PRM-09', 'Al borrar un usuario sus facturas se quedan, con su nombre, y las gestiona tesorería', function () use ($admin, $tesorero, $scouter, $apiFacturas, $camposFactura, $borradoId, $facturaBorrado, $db) {
+        $borrar = $admin->post('/api/superapi.php?ruta=borrar', ['tabla' => 'usuarios', 'id' => (string) $borradoId]);
+        $fila = $db->query('SELECT responsable_id, responsable_nombre, estado FROM facturas WHERE id = ' . $facturaBorrado)->fetch();
+        $buscar = fn(ClienteHttp $cliente) => array_values(array_filter(
+            (array) ($cliente->get('/api/facturas.php?accion=listar')['json']['facturas'] ?? []),
+            fn($factura) => (int) $factura['id'] === $facturaBorrado))[0] ?? null;
+        $enTesoreria = $buscar($tesorero);
+        $editar = $apiFacturas($tesorero, 'editar', $camposFactura('Prueba E-32 usuario borrado', ['id' => (string) $facturaBorrado]))['codigo'];
+        $responsableTrasEditar = $db->query('SELECT responsable_id FROM facturas WHERE id = ' . $facturaBorrado)->fetchColumn();
+        return esperar($borrar, 200) === true && $fila && $fila['responsable_id'] === null
+            && $fila['responsable_nombre'] === 'borrado Prueba' && $fila['estado'] === 'pendiente'
+            && ($enTesoreria['responsable_borrado'] ?? false) === true
+            && $enTesoreria['responsable_nombre'] === texto('facturas.usuario_borrado', ['nombre' => 'borrado Prueba'])
+            && $editar === 200 && $responsableTrasEditar === null && $buscar($scouter) === null
+            ?: json_encode([$borrar['texto'], $fila, $enTesoreria, $editar, $responsableTrasEditar]);
+    });
+    prueba('PRM-10', 'Nadie edita una factura revisada (403), ni tesorería; tesorería la devuelve a pendiente y entonces sí', function () use ($apiFacturas, $tesorero, $admin, $facturaTesoreria, $camposFactura, $estadoFactura) {
+        $apiFacturas($tesorero, 'estado', ['id' => (string) $facturaTesoreria, 'estado' => 'revisada']);
+        $tesoreria = $apiFacturas($tesorero, 'editar', $camposFactura('Prueba E-32 revisada', ['id' => (string) $facturaTesoreria]))['codigo'];
+        $administrador = $apiFacturas($admin, 'borrar', ['id' => (string) $facturaTesoreria])['codigo'];
+        $devolver = $apiFacturas($tesorero, 'estado', ['id' => (string) $facturaTesoreria, 'estado' => 'pendiente'])['codigo'];
+        $editar = $apiFacturas($tesorero, 'editar', $camposFactura('Prueba E-32 corregida', ['id' => (string) $facturaTesoreria]))['codigo'];
+        $factura = $estadoFactura($facturaTesoreria);
+        return $tesoreria === 403 && $administrador === 403 && $devolver === 200 && $editar === 200
+            && $factura['concepto'] === 'Prueba E-32 corregida' ?: json_encode([$tesoreria, $administrador, $devolver, $editar, $factura]);
+    });
+    prueba('PRM-11', 'A una factura de un usuario borrado no se le cambia el responsable (400)', function () use ($apiFacturas, $tesorero, $facturaBorrado, $camposFactura, $monitor2Id, $db) {
+        $cambiar = $apiFacturas($tesorero, 'editar', $camposFactura('Prueba E-32 usuario borrado',
+            ['id' => (string) $facturaBorrado, 'responsable_id' => (string) $monitor2Id]))['codigo'];
+        $responsable = $db->query('SELECT responsable_id FROM facturas WHERE id = ' . $facturaBorrado)->fetchColumn();
+        return $cambiar === 400 && $responsable === null ?: json_encode([$cambiar, $responsable]);
     });
 } finally {
     // Inventario: se dejan los ficheros como estaban antes de las pruebas.

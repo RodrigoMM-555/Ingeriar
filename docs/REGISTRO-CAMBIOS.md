@@ -15,6 +15,88 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-32 (ajuste) · Facturas: solo se editan las pendientes
+- Rama / commit: `feat/E-32-revision-permisos` (sin fusionar).
+- Qué se ha hecho: a petición del usuario, nadie edita ni borra una factura revisada o pagada, tampoco tesorería ni
+  administración (antes podían editar las revisadas). A las facturas de un usuario borrado no se les puede cambiar el
+  responsable, para que no se pierda a quién eran.
+- Archivos creados o modificados: `server/dominio/Factura.php` (`motivoNoEditable`), `server/api/facturas.php`,
+  `public/nucleo/facturas.js` (desplegable del responsable desactivado), `public/idiomas/es.json`
+  (`errores.facturas.responsable_borrado`), `server/pruebas/pruebas.php` (PRM-10 y PRM-11), `docs/PERMISOS.md`,
+  `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md` (E-42 propuesto) y `noteas.md`.
+- Decisiones técnicas y motivo: para corregir una revisada, tesorería la devuelve a «pendiente», la edita y la vuelve a
+  pasar a revisada; así ninguna factura revisada cambia sin dejar rastro del cambio de estado. El borrado sigue la misma
+  regla que la edición. Si llega un responsable nuevo para una factura sin dueño, 400.
+- Requisitos que cubre (RF/RNF): RF-05, RNF-03.
+- Cómo probarlo (pasos): `pruebas.php` (215 de 215, con PRM-10 y PRM-11) y la manual MAN-85.
+- Impacto en la memoria (apartados que habría que revisar): facturas (RF-05): quién edita y en qué estado.
+- Pendiente o problemas: E-42 (cargo básico «comité») queda propuesto para después de fusionar E-32.
+
+## 2026-12-17 · E-32 (pasos 2 y 3) · Cambios de permisos decididos por el usuario
+- Rama / commit: `feat/E-32-revision-permisos` (sin fusionar).
+- Qué se ha hecho: se aplican las decisiones del usuario sobre la tabla del paso 1 (`docs/PERMISOS.md`, apartado
+  «Decisiones del paso 2»). El tutor se comprueba igual en todas las rutas; los monitores ya no entregan documentos en
+  nombre de las familias; el calendario del tutor se filtra por sus secciones; la lista de usuarios deja de enviar a los
+  monitores las familias y los datos de contacto, que pasan a la fila «▸ Datos» de educandos; las facturas sobreviven
+  al borrado de su responsable; tesorería ve, edita y cambia el estado de todas las facturas.
+- Archivos creados o modificados:
+  - Servidor: `server/api/superapi.php`, `server/api/documentos.php`, `server/api/archivo.php`,
+    `server/api/facturas.php`, `server/dominio/Usuario.php`, `server/dominio/Factura.php`.
+  - Datos: `server/data/schema.sql`, `server/data/semillas/roles-permisos.sql`, `server/data/modelo.json`
+    (regenerado) y la migración nueva `server/data/migraciones/2026-12-revision-permisos.sql`.
+  - Cliente: `public/nucleo/tabla.js`, `facturas.js`, `asistencia-evento.js`, `documentos.js`, `public/estilo.css`,
+    `public/idiomas/es.json` (`facturas.usuario_borrado`) e `index.html`, `login.html` e `instalador.html` (versiones).
+  - Pruebas y documentos: `server/pruebas/pruebas.php`, `docs/PERMISOS.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`
+    (con el encargo propuesto E-41) y `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Tutor: para **ver** lo de sus educandos se exige siempre `educandos.ver_propios` (antes, según la ruta,
+    `documentos.subir_propios` o `asistencia.responder_propios`). Para **entregar**, cada cosa mantiene su permiso. Así
+    cada permiso significa una sola cosa.
+  - Monitor y entregas: `documentos.php?accion=subir` y `archivo.php` (POST `ausencia`) solo aceptan al tutor del
+    educando. **Contradice lo decidido en E-14 y E-21** (el monitor entregaba fichas y ausencias por la familia,
+    también fuera de plazo); el usuario lo cambia porque prefiere que solo las suban las familias. Cambia la
+    descripción de `documentos.revisar`.
+  - Lista de usuarios: sin `usuarios.gestionar` solo se reciben los posibles responsables (usuarios con
+    `eventos.gestionar` o `facturas.subir_propias`, `Usuario::posiblesResponsables`) y sin email ni teléfono
+    (`Usuario::DATOS_CONTACTO`). Antes, la opción del menú estaba oculta, pero la API enviaba todos los usuarios con
+    su contacto.
+  - Facturas: `responsable_id` admite NULL, columna nueva `responsable_nombre` y la clave foránea pasa de
+    `ON DELETE RESTRICT` a `SET NULL`. Al borrar un usuario, `Usuario::conservarFacturas` copia su nombre antes. Las
+    consultas usan `LEFT JOIN` y `COALESCE`. Sin dueño, solo las edita quien tiene `facturas.gestionar_todas`.
+  - Tesorería recibe `facturas.gestionar_todas`. Al crear, el responsable tiene que tener `facturas.subir_propias`,
+    para que un tutor con tesorería no se quede con una factura a su nombre.
+  - Calendario del tutor: el mismo criterio que el dashboard (sección actual de sus educandos activos, y los eventos sin
+    secciones).
+  - Se mantiene: `configuracion.gestionar` y las tablas fuera del mapa (solo lo tiene el administrador), la
+    reactivación de bajas por el monitor, los eventos y fotos editables por cualquier monitor, y el inventario solo
+    de monitores.
+- Requisitos que cubre (RF/RNF): RF-01, RF-02, RF-03, RF-04, RF-05 y RNF-03.
+- Cómo probarlo (pasos): aplicar `2026-12-revision-permisos.sql`; `pruebas.php` (213 de 213, con PRM-01 a PRM-09) y
+  `pruebas-instalador.php` (7 de 7) contra una base de pruebas; manuales MAN-83 a MAN-85 de `docs/PLAN-PRUEBAS.md`.
+- Impacto en la memoria (apartados que habría que revisar): roles y permisos (tabla de permisos por cargo: tesorería
+  con `facturas.gestionar_todas`); documentación de inscripción y autorización de ausencia (ya no las entrega el monitor,
+  E-14 y E-21); facturas (se conservan al borrar al usuario; RF-05); modelo de datos (`facturas.responsable_nombre`,
+  `responsable_id` admite NULL, `ON DELETE SET NULL`); protección de datos (el monitor ya no recibe el contacto de
+  todos los usuarios, solo el de las familias de los educandos, RNF-03); plan de pruebas.
+- Pendiente o problemas: el borrado de educandos solo desde Configuración va en E-38. Sin decidir: los archivos de las
+  circulares y ausencias de un evento borrado se quedan en `storage/`. En el móvil, la fila «▸ Datos» con cuatro
+  columnas puede quedar ancha (E-25). Nuevo encargo propuesto: E-41, galería como álbum histórico.
+
+## 2026-12-17 · E-32 (paso 1) · Tabla de quién puede ver, editar, borrar y responder cada cosa
+- Rama / commit: `feat/E-32-revision-permisos`.
+- Qué se ha hecho: tabla por entidad y por acción sacada del código (no de la documentación): permiso que exige cada
+  ruta del servidor, qué cargos lo tienen hoy y las reglas que no son permisos (solo sus educandos, plazos, estados).
+  No se ha cambiado código.
+- Archivos creados o modificados: `docs/PERMISOS.md` (nuevo), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: la tabla recoge solo lo que comprueba el servidor (la interfaz solo oculta botones).
+  Al final van 12 observaciones para el paso 2; la más importante es que `configuracion.gestionar` puede escribir
+  `roles_permisos` y `usuarios_roles` por la API genérica y saltarse `roles.gestionar`.
+- Requisitos que cubre (RF/RNF): RF-01, RNF-03.
+- Cómo probarlo (pasos): leer `docs/PERMISOS.md` y contrastar cada fila con la ruta indicada.
+- Impacto en la memoria (apartados que habría que revisar): seguridad y control de acceso (roles y permisos); se
+  puede incluir la tabla del apartado 0 y un resumen por entidad.
+- Pendiente o problemas: paso 2 (el usuario marca qué cambiar) y paso 3 (aplicarlo con migración y pruebas).
+
 ## 2026-12-17 · E-40 · Marcar en los formularios qué campos son obligatorios
 - Rama / commit: `feat/E-40-campos-obligatorios` (sale de `feat/E-28-circulares-prerrellenadas`: fusionar E-28 antes).
 - Qué se ha hecho: los campos obligatorios llevan un asterisco rojo tras su etiqueta y los formularios con alguno

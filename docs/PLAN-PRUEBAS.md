@@ -211,7 +211,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | AUS-04 | El tutor la entrega (también sin circular) y va a la carpeta del educando en la ronda del evento | RF-03, RF-04 | Superada | 2026-12-10 |
 | AUS-05 | El tutor no la entrega para otro educando → 403 | RNF-03 | Superada | 2026-12-10 |
 | AUS-06 | Se puede entregar otra para otro evento | RF-04 | Superada | 2026-12-10 |
-| AUS-07 | Fuera de plazo el tutor no la entrega (409), pero un monitor sí | RF-03 | Superada | 2026-12-10 |
+| AUS-07 | Fuera de plazo el tutor no la entrega (409) y un monitor tampoco (403) (cambiada en E-32) | RF-03, RNF-03 | Superada | 2026-12-17 |
 | AUS-08 | Un tutor no la revisa (403); corregir exige decir qué (400); el monitor la marca correcta | RF-04, RNF-03 | Superada | 2026-12-10 |
 | AUS-09 | Volver a entregarla la deja por revisar y borra el archivo anterior | RF-04 | Superada | 2026-12-10 |
 | AUS-10 | El monitor la ve y el acceso queda registrado; un tutor no ve la de otro educando (403) | RNF-03 | Superada | 2026-12-10 |
@@ -228,8 +228,24 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | COP-02 | El administrador ve la lista de copias | RNF-04 | Superada | 2026-11-17 |
 | COP-03 | Un nombre que no es de copia (../) se rechaza → 400 | RNF-03 | Superada | 2026-11-17 |
 | COP-04 | Descargar una copia queda en el registro de accesos | RNF-03, RNF-04 | Superada | 2026-11-17 |
+| PRM-01 | Un monitor no entrega fichas en nombre de la familia (403) y no se le ofrece | RF-04, RNF-03 | Superada | 2026-12-17 |
+| PRM-02 | Un monitor no entrega la autorización de ausencia, ni en plazo (403) | RF-03, RNF-03 | Superada | 2026-12-17 |
+| PRM-03 | El tutor ve lo de su educando con educandos.ver_propios en todas las rutas (sin él, 403) | RF-01, RNF-03 | Superada | 2026-12-17 |
+| PRM-04 | El calendario del tutor solo trae los eventos de las secciones de sus educandos y los de todos | RF-03 | Superada | 2026-12-17 |
+| PRM-05 | El monitor solo recibe de la lista de usuarios a los posibles responsables, sin email ni teléfono | RF-01, RNF-03 | Superada | 2026-12-17 |
+| PRM-06 | En educandos, el monitor recibe el email y el teléfono de los relacionados | RF-02 | Superada | 2026-12-17 |
+| PRM-07 | Tesorería edita la factura de otro; un monitor no (403) | RF-05, RNF-03 | Superada | 2026-12-17 |
+| PRM-08 | Un tutor con tesorería no crea facturas a su nombre (400), sí para un monitor | RF-05 | Superada | 2026-12-17 |
+| PRM-09 | Al borrar un usuario sus facturas se quedan, con su nombre, y las gestiona tesorería | RF-01, RF-05 | Superada | 2026-12-17 |
+| PRM-10 | Nadie edita una factura revisada (403), ni tesorería; tesorería la devuelve a pendiente y entonces sí | RF-05, RNF-03 | Superada | 2026-12-17 |
+| PRM-11 | A una factura de un usuario borrado no se le cambia el responsable (400) | RF-05 | Superada | 2026-12-17 |
 
-Resultado: 185 de 185 superadas el 2026-12-10 con AUS-01 a AUS-12 (autorización de ausencia, E-21) y RON-04 ampliada
+Resultado: 215 de 215 superadas el 2026-12-17 con PRM-01 a PRM-11 (revisión de permisos, E-32) y AUS-07 cambiada, contra
+una base de pruebas recién creada con `schema.sql` (MySQL 8.4.13, puerto 3399). La migración
+`2026-12-revision-permisos.sql`, aplicada dos veces sobre el esquema anterior, deja la tabla `facturas` y los permisos igual
+que `schema.sql`. Instalador: 7 de 7, con `modelo.json` regenerado.
+
+Resultado anterior: 185 de 185 superadas el 2026-12-10 con AUS-01 a AUS-12 (autorización de ausencia, E-21) y RON-04 ampliada
 (la ronda vencida borra también las autorizaciones). La migración `2026-12-ausencia-por-actividad.sql`, aplicada sobre el
 esquema anterior, deja la misma estructura y el mismo catálogo que `schema.sql`. Instalador: 7 de 7.
 
@@ -420,3 +436,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-76 | Tutor | Dashboard → pulsar un pendiente («Confirmar asistencia» o «Falta la circular»), resolverlo y cerrar | Se abre la ventana de asistencia del evento; al cerrarla el pendiente desaparece del dashboard | RF-02, RF-03 | Pendiente | |
 | MAN-74 | Administrador | Configuración → «Rondas vencidas» con una ronda que tenga facturas | Cada ronda indica su número de facturas; al borrarla, el aviso final cuenta las facturas borradas | RF-04 | Pendiente | |
 | MAN-55 | Administrador | Configuración → «Menú de navegación»: subir Inventario dos puestos y guardar | El menú lateral cambia al momento y se mantiene al volver a entrar (también para otros usuarios) | RNF-06 | Pendiente | |
+| MAN-83 | Scouter | Educandos → «▸ Datos» de un educando con tutores; pulsar un email y un teléfono | Cada usuario relacionado sale con su relación, su email y su teléfono, en columnas alineadas; el email abre el correo y el teléfono, la llamada. En la vista de asistencia de un evento ya no aparece el botón de subir la autorización de ausencia; en la documentación del educando, tampoco el de subir fichas | RF-02, RNF-03 | Pendiente | |
+| MAN-84 | Tutor con hijos en una sola sección | Calendario | Solo aparecen los eventos de esa sección y los que son para todos | RF-03 | Pendiente | |
+| MAN-85 | Administrador y tesorería | Borrar un monitor con facturas; abrir Facturas como tesorería, editar una de sus facturas pendientes y cambiarle el estado | El borrado funciona; sus facturas siguen en su columna como «Nombre (usuario borrado)», agrupadas aparte; al editar, el responsable se ve pero no se puede cambiar; tesorería las edita mientras están pendientes y les cambia el estado; una revisada no ofrece «Editar» | RF-01, RF-05 | Pendiente | |

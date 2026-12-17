@@ -132,12 +132,15 @@ class IngeriarFacturas {
         // Quien ve las facturas de todos (tesorería): agrupadas por responsable, en orden
         // alfabético. Cada grupo es un desplegable (plegado al cargar) con su nombre, el número
         // de facturas que tiene en esa columna y el importe.
+        // E-32: las facturas de usuarios borrados no tienen responsable_id; se agrupan por el
+        // nombre que conservan.
         const grupos = new Map();
         facturas.forEach((factura) => {
-            if (!grupos.has(factura.responsable_id)) {
-                grupos.set(factura.responsable_id, []);
+            const clave = factura.responsable_id ?? "borrado:" + factura.responsable_nombre;
+            if (!grupos.has(clave)) {
+                grupos.set(clave, []);
             }
-            grupos.get(factura.responsable_id).push(factura);
+            grupos.get(clave).push(factura);
         });
         [...grupos.values()]
             .sort((a, b) => a[0].responsable_nombre.localeCompare(b[0].responsable_nombre, idioma.local()))
@@ -376,13 +379,25 @@ class IngeriarFacturas {
             const selector = document.createElement("select");
             selector.id = "factura-responsable";
             selector.name = "responsable_id";
-            this.datos.responsables.forEach((responsable) => {
+            // E-32: una factura de un usuario borrado sigue a su nombre y no se puede cambiar: el
+            // desplegable solo lo muestra y va desactivado (no se envía).
+            const opciones = factura?.responsable_borrado
+                ? [{id: "", nombre: factura.responsable_nombre}]
+                : this.datos.responsables;
+            selector.disabled = Boolean(factura?.responsable_borrado);
+            opciones.forEach((responsable) => {
                 const opcion = document.createElement("option");
                 opcion.value = responsable.id;
                 opcion.textContent = responsable.nombre;
                 selector.appendChild(opcion);
             });
-            selector.value = String(factura?.responsable_id ?? usuarioActual?.id ?? "");
+            selector.value = factura?.responsable_borrado
+                ? ""
+                : String(factura?.responsable_id ?? usuarioActual?.id ?? "");
+            // Quien no puede tener facturas (tesorería sin ser monitor) empieza por el primero.
+            if (selector.selectedIndex === -1) {
+                selector.selectedIndex = 0;
+            }
             grupo.append(etiqueta, selector);
             formulario.appendChild(grupo);
         }

@@ -521,6 +521,22 @@ class IngeriarTabla {
         }
         const lista = document.createElement("dl");
         lista.className = "lista-relacionados";
+        // E-32: en educandos, también el email y el teléfono de cada familia (enlaces para
+        // escribir o llamar). Todas las filas llevan las cuatro columnas para quedar alineadas.
+        const conContacto = relacionados.some((relacionado) => "email" in relacionado);
+        lista.classList.toggle("con-contacto", conContacto);
+        const contacto = (valor, prefijo) => {
+            const celda = document.createElement("dd");
+            if (valor) {
+                const enlace = document.createElement("a");
+                enlace.href = prefijo + valor;
+                enlace.textContent = valor;
+                celda.appendChild(enlace);
+            } else {
+                celda.textContent = "—";
+            }
+            return celda;
+        };
         relacionados.forEach((relacionado) => {
             const nombre = document.createElement("dt");
             nombre.textContent = relacionado.nombre;
@@ -528,6 +544,9 @@ class IngeriarTabla {
             relacion.textContent = idioma.textoOpcional("relaciones." + relacionado.relacion,
                 idioma.texto("relaciones.sin_indicar"));
             lista.append(nombre, relacion);
+            if (conContacto) {
+                lista.append(contacto(relacionado.email, "mailto:"), contacto(relacionado.telefono, "tel:"));
+            }
         });
         bloque.appendChild(lista);
         return bloque;

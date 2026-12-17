@@ -699,7 +699,20 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   demás puntos de entrada) con su migración, y ajustar la interfaz.
 - Aceptación: la tabla queda en `docs/` y coincide con el código; cada cambio decidido tiene su prueba automática
   (incluido un 403 para quien ya no puede hacer algo).
-- Estado: pendiente
+- Paso 1 hecho el 2026-12-17 (rama `feat/E-32-revision-permisos`): tabla en `docs/PERMISOS.md`, con 12 observaciones
+  para que el usuario decida en el paso 2.
+- Paso 2 (decisiones del usuario, 2026-12-17; detalle en `docs/PERMISOS.md`): se unifica la comprobación del tutor
+  (`educandos.ver_propios` para ver lo de sus educandos); el monitor no entrega nada en nombre de las familias (ni fichas
+  ni autorizaciones de ausencia; cambia lo decidido en E-14 y E-21); el calendario del tutor solo trae los eventos de
+  las secciones de sus educandos; la lista de usuarios del monitor solo trae a los posibles responsables y sin contacto,
+  y el email y el teléfono de las familias pasan a «▸ Datos» de educandos; al borrar un usuario sus facturas se
+  conservan con su nombre; tesorería ve, edita y cambia el estado de todas las facturas. El borrado de educandos
+  desde la tabla se deja para E-38. El resto se queda como está.
+- Paso 3 hecho el 2026-12-17 en la misma rama, con la migración `2026-12-revision-permisos.sql` y las pruebas PRM-01 a
+  PRM-09 (AUS-07 cambia: el monitor ya no la entrega fuera de plazo).
+- Ajuste (2026-12-17, misma rama): nadie edita ni borra una factura revisada o pagada (tampoco tesorería) y a las de un
+  usuario borrado no se les cambia el responsable. Pruebas PRM-10 y PRM-11.
+- Estado: hecho (rama `feat/E-32-revision-permisos`, sin fusionar)
 
 ## E-33 · Facturas por ronda y borrado de las facturas vencidas
 - Requisitos: RF-05, RF-04, RNF-03. Pedido por el usuario el 2026-12-09. **Amplía E-05, E-16 y E-17.**
@@ -934,6 +947,36 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   no lo lleva y al crearlo sí; el aviso sale solo si hay obligatorios; las pruebas automáticas siguen pasando.
 - Los grupos de opciones obligatorios (los cargos del usuario) llevan el asterisco tras su leyenda.
 - Estado: fusionado (rama `feat/E-40-campos-obligatorios`)
+
+## E-41 · Galería como álbum histórico (propuesta, sin empezar)
+- Requisitos: RF-04 (galería), RNF-03 (seguridad y datos). Propuesto por el usuario el 2026-12-17, al revisar los permisos
+  (E-32, observación 9). Prioridad sin fijar. **No empezar** hasta concretar cómo se entra y qué fotos se ven.
+- Idea: la galería pasa a ser un álbum histórico del grupo donde se ven todas las rondas guardadas, y pueden entrar
+  también antiguos miembros sin cuenta ni hijos en el grupo. Hoy el grupo tiene un Drive con fotos de muchas rondas al
+  que entra cualquiera con la contraseña.
+- Hoy: cada tutor solo ve las fotos de los eventos que convocaban a la sección de sus educandos en la fecha del evento,
+  y los monitores, todas (E-03, E-17).
+- A decidir: cómo se entra sin cuenta (por ejemplo, una contraseña de álbum como la del Drive, o cuentas de «antiguo
+  miembro»); qué pasa con los educandos sin permiso de imagen (E-20) en un álbum abierto; si se importan las fotos
+  del Drive y cómo (por ronda y evento, E-17); si los tutores pasan a ver todas las rondas. Son fotos de menores: hay que
+  revisarlo con la política de privacidad (E-37).
+- Estado: propuesto (no iniciado)
+
+## E-42 · Cargo básico «comité» (propuesta, sin empezar)
+- Requisitos: RF-01 (usuarios y roles), RNF-03. Propuesto por el usuario el 2026-12-17, al revisar los permisos de las
+  facturas (E-32). Se empieza después de fusionar E-32, en su propia rama.
+- Cargos básicos: administrador, monitor, tutor (el usuario normal; el código interno y el nombre visible siguen siendo
+  «tutor») y **comité**, para las familias que están en el comité del grupo.
+- Comité tiene los mismos permisos que un tutor (sus educandos, responder asistencias y entregar documentos). Ve más
+  solo si se le suma un cargo adicional (por ejemplo, tesorería).
+- Los tutores **no** pueden tener cargos adicionales; el monitor y el comité sí (el administrador ya los tiene todos).
+  El servidor rechaza con 400 un tutor con cargos adicionales (`validarRolesUsuario`).
+- Migración: los tutores que hoy tienen algún cargo adicional pasan a comité, para que ninguno quede en un estado que ya
+  no se permite. Revisar las reglas que preguntan por el cargo `tutor` (por ejemplo, los tutores que la conservación
+  ofrece borrar) y las pruebas que usan un tutor con tesorería.
+- Aceptación: crear un usuario de comité con tesorería funciona y ve todas las facturas; un tutor con tesorería → 400;
+  comité sin cargos adicionales ve lo mismo que un tutor; pruebas automáticas de cada regla.
+- Estado: propuesto (no iniciado)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

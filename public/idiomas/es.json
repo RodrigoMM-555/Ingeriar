@@ -480,7 +480,8 @@
         "importe_euros": "Importe (€)",
         "cambiar_imagen": "Cambiar la imagen (opcional)",
         "imagen_formatos": "Imagen de la factura (JPEG, PNG o WebP)",
-        "confirmar_borrar": "¿Borrar la factura «{concepto}»? No se puede deshacer."
+        "confirmar_borrar": "¿Borrar la factura «{concepto}»? No se puede deshacer.",
+        "usuario_borrado": "{nombre} (usuario borrado)"
     },
     "inventario": {
         "ubicacion_borrada": "(ubicación borrada)",
@@ -846,6 +847,7 @@
             "campo_importe": "el importe",
             "campo_categoria": "la categoría",
             "responsable": "El responsable debe poder tener facturas (monitor)",
+            "responsable_borrado": "No se puede cambiar el responsable de una factura de un usuario borrado",
             "sin_permisos": "No tienes permisos para esta factura",
             "sin_imagen": "Esta factura no tiene imagen",
             "imagen_no_valida": "La imagen guardada no es válida",

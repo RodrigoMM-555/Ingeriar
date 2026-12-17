@@ -291,7 +291,10 @@ usuarios ─< usuarios_roles >─ roles ─< roles_permisos >─ permisos
 - **Permisos de un usuario** = unión de los permisos de sus cargos activos
   (`cargarPermisosUsuario`). `tienePermiso()`, `tieneAlgunPermiso()` y `exigirPermiso()`
   son las únicas comprobaciones; lo que depende de «ser tutor de» se comprueba además con
-  `usuarios_educandos` (`Educando::esTutorDe`, solo educandos activos).
+  `usuarios_educandos` (`Educando::esTutorDe`, solo educandos activos). E-32: para **ver** lo
+  de sus educandos se exige siempre `educandos.ver_propios`; para entregar, las fichas piden
+  `documentos.subir_propios` y las circulares y ausencias `asistencia.responder_propios`.
+  La tabla completa de quién puede hacer qué está en `docs/PERMISOS.md`.
 - **Tablas genéricas**: `superapi.php` tiene `PERMISOS_TABLAS` (tabla → permisos de
   lectura, escritura, borrado y menú). Una tabla que no esté en el mapa exige
   `configuracion.gestionar`.
@@ -301,7 +304,7 @@ usuarios ─< usuarios_roles >─ roles ─< roles_permisos >─ permisos
 
 | Permiso | Para qué sirve | Admin | Monitor | Tutor | Tesorería |
 |---|---|:-:|:-:|:-:|:-:|
-| `usuarios.ver` | Ver usuarios (elegir responsables) | ✓ | ✓ | | |
+| `usuarios.ver` | Ver los posibles responsables, sin contacto (E-32) | ✓ | ✓ | | |
 | `usuarios.gestionar` | Crear, editar y borrar usuarios y asignar cargos | ✓ | | | |
 | `educandos.ver_propios` | Ver solo sus educandos | | | ✓ | |
 | `educandos.ver_todos` | Ver todos los educandos | ✓ | ✓ | | |
@@ -313,12 +316,12 @@ usuarios ─< usuarios_roles >─ roles ─< roles_permisos >─ permisos
 | `asistencia.gestionar` | Editar la tabla de asistencias | ✓ | | | |
 | `documentos.ver_todos` | Ver la documentación de cualquier educando | ✓ | ✓ | | |
 | `documentos.subir_propios` | Entregar las fichas de sus educandos | | | ✓ | |
-| `documentos.revisar` | Revisar fichas y entregarlas por las familias | ✓ | ✓ | | |
+| `documentos.revisar` | Revisar fichas, circulares y ausencias (no entregarlas, E-32) | ✓ | ✓ | | |
 | `galeria.ver` / `galeria.subir` | Ver la galería / subir y borrar fotos | ✓ | ✓ / ✓ | ✓ / | |
 | `facturas.subir_propias` | Subir y gestionar sus facturas | ✓ | ✓ | | |
 | `facturas.ver_todas` | Ver las facturas de todos | ✓ | | | ✓ |
 | `facturas.cambiar_estado` | Revisar y pagar facturas | ✓ | | | ✓ |
-| `facturas.gestionar_todas` | Editar y borrar facturas de otros | ✓ | | | |
+| `facturas.gestionar_todas` | Editar y borrar las facturas de todos | ✓ | | | ✓ |
 | `inventario.gestionar` | Inventario y listas de material | ✓ | ✓ | | |
 | `configuracion.gestionar` | Configuración del grupo y catálogos | ✓ | | | |
 | `roles.gestionar` | Crear cargos y editar permisos | ✓ | | | |
@@ -591,7 +594,7 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
   **del evento**.
 - E-21: si el educando asiste, la familia puede entregar además la autorización para
   ausentarse de esa actividad (opcional, también en eventos sin circular), dentro del
-  mismo plazo. Un monitor la puede entregar en su nombre, también fuera de plazo. Va a la
+  mismo plazo. Solo la entrega la familia (E-32: antes también un monitor). Va a la
   misma carpeta, con el evento en el nombre del archivo (`ausencia-evento-<id>-…`), y se
   revisa en la columna «Ausencia» de la vista de asistencia. No entra en el ZIP.
   El administrador la puede desactivar en Configuración y deja de ofrecerse.
@@ -607,7 +610,8 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 - Documentos del evento (E-21): la circular y la autorización de ausencia tienen cada una
   su columna, con la misma celda en la vista del monitor y en la ventana del tutor
   (`IngeriarDocumentos.pintarDocumentoEvento`): el estado y, debajo, los iconos en huecos
-  fijos (ver, descargar, subir y, el monitor, correcta y corregir). Los iconos llevan
+  fijos (ver, descargar, subir y, el monitor, correcta y corregir; el monitor no tiene el
+  de subir, E-32). Los iconos llevan
   `.no-exportar`: no salen al imprimir ni al exportar. No hay columna «Acciones».
 
 ### 15.3 Educandos y documentación de inscripción
@@ -617,9 +621,11 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 - Tabla de usuarios: el DNI y el domicilio van en una fila desplegable («▸ Datos») que solo
   ve quien gestiona usuarios. En el formulario, cada educando relacionado es una fila con
   dos desplegables (educando y relación) y «Quitar» (E-24).
-- Tabla de educandos: «▸ Datos» despliega los usuarios relacionados con su relación. Solo
-  lo reciben del servidor quienes tienen `educandos.ver_todos` y `usuarios.ver` (no los
-  tutores). La fila está pensada para añadir más datos (por ejemplo, permisos) (E-27).
+- Tabla de educandos: «▸ Datos» despliega los usuarios relacionados con su relación y,
+  desde E-32, su email y teléfono (enlaces para escribir o llamar). Solo lo reciben del
+  servidor quienes tienen `educandos.ver_todos` y `usuarios.ver` (no los tutores). La
+  lista de usuarios, sin `usuarios.gestionar`, solo trae a los posibles responsables y sin
+  email ni teléfono (E-32). La fila está pensada para añadir más datos (por ejemplo, permisos) (E-27).
 - El botón de documentación (icono de documento, «Ver documentación» al pasar el ratón)
   abre una ventana con dos pestañas: «Fichas de inscripción
   (entregadas/obligatorias)» y «Documentos de actividades (n)» (circulares y, desde E-21,
@@ -629,6 +635,7 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
   Revisado, A corregir) con su detalle, y botones de icono SVG con su nombre al pasar el
   ratón: plantilla en blanco, ver entregado, subir o sustituir, correcto y pedir
   corrección (estos dos, solo con `documentos.revisar`; el del estado actual va relleno).
+  Subir o sustituir, solo la familia (E-32).
   Cada icono tiene siempre su hueco aunque no aplique, así quedan en columna.
 - El tutor (o un monitor, con copia en papel) entrega cada ficha una vez; volver a subirla
   la sustituye y la deja pendiente. Un monitor la marca revisada o pide corrección.
@@ -645,8 +652,12 @@ seguían en el grupo.
 
 Tablero Pendientes → Revisadas → Pagadas. Cada monitor ve, edita y borra solo las suyas
 mientras están pendientes; la imagen es obligatoria. Tesorería y administración ven todas
-(agrupadas por responsable) y cambian el estado con botones o arrastrando; una pagada no
-se edita ni se borra. Se guarda quién y cuándo cambió el estado.
+(agrupadas por responsable), editan cualquier pendiente y cambian el estado con botones o
+arrastrando. Una revisada o pagada no la edita ni la borra nadie (E-32); para corregir una
+revisada, tesorería la devuelve a pendiente. Se guarda quién y cuándo cambió el estado.
+E-32: al borrar un usuario, sus facturas se quedan en su estado con su nombre
+(`facturas.responsable_nombre`, «Juan Pérez (usuario borrado)») y `responsable_id` a NULL;
+solo las gestionan tesorería y administración, y no se les cambia el responsable.
 El tablero muestra solo la ronda actual (por la fecha de compra); las facturas de rondas
 anteriores van debajo, en un desplegable por ronda. Para tesorería, cada responsable de
 una columna es un desplegable (plegado al cargar, en orden alfabético) con su número de
@@ -777,7 +788,8 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-11-roles.sql`, `2026-11-facturas-tablero.sql`, `2026-11-claves-foraneas.sql`,
 `2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
-nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21) y, cuando todo funcione,
+nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
+`2026-12-revision-permisos.sql` (E-32) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -859,6 +871,24 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-17 (E-32 ajuste de facturas)
+
+- Nadie edita ni borra una factura revisada o pagada (tampoco tesorería ni administración); a las de un usuario borrado
+  no se les cambia el responsable (400; en el formulario, desplegable desactivado). Pruebas PRM-10 y PRM-11.
+- Propuesto E-42: cargo básico «comité».
+
+### 2026-12-17 (E-32 paso 3, cambios de permisos)
+
+- Tutor unificado (`educandos.ver_propios` para ver lo de sus educandos), el monitor ya no entrega fichas ni ausencias
+  por las familias, calendario del tutor filtrado por sus secciones, lista de usuarios del monitor sin contacto (el
+  contacto de las familias pasa a «▸ Datos» de educandos), facturas que sobreviven al borrar a su responsable y
+  tesorería con `facturas.gestionar_todas`. Migración `2026-12-revision-permisos.sql`; pruebas PRM-01 a PRM-09.
+
+### 2026-12-17 (E-32 paso 1, revisión de permisos)
+
+- Nueva `docs/PERMISOS.md`: quién puede ver, crear, editar, borrar, entregar y revisar cada cosa, sacado del código,
+  con las observaciones para decidir qué cambiar. Sin cambios de código.
 
 ### 2026-12-17 (E-40 campos obligatorios)
 
