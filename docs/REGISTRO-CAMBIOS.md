@@ -15,6 +15,27 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-26 · Ajuste: calendario exportado como calendario y tablas iguales con los mismos anchos
+- Rama / commit: `feat/E-26-ajustes-exportacion` (sin fusionar). Pequeño ajuste pedido por el usuario, sin encargo nuevo.
+- Qué se ha hecho: al exportar el calendario en HTML o imprimirlo sale la rejilla del mes tal como se ve (días, colores
+  por tipo y eventos de varios días en una barra), en vez de una tabla de eventos; CSV, JSON e `.ics` no cambian. En
+  cualquier exportación HTML o impresión, las tablas con las mismas columnas (una por ubicación, por ronda, etc.) tienen
+  los mismos anchos de columna en todo el documento.
+- Archivos creados o modificados: `public/nucleo/exportacion.js` (`normalizarTablas`, campos `html` y `estilos` del
+  informe), `public/nucleo/calendario.js` (`rejillaExportable`, `estilosExportables`), `public/index.html` (versiones).
+- Decisiones técnicas y motivo: el calendario copia la rejilla que ya está pintada (no repite el cálculo de carriles de
+  E-23) y le quita el foco, los botones, el día marcado y hoy; lleva sus estilos con colores fijos para no depender de
+  `estilo.css` ni del tema, y se imprime apaisado. Para igualar las tablas, cada tabla de un grupo recibe dos filas
+  invisibles (`visibility: collapse`, `aria-hidden`) con las celdas de texto más largo y de palabra más larga de todo el
+  grupo: el navegador calcula así los mismos anchos en todas sin partir palabras. Se probó antes un reparto en
+  porcentajes según la longitud del texto y partía palabras («Pendien-te»). Al imprimir una vista de la aplicación, las
+  filas se quitan después de imprimir.
+- Requisitos que cubre (RF/RNF): RF-07, RF-03, RNF-06.
+- Cómo probarlo (pasos): Calendario → Exportar como HTML e Imprimir: sale el calendario del mes. Facturas o Inventario →
+  HTML o Imprimir: las tablas de cada ronda o ubicación tienen las columnas alineadas. Probado en Chromium.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (exportación del calendario).
+- Pendiente o problemas: los nombres de evento largos se cortan con «…» como en la aplicación.
+
 ## 2026-12-17 · E-44 · Tabla o plano en el editor de listas (descartado)
 - Rama / commit: `feat/E-44-lista-tabla-plano`: hecho en `13acbdc` y deshecho en `200a8ce`.
 - Qué se ha hecho: se añadió una vista de tabla al panel «Lo que hay» del editor de una lista y, a petición del usuario,

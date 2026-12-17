@@ -540,7 +540,10 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Pruebas: no hay pruebas automáticas nuevas porque el servidor no genera datos nuevos; los informes se hacen en el
   cliente con los datos que ya da la API, cuyos permisos ya están probados (FAC, PRM). Probado en Chromium; pruebas
   manuales MAN-86 a MAN-89.
-- Estado: fusionado en `main` el 2026-12-17 (rama `feat/E-26-exportaciones`)
+- Ajuste del 2026-12-17 (pedido por el usuario, sin encargo nuevo; rama `feat/E-26-ajustes-exportacion`): el calendario
+  se exporta en HTML e imprimir como la rejilla del mes, no como tabla; en toda exportación HTML o impresión, las tablas
+  con las mismas columnas tienen los mismos anchos.
+- Estado: fusionado en `main` el 2026-12-17 (rama `feat/E-26-exportaciones`); ajuste en revisión
 
 ## E-27 · Revisión de la accesibilidad gráfica
 - Requisitos: RNF-06 usabilidad y accesibilidad. Pedido por el usuario el 2026-11-23. Prioridad baja y trabajo iterativo:

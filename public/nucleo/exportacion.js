@@ -7,7 +7,11 @@
 //    datos: [{titulo, columnas, filas}]}
 // «secciones» es lo que se imprime y va al HTML; «datos», lo que va al CSV y al JSON (si no
 // está, se usan las tablas de las secciones). «clases» da una clase a cada columna del
-// documento («numero» alinea a la derecha y «casilla» es la columna de marcar).
+// documento («numero» alinea a la derecha y «casilla» es la columna de marcar). Un informe
+// puede traer además «html» y «estilos»: contenido ya preparado que va antes de las secciones
+// (el calendario exporta así su rejilla).
+// Las tablas iguales (mismas columnas) de un mismo documento se exportan con los mismos
+// anchos de columna (normalizarTablas), para que se lean más cómodas.
 class IngeriarExportacion {
     constructor({contenedor = "section"}) {
         this.contenedor = typeof contenedor === "string"
@@ -44,12 +48,17 @@ class IngeriarExportacion {
         });
     }
 
+    // Las tablas se igualan solo mientras se imprime; después se quitan las filas de medida.
     imprimir() {
+        IngeriarExportacion.normalizarTablas(this.contenedor);
+        window.addEventListener("afterprint", () => this.contenedor.querySelectorAll(".fila-medida")
+            .forEach((fila) => fila.remove()), {once: true});
         window.print();
     }
 
     exportarHtml() {
         const contenido = this.crearContenidoExportable();
+        IngeriarExportacion.normalizarTablas(contenido);
         const documento = `<!doctype html>
             <html lang="${idioma.codigo}">
             <head>
@@ -198,6 +207,53 @@ class IngeriarExportacion {
         }).join("\n");
     }
 
+    // Da los mismos anchos de columna a las tablas que tienen las mismas columnas (por
+    // ejemplo, una por ubicación o por ronda). El navegador calcula el ancho de cada columna con
+    // su texto más largo y su palabra más larga; si cada tabla lleva, en dos filas invisibles,
+    // las celdas con el texto y la palabra más largos de todo el grupo, todas acaban con los
+    // mismos anchos sin partir palabras. Una tabla sola no se toca.
+    static normalizarTablas(raiz) {
+        const firma = (tabla) => Array.from(tabla.querySelectorAll("thead th"))
+            .filter((cabecera) => !cabecera.matches(".no-exportar, .columna-acciones"))
+            .map((cabecera) => cabecera.textContent.replace("↕", "").trim()).join("|");
+        // Filas con una celda por columna: las desplegables y las ocultas por el filtro no cuentan.
+        const filas = (tabla) => Array.from(tabla.querySelectorAll("tbody tr"))
+            .filter((fila) => fila.style.display !== "none" &&
+                Array.from(fila.cells).every((celda) => celda.colSpan === 1));
+        const grupos = {};
+        raiz.querySelectorAll("table").forEach((tabla) => {
+            if (tabla.closest("details:not([open])") || !tabla.querySelector("thead th") || !filas(tabla).length) {
+                return;
+            }
+            (grupos[firma(tabla)] ??= []).push(tabla);
+        });
+        Object.values(grupos).filter((tablas) => tablas.length > 1).forEach((tablas) => {
+            const columnas = filas(tablas[0])[0].cells.length;
+            const textoLargo = [];
+            const palabraLarga = [];
+            tablas.forEach((tabla) => filas(tabla).forEach((fila) => {
+                Array.from(fila.cells).slice(0, columnas).forEach((celda, posicion) => {
+                    const texto = celda.textContent.trim();
+                    const palabra = Math.max(0, ...texto.split(/\s+/).map((parte) => parte.length));
+                    if (!textoLargo[posicion] || texto.length > textoLargo[posicion].largo) {
+                        textoLargo[posicion] = {celda, largo: texto.length};
+                    }
+                    if (!palabraLarga[posicion] || palabra > palabraLarga[posicion].largo) {
+                        palabraLarga[posicion] = {celda, largo: palabra};
+                    }
+                });
+            }));
+            tablas.forEach((tabla) => [textoLargo, palabraLarga].forEach((elegidas) => {
+                const fila = document.createElement("tr");
+                fila.className = "fila-medida";
+                fila.setAttribute("aria-hidden", "true");
+                fila.style.visibility = "collapse";
+                elegidas.forEach(({celda}) => fila.appendChild(celda.cloneNode(true)));
+                (tabla.tBodies[0] || tabla).appendChild(fila);
+            }));
+        });
+    }
+
     static escaparCsv(valor) {
         const texto = String(valor ?? "");
         return /[",\r\n]/.test(texto)
@@ -334,17 +390,21 @@ class IngeriarExportacion {
             (seccion.titulo ? "<h2>" + e(seccion.titulo) + "</h2>" : "") +
             (seccion.tablas.length ? seccion.tablas.map(tabla).join("") : "<p>" + e(seccion.vacio || "") + "</p>")
         ).join("");
-        return "<!doctype html><html lang=\"" + e(idioma.codigo) + "\"><head><meta charset=\"utf-8\">" +
+        const documento = "<!doctype html><html lang=\"" + e(idioma.codigo) + "\"><head><meta charset=\"utf-8\">" +
             "<title>" + e(informe.titulo) + "</title><style>" +
             "body{font-family:sans-serif;margin:24px;color:#222}" +
             "h1{margin:0 0 4px}h2{margin:24px 0 8px;font-size:18px}h3{margin:16px 0 6px;font-size:15px}" +
             "table{border-collapse:collapse;width:100%;margin-bottom:8px}" +
             "th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}" +
             ".numero{text-align:right;width:90px}.casilla{width:30px}" +
-            "tr{break-inside:avoid}" +
+            "tr{break-inside:avoid}" + (informe.estilos || "") +
             "</style></head><body><h1>" + e(informe.titulo) + "</h1>" +
             (informe.subtitulo ? "<p>" + e(informe.subtitulo) + "</p>" : "") +
-            secciones + "</body></html>";
+            (informe.html || "") + secciones + "</body></html>";
+        // Mismos anchos en las tablas iguales: se arma el documento, se igualan y se vuelve a texto.
+        const arbol = new DOMParser().parseFromString(documento, "text/html");
+        IngeriarExportacion.normalizarTablas(arbol);
+        return "<!doctype html>" + arbol.documentElement.outerHTML;
     }
 
     // Imprime el documento sin abrir otra pestaña: se carga en un marco oculto y se imprime

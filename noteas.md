@@ -899,6 +899,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-17 (E-26 ajuste de exportación)
+
+- El calendario se exporta (HTML e imprimir) como calendario; las tablas iguales de un
+  documento exportado o impreso tienen los mismos anchos de columna.
+
 ### 2026-12-17 (E-44 descartado)
 
 - Se probó una vista de tabla en el editor de listas y el usuario prefirió dejar solo el

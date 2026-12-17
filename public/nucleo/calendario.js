@@ -633,6 +633,7 @@ class IngeriarCalendario {
                 "text/calendar;charset=utf-8");
             return;
         }
+        // CSV y JSON llevan los eventos en una tabla; imprimir y HTML, el calendario tal como se ve.
         const columnas = ["evento", "tipo", "inicio", "fin", "lugar", "secciones", "responsable"]
             .map((columna) => idioma.texto("calendario.columna_" + columna));
         const filas = eventos.map((evento) => [
@@ -651,12 +652,56 @@ class IngeriarCalendario {
             titulo: informeTitulo,
             subtitulo: idioma.texto("exportacion.generado", {fecha: idioma.fecha(new Date())}),
             archivo: "ingeriar-calendario-" + mes,
-            secciones: [{
-                vacio: idioma.texto("calendario.sin_eventos_mes"),
-                tablas: filas.length ? [{titulo: "", columnas, filas}] : []
-            }],
+            html: this.rejillaExportable(),
+            estilos: this.estilosExportables(),
+            secciones: [],
             datos: [{titulo: informeTitulo, columnas, filas}]
         });
+    }
+
+    // Copia de la rejilla del mes sin lo que solo sirve en la aplicación: el foco, los
+    // botones, el día marcado y hoy. Cada evento se lleva el color de su tipo ya calculado,
+    // así el documento no depende de estilo.css.
+    rejillaExportable() {
+        const original = this.contenedor.querySelector(".calendario-grid");
+        const copia = original.cloneNode(true);
+        const eventosOriginales = original.querySelectorAll(".cal-evento");
+        copia.querySelectorAll(".cal-evento").forEach((boton, posicion) => {
+            const evento = document.createElement("div");
+            evento.className = boton.className;
+            evento.setAttribute("style", boton.getAttribute("style") || "");
+            evento.style.background = getComputedStyle(eventosOriginales[posicion]).backgroundColor;
+            evento.textContent = boton.textContent;
+            boton.replaceWith(evento);
+        });
+        copia.querySelectorAll("*").forEach((elemento) => {
+            ["tabindex", "role", "aria-pressed", "aria-label", "title", "data-fecha"]
+                .forEach((atributo) => elemento.removeAttribute(atributo));
+            elemento.classList.remove("cal-seleccionado", "cal-hoy");
+        });
+        return copia.outerHTML;
+    }
+
+    // Las reglas del calendario de estilo.css que necesita el documento exportado, con
+    // colores fijos (fondo blanco) para que se lea igual con cualquier tema.
+    estilosExportables() {
+        const radio = getComputedStyle(document.documentElement).getPropertyValue("--radio").trim() || "10px";
+        return "@page{size:landscape}" +
+            "*{-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+            ".calendario-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:16px}" +
+            ".cal-dia-semana{padding:6px;color:#555;font-size:13px;font-weight:600;text-align:center}" +
+            ".cal-semana{--alto-numero:30px;--alto-carril:22px;display:grid;grid-column:1/-1;" +
+            "grid-template-columns:repeat(7,minmax(0,1fr));column-gap:5px;row-gap:3px;min-height:110px;" +
+            "break-inside:avoid}" +
+            ".cal-dia,.cal-dia-vacio{grid-row:1/-1;padding:8px;border:1px solid #bbb;border-radius:" + radio +
+            ";background:#fff}" +
+            ".cal-numero{display:block;font-weight:600}" +
+            ".cal-evento{position:relative;z-index:1;min-width:0;margin:0 4px;padding:0 6px;overflow:hidden;" +
+            "border-radius:4px;color:#fff;font-size:12px;line-height:var(--alto-carril);" +
+            "text-overflow:ellipsis;white-space:nowrap}" +
+            ".cal-evento-continua-antes{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}" +
+            ".cal-evento-continua-despues{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}" +
+            "@media print{body{margin:0}.cal-semana{min-height:80px}}";
     }
 
     lugarEvento(evento) {
