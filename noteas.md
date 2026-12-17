@@ -842,6 +842,7 @@ aplicación, así los archivos los escribe Apache y van a sus carpetas):
 | Script | Qué crea |
 |---|---|
 | `datos-ejemplo.php <url> <correo-admin> <contraseña> --confirmar` | Todo: 8 monitores (Marta Rodríguez también de tesorería), 19 familias con 26 educandos en todas las secciones (uno dado de baja hace meses y otro hace 6 años, que aparece en «Datos vencidos»), eventos de la ronda anterior y de la actual con sus secciones y circulares, respuestas de asistencia (algunas pendientes), circulares entregadas, fichas entregadas y revisadas (algunas «a corregir»), fotos en la galería, 20 facturas con tique en los tres estados y el inventario. Si ya están cargados, no hace nada. |
+| `reiniciar-ejemplo.php <url> --confirmar` (E-43) | **Borra** todos los datos (usuarios, educandos, eventos, respuestas, documentos, fotos, facturas y registro de accesos; no los roles, permisos ni la configuración) y los archivos subidos de `storage/` (no la biblioteca ni el logo), y carga datos ficticios pensados por casos de uso (abajo). Se lanza como Apache para poder borrar `storage/`: `sudo -u www-data php server/pruebas/reiniciar-ejemplo.php <url> --confirmar`. Si no puede borrar algún archivo, sale sin tocar nada. Usa la base que diga `database.php`. |
 | `inventario-ejemplo.php <url> <correo> <contraseña> --confirmar` | 18 ubicaciones, 33 materiales y 5 listas (una plantilla). No duplica. |
 | `fotos-ejemplo.php --confirmar` | Fotos para eventos sin fotos y tiques para facturas sin imagen (escribe directamente en `storage/`). |
 
@@ -850,7 +851,27 @@ Las cuentas de `datos-ejemplo.php` entran con la contraseña `Seeonee-2026`:
 `<nombre>.<apellido>@monitores.ingeriar.test` y familias
 `<nombre>.<apellido>@familias.ingeriar.test` (por ejemplo `ana.garcia@…`, con Hugo en
 Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
-(`server/pruebas/dibujos.php`).
+(`server/pruebas/dibujos.php`). Lo común a los dos scripts (cliente HTTP, archivos de
+prueba, DNI…) está en `server/pruebas/comun-ejemplo.php`.
+
+Las cuentas de `reiniciar-ejemplo.php` son `usuarioN@ingeriar.test` con la contraseña
+`demo-N` («Usuario N» «Apellido N»; los hijos de la familia N se llaman «Educando K»
+«Apellido N»):
+
+| Usuario | Caso de uso |
+|---|---|
+| 1 | Administrador. |
+| 2 | Monitor (con facturas en los tres estados). |
+| 3 | Monitor con tesorería (cambia los estados de las facturas). |
+| 4 | Tutor con hijos en Colonia, Manada, Tropa y Posta: un evento sin contestar (Manada), una circular «a corregir» (Tropa), documentación sin entregar (Posta), una ficha «a corregir», fichas sin revisar y un permiso de imagen denegado. |
+| 5 | Tutor con una hija de 18 años (Rutas): todo contestado, entregado y revisado. |
+| 6 | Tutor con dos hijos dados de baja (uno hace 6 años, en «Datos vencidos»). |
+| 7 | Tutor con tesorería (un hijo que no va a la acampada). |
+| 8 | Monitor con facturas, para probar a borrarlo (sus facturas se quedan con «(usuario borrado)»). |
+| 9-14 / 15-30 | Monitores y familias de relleno con respuestas al azar. |
+
+Los pendientes del panel dependen del día en que se lance: los eventos de los casos se
+crean a 5, 9 y 17 días vista.
 
 ## 20. Forma de trabajar y temas pendientes
 
@@ -871,6 +892,12 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-17 (E-43 datos de ejemplo por casos de uso)
+
+- `server/pruebas/reiniciar-ejemplo.php`: vacía la base de datos y `storage/` y carga datos
+  ficticios con «Usuario N» y los casos de uso en los primeros usuarios (§19). Lo común con
+  `datos-ejemplo.php` pasa a `comun-ejemplo.php`.
 
 ### 2026-12-17 (E-32 ajuste de facturas)
 

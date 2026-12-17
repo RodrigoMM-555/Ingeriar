@@ -15,6 +15,28 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-43 · Datos de ejemplo por casos de uso
+- Rama / commit: `feat/E-43-datos-ejemplo-casos` (sale de `feat/E-32-revision-permisos`; sin fusionar).
+- Qué se ha hecho: script que vacía los datos de la base y los archivos subidos y vuelve a cargar datos ficticios por la
+  API, con usuarios «Usuario N» «Apellido N» y los casos de uso concentrados en los ocho primeros (administrador, monitor,
+  monitor con tesorería, tutor con algo pendiente en cada sección, tutor con todo en orden, tutor con hijos dados de baja,
+  tutor con tesorería y monitor con facturas para borrarlo).
+- Archivos creados o modificados: `server/pruebas/reiniciar-ejemplo.php` (nuevo), `server/pruebas/comun-ejemplo.php`
+  (nuevo, lo común con `datos-ejemplo.php`), `server/pruebas/datos-ejemplo.php` (usa `comun-ejemplo.php`),
+  `docs/ENCARGOS.md` y `noteas.md` (§19 y diario).
+- Decisiones técnicas y motivo: los datos se cargan por la API, como en `datos-ejemplo.php`, para que los archivos los
+  escriba Apache y pasen por las mismas validaciones. Solo el administrador se inserta a mano (hace falta uno para
+  empezar) y las contraseñas finales `demo-N` se ponen con `cifrarContrasena`, porque la política de contraseñas pide
+  ocho caracteres. Antes de borrar se comprueba que se puede borrar todo `storage/`, para no dejar la base vacía con los
+  archivos a medias. Los eventos de los casos se crean con fechas relativas al día en que se lanza.
+- Requisitos que cubre (RF/RNF): ninguno nuevo; sirve para probar RF-01 a RF-08 y los permisos de E-32.
+- Cómo probarlo (pasos): `sudo -u www-data php server/pruebas/reiniciar-ejemplo.php <url> --confirmar`; entrar como
+  `usuario4@ingeriar.test` / `demo-4` y ver tres pendientes en el panel; `usuario5` sin pendientes; `usuario3` ve las 19
+  facturas y edita las pendientes. Probado contra una copia de la base local: 30 usuarios, 31 educandos, 32 eventos,
+  50 fichas, 53 fotos y 19 facturas, en unos 20 segundos.
+- Impacto en la memoria (apartados que habría que revisar): pruebas y datos de ejemplo.
+- Pendiente o problemas: el script borra todo; no lanzarlo nunca contra datos reales.
+
 ## 2026-12-17 · E-32 (ajuste) · Facturas: solo se editan las pendientes
 - Rama / commit: `feat/E-32-revision-permisos` (sin fusionar).
 - Qué se ha hecho: a petición del usuario, nadie edita ni borra una factura revisada o pagada, tampoco tesorería ni
