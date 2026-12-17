@@ -176,9 +176,77 @@ class IngeriarInventario {
             boton.setAttribute("aria-pressed", String(this.vistaInventario === valor));
             selector.appendChild(boton);
         });
+        // E-26: exportar lo que se ve del inventario.
+        selector.appendChild(IngeriarExportacion.crearControles(
+            (formato) => IngeriarExportacion.exportarInforme(formato, this.informeInventario())));
         contenedor.appendChild(selector);
         contenedor.appendChild(this.vistaInventario === "plano" ? this.renderPlanoInventario() : this.renderInventario());
         return contenedor;
+    }
+
+    // E-26: informe del inventario con lo que se ve. En la vista de tabla se respetan el
+    // filtro de ubicación (con lo que tiene dentro) y la búsqueda; en el plano se ve todo.
+    // Una tabla por ubicación y, al final, el total de cada material.
+    informeInventario() {
+        const enTabla = this.vistaInventario !== "plano";
+        const filtro = enTabla ? this.filtroUbicacion : null;
+        const ubicaciones = filtro
+            ? [{id: filtro, ruta: this.ruta(filtro)}, ...this.ubicacionesOrdenadas(filtro)]
+            : this.ubicacionesOrdenadas();
+        const texto = enTabla ? this.busqueda.trim().toLowerCase() : "";
+        const materiales = this.inventario.materiales
+            .filter((material) => !texto || material.nombre.toLowerCase().includes(texto));
+        const visibles = new Set(materiales.map((material) => material.id));
+        const columnaMaterial = idioma.texto("inventario.columna_material");
+        const columnaCantidad = idioma.texto("inventario.cantidad");
+        const columnaUnidad = idioma.texto("inventario.columna_unidad");
+        const columnaNotas = idioma.texto("inventario.columna_notas");
+
+        const porUbicacion = [];
+        const filasPlanas = [];
+        const totales = new Map(materiales.map((material) => [material.id, 0]));
+        ubicaciones.forEach(({id, ruta}) => {
+            const filas = this.materialesEn(id)
+                .filter(({material}) => visibles.has(material.id))
+                .map(({material, cantidad}) => {
+                    totales.set(material.id, totales.get(material.id) + cantidad);
+                    filasPlanas.push([ruta, material.nombre, String(cantidad), material.unidad, material.notas || ""]);
+                    return [material.nombre, String(cantidad), material.unidad, material.notas || ""];
+                });
+            if (filas.length) {
+                porUbicacion.push({titulo: ruta, columnas: [columnaMaterial, columnaCantidad, columnaUnidad, columnaNotas],
+                    filas, clases: ["", "numero", "", ""]});
+            }
+        });
+        // Con una ubicación filtrada, solo cuenta el material que está en ella; sin filtro
+        // también sale el que no tiene existencias (total 0).
+        const filasTotales = materiales
+            .filter((material) => !filtro || totales.get(material.id) > 0)
+            .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma.local()))
+            .map((material) => [material.nombre, String(totales.get(material.id)), material.unidad]);
+        const tablaTotales = {columnas: [columnaMaterial, idioma.texto("inventario.columna_total"), columnaUnidad],
+            filas: filasTotales, clases: ["", "numero", ""]};
+
+        const titulo = filtro
+            ? idioma.texto("inventario.material_en", {ruta: this.ruta(filtro)})
+            : idioma.texto("inventario.titulo_informe");
+        return {
+            titulo,
+            subtitulo: idioma.texto(texto ? "inventario.generado_busqueda" : "exportacion.generado",
+                {fecha: idioma.fecha(new Date()), busqueda: this.busqueda.trim()}),
+            archivo: "ingeriar-inventario",
+            secciones: [
+                {titulo: idioma.texto("inventario.por_ubicacion"), vacio: idioma.texto("inventario.nada"), tablas: porUbicacion},
+                {titulo: idioma.texto("inventario.totales"), vacio: idioma.texto("inventario.nada"),
+                    tablas: filasTotales.length ? [tablaTotales] : []}
+            ],
+            datos: [
+                {titulo: idioma.texto("inventario.por_ubicacion"),
+                    columnas: [idioma.texto("inventario.columna_ubicacion"), columnaMaterial, columnaCantidad, columnaUnidad, columnaNotas],
+                    filas: filasPlanas},
+                {titulo: idioma.texto("inventario.totales"), columnas: tablaTotales.columnas, filas: filasTotales}
+            ]
+        };
     }
 
     renderPlanoInventario() {
@@ -730,7 +798,7 @@ class IngeriarInventario {
     formularioMaterial(material) {
         const {formulario, cerrar} = this.abrirModal(idioma.texto(material ? "inventario.editar_material" : "inventario.nuevo_material"));
         const nombre = this.campoTexto(formulario, idioma.texto("inventario.nombre"), material?.nombre || "", true);
-        const unidad = this.campoTexto(formulario, idioma.texto("inventario.unidad"),
+        const unidad = this.campoTexto(formulario, idioma.texto("inventario.columna_unidad"),
             // «uds» es el valor que se guarda por defecto, no un texto que se muestre traducido.
             material?.unidad || "uds", false);
         const notas = this.campoTexto(formulario, idioma.texto("inventario.notas"), material?.notas || "", false);
@@ -1236,81 +1304,41 @@ class IngeriarInventario {
     }
 
     // Documento para imprimir o guardar en PDF: qué coger agrupado por ubicación y qué comprar.
+    // E-26: se imprime directamente, sin la pestaña intermedia, con el mismo formato.
     imprimir() {
-        const ventana = window.open("", "_blank");
-        if (!ventana) {
-            alert(idioma.texto("inventario.ventana_bloqueada"));
-            return;
-        }
-        const documento = ventana.document;
-        documento.documentElement.lang = idioma.codigo;
-        documento.title = this.lista.nombre || idioma.texto("inventario.lista_material");
-        const estilo = documento.createElement("style");
-        estilo.textContent = "body{font-family:sans-serif;margin:24px;color:#222}" +
-            "h1{margin:0 0 4px}h2{margin:24px 0 8px;font-size:18px}" +
-            "table{border-collapse:collapse;width:100%;margin-bottom:8px}" +
-            "th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}" +
-            "td.numero{text-align:right;width:90px}.casilla{width:30px}" +
-            "@media print{button{display:none}}";
-        documento.head.appendChild(estilo);
-        const crear = (etiqueta, texto, padre) => {
-            const elemento = documento.createElement(etiqueta);
-            if (texto !== undefined) {
-                elemento.textContent = texto;
-            }
-            padre.appendChild(elemento);
-            return elemento;
-        };
-        const cuerpo = documento.body;
-        crear("h1", this.lista.nombre || idioma.texto("inventario.lista_material"), cuerpo);
-        crear("p", idioma.texto("inventario.generada", {fecha: idioma.fecha(new Date())}), cuerpo);
-        const boton = crear("button", idioma.texto("inventario.imprimir_pdf"), cuerpo);
-        boton.onclick = () => ventana.print();
+        const titulo = this.lista.nombre || idioma.texto("inventario.lista_material");
+        const columnas = (primera) => ["✓", primera, idioma.texto("inventario.cantidad")];
+        const clases = ["casilla", "", "numero"];
 
         // Qué coger, agrupado por ubicación para recogerlo de una vez.
         const porUbicacion = {};
         this.lista.lineas.forEach((linea) => linea.tomas.forEach((toma) => {
             if (Number(toma.cantidad) > 0) {
-                (porUbicacion[this.ruta(toma.ubicacion)] ??= []).push([linea.nombre, toma.cantidad]);
+                (porUbicacion[this.ruta(toma.ubicacion)] ??= []).push(["☐", linea.nombre, String(toma.cantidad)]);
             }
         }));
-        crear("h2", idioma.texto("inventario.hay_que_coger"), cuerpo);
-        if (Object.keys(porUbicacion).length === 0) {
-            crear("p", idioma.texto("inventario.nada"), cuerpo);
-        }
-        Object.keys(porUbicacion).sort((a, b) => a.localeCompare(b, idioma.local())).forEach((ruta) => {
-            crear("h3", ruta, cuerpo);
-            const tabla = crear("table", undefined, cuerpo);
-            const cabecera = crear("tr", undefined, tabla);
-            ["✓", idioma.texto("inventario.columna_material"), idioma.texto("inventario.cantidad")].forEach((texto) => crear("th", texto, cabecera));
-            porUbicacion[ruta].forEach(([nombre, cantidad]) => {
-                const fila = crear("tr", undefined, tabla);
-                crear("td", "☐", fila).className = "casilla";
-                crear("td", nombre, fila);
-                crear("td", String(cantidad), fila).className = "numero";
-            });
-        });
+        const coger = Object.keys(porUbicacion).sort((a, b) => a.localeCompare(b, idioma.local()))
+            .map((ruta) => ({titulo: ruta, columnas: columnas(idioma.texto("inventario.columna_material")), filas: porUbicacion[ruta], clases}));
 
         const compras = [
             ...this.lista.lineas.filter((linea) => this.aComprar(linea) > 0)
-                .map((linea) => [linea.nombre, this.aComprar(linea)]),
+                .map((linea) => ["☐", linea.nombre, String(this.aComprar(linea))]),
             ...this.lista.compras.filter((compra) => compra.nombre.trim())
-                .map((compra) => [compra.nombre, compra.cantidad])
+                .map((compra) => ["☐", compra.nombre, String(compra.cantidad)])
         ];
-        crear("h2", idioma.texto("inventario.hay_que_comprar"), cuerpo);
-        if (compras.length === 0) {
-            crear("p", idioma.texto("inventario.nada"), cuerpo);
-        } else {
-            const tabla = crear("table", undefined, cuerpo);
-            const cabecera = crear("tr", undefined, tabla);
-            ["✓", idioma.texto("inventario.que"), idioma.texto("inventario.cantidad")].forEach((texto) => crear("th", texto, cabecera));
-            compras.forEach(([nombre, cantidad]) => {
-                const fila = crear("tr", undefined, tabla);
-                crear("td", "☐", fila).className = "casilla";
-                crear("td", nombre, fila);
-                crear("td", String(cantidad), fila).className = "numero";
-            });
-        }
+
+        IngeriarExportacion.exportarInforme("imprimir", {
+            titulo,
+            subtitulo: idioma.texto("inventario.generada", {fecha: idioma.fecha(new Date())}),
+            secciones: [
+                {titulo: idioma.texto("inventario.hay_que_coger"), vacio: idioma.texto("inventario.nada"), tablas: coger},
+                {
+                    titulo: idioma.texto("inventario.hay_que_comprar"),
+                    vacio: idioma.texto("inventario.nada"),
+                    tablas: compras.length ? [{columnas: columnas(idioma.texto("inventario.que")), filas: compras, clases}] : []
+                }
+            ]
+        });
     }
 
     // ---------- Piezas de interfaz ----------

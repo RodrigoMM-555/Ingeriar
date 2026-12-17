@@ -1,3 +1,13 @@
+// Exportación de las vistas. Las tablas y el dashboard se exportan leyendo las tablas de la
+// página (exportar). El calendario, las facturas, el inventario y las listas de material
+// (E-26) no son tablas: cada vista prepara un «informe» con sus datos y lo exporta con
+// IngeriarExportacion.exportarInforme. Un informe es:
+//   {titulo, subtitulo, archivo,
+//    secciones: [{titulo, vacio, tablas: [{titulo, columnas, filas, clases}]}],
+//    datos: [{titulo, columnas, filas}]}
+// «secciones» es lo que se imprime y va al HTML; «datos», lo que va al CSV y al JSON (si no
+// está, se usan las tablas de las secciones). «clases» da una clase a cada columna del
+// documento («numero» alinea a la derecha y «casilla» es la columna de marcar).
 class IngeriarExportacion {
     constructor({contenedor = "section"}) {
         this.contenedor = typeof contenedor === "string"
@@ -59,7 +69,7 @@ class IngeriarExportacion {
             </body>
             </html>`;
 
-        this.descargar(
+        IngeriarExportacion.descargar(
             documento,
             "ingeriar-informe.html",
             "text/html;charset=utf-8"
@@ -72,7 +82,7 @@ class IngeriarExportacion {
             tablas: this.obtenerTablas()
         };
 
-        this.descargar(
+        IngeriarExportacion.descargar(
             JSON.stringify(datos, null, 4),
             "ingeriar-datos.json",
             "application/json;charset=utf-8"
@@ -91,18 +101,18 @@ class IngeriarExportacion {
             if (indice > 0) {
                 lineas.push("");
             }
-            lineas.push(this.escaparCsv(tabla.titulo));
+            lineas.push(IngeriarExportacion.escaparCsv(tabla.titulo));
             lineas.push(tabla.columnas.map((columna) =>
-                this.escaparCsv(columna)
+                IngeriarExportacion.escaparCsv(columna)
             ).join(","));
             tabla.registros.forEach((registro) => {
                 lineas.push(tabla.columnas.map((columna) =>
-                    this.escaparCsv(registro[columna])
+                    IngeriarExportacion.escaparCsv(registro[columna])
                 ).join(","));
             });
         });
 
-        this.descargar(
+        IngeriarExportacion.descargar(
             "\ufeff" + lineas.join("\r\n"),
             "ingeriar-datos.csv",
             "text/csv;charset=utf-8"
@@ -188,14 +198,14 @@ class IngeriarExportacion {
         }).join("\n");
     }
 
-    escaparCsv(valor) {
+    static escaparCsv(valor) {
         const texto = String(valor ?? "");
         return /[",\r\n]/.test(texto)
             ? `"${texto.replaceAll('"', '""')}"`
             : texto;
     }
 
-    descargar(contenido, nombre, tipo) {
+    static descargar(contenido, nombre, tipo) {
         const enlace = document.createElement("a");
         const url = URL.createObjectURL(
             new Blob([contenido], {type: tipo})
@@ -204,5 +214,154 @@ class IngeriarExportacion {
         enlace.download = nombre;
         enlace.click();
         URL.revokeObjectURL(url);
+    }
+
+    // ---------- E-26: informes hechos con datos ----------
+
+    // Selector de formato y botón, como los de las tablas. «formatos» añade otros al final
+    // (por ejemplo, el .ics del calendario): [[valor, texto], ...].
+    static crearControles(alExportar, formatos = []) {
+        const controles = document.createElement("div");
+        controles.className = "controles-exportacion";
+        const selector = document.createElement("select");
+        selector.className = "selector-exportacion";
+        selector.setAttribute("aria-label", idioma.texto("tabla.formato_exportacion"));
+        [
+            ["", idioma.texto("tabla.exportar_como")],
+            ["imprimir", idioma.texto("exportacion.imprimir_pdf")],
+            ["html", "HTML"],
+            ["csv", "CSV"],
+            ["json", "JSON"],
+            ...formatos
+        ].forEach(([valor, texto]) => {
+            const opcion = document.createElement("option");
+            opcion.value = valor;
+            opcion.textContent = texto;
+            selector.appendChild(opcion);
+        });
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "boton boton-exportar";
+        boton.textContent = idioma.texto("tabla.exportar");
+        boton.addEventListener("click", () => {
+            if (!selector.value) {
+                alert(idioma.texto("exportacion.elige_formato"));
+                return;
+            }
+            try {
+                alExportar(selector.value);
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+        controles.append(selector, boton);
+        return controles;
+    }
+
+    static exportarInforme(formato, informe) {
+        const archivo = informe.archivo || "ingeriar-informe";
+        switch (formato) {
+            case "imprimir":
+                IngeriarExportacion.imprimirDocumento(IngeriarExportacion.documentoInforme(informe));
+                break;
+            case "html":
+                IngeriarExportacion.descargar(IngeriarExportacion.documentoInforme(informe),
+                    archivo + ".html", "text/html;charset=utf-8");
+                break;
+            case "csv":
+                IngeriarExportacion.descargar(IngeriarExportacion.csvInforme(informe),
+                    archivo + ".csv", "text/csv;charset=utf-8");
+                break;
+            case "json":
+                IngeriarExportacion.descargar(JSON.stringify({
+                    generado: new Date().toISOString(),
+                    titulo: informe.titulo,
+                    tablas: IngeriarExportacion.tablasDatos(informe).map((tabla) => ({
+                        titulo: tabla.titulo,
+                        columnas: tabla.columnas,
+                        registros: tabla.filas.map((fila) => Object.fromEntries(
+                            tabla.columnas.map((columna, indice) => [columna, fila[indice] ?? ""])
+                        ))
+                    }))
+                }, null, 4), archivo + ".json", "application/json;charset=utf-8");
+                break;
+            default:
+                throw new Error(idioma.texto("exportacion.elige_formato"));
+        }
+    }
+
+    // Las tablas que van al CSV y al JSON.
+    static tablasDatos(informe) {
+        return informe.datos || informe.secciones.flatMap((seccion) => seccion.tablas
+            .map((tabla) => ({...tabla, titulo: tabla.titulo || seccion.titulo})));
+    }
+
+    static csvInforme(informe) {
+        const lineas = [];
+        IngeriarExportacion.tablasDatos(informe).forEach((tabla, indice) => {
+            if (indice > 0) {
+                lineas.push("");
+            }
+            lineas.push(IngeriarExportacion.escaparCsv(tabla.titulo));
+            lineas.push(tabla.columnas.map((columna) => IngeriarExportacion.escaparCsv(columna)).join(","));
+            tabla.filas.forEach((fila) => lineas.push(
+                tabla.columnas.map((columna, posicion) => IngeriarExportacion.escaparCsv(fila[posicion])).join(",")
+            ));
+        });
+        // BOM: así las hojas de cálculo leen bien las tildes.
+        return "\ufeff" + lineas.join("\r\n");
+    }
+
+    static escaparHtml(valor) {
+        return String(valor ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
+    // Documento para imprimir o guardar: el formato de las listas de material.
+    static documentoInforme(informe) {
+        const e = IngeriarExportacion.escaparHtml;
+        const tabla = ({titulo, columnas, filas, clases = []}) => {
+            const atributo = (posicion) => clases[posicion] ? ' class="' + e(clases[posicion]) + '"' : "";
+            return (titulo ? "<h3>" + e(titulo) + "</h3>" : "") +
+                "<table><thead><tr>" +
+                columnas.map((columna, posicion) => "<th" + atributo(posicion) + ">" + e(columna) + "</th>").join("") +
+                "</tr></thead><tbody>" +
+                filas.map((fila) => "<tr>" + fila.map((valor, posicion) =>
+                    "<td" + atributo(posicion) + ">" + e(valor) + "</td>").join("") + "</tr>").join("") +
+                "</tbody></table>";
+        };
+        const secciones = informe.secciones.map((seccion) =>
+            (seccion.titulo ? "<h2>" + e(seccion.titulo) + "</h2>" : "") +
+            (seccion.tablas.length ? seccion.tablas.map(tabla).join("") : "<p>" + e(seccion.vacio || "") + "</p>")
+        ).join("");
+        return "<!doctype html><html lang=\"" + e(idioma.codigo) + "\"><head><meta charset=\"utf-8\">" +
+            "<title>" + e(informe.titulo) + "</title><style>" +
+            "body{font-family:sans-serif;margin:24px;color:#222}" +
+            "h1{margin:0 0 4px}h2{margin:24px 0 8px;font-size:18px}h3{margin:16px 0 6px;font-size:15px}" +
+            "table{border-collapse:collapse;width:100%;margin-bottom:8px}" +
+            "th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}" +
+            ".numero{text-align:right;width:90px}.casilla{width:30px}" +
+            "tr{break-inside:avoid}" +
+            "</style></head><body><h1>" + e(informe.titulo) + "</h1>" +
+            (informe.subtitulo ? "<p>" + e(informe.subtitulo) + "</p>" : "") +
+            secciones + "</body></html>";
+    }
+
+    // Imprime el documento sin abrir otra pestaña: se carga en un marco oculto y se imprime
+    // desde ahí. En el diálogo de impresión se puede elegir «Guardar como PDF».
+    static imprimirDocumento(html) {
+        document.querySelector(".marco-impresion")?.remove();
+        const marco = document.createElement("iframe");
+        marco.className = "marco-impresion";
+        marco.setAttribute("aria-hidden", "true");
+        marco.tabIndex = -1;
+        marco.addEventListener("load", () => {
+            const ventana = marco.contentWindow;
+            ventana.addEventListener("afterprint", () => marco.remove());
+            ventana.focus();
+            ventana.print();
+        }, {once: true});
+        marco.srcdoc = html;
+        document.body.appendChild(marco);
     }
 }

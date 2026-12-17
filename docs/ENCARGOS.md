@@ -530,7 +530,17 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Decisiones del usuario (2026-12-09): sí al archivo `.ics` del calendario; las facturas se exportan sin las imágenes de
   los justificantes; el CSV lleva BOM para que las hojas de cálculo lean bien las tildes (ya lo lleva: `exportacion.js` antepone
   `\ufeff`; el informe de Claude Code del 2026-12-09 decía lo contrario por error).
-- Estado: pendiente
+- Decisiones del usuario (2026-12-17):
+  - Inventario: las listas de material ya tienen su propio documento, así que no se exportan aquí. La pestaña Inventario
+    tiene su botón para exportar **lo que se ve** (en la vista de tabla, con el filtro de ubicación y la búsqueda; en el
+    plano, todo) en Imprimir/PDF, HTML, CSV y JSON, con una tabla por ubicación y el **total de cada material**.
+  - Imprimir (listas de material y las tres vistas nuevas) va directo al diálogo de impresión, **sin la pestaña
+    intermedia**, con el mismo formato del documento de las listas. El PDF se saca con «Guardar como PDF» del navegador.
+  - Facturas: se exportan todas las que ve el usuario, una sección por ronda con el resumen por estado.
+- Pruebas: no hay pruebas automáticas nuevas porque el servidor no genera datos nuevos; los informes se hacen en el
+  cliente con los datos que ya da la API, cuyos permisos ya están probados (FAC, PRM). Probado en Chromium; pruebas
+  manuales MAN-86 a MAN-89.
+- Estado: hecho (rama `feat/E-26-exportaciones`, sin fusionar)
 
 ## E-27 · Revisión de la accesibilidad gráfica
 - Requisitos: RNF-06 usabilidad y accesibilidad. Pedido por el usuario el 2026-11-23. Prioridad baja y trabajo iterativo:
@@ -991,6 +1001,18 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   el usuario de Apache (`sudo -u www-data`).
 - Lo común con `datos-ejemplo.php` pasa a `server/pruebas/comun-ejemplo.php`.
 - Estado: fusionado en `main` el 2026-12-17 (rama `feat/E-43-datos-ejemplo-casos`)
+
+## E-44 · Elegir tabla o plano al preparar una lista de material (propuesta, sin empezar)
+- Requisitos: RF-06. Pedido por el usuario el 2026-12-17, al hablar de E-26.
+- Hoy el editor de una lista muestra el inventario solo como plano (a la izquierda) y la pestaña Inventario deja elegir
+  entre tabla y plano. Se añade el mismo selector «Tabla / Plano» al editor de la lista.
+- Propuesta para la vista de tabla de la lista: el árbol de ubicaciones para filtrar y la tabla de materiales con lo
+  que queda en cada ubicación (descontando lo que ya coge la lista) y un botón «Llevar» en cada ubicación, que pide la
+  cantidad igual que las fichas del plano (`mover`). La búsqueda filtra la tabla.
+- La vista elegida se recuerda al cambiar entre la pestaña Inventario y el editor de la lista (a confirmar).
+- Aceptación: con la vista de tabla se prepara una lista igual que con el plano, sin arrastrar; el reparto, lo que hay
+  que comprar y el documento salen iguales.
+- Estado: propuesto (no iniciado)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

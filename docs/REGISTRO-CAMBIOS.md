@@ -15,6 +15,30 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-26 · Exportación del calendario, las facturas y el inventario
+- Rama / commit: `feat/E-26-exportaciones` (sin fusionar).
+- Qué se ha hecho: el calendario, las facturas y el inventario tienen el selector «Exportar como...» con Imprimir/PDF,
+  HTML, CSV y JSON; el calendario además genera un `.ics` con los eventos del mes. Imprimir ya no abre una pestaña
+  intermedia: el documento (con el formato de las listas de material) se imprime directamente, también el de las listas.
+- Archivos creados o modificados: `public/nucleo/exportacion.js` (informes hechos con datos, controles e impresión en
+  un marco oculto), `public/nucleo/calendario.js` (exportación del mes y `.ics`), `public/nucleo/facturas.js`
+  (listado por ronda con resumen), `public/nucleo/inventario.js` (exportación de lo que se ve con totales; las listas
+  usan el documento común), `public/idiomas/es.json`, `public/estilo.css`, `public/index.html`, `login.html` e
+  `instalador.html` (versiones), `docs/ENCARGOS.md` (decisiones y E-44 propuesto), `docs/PLAN-PRUEBAS.md` y `noteas.md`.
+- Decisiones técnicas y motivo: las vistas no son tablas, así que cada una prepara un «informe» con sus datos
+  (`secciones` para imprimir y HTML, `datos` para CSV y JSON) y `IngeriarExportacion.exportarInforme` lo convierte al
+  formato. El PDF lo hace el navegador al imprimir, sin librerías. Se imprime desde un `iframe` oculto, que se quita al
+  cerrar el diálogo. El `.ics` sigue el RFC 5545 (texto escapado, líneas partidas a 75 bytes, horas locales). Las
+  facturas salen de la misma llamada que el tablero, que ya filtra por permisos, y sin imágenes.
+- Requisitos que cubre (RF/RNF): RF-03, RF-05, RF-06, RF-07.
+- Cómo probarlo (pasos): pruebas manuales MAN-86 a MAN-89. Probado en Chromium sin interfaz con los datos de E-43:
+  CSV, HTML, JSON, `.ics` e impresión de las tres vistas y de una lista, sin ventanas nuevas ni errores; un monitor
+  exporta solo sus 5 facturas.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 y 2.6 (la exportación aún no está en los requisitos
+  funcionales), y los apartados de calendario, facturas e inventario.
+- Pendiente o problemas: no hay pruebas automáticas nuevas (no hay datos nuevos del servidor). E-44 (tabla o plano al
+  preparar una lista) queda propuesto.
+
 ## 2026-12-17 · E-43 · Datos de ejemplo por casos de uso
 - Rama / commit: `feat/E-43-datos-ejemplo-casos` (sale de `feat/E-32-revision-permisos`; sin fusionar).
 - Qué se ha hecho: script que vacía los datos de la base y los archivos subidos y vuelve a cargar datos ficticios por la

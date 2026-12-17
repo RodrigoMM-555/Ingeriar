@@ -1149,6 +1149,30 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
     color:white;
 }
 
+/* E-26: barra con la exportación encima del calendario y acciones de la cabecera de facturas */
+.barra-exportacion{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:12px;
+}
+
+.acciones-cabecera{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+/* E-26: marco oculto desde el que se imprimen los documentos (sin abrir otra pestaña) */
+.marco-impresion{
+    position:fixed;
+    right:0;
+    bottom:0;
+    width:0;
+    height:0;
+    border:0;
+}
+
 
 table{
     width:100%;
@@ -3572,8 +3596,14 @@ tr.fila-baja td{
 
 .selector-vista-inventario{
     display:flex;
+    flex-wrap:wrap;
     gap:8px;
     margin-bottom:12px;
+}
+
+/* E-26: la exportación del inventario, a la derecha de los botones de vista */
+.selector-vista-inventario .controles-exportacion{
+    margin-left:auto;
 }
 
 .plano-inventario{

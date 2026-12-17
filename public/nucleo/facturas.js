@@ -32,15 +32,20 @@ class IngeriarFacturas {
         titulo.textContent = this.datos.ronda_actual
             ? idioma.texto("facturas.con_ronda", {titulo: textoTitulo, ronda: this.datos.ronda_actual})
             : textoTitulo;
-        cabecera.appendChild(titulo);
+        // E-26: exportar el listado (sin las imágenes) y, si puede, crear una factura.
+        const acciones = document.createElement("div");
+        acciones.className = "acciones-cabecera";
+        acciones.appendChild(IngeriarExportacion.crearControles(
+            (formato) => IngeriarExportacion.exportarInforme(formato, this.informeFacturas(textoTitulo))));
         if (this.datos.permisos.subir || this.datos.permisos.gestionar_todas) {
             const nueva = document.createElement("button");
             nueva.type = "button";
             nueva.className = "boton boton-crear";
             nueva.textContent = idioma.texto("facturas.nueva");
             nueva.onclick = () => this.mostrarFormulario(null);
-            cabecera.appendChild(nueva);
+            acciones.appendChild(nueva);
         }
+        cabecera.append(titulo, acciones);
         seccion.appendChild(cabecera);
 
         // E-33: el tablero muestra la ronda actual (por la fecha de compra). Las facturas de
@@ -69,6 +74,59 @@ class IngeriarFacturas {
             plegable.append(resumen, this.crearTablero(facturas, ronda));
             seccion.appendChild(plegable);
         });
+    }
+
+    // E-26: listado de las facturas que ve el usuario (el servidor ya las filtra por sus
+    // permisos), sin las imágenes. Una sección por ronda, de la actual a la más antigua,
+    // con el total de cada estado.
+    informeFacturas(titulo) {
+        const columnas = ["fecha", "numero", "cif", "concepto", "categoria", "responsable", "estado", "importe"]
+            .map((columna) => idioma.texto("facturas.columna_informe_" + columna));
+        const importe = (valor) => idioma.numero(valor, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        const fila = (factura) => [
+            this.formatearFecha(factura.fecha_compra),
+            factura.numero_fact ?? "",
+            factura.CIF_prov || "",
+            factura.concepto || "",
+            this.nombreCategoria(factura.categoria),
+            factura.responsable_nombre || "",
+            idioma.texto("facturas.estado_" + factura.estado),
+            importe(factura.precio)
+        ];
+        const ordenadas = [...this.datos.facturas].sort((a, b) =>
+            String(b.ronda || "").localeCompare(String(a.ronda || "")) ||
+            String(a.fecha_compra || "").localeCompare(String(b.fecha_compra || "")));
+        const rondas = [...new Set(ordenadas.map((factura) => factura.ronda || ""))];
+        const secciones = rondas.map((ronda) => {
+            const facturas = ordenadas.filter((factura) => (factura.ronda || "") === ronda);
+            const resumen = this.columnas.map(({estado}) => {
+                const deEstado = facturas.filter((factura) => factura.estado === estado);
+                return [idioma.texto("facturas.columna_" + estado), String(deEstado.length),
+                    importe(deEstado.reduce((suma, factura) => suma + Number(factura.precio), 0))];
+            });
+            resumen.push([idioma.texto("facturas.total"), String(facturas.length),
+                importe(facturas.reduce((suma, factura) => suma + Number(factura.precio), 0))]);
+            return {
+                titulo: ronda ? idioma.texto("facturas.ronda", {ronda}) : idioma.texto("facturas.sin_ronda"),
+                tablas: [
+                    {titulo: "", columnas, filas: facturas.map(fila), clases: ["", "", "", "", "", "", "", "numero"]},
+                    {titulo: idioma.texto("facturas.resumen"), columnas: [idioma.texto("facturas.columna_informe_estado"),
+                        idioma.texto("facturas.columna_informe_cuantas"), idioma.texto("facturas.columna_informe_importe")],
+                    filas: resumen, clases: ["", "numero", "numero"]}
+                ]
+            };
+        });
+        return {
+            titulo,
+            subtitulo: idioma.texto("exportacion.generado", {fecha: idioma.fecha(new Date())}),
+            archivo: "ingeriar-facturas",
+            secciones: secciones.length ? secciones : [{vacio: idioma.texto("facturas.ninguna"), tablas: []}],
+            datos: [{
+                titulo,
+                columnas: [idioma.texto("facturas.columna_informe_ronda"), ...columnas],
+                filas: ordenadas.map((factura) => [factura.ronda || "", ...fila(factura)])
+            }]
+        };
     }
 
     textoFacturas(numero) {
