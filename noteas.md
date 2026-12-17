@@ -681,9 +681,6 @@ con el resumen por estado; el CSV y el JSON llevan una fila por factura con su r
   está en el inventario sale en «Hay que comprar». La lista no descuenta del inventario y
   genera un documento para imprimir agrupado por ubicación (desde E-26 se imprime
   directamente, sin pestaña intermedia). Las listas se guardan como plantilla y se reutilizan.
-- **Editor de una lista** (E-44): «Lo que hay» se ve en tabla o en plano, como la pestaña
-  Inventario y con la misma vista elegida. En la tabla, el árbol (sin botones de edición)
-  filtra por ubicación y cada ubicación tiene lo que queda después de la lista y «→» (`mover`).
 - **Exportar** (E-26): lo que se ve del inventario (en la tabla, con el filtro de ubicación
   y la búsqueda; en el plano, todo), una tabla por ubicación y el total de cada material.
 
@@ -901,11 +898,6 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
-
-### 2026-12-17 (E-44 tabla o plano en el editor de listas)
-
-- El panel «Lo que hay» del editor de una lista se puede ver en tabla (árbol para filtrar y
-  «→» en cada ubicación) o en plano, como la pestaña Inventario.
 
 ### 2026-12-17 (E-26 exportación del calendario, las facturas y el inventario)
 

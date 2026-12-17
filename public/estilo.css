@@ -3850,57 +3850,6 @@ tr.fila-baja td{
     grid-template-columns:repeat(2,minmax(0,1fr));
 }
 
-/* E-44: «Lo que hay» del editor de una lista, con su selector de tabla o plano */
-.cabecera-disponible{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-}
-
-.cabecera-disponible h3{
-    margin:0;
-}
-
-.cabecera-disponible .selector-vista-inventario{
-    margin-bottom:0;
-}
-
-.arbol-lista{
-    display:grid;
-    justify-items:start;
-    gap:6px;
-    max-height:260px;
-    overflow:auto;
-}
-
-.arbol-lista > .arbol-ubicaciones{
-    justify-self:stretch;
-    padding-left:0;
-}
-
-.subtitulo-disponible{
-    margin:0;
-    font-weight:bold;
-}
-
-/* Una fila por ubicación: ruta, lo que queda y «→», en columnas alineadas */
-.existencias-lista{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) 3em 2em;
-    align-items:center;
-    gap:4px 8px;
-}
-
-.cantidad-existencia{
-    text-align:right;
-}
-
-.existencias-lista .agotada{
-    opacity:0.35;
-}
-
 .panel-inventario{
     display:grid;
     gap:10px;

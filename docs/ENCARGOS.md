@@ -1002,22 +1002,17 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Lo común con `datos-ejemplo.php` pasa a `server/pruebas/comun-ejemplo.php`.
 - Estado: fusionado en `main` el 2026-12-17 (rama `feat/E-43-datos-ejemplo-casos`)
 
-## E-44 · Elegir tabla o plano al preparar una lista de material
+## E-44 · Elegir tabla o plano al preparar una lista de material (propuesta, sin empezar)
 - Requisitos: RF-06. Pedido por el usuario el 2026-12-17, al hablar de E-26.
 - Hoy el editor de una lista muestra el inventario solo como plano (a la izquierda) y la pestaña Inventario deja elegir
   entre tabla y plano. Se añade el mismo selector «Tabla / Plano» al editor de la lista.
 - Propuesta para la vista de tabla de la lista: el árbol de ubicaciones para filtrar y la tabla de materiales con lo
   que queda en cada ubicación (descontando lo que ya coge la lista) y un botón «Llevar» en cada ubicación, que pide la
   cantidad igual que las fichas del plano (`mover`). La búsqueda filtra la tabla.
-- La vista elegida se recuerda al cambiar entre la pestaña Inventario y el editor de la lista. El usuario aprueba la
-  propuesta el 2026-12-17.
-- Hecho: el árbol del editor solo filtra (sin añadir, renombrar ni borrar ubicaciones); la tabla tiene Material, Queda
-  y Dónde está (una fila por ubicación con lo que queda y «→»; agotada, atenuada y sin botón). Como la pestaña
-  Inventario se abre en tabla (decisión del 2026-12-10), el editor de una lista también se abre en tabla, salvo que se
-  haya elegido el plano.
+- La vista elegida se recuerda al cambiar entre la pestaña Inventario y el editor de la lista (a confirmar).
 - Aceptación: con la vista de tabla se prepara una lista igual que con el plano, sin arrastrar; el reparto, lo que hay
   que comprar y el documento salen iguales.
-- Estado: hecho (rama `feat/E-44-lista-tabla-plano`, sale de `feat/E-26-exportaciones`; sin fusionar)
+- Estado: propuesto (no iniciado)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
