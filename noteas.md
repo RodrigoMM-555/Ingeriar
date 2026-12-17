@@ -860,6 +860,11 @@ Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
 
 ## 21. Diario de cambios
 
+### 2026-12-17 (E-32 paso 1, revisión de permisos)
+
+- Nueva `docs/PERMISOS.md`: quién puede ver, crear, editar, borrar, entregar y revisar cada cosa, sacado del código,
+  con las observaciones para decidir qué cambiar. Sin cambios de código.
+
 ### 2026-12-17 (E-40 campos obligatorios)
 
 - Los campos obligatorios llevan asterisco (CSS con `:has(:required)`, a partir del `required` que ya llega de la base de

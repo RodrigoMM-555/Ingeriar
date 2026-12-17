@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-32 (paso 1) · Tabla de quién puede ver, editar, borrar y responder cada cosa
+- Rama / commit: `feat/E-32-revision-permisos`.
+- Qué se ha hecho: tabla por entidad y por acción sacada del código (no de la documentación): permiso que exige cada
+  ruta del servidor, qué cargos lo tienen hoy y las reglas que no son permisos (solo sus educandos, plazos, estados).
+  No se ha cambiado código.
+- Archivos creados o modificados: `docs/PERMISOS.md` (nuevo), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: la tabla recoge solo lo que comprueba el servidor (la interfaz solo oculta botones).
+  Al final van 12 observaciones para el paso 2; la más importante es que `configuracion.gestionar` puede escribir
+  `roles_permisos` y `usuarios_roles` por la API genérica y saltarse `roles.gestionar`.
+- Requisitos que cubre (RF/RNF): RF-01, RNF-03.
+- Cómo probarlo (pasos): leer `docs/PERMISOS.md` y contrastar cada fila con la ruta indicada.
+- Impacto en la memoria (apartados que habría que revisar): seguridad y control de acceso (roles y permisos); se
+  puede incluir la tabla del apartado 0 y un resumen por entidad.
+- Pendiente o problemas: paso 2 (el usuario marca qué cambiar) y paso 3 (aplicarlo con migración y pruebas).
+
 ## 2026-12-17 · E-40 · Marcar en los formularios qué campos son obligatorios
 - Rama / commit: `feat/E-40-campos-obligatorios` (sale de `feat/E-28-circulares-prerrellenadas`: fusionar E-28 antes).
 - Qué se ha hecho: los campos obligatorios llevan un asterisco rojo tras su etiqueta y los formularios con alguno

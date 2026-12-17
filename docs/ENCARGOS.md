@@ -699,7 +699,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   demás puntos de entrada) con su migración, y ajustar la interfaz.
 - Aceptación: la tabla queda en `docs/` y coincide con el código; cada cambio decidido tiene su prueba automática
   (incluido un 403 para quien ya no puede hacer algo).
-- Estado: pendiente
+- Paso 1 hecho el 2026-12-17 (rama `feat/E-32-revision-permisos`): tabla en `docs/PERMISOS.md`, con 12 observaciones
+  para que el usuario decida en el paso 2.
+- Estado: en curso (paso 1 hecho; falta que el usuario marque los cambios)
 
 ## E-33 · Facturas por ronda y borrado de las facturas vencidas
 - Requisitos: RF-05, RF-04, RNF-03. Pedido por el usuario el 2026-12-09. **Amplía E-05, E-16 y E-17.**
