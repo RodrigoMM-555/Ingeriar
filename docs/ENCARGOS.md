@@ -978,6 +978,20 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité sin cargos adicionales ve lo mismo que un tutor; pruebas automáticas de cada regla.
 - Estado: propuesto (no iniciado)
 
+## E-43 · Datos de ejemplo por casos de uso
+- Requisitos: RNF de pruebas (datos ficticios para comprobar la aplicación). Pedido por el usuario el 2026-12-17, para
+  limpiar la base de datos local y probar los permisos de E-32 con cuentas fáciles de recordar.
+- Script `server/pruebas/reiniciar-ejemplo.php`: vacía las tablas de datos (no los roles, permisos ni la configuración) y
+  los archivos subidos de `storage/` (no la biblioteca ni el logo), y vuelve a cargar datos ficticios por la API con
+  usuarios «Usuario N» «Apellido N» (`usuarioN@ingeriar.test`, contraseña `demo-N`).
+- Los casos de uso están en los primeros usuarios: 1 administrador, 2 monitor, 3 monitor con tesorería, 4 tutor con hijos
+  en todas las secciones menos Rutas (con algo pendiente en cada uno), 5 tutor con todo en orden, 6 tutor con dos hijos
+  dados de baja (uno con los datos vencidos), 7 tutor con tesorería, 8 monitor con facturas (para probar a borrarlo).
+- Antes de borrar nada comprueba que puede borrar todo lo de `storage/`; si no, sale sin tocar nada. Por eso se lanza con
+  el usuario de Apache (`sudo -u www-data`).
+- Lo común con `datos-ejemplo.php` pasa a `server/pruebas/comun-ejemplo.php`.
+- Estado: hecho (sin fusionar)
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el
