@@ -540,7 +540,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Pruebas: no hay pruebas automáticas nuevas porque el servidor no genera datos nuevos; los informes se hacen en el
   cliente con los datos que ya da la API, cuyos permisos ya están probados (FAC, PRM). Probado en Chromium; pruebas
   manuales MAN-86 a MAN-89.
-- Estado: hecho (rama `feat/E-26-exportaciones`, sin fusionar)
+- Estado: fusionado en `main` el 2026-12-17 (rama `feat/E-26-exportaciones`)
 
 ## E-27 · Revisión de la accesibilidad gráfica
 - Requisitos: RNF-06 usabilidad y accesibilidad. Pedido por el usuario el 2026-11-23. Prioridad baja y trabajo iterativo:
