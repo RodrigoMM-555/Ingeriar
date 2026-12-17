@@ -15,6 +15,25 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-17 · E-44 · Elegir tabla o plano al preparar una lista de material
+- Rama / commit: `feat/E-44-lista-tabla-plano` (sale de `feat/E-26-exportaciones`; sin fusionar).
+- Qué se ha hecho: el panel «Lo que hay» del editor de una lista tiene los botones «Tabla / Plano», como la pestaña
+  Inventario. En la tabla, el árbol filtra por ubicación, la búsqueda por nombre y cada ubicación tiene lo que queda
+  después de la lista y «→» para añadir el material, igual que las fichas del plano.
+- Archivos creados o modificados: `public/nucleo/inventario.js` (`selectorVista`, `crearArbol` con o sin acciones,
+  `renderDisponible` y `crearTablaDisponible`), `public/idiomas/es.json`, `public/estilo.css`, `public/index.html`,
+  `login.html` e `instalador.html` (versiones), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md` y `noteas.md`.
+- Decisiones técnicas y motivo: la vista (`vistaInventario`) y el filtro de ubicación son los mismos en la pestaña y en
+  el editor, así se recuerdan al pasar de uno a otro. «→» llama a `mover`, el mismo que el plano, así que el reparto,
+  las ubicaciones preferidas y lo que hay que comprar no cambian. Las filas de cada ubicación son una rejilla de tres
+  columnas para que la ruta, la cantidad y el botón queden alineados.
+- Requisitos que cubre (RF/RNF): RF-06.
+- Cómo probarlo (pasos): MAN-90. Probado en Chromium sin interfaz: filtrar por «Balda Tropa», buscar, añadir «Balón»
+  con «→» (entra en la lista con esa ubicación como preferida y su fila queda a 0, atenuada y sin botón), pasar a plano
+  y volver a la pestaña Inventario, que recuerda el plano. Sin errores en la consola.
+- Impacto en la memoria (apartados que habría que revisar): inventario y listas de material (RF-06).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-17 · E-26 · Exportación del calendario, las facturas y el inventario
 - Rama / commit: `feat/E-26-exportaciones` (sin fusionar).
 - Qué se ha hecho: el calendario, las facturas y el inventario tienen el selector «Exportar como...» con Imprimir/PDF,

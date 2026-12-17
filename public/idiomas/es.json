@@ -602,6 +602,8 @@
         "volver": "Volver",
         "salir_sin_guardar": "Hay cambios sin guardar. ¿Volver igualmente?",
         "lo_que_hay": "Lo que hay",
+        "ayuda_disponible_tabla": "Pulsa «→» en una ubicación para añadir el material a la lista: se cogerá primero de esa ubicación. Pulsa una ubicación del árbol para ver solo su material. Las cifras son lo que queda después de la lista.",
+        "columna_queda": "Queda",
         "ayuda_disponible": "Arrastra una ficha a la derecha o pulsa «→» para añadirla: el material se cogerá primero de esa ubicación. Las cifras son lo que queda después de la lista.",
         "lo_que_necesitamos": "Lo que necesitamos",
         "lista_vacia": "Todavía no hay nada. Arrastra material del plano o escríbelo arriba.",
