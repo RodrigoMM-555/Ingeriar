@@ -913,6 +913,7 @@ crean a 5, 9 y 17 días vista.
 
 - «Exportar» abre una ventana con la vista previa de cada formato; se descarga o imprime
   solo al confirmar, y exactamente lo que se ha visto. Las listas de material siguen directas.
+- En el HTML exportado del dashboard los bloques salen enteros, sin desplazamiento propio.
 
 ### 2026-12-21 (E-38 baja y borrado de educandos)
 

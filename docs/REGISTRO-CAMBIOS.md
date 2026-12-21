@@ -27,7 +27,9 @@ Añadir las entradas nuevas arriba. Formato:
   impresión se hace desde el mismo `iframe` de la vista previa, con las reglas `@media print` de `estilo.css` aplicadas siempre,
   así lo que se ve es lo que sale en papel; el resultado impreso es igual que antes (comparado en PDF). Las listas de material se
   imprimen directas (decisión del usuario). El HTML exportado conserva el color del grupo. Se corrige de paso que el CSV y el JSON
-  de las gráficas de asistencia perdían el nombre de la sección (celda `th`) y corrían los valores una columna.
+  de las gráficas de asistencia perdían el nombre de la sección (celda `th`) y corrían los valores una columna. En el HTML
+  exportado la página crece hacia abajo como al imprimir: los bloques del dashboard ya no se reparten el alto de la ventana con
+  desplazamiento propio (petición del usuario).
 - Requisitos que cubre (RF/RNF): RF-07, RNF-06.
 - Cómo probarlo (pasos): en cualquier vista con «Exportar como...», elegir un formato y pulsar «Exportar»; «Cancelar» o Escape no
   descargan nada; «Exportar» descarga lo mismo que se ve. Casos MAN-95 a MAN-98. Recorrido automatizado en Chromium con las siete

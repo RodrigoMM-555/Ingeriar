@@ -22,6 +22,12 @@ class IngeriarExportacion {
     // En papel los márgenes los pone la página (@page); en la vista previa se imitan.
     static MARGEN_VISTA_PREVIA = "@media screen{body{padding:15mm 12mm}}";
 
+    // En el HTML exportado la página crece hacia abajo, como al imprimir. Sin esto, cada
+    // <section> (los bloques del dashboard) se lleva el «flex:1» y el desplazamiento de la
+    // vista principal: se reparten el alto de la ventana y hay que desplazarse dentro.
+    static FLUJO_HTML = "html,body{height:auto}main{margin:20px;flex-direction:column}" +
+        "main section{flex:none;overflow:visible}";
+
     constructor({contenedor = "section"}) {
         this.contenedor = typeof contenedor === "string"
             ? document.querySelector(contenedor)
@@ -87,10 +93,7 @@ class IngeriarExportacion {
                 <meta charset="utf-8">
                 <title>${e(paraImprimir ? document.title : idioma.texto("exportacion.titulo_informe"))}</title>
                 <style>${this.obtenerEstilos(paraImprimir)}
-                    ${paraImprimir ? IngeriarExportacion.MARGEN_VISTA_PREVIA : `main{
-                        margin: 20px;
-                        flex-direction: column;
-                    }`}
+                    ${paraImprimir ? IngeriarExportacion.MARGEN_VISTA_PREVIA : IngeriarExportacion.FLUJO_HTML}
                 </style>
             </head>
             <body>
