@@ -783,7 +783,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Orden (decisión del usuario, 2026-12-14): antes de E-26, para que el calendario, las facturas y el inventario nazcan con vista previa.
 - Las listas de material del inventario se imprimen directamente, sin vista previa: solo tienen una forma de imprimirse
   (confirmado por el usuario el 2026-12-21).
-- Estado: hecho (rama `feat/E-35-vista-previa`, sin fusionar)
+- Estado: fusionado (rama `feat/E-35-vista-previa`)
 
 ## E-36 · Aplicación en varios idiomas (castellano, valenciano e inglés)
 - Requisitos: RNF-06, RNF-05, RF-07 (configuración). Pedido por el usuario el 2026-12-14. Apartados de la memoria afectados:
