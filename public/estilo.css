@@ -376,6 +376,7 @@ header div{
 }
 
 .sesion-actual{
+    position:relative;
     align-items:center;
     gap:10px;
     font-size:14px;
@@ -392,6 +393,7 @@ header div{
 }
 
 .avatar-usuario{
+    flex:none;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -428,26 +430,84 @@ header div{
     text-transform:capitalize;
 }
 
-.sesion-actual button{
-    margin-left:6px;
+/* E-45: el avatar y el nombre forman un botón que abre el menú del usuario */
+.boton-usuario{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:4px 12px 4px 4px;
     border:1px solid rgba(255,255,255,.55);
-    border-radius:8px;
-    padding:8px 13px;
+    border-radius:999px;
     color:white;
     background:rgba(255,255,255,.1);
+    font:inherit;
     cursor:pointer;
-    transition:background .15s, transform .15s;
+    transition:background .15s;
 }
 
-/* E-27: igual que el resto de botones, crece y cambia de color (sin moverse) */
-.sesion-actual button:hover{
+.boton-usuario:hover,
+.boton-usuario[aria-expanded="true"]{
     background:rgba(255,255,255,.25);
-    transform:scale(1.05);
 }
 
-.sesion-actual button:focus-visible{
+.boton-usuario:focus-visible{
     outline:3px solid rgba(255,255,255,.7);
     outline-offset:2px;
+}
+
+.flecha-menu-usuario{
+    font-size:12px;
+    transition:transform .15s;
+}
+
+.boton-usuario[aria-expanded="true"] .flecha-menu-usuario{
+    transform:rotate(180deg);
+}
+
+.menu-usuario{
+    position:absolute;
+    top:calc(100% + 8px);
+    right:0;
+    z-index:60;
+    display:flex;
+    flex-direction:column;
+    min-width:220px;
+    padding:6px;
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    background:var(--color_superficie);
+    box-shadow:var(--sombra);
+}
+
+.menu-usuario[hidden]{
+    display:none;
+}
+
+.menu-usuario a,
+.menu-usuario button{
+    display:block;
+    width:100%;
+    padding:9px 12px;
+    border:0;
+    border-radius:6px;
+    color:var(--color_texto);
+    background:none;
+    font:inherit;
+    font-size:14px;
+    text-align:left;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.menu-usuario a:hover,
+.menu-usuario button:hover{
+    background:color-mix(in srgb, var(--color_corporativo) 12%, var(--color_superficie));
+}
+
+.menu-usuario a:focus-visible,
+.menu-usuario button:focus-visible{
+    outline:2px solid var(--color_corporativo);
+    outline-offset:-2px;
 }
 
 @media (max-width:600px){
@@ -455,8 +515,8 @@ header div{
         display:none;
     }
 
-    .sesion-actual button{
-        margin-left:0;
+    .boton-usuario{
+        padding-right:10px;
     }
 }
 
@@ -1573,7 +1633,6 @@ table tbody tr td *{
 
     .boton:hover:not(:disabled),
     .boton:active:not(:disabled),
-    .sesion-actual button:hover,
     .botonConfiguracion:hover{
         transform:none;
     }
@@ -2767,12 +2826,6 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .pendientes-politica{
     margin-bottom:12px;
-}
-
-.enlace-privacidad{
-    margin-left:6px;
-    color:white;
-    font-size:13px;
 }
 
 .enlace-politica{

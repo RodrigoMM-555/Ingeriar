@@ -1040,6 +1040,26 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   está en `13acbdc`.
 - Estado: descartado
 
+## E-45 · Menú del usuario en la cabecera
+- Requisitos: RNF-06 (usabilidad), RNF-03 (la política sigue a mano). Pedido por el usuario el 2026-12-21: el enlace
+  «Política de privacidad» de la cabecera (E-37) ocupaba bastante y no le gustaba su sitio.
+- El avatar y el nombre pasan a ser un botón que despliega un menú con «Política de privacidad» y «Salir» (elegido por
+  el usuario frente al pie del menú lateral o un pie de página).
+- Se cierra con Escape (el foco vuelve al botón), con un clic fuera o al salir con el tabulador. En el móvil solo se ve el
+  avatar y el botón se nombra con `aria-label`. El enlace de la pantalla de acceso no cambia.
+- Aceptación: la cabecera solo muestra el nombre; el menú se usa con ratón y teclado y se lee en modo oscuro.
+- Estado: hecho (rama `feat/E-45-menu-usuario`, sin fusionar)
+
+## E-46 · Exportar el calendario por trimestre del curso
+- Requisitos: RF-03, RF-07. Pedido por el usuario el 2026-12-21. Amplía la exportación del calendario (E-26, E-35).
+- Junto a «Exportar como...» del calendario, un selector de periodo: «Mes que se ve» o «Trimestre». El trimestre es el del
+  mes que se ve, por trimestres del curso (elegido por el usuario): 1.º septiembre-diciembre, 2.º enero-marzo, 3.º
+  abril-junio y verano julio-agosto.
+- Imprimir y HTML: los meses uno detrás de otro (al imprimir, cada mes en su página). CSV, JSON y `.ics`: todos los
+  eventos de esos meses, cada uno una sola vez. Todo con la vista previa de E-35. El calendario de pantalla no cambia; sin
+  cambios en el servidor ni en los permisos.
+- Estado: pendiente
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el

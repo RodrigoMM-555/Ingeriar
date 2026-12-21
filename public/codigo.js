@@ -349,6 +349,9 @@ function iniciarAplicacion() {
                 utilidades.nombreCargos(usuarioActual);
             document.querySelector("#avatar-usuario").textContent =
                 (usuarioActual.nombre || "?").charAt(0).toUpperCase();
+            // En el móvil solo se ve el avatar: el nombre del botón lo da aria-label.
+            document.querySelector("#boton-usuario").setAttribute("aria-label",
+                idioma.texto("cabecera.menu_usuario", {nombre: nombreCompleto}));
             const promesaConfiguracion = configuracion.cargar();
             cargarModulos();
             cargarEntidades(promesaConfiguracion);
@@ -366,4 +369,47 @@ function iniciarAplicacion() {
         });
 }
 
+// E-45: menú del usuario (política de privacidad y salir). Se abre con el botón del nombre y
+// se cierra con Escape (el foco vuelve al botón), con un clic fuera o al salir de él con el
+// tabulador.
+function prepararMenuUsuario() {
+    const boton = document.querySelector("#boton-usuario");
+    const menu = document.querySelector("#menu-usuario");
+    const cerrar = (devolverFoco) => {
+        if (menu.hidden) {
+            return;
+        }
+        menu.hidden = true;
+        boton.setAttribute("aria-expanded", "false");
+        if (devolverFoco) {
+            boton.focus();
+        }
+    };
+    boton.addEventListener("click", () => {
+        if (!menu.hidden) {
+            cerrar(false);
+            return;
+        }
+        menu.hidden = false;
+        boton.setAttribute("aria-expanded", "true");
+        menu.querySelector("a, button").focus();
+    });
+    document.addEventListener("click", (evento) => {
+        if (!evento.target.closest(".sesion-actual")) {
+            cerrar(false);
+        }
+    });
+    document.addEventListener("keydown", (evento) => {
+        if (evento.key === "Escape" && !menu.hidden) {
+            cerrar(true);
+        }
+    });
+    menu.addEventListener("focusout", (evento) => {
+        if (evento.relatedTarget && !evento.relatedTarget.closest(".sesion-actual")) {
+            cerrar(false);
+        }
+    });
+}
+
+prepararMenuUsuario();
 iniciarAplicacion();
