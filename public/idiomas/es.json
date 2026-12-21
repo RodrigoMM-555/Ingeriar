@@ -233,7 +233,8 @@
         "titulo_informe": "Informe de Ingeriar",
         "imprimir_pdf": "Imprimir o PDF",
         "generado": "Generado el {fecha}.",
-        "tabla": "Tabla"
+        "tabla": "Tabla",
+        "vista_previa": "Vista previa"
     },
     "dashboard": {
         "evento_no_encontrado": "No se encuentra el evento.",

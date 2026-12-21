@@ -12,7 +12,16 @@
 // (el calendario exporta así su rejilla).
 // Las tablas iguales (mismas columnas) de un mismo documento se exportan con los mismos
 // anchos de columna (normalizarTablas), para que se lean más cómodas.
+//
+// E-35: nada se descarga ni se imprime sin ver antes su vista previa. Cada formato genera una
+// sola vez su «salida» y la ventana la enseña y, al confirmar, exporta esa misma salida:
+//   {imprimir, contenido, nombre, mime, documento | tablas | texto}
+// «contenido» es lo que se descarga; según el formato, se enseña el documento (imprimir y
+// HTML), las tablas (CSV e .ics) o el texto (JSON).
 class IngeriarExportacion {
+    // En papel los márgenes los pone la página (@page); en la vista previa se imitan.
+    static MARGEN_VISTA_PREVIA = "@media screen{body{padding:15mm 12mm}}";
+
     constructor({contenedor = "section"}) {
         this.contenedor = typeof contenedor === "string"
             ? document.querySelector(contenedor)
@@ -20,19 +29,34 @@ class IngeriarExportacion {
     }
 
     exportar(formato) {
+        IngeriarExportacion.mostrarVistaPrevia(this.generar(formato));
+    }
+
+    // La salida de la vista en un formato, sin descargar ni imprimir nada.
+    generar(formato) {
         switch (formato) {
-            case "imprimir":
-                this.imprimir();
-                break;
+            case "imprimir": {
+                const documento = this.documentoVista(true);
+                return {imprimir: true, documento, contenido: documento};
+            }
             case "html":
-                this.exportarHtml();
-                break;
+                return IngeriarExportacion.salidaHtml(this.documentoVista(false), "ingeriar-informe");
             case "json":
-                this.exportarJson();
-                break;
-            case "csv":
-                this.exportarCsv();
-                break;
+                return IngeriarExportacion.salidaJson({
+                    generado: new Date().toISOString(),
+                    tablas: this.obtenerTablas()
+                }, "ingeriar-datos");
+            case "csv": {
+                const tablas = this.obtenerTablas();
+                if (!tablas.length) {
+                    throw new Error(idioma.texto("exportacion.sin_tablas"));
+                }
+                return IngeriarExportacion.salidaCsv(tablas.map((tabla) => ({
+                    titulo: tabla.titulo,
+                    columnas: tabla.columnas,
+                    filas: tabla.registros.map((registro) => tabla.columnas.map((columna) => registro[columna]))
+                })), "ingeriar-datos");
+            }
             default:
                 throw new Error(idioma.texto("exportacion.elige_formato"));
         }
@@ -48,84 +72,35 @@ class IngeriarExportacion {
         });
     }
 
-    // Las tablas se igualan solo mientras se imprime; después se quitan las filas de medida.
-    imprimir() {
-        IngeriarExportacion.normalizarTablas(this.contenedor);
-        window.addEventListener("afterprint", () => this.contenedor.querySelectorAll(".fila-medida")
-            .forEach((fila) => fila.remove()), {once: true});
-        window.print();
-    }
-
-    exportarHtml() {
+    // Documento con el contenido de la vista y los estilos de la aplicación. Para imprimir se
+    // aplican siempre las reglas «@media print» de estilo.css, así la vista previa es igual que
+    // el papel, y se conserva la <section> de la vista, de la que dependen algunos estilos.
+    documentoVista(paraImprimir) {
+        const e = IngeriarExportacion.escaparHtml;
         const contenido = this.crearContenidoExportable();
         IngeriarExportacion.normalizarTablas(contenido);
-        const documento = `<!doctype html>
-            <html lang="${idioma.codigo}">
+        // El color del grupo está en el atributo style de <html>.
+        const raiz = `<html lang="${e(idioma.codigo)}" style="${e(document.documentElement.style.cssText)}">`;
+        return `<!doctype html>
+            ${raiz}
             <head>
                 <meta charset="utf-8">
-                <title>${idioma.texto("exportacion.titulo_informe")}</title>
-                <style>${this.obtenerEstilos()}
-                    main{
+                <title>${e(paraImprimir ? document.title : idioma.texto("exportacion.titulo_informe"))}</title>
+                <style>${this.obtenerEstilos(paraImprimir)}
+                    ${paraImprimir ? IngeriarExportacion.MARGEN_VISTA_PREVIA : `main{
                         margin: 20px;
                         flex-direction: column;
-                    }
+                    }`}
                 </style>
             </head>
             <body>
                 <main class="informe-exportado">
-                    ${contenido.innerHTML}
+                    ${paraImprimir
+                        ? `<section class="${e(this.contenedor.className)}">${contenido.innerHTML}</section>`
+                        : contenido.innerHTML}
                 </main>
             </body>
             </html>`;
-
-        IngeriarExportacion.descargar(
-            documento,
-            "ingeriar-informe.html",
-            "text/html;charset=utf-8"
-        );
-    }
-
-    exportarJson() {
-        const datos = {
-            generado: new Date().toISOString(),
-            tablas: this.obtenerTablas()
-        };
-
-        IngeriarExportacion.descargar(
-            JSON.stringify(datos, null, 4),
-            "ingeriar-datos.json",
-            "application/json;charset=utf-8"
-        );
-    }
-
-    exportarCsv() {
-        const tablas = this.obtenerTablas();
-
-        if (!tablas.length) {
-            throw new Error(idioma.texto("exportacion.sin_tablas"));
-        }
-
-        const lineas = [];
-        tablas.forEach((tabla, indice) => {
-            if (indice > 0) {
-                lineas.push("");
-            }
-            lineas.push(IngeriarExportacion.escaparCsv(tabla.titulo));
-            lineas.push(tabla.columnas.map((columna) =>
-                IngeriarExportacion.escaparCsv(columna)
-            ).join(","));
-            tabla.registros.forEach((registro) => {
-                lineas.push(tabla.columnas.map((columna) =>
-                    IngeriarExportacion.escaparCsv(registro[columna])
-                ).join(","));
-            });
-        });
-
-        IngeriarExportacion.descargar(
-            "\ufeff" + lineas.join("\r\n"),
-            "ingeriar-datos.csv",
-            "text/csv;charset=utf-8"
-        );
     }
 
     obtenerTablas() {
@@ -155,7 +130,8 @@ class IngeriarExportacion {
                         getComputedStyle(fila).display !== "none"
                     )
                     .map((fila) => {
-                        const celdas = fila.querySelectorAll("td");
+                        // El nombre de la fila puede ser un <th scope="row"> (gráficas de asistencia).
+                        const celdas = fila.querySelectorAll("th, td");
                         return Object.fromEntries(indices.map((columna) => [
                             columna.nombre,
                             celdas[columna.indice]?.textContent.trim() || ""
@@ -180,7 +156,7 @@ class IngeriarExportacion {
         const copia = this.contenedor.cloneNode(true);
         copia.querySelectorAll(
             ".controles-exportacion, .filtros-tabla, .acciones, " +
-            ".boton-crear, .boton-editar, .boton-borrar, .no-exportar"
+            ".boton, .boton-icono, .flecha-orden, .ayuda-grafica, .no-exportar"
         ).forEach((elemento) => elemento.remove());
         // Lo plegado no se exporta.
         copia.querySelectorAll("details:not([open])")
@@ -197,14 +173,19 @@ class IngeriarExportacion {
         return copia;
     }
 
-    obtenerEstilos() {
+    obtenerEstilos(paraImprimir) {
         return Array.from(document.styleSheets).flatMap((hoja) => {
             try {
                 return Array.from(hoja.cssRules).map((regla) => regla.cssText);
             } catch (error) {
                 return [];
             }
-        }).join("\n");
+        }).map((regla) => paraImprimir ? IngeriarExportacion.aplicarImpresion(regla) : regla).join("\n");
+    }
+
+    // Las reglas de impresión pasan a valer también en pantalla (en la vista previa).
+    static aplicarImpresion(estilos) {
+        return estilos.replaceAll("@media print", "@media all");
     }
 
     // Da los mismos anchos de columna a las tablas que tienen las mismas columnas (por
@@ -315,21 +296,26 @@ class IngeriarExportacion {
     }
 
     static exportarInforme(formato, informe) {
+        IngeriarExportacion.mostrarVistaPrevia(IngeriarExportacion.generarInforme(formato, informe));
+    }
+
+    static generarInforme(formato, informe) {
         const archivo = informe.archivo || "ingeriar-informe";
         switch (formato) {
-            case "imprimir":
-                IngeriarExportacion.imprimirDocumento(IngeriarExportacion.documentoInforme(informe));
-                break;
+            case "imprimir": {
+                const documento = IngeriarExportacion.documentoInforme({
+                    ...informe,
+                    estilos: IngeriarExportacion.aplicarImpresion(informe.estilos || "") +
+                        "body{margin:0}" + IngeriarExportacion.MARGEN_VISTA_PREVIA
+                });
+                return {imprimir: true, documento, contenido: documento};
+            }
             case "html":
-                IngeriarExportacion.descargar(IngeriarExportacion.documentoInforme(informe),
-                    archivo + ".html", "text/html;charset=utf-8");
-                break;
+                return IngeriarExportacion.salidaHtml(IngeriarExportacion.documentoInforme(informe), archivo);
             case "csv":
-                IngeriarExportacion.descargar(IngeriarExportacion.csvInforme(informe),
-                    archivo + ".csv", "text/csv;charset=utf-8");
-                break;
+                return IngeriarExportacion.salidaCsv(IngeriarExportacion.tablasDatos(informe), archivo);
             case "json":
-                IngeriarExportacion.descargar(JSON.stringify({
+                return IngeriarExportacion.salidaJson({
                     generado: new Date().toISOString(),
                     titulo: informe.titulo,
                     tablas: IngeriarExportacion.tablasDatos(informe).map((tabla) => ({
@@ -339,11 +325,152 @@ class IngeriarExportacion {
                             tabla.columnas.map((columna, indice) => [columna, fila[indice] ?? ""])
                         ))
                     }))
-                }, null, 4), archivo + ".json", "application/json;charset=utf-8");
-                break;
+                }, archivo);
             default:
                 throw new Error(idioma.texto("exportacion.elige_formato"));
         }
+    }
+
+    // Las listas de material se imprimen directamente, sin vista previa: tienen su propio botón
+    // y una sola forma de exportarse (decisión del usuario, E-35).
+    static imprimirInforme(informe) {
+        IngeriarExportacion.imprimirDocumento(IngeriarExportacion.documentoInforme(informe));
+    }
+
+    // ---------- E-35: salidas y vista previa ----------
+
+    static salidaHtml(documento, archivo) {
+        return {documento, contenido: documento, nombre: archivo + ".html", mime: "text/html;charset=utf-8"};
+    }
+
+    static salidaJson(datos, archivo) {
+        const texto = JSON.stringify(datos, null, 4);
+        return {texto, contenido: texto, nombre: archivo + ".json", mime: "application/json;charset=utf-8"};
+    }
+
+    static salidaCsv(tablas, archivo) {
+        return {
+            tablas,
+            contenido: IngeriarExportacion.csvTablas(tablas),
+            nombre: archivo + ".csv",
+            mime: "text/csv;charset=utf-8"
+        };
+    }
+
+    // Ventana con la vista previa. <dialog> ya mantiene el foco dentro, se cierra con Escape y
+    // al cerrarse devuelve el foco al botón «Exportar» de la vista.
+    static mostrarVistaPrevia(salida) {
+        const ventana = document.createElement("dialog");
+        ventana.className = "ventana-vista-previa";
+        ventana.setAttribute("aria-labelledby", "titulo-vista-previa");
+        const titulo = document.createElement("h2");
+        titulo.id = "titulo-vista-previa";
+        titulo.textContent = idioma.texto("exportacion.vista_previa");
+        const nombre = document.createElement("p");
+        nombre.className = "nombre-vista-previa";
+        nombre.textContent = salida.imprimir
+            ? idioma.texto("exportacion.imprimir_pdf")
+            : salida.nombre;
+        const contenido = document.createElement("div");
+        contenido.className = "contenido-vista-previa";
+        const cancelar = document.createElement("button");
+        cancelar.type = "button";
+        cancelar.className = "boton boton-cancelar";
+        cancelar.textContent = idioma.texto("comun.cancelar");
+        cancelar.onclick = () => ventana.close();
+        const confirmar = document.createElement("button");
+        confirmar.type = "button";
+        confirmar.className = "boton boton-crear";
+        confirmar.textContent = idioma.texto(salida.imprimir ? "tabla.imprimir" : "tabla.exportar");
+        const pie = document.createElement("div");
+        pie.className = "acciones-caja";
+        pie.append(cancelar, confirmar);
+
+        if (salida.documento) {
+            const marco = document.createElement("iframe");
+            marco.className = "marco-vista-previa";
+            marco.title = idioma.texto("exportacion.vista_previa");
+            // Marco aislado: no ejecuta código; solo se permite leerlo e imprimirlo desde aquí.
+            marco.setAttribute("sandbox", "allow-same-origin allow-modals");
+            // Hasta que el documento está cargado no se puede imprimir.
+            confirmar.disabled = salida.imprimir === true;
+            marco.addEventListener("load", () => {
+                confirmar.disabled = false;
+                confirmar.focus();
+                // Las teclas pulsadas dentro del marco no llegan a la ventana.
+                marco.contentDocument.addEventListener("keydown", (evento) => {
+                    if (evento.key === "Escape") {
+                        ventana.close();
+                    }
+                });
+            }, {once: true});
+            marco.srcdoc = salida.documento;
+            contenido.appendChild(marco);
+            confirmar.onclick = () => {
+                if (!salida.imprimir) {
+                    IngeriarExportacion.confirmarDescarga(ventana, salida);
+                    return;
+                }
+                // Se imprime el mismo documento que se está viendo.
+                marco.contentWindow.addEventListener("afterprint", () => ventana.close(), {once: true});
+                marco.contentWindow.focus();
+                marco.contentWindow.print();
+            };
+        } else {
+            contenido.classList.add("contenido-desplazable");
+            contenido.tabIndex = 0;
+            contenido.setAttribute("role", "region");
+            contenido.setAttribute("aria-label", idioma.texto("exportacion.vista_previa"));
+            if (salida.tablas) {
+                salida.tablas.forEach((tabla) => contenido.append(...IngeriarExportacion.pintarTabla(tabla)));
+            } else {
+                const texto = document.createElement("pre");
+                texto.textContent = salida.texto;
+                contenido.appendChild(texto);
+            }
+            confirmar.onclick = () => IngeriarExportacion.confirmarDescarga(ventana, salida);
+        }
+
+        ventana.append(titulo, nombre, contenido, pie);
+        // Pulsar fuera de la ventana la cierra, como en las demás.
+        ventana.addEventListener("mousedown", (evento) => {
+            const caja = ventana.getBoundingClientRect();
+            if (evento.target === ventana && (evento.clientX < caja.left || evento.clientX > caja.right
+                || evento.clientY < caja.top || evento.clientY > caja.bottom)) {
+                ventana.close();
+            }
+        });
+        ventana.addEventListener("close", () => ventana.remove());
+        document.body.appendChild(ventana);
+        ventana.showModal();
+        confirmar.focus();
+    }
+
+    static confirmarDescarga(ventana, salida) {
+        IngeriarExportacion.descargar(salida.contenido, salida.nombre, salida.mime);
+        ventana.close();
+    }
+
+    // Una tabla de la vista previa del CSV o del .ics, con su título.
+    static pintarTabla({titulo, columnas, filas}) {
+        const encabezado = document.createElement("h3");
+        encabezado.textContent = titulo;
+        const tabla = document.createElement("table");
+        const crearFila = (valores, etiqueta) => {
+            const fila = document.createElement("tr");
+            valores.forEach((valor) => {
+                const celda = document.createElement(etiqueta);
+                celda.textContent = valor ?? "";
+                fila.appendChild(celda);
+            });
+            return fila;
+        };
+        tabla.createTHead().appendChild(crearFila(columnas, "th"));
+        const cuerpo = tabla.createTBody();
+        filas.forEach((fila) => cuerpo.appendChild(
+            crearFila(columnas.map((columna, posicion) => fila[posicion]), "td")
+        ));
+        return [encabezado, tabla];
     }
 
     // Las tablas que van al CSV y al JSON.
@@ -352,9 +479,9 @@ class IngeriarExportacion {
             .map((tabla) => ({...tabla, titulo: tabla.titulo || seccion.titulo})));
     }
 
-    static csvInforme(informe) {
+    static csvTablas(tablas) {
         const lineas = [];
-        IngeriarExportacion.tablasDatos(informe).forEach((tabla, indice) => {
+        tablas.forEach((tabla, indice) => {
             if (indice > 0) {
                 lineas.push("");
             }

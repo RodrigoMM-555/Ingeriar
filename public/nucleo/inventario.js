@@ -1327,7 +1327,7 @@ class IngeriarInventario {
                 .map((compra) => ["☐", compra.nombre, String(compra.cantidad)])
         ];
 
-        IngeriarExportacion.exportarInforme("imprimir", {
+        IngeriarExportacion.imprimirInforme({
             titulo,
             subtitulo: idioma.texto("inventario.generada", {fecha: idioma.fecha(new Date())}),
             secciones: [

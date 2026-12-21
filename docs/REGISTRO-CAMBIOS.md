@@ -15,6 +15,27 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-21 · E-35 · Vista previa antes de exportar
+- Rama / commit: `feat/E-35-vista-previa` (sin fusionar). Sin migración.
+- Qué se ha hecho: al pulsar «Exportar» se abre una ventana con la vista previa y «Cancelar» / «Exportar» (o «Imprimir»). Nada se
+  descarga ni se imprime hasta confirmar. Imprimir y HTML muestran el documento final; CSV, sus tablas; JSON, el texto con sangría;
+  `.ics`, los eventos con inicio, fin y lugar. Lo tienen todas las vistas que exportan: tablas, dashboard, asistencia de un evento,
+  calendario, facturas e inventario.
+- Archivos creados o modificados: `public/nucleo/exportacion.js` (generación y ventana), `calendario.js` (`.ics`), `inventario.js`
+  (listas de material), `estilo.css`, `es.json` y los HTML (versiones).
+- Decisiones técnicas y motivo: cada formato se genera una sola vez y la ventana enseña y descarga exactamente ese contenido. La
+  impresión se hace desde el mismo `iframe` de la vista previa, con las reglas `@media print` de `estilo.css` aplicadas siempre,
+  así lo que se ve es lo que sale en papel; el resultado impreso es igual que antes (comparado en PDF). Las listas de material se
+  imprimen directas (decisión del usuario). El HTML exportado conserva el color del grupo. Se corrige de paso que el CSV y el JSON
+  de las gráficas de asistencia perdían el nombre de la sección (celda `th`) y corrían los valores una columna.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-06.
+- Cómo probarlo (pasos): en cualquier vista con «Exportar como...», elegir un formato y pulsar «Exportar»; «Cancelar» o Escape no
+  descargan nada; «Exportar» descarga lo mismo que se ve. Casos MAN-95 a MAN-98. Recorrido automatizado en Chromium con las siete
+  vistas y todos sus formatos (archivo igual a la vista previa, foco, Escape, clic fuera, modo oscuro). Pruebas automáticas: 233
+  de 233, instalador 7 de 7 y copias 8 de 8.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (exportación de informes) y 2.6 (RF-07), plan de pruebas.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-21 · E-38 · Dar de baja y borrado de educandos solo desde Configuración
 - Rama / commit: `feat/E-38-baja-educandos` (sin fusionar). **Lleva migración**: `2026-12-educandos-sin-borrar.sql`.
 - Qué se ha hecho: la ruta `borrar` ya no elimina educandos: da de baja al activo con la fecha de hoy y rechaza al que ya está de
