@@ -15,6 +15,61 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-48 · Mejoras de la interfaz móvil tras probarla en el teléfono
+- Rama / commit: `feat/E-48-movil-capas` (sin fusionar), commit `3390c4f`. Sin cambios en el servidor.
+- Qué se ha hecho: tras la prueba en un móvil real, el usuario pidió cinco cambios:
+  - Inicio junta los datos del dashboard: pendientes del tutor, próximas actividades en tarjetas, asistencia de los
+    próximos eventos con una barra por sección (monitor), facturas por revisar y por pagar (tesorería) y próximos eventos.
+    Desaparece «Ver el panel completo».
+  - En la vista de mes de la Agenda se ven todos los eventos del mes. Al tocar un día solo se ven los suyos y, al tocarlo
+    otra vez, se desmarca, como en el calendario de escritorio.
+  - Educandos y Asistencia llevan el color de cada sección en la franja de la fila, en una etiqueta y en los botones de
+    sección. La lista se ordena por sección y por edad (de menor a mayor), y los educandos de baja van al final.
+  - Cabecera nueva: a la izquierda, Atrás o el logo; en el centro, el título con el nombre del grupo debajo; a la derecha,
+    la cuenta con su desplegable, como en la web (perfil, Configuración, Política de privacidad, Versión de escritorio y
+    Salir). «Más» solo lleva las vistas que dependen del cargo, y el tutor no tiene esa pestaña.
+  - En las pestañas de abajo, el icono y el texto se alinean desde arriba, a la misma altura en todas, aunque un texto
+    ocupe dos líneas.
+- Archivos creados o modificados:
+  - Nuevo: `public/movil/inicio.js` (`IngeriarMovilInicio`).
+  - Modificados:
+    - `public/movil/movil.js`: cabecera y cuenta, Más, `colorSeccion`, `etiquetaSeccion` y `opcionesSecciones`.
+    - `public/movil/agenda.js`: vista de mes y colores en Asistencia.
+    - `public/movil/educandos.js`: colores en la lista y en la ficha.
+    - `public/nucleo/datos/inicio.js`: `cifrasAsistencia`.
+    - `public/nucleo/datos/educandos.js`: orden por sección y edad.
+    - `public/codigo.js`, `public/estilo.css`, `public/idiomas/es.json` y `public/index.html`.
+- Decisiones técnicas y motivo:
+  - Inicio usa los mismos datos que el dashboard (ruta `dashboard`), así que cada cargo ve lo que el servidor le da. El
+    cumpleaños solo sale si llega en los datos, y llega solo para los monitores.
+  - La cuenta reutiliza el bloque de sesión del escritorio (`.sesion-actual`), que en el móvil se pasa a la barra superior.
+    Así conserva su comportamiento: Escape, clic fuera y tabulador. Configuración se abre como una pantalla más, con Atrás.
+  - El color sale del catálogo de secciones (`data-secciones`). Las etiquetas llevan un fondo suave mezclado con
+    `color-mix` y el texto normal, porque el amarillo y el modo oscuro no admiten texto blanco.
+  - En la base, el nombre del grupo está en minúsculas. No se cambia desde el código: se corrige en Configuración →
+    Identidad.
+- Requisitos que cubre (RF/RNF): RNF-02 y RNF-06, RF-03 (calendario y asistencia), RF-02 (educandos), RF-05
+  (facturas de tesorería en Inicio) y RF-07 (dashboard en Inicio).
+- Cómo probarlo (pasos):
+  - Casos manuales MAN-111 a MAN-114.
+  - Recorrido automatizado en Chromium con emulación táctil, con el administrador, el monitor, el monitor con tesorería y
+    el tutor, a 360 y 390 px y en modo oscuro. Comprueba:
+    - Inicio muestra los bloques que corresponden a cada cargo, y la asistencia y las facturas abren su pantalla y vuelven
+      con Atrás;
+    - en el mes se ven los 7 eventos; al marcar un día, solo el suyo; al desmarcarlo, otra vez los 7;
+    - los colores y el orden por edad son correctos, y el filtro por sección funciona;
+    - la cuenta abre el desplegable, que se cierra con Escape (el foco vuelve al botón) y con un clic fuera;
+    - Configuración se abre con Atrás;
+    - el tutor no tiene «Más»;
+    - nada desplaza la página de lado, todo lo pulsable mide al menos 40 px y no hay errores en la consola.
+  - Los iconos de las pestañas quedan todos a la misma altura: 8 px desde arriba, también con «Mis educandos» en dos líneas.
+  - Escritorio a 1280 px: las 15 capturas (dashboard, calendario, educandos, galería y menú, como administrador, monitor y
+    tutor) son iguales que en `main`.
+  - Pruebas automáticas: 233 de 233, instalador 7 de 7 y copias 8 de 8.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (capturas del móvil: Inicio, cabecera y Educandos con
+  colores) y 2.6.
+- Pendiente o problemas: falta la prueba en un móvil real (MAN-105 a MAN-114).
+
 ## 2026-12-22 · E-48 · Interfaz móvil propia con el cliente separado en capas
 - Rama / commit: `feat/E-48-movil-capas` (sin fusionar), un commit por fase: `a6755d4` (capa de datos), `3d83bde` (armazón),
   `7c97710` (Agenda), `8d1ea12` (Educandos) y `3d940af` (Galería). Sin migración ni cambios en el servidor.
@@ -56,7 +111,7 @@ Añadir las entradas nuevas arriba. Formato:
     documentación de escritorio, que en el móvil ocupa toda la pantalla.
   - En la parte móvil, el texto secundario usa una variable propia, clara en modo oscuro (ver el aviso del E-25).
 - Requisitos que cubre (RF/RNF): RNF-02 y RNF-06 (uso en el móvil), RF-03 (calendario y asistencia), RF-02 (educandos),
-  RF-05 (galería).
+  RF-04 (galería).
 - Cómo probarlo (pasos):
   - Casos manuales MAN-105 a MAN-110.
   - Recorrido automatizado en Chromium con emulación táctil a 360 y 390 px, como administrador, monitor, monitor con

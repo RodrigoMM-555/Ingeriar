@@ -557,7 +557,8 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. E-35: `generar(formato)` prepara la salida una sola vez y `mostrarVistaPrevia` la enseña en un `<dialog>` (documento en un `iframe`, tablas para CSV, texto para JSON); al confirmar se descarga esa misma salida o se imprime desde el mismo `iframe`. `imprimirInforme` imprime directo (listas de material). |
 | `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. |
 | `datos/*.js` · `IngeriarDatos…` (E-48) | Capa de datos: `eventos.js` (eventos del calendario, días, próximos, plazo para responder, respuestas y documentos del tutor), `asistencia.js` (asistencia de un evento, resumen, revisión, ZIP), `documentos.js` (fichas de inscripción), `galeria.js` (listado, álbumes, subir y borrar), `inicio.js` (dashboard) y `educandos.js` (lista, filtro, permisos y avisos de la ficha). Sin HTML; las vistas las reciben en su constructor. |
-| `../movil/movil.js` · `IngeriarMovil` (E-48) | Armazón móvil: barra superior con «Atrás», pestañas inferiores, pantallas en el historial (`history.pushState`, también capas como el visor), Inicio, Más y piezas comunes (filas, botones de opción, fechas). |
+| `../movil/movil.js` · `IngeriarMovil` (E-48) | Armazón móvil: barra superior (Atrás o logo, título con el nombre del grupo y la cuenta con su desplegable, que es el bloque de sesión del escritorio), pestañas inferiores, pantallas en el historial (`history.pushState`, también capas como el visor), Más (solo las vistas del cargo) y piezas comunes (filas, botones de opción con color de sección, etiquetas de sección, fechas). |
+| `../movil/inicio.js` · `IngeriarMovilInicio` (E-48) | Inicio con los datos del dashboard: pendientes del tutor, próximas actividades, asistencia de los próximos eventos por sección, facturas de tesorería y próximos eventos. |
 | `../movil/agenda.js`, `educandos.js`, `galeria.js` (E-48) | Pantallas móviles: Agenda (lista o mes), evento, Responder y Asistencia; lista y ficha de educandos; álbumes, fotos, visor con deslizamiento y subida. |
 | `documento-preview-worker.js` | Web Worker que descarga una imagen, la reduce a 320×240 con `OffscreenCanvas` y devuelve un JPEG; cada mensaje lleva un `id` y la respuesta lo devuelve. |
 
@@ -813,7 +814,9 @@ Criterios acordados con el usuario:
   `estilo.css`). Filas pulsables de al menos 56 px con la misma rejilla (textos y flecha),
   botones de 44 a 48 px, botones de opción con `aria-pressed` (Lista/Mes, secciones en rejilla
   de columnas iguales), tarjetas para los educandos y visor negro a pantalla completa. Los
-  textos secundarios usan `--texto-suave-movil`, claro en modo oscuro. Las pantallas se eligen
+  textos secundarios usan `--texto-suave-movil`, claro en modo oscuro. Cada sección conserva su
+  color (franja, etiqueta con fondo `color-mix` y botones), tomado de `data-secciones`. Las
+  pestañas alinean el icono desde arriba en una caja de 24 px. Las pantallas se eligen
   por permisos (`asistencia.responder_propios`, `asistencia.ver_todas`, `eventos.gestionar`).
 
 ## 17. Instalación y migraciones
@@ -946,6 +949,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-48 mejoras tras la prueba en el móvil)
+
+- Inicio con los datos del dashboard (`public/movil/inicio.js`). La vista de mes muestra todos los
+  eventos hasta que se marca un día. Educandos lleva los colores de sección y se ordena por edad.
+  La cuenta va arriba a la derecha, y en «Más» solo están las vistas del cargo.
 
 ### 2026-12-22 (E-48 interfaz móvil en capas)
 

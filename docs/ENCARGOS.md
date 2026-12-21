@@ -1078,7 +1078,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Estado: fusionado (rama `feat/E-47-menu-y-graficas`)
 
 ## E-48 · Interfaz móvil propia con el cliente separado en capas
-- Requisitos: RNF-02, RNF-06, RF-03, RF-02, RF-05. Pedido por el usuario el 2026-12-22, después de E-25 (opción B: separar
+- Requisitos: RNF-02, RNF-06, RF-03, RF-02, RF-04. Pedido por el usuario el 2026-12-22, después de E-25 (opción B: separar
   en el cliente la lógica de la presentación y hacer una presentación móvil propia). Apartados de la memoria afectados: 2.6
   (de «adaptación a móvil» a interfaz móvil propia), 2.5 y el módulo de Desarrollo de interfaces (cliente en capas).
 - Capa de datos del cliente (`public/nucleo/datos/`): pide a la API, filtra y calcula, sin HTML. El escritorio la usa y se
@@ -1096,7 +1096,13 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: a 360 y 390 px, ninguna pantalla móvil desplaza la página de lado, todo lo pulsable mide 40 px, el botón
   Atrás del móvil vuelve a la pantalla anterior, se usa con teclado y en modo oscuro; el escritorio no cambia; un tutor
   solo ve lo suyo (lo filtra el servidor); prueba en un móvil real.
-- Estado: hecho (rama `feat/E-48-movil-capas`, sin fusionar). Falta la prueba en un móvil real (MAN-105 a MAN-110).
+- Mejoras pedidas por el usuario el 2026-12-22, tras probarlo en el móvil:
+  - Inicio con los datos del dashboard;
+  - en el mes, todos los eventos, y los de un día al marcarlo (se desmarca tocándolo otra vez);
+  - colores de sección y orden por edad en Educandos;
+  - la cuenta como desplegable arriba a la derecha, y en «Más» solo las vistas del cargo;
+  - iconos de las pestañas alineados.
+- Estado: hecho (rama `feat/E-48-movil-capas`, sin fusionar). Falta la prueba en un móvil real (MAN-105 a MAN-114).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
