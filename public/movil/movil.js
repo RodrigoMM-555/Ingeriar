@@ -51,6 +51,8 @@ class IngeriarMovil {
         // pestaña abre la vista de escritorio dentro del armazón.
         this.agenda = null;
         this.educandos = null;
+        this.galeria = null;
+        this.capa = null;
         // Si devuelve false no se cambia de pantalla (Configuración con cambios sin guardar).
         this.puedeSalir = null;
     }
@@ -124,7 +126,13 @@ class IngeriarMovil {
                 enlace: "educandos",
                 pintar: this.educandos ? (zona) => this.educandos.pintarLista(zona) : vista("educandos")
             },
-            {clave: "galeria", texto: "movil.galeria", icono: "▣", enlace: "galeria", pintar: vista("galeria")},
+            {
+                clave: "galeria",
+                texto: "movil.galeria",
+                icono: "▣",
+                enlace: "galeria",
+                pintar: this.galeria ? (zona) => this.galeria.pintarAlbumes(zona) : vista("galeria")
+            },
             {clave: "mas", texto: "movil.mas", icono: "☰", pintar: (zona) => this.pintarMas(zona)}
         ].filter((pestana) => !pestana.enlace || this.enlaceVista(pestana.enlace));
 
@@ -195,9 +203,35 @@ class IngeriarMovil {
         this.pintar(this.ultimoNumero);
     }
 
+    // Capa a pantalla completa sobre la pantalla actual (el visor de fotos): es una entrada
+    // más del historial, así Atrás la cierra sin repintar lo de debajo. «cerrar» la quita del
+    // documento; para cerrarla desde un botón se llama a cerrarCapa().
+    abrirCapa(cerrar) {
+        this.capa = cerrar;
+        window.history.pushState({movil: this.actual, capa: true}, "");
+    }
+
+    cerrarCapa() {
+        if (this.capa) {
+            window.history.back();
+        }
+    }
+
     alVolverHistorial(evento) {
         const numero = evento.state && evento.state.movil;
         if (!numero || !this.pantallas.has(numero)) {
+            return;
+        }
+        if (this.capa) {
+            const cerrar = this.capa;
+            this.capa = null;
+            cerrar();
+            if (numero === this.actual) {
+                return;
+            }
+        }
+        // Adelante hasta una capa ya cerrada: no hay nada que abrir.
+        if (evento.state.capa) {
             return;
         }
         // Una ventana abierta (formulario, asistencia del tutor) se cierra antes de cambiar.
@@ -229,6 +263,8 @@ class IngeriarMovil {
                 pestana.boton.removeAttribute("aria-current");
             }
         });
+        // Las miniaturas pendientes de la pantalla anterior ya no hacen falta.
+        this.utilidades.vaciarColaMiniaturas();
         const zona = this.contenedor;
         zona.className = "vista vista-movil";
         zona.replaceChildren();

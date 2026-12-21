@@ -130,6 +130,8 @@ if (movil) {
                 .catch((error) => alert(error.message));
         }
     });
+    // Álbumes, fotos, visor y subida.
+    movil.galeria = new IngeriarMovilGaleria({movil, utilidades, datosGaleria, datosEventos});
     // Mismo aviso que el menú de escritorio al salir de Configuración con cambios.
     movil.puedeSalir = function () {
         return !configuracion.hayCambiosSinGuardar() || confirm(idioma.texto("menu.salir_sin_guardar"));

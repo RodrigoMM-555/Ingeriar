@@ -1375,6 +1375,13 @@
         "aviso_corregir_documentos": {
             "uno": "Hay 1 documento por corregir.",
             "otros": "Hay {n} documentos por corregir."
+        },
+        "album_vacio": "Este álbum ya no tiene fotos.",
+        "foto_de": "{actual} de {total}",
+        "descargar_foto": "Descargar {nombre}",
+        "fotos_elegidas": {
+            "uno": "1 foto elegida",
+            "otros": "{n} fotos elegidas"
         }
     }
 }
