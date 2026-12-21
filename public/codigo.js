@@ -115,6 +115,20 @@ function marcarEnlaceActivo(enlace) {
             elemento.classList.remove("activo");
         });
     enlace.classList.add("activo");
+    // E-25: en el móvil el menú se mueve de lado; la vista abierta queda a la vista.
+    enlace.scrollIntoView({block: "nearest", inline: "center"});
+}
+
+// E-25: en el móvil el menú de vistas se desplaza de lado. Mientras queden vistas a la
+// derecha lleva la clase «hay-mas», y estilo.css desvanece su borde para indicarlo.
+function indicarMasVistas() {
+    const menu = document.querySelector("#entidades");
+    const actualizar = () => menu.classList.toggle("hay-mas",
+        menu.scrollLeft + menu.clientWidth < menu.scrollWidth - 2);
+    menu.addEventListener("scroll", actualizar, {passive: true});
+    window.addEventListener("resize", actualizar);
+    new MutationObserver(actualizar).observe(menu, {childList: true});
+    actualizar();
 }
 
 function crearEnlaceDashboard() {
@@ -415,4 +429,5 @@ function prepararMenuUsuario() {
 }
 
 prepararMenuUsuario();
+indicarMasVistas();
 iniciarAplicacion();

@@ -779,6 +779,13 @@ Criterios acordados con el usuario:
   anillo de `--color-foco`, más claro en modo oscuro). `cursor: pointer` solo en lo pulsable
   (las cabeceras solo en las tablas que ordenan). Los eventos del calendario reaccionan al
   ratón.
+- **Móvil (E-25)**: todas las páginas llevan `<meta name="viewport">`. La sección «MÓVIL Y
+  PANTALLAS TÁCTILES» va al final de `estilo.css`, antes de la impresión: lo que depende del
+  dedo usa `@media (pointer:coarse)` (todo lo pulsable mide al menos 40 px) y lo que depende
+  del ancho, `max-width` (700 px: menús de lado, formularios en una columna; 600 px: cabecera
+  en una línea y calendario con franjas). Objetivo: ninguna vista desplaza la página en
+  horizontal a 360 px; las tablas anchas se desplazan dentro de la tabla. En el móvil, los
+  eventos del calendario no se pulsan: se pulsa el día y se usan los botones del panel.
 
 ## 17. Instalación y migraciones
 
@@ -910,6 +917,11 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-25 móvil)
+
+- Etiqueta `viewport`, zonas de pulsación de 40 px en pantallas táctiles y vistas adaptadas
+  a 360 px; en el móvil el calendario muestra franjas y los eventos del día en el panel.
 
 ### 2026-12-22 (E-47 menú de tres rayas y gráficas al imprimir)
 

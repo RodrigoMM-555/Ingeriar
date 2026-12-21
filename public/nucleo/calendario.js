@@ -106,6 +106,9 @@ class IngeriarCalendario {
         // Al volver a dibujar se pierde el foco: se devuelve al día para seguir con el teclado.
         if (conTeclado) {
             this.contenedor.querySelector('.cal-dia[data-fecha="' + fecha + '"]')?.focus();
+        } else if (this.fechaSeleccionada && window.matchMedia("(max-width:600px)").matches) {
+            // E-25: en el móvil el panel con los eventos del día está debajo del calendario.
+            this.contenedor.querySelector(".detalle-calendario")?.scrollIntoView({behavior: "smooth", block: "start"});
         }
     }
 
@@ -394,7 +397,21 @@ class IngeriarCalendario {
                 ? this.mostrarAsistencias(evento)
                 : this.editarEvento(evento));
             // E-39: borrar el evento está dentro de su formulario de edición.
-            fila.append(nombre, accion);
+            fila.append(nombre);
+            // E-25: en el móvil las barras de la rejilla no se pulsan; quien ve todas las
+            // asistencias llega a la del evento con este botón (estilo.css solo lo enseña ahí).
+            if (!this.esTutor() && this.puedeVerAsistencia()) {
+                const asistencia = document.createElement("button");
+                asistencia.type = "button";
+                asistencia.className = "boton boton-crear boton-asistencia-panel";
+                asistencia.textContent = idioma.texto("calendario.asistencia_panel");
+                asistencia.setAttribute("aria-label", idioma.texto("calendario.ver_asistencia_de", {
+                    nombre: evento.nombre || idioma.texto("calendario.evento_sin_nombre")
+                }));
+                asistencia.addEventListener("click", () => this.alVerAsistencia(evento));
+                fila.appendChild(asistencia);
+            }
+            fila.append(accion);
             panel.appendChild(fila);
         });
 
