@@ -13,7 +13,14 @@ const formulario = new IngeriarFormulario({
     }
 });
 const exportacion = new IngeriarExportacion({contenedor: "section"});
-const documentos = new IngeriarDocumentos({utilidades});
+// E-48: capa de datos del cliente (public/nucleo/datos/). Las vistas de escritorio y las del
+// móvil la comparten: piden a la API y calculan aquí, y solo dibujan en su clase.
+const datosEventos = new IngeriarDatosEventos({utilidades});
+const datosAsistencia = new IngeriarDatosAsistencia({utilidades});
+const datosDocumentos = new IngeriarDatosDocumentos({utilidades});
+const datosGaleria = new IngeriarDatosGaleria({utilidades});
+const datosInicio = new IngeriarDatosInicio({utilidades});
+const documentos = new IngeriarDocumentos({utilidades, datos: datosDocumentos});
 const tabla = new IngeriarTabla({
     utilidades,
     formulario,
@@ -29,12 +36,13 @@ const dashboard = new IngeriarDashboard({
     utilidades,
     graficas,
     exportacion,
+    datos: datosInicio,
     // E-27: un pendiente del tutor abre la ventana de asistencia de su evento sobre el
     // dashboard; al cerrarla, el dashboard se recarga para quitar lo ya resuelto.
     alAbrirPendiente: function (eventoId) {
-        return utilidades.obtenerJson("api/superapi.php?ruta=tabla&tabla=eventos")
-            .then((datos) => {
-                const evento = (datos.registros || []).find((registro) => String(registro.id) === String(eventoId));
+        return datosEventos.cargar()
+            .then(() => {
+                const evento = datosEventos.buscar(eventoId);
                 if (!evento) {
                     throw new Error(idioma.texto("dashboard.evento_no_encontrado"));
                 }
@@ -52,6 +60,7 @@ const calendario = new IngeriarCalendario({
     utilidades,
     formulario,
     documentos,
+    datos: datosEventos,
     contenedor: "section"
 });
 // E-22 (parte 1): vista de asistencia de un evento, desde el botón «Asistencia» del calendario.
@@ -61,6 +70,7 @@ const asistenciaEvento = new IngeriarAsistenciaEvento({
     calendario,
     documentos,
     exportacion,
+    datos: datosAsistencia,
     contenedor: "main > section",
     alVolver: function () {
         vistaActual = "calendario";
@@ -73,6 +83,8 @@ calendario.alVerAsistencia = function (evento) {
 };
 const galeria = new IngeriarGaleria({
     utilidades,
+    datosGaleria,
+    datosEventos,
     contenedor: "main > section"
 });
 const facturas = new IngeriarFacturas({

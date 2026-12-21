@@ -553,10 +553,7 @@ class IngeriarTabla {
     }
 
     mostrarDocumentosEducando(educando) {
-        return this.utilidades.obtenerJson(
-            "api/superapi.php?ruta=educando_documentos&educando=" +
-            encodeURIComponent(educando.id)
-        ).then((documentos) => {
+        return this.documentos.datos.deEventos(educando.id).then((documentos) => {
             const modal = document.querySelector("#modal-formulario");
             const contenedor = document.querySelector("#contenedor-formulario");
             contenedor.replaceChildren();

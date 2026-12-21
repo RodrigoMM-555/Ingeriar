@@ -8,8 +8,10 @@
 // documentación, E-14), y el botón de ZIP descarga las circulares. E-21: la columna Ausencia
 // hace lo mismo con la autorización de ausencia (y deja entregarla en nombre de la familia).
 class IngeriarAsistenciaEvento {
-    constructor({utilidades, dashboard, calendario, documentos, exportacion, contenedor = "main > section", alVolver = null}) {
+    constructor({utilidades, dashboard, calendario, documentos, exportacion, contenedor = "main > section", alVolver = null, datos = null}) {
         this.utilidades = utilidades;
+        // E-48: capa de datos de la asistencia (IngeriarDatosAsistencia).
+        this.datos = datos || new IngeriarDatosAsistencia({utilidades});
         this.dashboard = dashboard;
         this.calendario = calendario;
         this.documentos = documentos;
@@ -21,9 +23,7 @@ class IngeriarAsistenciaEvento {
     // eventoCalendario: el evento tal como lo tiene el calendario (con responsable, municipio,
     // tipo y convocatorias), para mostrar sus datos igual que en la ventana del tutor.
     mostrar(eventoCalendario) {
-        return this.utilidades.obtenerJson(
-            "api/superapi.php?ruta=asistencia_evento&evento=" + encodeURIComponent(eventoCalendario.id)
-        ).then((datos) => this.render(datos, eventoCalendario));
+        return this.datos.cargar(eventoCalendario.id).then((datos) => this.render(datos, eventoCalendario));
     }
 
     render(datos, eventoCalendario) {
@@ -310,12 +310,7 @@ class IngeriarAsistenciaEvento {
     }
 
     enviarRevision(accion, evento, educando, estado, observaciones) {
-        const datos = new FormData();
-        datos.append("evento", evento.id);
-        datos.append("educando", educando.id);
-        datos.append("estado", estado);
-        datos.append("observaciones", observaciones);
-        return this.utilidades.enviarFormulario("api/documentos.php?accion=" + accion, datos);
+        return this.datos.revisar(accion, evento.id, educando.id, estado, observaciones);
     }
 
     // Botón de descarga de circulares en ZIP. Sigue a la gráfica, igual que la tabla: con la
@@ -352,8 +347,7 @@ class IngeriarAsistenciaEvento {
         boton.onclick = () => {
             boton.disabled = true;
             aviso.textContent = idioma.texto("asistencia.preparando_zip");
-            fetch("api/archivo.php?tipo=zip&evento=" + encodeURIComponent(evento.id) +
-                (codigo === null ? "" : "&seccion=" + encodeURIComponent(codigo)))
+            fetch(IngeriarDatosAsistencia.urlZip(evento.id, codigo))
                 .then((respuesta) => {
                     if (!respuesta.ok) {
                         return respuesta.text().then((mensaje) => {

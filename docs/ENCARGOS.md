@@ -1077,6 +1077,27 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   pueda probar otros valores.
 - Estado: fusionado (rama `feat/E-47-menu-y-graficas`)
 
+## E-48 · Interfaz móvil propia con el cliente separado en capas
+- Requisitos: RNF-02, RNF-06, RF-03, RF-02, RF-05. Pedido por el usuario el 2026-12-22, después de E-25 (opción B: separar
+  en el cliente la lógica de la presentación y hacer una presentación móvil propia). Apartados de la memoria afectados: 2.6
+  (de «adaptación a móvil» a interfaz móvil propia), 2.5 y el módulo de Desarrollo de interfaces (cliente en capas).
+- Capa de datos del cliente (`public/nucleo/datos/`): pide a la API, filtra y calcula, sin HTML. El escritorio la usa y se
+  ve igual. Presentación móvil (`public/movil/`): armazón con barra inferior, pantallas con «Atrás» (también el botón del
+  móvil, con `history.pushState`) y una clase por pantalla. El servidor no cambia.
+- Pantallas según permisos, no según el nombre del cargo: con `asistencia.responder_propios` (tutor y el futuro comité de
+  E-42) Inicio con pendientes, Agenda, evento, Responder, Mis educandos y Galería; con `asistencia.ver_todas` (monitor)
+  Inicio, Agenda, evento, Asistencia del evento, Educandos con ficha (tutores con «Llamar» y «Correo») y Galería con subida.
+  El resto se abre desde «Más» con la adaptación de E-25.
+- Decisiones del usuario (2026-12-22): la versión móvil arranca sola al cargar con 700 px o menos y en «Más» se puede
+  pedir la de escritorio (y al revés), guardado en el navegador; la Agenda empieza en lista, con la cuadrícula del mes
+  como opción.
+- Fases, un commit cada una: 1) capa de datos y escritorio sobre ella (capturas iguales a `main`); 2) armazón, Inicio y
+  Más; 3) Agenda, evento, Responder y Asistencia; 4) Educandos y ficha; 5) Galería.
+- Aceptación: a 360 y 390 px, ninguna pantalla móvil desplaza la página de lado, todo lo pulsable mide 40 px, el botón
+  Atrás del móvil vuelve a la pantalla anterior, se usa con teclado y en modo oscuro; el escritorio no cambia; un tutor
+  solo ve lo suyo (lo filtra el servidor); prueba en un móvil real.
+- Estado: en curso
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el
