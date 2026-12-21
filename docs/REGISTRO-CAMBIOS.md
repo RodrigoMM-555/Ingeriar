@@ -15,6 +15,37 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-25 · Adaptación a móvil de todas las vistas
+- Rama / commit: `feat/E-25-movil` (sin fusionar). Sin migración ni cambios en el servidor.
+- Qué se ha hecho: la aplicación se usa con el dedo en pantallas de 360 px. Faltaba la etiqueta `viewport` en `index.html`,
+  `login.html` y `privacidad.html` (el móvil pintaba un escritorio de 980 px encogido). En pantallas táctiles todo lo pulsable
+  mide al menos 40 px. En pantallas estrechas: cabecera en una línea (solo el nombre del grupo), menú de vistas que se desplaza
+  de lado con un degradado mientras quedan vistas y que centra la abierta, formularios en una columna con la ventana casi a
+  pantalla completa, filtros de las tablas que bajan de línea y cabeceras de vista con los controles debajo. En el calendario
+  los eventos son franjas de color que no se pulsan: al tocar el día, el panel de debajo sube a la vista con sus eventos y
+  botones; quien ve todas las asistencias tiene ahí el botón «Asistencia», que en escritorio sigue oculto.
+- Archivos creados o modificados: `public/estilo.css` (sección nueva «MÓVIL Y PANTALLAS TÁCTILES» antes de la impresión y botón
+  del panel; se quita un `@media` roto sin reglas), `public/codigo.js` (`indicarMasVistas`, `marcarEnlaceActivo`),
+  `public/nucleo/calendario.js` (`seleccionarFecha`, botón «Asistencia» del panel), `es.json` (`calendario.asistencia_panel`),
+  `index.html`, `login.html`, `privacidad.html` (viewport y versiones), `instalador.html` (versión).
+- Decisiones técnicas y motivo: lo que depende del dedo va en `@media (pointer:coarse)` y lo que depende del ancho en
+  `max-width`, todo en una sección al final de la hoja para que mande sobre las reglas de escritorio. Así se corrige también
+  que la regla de una columna de `.formulario` (E-27) iba antes que la general y no se aplicaba. Las tablas anchas se
+  desplazan dentro de la tabla (decisión del usuario). El panel del día usa la misma rejilla en todas sus filas.
+- Requisitos que cubre (RF/RNF): RNF-02, RNF-06.
+- Cómo probarlo (pasos): casos MAN-102 a MAN-104. Recorrido automatizado en Chromium con emulación táctil a 360, 390 y 768 px
+  (administrador a los tres anchos y tutor a 360) por todas las vistas, el menú, el día del calendario, la galería, la
+  asistencia, Configuración, el formulario, el plano y las listas del inventario, una factura y la ventana de responder del
+  tutor: ninguna desplaza la página en horizontal y todo lo pulsable mide al menos 40 px (el campo de archivo mide 38 px dentro
+  de su etiqueta de 40, que es lo que se pulsa). Funciones: tocar una franja marca el día y no abre la asistencia, el panel sube
+  a la vista, el botón «Asistencia» la abre, el degradado del menú. Escritorio a 1280 px con ratón: las 11 capturas son iguales
+  píxel a píxel que en `main`. Pruebas automáticas: 233 de 233, instalador 7 de 7 y copias 8 de 8. Falta probarlo en un móvil
+  real (lo hace el usuario).
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (RNF 1 y 2: la adaptación a móvil ya está hecha), 2.5
+  (interfaz) y las capturas de móvil.
+- Pendiente o problemas: con un color secundario oscuro, en modo oscuro los textos que usan `--color_secundario` (etiquetas
+  de los datos del evento, ayudas) casi no se leen; pasa igual en `main` y en escritorio. Queda para otro encargo.
+
 ## 2026-12-22 · E-47 · Menú de tres rayas y gráficas más pequeñas al imprimir
 - Rama / commit: `feat/E-47-menu-y-graficas` (sin fusionar). Sin migración.
 - Qué se ha hecho: el botón ⚙ de la cabecera pasa a ser un botón de tres rayas que abre el menú del usuario con

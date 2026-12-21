@@ -2279,6 +2279,11 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     justify-content:flex-start;
 }
 
+/* E-25: botón «Asistencia» del panel, solo en el móvil (ver la sección de móvil) */
+.boton-asistencia-panel{
+    display:none;
+}
+
 @media (max-width:600px){
     .calendario-grid{
         gap:2px;
@@ -2314,10 +2319,6 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     .dashboard-resumen > .dashboard-info-tarjeta{
         flex-basis:100%;
     }
-}
-
-@media (max-width:520px){
-    .dashboard-resumen,
 }
 
 
@@ -4498,6 +4499,229 @@ tr.fila-baja td{
 
     .fila-vinculo > select:first-child{
         grid-column:1 / -1;
+    }
+}
+
+/* ==================== MÓVIL Y PANTALLAS TÁCTILES (E-25) ==================== */
+/* Va al final (antes de la impresión) para mandar sobre las reglas de escritorio. Lo que
+   depende del dedo usa (pointer:coarse), sea cual sea el ancho; lo que depende del ancho,
+   max-width. En escritorio con ratón nada de esto cambia. */
+
+/* Con el dedo: zonas de pulsación de al menos 40 px. Las barras de los eventos del
+   calendario no entran: en el móvil no se pulsan (se pulsa el día). */
+@media (pointer:coarse){
+    .boton,
+    button:not(.cal-evento),
+    select,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]),
+    nav a,
+    .menu-usuario a,
+    summary{
+        min-height:40px;
+    }
+
+    /* Botones de un solo icono (+ ✎ × del inventario, iconos de los documentos, cerrar
+       ventanas, fichas del plano) y selectores de color: al menos 40 × 40 */
+    .boton-mini,
+    .boton-icono,
+    .modal-cerrar,
+    .boton-ficha,
+    .nombre-ficha,
+    .boton-menu-usuario,
+    input[type="color"]{
+        min-width:40px;
+        min-height:40px;
+    }
+
+    /* Enlace a la política en la pantalla de acceso */
+    .enlace-politica{
+        display:inline-flex;
+        align-items:center;
+        min-height:40px;
+    }
+
+    /* Migas de la galería: el enlace ocupa todo el alto de la barra */
+    .migas-galeria a{
+        display:inline-flex;
+        align-items:center;
+        min-height:40px;
+    }
+
+    /* Nombres de sección de las leyendas (filtran la tabla): toda la fila de alto */
+    .boton-grupo-grafica{
+        display:inline-flex;
+        align-items:center;
+    }
+
+    .boton,
+    a.boton{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+    }
+
+    /* Sin efecto de «crecer» al tocar: en el móvil se queda pegado tras la pulsación */
+    .boton:hover:not(:disabled),
+    nav a:hover,
+    .boton-menu-usuario:hover{
+        transform:none;
+    }
+}
+
+@media (max-width:700px){
+    /* Los menús se mueven de lado: no hay separadores para cambiar su ancho, y el ancho que
+       se haya guardado en escritorio no vale aquí */
+    .separador-redimensionable{
+        display:none;
+    }
+
+    nav{
+        width:auto !important;
+        min-width:0;
+        gap:8px;
+        scroll-snap-type:x proximity;
+        scrollbar-width:thin;
+    }
+
+    nav a{
+        scroll-snap-align:start;
+    }
+
+    /* Quedan vistas a la derecha (codigo.js pone «hay-mas»): el borde se desvanece */
+    #entidades.hay-mas{
+        -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 56px), transparent);
+        mask-image:linear-gradient(to right, #000 calc(100% - 56px), transparent);
+    }
+
+    /* Formularios en una columna (la regla de E-27 de más arriba iba antes que la general
+       de .formulario y no se aplicaba) y la ventana casi a pantalla completa */
+    .formulario{
+        grid-template-columns:minmax(0,1fr);
+    }
+
+    .modal-dialogo,
+    .modal-asistencia .modal-dialogo{
+        width:calc(100% - 16px);
+        max-height:calc(100dvh - 16px);
+        margin:8px auto;
+    }
+
+    #contenedor-formulario{
+        padding:0 16px 16px;
+    }
+
+    .acciones-formulario{
+        flex-wrap:wrap;
+    }
+
+    /* Filtros de las tablas: el selector y el buscador comparten la fila y bajan si no caben */
+    .controles-filtro{
+        flex:1 1 100%;
+        flex-wrap:wrap;
+        min-width:0;
+    }
+
+    .selector-columna{
+        flex:1 1 120px;
+        min-width:0;
+        max-width:none;
+    }
+
+    .buscador-tabla{
+        flex:2 1 160px;
+        min-width:0;
+    }
+
+    /* Cabeceras de vista con título y controles (facturas, galería): los controles debajo */
+    .cabecera-galeria,
+    .acciones-cabecera{
+        flex-wrap:wrap;
+    }
+
+    .barra-exportacion{
+        justify-content:flex-start;
+    }
+}
+
+@media (max-width:600px){
+    /* Cabecera en una línea: solo el nombre del grupo, cortado con «…» si no cabe */
+    header{
+        gap:10px;
+        padding:14px 16px;
+    }
+
+    header > div:first-child{
+        flex:1 1 auto;
+        align-items:center;
+        min-width:0;
+    }
+
+    header h1:not(#nombre){
+        display:none;
+    }
+
+    header h1{
+        font-size:19px;
+    }
+
+    #nombre{
+        min-width:0;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+    }
+
+    #logo-grupo{
+        width:34px;
+        height:34px;
+        margin-right:4px;
+    }
+
+    /* Calendario: los eventos son franjas de color sin texto que no se pulsan; al tocar el
+       día, el panel de debajo muestra sus eventos con botones grandes (calendario.js lo
+       acerca a la vista) */
+    .cal-semana{
+        --alto-numero:24px;
+        --alto-carril:7px;
+        row-gap:2px;
+        min-height:64px;
+    }
+
+    .cal-evento{
+        margin:0 1px;
+        padding:0;
+        font-size:0;
+        pointer-events:none;
+    }
+
+    .cal-evento-continua-antes{
+        margin-left:-3px;
+    }
+
+    .cal-evento-continua-despues{
+        margin-right:-3px;
+    }
+
+    /* Misma rejilla en todas las filas: el nombre arriba y los botones debajo, cada uno en
+       su columna (Asistencia, Editar) */
+    .detalle-evento{
+        display:grid;
+        /* La tercera columna (flexible) hace que el nombre, que ocupa toda la fila, no
+           ensanche las de los botones */
+        grid-template-columns:max-content max-content minmax(0,1fr);
+        gap:8px 10px;
+    }
+
+    .detalle-evento span{
+        grid-column:1 / -1;
+    }
+
+    .detalle-evento .boton{
+        min-height:40px;
+    }
+
+    .detalle-evento .boton-asistencia-panel{
+        display:inline-flex;
     }
 }
 
