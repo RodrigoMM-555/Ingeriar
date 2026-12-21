@@ -1315,6 +1315,36 @@
         "cuenta": "Cuenta",
         "version_escritorio": "Versión de escritorio",
         "version_escritorio_detalle": "La de un ordenador; se puede volver desde su menú",
-        "version_movil": "Versión móvil"
+        "version_movil": "Versión móvil",
+        "lista": "Lista",
+        "mes": "Mes",
+        "hoy": "Hoy, {dia}",
+        "mes_anterior": "Mes anterior",
+        "mes_siguiente": "Mes siguiente",
+        "dia_con_eventos": {
+            "uno": "{dia}: 1 evento",
+            "otros": "{dia}: {n} eventos"
+        },
+        "responder": "Responder",
+        "cuando": "Cuándo",
+        "circular_si": "Hay que entregar la circular firmada",
+        "circular_no": "No hace falta circular",
+        "sin_educandos_evento": "Ninguno de tus educandos está convocado a este evento.",
+        "asistencia_de": "Asistencia de {nombre}",
+        "asiste": "Asiste",
+        "no_asiste": "No asiste",
+        "descargar": "Descargar",
+        "ver": "Ver",
+        "entregar": "Entregar o hacer foto",
+        "sustituir": "Sustituir",
+        "subiendo": "Subiendo…",
+        "buscar_educando": "Buscar educando",
+        "todas": "Todas",
+        "resumen_asisten": "asisten",
+        "resumen_no": "no asisten",
+        "resumen_pendiente": "sin responder",
+        "resumen_sin_circular": "sin circular",
+        "correcta": "Correcta",
+        "corregir": "Corregir"
     }
 }

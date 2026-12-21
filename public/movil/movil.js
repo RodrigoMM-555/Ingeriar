@@ -47,8 +47,9 @@ class IngeriarMovil {
         this.pantallas = new Map();
         this.ultimoNumero = 0;
         this.actual = null;
-        // Para abrir un pendiente del tutor (hasta la fase 3, la ventana del escritorio).
-        this.alAbrirPendiente = null;
+        // Pantallas de cada pestaña (public/movil/*.js); las pone codigo.js. Sin ellas, la
+        // pestaña abre la vista de escritorio dentro del armazón.
+        this.agenda = null;
         // Si devuelve false no se cambia de pantalla (Configuración con cambios sin guardar).
         this.puedeSalir = null;
     }
@@ -108,7 +109,13 @@ class IngeriarMovil {
         const vista = (clave) => () => this.enlaceVista(clave)?.click();
         this.pestanas = [
             {clave: "inicio", texto: "movil.inicio", icono: "⌂", pintar: (zona) => this.pintarInicio(zona)},
-            {clave: "agenda", texto: "movil.agenda", icono: "▦", enlace: "calendario", pintar: vista("calendario")},
+            {
+                clave: "agenda",
+                texto: "movil.agenda",
+                icono: "▦",
+                enlace: "calendario",
+                pintar: this.agenda ? (zona) => this.agenda.pintarAgenda(zona) : vista("calendario")
+            },
             {
                 clave: "educandos",
                 texto: familia ? "movil.mis_educandos" : "movil.educandos",
@@ -265,6 +272,58 @@ class IngeriarMovil {
         zona.appendChild(this.crear("p", clase, texto));
     }
 
+    boton(texto, clase, alPulsar) {
+        const boton = this.crear("button", "boton " + clase, texto);
+        boton.type = "button";
+        if (alPulsar) {
+            boton.addEventListener("click", alPulsar);
+        }
+        return boton;
+    }
+
+    // Grupo de botones de los que uno está elegido (Lista/Mes, secciones…). Cada opción es
+    // [valor, texto]; al pulsar se marca con aria-pressed y se avisa con el valor.
+    opciones(opciones, elegida, alElegir, clase = "") {
+        const grupo = this.crear("div", ("opciones-movil " + clase).trim());
+        const botones = opciones.map(([valor, texto]) => {
+            const boton = this.crear("button", "opcion-movil", texto);
+            boton.type = "button";
+            boton.setAttribute("aria-pressed", String(valor === elegida));
+            boton.addEventListener("click", () => {
+                botones.forEach((otro) => otro.setAttribute("aria-pressed", String(otro === boton)));
+                alElegir(valor);
+            });
+            grupo.appendChild(boton);
+            return boton;
+        });
+        return grupo;
+    }
+
+    // Nombre de una sección a partir de su código (el catálogo lo deja configuracion.js en
+    // <html data-secciones>).
+    nombreSeccion(codigo) {
+        if (!codigo || codigo === "sin_seccion") {
+            return idioma.texto("asistencia.sin_seccion");
+        }
+        try {
+            const secciones = JSON.parse(document.documentElement.dataset.secciones || "[]");
+            return secciones.find((seccion) => seccion.codigo === codigo)?.nombre || codigo;
+        } catch (error) {
+            return codigo;
+        }
+    }
+
+    // «14 mar 2027, 10:00»
+    fechaHora(valor) {
+        if (!valor) {
+            return idioma.texto("comun.sin_indicar");
+        }
+        const fecha = idioma.convertirFecha(valor);
+        return Number.isNaN(fecha.getTime())
+            ? String(valor)
+            : idioma.fechaHora(fecha, {dateStyle: "medium", timeStyle: "short"});
+    }
+
     // «sáb. 14 mar · 10:00» (sin la hora si el evento dura todo el día).
     fechaEvento(evento) {
         const inicio = evento.fecha_inicio || "";
@@ -301,7 +360,7 @@ class IngeriarMovil {
                     const fila = this.fila(
                         evento.nombre || idioma.texto("calendario.evento"),
                         this.fechaEvento(evento),
-                        () => this.mostrarPestana("agenda"),
+                        () => this.agenda ? this.agenda.abrirEvento(evento.id) : this.mostrarPestana("agenda"),
                         "fila-evento-movil " + this.utilidades.claseTipoEvento(evento.tipo)
                     );
                     proximos.appendChild(fila);
@@ -342,7 +401,7 @@ class IngeriarMovil {
             zona.appendChild(this.fila(
                 pendiente.nombre || pendiente.educando,
                 detalle,
-                () => this.alAbrirPendiente && this.alAbrirPendiente(pendiente.evento_id),
+                () => this.agenda && this.agenda.abrirResponder(pendiente.evento_id),
                 "fila-pendiente-movil"
             ));
         });

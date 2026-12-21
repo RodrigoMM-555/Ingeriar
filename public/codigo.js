@@ -7,6 +7,10 @@ const entidadesOcultas = ["usuarios_educandos", "educandos_asistencias", "evento
 const formulario = new IngeriarFormulario({
     utilidades,
     alGuardar: function () {
+        // E-48: formulario abierto desde una pantalla de la interfaz móvil.
+        if (vistaActual === "movil") {
+            return movil.repintar();
+        }
         return vistaActual === "calendario"
             ? calendario.cargar("eventos")
             : tabla.cargar(tablaActual);
@@ -93,12 +97,27 @@ const movil = IngeriarMovil.elegida()
     ? new IngeriarMovil({utilidades, datosEventos, datosInicio, contenedor: "main > section"})
     : null;
 if (movil) {
-    // Un pendiente del tutor abre su ventana de asistencia; al cerrarla se repinta Inicio.
-    movil.alAbrirPendiente = function (eventoId) {
-        return dashboard.alAbrirPendiente(eventoId).then(() => {
-            formulario.alCerrar = () => movil.repintar();
-        });
-    };
+    // Agenda, evento, Responder (tutor) y Asistencia (monitor). Crear y editar eventos usa
+    // el formulario de siempre (a pantalla completa en el móvil); al guardar se repinta la
+    // pantalla móvil (vistaActual «movil», ver alGuardar del formulario).
+    movil.agenda = new IngeriarMovilAgenda({
+        movil,
+        utilidades,
+        datosEventos,
+        datosAsistencia,
+        formularioEventos: {
+            crear: function (fecha) {
+                tablaActual = "eventos";
+                vistaActual = "movil";
+                formulario.mostrar(null, "id", {fecha});
+            },
+            editar: function (evento) {
+                tablaActual = "eventos";
+                vistaActual = "movil";
+                formulario.mostrar(evento, "id");
+            }
+        }
+    });
     // Mismo aviso que el menú de escritorio al salir de Configuración con cambios.
     movil.puedeSalir = function () {
         return !configuracion.hayCambiosSinGuardar() || confirm(idioma.texto("menu.salir_sin_guardar"));
