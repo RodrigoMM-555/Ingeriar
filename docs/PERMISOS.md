@@ -21,7 +21,6 @@ la interfaz solo oculta botones y no cuenta.
 | `educandos.ver_propios` | | | ✓ | |
 | `educandos.ver_todos` | ✓ | ✓ | | |
 | `educandos.gestionar` | ✓ | ✓ | | |
-| `educandos.borrar` | ✓ | | | |
 | `eventos.ver` | ✓ | ✓ | ✓ | |
 | `eventos.gestionar` | ✓ | ✓ | | |
 | `asistencia.responder_propios` | | | ✓ | |
@@ -75,7 +74,8 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver los cumpleaños de la semana | `super` `dashboard` | `educandos.ver_todos` | A, M | Al tutor no se le envían. |
 | Crear y editar (incluido dar de baja con `fecha_baja`) | `super` `crear`, `editar` | `educandos.gestionar` | A, M | La fecha de nacimiento es obligatoria. El tutor no puede editar los datos de sus educandos. |
 | Fijar los permisos del educando (E-20) | `documentos` `revisar` | `documentos.revisar` | A, M | Solo al marcar correcta la ficha que los recoge. |
-| Borrar | `super` `borrar` | `educandos.borrar` | A | Borra la fila; las tablas relacionadas se borran en cascada, pero **los archivos se quedan en `storage/`** (ver observación 2). |
+| Dar de baja con el botón | `super` `borrar` | `educandos.gestionar` | A, M | E-38: la ruta no borra, pone la fecha de baja de hoy y conserva todos los datos. |
+| Borrar | — | No hay ruta | Nadie | E-38: solo se borran los vencidos, desde Configuración (§4). |
 
 ## 4. Educandos dados de baja
 
@@ -86,8 +86,9 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver las fotos de cuando estaban activos | `galeria` | `galeria.ver` | A, M, T | El tutor sigue viendo los eventos anteriores a la baja. |
 | Editar o reactivar (vaciar `fecha_baja`) | `super` `editar` | `educandos.gestionar` | A, M | Sin regla propia: el monitor puede reactivarlos. |
 | Entregar documentos o ausencias | `documentos` `subir`, `archivo` | — | Nadie | Se rechaza si el educando no está activo. |
-| Borrar uno | `super` `borrar` | `educandos.borrar` | A | Como en educandos activos (deja los archivos). |
+| Borrar uno desde la tabla | `super` `borrar` | — | Nadie | E-38: 400, también para el administrador. |
 | Borrar los vencidos (con sus archivos) | `super` `conservacion` | `conservacion.gestionar` | A | Solo los dados de baja hace más de `plazo_conservacion_anos` (5 por defecto). Ofrece borrar también a los tutores que se quedarían sin educandos, si no tienen ningún otro cargo. |
+| Borrar las fichas de educandos que ya no están en la base | `super` `conservacion_rondas` | `conservacion.gestionar` | A | E-38: con la ronda vencida de su archivo más reciente. |
 
 ## 5. Eventos
 
@@ -209,7 +210,7 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | # | Observación | Decisión |
 |---|---|---|
 | 1 | `configuracion.gestionar` puede escribir `roles_permisos` y `usuarios_roles` por la API genérica y saltarse `roles.gestionar`. | Se deja así: `configuracion.gestionar` solo lo tiene el administrador y no lo tendrá otro cargo. |
-| 2 | Borrar un educando o un evento desde la tabla deja sus archivos en `storage/`. | Los educandos no se borran desde la tabla: solo se dan de baja y el administrador los borra desde Configuración con todos sus documentos. Se hace en **E-38**. Los archivos de las circulares y ausencias de un **evento** borrado: sin decidir. |
+| 2 | Borrar un educando o un evento desde la tabla deja sus archivos en `storage/`. | Los educandos no se borran desde la tabla: solo se dan de baja y el administrador los borra desde Configuración con todos sus documentos. **Hecho en E-38.** Los archivos de las circulares y ausencias de un **evento** borrado: sin decidir. |
 | 3 | El tutor se comprobaba con permisos distintos según la ruta. | **Hecho:** para ver lo de sus educandos, siempre `educandos.ver_propios` y ser su tutor. Para entregar, fichas con `documentos.subir_propios`; circulares y ausencias con `asistencia.responder_propios`. |
 | 4 | El monitor puede reactivar a un dado de baja. | Se deja así. |
 | 5 | El monitor no entregaba la circular, pero sí la ficha y la ausencia. | **Hecho:** el monitor no entrega nada en nombre de las familias (ni fichas ni ausencias). Cambia lo decidido en E-14 y E-21. |

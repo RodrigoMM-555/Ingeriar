@@ -760,6 +760,24 @@ class IngeriarConfiguracion {
                     facturas: idioma.texto("configuracion.n_facturas", {n: ronda.facturas})
                 }));
                 lista.appendChild(etiqueta);
+                // E-38: fichas de educandos que ya no existen; se borran con esta ronda.
+                if (ronda.sin_educando.length > 0) {
+                    const fichas = document.createElement("div");
+                    fichas.className = "fichas-sin-educando";
+                    const texto = document.createElement("span");
+                    texto.textContent = idioma.texto("configuracion.fichas_sin_educando");
+                    const carpetas = document.createElement("ul");
+                    ronda.sin_educando.forEach((ficha) => {
+                        const elemento = document.createElement("li");
+                        elemento.textContent = idioma.texto("configuracion.ficha_sin_educando", {
+                            carpeta: ficha.carpeta,
+                            archivos: idioma.texto("configuracion.n_archivos", {n: ficha.archivos})
+                        });
+                        carpetas.appendChild(elemento);
+                    });
+                    fichas.append(texto, carpetas);
+                    lista.appendChild(fichas);
+                }
             });
             const borrar = document.createElement("button");
             borrar.type = "button";

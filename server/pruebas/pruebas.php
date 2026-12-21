@@ -46,6 +46,8 @@ const PLANTILLA_CIRCULAR_PRUEBAS = 'prueba-automatica-circular.pdf';
 const PLANTILLA_AUSENCIA_PRUEBAS = 'prueba-automatica-ausencia.pdf';
 // Ronda ficticia muy antigua (2000-2001) para probar el borrado de rondas vencidas (E-16).
 const RONDA_ANTIGUA_PRUEBAS = '00-01';
+// Final del nombre de las carpetas de fichas permanentes que crean las pruebas (E-38).
+const SUFIJO_FICHAS_PRUEBAS = '-prueba-automatica-fichas';
 
 // ---------- Cliente HTTP con su propia sesión (una cookie por rol) ----------
 
@@ -378,6 +380,9 @@ function limpiarDatosPrueba(PDO $db): void
     $db->prepare("DELETE FROM tipos_evento WHERE codigo LIKE 'prueba\\_%'")->execute();
     borrarCarpeta(__DIR__ . '/../../storage/documentos/' . CARPETA_PRUEBAS);
     borrarCarpeta(__DIR__ . '/../../storage/documentos/permanente/' . CARPETA_PRUEBAS);
+    foreach (glob(__DIR__ . '/../../storage/documentos/permanente/*' . SUFIJO_FICHAS_PRUEBAS) as $carpeta) {
+        borrarCarpeta($carpeta);
+    }
     borrarCarpeta(__DIR__ . '/../../storage/documentos/' . RONDA_ANTIGUA_PRUEBAS);
     borrarCarpeta(__DIR__ . '/../../storage/facturas/' . RONDA_ANTIGUA_PRUEBAS);
 }
@@ -917,6 +922,77 @@ try {
         return $fallos ? implode('; ', $fallos) : true;
     });
 
+    echo "\nBaja de educandos y fichas sin educando (E-38)\n";
+    $educandoBorrarId = crearEducando($db, '99999990Z', null, $tutorId);
+    $borrarEducando = fn(ClienteHttp $cliente, int $id) => $cliente->post('/api/superapi.php?ruta=borrar',
+        ['tabla' => 'educandos', 'id' => (string) $id])['codigo'];
+    $filaEducando = fn(int $id) => $db->query("SELECT nombre, apellidos, DNI, naz, fecha_baja FROM educandos WHERE id = {$id}")->fetch();
+    prueba('EBJ-01', 'Un tutor no da de baja a su educando → 403, y sigue activo', function () use ($tutor, $borrarEducando, $filaEducando, $educandoBorrarId) {
+        $codigo = $borrarEducando($tutor, $educandoBorrarId);
+        return $codigo === 403 && $filaEducando($educandoBorrarId)['fecha_baja'] === null ?: (string) $codigo;
+    });
+    prueba('EBJ-02', 'La ruta borrar da de baja con la fecha de hoy y conserva datos y vínculos', function () use ($db, $scouter, $borrarEducando, $filaEducando, $educandoBorrarId) {
+        $antes = $filaEducando($educandoBorrarId);
+        $codigo = $borrarEducando($scouter, $educandoBorrarId);
+        $despues = $filaEducando($educandoBorrarId);
+        $vinculos = (int) $db->query("SELECT COUNT(*) FROM usuarios_educandos WHERE id_educando = {$educandoBorrarId}")->fetchColumn();
+        return $codigo === 200 && $despues === array_merge($antes, ['fecha_baja' => date('Y-m-d')]) && $vinculos === 1
+            ?: json_encode([$codigo, $despues, $vinculos]);
+    });
+    prueba('EBJ-03', 'El administrador tampoco borra: da de baja al activo (200) y un segundo intento se rechaza (400); si no existe, 404', function () use ($db, $admin, $borrarEducando, $filaEducando, $educandoBorrarId) {
+        $db->exec("UPDATE educandos SET fecha_baja = NULL WHERE id = {$educandoBorrarId}");
+        $codigos = [$borrarEducando($admin, $educandoBorrarId), $borrarEducando($admin, $educandoBorrarId), $borrarEducando($admin, 2000000000)];
+        return $codigos === [200, 400, 404] && $filaEducando($educandoBorrarId) !== false ?: json_encode($codigos);
+    });
+    prueba('EBJ-04', 'El permiso educandos.borrar ya no existe', function () use ($db, $admin) {
+        $filas = (int) $db->query("SELECT (SELECT COUNT(*) FROM permisos WHERE codigo = 'educandos.borrar')
+            + (SELECT COUNT(*) FROM roles_permisos WHERE codigo_permiso = 'educandos.borrar')")->fetchColumn();
+        $permisos = $admin->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['permisos'] ?? [];
+        return $filas === 0 && $permisos && !in_array('educandos.borrar', $permisos, true) ?: "{$filas} filas";
+    });
+    // Tres carpetas de fichas: dos sin educando (una antigua y otra reciente) y una, con
+    // archivos igual de antiguos, de un educando que sigue en la base.
+    $basePermanente = $baseDocumentosPruebas . 'permanente/';
+    $crearFichas = function (int $id, int $fecha) use ($basePermanente): string {
+        $carpeta = $id . SUFIJO_FICHAS_PRUEBAS;
+        mkdir($basePermanente . $carpeta, 0770, true);
+        foreach (['a.pdf' => strtotime('1999-10-01'), 'b.pdf' => $fecha] as $archivo => $momento) {
+            file_put_contents("{$basePermanente}{$carpeta}/{$archivo}", "%PDF-1.4\n");
+            touch("{$basePermanente}{$carpeta}/{$archivo}", $momento);
+        }
+        return $carpeta;
+    };
+    $fichasVencidas = $crearFichas(2000000001, strtotime('2001-03-10'));
+    $fichasRecientes = $crearFichas(2000000002, time());
+    $fichasConEducando = $crearFichas($educandoBorrarId, strtotime('2001-03-10'));
+    prueba('EBJ-05', 'Las fichas sin educando salen en la ronda de su archivo más reciente; las de un educando existente, en ninguna', function () use ($admin, $fichasVencidas) {
+        $respuesta = $admin->get('/api/superapi.php?ruta=conservacion_rondas');
+        $listadas = [];
+        foreach ($respuesta['json']['rondas'] ?? [] as $ronda) {
+            foreach ($ronda['sin_educando'] as $ficha) {
+                if (str_ends_with($ficha['carpeta'], SUFIJO_FICHAS_PRUEBAS)) {
+                    $listadas[] = [$ronda['ronda'], $ficha['carpeta'], $ficha['archivos']];
+                }
+            }
+        }
+        return $listadas === [[RONDA_ANTIGUA_PRUEBAS, $fichasVencidas, 2]] ?: $respuesta['texto'];
+    });
+    prueba('EBJ-06', 'Al borrar la ronda se borran sus fichas sin educando y no las demás; en el registro no queda el nombre', function () use (
+        $admin, $db, $basePermanente, $fichasVencidas, $fichasRecientes, $fichasConEducando
+    ) {
+        $respuesta = $admin->json('/api/superapi.php?ruta=conservacion_rondas', ['rondas' => [RONDA_ANTIGUA_PRUEBAS]]);
+        $detalle = (string) $db->query("SELECT detalle FROM registro_accesos WHERE recurso = 'rondas_vencidas' ORDER BY id DESC LIMIT 1")->fetchColumn();
+        clearstatcache();
+        return esperar($respuesta, 200) === true && $respuesta['json']['sin_educando'] === 1 && $respuesta['json']['archivos'] === 2
+            && !is_dir($basePermanente . $fichasVencidas) && is_file("{$basePermanente}{$fichasRecientes}/b.pdf")
+            && is_file("{$basePermanente}{$fichasConEducando}/b.pdf")
+            && str_contains($detalle, '2000000001') && !str_contains($detalle, SUFIJO_FICHAS_PRUEBAS)
+            ?: $respuesta['texto'] . ' ' . $detalle;
+    });
+
+    // Su DNI de prueba se vuelve a usar más adelante.
+    $db->exec("DELETE FROM educandos WHERE id = {$educandoBorrarId}");
+
     echo "\nPlazos de respuesta y catálogos (E-18)\n";
     $responder = fn(int $evento) => $tutor->json('/api/superapi.php?ruta=asistencia_tutor', [
         'evento' => $evento, 'educando' => $educandoId, 'estado' => 'si',
@@ -1069,11 +1145,12 @@ try {
             'datos' => json_encode($datos + ['fecha_baja' => date('Y-m-d')])]);
         return esperar($alta, 200) === true && esperar($baja, 200) === true ?: $alta['texto'] . ' / ' . $baja['texto'];
     });
-    prueba('ROL-18', 'Un monitor no borra educandos (403); el administrador sí', function () use ($scouter, $admin, $db) {
+    prueba('ROL-18', 'Nadie borra un educando de baja por la API: tutor 403; monitor y administrador 400', function () use ($scouter, $admin, $tutor, $db) {
         $id = (string) $db->query("SELECT id FROM educandos WHERE DNI = '99999996Z'")->fetchColumn();
-        $monitor = $scouter->post('/api/superapi.php?ruta=borrar', ['tabla' => 'educandos', 'id' => $id])['codigo'];
-        $administrador = $admin->post('/api/superapi.php?ruta=borrar', ['tabla' => 'educandos', 'id' => $id])['codigo'];
-        return $monitor === 403 && $administrador === 200 ?: "monitor {$monitor}, administrador {$administrador}";
+        $codigos = array_map(fn($cliente) => $cliente->post('/api/superapi.php?ruta=borrar', ['tabla' => 'educandos', 'id' => $id])['codigo'],
+            [$tutor, $scouter, $admin]);
+        $sigue = (bool) $db->query("SELECT 1 FROM educandos WHERE id = {$id}")->fetchColumn();
+        return $codigos === [403, 400, 400] && $sigue ?: json_encode([$codigos, $sigue]);
     });
     prueba('ROL-19', 'Un monitor no edita la tabla de asistencias → 403', fn() => esperar($scouter->post('/api/superapi.php?ruta=crear', [
         'tabla' => 'educandos_asistencias', 'datos' => json_encode(['id_educando' => $educandoId, 'id_evento' => $eventoTropa, 'estado' => 'si']),
@@ -1743,12 +1820,12 @@ try {
         $valores = $permisosEnTabla($tutor);
         return $valores === ['whatsapp' => false, 'volver_solo' => false, 'vehiculo' => true, 'imagen' => false] ?: json_encode($valores);
     });
-    prueba('PED-11', 'Borrar un educando borra sus permisos', function () use ($admin, $db, $educandoPermisosId) {
+    prueba('PED-11', 'Borrar un educando borra sus permisos', function () use ($db, $educandoPermisosId) {
         $antes = (int) $db->query("SELECT COUNT(*) FROM educandos_permisos WHERE id_educando = {$educandoPermisosId}")->fetchColumn();
-        // El borrado genérico no quita los archivos del educando (pendiente aparte): se guardan
-        // antes para borrarlos aquí y no dejar restos de la prueba en storage/.
+        // E-38: la API ya no borra educandos; se usa el borrado de los datos vencidos. Los
+        // archivos se quitan aquí para no dejar restos de la prueba en storage/.
         $archivos = Educando::buscar($db, $educandoPermisosId)?->archivos($db) ?? [];
-        $respuesta = $admin->post('/api/superapi.php?ruta=borrar', ['tabla' => 'educandos', 'id' => (string) $educandoPermisosId]);
+        Educando::buscar($db, $educandoPermisosId)?->borrarConDependencias($db);
         $despues = (int) $db->query("SELECT COUNT(*) FROM educandos_permisos WHERE id_educando = {$educandoPermisosId}")->fetchColumn();
         $base = __DIR__ . '/../../storage/documentos/';
         foreach ($archivos as $archivo) {
@@ -1759,7 +1836,7 @@ try {
         if ($archivos && is_dir(dirname($base . $archivos[0])) && count(scandir(dirname($base . $archivos[0]))) === 2) {
             rmdir(dirname($base . $archivos[0]));
         }
-        return esperar($respuesta, 200) === true && $antes === 4 && $despues === 0 ?: json_encode([$respuesta['texto'], $antes, $despues]);
+        return $antes === 4 && $despues === 0 ?: json_encode([$antes, $despues]);
     });
 
     echo "\nAutorización de ausencia por actividad (E-21)\n";

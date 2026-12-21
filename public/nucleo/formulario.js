@@ -113,8 +113,8 @@ class IngeriarFormulario {
     }
 
     // Botón de la derecha del pie al editar (E-39), o null si no toca:
-    // - educandos activos: «Dar de baja», que pone la fecha de baja de hoy y guarda el
-    //   formulario por la ruta normal de editar (el borrado definitivo es de Configuración, E-06);
+    // - educandos activos: «Dar de baja». El servidor pone la fecha de baja de hoy en la ruta
+    //   borrar (E-38); el borrado definitivo es de Configuración (E-06);
     // - educandos de baja: ninguno;
     // - el resto: «Borrar», con el permiso de borrado de la tabla. El servidor lo comprueba siempre.
     crearBotonQuitar(registro) {
@@ -137,25 +137,22 @@ class IngeriarFormulario {
         return boton;
     }
 
+    // E-38: solo cambia la fecha de baja; lo demás que se haya escrito no se guarda.
     darDeBaja(registro) {
-        const campo = this.formulario.elements.fecha_baja;
-        if (!campo || !confirm(idioma.texto("formulario.confirmar_baja", {
+        return this.enviarBorrado(registro, idioma.texto("formulario.confirmar_baja", {
             nombre: registro.nombre + " " + registro.apellidos
-        }))) {
-            return;
-        }
-        const hoy = new Date();
-        campo.value = hoy.getFullYear() + "-" + String(hoy.getMonth() + 1).padStart(2, "0") +
-            "-" + String(hoy.getDate()).padStart(2, "0");
-        // Se envía el formulario entero, con sus comprobaciones, como al pulsar Guardar.
-        this.formulario.requestSubmit();
+        }));
     }
 
     borrar(registro) {
-        if (!confirm(idioma.textoOpcional(
+        return this.enviarBorrado(registro, idioma.textoOpcional(
             "formulario.confirmar_borrar_" + this.tabla,
             idioma.texto("formulario.confirmar_borrar")
-        ))) {
+        ));
+    }
+
+    enviarBorrado(registro, pregunta) {
+        if (!confirm(pregunta)) {
             return Promise.resolve();
         }
         const datos = new FormData();

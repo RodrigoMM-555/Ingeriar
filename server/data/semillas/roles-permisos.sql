@@ -15,7 +15,6 @@ INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
     ('educandos.ver_propios', 'Ver solo los educandos vinculados'),
     ('educandos.ver_todos', 'Ver todos los educandos'),
     ('educandos.gestionar', 'Crear y editar educandos, incluida la baja'),
-    ('educandos.borrar', 'Borrar educandos definitivamente'),
     ('eventos.ver', 'Ver el calendario de eventos'),
     ('eventos.gestionar', 'Crear, editar y borrar eventos'),
     ('asistencia.responder_propios', 'Responder asistencias y subir entregas de sus educandos'),

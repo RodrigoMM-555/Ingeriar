@@ -15,6 +15,24 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-21 · E-38 · Dar de baja y borrado de educandos solo desde Configuración
+- Rama / commit: `feat/E-38-baja-educandos` (sin fusionar). **Lleva migración**: `2026-12-educandos-sin-borrar.sql`.
+- Qué se ha hecho: la ruta `borrar` ya no elimina educandos: da de baja al activo con la fecha de hoy y rechaza al que ya está de
+  baja, también al administrador. El único borrado definitivo es el de los datos vencidos de Configuración. Se retira el permiso
+  `educandos.borrar`. «Rondas vencidas» muestra y borra también las fichas permanentes de educandos que ya no están en la base.
+- Archivos creados o modificados: `server/api/superapi.php` (rutas `borrar` y `conservacion_rondas`, `PERMISOS_TABLAS`),
+  `schema.sql`, `semillas/roles-permisos.sql`, la migración (nueva), `public/nucleo/formulario.js`, `configuracion.js`,
+  `utilidades.js`, `es.json`, `estilo.css`, los HTML (versiones), `server/pruebas/pruebas.php` y la documentación.
+- Decisiones técnicas y motivo: la regla está en el servidor, así que se cumple aunque se llame a la API directamente. La ronda
+  de unas fichas sin educando sale de la fecha de su archivo más reciente; si al restaurar una copia cambia esa fecha, se
+  conservan más tiempo, nunca menos. Se vuelven a buscar justo antes de borrar, y en el registro solo quedan los identificadores.
+- Requisitos que cubre (RF/RNF): RF-02, RF-04, RNF-03.
+- Cómo probarlo (pasos): como monitor, Educandos → Editar → «Dar de baja»: pasa a la tabla de bajas. Al editarlo de nuevo no hay
+  botón de borrar para nadie. Pruebas automáticas: 233 de 233 (EBJ-01 a EBJ-06; ROL-18 y PED-11 adaptadas), instalador 7 de 7 y
+  copias 8 de 8. Recorrido hecho en Chromium.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (gestión de educandos), 2.6 (RF-02 y RNF-03) y plan de pruebas.
+- Pendiente o problemas: los archivos de las circulares de un evento borrado siguen hasta que vence su ronda (sin decidir, E-32).
+
 ## 2026-12-21 · E-37 · Política de privacidad y su aceptación
 - Rama / commit: `feat/E-37-privacidad` (sin fusionar). **Lleva migración**: `2026-12-politica-privacidad.sql`.
 - Qué se ha hecho: el administrador rellena los datos del grupo en Configuración, revisa el borrador completo y lo publica como
