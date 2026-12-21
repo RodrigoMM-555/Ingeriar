@@ -5021,11 +5021,12 @@ body.modo-movil .modal-asistencia .modal-dialogo{
     outline-offset:-3px;
 }
 
-/* Las secciones pueden no caber: se desplazan de lado dentro de su caja, sin partir en filas */
+/* Las secciones pueden no caber en una fila: rejilla de columnas iguales, así las filas
+   quedan alineadas (sin desplazamiento lateral) */
 .opciones-secciones-movil{
+    grid-auto-flow:row;
+    grid-template-columns:repeat(auto-fill, minmax(96px,1fr));
     margin-bottom:12px;
-    overflow-x:auto;
-    scrollbar-width:thin;
 }
 
 .cabecera-agenda-movil{
@@ -5365,6 +5366,78 @@ html[data-modo-oscuro="true"] .cifra-no strong{
 
 .etiqueta-asistencia-movil.estado-no{
     background:var(--color-peligro);
+}
+
+/* --- Educandos y ficha (public/movil/educandos.js) --- */
+
+.cuenta-movil{
+    margin:0 0 8px;
+}
+
+.fila-baja-movil{
+    opacity:.7;
+}
+
+.cabecera-ficha-movil{
+    margin-bottom:12px;
+}
+
+.avisos-movil{
+    display:grid;
+    gap:6px;
+}
+
+.avisos-movil:empty{
+    display:none;
+}
+
+.aviso-movil{
+    margin:0;
+    padding:10px 12px;
+    border-left:5px solid var(--color-aviso);
+    border-radius:var(--radio);
+    color:var(--color-texto-aviso);
+    background:#fef3c7;
+    font-weight:600;
+}
+
+/* Permisos en dos columnas: nombre y valor, la misma rejilla en todas las filas */
+.permisos-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:8px 12px;
+    margin:0;
+    padding:14px;
+}
+
+.permisos-movil dt{
+    overflow-wrap:anywhere;
+}
+
+.permisos-movil dd{
+    margin:0;
+    font-weight:600;
+    text-align:right;
+}
+
+.permisos-movil .permiso-si{
+    color:var(--color-exito);
+}
+
+.permisos-movil .permiso-no{
+    color:var(--color-peligro);
+}
+
+.permisos-movil .permiso-sin-datos{
+    color:var(--texto-suave-movil);
+}
+
+html[data-modo-oscuro="true"] .permisos-movil .permiso-si{
+    color:#4ade80;
+}
+
+html[data-modo-oscuro="true"] .permisos-movil .permiso-no{
+    color:#f87171;
 }
 
 /* E-27: impresión. Los navegadores no imprimen los fondos por defecto: sin esto, la

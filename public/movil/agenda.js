@@ -455,7 +455,7 @@ class IngeriarMovilAgenda {
         const resumen = this.movil.crear("div", "resumen-asistencia-movil");
         // Botones de sección: «Todas» y las convocadas, en el orden del catálogo.
         const secciones = [...new Set(datos.educandos.map((educando) => educando.seccion))]
-            .sort((a, b) => IngeriarTablaComun.ordenSeccion(a) - IngeriarTablaComun.ordenSeccion(b));
+            .sort((a, b) => IngeriarDatosEducandos.ordenSeccion(a) - IngeriarDatosEducandos.ordenSeccion(b));
         let seccionElegida = null;
         const buscador = document.createElement("input");
         buscador.type = "search";
@@ -468,7 +468,7 @@ class IngeriarMovilAgenda {
         // Por sección (orden del catálogo) y, dentro, por apellidos (ya vienen así), como en
         // la vista de escritorio.
         const ordenados = [...datos.educandos].sort((a, b) =>
-            IngeriarTablaComun.ordenSeccion(a.seccion) - IngeriarTablaComun.ordenSeccion(b.seccion));
+            IngeriarDatosEducandos.ordenSeccion(a.seccion) - IngeriarDatosEducandos.ordenSeccion(b.seccion));
         const filtrar = () => {
             const texto = buscador.value.trim().toLocaleLowerCase();
             const visibles = ordenados.filter((educando) =>

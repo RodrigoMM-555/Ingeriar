@@ -50,6 +50,7 @@ class IngeriarMovil {
         // Pantallas de cada pestaña (public/movil/*.js); las pone codigo.js. Sin ellas, la
         // pestaña abre la vista de escritorio dentro del armazón.
         this.agenda = null;
+        this.educandos = null;
         // Si devuelve false no se cambia de pantalla (Configuración con cambios sin guardar).
         this.puedeSalir = null;
     }
@@ -121,7 +122,7 @@ class IngeriarMovil {
                 texto: familia ? "movil.mis_educandos" : "movil.educandos",
                 icono: "☺",
                 enlace: "educandos",
-                pintar: vista("educandos")
+                pintar: this.educandos ? (zona) => this.educandos.pintarLista(zona) : vista("educandos")
             },
             {clave: "galeria", texto: "movil.galeria", icono: "▣", enlace: "galeria", pintar: vista("galeria")},
             {clave: "mas", texto: "movil.mas", icono: "☰", pintar: (zona) => this.pintarMas(zona)}

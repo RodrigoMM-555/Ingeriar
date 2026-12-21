@@ -1345,6 +1345,36 @@
         "resumen_pendiente": "sin responder",
         "resumen_sin_circular": "sin circular",
         "correcta": "Correcta",
-        "corregir": "Corregir"
+        "corregir": "Corregir",
+        "sin_educandos": "No hay educandos.",
+        "educandos_visibles": {
+            "uno": "1 educando",
+            "otros": "{n} educandos"
+        },
+        "edad": {
+            "uno": "1 año",
+            "otros": "{n} años"
+        },
+        "de_baja": "De baja",
+        "educando_no_encontrado": "Este educando ya no está en la lista.",
+        "permisos": "Permisos",
+        "tutores": "Tutores",
+        "documentacion": "Documentación de inscripción",
+        "documentacion_completa": "Ver toda la documentación y circulares",
+        "llamar": "Llamar",
+        "llamar_a": "Llamar a {nombre}",
+        "correo": "Correo",
+        "correo_a": "Escribir a {nombre}",
+        "plantilla": "En blanco",
+        "aviso_baja": "De baja desde el {fecha}.",
+        "aviso_no_autoriza": "No autoriza: {permiso}.",
+        "aviso_faltan_documentos": {
+            "uno": "Falta 1 documento obligatorio.",
+            "otros": "Faltan {n} documentos obligatorios."
+        },
+        "aviso_corregir_documentos": {
+            "uno": "Hay 1 documento por corregir.",
+            "otros": "Hay {n} documentos por corregir."
+        }
     }
 }

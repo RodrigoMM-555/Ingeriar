@@ -118,6 +118,18 @@ if (movil) {
             }
         }
     });
+    // Lista y ficha de los educandos. La ventana de documentación completa es la de
+    // escritorio (revisión con permisos, E-20, y circulares de las actividades).
+    movil.educandos = new IngeriarMovilEducandos({
+        movil,
+        utilidades,
+        datosEducandos: new IngeriarDatosEducandos({utilidades}),
+        datosDocumentos,
+        abrirDocumentacionCompleta: function (educando, alCerrar) {
+            return tabla.mostrarDocumentosEducando(educando, {alCerrar})
+                .catch((error) => alert(error.message));
+        }
+    });
     // Mismo aviso que el menú de escritorio al salir de Configuración con cambios.
     movil.puedeSalir = function () {
         return !configuracion.hayCambiosSinGuardar() || confirm(idioma.texto("menu.salir_sin_guardar"));

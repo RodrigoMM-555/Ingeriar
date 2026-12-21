@@ -552,8 +552,12 @@ class IngeriarTabla {
         return bloque;
     }
 
-    mostrarDocumentosEducando(educando) {
+    // E-48: «alCerrar» (la ficha móvil) sustituye a recargar la tabla al cerrar la ventana.
+    mostrarDocumentosEducando(educando, {alCerrar = null} = {}) {
         return this.documentos.datos.deEventos(educando.id).then((documentos) => {
+            if (alCerrar) {
+                this.formulario.alCerrar = alCerrar;
+            }
             const modal = document.querySelector("#modal-formulario");
             const contenedor = document.querySelector("#contenedor-formulario");
             contenedor.replaceChildren();
@@ -598,7 +602,7 @@ class IngeriarTabla {
                     pestanaFichas.textContent = idioma.texto("tabla.fichas_resumen", {resumen});
                 }, () => {
                     // E-20: si se han guardado permisos, la tabla se recarga al cerrar la ventana.
-                    this.formulario.alCerrar = () => this.cargar(this.tabla);
+                    this.formulario.alCerrar = alCerrar || (() => this.cargar(this.tabla));
                 }));
             }
             (pestanaFichas || pestanaCirculares).click();
