@@ -224,7 +224,8 @@
         "confirmar_borrar": "¿Seguro que quieres borrar este registro?",
         "confirmar_borrar_eventos": "¿Seguro que quieres borrar este evento?",
         "dar_de_baja": "Dar de baja",
-        "confirmar_baja": "¿Dar de baja a {nombre}? Pasará a los educandos dados de baja con la fecha de hoy."
+        "confirmar_baja": "¿Dar de baja a {nombre}? Pasará a los educandos dados de baja con la fecha de hoy.",
+        "aviso_cudu": "Monitor, comité o administrador: solo personas reconocidas por la FEV o el MEV y que consten en CUDU."
     },
     "exportacion": {
         "elige_formato": "Selecciona un formato de exportación",
@@ -766,7 +767,34 @@
         "siempre": "Siempre",
         "al_terminar": "Al terminar",
         "anadir": "+ Añadir",
-        "tipos_ayuda": "Empieza y Termina se proponen al crear un evento de ese tipo. Abre: cuántos días antes del inicio pueden las familias empezar a responder y subir la circular (vacío: siempre). Cierra: cuántas horas antes del inicio deja de poder responderse (vacío: hasta que termina). Cada evento puede cambiar estos plazos."
+        "tipos_ayuda": "Empieza y Termina se proponen al crear un evento de ese tipo. Abre: cuántos días antes del inicio pueden las familias empezar a responder y subir la circular (vacío: siempre). Cierra: cuántas horas antes del inicio deja de poder responderse (vacío: hasta que termina). Cada evento puede cambiar estos plazos.",
+        "apartado_privacidad": "Datos para la política de privacidad",
+        "campo_privacidad_responsable": "Responsable de los datos",
+        "campo_privacidad_contacto_responsable": "Contacto del responsable",
+        "campo_privacidad_contacto_grupo": "Contacto del grupo (cargo y correo, sin nombre propio)",
+        "campo_privacidad_alojamiento": "Dónde está el servidor (sin la dirección)",
+        "politica": "Política de privacidad",
+        "politica_ayuda": "Al publicarla, todos los usuarios tienen que aceptarla para seguir usando la aplicación. Cada versión se guarda completa y no se puede modificar. El texto es un borrador: revísalo con la FEV antes de usar la aplicación con datos reales.",
+        "politica_sin_publicar": "No hay ninguna política publicada: la aplicación no pide aceptarla.",
+        "politica_faltan": "Para publicarla, rellena y guarda antes estos datos: {campos}.",
+        "politica_distinta": "El texto o los datos del grupo han cambiado desde la última versión publicada.",
+        "politica_version": "Versión {version} · {fecha}",
+        "politica_exige": "Exige aceptarla",
+        "politica_no_exige": "No exige aceptarla de nuevo",
+        "politica_aceptaciones": {
+            "uno": "{n} aceptación",
+            "otros": "{n} aceptaciones"
+        },
+        "politica_ver": "Ver",
+        "politica_pendientes": {
+            "uno": "Falta {n} persona por aceptarla",
+            "otros": "Faltan {n} personas por aceptarla"
+        },
+        "politica_todos": "Todos los usuarios la han aceptado.",
+        "politica_revisar": "Revisar y publicar",
+        "politica_publicar": "Publicar",
+        "politica_volver_a_pedir": "Volver a pedir la aceptación a todos (márcalo si el cambio es importante)",
+        "politica_confirmar": "Se publicará esta versión y no se podrá modificar. Si exige aceptación, todos los usuarios, tú también, tendrán que aceptarla para seguir. ¿Continuar?"
     },
     "errores": {
         "comun": {
@@ -1047,6 +1075,14 @@
             "current_timestamp": "CURRENT_TIMESTAMP solo como valor por defecto de DATETIME («{tabla}.{columna}»)",
             "sentencia_peligrosa": "Sentencia no permitida (contiene {palabra}): {sentencia}",
             "sentencia_no_admitida": "Solo se admiten CREATE TABLE, INSERT y ALTER TABLE … ADD: {sentencia}"
+        },
+        "privacidad": {
+            "pendiente": "Tienes que aceptar la política de privacidad para continuar",
+            "no_existe": "No existe esa versión de la política de privacidad",
+            "version_cambiada": "Se ha publicado otra versión mientras la leías. Léela antes de aceptar.",
+            "faltan_datos": "Faltan datos del grupo para publicar la política de privacidad",
+            "borrador_cambiado": "El borrador ha cambiado desde que lo revisaste. Vuelve a revisarlo.",
+            "base_datos": "No se pudo consultar la política de privacidad. Comprueba que la migración está aplicada."
         }
     },
     "permisos_educando": {
@@ -1173,6 +1209,74 @@
         "n_sentencias": {
             "uno": "{n} sentencia",
             "otros": "{n} sentencias"
+        }
+    },
+    "privacidad": {
+        "titulo_pagina": "Ingeriar | Política de privacidad",
+        "titulo": "Política de privacidad",
+        "enlace": "Política de privacidad",
+        "version": "Versión {version} · publicada el {fecha}",
+        "sin_publicar": "El grupo todavía no ha publicado su política de privacidad.",
+        "pedir_aceptar": "Para usar la aplicación tienes que leer y aceptar la política de privacidad.",
+        "casilla": "He leído y acepto la política de privacidad",
+        "aceptar": "Aceptar y continuar",
+        "salir": "Salir sin aceptar",
+        "volver": "Volver",
+        "anos": {
+            "uno": "{n} año",
+            "otros": "{n} años"
+        },
+        "propuesta": {
+            "privacidad_responsable": "la Federació d'Escoltisme Valencià (FEV)",
+            "privacidad_contacto_responsable": "Plaza de las Escuelas Pías, 3, bajo izquierda, 46001 Valencia, fev@scoutsfev.org",
+            "privacidad_contacto_grupo": "",
+            "privacidad_alojamiento": "un equipo propio, situado en el local del grupo o en el domicilio de un monitor"
+        },
+        "politica": {
+            "responsable": {
+                "titulo": "Quién es responsable de tus datos",
+                "texto": "El responsable del tratamiento es {privacidad_responsable}, como indican las fichas de inscripción que firman las familias. Contacto: {privacidad_contacto_responsable}.\n{nombre_grupo} gestiona esta aplicación para organizar sus actividades. Contacto del grupo: {privacidad_contacto_grupo}."
+            },
+            "cuentas": {
+                "titulo": "Quién puede tener una cuenta",
+                "texto": "La aplicación es solo para personas que forman parte del grupo y que el grupo reconoce. Las cuentas las crea la administración; nadie puede registrarse por su cuenta.\n- Madres, padres y tutores legales de los educandos.\n- Educandos mayores de edad que gestionan su propia documentación.\n- Monitores y personas del comité. Además, deben constar en CUDU, la aplicación de la Federació d'Escoltisme Valencià (FEV) para gestionar los datos de niños, monitores y comité. Quien no está reconocido por la FEV o por el Moviment Escolta de València (MEV) no tiene cuenta de monitor ni de comité."
+            },
+            "datos": {
+                "titulo": "Qué datos se guardan",
+                "texto": "La mayoría son los que ya figuran en las fichas y autorizaciones que se entregan al grupo:\n- De los usuarios: nombre, apellidos, correo, teléfono, cargos en el grupo y relación con sus educandos. El DNI y el domicilio son opcionales y sirven para rellenar las circulares.\n- De los educandos: nombre, apellidos, DNI, fecha de nacimiento y, si dejan el grupo, la fecha de baja.\n- Documentos: ficha de inscripción, ficha sanitaria (contiene datos de salud), exclusión de responsabilidad, circulares de participación y autorizaciones, con su estado de revisión y las observaciones de los monitores.\n- Permisos del educando: grupos de WhatsApp, volver solo a casa, viajar en vehículo privado y uso de imagen.\n- Fotografías de las actividades.\n- Facturas de los gastos que adelantan los monitores.\nPara funcionar, la aplicación añade estos datos, que no son opcionales:\n- La contraseña de la cuenta. Se guarda cifrada de forma que nadie puede leerla.\n- La asistencia a cada actividad.\n- Un registro de quién abre, entrega o descarga documentación, con su correo, la fecha y la dirección IP.\n- Qué versión de esta política ha aceptado cada persona y cuándo."
+            },
+            "finalidad": {
+                "titulo": "Para qué se usan y con qué base legal",
+                "texto": "- Para gestionar la participación en el grupo (cuentas, educandos, asistencia, documentos y avisos dentro de la aplicación): por la inscripción en el grupo.\n- Los datos de salud, solo para cuidar del educando durante las actividades: por el consentimiento expreso de la familia o del propio educando mayor de edad.\n- Las imágenes y los demás permisos: por la autorización que se firma para cada uno.\n- Las facturas: para devolver los gastos y llevar las cuentas del grupo.\n- El registro de accesos: por el interés legítimo de proteger la documentación, sobre todo la de menores.\nNo se usan para publicidad, no se venden y no se toman decisiones automáticas con ellos."
+            },
+            "acceso": {
+                "titulo": "Quién puede verlos",
+                "texto": "Cada persona ve solo lo que permite su cargo:\n- Familias y educandos mayores de edad: los datos, los documentos y la asistencia de sus propios educandos, y las fotografías de las actividades a las que se convocó a su sección.\n- Personas del comité: lo mismo que las familias, salvo que tengan además otro cargo.\n- Monitores: los datos, los documentos (también la ficha sanitaria), los permisos y la asistencia de todos los educandos, el correo y el teléfono de sus familias, todas las fotografías y sus propias facturas. También pueden descargar las circulares rellenas, que incluyen el DNI y el domicilio de la familia si se han indicado.\n- Tesorería: las facturas de todos.\n- Administración: todo lo anterior, los datos completos de los usuarios, el registro de accesos y las copias de seguridad.\nAbrir, entregar o descargar la documentación de un educando queda anotado en el registro de accesos."
+            },
+            "galeria": {
+                "titulo": "Fotografías de la galería",
+                "texto": "La galería es interna: no es pública y solo se entra con una cuenta. Pueden verla personas que participan en el grupo y personas que han participado y conservan su cuenta. El grupo puede retirar el acceso a una persona.\nLas fotografías de la galería no están censuradas. En ellas pueden aparecer educandos que no tienen autorizado el uso de imagen.\nEl grupo no publica esas fotografías tal cual fuera de la galería, por ejemplo en redes sociales. Antes de publicar, descarta las fotografías en las que aparezcan educandos sin autorización o les tapa la cara.\nSi no quieres que una fotografía esté en la galería, pide que se retire escribiendo al contacto del grupo.\nNo está permitido publicar ni reenviar fuera del grupo las fotografías de otras personas."
+            },
+            "comunicacion": {
+                "titulo": "A quién se comunican y dónde se guardan",
+                "texto": "Esta aplicación no envía datos a nadie de fuera del grupo. El envío a la FEV, a las entidades scouts y al seguro se hace por otros medios, según lo que se autoriza en las fichas de inscripción y sanitaria.\nLa aplicación y sus archivos están en {privacidad_alojamiento}."
+            },
+            "conservacion": {
+                "titulo": "Cuánto tiempo se guardan",
+                "texto": "- Datos y fichas de un educando: mientras participa en el grupo y {plazo} desde su baja.\n- Circulares, autorizaciones de ausencia, asistencia y facturas: {plazo} desde el final de la ronda.\n- Cuentas de usuario: mientras la persona siga vinculada al grupo o hasta que se borre su cuenta.\n- Fotografías: no tienen plazo, porque la galería conserva la historia del grupo. Se borran si se retiran o si se borra su actividad.\n- Registro de accesos: {plazo_registro}.\nPasado el plazo de los educandos y de las rondas, la administración borra los datos de forma definitiva. Lo borrado puede seguir un tiempo en las copias de seguridad, hasta que las copias nuevas sustituyen a las antiguas."
+            },
+            "derechos": {
+                "titulo": "Tus derechos",
+                "texto": "Puedes pedir el acceso a tus datos y a los de los menores que representas, su rectificación o supresión, la limitación del tratamiento y la portabilidad, y oponerte a que se usen.\nTambién puedes retirar en cualquier momento un consentimiento que hayas dado. No afecta a lo que se hizo antes de retirarlo.\nPara ejercerlos, escribe al contacto del grupo o al del responsable, que figuran al principio. Pueden pedirte que acredites tu identidad.\nSi crees que no se han respetado tus derechos, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es)."
+            },
+            "permisos": {
+                "titulo": "Aceptar esta política no concede ningún permiso",
+                "texto": "Al aceptarla confirmas que has leído cómo se tratan los datos en la aplicación.\nEl uso de imagen, los grupos de WhatsApp, volver solo a casa, el vehículo privado y el tratamiento de los datos de salud se deciden aparte, en su ficha o autorización. Puedes decir que no al uso de imagen, a WhatsApp, a volver solo o al vehículo privado y seguir usando la aplicación."
+            },
+            "cookies": {
+                "titulo": "Cookies",
+                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros."
+            }
         }
     }
 }

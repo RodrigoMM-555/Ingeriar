@@ -3,7 +3,7 @@
   <head>
     <title>Ingeriar | nombre_grupo</title>
     <meta charset="utf-8">
-    <link rel="stylesheet" href="estilo.css?v=20261217d">
+    <link rel="stylesheet" href="estilo.css?v=20261221a">
   </head>
   <body>
     <header>
@@ -19,6 +19,7 @@
             <strong id="usuario-actual"></strong>
             <span id="rol-actual"></span>
           </div>
+          <a class="enlace-privacidad" href="privacidad.html" data-texto="privacidad.enlace"></a>
           <button id="cerrar-sesion" type="button" data-texto="cabecera.salir"></button>
         </div>
       </div>
@@ -78,12 +79,12 @@
     </template>
 
     <script src="nucleo/idioma.js?v=20261216c"></script>
-    <script src="nucleo/utilidades.js?v=20261217b"></script>
-    <script src="nucleo/configuracion.js?v=20261216j"></script>
+    <script src="nucleo/utilidades.js?v=20261221a"></script>
+    <script src="nucleo/configuracion.js?v=20261221a"></script>
     <script src="nucleo/documentos.js?v=20261217a"></script>
     <script src="nucleo/graficas.js?v=20261216i"></script>
     <script src="nucleo/tabla.js?v=20261217a"></script>
-    <script src="nucleo/formulario.js?v=20261217b"></script>
+    <script src="nucleo/formulario.js?v=20261221a"></script>
     <script src="nucleo/dashboard.js?v=20261216o"></script>
     <script src="nucleo/exportacion.js?v=20261217g"></script>
     <script src="nucleo/calendario.js?v=20261217f"></script>
@@ -91,7 +92,7 @@
     <script src="nucleo/galeria.js?v=20261217b"></script>
     <script src="nucleo/facturas.js?v=20261217e"></script>
     <script src="nucleo/inventario.js?v=20261217e"></script>
-    <script src="codigo.js?v=20261216c"></script>
+    <script src="codigo.js?v=20261221a"></script>
     <script>
       document.querySelector("#cerrar-sesion").addEventListener("click", () => {
         fetch("api/logout.php").then(() => window.location.href = "login.html");

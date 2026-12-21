@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title data-texto="privacidad.titulo_pagina"></title>
+    <link rel="stylesheet" href="estilo.css?v=20261221a">
+</head>
+<body>
+    <main class="pagina-politica">
+        <article class="vista-superficie">
+            <h1 data-texto="privacidad.titulo"></h1>
+            <p id="aviso-politica" class="aviso-copias" hidden></p>
+            <p id="version-politica" class="version-politica"></p>
+            <div id="texto-politica" class="texto-politica"></div>
+            <form id="aceptar-politica" class="aceptar-politica" hidden>
+                <label>
+                    <input id="casilla-politica" type="checkbox" required>
+                    <span data-texto="privacidad.casilla"></span>
+                </label>
+                <div class="acciones-caja">
+                    <button id="salir-politica" class="boton boton-cancelar" type="button" data-texto="privacidad.salir"></button>
+                    <button class="boton boton-crear" type="submit" data-texto="privacidad.aceptar"></button>
+                </div>
+            </form>
+            <p id="error-politica" class="error-login" role="alert" hidden></p>
+            <a id="volver-politica" class="boton boton-cancelar" data-texto="privacidad.volver" hidden></a>
+        </article>
+    </main>
+    <script src="nucleo/idioma.js?v=20261216c"></script>
+    <script src="nucleo/utilidades.js?v=20261221a"></script>
+    <script src="privacidad.js?v=20261221a"></script>
+</body>
+</html>

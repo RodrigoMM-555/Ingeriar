@@ -70,6 +70,11 @@ class Cliente
     public function entrar(string $correo, string $contrasena): self
     {
         $this->json('/api/login.php', ['email' => $correo, 'contrasena' => $contrasena]);
+        // E-37: si hay una política publicada, la cuenta de ejemplo la acepta al entrar.
+        $privacidad = $this->get('/api/privacidad.php?accion=ver');
+        if ($privacidad['pendiente'] ?? false) {
+            $this->json('/api/privacidad.php?accion=aceptar', ['version' => $privacidad['politica']['version']]);
+        }
         return $this;
     }
 }

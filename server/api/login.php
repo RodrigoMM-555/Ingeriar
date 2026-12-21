@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
+require_once __DIR__ . '/../auth/registro.php';
 require_once __DIR__ . '/../idioma/idioma.php';
 
 function responderLogin(array $datos, int $estado = 200): never
@@ -59,6 +60,9 @@ if (contrasenaNecesitaActualizarse($guardada)) {
         // Si no se puede actualizar, el usuario entra igualmente y se reintenta en el próximo acceso.
     }
 }
+
+// E-37: el registro de accesos se conserva un año.
+borrarRegistroVencido($db);
 
 session_regenerate_id(true);
 $_SESSION['ultima_actividad'] = time();

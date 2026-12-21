@@ -11,6 +11,7 @@
 // inmediato, sin esperar a que cierre la sesión.
 
 require_once __DIR__ . '/sesion.php';
+require_once __DIR__ . '/../dominio/PoliticaPrivacidad.php';
 
 // Lee los cargos activos y los permisos de un usuario. Devuelve null si el usuario
 // ya no existe.
@@ -68,7 +69,9 @@ function cargarPermisosUsuario(PDO $db, int $usuarioId): ?array
 }
 
 // Comprueba la sesión y recarga los permisos. Si el usuario ya no existe, cierra la sesión.
-function exigirUsuario(PDO $db): array
+// E-37: si hay una política de privacidad que no ha aceptado, corta con 403. Solo
+// api/privacidad.php pasa $exigirPolitica = false, para poder aceptarla.
+function exigirUsuario(PDO $db, bool $exigirPolitica = true): array
 {
     $sesion = exigirAutenticacion();
     // E-18: cierre de sesión tras X minutos sin actividad (0 = sin límite).
@@ -88,6 +91,9 @@ function exigirUsuario(PDO $db): array
         responder(['error' => texto('errores.comun.no_autenticado')], 401);
     }
     $_SESSION['usuario'] = $usuario;
+    if ($exigirPolitica && PoliticaPrivacidad::pendiente($db, (int) $usuario['id'])) {
+        responder(['error' => texto('errores.privacidad.pendiente'), 'politica_pendiente' => true], 403);
+    }
     return $usuario;
 }
 

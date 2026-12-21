@@ -189,8 +189,42 @@ class IngeriarUtilidades {
     // Si la sesión se ha cerrado por inactividad (E-18), se vuelve a la pantalla de acceso.
     comprobarSesion(respuesta, datos) {
         if (respuesta.status === 401 && datos && datos.sesion_caducada) {
+            this.saliendo = true;
             window.location.href = "login.html?caducada=1";
         }
+        // E-37: hay una política de privacidad sin aceptar; el servidor no deja hacer nada más.
+        if (respuesta.status === 403 && datos && datos.politica_pendiente) {
+            this.saliendo = true;
+            window.location.href = "privacidad.html";
+        }
+    }
+
+    // E-37: pinta la política de privacidad: [{titulo, texto}]. Cada línea del texto es un
+    // párrafo y las que empiezan por «- » forman una lista. Con textContent, nunca HTML.
+    pintarPolitica(contenedor, contenido) {
+        contenedor.replaceChildren();
+        contenido.forEach((apartado) => {
+            const titulo = document.createElement("h3");
+            titulo.textContent = apartado.titulo;
+            contenedor.appendChild(titulo);
+            let lista = null;
+            apartado.texto.split("\n").forEach((linea) => {
+                if (linea.startsWith("- ")) {
+                    if (!lista) {
+                        lista = document.createElement("ul");
+                        contenedor.appendChild(lista);
+                    }
+                    const elemento = document.createElement("li");
+                    elemento.textContent = linea.slice(2);
+                    lista.appendChild(elemento);
+                    return;
+                }
+                lista = null;
+                const parrafo = document.createElement("p");
+                parrafo.textContent = linea;
+                contenedor.appendChild(parrafo);
+            });
+        });
     }
 
     obtenerJson(url) {

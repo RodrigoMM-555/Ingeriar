@@ -188,7 +188,19 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 |---|---|---|---|---|
 | Consultar | `super` `tabla` | `registro.ver` | A | — |
 | Escribir | Solo el servidor (`registrarAcceso`) | — | — | Se registran: abrir y entregar fichas; entregar circulares y ausencias; descargar circulares rellenas, entregas, ausencias y ZIP; descargar copias y la exportación; borrados de conservación. |
-| Editar o borrar | `super` `editar`, `borrar` | — | Nadie | 403 con su propio mensaje. |
+| Editar o borrar | `super` `editar`, `borrar` | — | Nadie | 403 con su propio mensaje. El servidor borra solo lo que tiene más de un año (E-37). |
+
+## 15. Política de privacidad (E-37)
+
+Con una versión pendiente de aceptar, todas las rutas de este documento responden 403, sea cual sea el cargo.
+
+| Acción | Dónde | Permiso | Cargos | Reglas |
+|---|---|---|---|---|
+| Leer la versión publicada | `privacidad` `ver` | Ninguno | Todos, también sin sesión | — |
+| Aceptarla | `privacidad` `aceptar` | Sesión | Todos | Solo en nombre propio y solo la versión actual (409 si ha cambiado). |
+| Leer versiones anteriores, el borrador y quién falta | `privacidad` `ver&version=`, `vista_previa`, `estado` | `configuracion.gestionar` | A | — |
+| Publicar una versión | `privacidad` `publicar` | `configuracion.gestionar` | A | Con todos los datos del grupo y el borrador que se ha revisado. Queda en el registro. |
+| Modificar o borrar versiones y aceptaciones | `super` `crear`, `editar`, `borrar` | — | Nadie | 403. |
 
 ## Decisiones del paso 2 (usuario, 2026-12-17)
 

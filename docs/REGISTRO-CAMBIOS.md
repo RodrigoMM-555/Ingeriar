@@ -15,6 +15,33 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-21 · E-37 · Política de privacidad y su aceptación
+- Rama / commit: `feat/E-37-privacidad` (sin fusionar). **Lleva migración**: `2026-12-politica-privacidad.sql`.
+- Qué se ha hecho: el administrador rellena los datos del grupo en Configuración, revisa el borrador completo y lo publica como
+  versión numerada. Desde entonces nadie puede usar la aplicación ni la API (403) hasta aceptarla. Se guarda quién aceptó qué
+  versión y cuándo, y el administrador ve quién falta. Se lee sin iniciar sesión desde el acceso y siempre desde la cabecera.
+  El registro de accesos (con la IP) se borra al cumplir un año.
+- Archivos creados o modificados: nuevos `server/dominio/PoliticaPrivacidad.php`, `server/api/privacidad.php`,
+  `public/api/privacidad.php`, `public/privacidad.html`, `public/privacidad.js` y la migración. Modificados
+  `server/auth/permisos.php` (bloqueo en `exigirUsuario`), `server/auth/registro.php` y `server/api/login.php` (plazo del
+  registro), `server/api/superapi.php` (datos del grupo y tablas protegidas), `server/api/instalar.php`, `schema.sql`, `modelo.json`,
+  `public/nucleo/configuracion.js`, `utilidades.js`, `formulario.js`, `public/codigo.js`, `index.html`, `login.html`,
+  `instalador.html` (versión), `estilo.css`, `es.json`, los scripts de pruebas y ejemplo, y la documentación.
+- Decisiones técnicas y motivo: el bloqueo está en la función por la que pasan todas las API, no en cada una; el instalador
+  se comprueba aparte porque no la usa. Al publicar se guarda el texto completo ya compuesto: demuestra qué se aceptó y evita
+  que los datos reales del grupo lleguen al repositorio. Al publicar se envía la huella SHA-256 del borrador revisado; si ha
+  cambiado, 409. Las tablas no se pueden modificar por la API genérica. El registro se vacía al entrar y al anotar accesos,
+  sin tarea programada. Mientras no hay ninguna publicada, la aplicación no pide nada y Configuración avisa.
+- Requisitos que cubre (RF/RNF): RNF-03, RF-01, RF-04, RF-07.
+- Cómo probarlo (pasos): aplicar la migración; Configuración → rellenar el nombre del grupo y «Datos para la política de
+  privacidad»; «Revisar y publicar» → Publicar; aceptar; entrar con otro usuario y comprobar que solo puede leer, aceptar o salir.
+  Pruebas automáticas: 227 de 227 (PRV-01 a PRV-12), instalador 7 de 7 y copias 8 de 8. Recorrido hecho en Chromium.
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (RNF-03), 3.1 (seguridad y protección de datos), modelo de datos
+  (dos tablas nuevas) y plan de pruebas.
+- Pendiente o problemas: el texto es un borrador sin revisión legal; las preguntas para la FEV están en `ENCARGOS.md` (E-37) y se
+  dejan para el final del proyecto. Antes de usar datos reales hace falta también E-38. Los datos de ejemplo no publican
+  ninguna política. «Mis preferencias» llega con la parte 2 de E-36: de momento el enlace está en la cabecera.
+
 ## 2026-12-17 · E-26 · Ajuste: calendario exportado como calendario y tablas iguales con los mismos anchos
 - Rama / commit: `feat/E-26-ajustes-exportacion` (sin fusionar). Pequeño ajuste pedido por el usuario, sin encargo nuevo.
 - Qué se ha hecho: al exportar el calendario en HTML o imprimirlo sale la rejilla del mes tal como se ve (días, colores

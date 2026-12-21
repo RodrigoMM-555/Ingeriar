@@ -115,10 +115,24 @@ class ClienteHttp
 
     public function iniciarSesion(string $email): int
     {
-        return $this->json('/api/login.php', [
+        $codigo = $this->json('/api/login.php', [
             'email' => $email,
             'contrasena' => CONTRASENA_PRUEBAS,
         ])['codigo'];
+        // E-37: si la base ya tiene una política publicada, se acepta para poder probar el resto.
+        if ($codigo === 200) {
+            $this->aceptarPolitica();
+        }
+        return $codigo;
+    }
+
+    // Acepta la política de privacidad si está pendiente. Devuelve el código, o null si no hacía falta.
+    public function aceptarPolitica(): ?int
+    {
+        $datos = $this->get('/api/privacidad.php?accion=ver')['json'] ?? [];
+        return ($datos['pendiente'] ?? false)
+            ? $this->json('/api/privacidad.php?accion=aceptar', ['version' => $datos['politica']['version']])['codigo']
+            : null;
     }
 
     private function peticion(string $ruta, array|string|null $cuerpo, array $cabeceras = []): array
@@ -351,6 +365,14 @@ function limpiarDatosPrueba(PDO $db): void
         ->execute(['%' . DOMINIO_PRUEBAS]);
     // E-32: facturas de prueba que se quedaron sin usuario al borrarlo.
     $db->prepare("DELETE FROM facturas WHERE responsable_id IS NULL AND concepto LIKE 'Prueba E-32%'")->execute();
+    // E-37: versiones de la política publicadas por las pruebas, con sus aceptaciones.
+    if ($db->query("SHOW TABLES LIKE 'politicas_privacidad'")->fetchColumn()) {
+        $dePruebas = '(SELECT id FROM usuarios WHERE email LIKE ?)';
+        $db->prepare("DELETE a FROM politicas_aceptaciones a JOIN politicas_privacidad p ON p.id = a.id_politica
+                      WHERE p.publicada_por IN {$dePruebas}")->execute(['%' . DOMINIO_PRUEBAS]);
+        $db->prepare("DELETE FROM politicas_privacidad WHERE publicada_por IN {$dePruebas}")
+            ->execute(['%' . DOMINIO_PRUEBAS]);
+    }
     $db->prepare('DELETE FROM usuarios WHERE email LIKE ?')->execute(['%' . DOMINIO_PRUEBAS]);
     $db->prepare("DELETE FROM roles WHERE codigo LIKE 'prueba\\_%'")->execute();
     $db->prepare("DELETE FROM tipos_evento WHERE codigo LIKE 'prueba\\_%'")->execute();
@@ -459,6 +481,9 @@ foreach (['inventario', 'listas'] as $documentoJson) {
     $ruta = "{$carpetaInventario}/{$documentoJson}.json";
     $copiaInventario[$ruta] = is_file($ruta) ? file_get_contents($ruta) : null;
 }
+// E-37: las pruebas de la política rellenan datos del grupo; la configuración se deja como estaba.
+$rutaConfiguracion = __DIR__ . '/../data/config.php';
+$copiaConfiguracion = file_get_contents($rutaConfiguracion);
 $imagen = tempnam(sys_get_temp_dir(), 'ingeriar-png-');
 $falsa = tempnam(sys_get_temp_dir(), 'ingeriar-falsa-');
 crearPng($imagen);
@@ -2133,7 +2158,135 @@ try {
         $responsable = $db->query('SELECT responsable_id FROM facturas WHERE id = ' . $facturaBorrado)->fetchColumn();
         return $cambiar === 400 && $responsable === null ?: json_encode([$cambiar, $responsable]);
     });
+
+    // Van al final: publicar una política corta el paso a todas las sesiones.
+    echo "\nPolítica de privacidad (E-37)\n";
+    $privacidad = fn(ClienteHttp $cliente, string $accion) => $cliente->get('/api/privacidad.php?accion=' . $accion);
+    $publicar = fn(ClienteHttp $cliente, array $datos) => $cliente->json('/api/privacidad.php?accion=publicar', $datos);
+    $actual = fn(ClienteHttp $cliente) => $cliente->get('/api/superapi.php?ruta=usuario_actual');
+    $guardarDatos = fn(array $datos) => $admin->post('/api/superapi.php?ruta=configuracion', ['configuracion' => json_encode($datos)]);
+    $datosGrupo = ['nombre_grupo' => 'Grupo de pruebas', 'privacidad_responsable' => 'Federación de pruebas',
+        'privacidad_contacto_responsable' => 'federacion@pruebas.ingeriar.test',
+        'privacidad_contacto_grupo' => 'Jefatura, grupo@pruebas.ingeriar.test', 'privacidad_alojamiento' => 'un equipo de pruebas'];
+
+    prueba('PRV-01', 'Se puede leer sin iniciar sesión; aceptar sin sesión → 401', function () use ($privacidad, $anonimo) {
+        $ver = $privacidad($anonimo, 'ver');
+        $aceptar = $anonimo->json('/api/privacidad.php?accion=aceptar', ['version' => 1])['codigo'];
+        return $ver['codigo'] === 200 && $ver['json']['sesion'] === false && $ver['json']['pendiente'] === false
+            && $aceptar === 401 ?: $ver['texto'] . $aceptar;
+    });
+    prueba('PRV-02', 'Monitor y tutor no ven el estado ni el borrador, ni publican → 403', function () use ($privacidad, $publicar, $scouter, $tutor) {
+        $codigos = [];
+        foreach ([$scouter, $tutor] as $cliente) {
+            array_push($codigos, $privacidad($cliente, 'estado')['codigo'], $privacidad($cliente, 'vista_previa')['codigo'],
+                $privacidad($cliente, 'ver&version=1')['codigo'], $publicar($cliente, ['huella' => ''])['codigo']);
+        }
+        return array_unique($codigos) === [403] ?: json_encode($codigos);
+    });
+    prueba('PRV-03', 'No se publica si falta un dato del grupo (400)', function () use ($guardarDatos, $datosGrupo, $privacidad, $publicar, $admin) {
+        $guardarDatos(['privacidad_contacto_grupo' => ''] + $datosGrupo);
+        $huella = $privacidad($admin, 'vista_previa')['json']['huella'];
+        $faltan = $privacidad($admin, 'estado')['json']['faltan'];
+        return $faltan === ['privacidad_contacto_grupo'] && $publicar($admin, ['huella' => $huella])['codigo'] === 400
+            ?: json_encode($faltan);
+    });
+    prueba('PRV-04', 'El borrador lleva los datos del grupo y el plazo configurado, sin claves ni variables sin sustituir', function () use ($guardarDatos, $datosGrupo, $privacidad, $admin) {
+        $guardarDatos($datosGrupo + ['plazo_conservacion_anos' => 7]);
+        $contenido = $privacidad($admin, 'vista_previa')['json']['contenido'];
+        $texto = implode("\n", array_map(fn($apartado) => $apartado['titulo'] . "\n" . $apartado['texto'], $contenido));
+        foreach ([...array_values($datosGrupo), texto('privacidad.anos', ['n' => 7]), texto('privacidad.anos', ['n' => 1])] as $dato) {
+            if (!str_contains($texto, $dato)) {
+                return 'falta ' . $dato;
+            }
+        }
+        return !preg_match('/\{\w+\}|privacidad\.\w+/', $texto) ?: 'claves o variables sin sustituir';
+    });
+    $huellaVieja = $privacidad($admin, 'vista_previa')['json']['huella'] ?? '';
+    prueba('PRV-05', 'No se publica un borrador distinto del que se ha revisado (409)', function () use ($guardarDatos, $datosGrupo, $publicar, $admin, $huellaVieja) {
+        $guardarDatos(['plazo_conservacion_anos' => 5]);
+        return esperar($publicar($admin, ['huella' => $huellaVieja]), 409);
+    });
+    $version = 0;
+    prueba('PRV-06', 'Al publicar, nadie usa la API hasta aceptar (403), tampoco el administrador ni el instalador', function () use ($privacidad, $publicar, $admin, $scouter, $tutor, $actual, &$version) {
+        $publicada = $publicar($admin, ['huella' => $privacidad($admin, 'vista_previa')['json']['huella']]);
+        $version = (int) ($publicada['json']['version'] ?? 0);
+        $fallos = [];
+        foreach (['admin' => $admin, 'scouter' => $scouter, 'tutor' => $tutor] as $nombre => $cliente) {
+            foreach (['/api/superapi.php?ruta=usuario_actual', '/api/superapi.php?ruta=tabla&tabla=educandos',
+                '/api/documentos.php?accion=plantillas', '/api/archivo.php?tipo=entrega', '/api/facturas.php?accion=listar',
+                '/api/galeria.php?accion=listar', '/api/inventario.php?accion=inventario', '/api/copias.php?accion=listar',
+                '/servicios/salida.php', '/api/instalar.php?accion=modelo'] as $ruta) {
+                $respuesta = $cliente->get($ruta);
+                if ($respuesta['codigo'] !== 403 || (!str_contains($ruta, 'instalar')
+                    && ($respuesta['json']['politica_pendiente'] ?? false) !== true)) {
+                    $fallos[] = "{$nombre} {$ruta} {$respuesta['codigo']}";
+                }
+            }
+        }
+        return $publicada['codigo'] === 200 && !$fallos ?: $publicada['texto'] . implode(', ', $fallos);
+    });
+    prueba('PRV-07', 'Una sesión nueva también queda bloqueada, y puede leerla y salir', function () use ($base, $privacidad, $actual) {
+        $cliente = new ClienteHttp($base);
+        $entrar = $cliente->json('/api/login.php', ['email' => 'monitor2' . DOMINIO_PRUEBAS, 'contrasena' => CONTRASENA_PRUEBAS])['codigo'];
+        $bloqueada = $actual($cliente)['codigo'];
+        $ver = $privacidad($cliente, 'ver')['json'];
+        $cliente->get('/api/logout.php');
+        return $entrar === 200 && $bloqueada === 403 && $ver['pendiente'] === true && $actual($cliente)['codigo'] === 401
+            ?: json_encode([$entrar, $bloqueada, $ver['pendiente']]);
+    });
+    prueba('PRV-08', 'Aceptar otra versión → 409; aceptar la actual guarda usuario, versión y fecha, y da acceso', function () use ($tutor, $scouter, $actual, $db, $tutorId, $scouterId, &$version) {
+        $otra = $tutor->json('/api/privacidad.php?accion=aceptar', ['version' => $version + 1])['codigo'];
+        // Se intenta aceptar en nombre del monitor: el servidor usa siempre la sesión.
+        $bien = $tutor->json('/api/privacidad.php?accion=aceptar', ['version' => $version, 'id_usuario' => $scouterId])['codigo'];
+        $filas = $db->query("SELECT id_usuario, fecha FROM politicas_aceptaciones WHERE id_politica = {$version}")->fetchAll();
+        return $otra === 409 && $bien === 200 && count($filas) === 1 && (int) $filas[0]['id_usuario'] === $tutorId
+            && $filas[0]['fecha'] !== null && $actual($tutor)['codigo'] === 200 && $actual($scouter)['codigo'] === 403
+            ?: json_encode([$otra, $bien, $filas]);
+    });
+    prueba('PRV-09', 'El administrador ve quién falta por aceptarla', function () use ($admin, $scouter, $privacidad) {
+        $admin->aceptarPolitica();
+        $emails = array_column($privacidad($admin, 'estado')['json']['pendientes'], 'email');
+        return in_array('scouter' . DOMINIO_PRUEBAS, $emails, true) && !in_array('tutor' . DOMINIO_PRUEBAS, $emails, true)
+            && !in_array('admin' . DOMINIO_PRUEBAS, $emails, true) ?: json_encode($emails);
+    });
+    prueba('PRV-10', 'Nadie modifica ni borra versiones o aceptaciones por la API genérica (403), ni salen en el menú', function () use ($admin, $db, &$version) {
+        $codigos = [];
+        foreach (['politicas_privacidad', 'politicas_aceptaciones'] as $tabla) {
+            foreach (['crear', 'editar', 'borrar'] as $ruta) {
+                $codigos[] = $admin->post('/api/superapi.php?ruta=' . $ruta, ['tabla' => $tabla, 'id' => (string) $version,
+                    'datos' => json_encode(['contenido' => '[]'])])['codigo'];
+            }
+        }
+        $menu = $admin->get('/api/superapi.php?ruta=entidades')['json'];
+        return array_unique($codigos) === [403] && !preg_grep('/^politicas_/', $menu) ?: json_encode([$codigos, $menu]);
+    });
+    prueba('PRV-11', 'Una versión nueva sin aceptación no bloquea; con aceptación la vuelve a pedir, y la anterior se conserva', function () use ($admin, $tutor, $privacidad, $publicar, $actual, $guardarDatos, &$version) {
+        $anterior = $privacidad($admin, 'ver&version=' . $version)['json']['politica']['contenido'];
+        $guardarDatos(['privacidad_alojamiento' => 'otro equipo de pruebas']);
+        $distinto = $privacidad($admin, 'estado')['json']['borrador_distinto'];
+        $huella = $privacidad($admin, 'vista_previa')['json']['huella'];
+        $menor = $publicar($admin, ['huella' => $huella, 'requiere_aceptacion' => false])['codigo'];
+        $sinBloqueo = $actual($tutor)['codigo'];
+        $mayor = $publicar($admin, ['huella' => $huella, 'requiere_aceptacion' => true])['codigo'];
+        $bloqueo = $actual($tutor)['codigo'];
+        $admin->aceptarPolitica();
+        $tutor->aceptarPolitica();
+        $conservada = $privacidad($admin, 'ver&version=' . $version)['json']['politica']['contenido'] === $anterior;
+        return $distinto && $menor === 200 && $sinBloqueo === 200 && $mayor === 200 && $bloqueo === 403
+            && $actual($tutor)['codigo'] === 200 && $conservada
+            ?: json_encode([$distinto, $menor, $sinBloqueo, $mayor, $bloqueo, $conservada]);
+    });
+    prueba('PRV-12', 'El registro de accesos borra lo que tiene más de un año y conserva lo demás', function () use ($db, $base) {
+        $insertar = $db->prepare("INSERT INTO registro_accesos (fecha, usuario_email, accion, recurso, ip)
+            VALUES (DATE_SUB(NOW(), INTERVAL ? DAY), ?, 'prueba', 'prueba', '192.0.2.1')");
+        $insertar->execute([400, 'viejo' . DOMINIO_PRUEBAS]);
+        $insertar->execute([300, 'reciente' . DOMINIO_PRUEBAS]);
+        (new ClienteHttp($base))->iniciarSesion('tutor' . DOMINIO_PRUEBAS);
+        $quedan = $db->query("SELECT usuario_email FROM registro_accesos WHERE accion = 'prueba'")->fetchAll(PDO::FETCH_COLUMN);
+        return $quedan === ['reciente' . DOMINIO_PRUEBAS] ?: json_encode($quedan);
+    });
 } finally {
+    file_put_contents($rutaConfiguracion, $copiaConfiguracion);
     // Inventario: se dejan los ficheros como estaban antes de las pruebas.
     foreach ($copiaInventario as $ruta => $contenido) {
         if ($contenido === null) {
