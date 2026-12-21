@@ -1060,6 +1060,17 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   cambios en el servidor ni en los permisos.
 - Estado: fusionado (rama `feat/E-46-calendario-trimestre`)
 
+## E-47 · Menú de tres rayas y gráficas más pequeñas al imprimir
+- Requisitos: RNF-06, RF-07. Pedido por el usuario el 2026-12-22; los dos cambios van en la misma rama (decisión del usuario).
+- Menú: el perfil (avatar, nombre y cargo) solo se muestra. A su derecha, en el sitio del antiguo botón ⚙, un botón de tres
+  rayas abre el menú del E-45 con «Configuración» (solo con el permiso `configuracion.gestionar`), «Política de privacidad» y
+  «Salir». Mismo uso con teclado y ratón que en el E-45; elegir una opción cierra el menú.
+- Gráficas al imprimir: la gráfica salía grande (el alto mínimo de pantalla, 260 px, ganaba al máximo de impresión) y su
+  caja se partía entre páginas. El anillo se imprime con un tamaño fijo, la leyenda va a su lado y los bloques del dashboard
+  no se parten. El tamaño se cambia en una variable al principio de `@media print` de `estilo.css`, para que el usuario
+  pueda probar otros valores.
+- Estado: hecho (rama `feat/E-47-menu-y-graficas`, sin fusionar)
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el

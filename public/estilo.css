@@ -371,10 +371,6 @@ header div{
     gap:14px;
 }
 
-.acciones-cabecera .botonConfiguracion{
-    order:2;
-}
-
 .sesion-actual{
     position:relative;
     align-items:center;
@@ -430,38 +426,12 @@ header div{
     text-transform:capitalize;
 }
 
-/* E-45: el avatar y el nombre forman un botón que abre el menú del usuario */
-.boton-usuario{
+/* E-47: el perfil (avatar, nombre y cargo) solo se muestra; el menú lo abre el botón de
+   tres rayas que va a su derecha */
+.perfil-usuario{
     display:flex;
     align-items:center;
     gap:10px;
-    padding:4px 12px 4px 4px;
-    border:1px solid rgba(255,255,255,.55);
-    border-radius:999px;
-    color:white;
-    background:rgba(255,255,255,.1);
-    font:inherit;
-    cursor:pointer;
-    transition:background .15s;
-}
-
-.boton-usuario:hover,
-.boton-usuario[aria-expanded="true"]{
-    background:rgba(255,255,255,.25);
-}
-
-.boton-usuario:focus-visible{
-    outline:3px solid rgba(255,255,255,.7);
-    outline-offset:2px;
-}
-
-.flecha-menu-usuario{
-    font-size:12px;
-    transition:transform .15s;
-}
-
-.boton-usuario[aria-expanded="true"] .flecha-menu-usuario{
-    transform:rotate(180deg);
 }
 
 .menu-usuario{
@@ -513,10 +483,6 @@ header div{
 @media (max-width:600px){
     .datos-usuario{
         display:none;
-    }
-
-    .boton-usuario{
-        padding-right:10px;
     }
 }
 
@@ -620,16 +586,22 @@ a.activo .icono-modulos{
     background-color: var(--color_corporativo);
 }
 
-.botonConfiguracion{
-    display:block;
-    padding:2px 5px;
+/* E-47: botón de tres rayas del menú del usuario (antes, el botón ⚙ de Configuración) */
+.boton-menu-usuario{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:38px;
+    height:38px;
+    padding:0;
     border:0;
     border-radius:8px;
     background:white;
     color:var(--color_corporativo);
     font-family:inherit;
-    font-size:24px;
+    font-size:22px;
     font-weight:600;
+    line-height:1;
     cursor:pointer;
 
     transition:
@@ -642,7 +614,8 @@ a.activo .icono-modulos{
 }
 
 
-.botonConfiguracion:hover{
+.boton-menu-usuario:hover,
+.boton-menu-usuario[aria-expanded="true"]{
     background:rgba(255,255,255,0.85);
 
     transform:scale(1.05);
@@ -652,9 +625,14 @@ a.activo .icono-modulos{
 }
 
 
-.botonConfiguracion:active{
+.boton-menu-usuario:active{
     transform:translateY(0);
 
+}
+
+.boton-menu-usuario:focus-visible{
+    outline:3px solid rgba(255,255,255,.7);
+    outline-offset:2px;
 }
 
 /* ==================== ESTRUCTURA PRINCIPAL ==================== */
@@ -1639,7 +1617,7 @@ table tbody tr td *{
 
     .boton:hover:not(:disabled),
     .boton:active:not(:disabled),
-    .botonConfiguracion:hover{
+    .boton-menu-usuario:hover{
         transform:none;
     }
 }
@@ -4528,6 +4506,15 @@ tr.fila-baja td{
    imprime solo el contenido de la vista, en negro sobre blanco, sin sombras ni fondos,
    con las tablas a todo el ancho, su cabecera repetida en cada página y sin partir filas. */
 @media print{
+    /* E-47: tamaño de las gráficas en papel. Para probar otro, cambiar estos valores y
+       recargar (Ctrl+Mayús+R): la vista previa de «Imprimir» usa estas mismas reglas. */
+    :root{
+        /* Ancho y alto del anillo (asistencias del dashboard y de un evento) */
+        --grafica-impresa:45mm;
+        /* Alto máximo de las demás gráficas (las de barras) */
+        --alto-grafica-impresa:60mm;
+    }
+
     @page{
         margin:15mm 12mm;
     }
@@ -4599,8 +4586,15 @@ tr.fila-baja td{
 
     .grafica-card,
     .informacion-evento,
-    .resumen-tramos{
+    .resumen-tramos,
+    .dashboard-bloque{
         break-inside:avoid;
+    }
+
+    /* Un título no se queda solo al final de una página */
+    h2,
+    h3{
+        break-after:avoid;
     }
 
     /* Las muestras de color de las leyendas son fondos: se imprimen igualmente, si no la
@@ -4610,10 +4604,25 @@ tr.fila-baja td{
         -webkit-print-color-adjust:exact;
     }
 
-    /* Gráficas más pequeñas: en papel no se pulsan */
+    /* Gráficas más pequeñas: en papel no se pulsan. Fuera del papel tienen un alto mínimo
+       de 260px, que antes ganaba al máximo de aquí: hay que quitarlo. */
     .grafica-svg{
-        max-width:65mm;
-        max-height:65mm;
+        min-height:0;
+        max-width:100%;
+        max-height:var(--alto-grafica-impresa);
+    }
+
+    .grafica-svg.grafica-agrupada{
+        width:var(--grafica-impresa);
+        height:var(--grafica-impresa);
+    }
+
+    /* La leyenda (tabla con los números) al lado del anillo, no debajo: ocupa menos alto.
+       Para dejarla debajo, cambiar «grid-template-columns» por «1fr» y quitar «justify-items». */
+    .anillo-agrupado{
+        grid-template-columns:var(--grafica-impresa) minmax(0,1fr);
+        justify-items:start;
+        gap:8mm;
     }
 
     /* Tablas */

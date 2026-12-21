@@ -6,10 +6,11 @@ class IngeriarConfiguracion {
         "inventario", "facturas", "registro_accesos"
     ];
 
-    constructor({utilidades, nombre = "#nombre", cabecera = "header"}) {
+    constructor({utilidades, nombre = "#nombre", menu = "#menu-usuario"}) {
         this.utilidades = utilidades;
         this.nombre = nombre;
-        this.cabecera = cabecera;
+        // E-47: menú del usuario, donde va la opción «Configuración».
+        this.menu = menu;
     }
 
     cargar() {
@@ -99,14 +100,13 @@ class IngeriarConfiguracion {
         return Boolean(document.querySelector(".vista-configuracion [data-cambios]"));
     }
 
+    // E-47: «Configuración» es la primera opción del menú del usuario (antes, un botón ⚙ en la
+    // cabecera). Solo se añade si el usuario tiene el permiso (lo decide codigo.js).
     crearBoton() {
-        let boton = document.createElement("button");
-        boton.textContent = "⚙";
-        boton.className = "botonConfiguracion";
+        const boton = document.createElement("button");
         boton.type = "button";
-        // El botón solo lleva el icono: el nombre, para el lector de pantalla y al pasar el ratón.
-        boton.title = idioma.texto("configuracion.abrir");
-        boton.setAttribute("aria-label", boton.title);
+        boton.className = "opcion-configuracion";
+        boton.textContent = idioma.texto("configuracion.abrir");
         boton.onclick = () => this.mostrar().catch((error) => {
             const seccion = document.querySelector("main > section");
             if (seccion) {
@@ -115,7 +115,7 @@ class IngeriarConfiguracion {
                     idioma.texto("configuracion.error_cargar", {error: error.message});
             }
         });
-        document.querySelector(this.cabecera).appendChild(boton);
+        document.querySelector(this.menu).prepend(boton);
     }
 
     // Cada apartado es una caja con su propio botón Guardar (E-18). Las acciones (copias,

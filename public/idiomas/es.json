@@ -30,7 +30,7 @@
     },
     "cabecera": {
         "salir": "Salir",
-        "menu_usuario": "Menú de {nombre}"
+        "menu": "Menú"
     },
     "menu": {
         "dashboard": "Dashboard",
