@@ -58,15 +58,10 @@ class IngeriarMovilEducandos {
                 this.seccion = null;
             }
             if (secciones.length > 1) {
-                zona.appendChild(this.movil.opciones(
-                    [[null, idioma.texto("movil.todas")], ...secciones.map((codigo) => [codigo, this.movil.nombreSeccion(codigo)])],
-                    this.seccion,
-                    (codigo) => {
-                        this.seccion = codigo;
-                        filtrar();
-                    },
-                    "opciones-secciones-movil"
-                ));
+                zona.appendChild(this.movil.opcionesSecciones(secciones, this.seccion, (codigo) => {
+                    this.seccion = codigo;
+                    filtrar();
+                }));
             }
             const buscador = document.createElement("input");
             buscador.type = "search";
@@ -84,14 +79,23 @@ class IngeriarMovilEducandos {
         filtrar();
     }
 
+    // Fila con una franja y una etiqueta del color de su sección, para ver de un vistazo de
+    // qué sección es cada uno; detrás, la edad (y si está de baja).
     filaEducando(educando) {
-        const detalle = [
-            this.movil.nombreSeccion(educando.seccion),
+        const fila = this.movil.fila(this.nombreCompleto(educando), null, () => this.abrirFicha(educando.id),
+            "fila-educando-movil" + (educando.fecha_baja ? " fila-baja-movil" : ""));
+        fila.style.setProperty("--color-seccion", this.movil.colorSeccion(educando.seccion));
+        const detalle = this.movil.crear("span", "detalle-fila-movil detalle-educando-movil");
+        detalle.appendChild(this.movil.etiquetaSeccion(educando.seccion));
+        const resto = [
             educando.edad !== null && educando.edad !== undefined ? idioma.texto("movil.edad", {n: educando.edad}) : null,
             educando.fecha_baja ? idioma.texto("movil.de_baja") : null
         ].filter(Boolean).join(" · ");
-        return this.movil.fila(this.nombreCompleto(educando), detalle, () => this.abrirFicha(educando.id),
-            "fila-educando-movil" + (educando.fecha_baja ? " fila-baja-movil" : ""));
+        if (resto) {
+            detalle.appendChild(this.movil.crear("span", null, resto));
+        }
+        fila.querySelector(".textos-fila-movil").appendChild(detalle);
+        return fila;
     }
 
     // ---------- Ficha ----------
@@ -116,10 +120,11 @@ class IngeriarMovilEducandos {
 
     pintarFicha(zona, educando) {
         const cabecera = this.movil.crear("div", "cabecera-ficha-movil");
+        cabecera.style.setProperty("--color-seccion", this.movil.colorSeccion(educando.seccion));
         cabecera.append(
             this.movil.crear("h2", "nombre-evento-movil", this.nombreCompleto(educando)),
+            this.movil.etiquetaSeccion(educando.seccion),
             this.movil.crear("p", "detalle-fila-movil", [
-                this.movil.nombreSeccion(educando.seccion),
                 educando.naz ? idioma.fecha(educando.naz) + (educando.edad !== null && educando.edad !== undefined
                     ? " (" + idioma.texto("movil.edad", {n: educando.edad}) + ")" : "") : null
             ].filter(Boolean).join(" · "))

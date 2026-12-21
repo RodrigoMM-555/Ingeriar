@@ -4761,18 +4761,27 @@ body.modo-movil main > section{
     overscroll-behavior:contain;
 }
 
-/* Barra superior: Atrás, título de la pantalla y nombre del grupo. Misma rejilla siempre:
-   sin Atrás (pantalla raíz) el hueco se guarda para que el título no salte. */
+/* Barra superior: Atrás (o el logo del grupo), el título con el nombre del grupo debajo y
+   la cuenta. Misma rejilla siempre: el título queda centrado aunque no haya Atrás. */
 .barra-movil{
+    position:relative;
+    z-index:70;
     flex:0 0 auto;
     display:grid;
-    grid-template-columns:44px minmax(0,1fr) auto;
+    grid-template-columns:44px minmax(0,1fr) 44px;
     align-items:center;
     gap:8px;
-    min-height:56px;
-    padding:env(safe-area-inset-top) 12px 0 8px;
+    min-height:60px;
+    padding:env(safe-area-inset-top) 10px 0;
     color:white;
     background:linear-gradient(135deg, var(--color_corporativo), color-mix(in srgb, var(--color_corporativo), black 20%));
+}
+
+.izquierda-barra-movil{
+    display:grid;
+    place-items:center;
+    width:44px;
+    height:44px;
 }
 
 .boton-atras-movil{
@@ -4788,9 +4797,17 @@ body.modo-movil main > section{
     cursor:pointer;
 }
 
-.boton-atras-movil[hidden]{
-    display:block;
-    visibility:hidden;
+.boton-atras-movil[hidden],
+.logo-movil[hidden]{
+    display:none;
+}
+
+.logo-movil{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    object-fit:contain;
+    background:white;
 }
 
 .boton-atras-movil:focus-visible,
@@ -4800,26 +4817,78 @@ body.modo-movil main > section{
     outline-offset:-3px;
 }
 
-.boton-atras-movil:focus-visible{
-    outline-color:white;
+.boton-atras-movil:focus-visible,
+.boton-cuenta-movil:focus-visible{
+    outline:3px solid white;
+    outline-offset:2px;
+}
+
+.textos-barra-movil{
+    display:grid;
+    justify-items:center;
+    min-width:0;
+    text-align:center;
 }
 
 .titulo-movil{
+    max-width:100%;
     margin:0;
     overflow:hidden;
-    font-size:19px;
+    font-size:18px;
     font-weight:600;
+    line-height:1.25;
     text-overflow:ellipsis;
     white-space:nowrap;
 }
 
 .grupo-movil{
-    max-width:35vw;
+    max-width:100%;
     overflow:hidden;
-    font-size:13px;
+    font-size:12px;
     opacity:.85;
     text-overflow:ellipsis;
     white-space:nowrap;
+}
+
+/* Cuenta: el bloque de sesión de escritorio, con solo el botón (la inicial del usuario) */
+.barra-movil .sesion-actual{
+    display:flex;
+    justify-self:end;
+}
+
+.barra-movil .perfil-usuario,
+.barra-movil .menu-usuario .opcion-configuracion{
+    display:none;
+}
+
+.boton-menu-usuario.boton-cuenta-movil{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    font-size:17px;
+    font-weight:700;
+}
+
+.barra-movil .menu-usuario{
+    min-width:240px;
+    max-width:calc(100vw - 20px);
+    color:var(--color_texto);
+}
+
+.barra-movil .menu-usuario a,
+.barra-movil .menu-usuario button{
+    display:flex;
+    align-items:center;
+    min-height:44px;
+    text-align:left;
+}
+
+.perfil-menu-movil{
+    display:grid;
+    gap:2px;
+    margin-bottom:4px;
+    padding:8px 12px 10px;
+    border-bottom:1px solid var(--color_borde);
 }
 
 /* Pestañas inferiores: tantas columnas iguales como pestañas tenga el usuario */
@@ -4836,11 +4905,12 @@ body.modo-movil main > section{
     display:flex;
     flex-direction:column;
     align-items:center;
-    justify-content:center;
-    gap:2px;
+    /* Desde arriba: todos los iconos a la misma altura aunque un texto ocupe dos líneas */
+    justify-content:flex-start;
+    gap:3px;
     min-width:0;
-    min-height:56px;
-    padding:4px 2px;
+    min-height:58px;
+    padding:8px 2px 6px;
     border:none;
     color:var(--texto-suave-movil);
     background:none;
@@ -4859,6 +4929,10 @@ body.modo-movil main > section{
 }
 
 .icono-pestana{
+    /* Caja fija para que el emoji quede centrado igual en todas las pestañas */
+    display:grid;
+    place-items:center;
+    height:24px;
     font-size:20px;
     line-height:1;
 }
@@ -4952,25 +5026,95 @@ html[data-modo-oscuro="true"] .pestana-movil.activa{
     margin-top:8px;
 }
 
-.perfil-movil{
+/* --- Inicio (public/movil/inicio.js) --- */
+
+/* Tarjetas del resumen de dos en dos, todas del mismo ancho */
+.resumen-inicio-movil{
     display:grid;
-    grid-template-columns:auto minmax(0,1fr);
-    align-items:center;
-    gap:12px;
-    padding:14px;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:8px;
 }
 
-.perfil-movil .avatar-usuario{
-    border-color:transparent;
-    color:white;
-    background:var(--color_corporativo);
-}
-
-.datos-perfil-movil{
-    display:flex;
-    flex-direction:column;
-    gap:2px;
+.tarjeta-inicio-movil{
+    display:grid;
+    align-content:start;
+    gap:4px;
     min-width:0;
+    min-height:88px;
+    padding:12px;
+    border:1px solid var(--color_borde);
+    color:var(--color_texto);
+    font:inherit;
+    text-align:left;
+}
+
+button.tarjeta-inicio-movil{
+    cursor:pointer;
+}
+
+.etiqueta-tarjeta-movil{
+    color:var(--texto-suave-movil);
+    font-size:12px;
+    font-weight:600;
+}
+
+.valor-tarjeta-movil{
+    font-size:16px;
+    overflow-wrap:anywhere;
+}
+
+.tarjeta-asistencia-inicio{
+    width:100%;
+    border:1px solid var(--color_borde);
+    color:var(--color_texto);
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+
+.tarjeta-inicio-movil:focus-visible,
+.tarjeta-asistencia-inicio:focus-visible{
+    outline:3px solid var(--color-foco);
+    outline-offset:-3px;
+}
+
+/* Una barra por sección: nombre, barra con el color de la sección y cifra, en la misma rejilla */
+.barras-asistencia-inicio{
+    display:grid;
+    gap:6px;
+}
+
+.barra-seccion-inicio{
+    display:grid;
+    grid-template-columns:72px minmax(0,1fr) 44px;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+}
+
+.nombre-barra-inicio{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.pista-barra-inicio{
+    height:10px;
+    overflow:hidden;
+    border-radius:5px;
+    background:var(--color_borde);
+}
+
+.relleno-barra-inicio{
+    display:block;
+    height:100%;
+    border-radius:5px;
+    background:var(--color-seccion);
+}
+
+.cifra-barra-inicio{
+    font-weight:600;
+    text-align:right;
 }
 
 /* --- Agenda, evento, Responder y Asistencia (public/movil/agenda.js) --- */
@@ -5015,6 +5159,23 @@ body.modo-movil .modal-asistencia .modal-dialogo{
     font-weight:600;
 }
 
+/* Botón de una sección: punto de su color y, elegido, fondo suave de su color con borde */
+.opcion-con-color::before{
+    content:"";
+    display:inline-block;
+    width:9px;
+    height:9px;
+    margin-right:6px;
+    border-radius:50%;
+    background:var(--color-seccion);
+}
+
+.opcion-con-color[aria-pressed="true"]{
+    color:var(--color_texto);
+    background:color-mix(in srgb, var(--color-seccion) 28%, var(--color_superficie));
+    box-shadow:inset 0 0 0 2px var(--color-seccion);
+}
+
 .opcion-movil:focus-visible,
 .dia-movil:focus-visible{
     outline:3px solid var(--color-foco);
@@ -5039,6 +5200,10 @@ body.modo-movil .modal-asistencia .modal-dialogo{
 
 .cabecera-agenda-movil .boton{
     min-height:48px;
+}
+
+.ayuda-mes-movil{
+    margin:12px 0 0;
 }
 
 /* Días de la lista con mayúscula inicial («Sábado, 26 de diciembre») */
@@ -5372,6 +5537,45 @@ html[data-modo-oscuro="true"] .cifra-no strong{
 
 .cuenta-movil{
     margin:0 0 8px;
+}
+
+/* Color de la sección: franja a la izquierda y etiqueta con un fondo suave de su color (el
+   texto sigue siendo el normal, así se lee con colores claros como el amarillo y en modo
+   oscuro) */
+.fila-educando-movil{
+    border-left:6px solid var(--color-seccion, var(--color_borde));
+}
+
+.detalle-educando-movil{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+}
+
+.etiqueta-seccion-movil{
+    flex:none;
+    justify-self:start;
+    width:max-content;
+    padding:2px 8px;
+    border:1px solid var(--color-seccion);
+    border-radius:999px;
+    color:var(--color_texto);
+    background:color-mix(in srgb, var(--color-seccion) 22%, var(--color_superficie));
+    font-size:12px;
+    font-weight:600;
+}
+
+.cabecera-ficha-movil{
+    display:grid;
+    gap:6px;
+    padding-left:12px;
+    border-left:6px solid var(--color-seccion, var(--color_borde));
+}
+
+.cabecera-ficha-movil .nombre-evento-movil,
+.cabecera-ficha-movil .detalle-fila-movil{
+    margin:0;
 }
 
 .fila-baja-movil{

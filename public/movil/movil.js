@@ -37,10 +37,8 @@ class IngeriarMovil {
         window.location.reload();
     }
 
-    constructor({utilidades, datosEventos, datosInicio, contenedor = "main > section"}) {
+    constructor({utilidades, contenedor = "main > section"}) {
         this.utilidades = utilidades;
-        this.datosEventos = datosEventos;
-        this.datosInicio = datosInicio;
         this.selectorContenedor = contenedor;
         this.usuario = null;
         // Pantallas abiertas: cada entrada del historial guarda el número de la suya.
@@ -49,6 +47,7 @@ class IngeriarMovil {
         this.actual = null;
         // Pantallas de cada pestaña (public/movil/*.js); las pone codigo.js. Sin ellas, la
         // pestaña abre la vista de escritorio dentro del armazón.
+        this.inicio = null;
         this.agenda = null;
         this.educandos = null;
         this.galeria = null;
@@ -86,9 +85,12 @@ class IngeriarMovil {
 
     // ---------- Armazón ----------
 
+    // Barra superior: a la izquierda «Atrás» (o el logo del grupo en las pantallas de las
+    // pestañas), en el centro el título con el nombre del grupo debajo y a la derecha la cuenta.
     crearBarraSuperior() {
         const barra = document.createElement("div");
         barra.className = "barra-movil";
+        const izquierda = this.crear("span", "izquierda-barra-movil");
         const atras = document.createElement("button");
         atras.type = "button";
         atras.className = "boton-atras-movil";
@@ -96,22 +98,65 @@ class IngeriarMovil {
         atras.setAttribute("aria-label", idioma.texto("movil.atras"));
         atras.title = idioma.texto("movil.atras");
         atras.addEventListener("click", () => window.history.back());
-        const titulo = document.createElement("h1");
-        titulo.className = "titulo-movil";
-        // Nombre del grupo, a la derecha, como en la cabecera de escritorio.
-        const grupo = document.createElement("span");
-        grupo.className = "grupo-movil";
-        grupo.textContent = document.querySelector("#nombre")?.textContent || "";
-        barra.append(atras, titulo, grupo);
+        const logoEscritorio = document.querySelector("#logo-grupo");
+        const logo = document.createElement("img");
+        logo.className = "logo-movil";
+        logo.alt = "";
+        logo.hidden = true;
+        if (logoEscritorio && !logoEscritorio.hidden && logoEscritorio.getAttribute("src")) {
+            logo.src = logoEscritorio.getAttribute("src");
+        }
+        izquierda.append(atras, logo);
+        const textos = this.crear("span", "textos-barra-movil");
+        const titulo = this.crear("h1", "titulo-movil");
+        const grupo = this.crear("span", "grupo-movil", document.querySelector("#nombre")?.textContent || "");
+        textos.append(titulo, grupo);
+        barra.append(izquierda, textos, this.prepararCuenta());
         document.body.prepend(barra);
-        this.barra = {atras, titulo};
+        this.barra = {atras, titulo, logo};
+    }
+
+    // La cuenta va arriba a la derecha, como en la web: se reutiliza el bloque de sesión de la
+    // cabecera de escritorio (su botón y su menú, con el mismo comportamiento de codigo.js:
+    // Escape, clic fuera, tabulador). En el móvil el botón muestra la inicial del usuario, el
+    // menú empieza con su nombre y cargos, y se añade «Versión de escritorio». Configuración
+    // se abre como una pantalla más del armazón (con su título y «Atrás»).
+    prepararCuenta() {
+        const sesion = document.querySelector(".sesion-actual");
+        const boton = sesion.querySelector("#boton-menu-usuario");
+        const menu = sesion.querySelector("#menu-usuario");
+        boton.textContent = (this.usuario?.nombre || "?").charAt(0).toUpperCase();
+        boton.classList.add("boton-cuenta-movil");
+
+        const perfil = this.crear("div", "perfil-menu-movil");
+        perfil.append(
+            this.crear("strong", null, [this.usuario?.nombre, this.usuario?.apellidos].filter(Boolean).join(" ")),
+            this.crear("span", "detalle-fila-movil", this.utilidades.nombreCargos(this.usuario || {}))
+        );
+        menu.prepend(perfil);
+
+        const configuracion = menu.querySelector(".opcion-configuracion");
+        if (configuracion) {
+            const abrir = this.crear("button", "opcion-configuracion-movil", configuracion.textContent);
+            abrir.type = "button";
+            abrir.addEventListener("click", () => this.abrir({
+                titulo: configuracion.textContent,
+                pintar: () => configuracion.click()
+            }));
+            configuracion.after(abrir);
+        }
+        const escritorio = this.crear("button", "opcion-version-escritorio", idioma.texto("movil.version_escritorio"));
+        escritorio.type = "button";
+        escritorio.addEventListener("click", () => IngeriarMovil.cambiar("escritorio"));
+        menu.querySelector("#cerrar-sesion").before(escritorio);
+        return sesion;
     }
 
     crearPestanas() {
         const familia = this.esFamilia();
         const vista = (clave) => () => this.enlaceVista(clave)?.click();
         this.pestanas = [
-            {clave: "inicio", texto: "movil.inicio", icono: "⌂", pintar: (zona) => this.pintarInicio(zona)},
+            {clave: "inicio", texto: "movil.inicio", icono: "⌂", pintar: (zona) => this.inicio?.pintar(zona)},
             {
                 clave: "agenda",
                 texto: "movil.agenda",
@@ -135,6 +180,10 @@ class IngeriarMovil {
             },
             {clave: "mas", texto: "movil.mas", icono: "☰", pintar: (zona) => this.pintarMas(zona)}
         ].filter((pestana) => !pestana.enlace || this.enlaceVista(pestana.enlace));
+        // «Más» solo tiene las vistas que dependen del cargo; sin ninguna (el tutor), no sale.
+        if (!this.otrasVistas().length) {
+            this.pestanas = this.pestanas.filter((pestana) => pestana.clave !== "mas");
+        }
 
         const barra = document.createElement("nav");
         barra.className = "pestanas-movil";
@@ -265,6 +314,8 @@ class IngeriarMovil {
         });
         // Las miniaturas pendientes de la pantalla anterior ya no hacen falta.
         this.utilidades.vaciarColaMiniaturas();
+        // En las pantallas de las pestañas, el logo del grupo ocupa el sitio de «Atrás».
+        this.barra.logo.hidden = !pantalla.raiz || !this.barra.logo.getAttribute("src");
         const zona = this.contenedor;
         zona.className = "vista vista-movil";
         zona.replaceChildren();
@@ -319,12 +370,15 @@ class IngeriarMovil {
     }
 
     // Grupo de botones de los que uno está elegido (Lista/Mes, secciones…). Cada opción es
-    // [valor, texto]; al pulsar se marca con aria-pressed y se avisa con el valor.
+    // [valor, texto, color opcional]; al pulsar se marca con aria-pressed y se avisa con el valor.
     opciones(opciones, elegida, alElegir, clase = "") {
         const grupo = this.crear("div", ("opciones-movil " + clase).trim());
-        const botones = opciones.map(([valor, texto]) => {
-            const boton = this.crear("button", "opcion-movil", texto);
+        const botones = opciones.map(([valor, texto, color]) => {
+            const boton = this.crear("button", "opcion-movil" + (color ? " opcion-con-color" : ""), texto);
             boton.type = "button";
+            if (color) {
+                boton.style.setProperty("--color-seccion", color);
+            }
             boton.setAttribute("aria-pressed", String(valor === elegida));
             boton.addEventListener("click", () => {
                 botones.forEach((otro) => otro.setAttribute("aria-pressed", String(otro === boton)));
@@ -350,6 +404,36 @@ class IngeriarMovil {
         }
     }
 
+    // Etiqueta con el nombre de la sección sobre un fondo suave de su color.
+    etiquetaSeccion(codigo) {
+        const etiqueta = this.crear("span", "etiqueta-seccion-movil", this.nombreSeccion(codigo));
+        etiqueta.style.setProperty("--color-seccion", this.colorSeccion(codigo));
+        return etiqueta;
+    }
+
+    // Botones de sección: «Todas» y las que se pasan, cada una con su color.
+    opcionesSecciones(secciones, elegida, alElegir) {
+        return this.opciones(
+            [[null, idioma.texto("movil.todas")],
+                ...secciones.map((codigo) => [codigo, this.nombreSeccion(codigo), this.colorSeccion(codigo)])],
+            elegida, alElegir, "opciones-secciones-movil"
+        );
+    }
+
+    // Color de una sección en el catálogo (el que se elige en Configuración); sin él, el del grupo.
+    colorSeccion(codigo) {
+        try {
+            const secciones = JSON.parse(document.documentElement.dataset.secciones || "[]");
+            const color = secciones.find((seccion) => seccion.codigo === codigo)?.color;
+            if (color) {
+                return color;
+            }
+        } catch (error) {
+            // Sin catálogo, el color del grupo.
+        }
+        return "var(--color_corporativo)";
+    }
+
     // «14 mar 2027, 10:00»
     fechaHora(valor) {
         if (!valor) {
@@ -369,128 +453,20 @@ class IngeriarMovil {
         return hora && hora !== "00:00" ? dia + " · " + hora : dia;
     }
 
-    // ---------- Inicio ----------
-
-    pintarInicio(zona) {
-        const nombre = this.usuario?.nombre || "";
-        zona.appendChild(this.crear("p", "saludo-movil", idioma.texto("movil.saludo", {nombre})));
-        const pendientes = this.crear("div", "bloque-movil");
-        const proximos = this.crear("div", "bloque-movil");
-        zona.append(pendientes, proximos);
-        const cargando = this.crear("p", "sin-datos", idioma.texto("movil.cargando"));
-        proximos.appendChild(cargando);
-
-        if (this.esFamilia()) {
-            this.datosInicio.cargar()
-                .then((datos) => this.pintarPendientes(pendientes, datos.tutor?.pendientes || []))
-                .catch((error) => this.mensaje(pendientes, error.message, "aviso-error"));
-        }
-        this.datosEventos.cargar()
-            .then(() => {
-                cargando.remove();
-                proximos.appendChild(this.titulo(idioma.texto("movil.proximos_eventos")));
-                const eventos = this.datosEventos.proximos().slice(0, 5);
-                if (!eventos.length) {
-                    this.mensaje(proximos, idioma.texto("movil.sin_proximos"));
-                }
-                eventos.forEach((evento) => {
-                    const fila = this.fila(
-                        evento.nombre || idioma.texto("calendario.evento"),
-                        this.fechaEvento(evento),
-                        () => this.agenda ? this.agenda.abrirEvento(evento.id) : this.mostrarPestana("agenda"),
-                        "fila-evento-movil " + this.utilidades.claseTipoEvento(evento.tipo)
-                    );
-                    proximos.appendChild(fila);
-                });
-            })
-            .catch((error) => {
-                cargando.remove();
-                this.mensaje(proximos, error.message, "aviso-error");
-            });
-
-        // El panel de escritorio sigue disponible (gráficas, cumpleaños, facturas).
-        const panel = this.enlaceVista("dashboard");
-        if (panel) {
-            const ver = this.crear("button", "boton boton-cancelar boton-ancho-movil", idioma.texto("movil.ver_panel"));
-            ver.type = "button";
-            ver.addEventListener("click", () => this.abrirVista(panel));
-            zona.appendChild(ver);
-        }
-    }
-
-    // Pendientes del tutor: una fila por educando y evento, con lo que falta.
-    pintarPendientes(zona, pendientes) {
-        zona.appendChild(this.titulo(idioma.texto("movil.pendientes")));
-        if (!pendientes.length) {
-            this.mensaje(zona, idioma.texto("dashboard.sin_pendientes"));
-            return;
-        }
-        const motivos = {
-            confirmar: "dashboard.confirmar_asistencia",
-            documentacion: "dashboard.falta_circular",
-            corregir: "dashboard.circular_corregir"
-        };
-        pendientes.forEach((pendiente) => {
-            const detalle = [
-                pendiente.evento,
-                idioma.texto(motivos[pendiente.motivo] || "dashboard.confirmar_asistencia")
-            ].join(" · ");
-            zona.appendChild(this.fila(
-                pendiente.nombre || pendiente.educando,
-                detalle,
-                () => this.agenda && this.agenda.abrirResponder(pendiente.evento_id),
-                "fila-pendiente-movil"
-            ));
-        });
-    }
-
     // ---------- Más ----------
 
+    // Vistas del menú de escritorio que no tienen pestaña (ya filtradas por permisos al crear
+    // el menú). El panel (dashboard) no se repite: su contenido está en Inicio.
+    otrasVistas() {
+        const conPestana = ["calendario", "educandos", "galeria", "dashboard"];
+        return Array.from(document.querySelectorAll("#entidades > a"))
+            .filter((enlace) => !conPestana.includes(enlace.dataset.clave));
+    }
+
+    // Más: solo las vistas que dependen del cargo (la cuenta está arriba a la derecha).
     pintarMas(zona) {
-        // Quién ha entrado
-        const perfil = this.crear("div", "perfil-movil vista-superficie");
-        const avatar = this.crear("span", "avatar-usuario", (this.usuario?.nombre || "?").charAt(0).toUpperCase());
-        avatar.setAttribute("aria-hidden", "true");
-        const datos = this.crear("span", "datos-perfil-movil");
-        datos.append(
-            this.crear("strong", null, [this.usuario?.nombre, this.usuario?.apellidos].filter(Boolean).join(" ")),
-            this.crear("span", "detalle-fila-movil", this.utilidades.nombreCargos(this.usuario || {}))
-        );
-        perfil.append(avatar, datos);
-        zona.appendChild(perfil);
-
-        // Las demás vistas del escritorio (ya filtradas por permisos al crear el menú). El
-        // panel (dashboard) no se repite: se abre desde Inicio.
-        const enPestanas = this.pestanas.map((pestana) => pestana.enlace).filter(Boolean).concat("dashboard");
-        const otras = Array.from(document.querySelectorAll("#entidades > a"))
-            .filter((enlace) => !enPestanas.includes(enlace.dataset.clave));
-        if (otras.length) {
-            zona.appendChild(this.titulo(idioma.texto("movil.otras_vistas")));
-            const lista = this.crear("div", "lista-movil");
-            otras.forEach((enlace) => lista.appendChild(this.fila(enlace.textContent, null, () => this.abrirVista(enlace))));
-            zona.appendChild(lista);
-        }
-
-        // Cuenta: Configuración (si hay permiso), política, versión de escritorio y salir
-        zona.appendChild(this.titulo(idioma.texto("movil.cuenta")));
-        const cuenta = this.crear("div", "lista-movil");
-        const configuracion = document.querySelector("#menu-usuario .opcion-configuracion");
-        if (configuracion) {
-            cuenta.appendChild(this.fila(configuracion.textContent, null, () => this.abrir({
-                titulo: configuracion.textContent,
-                pintar: () => configuracion.click()
-            })));
-        }
-        cuenta.appendChild(this.fila(idioma.texto("privacidad.enlace"), null, () => {
-            window.location.href = "privacidad.html";
-        }));
-        cuenta.appendChild(this.fila(idioma.texto("movil.version_escritorio"), idioma.texto("movil.version_escritorio_detalle"),
-            () => IngeriarMovil.cambiar("escritorio")));
-        zona.appendChild(cuenta);
-
-        const salir = this.crear("button", "boton boton-borrar boton-ancho-movil", idioma.texto("cabecera.salir"));
-        salir.type = "button";
-        salir.addEventListener("click", () => document.querySelector("#cerrar-sesion").click());
-        zona.appendChild(salir);
+        const lista = this.crear("div", "lista-movil");
+        this.otrasVistas().forEach((enlace) => lista.appendChild(this.fila(enlace.textContent, null, () => this.abrirVista(enlace))));
+        zona.appendChild(lista);
     }
 }

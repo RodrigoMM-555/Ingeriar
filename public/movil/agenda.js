@@ -15,7 +15,8 @@ class IngeriarMovilAgenda {
         this.modo = "lista";
         this.mes = new Date();
         this.mes.setDate(1);
-        this.diaElegido = IngeriarDatosEventos.formatearFecha(new Date());
+        // Día marcado en el mes (null: ninguno, se ven todos los eventos del mes).
+        this.diaElegido = null;
     }
 
     puedeGestionar() {
@@ -88,8 +89,9 @@ class IngeriarMovilAgenda {
         });
     }
 
-    // Mes en cuadrícula: cada día es un botón con puntos de color por evento; debajo, los
-    // eventos del día elegido.
+    // Mes en cuadrícula: cada día es un botón con puntos de color por evento. Debajo, todos
+    // los eventos del mes; al tocar un día, solo los suyos, y al tocarlo otra vez se
+    // desmarca y vuelven todos (como en el calendario de escritorio).
     pintarMes(zona) {
         const cabecera = this.movil.crear("div", "cabecera-mes-movil");
         const cambiarMes = (salto) => {
@@ -122,10 +124,12 @@ class IngeriarMovilAgenda {
         }
         const hoy = IngeriarDatosEventos.formatearFecha(new Date());
         const lista = this.movil.crear("div", "eventos-dia-movil");
-        const elegir = (fecha, boton) => {
-            this.diaElegido = fecha;
-            rejilla.querySelectorAll(".dia-movil").forEach((otro) => otro.setAttribute("aria-pressed", String(otro === boton)));
-            this.pintarDia(lista, fecha);
+        const elegir = (fecha) => {
+            this.diaElegido = this.diaElegido === fecha ? null : fecha;
+            rejilla.querySelectorAll(".dia-movil").forEach((otro) => {
+                otro.setAttribute("aria-pressed", String(otro.dataset.fecha === this.diaElegido));
+            });
+            this.pintarEventosMes(lista);
         };
         const diasMes = new Date(año, mes + 1, 0).getDate();
         for (let numero = 1; numero <= diasMes; numero++) {
@@ -133,6 +137,7 @@ class IngeriarMovilAgenda {
             const eventos = this.datosEventos.delDia(fecha);
             const boton = this.movil.crear("button", "dia-movil" + (fecha === hoy ? " dia-hoy-movil" : ""));
             boton.type = "button";
+            boton.dataset.fecha = fecha;
             boton.setAttribute("aria-pressed", String(fecha === this.diaElegido));
             boton.setAttribute("aria-label", idioma.texto("movil.dia_con_eventos", {
                 dia: idioma.fecha(new Date(fecha + "T00:00:00"), {weekday: "long", day: "numeric", month: "long"}),
@@ -145,30 +150,42 @@ class IngeriarMovilAgenda {
                 puntos.appendChild(this.movil.crear("span", "punto-evento-movil " + this.utilidades.claseTipoEvento(evento.tipo)));
             });
             boton.appendChild(puntos);
-            boton.addEventListener("click", () => elegir(fecha, boton));
+            boton.addEventListener("click", () => elegir(fecha));
             rejilla.appendChild(boton);
         }
         zona.append(rejilla, lista);
-        // El día elegido se mantiene si es de este mes; si no, el día 1.
-        if (!this.diaElegido.startsWith(IngeriarDatosEventos.formatearFecha(this.mes).substring(0, 7))) {
-            this.diaElegido = IngeriarDatosEventos.formatearFecha(this.mes);
+        // Al cambiar de mes, el día marcado (si era de otro mes) se olvida.
+        if (this.diaElegido && !this.diaElegido.startsWith(IngeriarDatosEventos.formatearFecha(this.mes).substring(0, 7))) {
+            this.diaElegido = null;
         }
-        this.pintarDia(lista, this.diaElegido);
-        rejilla.querySelectorAll(".dia-movil").forEach((boton, indice) => {
-            boton.setAttribute("aria-pressed", String(indice + 1 === Number(this.diaElegido.substring(8, 10))));
-        });
+        this.pintarEventosMes(lista);
     }
 
-    pintarDia(zona, fecha) {
+    // Debajo de la cuadrícula: los eventos del día marcado o, sin día, los de todo el mes
+    // agrupados por día (uno que empezó el mes anterior va en el día 1).
+    pintarEventosMes(zona) {
         zona.replaceChildren();
-        zona.appendChild(this.movil.titulo(
-            idioma.fecha(new Date(fecha + "T00:00:00"), {weekday: "long", day: "numeric", month: "long"})
-        ));
-        const eventos = this.datosEventos.delDia(fecha);
-        if (!eventos.length) {
-            this.movil.mensaje(zona, idioma.texto("calendario.sin_eventos_dia"));
+        const dia = (fecha) => idioma.fecha(new Date(fecha + "T00:00:00"), {weekday: "long", day: "numeric", month: "long"});
+        if (this.diaElegido) {
+            zona.appendChild(this.movil.titulo(dia(this.diaElegido)));
+            zona.appendChild(this.movil.crear("p", "detalle-fila-movil ayuda-mes-movil", idioma.texto("movil.ayuda_desmarcar")));
+            const eventos = this.datosEventos.delDia(this.diaElegido);
+            if (!eventos.length) {
+                this.movil.mensaje(zona, idioma.texto("calendario.sin_eventos_dia"));
+            }
+            eventos.forEach((evento) => zona.appendChild(this.filaEvento(evento)));
+            return;
         }
-        eventos.forEach((evento) => zona.appendChild(this.filaEvento(evento)));
+        const eventos = this.datosEventos.delMes(this.mes);
+        zona.appendChild(this.movil.crear("p", "detalle-fila-movil ayuda-mes-movil",
+            idioma.texto("movil.eventos_mes", {n: eventos.length})));
+        if (!eventos.length) {
+            this.movil.mensaje(zona, idioma.texto("calendario.sin_eventos_mes"));
+        }
+        IngeriarDatosEventos.agruparPorDia(eventos, this.mes).forEach((grupo) => {
+            zona.appendChild(this.movil.titulo(dia(grupo.fecha)));
+            grupo.eventos.forEach((evento) => zona.appendChild(this.filaEvento(evento)));
+        });
     }
 
     // ---------- Evento ----------
@@ -487,15 +504,10 @@ class IngeriarMovilAgenda {
         };
         buscador.addEventListener("input", filtrar);
         const botonesSeccion = secciones.length > 1
-            ? this.movil.opciones(
-                [[null, idioma.texto("movil.todas")], ...secciones.map((codigo) => [codigo, this.movil.nombreSeccion(codigo)])],
-                null,
-                (codigo) => {
-                    seccionElegida = codigo;
-                    filtrar();
-                },
-                "opciones-secciones-movil"
-            )
+            ? this.movil.opcionesSecciones(secciones, null, (codigo) => {
+                seccionElegida = codigo;
+                filtrar();
+            })
             : null;
         zona.append(...[botonesSeccion, resumen, buscador, lista, sinCoincidencias].filter(Boolean));
         filtrar();

@@ -34,11 +34,13 @@ class IngeriarDatosEducandos {
         return posicion === -1 ? orden.length : posicion;
     }
 
-    // Activos primero; dentro, por sección (orden del catálogo) y apellidos.
+    // Activos primero; dentro, por sección (orden del catálogo) y de menor a mayor edad
+    // (fecha de nacimiento más reciente primero); a igual fecha, por apellidos.
     static ordenar(educandos) {
         return [...educandos].sort((a, b) =>
             Number(Boolean(a.fecha_baja)) - Number(Boolean(b.fecha_baja)) ||
             IngeriarDatosEducandos.ordenSeccion(a.seccion) - IngeriarDatosEducandos.ordenSeccion(b.seccion) ||
+            String(b.naz || "").localeCompare(String(a.naz || "")) ||
             String(a.apellidos).localeCompare(String(b.apellidos), undefined, {numeric: true}) ||
             String(a.nombre).localeCompare(String(b.nombre), undefined, {numeric: true}));
     }

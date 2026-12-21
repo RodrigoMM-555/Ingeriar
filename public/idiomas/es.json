@@ -1310,11 +1310,7 @@
         "pendientes": "Pendientes",
         "proximos_eventos": "Próximos eventos",
         "sin_proximos": "No hay eventos próximos.",
-        "ver_panel": "Ver el panel completo",
-        "otras_vistas": "Otras vistas",
-        "cuenta": "Cuenta",
         "version_escritorio": "Versión de escritorio",
-        "version_escritorio_detalle": "La de un ordenador; se puede volver desde su menú",
         "version_movil": "Versión móvil",
         "lista": "Lista",
         "mes": "Mes",
@@ -1382,6 +1378,20 @@
         "fotos_elegidas": {
             "uno": "1 foto elegida",
             "otros": "{n} fotos elegidas"
-        }
+        },
+        "faltan_dias": {
+            "uno": "Falta 1 día",
+            "otros": "Faltan {n} días"
+        },
+        "cumpleanos": "Cumpleaños de la semana",
+        "asisten_de": "{si} de {total} asisten",
+        "no_asisten_n": "{n} no",
+        "sin_responder_n": "{n} sin responder",
+        "sin_circular_n": "{n} sin circular",
+        "eventos_mes": {
+            "uno": "1 evento este mes. Toca un día para ver solo los suyos.",
+            "otros": "{n} eventos este mes. Toca un día para ver solo los suyos."
+        },
+        "ayuda_desmarcar": "Toca otra vez el día para ver todo el mes."
     }
 }

@@ -94,12 +94,14 @@ const galeria = new IngeriarGaleria({
 // E-48: interfaz móvil propia (public/movil/movil.js). Solo se crea si toca usarla; arranca
 // en cargarEntidades(), cuando el menú de escritorio (que reutiliza) ya está hecho.
 const movil = IngeriarMovil.elegida()
-    ? new IngeriarMovil({utilidades, datosEventos, datosInicio, contenedor: "main > section"})
+    ? new IngeriarMovil({utilidades, contenedor: "main > section"})
     : null;
 if (movil) {
     // Agenda, evento, Responder (tutor) y Asistencia (monitor). Crear y editar eventos usa
     // el formulario de siempre (a pantalla completa en el móvil); al guardar se repinta la
     // pantalla móvil (vistaActual «movil», ver alGuardar del formulario).
+    // Inicio: próximos eventos y lo del dashboard de cada uno.
+    movil.inicio = new IngeriarMovilInicio({movil, utilidades, datosInicio, datosEventos});
     movil.agenda = new IngeriarMovilAgenda({
         movil,
         utilidades,

@@ -1,0 +1,216 @@
+// E-48: pantalla de Inicio de la interfaz móvil. Junta los próximos eventos con lo que el
+// dashboard de escritorio enseña a cada uno, con los datos de la misma petición (ruta
+// «dashboard», IngeriarDatosInicio): pendientes del tutor, próximas actividades,
+// cumpleaños, asistencia de los próximos eventos y facturas de tesorería. El servidor decide
+// qué bloques recibe cada usuario según sus permisos.
+class IngeriarMovilInicio {
+    constructor({movil, utilidades, datosInicio, datosEventos}) {
+        this.movil = movil;
+        this.utilidades = utilidades;
+        this.datosInicio = datosInicio;
+        this.datosEventos = datosEventos;
+    }
+
+    pintar(zona) {
+        const nombre = this.movil.usuario?.nombre || "";
+        zona.appendChild(this.movil.crear("p", "saludo-movil", idioma.texto("movil.saludo", {nombre})));
+        // Cada bloque tiene su hueco desde el principio: así el orden no depende de qué
+        // petición llega antes.
+        const bloques = {};
+        ["pendientes", "resumen", "asistencias", "tesoreria", "proximos"].forEach((clave) => {
+            bloques[clave] = this.movil.crear("div", "bloque-movil");
+            zona.appendChild(bloques[clave]);
+        });
+        const cargando = this.movil.crear("p", "sin-datos", idioma.texto("movil.cargando"));
+        bloques.resumen.appendChild(cargando);
+
+        this.datosInicio.cargar()
+            .then((datos) => {
+                cargando.remove();
+                if (datos.tutor) {
+                    this.pintarPendientes(bloques.pendientes, datos.tutor.pendientes || []);
+                }
+                this.pintarResumen(bloques.resumen, datos.resumen || {});
+                if (datos.asistencias_eventos) {
+                    this.pintarAsistencias(bloques.asistencias, datos.asistencias_eventos);
+                }
+                if (datos.tesoreria) {
+                    this.pintarTesoreria(bloques.tesoreria, datos.tesoreria);
+                }
+            })
+            .catch((error) => {
+                cargando.remove();
+                this.movil.mensaje(bloques.resumen, error.message, "aviso-error");
+            });
+        this.datosEventos.cargar()
+            .then(() => this.pintarProximos(bloques.proximos, this.datosEventos.proximos().slice(0, 5)))
+            .catch((error) => this.movil.mensaje(bloques.proximos, error.message, "aviso-error"));
+    }
+
+    abrirEvento(id) {
+        if (this.movil.agenda) {
+            this.movil.agenda.abrirEvento(id);
+        } else {
+            this.movil.mostrarPestana("agenda");
+        }
+    }
+
+    // Pendientes del tutor: una fila por educando y evento, con lo que falta; abre Responder.
+    pintarPendientes(zona, pendientes) {
+        zona.appendChild(this.movil.titulo(idioma.texto("movil.pendientes")));
+        if (!pendientes.length) {
+            this.movil.mensaje(zona, idioma.texto("dashboard.sin_pendientes"));
+            return;
+        }
+        const motivos = {
+            confirmar: "dashboard.confirmar_asistencia",
+            documentacion: "dashboard.falta_circular",
+            corregir: "dashboard.circular_corregir"
+        };
+        pendientes.forEach((pendiente) => {
+            zona.appendChild(this.movil.fila(
+                pendiente.nombre || pendiente.educando,
+                [pendiente.evento, idioma.texto(motivos[pendiente.motivo] || "dashboard.confirmar_asistencia")].join(" · "),
+                () => this.movil.agenda && this.movil.agenda.abrirResponder(pendiente.evento_id),
+                "fila-pendiente-movil"
+            ));
+        });
+    }
+
+    // Próximo sábado, próxima acampada (cuánto falta), próximo evento de otro tipo y
+    // cumpleaños de la semana (el tutor no los recibe), en tarjetas de dos en dos.
+    pintarResumen(zona, resumen) {
+        zona.appendChild(this.movil.titulo(idioma.texto("dashboard.proximas_actividades")));
+        const rejilla = this.movil.crear("div", "resumen-inicio-movil");
+        const fecha = (dato) => this.movil.fechaEvento(dato);
+        const faltan = (dato) => {
+            const dias = Math.ceil((idioma.convertirFecha(dato.fecha_inicio) - new Date()) / 86400000);
+            return dias <= 0 ? idioma.texto("dashboard.ya_comenzado") : idioma.texto("movil.faltan_dias", {n: dias});
+        };
+        [
+            ["dashboard.proximo_sabado", resumen.proximo_sabado, "dashboard.sin_sabados", fecha],
+            ["dashboard.proxima_acampada", resumen.proxima_acampada, "dashboard.sin_acampadas", faltan],
+            ["dashboard.proximo_evento", resumen.proximo_otro, "dashboard.sin_otros_eventos", fecha]
+        ].forEach(([titulo, dato, vacio, detalle]) => {
+            rejilla.appendChild(this.tarjeta(
+                idioma.texto(titulo),
+                dato ? dato.nombre : idioma.texto(vacio),
+                dato ? detalle(dato) : "",
+                dato ? () => this.abrirEvento(dato.id) : null
+            ));
+        });
+        if (Array.isArray(resumen.cumpleanos)) {
+            const cumpleanos = resumen.cumpleanos;
+            rejilla.appendChild(this.tarjeta(
+                idioma.texto("movil.cumpleanos"),
+                String(cumpleanos.length),
+                cumpleanos.map((cumple) => idioma.texto("dashboard.cumpleanos_persona", {
+                    nombre: cumple.nombre,
+                    edad: cumple.edad,
+                    fecha: idioma.fecha(cumple.fecha, {day: "numeric", month: "short"})
+                })).join(" · ") || idioma.texto("dashboard.sin_cumpleanos"),
+                null
+            ));
+        }
+        zona.appendChild(rejilla);
+    }
+
+    // Tarjeta del resumen: etiqueta, valor y detalle. Con «alPulsar» es un botón.
+    tarjeta(etiqueta, valor, detalle, alPulsar) {
+        const tarjeta = this.movil.crear(alPulsar ? "button" : "div", "tarjeta-inicio-movil vista-superficie");
+        if (alPulsar) {
+            tarjeta.type = "button";
+            tarjeta.addEventListener("click", alPulsar);
+        }
+        tarjeta.append(
+            this.movil.crear("span", "etiqueta-tarjeta-movil", etiqueta),
+            this.movil.crear("strong", "valor-tarjeta-movil", valor)
+        );
+        if (detalle) {
+            tarjeta.appendChild(this.movil.crear("span", "detalle-fila-movil", detalle));
+        }
+        return tarjeta;
+    }
+
+    // Asistencia de los próximos eventos (monitores): cifras y una barra por sección con el
+    // color de la sección. Al pulsar se abre la Asistencia del evento.
+    pintarAsistencias(zona, eventos) {
+        zona.appendChild(this.movil.titulo(idioma.texto("dashboard.asistencias_proximos")));
+        if (!eventos.length) {
+            this.movil.mensaje(zona, idioma.texto("dashboard.sin_eventos_proximos"));
+            return;
+        }
+        eventos.forEach((datos) => {
+            const cifras = IngeriarDatosInicio.cifrasAsistencia(datos);
+            const conCircular = Boolean(datos.evento.circular);
+            const tarjeta = this.movil.crear("button", "tarjeta-movil tarjeta-asistencia-inicio vista-superficie");
+            tarjeta.type = "button";
+            const cabecera = this.movil.crear("span", "cabecera-tarjeta-movil");
+            const textos = this.movil.crear("span", "textos-fila-movil");
+            textos.append(
+                this.movil.crear("strong", null, datos.evento.nombre),
+                this.movil.crear("span", "detalle-fila-movil", this.movil.fechaEvento(datos.evento))
+            );
+            const flecha = this.movil.crear("span", "flecha-fila-movil", "›");
+            flecha.setAttribute("aria-hidden", "true");
+            cabecera.append(textos, flecha);
+            const resumen = this.movil.crear("span", "detalle-fila-movil cifras-asistencia-inicio", [
+                idioma.texto("movil.asisten_de", {si: cifras.si, total: cifras.convocados}),
+                idioma.texto("movil.no_asisten_n", {n: cifras.no}),
+                idioma.texto("movil.sin_responder_n", {n: cifras.pendiente}),
+                conCircular ? idioma.texto("movil.sin_circular_n", {n: cifras.sinCircular}) : null
+            ].filter(Boolean).join(" · "));
+            const barras = this.movil.crear("span", "barras-asistencia-inicio");
+            cifras.secciones.forEach((seccion) => {
+                const fila = this.movil.crear("span", "barra-seccion-inicio");
+                fila.style.setProperty("--color-seccion", this.movil.colorSeccion(seccion.codigo));
+                const relleno = this.movil.crear("span", "relleno-barra-inicio");
+                relleno.style.width = (seccion.convocados ? Math.round(100 * seccion.si / seccion.convocados) : 0) + "%";
+                const pista = this.movil.crear("span", "pista-barra-inicio");
+                pista.appendChild(relleno);
+                fila.append(
+                    this.movil.crear("span", "nombre-barra-inicio", this.movil.nombreSeccion(seccion.codigo)),
+                    pista,
+                    this.movil.crear("span", "cifra-barra-inicio", seccion.si + "/" + seccion.convocados)
+                );
+                barras.appendChild(fila);
+            });
+            tarjeta.append(cabecera, resumen, barras);
+            tarjeta.setAttribute("aria-label", idioma.texto("calendario.ver_asistencia_de", {nombre: datos.evento.nombre}) +
+                ". " + resumen.textContent);
+            tarjeta.addEventListener("click", () => this.movil.agenda
+                ? this.movil.agenda.abrirAsistencia(datos.evento.id)
+                : this.movil.mostrarPestana("agenda"));
+            zona.appendChild(tarjeta);
+        });
+    }
+
+    // Tesorería: facturas por revisar y por pagar, con su importe; abre la vista de Facturas.
+    pintarTesoreria(zona, tesoreria) {
+        zona.appendChild(this.movil.titulo(idioma.texto("menu.facturas")));
+        const rejilla = this.movil.crear("div", "resumen-inicio-movil");
+        const enlace = this.movil.enlaceVista("facturas");
+        [
+            ["dashboard.pendientes_revisar", tesoreria.por_revisar || []],
+            ["dashboard.pendientes_pagar", tesoreria.por_pagar || []]
+        ].forEach(([texto, facturas]) => {
+            const total = facturas.reduce((suma, factura) => suma + Number(factura.precio), 0);
+            rejilla.appendChild(this.tarjeta(idioma.texto(texto), String(facturas.length), idioma.importe(total),
+                enlace ? () => this.movil.abrirVista(enlace) : null));
+        });
+        zona.appendChild(rejilla);
+    }
+
+    pintarProximos(zona, eventos) {
+        zona.appendChild(this.movil.titulo(idioma.texto("movil.proximos_eventos")));
+        if (!eventos.length) {
+            this.movil.mensaje(zona, idioma.texto("movil.sin_proximos"));
+        }
+        eventos.forEach((evento) => zona.appendChild(this.movil.fila(
+            evento.nombre || idioma.texto("calendario.evento"),
+            this.movil.fechaEvento(evento),
+            () => this.abrirEvento(evento.id),
+            "fila-evento-movil " + this.utilidades.claseTipoEvento(evento.tipo)
+        )));
+    }
+}
