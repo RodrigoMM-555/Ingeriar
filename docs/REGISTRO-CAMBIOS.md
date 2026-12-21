@@ -15,6 +15,28 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-21 · E-46 · Exportar el calendario por trimestre del curso
+- Rama / commit: `feat/E-46-calendario-trimestre` (sin fusionar; sale de `feat/E-45-menu-usuario`, que va antes). Sin migración.
+- Qué se ha hecho: junto a «Exportar como...» del calendario hay un selector «Mes que se ve / Trimestre». El trimestre es el del
+  curso al que pertenece el mes que se ve: 1.º septiembre-diciembre, 2.º enero-marzo, 3.º abril-junio y verano julio-agosto.
+  Imprimir y HTML ponen los meses uno detrás de otro, con su nombre, y al imprimir cada mes va en su página; CSV, JSON y `.ics`
+  llevan todos los eventos de esos meses, cada uno una sola vez. Pasa por la vista previa de E-35.
+- Archivos creados o modificados: `public/nucleo/calendario.js`, `public/estilo.css`, `es.json` y los HTML (versiones).
+- Decisiones técnicas y motivo: el dibujo de la rejilla sale de `render()` a `crearRejillaMes(fecha)`, que usan la pantalla y la
+  exportación, así un mes que no está en pantalla se exporta igual que si se viera; para copiar el color de cada tipo de evento,
+  la rejilla se pone un momento invisible en la vista. `exportarMes` pasa a `exportar(formato, periodo)` y los eventos de un
+  intervalo salen de `obtenerEventosEntre`. Todo en el cliente: el calendario ya tiene cargados los eventos que el usuario
+  puede ver. El periodo elegido se recuerda al cambiar de mes. Trimestres del curso elegidos por el usuario.
+- Requisitos que cubre (RF/RNF): RF-03, RF-07.
+- Cómo probarlo (pasos): Calendario → periodo «Trimestre» → «Exportar como...» Imprimir/PDF → «Exportar»: salen los meses del
+  trimestre, uno por página. Caso MAN-100. Comprobado en Chromium contra `main` con los mismos datos: la pantalla (también con un
+  día marcado) y la exportación del mes en los cinco formatos salen iguales (el documento del mes solo añade las reglas CSS de los
+  trimestres); para cada mes del curso, el trimestre, el título, el nombre del archivo, el número de eventos (también en el `.ics`)
+  y de meses son los esperados; el evento que cruza diciembre y enero sale una vez en cada trimestre; sin eventos, el `.ics`
+  avisa; el PDF del 1.er trimestre tiene 4 páginas. Pruebas automáticas: 233 de 233, instalador 7 de 7 y copias 8 de 8.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (calendario y exportación), plan de pruebas.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-21 · E-45 · Menú del usuario en la cabecera
 - Rama / commit: `feat/E-45-menu-usuario` (sin fusionar). Sin migración.
 - Qué se ha hecho: el enlace «Política de privacidad» y el botón «Salir» salen de la cabecera y pasan a un menú que se abre al

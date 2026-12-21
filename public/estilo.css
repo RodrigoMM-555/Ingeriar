@@ -1216,6 +1216,12 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
     margin-bottom:12px;
 }
 
+/* E-46: con el selector de periodo, en pantallas estrechas los controles bajan de línea */
+.barra-exportacion .controles-exportacion{
+    flex-wrap:wrap;
+    justify-content:flex-end;
+}
+
 .acciones-cabecera{
     display:flex;
     align-items:center;

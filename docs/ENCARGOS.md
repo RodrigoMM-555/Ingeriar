@@ -1058,7 +1058,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Imprimir y HTML: los meses uno detrás de otro (al imprimir, cada mes en su página). CSV, JSON y `.ics`: todos los
   eventos de esos meses, cada uno una sola vez. Todo con la vista previa de E-35. El calendario de pantalla no cambia; sin
   cambios en el servidor ni en los permisos.
-- Estado: pendiente
+- Estado: hecho (rama `feat/E-46-calendario-trimestre`, sin fusionar; sale de `feat/E-45-menu-usuario`)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
