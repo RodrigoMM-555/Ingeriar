@@ -1048,7 +1048,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Se cierra con Escape (el foco vuelve al botón), con un clic fuera o al salir con el tabulador. En el móvil solo se ve el
   avatar y el botón se nombra con `aria-label`. El enlace de la pantalla de acceso no cambia.
 - Aceptación: la cabecera solo muestra el nombre; el menú se usa con ratón y teclado y se lee en modo oscuro.
-- Estado: hecho (rama `feat/E-45-menu-usuario`, sin fusionar)
+- Estado: fusionado (rama `feat/E-45-menu-usuario`)
 
 ## E-46 · Exportar el calendario por trimestre del curso
 - Requisitos: RF-03, RF-07. Pedido por el usuario el 2026-12-21. Amplía la exportación del calendario (E-26, E-35).
@@ -1058,7 +1058,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Imprimir y HTML: los meses uno detrás de otro (al imprimir, cada mes en su página). CSV, JSON y `.ics`: todos los
   eventos de esos meses, cada uno una sola vez. Todo con la vista previa de E-35. El calendario de pantalla no cambia; sin
   cambios en el servidor ni en los permisos.
-- Estado: hecho (rama `feat/E-46-calendario-trimestre`, sin fusionar; sale de `feat/E-45-menu-usuario`)
+- Estado: fusionado (rama `feat/E-46-calendario-trimestre`)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
