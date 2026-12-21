@@ -891,7 +891,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   2. Si es correcto que la FEV figure como responsable de esta aplicación.
   3. Si se pueden guardar en la galería interna fotos de menores sin autorización de uso de imagen.
 - Antes de publicarla con datos reales hay que hacer E-38: hoy, borrar un educando desde la tabla deja sus archivos en `storage/`.
-- Estado: hecho (rama `feat/E-37-privacidad`, sin fusionar). Migración `2026-12-politica-privacidad.sql`.
+- Estado: fusionado en `main` el 2026-12-21 (rama `feat/E-37-privacidad`). Migración `2026-12-politica-privacidad.sql`.
 
 ## E-38 · Dar de baja desde la tabla y borrado de educandos solo desde Configuración
 - Requisitos: RF-02, RF-04, RNF-03. Pedido por el usuario el 2026-12-16. Apartados de la memoria afectados: 2.5 (gestión de
