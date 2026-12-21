@@ -29,7 +29,8 @@
         "error": "No se pudo iniciar sesión"
     },
     "cabecera": {
-        "salir": "Salir"
+        "salir": "Salir",
+        "menu_usuario": "Menú de {nombre}"
     },
     "menu": {
         "dashboard": "Dashboard",

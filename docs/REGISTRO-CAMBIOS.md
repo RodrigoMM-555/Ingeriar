@@ -15,6 +15,25 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-21 · E-45 · Menú del usuario en la cabecera
+- Rama / commit: `feat/E-45-menu-usuario` (sin fusionar). Sin migración.
+- Qué se ha hecho: el enlace «Política de privacidad» y el botón «Salir» salen de la cabecera y pasan a un menú que se abre al
+  pulsar el avatar y el nombre del usuario. La cabecera queda solo con el nombre y el botón de Configuración.
+- Archivos creados o modificados: `public/index.html` (botón y menú), `public/codigo.js` (`prepararMenuUsuario`),
+  `public/estilo.css` (`.boton-usuario`, `.menu-usuario`; se quitan `.enlace-privacidad` y `.sesion-actual button`),
+  `es.json` (`cabecera.menu_usuario`) y los HTML (versiones).
+- Decisiones técnicas y motivo: se sigue el patrón de botón que despliega (`aria-expanded`, `aria-controls`) en lugar de
+  `role="menu"`, que obliga a manejar las flechas; con dos opciones basta el tabulador. Al abrir, el foco va a la primera
+  opción; Escape lo devuelve al botón. En el móvil solo se ve el avatar, y el botón se nombra con `aria-label`
+  («Menú de Usuario 1 Apellido 1»). Ubicación elegida por el usuario.
+- Requisitos que cubre (RF/RNF): RNF-06, RNF-03.
+- Cómo probarlo (pasos): pulsar el nombre de la cabecera → «Política de privacidad» o «Salir». Con teclado: tabulador hasta el
+  nombre, Enter, tabulador entre las opciones, Escape. Caso MAN-99. Recorrido automatizado en Chromium a 1280 y 400 px de ancho
+  (abrir, cerrar con Escape, clic fuera, segundo clic y tabulador, foco, enlace, salir) y capturas en modo oscuro. Pruebas
+  automáticas: 233 de 233, instalador 7 de 7 y copias 8 de 8.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (interfaz: cabecera) y las capturas de la cabecera.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-21 · E-35 · Vista previa antes de exportar
 - Rama / commit: `feat/E-35-vista-previa` (sin fusionar). Sin migración.
 - Qué se ha hecho: al pulsar «Exportar» se abre una ventana con la vista previa y «Cancelar» / «Exportar» (o «Imprimir»). Nada se
