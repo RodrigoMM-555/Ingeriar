@@ -1163,6 +1163,73 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
     gap:8px;
 }
 
+/* E-35: ventana con la vista previa de lo que se va a exportar o imprimir */
+.ventana-vista-previa{
+    box-sizing:border-box;
+    width:min(1100px,calc(100% - 32px));
+    height:92vh;
+    max-height:none;
+    padding:20px 25px;
+    overflow:hidden;
+    border:0;
+    border-radius:var(--radio);
+    color:var(--color_texto);
+    background:var(--color_superficie);
+    box-shadow:0 12px 40px rgba(0,0,0,0.3);
+}
+
+.ventana-vista-previa[open]{
+    display:flex;
+    flex-direction:column;
+}
+
+.ventana-vista-previa::backdrop{
+    background:rgba(0,0,0,0.58);
+    backdrop-filter:blur(2px);
+}
+
+.ventana-vista-previa h2{
+    margin:0;
+}
+
+.nombre-vista-previa{
+    margin:4px 0 12px;
+    color:var(--color_secundario);
+    font-size:14px;
+}
+
+.contenido-vista-previa{
+    flex:1 1 auto;
+    min-height:0;
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+}
+
+.contenido-desplazable{
+    overflow:auto;
+    padding:12px 16px;
+}
+
+.contenido-desplazable h3{
+    margin:12px 0 8px;
+}
+
+.contenido-desplazable pre{
+    margin:0;
+    font-size:13px;
+}
+
+/* El documento se ve siempre sobre blanco, también en modo oscuro: así se guarda o imprime */
+.marco-vista-previa{
+    display:block;
+    width:100%;
+    height:100%;
+    border:0;
+    border-radius:var(--radio);
+    background:#fff;
+    color-scheme:light;
+}
+
 /* E-26: marco oculto desde el que se imprimen los documentos (sin abrir otra pestaña) */
 .marco-impresion{
     position:fixed;

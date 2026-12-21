@@ -629,8 +629,25 @@ class IngeriarCalendario {
             if (!eventos.length) {
                 throw new Error(idioma.texto("calendario.sin_eventos_mes"));
             }
-            IngeriarExportacion.descargar(this.crearIcs(eventos), "ingeriar-calendario-" + mes + ".ics",
-                "text/calendar;charset=utf-8");
+            // E-35: la vista previa enseña los mismos eventos en una tabla.
+            IngeriarExportacion.mostrarVistaPrevia({
+                contenido: this.crearIcs(eventos),
+                nombre: "ingeriar-calendario-" + mes + ".ics",
+                mime: "text/calendar;charset=utf-8",
+                tablas: [{
+                    titulo: idioma.texto("calendario.titulo_informe", {
+                        mes: idioma.fecha(this.fechaActual, {month: "long", year: "numeric"})
+                    }),
+                    columnas: ["evento", "inicio", "fin", "lugar"]
+                        .map((columna) => idioma.texto("calendario.columna_" + columna)),
+                    filas: eventos.map((evento) => [
+                        evento.nombre || idioma.texto("calendario.evento_sin_nombre"),
+                        this.formatearFechaEvento(evento.fecha_inicio),
+                        this.formatearFechaEvento(evento.fecha_fin),
+                        this.lugarEvento(evento)
+                    ])
+                }]
+            });
             return;
         }
         // CSV y JSON llevan los eventos en una tabla; imprimir y HTML, el calendario tal como se ve.
