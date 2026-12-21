@@ -224,7 +224,7 @@
         "confirmar_borrar": "¿Seguro que quieres borrar este registro?",
         "confirmar_borrar_eventos": "¿Seguro que quieres borrar este evento?",
         "dar_de_baja": "Dar de baja",
-        "confirmar_baja": "¿Dar de baja a {nombre}? Pasará a los educandos dados de baja con la fecha de hoy.",
+        "confirmar_baja": "¿Dar de baja a {nombre}? Pasará a los educandos dados de baja con la fecha de hoy, sin perder sus datos. Otros cambios del formulario no se guardarán.",
         "aviso_cudu": "Monitor, comité o administrador: solo personas reconocidas por la FEV o el MEV y que consten en CUDU."
     },
     "exportacion": {
@@ -731,14 +731,14 @@
         },
         "rondas_vencidas": "Rondas vencidas",
         "rondas_ayuda": {
-            "uno": "Pasado {n} año desde el final de una ronda (31 de agosto) se borran sus circulares, las respuestas de asistencia de sus eventos, de todos los educandos, y sus facturas (por la fecha de compra, en cualquier estado) con sus imágenes. Las fichas permanentes no se borran aquí.",
-            "otros": "Pasados {n} años desde el final de una ronda (31 de agosto) se borran sus circulares, las respuestas de asistencia de sus eventos, de todos los educandos, y sus facturas (por la fecha de compra, en cualquier estado) con sus imágenes. Las fichas permanentes no se borran aquí."
+            "uno": "Pasado {n} año desde el final de una ronda (31 de agosto) se borran sus circulares, las respuestas de asistencia de sus eventos, de todos los educandos, y sus facturas (por la fecha de compra, en cualquier estado) con sus imágenes. Las fichas permanentes no se borran aquí, salvo las de educandos que ya no existen en la aplicación: van con la ronda de su último archivo.",
+            "otros": "Pasados {n} años desde el final de una ronda (31 de agosto) se borran sus circulares, las respuestas de asistencia de sus eventos, de todos los educandos, y sus facturas (por la fecha de compra, en cualquier estado) con sus imágenes. Las fichas permanentes no se borran aquí, salvo las de educandos que ya no existen en la aplicación: van con la ronda de su último archivo."
         },
         "sin_rondas": "No hay rondas vencidas.",
         "ronda_vencida": "Ronda {ronda} ({desde} a {hasta}) · {archivos} · {asistencias} · {facturas}",
         "eliminar_rondas": "Eliminar rondas",
         "ninguna_ronda": "No hay ninguna ronda seleccionada.",
-        "confirmar_rondas": "Se borrarán las circulares, las asistencias y las facturas de las rondas {rondas}. No se puede deshacer. ¿Continuar?",
+        "confirmar_rondas": "Se borrarán las circulares, las asistencias y las facturas de las rondas {rondas}, y las fichas sin educando que aparecen en ellas. No se puede deshacer. ¿Continuar?",
         "borradas_rondas": "Borradas las rondas {rondas}: {archivos}, {asistencias} y {facturas}.",
         "exportacion_json": "Exportación de datos en JSON",
         "exportacion_json_ayuda": "Descarga todas las tablas en un archivo JSON (sin contraseñas ni archivos). No sustituye a las copias de seguridad. Contiene datos personales.",
@@ -794,7 +794,9 @@
         "politica_revisar": "Revisar y publicar",
         "politica_publicar": "Publicar",
         "politica_volver_a_pedir": "Volver a pedir la aceptación a todos (márcalo si el cambio es importante)",
-        "politica_confirmar": "Se publicará esta versión y no se podrá modificar. Si exige aceptación, todos los usuarios, tú también, tendrán que aceptarla para seguir. ¿Continuar?"
+        "politica_confirmar": "Se publicará esta versión y no se podrá modificar. Si exige aceptación, todos los usuarios, tú también, tendrán que aceptarla para seguir. ¿Continuar?",
+        "fichas_sin_educando": "Fichas de educandos que ya no existen en la aplicación:",
+        "ficha_sin_educando": "{carpeta} · {archivos}"
     },
     "errores": {
         "comun": {
@@ -881,7 +883,9 @@
         "conservacion": {
             "nada_seleccionado": "No hay nada vencido seleccionado",
             "sin_gestor": "el sistema se quedaría sin nadie que gestione los cargos",
-            "ninguna_ronda": "No hay ninguna ronda vencida seleccionada"
+            "ninguna_ronda": "No hay ninguna ronda vencida seleccionada",
+            "educando_no_existe": "El educando no existe",
+            "educando_ya_de_baja": "El educando ya está dado de baja. Sus datos solo se borran desde Configuración, cuando pasa el plazo de conservación."
         },
         "tablas": {
             "relacion_no_valida": "La relación con el educando no es válida",

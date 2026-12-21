@@ -13,7 +13,7 @@ class IngeriarUtilidades {
         const mapa = {
             usuarios: {escritura: ["usuarios.gestionar"]},
             usuarios_educandos: {escritura: ["usuarios.gestionar"]},
-            educandos: {escritura: ["educandos.gestionar"], borrado: ["educandos.borrar"]},
+            educandos: {escritura: ["educandos.gestionar"]},
             eventos: {escritura: ["eventos.gestionar"]},
             educandos_asistencias: {escritura: ["asistencia.gestionar"]},
             // Las facturas se gestionan en su propia vista (E-05): aquí solo lectura.

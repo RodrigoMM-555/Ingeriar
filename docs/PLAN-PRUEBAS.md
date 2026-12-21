@@ -114,7 +114,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ROL-15 | Un cargo desactivado no da permisos | RF-01 | Superada | 2026-11-17 |
 | ROL-16 | Un usuario borrado pierde la sesión al momento → 401 | RNF-03 | Superada | 2026-11-17 |
 | ROL-17 | Un monitor da de alta y edita educandos | RF-02 | Superada | 2026-11-17 |
-| ROL-18 | Un monitor no borra educandos (403); el administrador sí | RF-02, RNF-03 | Superada | 2026-11-17 |
+| ROL-18 | Nadie borra un educando de baja por la API: tutor 403; monitor y administrador 400 (E-38) | RF-02, RNF-03 | Superada | 2026-12-21 |
 | ROL-19 | Un monitor no edita la tabla de asistencias → 403 | RF-03, RNF-03 | Superada | 2026-11-17 |
 | ROL-20 | La cabecera recibe los nombres de los cargos | RF-01 | Superada | 2026-11-17 |
 
@@ -251,8 +251,18 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | PRV-10 | Nadie modifica ni borra versiones o aceptaciones por la API genérica (403), ni salen en el menú | RNF-03 | Superada | 2026-12-21 |
 | PRV-11 | Una versión nueva sin aceptación no bloquea; con aceptación la vuelve a pedir, y la anterior se conserva | RNF-03 | Superada | 2026-12-21 |
 | PRV-12 | El registro de accesos borra lo que tiene más de un año y conserva lo demás | RNF-03 | Superada | 2026-12-21 |
+| EBJ-01 | Un tutor no da de baja a su educando → 403, y sigue activo | RF-02, RNF-03 | Superada | 2026-12-21 |
+| EBJ-02 | La ruta borrar da de baja con la fecha de hoy y conserva datos y vínculos | RF-02, RNF-03 | Superada | 2026-12-21 |
+| EBJ-03 | El administrador tampoco borra: da de baja al activo (200) y un segundo intento se rechaza (400); si no existe, 404 | RF-02, RNF-03 | Superada | 2026-12-21 |
+| EBJ-04 | El permiso educandos.borrar ya no existe | RNF-03 | Superada | 2026-12-21 |
+| EBJ-05 | Las fichas sin educando salen en la ronda de su archivo más reciente; las de un educando existente, en ninguna | RF-04, RNF-03 | Superada | 2026-12-21 |
+| EBJ-06 | Al borrar la ronda se borran sus fichas sin educando y no las demás; en el registro no queda el nombre | RF-04, RNF-03 | Superada | 2026-12-21 |
 
-Resultado: 227 de 227 superadas el 2026-12-21 con PRV-01 a PRV-12 (política de privacidad, E-37), contra una base de pruebas recién
+Resultado: 233 de 233 superadas el 2026-12-21 con EBJ-01 a EBJ-06 (baja de educandos, E-38) y ROL-18 y PED-11 adaptadas, contra una base
+de pruebas recién creada. La migración `2026-12-educandos-sin-borrar.sql`, aplicada dos veces sobre el esquema anterior, deja los mismos
+permisos que `schema.sql`. Instalador: 7 de 7. Copias: 8 de 8.
+
+Resultado anterior: 227 de 227 superadas el 2026-12-21 con PRV-01 a PRV-12 (política de privacidad, E-37), contra una base de pruebas recién
 creada con `schema.sql` y `demo.sql` (MySQL 8.4.13, puerto 3399). La migración `2026-12-politica-privacidad.sql`, aplicada dos veces sobre
 el esquema anterior, deja la misma estructura que `schema.sql`. Instalador: 7 de 7, con `modelo.json` regenerado. Copias: 8 de 8.
 
@@ -462,3 +472,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-90 | Administrador | Configuración → rellenar «Datos para la política de privacidad» → «Revisar y publicar» → Publicar | Se lee el borrador con los datos del grupo; al publicar lleva a aceptarla; después se ve la versión y quién falta por aceptarla | RNF-03, RF-07 | Pendiente | |
 | MAN-91 | Tutor | Entrar con una política publicada; intentar abrir `index.html` sin aceptar; «Salir sin aceptar»; volver a entrar, marcar la casilla y aceptar | La casilla no viene marcada; sin aceptar siempre vuelve a la política; al aceptar entra y no se vuelve a pedir | RNF-03 | Pendiente | |
 | MAN-92 | Cualquiera, sin sesión | Pantalla de acceso → «Política de privacidad», también en el móvil | Se lee entera sin entrar y «Volver» lleva al acceso | RNF-03, RNF-06 | Pendiente | |
+| MAN-93 | Monitor | Educandos → Editar un educando activo → «Dar de baja»; volver a editarlo desde la tabla de bajas | Pasa a la tabla de bajas con la fecha de hoy y conserva sus datos; al editarlo ya no hay botón de baja ni de borrar | RF-02 | Pendiente | |
+| MAN-94 | Administrador | Configuración → «Rondas vencidas» con una carpeta de fichas sin educando | Sale bajo su ronda, con el nombre de la carpeta y el número de archivos | RF-04, RNF-03 | Pendiente | |

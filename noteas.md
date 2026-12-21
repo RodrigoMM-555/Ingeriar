@@ -315,7 +315,6 @@ usuarios ─< usuarios_roles >─ roles ─< roles_permisos >─ permisos
 | `educandos.ver_propios` | Ver solo sus educandos | | | ✓ | |
 | `educandos.ver_todos` | Ver todos los educandos | ✓ | ✓ | | |
 | `educandos.gestionar` | Crear y editar educandos (también la baja) | ✓ | ✓ | | |
-| `educandos.borrar` | Borrar educandos | ✓ | | | |
 | `eventos.ver` / `eventos.gestionar` | Ver el calendario / crear, editar y borrar eventos | ✓ | ✓ / ✓ | ✓ / | |
 | `asistencia.responder_propios` | Responder asistencias y subir circulares de sus educandos | | | ✓ | |
 | `asistencia.ver_todas` | Ver todas las asistencias | ✓ | ✓ | | |
@@ -734,14 +733,16 @@ registran las fotos de la galería (cada miniatura sería un acceso).
 ### 15.9 Bajas y conservación de datos
 
 - **Baja**: con `fecha_baja` el educando desaparece de las vistas activas y su tutor ya no
-  opera con él; quitar la fecha la deshace.
+  opera con él; quitar la fecha la deshace. Un educando nunca se borra desde su tabla ni por
+  la ruta `borrar`, que solo lo da de baja (E-38).
 - **Datos vencidos** (E-06): pasado el plazo desde la baja se borran el educando, sus
   asistencias, vínculos, fichas permanentes y archivos; el administrador decide si borra
   también los tutores que se quedan sin educandos.
 - **Rondas vencidas** (E-16): pasado el plazo desde el final de una ronda (31 de agosto)
   se borran su carpeta de circulares y las respuestas de asistencia de sus eventos, de
   todos los educandos, y sus facturas en cualquier estado, con sus imágenes (E-33). Las
-  fichas permanentes y las fotos se quedan.
+  fichas permanentes y las fotos se quedan, salvo las fichas de educandos que ya no están
+  en la base, que se borran con la ronda de su archivo más reciente (E-38).
 - En ambos casos el servidor recalcula qué ha vencido y el borrado queda registrado. Nunca
   es automático: lo confirma el administrador.
 
@@ -804,7 +805,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
-`2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37) y, cuando todo funcione,
+`2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -907,6 +908,11 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-21 (E-38 baja y borrado de educandos)
+
+- Los educandos solo se dan de baja; el borrado definitivo es el de Configuración, pasado el
+  plazo. Las fichas sin educando se borran con su ronda. Se retira `educandos.borrar`.
 
 ### 2026-12-21 (E-37 política de privacidad)
 

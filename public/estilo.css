@@ -2616,6 +2616,18 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     white-space:pre-wrap;
 }
 
+/* E-38: fichas sin educando, debajo de la ronda con la que se borran */
+.fichas-sin-educando{
+    padding-left:26px;
+    color:var(--color_secundario);
+    font-size:14px;
+}
+
+.fichas-sin-educando ul{
+    margin:4px 0 8px;
+    padding-left:18px;
+}
+
 /* ==================== POLÍTICA DE PRIVACIDAD (E-37) ==================== */
 
 .pagina-politica{

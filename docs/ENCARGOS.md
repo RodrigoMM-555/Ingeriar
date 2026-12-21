@@ -890,7 +890,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
      fichas habla de «fines informativos o para recibir comunicaciones» y la sanitaria no menciona expresamente los datos de salud.
   2. Si es correcto que la FEV figure como responsable de esta aplicación.
   3. Si se pueden guardar en la galería interna fotos de menores sin autorización de uso de imagen.
-- Antes de publicarla con datos reales hay que hacer E-38: hoy, borrar un educando desde la tabla deja sus archivos en `storage/`.
+- Antes de publicarla con datos reales hacía falta E-38 (borrar un educando desde la tabla dejaba sus archivos en `storage/`): hecho.
 - Estado: fusionado en `main` el 2026-12-21 (rama `feat/E-37-privacidad`). Migración `2026-12-politica-privacidad.sql`.
 
 ## E-38 · Dar de baja desde la tabla y borrado de educandos solo desde Configuración
@@ -924,7 +924,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   borra con ella; una carpeta de un educando existente no se borra; pruebas automáticas nuevas y casos en `docs/PLAN-PRUEBAS.md`.
 - Nota (2026-12-16, E-39): el botón «Dar de baja» no va en la fila de la tabla, sino en el formulario de edición del educando
   activo, abajo a la derecha. Si E-39 se hace antes, E-38 lo encuentra ya ahí y solo cambia lo que hace el servidor.
-- Estado: pendiente
+- Decisiones al hacerlo (usuario, 2026-12-21): «Dar de baja» llama a la ruta `borrar` y solo cambia la fecha de baja, sin guardar otros
+  cambios del formulario. Las carpetas de fichas vacías no tienen fecha de entrega, así que ni se listan ni se borran.
+- Estado: hecho (rama `feat/E-38-baja-educandos`, sin fusionar). Migración `2026-12-educandos-sin-borrar.sql`.
 
 ## E-39 · Borrar dentro del formulario, día seleccionado en el calendario y asistencias de los próximos eventos
 - Requisitos: RF-03, RF-04 (calendario y asistencias), RF-02 (educandos), RNF-03. Pedido por el usuario el 2026-12-16.

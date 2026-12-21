@@ -305,7 +305,6 @@ const PERMISOS_TABLAS = [
     'educandos' => [
         'lectura' => ['educandos.ver_todos', 'educandos.ver_propios'],
         'escritura' => ['educandos.gestionar'],
-        'borrado' => ['educandos.borrar'],
     ],
     'eventos' => [
         'lectura' => ['eventos.ver'],
@@ -1199,7 +1198,8 @@ switch ($ruta) {
         // E-16: rondas cuyo plazo de conservación ha pasado, contado desde el final de la
         // ronda (31 de agosto). Se borran su carpeta (circulares de todos los educandos) y
         // las respuestas de asistencia de sus eventos. Las fichas permanentes están en
-        // storage/documentos/permanente y no se tocan (se borran con el educando, E-06).
+        // storage/documentos/permanente y no se tocan (se borran con el educando, E-06), salvo
+        // las de educandos que ya no están en la base: van con la ronda de su último archivo (E-38).
         // E-33: también todas las facturas de la ronda (por su fecha de compra), en cualquier
         // estado, y sus imágenes de storage/facturas/<ronda>/ (decisión del usuario).
         // GET lista lo que se borraría; POST lo borra.
@@ -1240,6 +1240,42 @@ switch ($ruta) {
                 $rondas[$nombre] = true;
             }
         }
+        // E-38: carpetas de fichas sin educando: [ronda => [['carpeta' => …, 'archivos' => n], …]].
+        $sinEducando = function () use ($db, $baseDocumentos): array {
+            $base = $baseDocumentos . '/permanente';
+            $existe = $db->prepare('SELECT 1 FROM educandos WHERE id = ?');
+            $carpetas = [];
+            foreach (is_dir($base) ? scandir($base) : [] as $nombre) {
+                // «12-ana-garcia»: delante va el id. Lo que no tiene ese formato no se toca.
+                if (!preg_match('/^(\d+)(-|$)/', $nombre, $partes) || !is_dir($base . '/' . $nombre)) {
+                    continue;
+                }
+                $existe->execute([$partes[1]]);
+                if ($existe->fetchColumn()) {
+                    continue;
+                }
+                $archivos = 0;
+                $ultimo = 0;
+                foreach (new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($base . '/' . $nombre, FilesystemIterator::SKIP_DOTS)
+                ) as $elemento) {
+                    if ($elemento->isFile()) {
+                        $archivos++;
+                        $ultimo = max($ultimo, $elemento->getMTime());
+                    }
+                }
+                // Sin archivos no hay fecha de entrega: no se puede saber en qué ronda vence.
+                if ($archivos > 0) {
+                    $ronda = rondaActual(new DateTimeImmutable(date('Y-m-d', $ultimo)));
+                    $carpetas[$ronda][] = ['carpeta' => $nombre, 'archivos' => $archivos];
+                }
+            }
+            return $carpetas;
+        };
+        $fichasSinEducando = $sinEducando();
+        foreach (array_keys($fichasSinEducando) as $ronda) {
+            $rondas[$ronda] = true;
+        }
         $rondasVencidas = array_values(array_filter(array_keys($rondas), $esVencida));
         sort($rondasVencidas);
 
@@ -1278,7 +1314,7 @@ switch ($ruta) {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             responder([
                 'plazo_anos' => $plazo,
-                'rondas' => array_map(function (string $ronda) use ($limitesRonda, $asistenciasRonda, $facturasRonda, $archivosEnCarpeta, $baseDocumentos) {
+                'rondas' => array_map(function (string $ronda) use ($limitesRonda, $asistenciasRonda, $facturasRonda, $archivosEnCarpeta, $baseDocumentos, $fichasSinEducando) {
                     [$desde, $hasta] = $limitesRonda($ronda);
                     return [
                         'ronda' => $ronda,
@@ -1287,6 +1323,7 @@ switch ($ruta) {
                         'asistencias' => count($asistenciasRonda($ronda)),
                         'archivos' => $archivosEnCarpeta($baseDocumentos . '/' . $ronda),
                         'facturas' => count($facturasRonda($ronda)),
+                        'sin_educando' => $fichasSinEducando[$ronda] ?? [],
                     ];
                 }, $rondasVencidas),
             ]);
@@ -1382,6 +1419,19 @@ switch ($ruta) {
         foreach ($borrarRondas as $ronda) {
             $archivosBorrados += borrarCarpetaDentroDe($baseFacturas . '/' . $ronda, $baseFacturas);
         }
+        // E-38: fichas sin educando. Se vuelven a buscar ahora, justo antes de borrarlas.
+        $idsSinEducando = [];
+        $carpetasSinEducando = $sinEducando();
+        foreach ($borrarRondas as $ronda) {
+            foreach ($carpetasSinEducando[$ronda] ?? [] as $ficha) {
+                $archivosBorrados += borrarCarpetaDentroDe(
+                    $baseDocumentos . '/permanente/' . $ficha['carpeta'],
+                    $baseDocumentos . '/permanente'
+                );
+                // En el registro solo va el identificador, nunca el nombre.
+                $idsSinEducando[] = (int) $ficha['carpeta'];
+            }
+        }
         registrarAcceso(
             $db,
             $usuario,
@@ -1390,7 +1440,8 @@ switch ($ruta) {
             null,
             // El detalle es solo texto ASCII y cabe en 255 caracteres.
             substr('rondas ' . implode(', ', $borrarRondas) . ': ' . $asistenciasBorradas
-                . ' asistencias, ' . $facturasBorradas . ' facturas, ' . $archivosBorrados . ' archivos', 0, 255)
+                . ' asistencias, ' . $facturasBorradas . ' facturas, ' . $archivosBorrados . ' archivos'
+                . ($idsSinEducando ? ', fichas sin educando: ' . implode(', ', $idsSinEducando) : ''), 0, 255)
         );
         responder([
             'ok' => true,
@@ -1398,6 +1449,7 @@ switch ($ruta) {
             'asistencias' => $asistenciasBorradas,
             'facturas' => $facturasBorradas,
             'archivos' => $archivosBorrados,
+            'sin_educando' => count($idsSinEducando),
         ]);
 
     case 'roles':
@@ -1959,6 +2011,20 @@ switch ($ruta) {
         exigirPermisoTabla($usuario, $tabla, 'borrado');
         $columnas = obtenerColumnas($db, $tabla);
         $pk = array_values(array_filter($columnas, fn($columna) => $columna['pk']))[0]['name'] ?? 'id';
+        // E-38: un educando nunca se borra aquí: se da de baja. El borrado definitivo, con sus
+        // archivos, es solo el de los datos vencidos (ruta conservacion).
+        if ($tabla === 'educandos') {
+            $educando = Educando::buscar($db, (int) $id);
+            if ($educando === null) {
+                responder(['error' => texto('errores.conservacion.educando_no_existe')], 404);
+            }
+            if (!$educando->estaActivo()) {
+                responder(['error' => texto('errores.conservacion.educando_ya_de_baja')], 400);
+            }
+            $db->prepare('UPDATE educandos SET fecha_baja = ? WHERE id = ? AND fecha_baja IS NULL')
+                ->execute([date('Y-m-d'), $educando->id]);
+            responder(['ok' => true]);
+        }
         // Al borrar un evento, sus fotos se borran en cascada en la base de datos;
         // se guardan antes los nombres para borrar también los archivos.
         $fotosEvento = $tabla === 'eventos'
