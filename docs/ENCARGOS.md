@@ -1096,7 +1096,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: a 360 y 390 px, ninguna pantalla móvil desplaza la página de lado, todo lo pulsable mide 40 px, el botón
   Atrás del móvil vuelve a la pantalla anterior, se usa con teclado y en modo oscuro; el escritorio no cambia; un tutor
   solo ve lo suyo (lo filtra el servidor); prueba en un móvil real.
-- Estado: en curso
+- Estado: hecho (rama `feat/E-48-movil-capas`, sin fusionar). Falta la prueba en un móvil real (MAN-105 a MAN-110).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

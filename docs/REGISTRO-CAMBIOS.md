@@ -15,6 +15,75 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-48 · Interfaz móvil propia con el cliente separado en capas
+- Rama / commit: `feat/E-48-movil-capas` (sin fusionar), un commit por fase: `a6755d4` (capa de datos), `3d83bde` (armazón),
+  `7c97710` (Agenda), `8d1ea12` (Educandos) y `3d940af` (Galería). Sin migración ni cambios en el servidor.
+- Qué se ha hecho: el cliente queda en dos capas. La capa de datos (`public/nucleo/datos/`) pide a la API y calcula, sin HTML;
+  la usan las vistas de escritorio, que se ven igual que antes, y una presentación móvil nueva (`public/movil/`). Con 700 px o
+  menos la aplicación arranca en la versión móvil: barra superior con «Atrás», cinco pestañas abajo (Inicio, Agenda, Educandos
+  o Mis educandos, Galería y Más) y pantallas propias: Inicio con pendientes y próximos eventos, Agenda en lista o en mes,
+  ficha del evento, Responder (tutor), Asistencia en tarjetas (monitor), lista y ficha de educandos con «Llamar» y «Correo»,
+  y galería por álbumes con visor a pantalla completa. Lo demás (usuarios, inventario, facturas, Configuración…) se abre desde
+  «Más» con la adaptación del E-25. En «Más» se cambia a la versión de escritorio y, desde el menú ☰, se vuelve a la móvil.
+- Archivos creados o modificados:
+  - Nuevos: `public/nucleo/datos/` (`eventos.js`, `asistencia.js`, `documentos.js`, `galeria.js`, `inicio.js`,
+    `educandos.js`) y `public/movil/` (`movil.js` armazón, `agenda.js`, `educandos.js`, `galeria.js`).
+  - Modificados para usar la capa de datos, sin cambiar lo que pintan: `calendario.js`, `asistencia-evento.js`,
+    `dashboard.js`, `galeria.js`, `documentos.js` y `tabla.js` de `public/nucleo/` (este último acepta además `alCerrar`
+    en `mostrarDocumentosEducando`).
+  - `public/codigo.js`: crea las capas de datos y el armazón móvil, arranca en móvil o escritorio, y añade «Versión
+    móvil» al menú ☰ del escritorio.
+  - `public/estilo.css`: sección nueva «INTERFAZ MÓVIL (E-48)», solo con `body.modo-movil`.
+  - `public/idiomas/es.json`: grupo `movil.*`.
+  - `public/index.html`: scripts y versiones.
+- Decisiones técnicas y motivo:
+  - Las capas siguen el modelo cliente-servidor del proyecto: la del servidor no cambia, y en el cliente se separa la
+    lógica (datos) de la presentación (escritorio y móvil). Cada clase de datos recibe `utilidades` y devuelve promesas o
+    resultados calculados (`plazo`, `documentoTutor`, `resumen`, `albumes`, `avisos`…). La capa de datos no usa clases
+    de vista.
+  - Las pantallas se eligen por permisos y no por el nombre del cargo: `asistencia.responder_propios` sin
+    `asistencia.ver_todas` es «familia» (tutor y el futuro comité del E-42); `asistencia.ver_todas` ve la asistencia;
+    `eventos.gestionar` crea y edita. El servidor lo comprueba todo igual que antes.
+  - Cada pantalla es una entrada del historial (`history.pushState`): el botón Atrás del móvil vuelve a la anterior y
+    cierra antes la ventana o el visor que haya abiertos. El visor es una «capa» del historial, que se cierra sin
+    repintar el álbum.
+  - Todo se pinta en el mismo `main > section` que el escritorio, así las vistas sin pantalla propia funcionan dentro del
+    armazón.
+  - La elección de interfaz se guarda en `localStorage` (`ingeriar.interfaz`).
+  - Crear y editar eventos usa el formulario de siempre, a pantalla completa. Con `vistaActual = "movil"`, al guardar se
+    repinta la pantalla móvil.
+  - La revisión de un documento que recoge permisos (E-20) y las circulares de las actividades se hacen en la ventana de
+    documentación de escritorio, que en el móvil ocupa toda la pantalla.
+  - En la parte móvil, el texto secundario usa una variable propia, clara en modo oscuro (ver el aviso del E-25).
+- Requisitos que cubre (RF/RNF): RNF-02 y RNF-06 (uso en el móvil), RF-03 (calendario y asistencia), RF-02 (educandos),
+  RF-05 (galería).
+- Cómo probarlo (pasos):
+  - Casos manuales MAN-105 a MAN-110.
+  - Recorrido automatizado en Chromium con emulación táctil a 360 y 390 px, como administrador, monitor, monitor con
+    tesorería y tutor, por todas las pantallas móviles y por las vistas de «Más». Resultado:
+    - ninguna desplaza la página de lado y todo lo pulsable mide al menos 40 px;
+    - Atrás (también con una ventana o el visor abiertos) vuelve a la pantalla anterior;
+    - con el tabulador y Enter se llega a todo, con el anillo de foco visible; en modo oscuro todo se lee;
+    - el cambio a escritorio y de vuelta funciona.
+  - Con datos reales de prueba:
+    - el tutor responde (y se guarda), entrega una autorización con una foto, solo ve sus 4 educandos y no recibe datos
+      de contacto;
+    - el monitor la ve «Por revisar», la marca correcta, filtra por sección, ve los tutores con `tel:` y `mailto:`, y
+      sube y borra una foto.
+  - Escritorio a 1280 px con ratón: las 16 capturas (11 vistas y 5 ventanas que usan la capa) son iguales que en `main`,
+    salvo una línea de 2 px del enlace activo que cambia también entre dos ejecuciones de `main` (transición del menú).
+  - Pruebas automáticas: 233 de 233, instalador 7 de 7 y copias 8 de 8.
+- Impacto en la memoria (apartados que habría que revisar):
+  - 2.6: la versión móvil ya no es solo una adaptación: es una interfaz propia.
+  - 2.5: diagrama de la interfaz y capturas del móvil.
+  - Arquitectura: cliente en capas (datos y presentación) sobre el cliente-servidor.
+  - Módulo de Desarrollo de interfaces: dos presentaciones sobre la misma lógica, navegación con el historial,
+    accesibilidad.
+- Pendiente o problemas:
+  - Falta la prueba en un móvil real (la hace el usuario).
+  - La subida desde la cámara depende del navegador del móvil (`accept="image/*"` ofrece la cámara en Android e iOS).
+  - El aviso de contraste de `--color_secundario` en modo oscuro sigue pendiente en el escritorio.
+
 ## 2026-12-22 · E-25 · Adaptación a móvil de todas las vistas
 - Rama / commit: `feat/E-25-movil` (sin fusionar). Sin migración ni cambios en el servidor.
 - Qué se ha hecho: la aplicación se usa con el dedo en pantallas de 360 px. Faltaba la etiqueta `viewport` en `index.html`,

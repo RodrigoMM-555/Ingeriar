@@ -80,6 +80,22 @@ server/api/*.php  (PHP 8, sin frameworks)
    └── almacenamiento.php / finfo ──► storage/ (archivos privados, nunca servidos directamente)
 ```
 
+**Cliente en capas (E-48).** Dentro del navegador se separa la lógica de la presentación:
+
+```text
+Presentación   escritorio: public/nucleo/*.js     móvil: public/movil/*.js
+                     │                                  │
+                     └──────────────┬───────────────────┘
+Datos del cliente             public/nucleo/datos/*.js  (piden a la API, filtran y calculan; sin HTML)
+                                    │  fetch
+Servidor                      server/api/*.php  (decide permisos y datos; no cambia)
+```
+
+Las dos presentaciones usan las mismas clases de datos (`IngeriarDatosEventos`,
+`IngeriarDatosAsistencia`, `IngeriarDatosDocumentos`, `IngeriarDatosGaleria`,
+`IngeriarDatosInicio`, `IngeriarDatosEducandos`): la regla del plazo para responder, el estado
+de una circular o los álbumes de la galería se calculan en un solo sitio.
+
 Principios que se repiten en todo el código:
 
 - **El servidor decide**: los permisos, qué está vencido, de quién es cada cosa. El cliente
@@ -128,7 +144,9 @@ Ingeriar/
 │   ├── estilo.css                Todos los estilos, por secciones
 │   ├── api/*.php                 Puntos de entrada: require de server/api/<mismo>.php
 │   ├── servicios/salida.php      Entrada de la exportación JSON
-│   └── nucleo/                   Clases del cliente (ver §14)
+│   ├── nucleo/                   Clases del cliente (ver §14)
+│   │   └── datos/                Capa de datos del cliente, sin HTML (E-48)
+│   └── movil/                    Interfaz móvil: armazón y pantallas (E-48)
 ├── server/                       Código del servidor (denegado por .htaccess)
 │   ├── api/                      Una API por área (ver §12) + comun.php
 │   ├── auth/                     sesion.php, permisos.php, contrasenas.php, registro.php
@@ -233,7 +251,9 @@ número en las tres páginas; si no, el navegador puede mezclar archivos nuevos 
    Dashboard, Calendario, Galería, Educandos, Usuarios, Inventario, Facturas y Registro de
    accesos. Lo que no esté en la lista sale al final. El botón ⚙ de Configuración aparece
    con `configuracion.gestionar`.
-5. Se muestra el dashboard.
+5. Se muestra el dashboard o, si toca la versión móvil (`IngeriarMovil.elegida()`: 700 px o
+   menos, o lo elegido y guardado en `localStorage`), `movil.iniciar()` monta el armazón móvil
+   (oculta la cabecera y los menús de escritorio, cuyos enlaces reutiliza) y abre Inicio.
 
 **Una petición cualquiera**
 
@@ -536,6 +556,9 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `configuracion.js` · `IngeriarConfiguracion` | Configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. E-35: `generar(formato)` prepara la salida una sola vez y `mostrarVistaPrevia` la enseña en un `<dialog>` (documento en un `iframe`, tablas para CSV, texto para JSON); al confirmar se descarga esa misma salida o se imprime desde el mismo `iframe`. `imprimirInforme` imprime directo (listas de material). |
 | `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. |
+| `datos/*.js` · `IngeriarDatos…` (E-48) | Capa de datos: `eventos.js` (eventos del calendario, días, próximos, plazo para responder, respuestas y documentos del tutor), `asistencia.js` (asistencia de un evento, resumen, revisión, ZIP), `documentos.js` (fichas de inscripción), `galeria.js` (listado, álbumes, subir y borrar), `inicio.js` (dashboard) y `educandos.js` (lista, filtro, permisos y avisos de la ficha). Sin HTML; las vistas las reciben en su constructor. |
+| `../movil/movil.js` · `IngeriarMovil` (E-48) | Armazón móvil: barra superior con «Atrás», pestañas inferiores, pantallas en el historial (`history.pushState`, también capas como el visor), Inicio, Más y piezas comunes (filas, botones de opción, fechas). |
+| `../movil/agenda.js`, `educandos.js`, `galeria.js` (E-48) | Pantallas móviles: Agenda (lista o mes), evento, Responder y Asistencia; lista y ficha de educandos; álbumes, fotos, visor con deslizamiento y subida. |
 | `documento-preview-worker.js` | Web Worker que descarga una imagen, la reduce a 320×240 con `OffscreenCanvas` y devuelve un JPEG; cada mensaje lleva un `id` y la respuesta lo devuelve. |
 
 **Miniaturas en segundo plano** (`IngeriarUtilidades`): `iniciarTrabajadores()` crea una
@@ -786,6 +809,12 @@ Criterios acordados con el usuario:
   en una línea y calendario con franjas). Objetivo: ninguna vista desplaza la página en
   horizontal a 360 px; las tablas anchas se desplazan dentro de la tabla. En el móvil, los
   eventos del calendario no se pulsan: se pulsa el día y se usan los botones del panel.
+- **Interfaz móvil (E-48)**: con `body.modo-movil` (sección «INTERFAZ MÓVIL (E-48)» de
+  `estilo.css`). Filas pulsables de al menos 56 px con la misma rejilla (textos y flecha),
+  botones de 44 a 48 px, botones de opción con `aria-pressed` (Lista/Mes, secciones en rejilla
+  de columnas iguales), tarjetas para los educandos y visor negro a pantalla completa. Los
+  textos secundarios usan `--texto-suave-movil`, claro en modo oscuro. Las pantallas se eligen
+  por permisos (`asistencia.responder_propios`, `asistencia.ver_todas`, `eventos.gestionar`).
 
 ## 17. Instalación y migraciones
 
@@ -917,6 +946,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-48 interfaz móvil en capas)
+
+- Capa de datos del cliente (`public/nucleo/datos/`) usada por el escritorio y por una
+  interfaz móvil propia (`public/movil/`): pestañas, Atrás del teléfono, Agenda, Responder,
+  Asistencia, Educandos con ficha y Galería con visor; arranca sola a 700 px o menos.
 
 ### 2026-12-22 (E-25 móvil)
 
