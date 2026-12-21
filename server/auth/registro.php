@@ -4,6 +4,22 @@
 // No se guardan nombres de educandos en el detalle, solo identificadores, para que
 // al borrar un educando vencido no quede rastro de sus datos en el registro.
 
+// E-37: tiempo que se conserva cada anotación, con su IP (decisión del usuario, 2026-12-21).
+// La política de privacidad lo dice con texto: si se cambia, hay que publicar otra versión.
+const ANOS_REGISTRO_ACCESOS = 1;
+
+// Borra las anotaciones que han pasado el plazo. Se llama al entrar y al anotar un acceso
+// nuevo: así no hace falta programar una tarea en el servidor.
+function borrarRegistroVencido(PDO $db): void
+{
+    try {
+        $db->prepare('DELETE FROM registro_accesos WHERE fecha < DATE_SUB(NOW(), INTERVAL ? YEAR)')
+            ->execute([ANOS_REGISTRO_ACCESOS]);
+    } catch (Throwable $error) {
+        error_log('Ingeriar: no se pudo vaciar el registro de accesos: ' . $error->getMessage());
+    }
+}
+
 function registrarAcceso(
     PDO $db,
     array $usuario,
@@ -12,6 +28,7 @@ function registrarAcceso(
     ?int $educandoId = null,
     ?string $detalle = null
 ): void {
+    borrarRegistroVencido($db);
     try {
         $db->prepare(
             'INSERT INTO registro_accesos

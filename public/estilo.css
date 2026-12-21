@@ -2616,6 +2616,92 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     white-space:pre-wrap;
 }
 
+/* ==================== POLÍTICA DE PRIVACIDAD (E-37) ==================== */
+
+.pagina-politica{
+    display:block;
+    padding:24px 16px;
+}
+
+.pagina-politica > article{
+    box-sizing:border-box;
+    max-width:820px;
+    margin:0 auto;
+    padding:28px;
+}
+
+/* .boton lleva su propio display y taparía el atributo hidden de «Volver» */
+.pagina-politica [hidden]{
+    display:none;
+}
+
+.version-politica{
+    color:var(--color_secundario);
+    font-size:14px;
+}
+
+.texto-politica{
+    line-height:1.6;
+}
+
+.texto-politica h3{
+    margin:22px 0 6px;
+}
+
+.texto-politica p{
+    margin:0 0 10px;
+}
+
+.texto-politica ul{
+    margin:0 0 12px;
+    padding-left:22px;
+}
+
+.aceptar-politica{
+    margin-top:20px;
+}
+
+/* El borrador se lee en Configuración sin alargar la página */
+.visor-politica > .texto-politica{
+    max-height:420px;
+    overflow:auto;
+    padding:4px 18px 12px;
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+}
+
+/* Misma rejilla en todas las filas: versión, si exige aceptación, aceptaciones y «Ver» */
+.lista-politicas{
+    display:grid;
+    gap:6px;
+    margin:0 0 12px;
+    padding:0;
+    list-style:none;
+}
+
+.lista-politicas li{
+    display:grid;
+    grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1fr) 80px;
+    align-items:center;
+    gap:12px;
+}
+
+.pendientes-politica{
+    margin-bottom:12px;
+}
+
+.enlace-privacidad{
+    margin-left:6px;
+    color:white;
+    font-size:13px;
+}
+
+.enlace-politica{
+    color:var(--color_secundario);
+    font-size:13px;
+    text-align:center;
+}
+
 /* Documentación de inscripción (E-14) */
 .bloque-inscripcion{
     margin:12px 0 24px;

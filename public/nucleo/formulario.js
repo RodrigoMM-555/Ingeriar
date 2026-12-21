@@ -626,6 +626,10 @@ class IngeriarFormulario {
                 activos.filter((rol) => rol.basico)
                     .forEach((rol) => basicos.appendChild(crearOpcion(rol, "radio")));
                 grupo.appendChild(basicos);
+                // E-37: la aplicación no puede comprobarlo; se recuerda a quien crea la cuenta.
+                const aviso = document.createElement("small");
+                aviso.textContent = idioma.texto("formulario.aviso_cudu");
+                grupo.appendChild(aviso);
 
                 const adicionales = activos.filter((rol) => !rol.basico);
                 if (adicionales.length > 0) {

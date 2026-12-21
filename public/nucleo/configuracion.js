@@ -152,7 +152,11 @@ class IngeriarConfiguracion {
                 ["usuarios", [["formato_nombre", "select"], ["mostrar_educandos_sin_seccion", "checkbox"]]],
                 ["archivos", [["tamano_maximo_archivos_mb", "number"], ["formatos_entrega", "text"]]],
                 ["seguridad", [["contrasena_longitud_minima", "number"], ["sesion_inactividad_minutos", "number"]]],
-                ["conservacion", [["plazo_conservacion_anos", "number"]]]
+                ["conservacion", [["plazo_conservacion_anos", "number"]]],
+                ["privacidad", [
+                    ["privacidad_responsable", "text"], ["privacidad_contacto_responsable", "text"],
+                    ["privacidad_contacto_grupo", "text"], ["privacidad_alojamiento", "text"]
+                ]]
             ];
             apartados.forEach(([apartado, campos]) => {
                 seccion.appendChild(this.crearApartadoGeneral(
@@ -161,6 +165,7 @@ class IngeriarConfiguracion {
                     configuracion
                 ));
             });
+            seccion.appendChild(this.crearBloquePolitica());
             seccion.appendChild(this.crearApartadoMenu(configuracion.orden_menu));
             seccion.appendChild(this.crearApartadoListas(configuracion.catalogos || {
                 tipos_evento: [], secciones: [], categorias_factura: []
@@ -789,6 +794,167 @@ class IngeriarConfiguracion {
             contenido.textContent = error.message;
         });
 
+        cargar();
+        return bloque;
+    }
+
+    // Política de privacidad (E-37): versiones publicadas, quién falta por aceptarla y
+    // publicación de una nueva, siempre después de ver el borrador completo.
+    crearBloquePolitica() {
+        const bloque = this.crearCaja(idioma.texto("configuracion.politica"));
+        const ayuda = document.createElement("p");
+        ayuda.textContent = idioma.texto("configuracion.politica_ayuda");
+        const contenido = document.createElement("div");
+        contenido.textContent = idioma.texto("comun.cargando");
+        // Aquí se abre el borrador o una versión publicada.
+        const visor = document.createElement("div");
+        visor.className = "visor-politica";
+        visor.hidden = true;
+        bloque.append(ayuda, contenido, visor);
+
+        const crearTexto = (texto, clase = "") => {
+            const parrafo = document.createElement("p");
+            parrafo.className = clase;
+            parrafo.textContent = texto;
+            return parrafo;
+        };
+        const crearBoton = (texto, clase, alPulsar) => {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = "boton " + clase;
+            boton.textContent = texto;
+            boton.onclick = () => {
+                boton.disabled = true;
+                alPulsar()
+                    .catch((error) => alert(error.message))
+                    .finally(() => {
+                        boton.disabled = false;
+                    });
+            };
+            return boton;
+        };
+        const abrirVisor = (politica) => {
+            const texto = document.createElement("div");
+            texto.className = "texto-politica";
+            texto.tabIndex = 0;
+            texto.setAttribute("role", "region");
+            texto.setAttribute("aria-label", idioma.texto("configuracion.politica"));
+            this.utilidades.pintarPolitica(texto, politica);
+            visor.replaceChildren(texto);
+            visor.hidden = false;
+            texto.focus();
+        };
+
+        const revisar = (esPrimera) => this.utilidades.obtenerJson(
+            "api/privacidad.php?accion=vista_previa"
+        ).then((borrador) => {
+            abrirVisor(borrador.contenido);
+            const pie = document.createElement("div");
+            pie.className = "acciones-caja";
+            const casilla = document.createElement("input");
+            casilla.type = "checkbox";
+            casilla.checked = true;
+            // La primera versión se pide siempre: la casilla solo sale en las siguientes.
+            if (!esPrimera) {
+                const etiqueta = document.createElement("label");
+                etiqueta.append(casilla, " " + idioma.texto("configuracion.politica_volver_a_pedir"));
+                pie.appendChild(etiqueta);
+            }
+            pie.append(
+                crearBoton(idioma.texto("comun.cancelar"), "boton-cancelar", () => {
+                    visor.hidden = true;
+                    return Promise.resolve();
+                }),
+                crearBoton(idioma.texto("configuracion.politica_publicar"), "boton-crear", () => {
+                    if (!confirm(idioma.texto("configuracion.politica_confirmar"))) {
+                        return Promise.resolve();
+                    }
+                    return this.utilidades.enviarJson("api/privacidad.php?accion=publicar", {
+                        huella: borrador.huella,
+                        requiere_aceptacion: casilla.checked
+                    }).then(() => {
+                        visor.hidden = true;
+                        // Si exige aceptación, esta misma petición lleva a aceptarla.
+                        return cargar();
+                    });
+                })
+            );
+            visor.appendChild(pie);
+        });
+
+        const cargar = () => this.utilidades.obtenerJson(
+            "api/privacidad.php?accion=estado"
+        ).then((datos) => {
+            contenido.replaceChildren();
+            if (datos.versiones.length === 0) {
+                contenido.appendChild(crearTexto(idioma.texto("configuracion.politica_sin_publicar"), "aviso-copias"));
+            } else {
+                if (datos.borrador_distinto) {
+                    contenido.appendChild(crearTexto(idioma.texto("configuracion.politica_distinta"), "aviso-copias"));
+                }
+                const lista = document.createElement("ul");
+                lista.className = "lista-politicas";
+                datos.versiones.forEach((version) => {
+                    const fila = document.createElement("li");
+                    [
+                        idioma.texto("configuracion.politica_version", {
+                            version: version.version,
+                            fecha: idioma.fechaHora(version.fecha, {dateStyle: "short", timeStyle: "short"})
+                        }),
+                        idioma.texto(version.requiere_aceptacion
+                            ? "configuracion.politica_exige" : "configuracion.politica_no_exige"),
+                        idioma.texto("configuracion.politica_aceptaciones", {n: version.aceptaciones})
+                    ].forEach((texto) => {
+                        const celda = document.createElement("span");
+                        celda.textContent = texto;
+                        fila.appendChild(celda);
+                    });
+                    fila.appendChild(crearBoton(idioma.texto("configuracion.politica_ver"), "boton-descargar",
+                        () => this.utilidades.obtenerJson("api/privacidad.php?accion=ver&version=" + version.version)
+                            .then((respuesta) => abrirVisor(respuesta.politica.contenido))));
+                    lista.appendChild(fila);
+                });
+                contenido.appendChild(lista);
+                if (datos.pendientes.length === 0) {
+                    contenido.appendChild(crearTexto(idioma.texto("configuracion.politica_todos")));
+                } else {
+                    const detalles = document.createElement("details");
+                    detalles.className = "pendientes-politica";
+                    const resumen = document.createElement("summary");
+                    resumen.textContent = idioma.texto("configuracion.politica_pendientes", {n: datos.pendientes.length});
+                    const personas = document.createElement("ul");
+                    datos.pendientes.forEach((persona) => {
+                        const elemento = document.createElement("li");
+                        elemento.textContent = idioma.texto("configuracion.tutor_vencido", persona);
+                        personas.appendChild(elemento);
+                    });
+                    detalles.append(resumen, personas);
+                    contenido.appendChild(detalles);
+                }
+            }
+            if (datos.faltan.length > 0) {
+                contenido.appendChild(crearTexto(idioma.texto("configuracion.politica_faltan", {
+                    campos: datos.faltan.map((campo) => idioma.texto("configuracion.campo_" + campo)).join(", ")
+                }), "aviso-copias"));
+                return;
+            }
+            contenido.appendChild(crearBoton(idioma.texto("configuracion.politica_revisar"), "boton-crear",
+                () => revisar(datos.versiones.length === 0)));
+        }).catch((error) => {
+            contenido.textContent = error.message;
+        });
+
+        // Al guardar los datos del grupo cambia el borrador: se vuelve a cargar y se cierra el
+        // que estuviera abierto. Si ya no se está en Configuración, se deja de escuchar.
+        const alCambiar = () => {
+            if (!bloque.isConnected) {
+                window.removeEventListener("configuracion-actualizada", alCambiar);
+                return;
+            }
+            visor.hidden = true;
+            cargar();
+        };
+        window.addEventListener("configuracion-actualizada", alCambiar);
         cargar();
         return bloque;
     }

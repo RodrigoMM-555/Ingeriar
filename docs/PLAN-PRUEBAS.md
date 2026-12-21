@@ -239,8 +239,24 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | PRM-09 | Al borrar un usuario sus facturas se quedan, con su nombre, y las gestiona tesorería | RF-01, RF-05 | Superada | 2026-12-17 |
 | PRM-10 | Nadie edita una factura revisada (403), ni tesorería; tesorería la devuelve a pendiente y entonces sí | RF-05, RNF-03 | Superada | 2026-12-17 |
 | PRM-11 | A una factura de un usuario borrado no se le cambia el responsable (400) | RF-05 | Superada | 2026-12-17 |
+| PRV-01 | Se puede leer sin iniciar sesión; aceptar sin sesión → 401 | RNF-03 | Superada | 2026-12-21 |
+| PRV-02 | Monitor y tutor no ven el estado ni el borrador, ni publican → 403 | RNF-03 | Superada | 2026-12-21 |
+| PRV-03 | No se publica si falta un dato del grupo (400) | RF-07, RNF-03 | Superada | 2026-12-21 |
+| PRV-04 | El borrador lleva los datos del grupo y el plazo configurado, sin claves ni variables sin sustituir | RF-07, RNF-03 | Superada | 2026-12-21 |
+| PRV-05 | No se publica un borrador distinto del que se ha revisado (409) | RF-07, RNF-03 | Superada | 2026-12-21 |
+| PRV-06 | Al publicar, nadie usa la API hasta aceptar (403), tampoco el administrador ni el instalador | RNF-03 | Superada | 2026-12-21 |
+| PRV-07 | Una sesión nueva también queda bloqueada, y puede leerla y salir | RNF-03 | Superada | 2026-12-21 |
+| PRV-08 | Aceptar otra versión → 409; aceptar la actual guarda usuario, versión y fecha, y da acceso | RNF-03 | Superada | 2026-12-21 |
+| PRV-09 | El administrador ve quién falta por aceptarla | RNF-03 | Superada | 2026-12-21 |
+| PRV-10 | Nadie modifica ni borra versiones o aceptaciones por la API genérica (403), ni salen en el menú | RNF-03 | Superada | 2026-12-21 |
+| PRV-11 | Una versión nueva sin aceptación no bloquea; con aceptación la vuelve a pedir, y la anterior se conserva | RNF-03 | Superada | 2026-12-21 |
+| PRV-12 | El registro de accesos borra lo que tiene más de un año y conserva lo demás | RNF-03 | Superada | 2026-12-21 |
 
-Resultado: 215 de 215 superadas el 2026-12-17 con PRM-01 a PRM-11 (revisión de permisos, E-32) y AUS-07 cambiada, contra
+Resultado: 227 de 227 superadas el 2026-12-21 con PRV-01 a PRV-12 (política de privacidad, E-37), contra una base de pruebas recién
+creada con `schema.sql` y `demo.sql` (MySQL 8.4.13, puerto 3399). La migración `2026-12-politica-privacidad.sql`, aplicada dos veces sobre
+el esquema anterior, deja la misma estructura que `schema.sql`. Instalador: 7 de 7, con `modelo.json` regenerado. Copias: 8 de 8.
+
+Resultado anterior: 215 de 215 superadas el 2026-12-17 con PRM-01 a PRM-11 (revisión de permisos, E-32) y AUS-07 cambiada, contra
 una base de pruebas recién creada con `schema.sql` (MySQL 8.4.13, puerto 3399). La migración
 `2026-12-revision-permisos.sql`, aplicada dos veces sobre el esquema anterior, deja la tabla `facturas` y los permisos igual
 que `schema.sql`. Instalador: 7 de 7, con `modelo.json` regenerado.
@@ -443,3 +459,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-87 | Monitor y tesorería | Facturas → exportar en CSV y en «Imprimir o PDF» | El monitor solo exporta las suyas; tesorería, todas. Una sección por ronda con su resumen por estado; sin imágenes | RF-05, RF-07 | Pendiente | |
 | MAN-88 | Monitor | Inventario → filtrar una ubicación y buscar un material → exportar; pasar a Plano y exportar | En la tabla sale solo lo filtrado (la ubicación con lo que tiene dentro, y el material buscado); en el plano sale todo; al final, el total de cada material | RF-06, RF-07 | Pendiente | |
 | MAN-89 | Monitor | Listas de material → abrir una lista → «Imprimir o guardar en PDF» | Se abre el diálogo de impresión directamente, sin la pestaña intermedia, con el mismo documento de antes | RF-06 | Pendiente | |
+| MAN-90 | Administrador | Configuración → rellenar «Datos para la política de privacidad» → «Revisar y publicar» → Publicar | Se lee el borrador con los datos del grupo; al publicar lleva a aceptarla; después se ve la versión y quién falta por aceptarla | RNF-03, RF-07 | Pendiente | |
+| MAN-91 | Tutor | Entrar con una política publicada; intentar abrir `index.html` sin aceptar; «Salir sin aceptar»; volver a entrar, marcar la casilla y aceptar | La casilla no viene marcada; sin aceptar siempre vuelve a la política; al aceptar entra y no se vuelve a pedir | RNF-03 | Pendiente | |
+| MAN-92 | Cualquiera, sin sesión | Pantalla de acceso → «Política de privacidad», también en el móvil | Se lee entera sin entrar y «Volver» lleva al acceso | RNF-03, RNF-06 | Pendiente | |

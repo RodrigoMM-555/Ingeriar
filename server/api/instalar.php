@@ -63,8 +63,11 @@ function puedeReinstalar(): bool
         return false;
     }
     try {
-        $permisos = cargarPermisosUsuario(obtenerConexion(), (int) usuarioActual()['id']);
-        return in_array('configuracion.gestionar', $permisos['permisos'] ?? [], true);
+        $db = obtenerConexion();
+        $permisos = cargarPermisosUsuario($db, (int) usuarioActual()['id']);
+        // E-37: el instalador no pasa por exigirUsuario(), así que se comprueba aquí la política.
+        return in_array('configuracion.gestionar', $permisos['permisos'] ?? [], true)
+            && !PoliticaPrivacidad::pendiente($db, (int) usuarioActual()['id']);
     } catch (Throwable $error) {
         return false;
     }

@@ -327,6 +327,16 @@ const PERMISOS_TABLAS = [
         'lectura' => ['registro.ver'],
         'escritura' => [],
     ],
+    // E-37: la política publicada y sus aceptaciones no se modifican nunca desde aquí; se
+    // escriben solo en api/privacidad.php.
+    'politicas_privacidad' => [
+        'lectura' => ['configuracion.gestionar'],
+        'escritura' => [],
+    ],
+    'politicas_aceptaciones' => [
+        'lectura' => ['configuracion.gestionar'],
+        'escritura' => [],
+    ],
 ];
 
 function permisosTabla(string $tabla, string $operacion): array
@@ -910,6 +920,8 @@ switch ($ruta) {
                 $configuracion += ['contrasena_longitud_minima' => 8, 'sesion_inactividad_minutos' => 0];
                 // E-34: colores de la pañoleta por defecto (rojo claro y azul casi blanco).
                 $configuracion += ['colores_panoleta' => COLORES_PANOLETA_POR_DEFECTO];
+                // E-37: datos de la política de privacidad, con una propuesta si no se han guardado.
+                $configuracion = array_merge($configuracion, PoliticaPrivacidad::datos($configuracion));
             }
             if (is_array($configuracion) && tablaExiste($db, 'tipos_evento')
                 && tablaExiste($db, 'secciones')
@@ -934,7 +946,9 @@ switch ($ruta) {
                 'nombre_grupo', 'color', 'color_secundario', 'cif',
                 'direccion', 'municipio', 'provincia', 'telefono', 'correo',
                 'coordinador', 'formato_nombre',
-                'formatos_entrega'
+                'formatos_entrega',
+                // E-37: datos del grupo que aparecen en la política de privacidad.
+                ...PoliticaPrivacidad::CAMPOS
             ];
             foreach ($camposTexto as $campo) {
                 if (array_key_exists($campo, $recibida)) {
@@ -1487,7 +1501,9 @@ switch ($ruta) {
                    'documentos_base',
                    'documentos_educando',
                    'educandos_permisos',
-                   'ausencias_evento'
+                   'ausencias_evento',
+                   'politicas_privacidad',
+                   'politicas_aceptaciones'
                )
              ORDER BY TABLE_NAME"
         )->fetchAll(PDO::FETCH_COLUMN);

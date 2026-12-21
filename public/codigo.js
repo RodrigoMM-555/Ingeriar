@@ -359,7 +359,10 @@ function iniciarAplicacion() {
             }
         })
         .catch(() => {
-            window.location.href = "login.html";
+            // Si ya se va a otra página (sesión caducada o política sin aceptar), no se cambia.
+            if (!utilidades.saliendo) {
+                window.location.href = "login.html";
+            }
         });
 }
 

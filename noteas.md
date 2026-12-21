@@ -122,6 +122,7 @@ Ingeriar/
 │   ├── .htaccess                 Sin listados; deniega .env, .ini, .log, .sql, .db, .bak
 │   ├── index.html                Aplicación (carga todos los scripts con ?v=<versión>)
 │   ├── login.html, login.js      Acceso
+│   ├── privacidad.html, .js      Política de privacidad (E-37)
 │   ├── instalador.html, instalador.js   Instalador en cuatro pasos (E-11)
 │   ├── codigo.js                 Arranque: crea los objetos de cada vista y el menú
 │   ├── estilo.css                Todos los estilos, por secciones
@@ -271,6 +272,11 @@ porque `exigirUsuario()` los vuelve a cargar siempre.
 - **Registro de accesos** (`registro_accesos`): quién, qué, sobre qué educando, cuándo y
   desde qué IP; solo se inserta desde PHP y nadie lo puede editar ni borrar. Se registran
   ver y previsualizar entregas, subirlas, descargar copias y borrados por conservación.
+  Cada anotación se borra al cumplir un año (`ANOS_REGISTRO_ACCESOS`, E-37).
+- **Política de privacidad** (E-37): `exigirUsuario()` responde 403 con `politica_pendiente` a
+  quien no ha aceptado la versión actual, y el cliente lo lleva a `privacidad.html`. Las
+  versiones publicadas guardan su texto completo y no se modifican. Si un encargo guarda un
+  dato personal nuevo, hay que actualizar `privacidad.politica` en `es.json` y publicar otra.
 - **Instalador**: con usuarios ya creados solo lo usa un administrador con sesión; con
   `INGERIAR_TOKEN_INSTALACION` además pide el token. El SQL lo genera el servidor.
 - **Protección de datos**: plazos de conservación (§15.9) y copias cifradas (§18). El
@@ -451,6 +457,9 @@ entregadas de esa sección en un ZIP (sin `seccion`, todas, en una carpeta por s
 `revisar` (POST `id`, `estado`, `observaciones`; `documentos.revisar`),
 `revisar_circular` (POST `evento`, `educando`, `estado`, `observaciones`; lo mismo para la
 circular de un evento, E-22) y `guardar_plantilla` (POST; `configuracion.gestionar`).
+
+**`privacidad.php?accion=`** (E-37): `ver` (sin sesión), `aceptar`, y con `configuracion.gestionar`
+`estado`, `vista_previa` y `publicar`.
 
 **`galeria.php?accion=`**: `listar` (árbol ronda › tipo › evento con las fotos visibles),
 `ver&id=` (`&descargar=1`), `subir` (POST `evento`, `fotos[]`; `galeria.subir`) y
@@ -795,7 +804,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
-`2026-12-revision-permisos.sql` (E-32) y, cuando todo funcione,
+`2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -898,6 +907,11 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-21 (E-37 política de privacidad)
+
+- Política de privacidad por versiones: se publica desde Configuración y hay que aceptarla
+  para usar la aplicación. El registro de accesos se conserva un año.
 
 ### 2026-12-17 (E-26 ajuste de exportación)
 

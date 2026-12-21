@@ -875,7 +875,23 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   pruebas automáticas nuevas y casos en `docs/PLAN-PRUEBAS.md`.
 - Debe mantenerse al día: cada encargo que guarde un dato personal nuevo actualiza la política (por ejemplo, E-19, que guarda datos en
   el móvil).
-- Estado: pendiente
+- **Decisiones del usuario (2026-12-21)**:
+  - Tienen cuenta madres, padres, tutores legales, educandos mayores de edad, monitores y comité, todos reconocidos por el grupo. Monitores y
+    comité, además, deben constar en CUDU (aplicación de la FEV) y estar reconocidos por la FEV o el MEV. La aplicación no puede
+    comprobarlo: lo recuerda al crear el usuario.
+  - El servidor está en un equipo físico, en el local del grupo o en casa de un monitor. La aplicación no envía datos a terceros: las
+    cesiones a la FEV y al seguro se hacen aparte, según lo firmado en las fichas.
+  - Responsable: la FEV (el grupo no tiene CIF propio). Contacto del grupo: el cargo, sin nombre, porque cambia casi cada año.
+  - El registro de accesos se conserva 1 año.
+  - Galería: no se añade ningún aviso al subir fotos. La política explica que las fotos internas no están censuradas, quién las ve y que no
+    se publican fuera sin descartarlas o tapar caras. El acceso de antiguos miembros sin cuenta queda para E-41, con otra versión.
+- **Preguntas para la FEV, al final del proyecto y antes de usar datos reales** (decisión del usuario):
+  1. Si el grupo puede guardar las fichas, incluidas las sanitarias, en un servidor propio con el consentimiento actual. La casilla de las
+     fichas habla de «fines informativos o para recibir comunicaciones» y la sanitaria no menciona expresamente los datos de salud.
+  2. Si es correcto que la FEV figure como responsable de esta aplicación.
+  3. Si se pueden guardar en la galería interna fotos de menores sin autorización de uso de imagen.
+- Antes de publicarla con datos reales hay que hacer E-38: hoy, borrar un educando desde la tabla deja sus archivos en `storage/`.
+- Estado: hecho (rama `feat/E-37-privacidad`, sin fusionar). Migración `2026-12-politica-privacidad.sql`.
 
 ## E-38 · Dar de baja desde la tabla y borrado de educandos solo desde Configuración
 - Requisitos: RF-02, RF-04, RNF-03. Pedido por el usuario el 2026-12-16. Apartados de la memoria afectados: 2.5 (gestión de
