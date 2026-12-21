@@ -926,7 +926,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   activo, abajo a la derecha. Si E-39 se hace antes, E-38 lo encuentra ya ahí y solo cambia lo que hace el servidor.
 - Decisiones al hacerlo (usuario, 2026-12-21): «Dar de baja» llama a la ruta `borrar` y solo cambia la fecha de baja, sin guardar otros
   cambios del formulario. Las carpetas de fichas vacías no tienen fecha de entrega, así que ni se listan ni se borran.
-- Estado: hecho (rama `feat/E-38-baja-educandos`, sin fusionar). Migración `2026-12-educandos-sin-borrar.sql`.
+- Estado: fusionado en `main` el 2026-12-21 (rama `feat/E-38-baja-educandos`). Migración `2026-12-educandos-sin-borrar.sql`.
 
 ## E-39 · Borrar dentro del formulario, día seleccionado en el calendario y asistencias de los próximos eventos
 - Requisitos: RF-03, RF-04 (calendario y asistencias), RF-02 (educandos), RNF-03. Pedido por el usuario el 2026-12-16.
