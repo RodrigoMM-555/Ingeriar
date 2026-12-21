@@ -22,7 +22,7 @@ const tabla = new IngeriarTabla({
 });
 const configuracion = new IngeriarConfiguracion({
     utilidades,
-    cabecera: "#acciones-cabecera"
+    menu: "#menu-usuario"
 });
 const graficas = DarkorangeGraficas;
 const dashboard = new IngeriarDashboard({
@@ -349,9 +349,6 @@ function iniciarAplicacion() {
                 utilidades.nombreCargos(usuarioActual);
             document.querySelector("#avatar-usuario").textContent =
                 (usuarioActual.nombre || "?").charAt(0).toUpperCase();
-            // En el móvil solo se ve el avatar: el nombre del botón lo da aria-label.
-            document.querySelector("#boton-usuario").setAttribute("aria-label",
-                idioma.texto("cabecera.menu_usuario", {nombre: nombreCompleto}));
             const promesaConfiguracion = configuracion.cargar();
             cargarModulos();
             cargarEntidades(promesaConfiguracion);
@@ -369,11 +366,12 @@ function iniciarAplicacion() {
         });
 }
 
-// E-45: menú del usuario (política de privacidad y salir). Se abre con el botón del nombre y
-// se cierra con Escape (el foco vuelve al botón), con un clic fuera o al salir de él con el
-// tabulador.
+// E-45: menú del usuario. E-47: se abre con el botón de tres rayas y lleva Configuración (si
+// hay permiso, la añade configuracion.crearBoton()), la política de privacidad y salir. Se
+// cierra con Escape (el foco vuelve al botón), con un clic fuera, al elegir una opción o al
+// salir de él con el tabulador.
 function prepararMenuUsuario() {
-    const boton = document.querySelector("#boton-usuario");
+    const boton = document.querySelector("#boton-menu-usuario");
     const menu = document.querySelector("#menu-usuario");
     const cerrar = (devolverFoco) => {
         if (menu.hidden) {
@@ -402,6 +400,11 @@ function prepararMenuUsuario() {
     document.addEventListener("keydown", (evento) => {
         if (evento.key === "Escape" && !menu.hidden) {
             cerrar(true);
+        }
+    });
+    menu.addEventListener("click", (evento) => {
+        if (evento.target.closest("a, button")) {
+            cerrar(false);
         }
     });
     menu.addEventListener("focusout", (evento) => {

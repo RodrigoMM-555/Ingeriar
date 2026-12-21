@@ -273,7 +273,7 @@ porque `exigirUsuario()` los vuelve a cargar siempre.
   desde qué IP; solo se inserta desde PHP y nadie lo puede editar ni borrar. Se registran
   ver y previsualizar entregas, subirlas, descargar copias y borrados por conservación.
   Cada anotación se borra al cumplir un año (`ANOS_REGISTRO_ACCESOS`, E-37).
-- **Política de privacidad** (E-37): se abre desde el menú del usuario de la cabecera (E-45). `exigirUsuario()` responde 403 con `politica_pendiente` a
+- **Política de privacidad** (E-37): se abre desde el menú de tres rayas de la cabecera (E-45, E-47). `exigirUsuario()` responde 403 con `politica_pendiente` a
   quien no ha aceptado la versión actual, y el cliente lo lleva a `privacidad.html`. Las
   versiones publicadas guardan su texto completo y no se modifican. Si un encargo guarda un
   dato personal nuevo, hay que actualizar `privacidad.politica` en `es.json` y publicar otra.
@@ -910,6 +910,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-47 menú de tres rayas y gráficas al imprimir)
+
+- Configuración, la política de privacidad y Salir van en el menú del botón de tres rayas.
+- Al imprimir, el anillo mide `--grafica-impresa` (45 mm, en `@media print` de `estilo.css`),
+  con la leyenda al lado, y las cajas del dashboard no se parten entre páginas.
 
 ### 2026-12-21 (E-46 calendario por trimestre)
 

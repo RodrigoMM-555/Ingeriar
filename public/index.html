@@ -3,7 +3,7 @@
   <head>
     <title>Ingeriar | nombre_grupo</title>
     <meta charset="utf-8">
-    <link rel="stylesheet" href="estilo.css?v=20261221e">
+    <link rel="stylesheet" href="estilo.css?v=20261222a">
   </head>
   <body>
     <header>
@@ -13,17 +13,19 @@
         <h1 id="nombre">nombre_grupo</h1>
       </div>
       <div id="acciones-cabecera" class="acciones-cabecera">
-        <!-- E-45: el nombre abre un menú con la política de privacidad y «Salir» -->
+        <!-- E-47: el perfil solo se muestra; el botón de tres rayas abre el menú con
+             Configuración (si hay permiso), la política de privacidad y «Salir» -->
         <div class="sesion-actual">
-          <button id="boton-usuario" class="boton-usuario" type="button"
-                  aria-expanded="false" aria-controls="menu-usuario">
-            <span class="avatar-usuario" id="avatar-usuario" aria-hidden="true"></span>
-            <span class="datos-usuario">
+          <div class="perfil-usuario">
+            <div class="avatar-usuario" id="avatar-usuario" aria-hidden="true"></div>
+            <div class="datos-usuario">
               <strong id="usuario-actual"></strong>
               <span id="rol-actual"></span>
-            </span>
-            <span class="flecha-menu-usuario" aria-hidden="true">▾</span>
-          </button>
+            </div>
+          </div>
+          <button id="boton-menu-usuario" class="boton-menu-usuario" type="button"
+                  aria-expanded="false" aria-controls="menu-usuario"
+                  data-texto-aria-label="cabecera.menu" data-texto-title="cabecera.menu">☰</button>
           <div id="menu-usuario" class="menu-usuario" hidden>
             <a href="privacidad.html" data-texto="privacidad.enlace"></a>
             <button id="cerrar-sesion" type="button" data-texto="cabecera.salir"></button>
@@ -87,7 +89,7 @@
 
     <script src="nucleo/idioma.js?v=20261216c"></script>
     <script src="nucleo/utilidades.js?v=20261221b"></script>
-    <script src="nucleo/configuracion.js?v=20261221b"></script>
+    <script src="nucleo/configuracion.js?v=20261222a"></script>
     <script src="nucleo/documentos.js?v=20261217a"></script>
     <script src="nucleo/graficas.js?v=20261216i"></script>
     <script src="nucleo/tabla.js?v=20261217a"></script>
@@ -99,7 +101,7 @@
     <script src="nucleo/galeria.js?v=20261217b"></script>
     <script src="nucleo/facturas.js?v=20261217e"></script>
     <script src="nucleo/inventario.js?v=20261221c"></script>
-    <script src="codigo.js?v=20261221b"></script>
+    <script src="codigo.js?v=20261222a"></script>
     <script>
       document.querySelector("#cerrar-sesion").addEventListener("click", () => {
         fetch("api/logout.php").then(() => window.location.href = "login.html");

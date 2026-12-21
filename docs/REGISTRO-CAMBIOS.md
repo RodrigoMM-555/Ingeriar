@@ -15,6 +15,29 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-47 · Menú de tres rayas y gráficas más pequeñas al imprimir
+- Rama / commit: `feat/E-47-menu-y-graficas` (sin fusionar). Sin migración.
+- Qué se ha hecho: el botón ⚙ de la cabecera pasa a ser un botón de tres rayas que abre el menú del usuario con
+  «Configuración» (si hay permiso), «Política de privacidad» y «Salir»; el perfil queda a su izquierda, solo para verlo. Al
+  imprimir, el anillo de asistencias mide 45 × 45 mm (antes 65 × 69), la leyenda va a su lado y las cajas no se parten: el
+  dashboard pasa de 3 a 2 páginas y la asistencia del evento de ejemplo, de 2 a 1.
+- Archivos creados o modificados: `public/index.html`, `public/codigo.js` (`prepararMenuUsuario`), `public/nucleo/configuracion.js`
+  (`crearBoton` añade la opción al menú; el constructor recibe `menu` en lugar de `cabecera`), `public/estilo.css` (perfil,
+  botón de tres rayas y bloque `@media print`), `es.json` (`cabecera.menu`; se quita `cabecera.menu_usuario`) y los HTML
+  (versiones).
+- Decisiones técnicas y motivo: el tamaño de impresión está en dos variables (`--grafica-impresa` para el anillo y
+  `--alto-grafica-impresa` para las demás) al principio de `@media print`, para cambiarlo en un solo sitio; la vista previa de
+  E-35 aplica esas reglas, así el cambio se ve sin imprimir. El alto mínimo de pantalla se anula en papel. La opción de
+  Configuración la sigue añadiendo `configuracion.crearBoton()` solo si el usuario tiene el permiso (el servidor lo comprueba
+  igualmente al abrirla).
+- Requisitos que cubre (RF/RNF): RNF-06, RF-07.
+- Cómo probarlo (pasos): casos MAN-99 (actualizado) y MAN-101. Comprobado en Chromium: menú con el administrador, un monitor y
+  un tutor (solo el primero ve «Configuración»), a 1280 y 400 px, con ratón y teclado, clic fuera, modo oscuro, política y
+  salir; PDF del dashboard y de la asistencia de un evento con `main` y con la rama. Pruebas automáticas: 233 de 233,
+  instalador 7 de 7 y copias 8 de 8.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (cabecera e impresión de informes), capturas de la cabecera.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-21 · E-46 · Exportar el calendario por trimestre del curso
 - Rama / commit: `feat/E-46-calendario-trimestre` (sin fusionar; sale de `feat/E-45-menu-usuario`, que va antes). Sin migración.
 - Qué se ha hecho: junto a «Exportar como...» del calendario hay un selector «Mes que se ve / Trimestre». El trimestre es el del
