@@ -519,7 +519,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   como franjas de color y el panel del día con botones (y «Asistencia» para quien ve todas las asistencias, porque las
   franjas no se pulsan); tablas con desplazamiento dentro de la tabla (no tarjetas, decisión del usuario); formularios en una
   columna. El escritorio con ratón no cambia.
-- Estado: hecho (rama `feat/E-25-movil`, sin fusionar)
+- Estado: fusionado (rama `feat/E-25-movil`)
 
 ## E-26 · Exportación del calendario, las facturas y el inventario
 - Requisitos: RF-07, RF-03, RF-05, RF-06. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 y 2.6 (la
