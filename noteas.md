@@ -585,6 +585,8 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
   (`IngeriarCalendario.calcularCarriles`), así un evento va a la misma altura en todas sus filas.
 - Exportar (E-26): los eventos del mes que se ve en Imprimir/PDF, HTML, CSV, JSON y `.ics`
   (RFC 5545, para el calendario del móvil o Google Calendar; horas locales, UID `evento-<id>@ingeriar`).
+  E-46: o los del trimestre del curso de ese mes (selector de periodo; `trimestreCurso`,
+  `periodoExportado`, `exportar(formato, periodo)`); la rejilla la dibuja `crearRejillaMes(fecha)`.
 - Día seleccionado (E-39): al entrar no hay ninguno y el panel lateral lista los eventos del
   mes. Al pulsar un día (o Intro/espacio con el foco en él) se marca y el panel lista solo los
   eventos que pasan por ese día; al pulsarlo otra vez se desmarca. Cambiar de mes lo desmarca.
@@ -908,6 +910,11 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-21 (E-46 calendario por trimestre)
+
+- El calendario se exporta también por trimestre del curso (sep-dic, ene-mar, abr-jun y
+  verano): un mes por página al imprimir y todos sus eventos en CSV, JSON y `.ics`.
 
 ### 2026-12-21 (E-45 menú del usuario)
 

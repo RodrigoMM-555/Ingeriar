@@ -15,6 +15,8 @@ class IngeriarCalendario {
         this.fechaSeleccionada = null;
         // E-22: abre la vista de asistencia de un evento (lo pone codigo.js).
         this.alVerAsistencia = null;
+        // E-46: periodo que se exporta: "mes" (el que se ve) o "trimestre".
+        this.periodoExportacion = "mes";
     }
 
     establecerUsuario(usuario) {
@@ -49,13 +51,13 @@ class IngeriarCalendario {
     // vez para todo el mes, así un evento va a la misma altura en todas sus semanas. Primero los
     // que empiezan antes y, si empiezan el mismo día, los más largos; cada uno ocupa el carril
     // libre más bajo en todos sus días. Los días son números del mes (1 … diasMes).
-    calcularCarriles(diasMes) {
-        const año = this.fechaActual.getFullYear();
-        const mes = this.fechaActual.getMonth();
+    calcularCarriles(diasMes, fechaMes = this.fechaActual) {
+        const año = fechaMes.getFullYear();
+        const mes = fechaMes.getMonth();
         const primerDiaMes = this.formatearFecha(new Date(año, mes, 1));
         const ultimoDiaMes = this.formatearFecha(new Date(año, mes, diasMes));
         const diaDelMes = (fecha) => Number(fecha.substring(8, 10));
-        const tramos = this.obtenerEventosMes().map((evento) => {
+        const tramos = this.obtenerEventosMes(fechaMes).map((evento) => {
             const fechaInicio = evento.fecha_inicio.substring(0, 10);
             const fechaFin = evento.fecha_fin.substring(0, 10);
             return {
@@ -107,11 +109,16 @@ class IngeriarCalendario {
         }
     }
 
-    obtenerEventosMes() {
-        const año = this.fechaActual.getFullYear();
-        const mes = this.fechaActual.getMonth();
-        const inicio = this.formatearFecha(new Date(año, mes, 1));
-        const fin = this.formatearFecha(new Date(año, mes + 1, 0));
+    obtenerEventosMes(fechaMes = this.fechaActual) {
+        const año = fechaMes.getFullYear();
+        const mes = fechaMes.getMonth();
+        return this.obtenerEventosEntre(new Date(año, mes, 1), new Date(año, mes + 1, 0));
+    }
+
+    // E-46: eventos que pasan por algún día entre dos fechas (incluidas), cada uno una vez.
+    obtenerEventosEntre(desde, hasta) {
+        const inicio = this.formatearFecha(desde);
+        const fin = this.formatearFecha(hasta);
         return this.eventos.filter((evento) => {
             const fechaInicio = evento.fecha_inicio?.substring(0, 10);
             const fechaFin = evento.fecha_fin?.substring(0, 10);
@@ -151,12 +158,6 @@ class IngeriarCalendario {
     }
 
     render() {
-        const año = this.fechaActual.getFullYear();
-        const mes = this.fechaActual.getMonth();
-        const primerDia = (new Date(año, mes, 1).getDay() + 6) % 7;
-        const diasMes = new Date(año, mes + 1, 0).getDate();
-        const hoy = this.formatearFecha(new Date());
-
         this.contenedor.className = "vista vista-calendario";
         this.contenedor.replaceChildren();
 
@@ -170,6 +171,65 @@ class IngeriarCalendario {
         });
         const siguiente = this.crearBoton(idioma.texto("calendario.mes_siguiente"), "›");
         cabecera.append(anterior, titulo, siguiente);
+
+        const grid = this.crearRejillaMes(this.fechaActual);
+
+        // E-26: exportar los eventos del mes que se ve (también como .ics). E-46: o los del
+        // trimestre del curso al que pertenece ese mes; el periodo elegido se recuerda al
+        // cambiar de mes.
+        const barra = document.createElement("div");
+        barra.className = "barra-exportacion";
+        const periodo = document.createElement("select");
+        periodo.className = "selector-periodo";
+        periodo.setAttribute("aria-label", idioma.texto("calendario.periodo"));
+        [["mes", "calendario.periodo_mes"], ["trimestre", "calendario.periodo_trimestre"]]
+            .forEach(([valor, clave]) => {
+                const opcion = document.createElement("option");
+                opcion.value = valor;
+                opcion.textContent = idioma.texto(clave);
+                periodo.appendChild(opcion);
+            });
+        periodo.value = this.periodoExportacion;
+        periodo.addEventListener("change", () => {
+            this.periodoExportacion = periodo.value;
+        });
+        const controles = IngeriarExportacion.crearControles(
+            (formato) => this.exportar(formato, periodo.value),
+            [["ics", idioma.texto("calendario.formato_ics")]]);
+        controles.prepend(periodo);
+        barra.appendChild(controles);
+
+        const principal = document.createElement("div");
+        principal.className = "calendario-principal";
+        principal.append(barra, cabecera, grid);
+
+        const calendario = document.createElement("div");
+        calendario.className = "contenedor-calendario";
+        calendario.appendChild(principal);
+        this.contenedor.appendChild(calendario);
+        this.renderizarSeleccion();
+
+        anterior.addEventListener("click", () => {
+            this.fechaActual.setDate(1);
+            this.fechaActual.setMonth(this.fechaActual.getMonth() - 1);
+            this.fechaSeleccionada = null;
+            this.render();
+        });
+        siguiente.addEventListener("click", () => {
+            this.fechaActual.setDate(1);
+            this.fechaActual.setMonth(this.fechaActual.getMonth() + 1);
+            this.fechaSeleccionada = null;
+            this.render();
+        });
+    }
+
+    // Rejilla de un mes: la de la pantalla y, en E-46, la de cada mes del trimestre exportado.
+    crearRejillaMes(fechaMes) {
+        const año = fechaMes.getFullYear();
+        const mes = fechaMes.getMonth();
+        const primerDia = (new Date(año, mes, 1).getDay() + 6) % 7;
+        const diasMes = new Date(año, mes + 1, 0).getDate();
+        const hoy = this.formatearFecha(new Date());
 
         const grid = document.createElement("div");
         grid.className = "calendario-grid";
@@ -185,7 +245,7 @@ class IngeriarCalendario {
         // E-23: una fila por semana. Cada fila es una rejilla de 7 columnas: las casillas de
         // los días van al fondo (ocupan todo el alto) y cada evento es una sola barra por semana
         // que va de su primer a su último día dentro de esa semana.
-        const carriles = this.calcularCarriles(diasMes);
+        const carriles = this.calcularCarriles(diasMes, fechaMes);
         const semanas = Math.ceil((primerDia + diasMes) / 7);
         for (let semana = 0; semana < semanas; semana++) {
             const primero = semana * 7 - primerDia + 1;
@@ -281,36 +341,7 @@ class IngeriarCalendario {
                 + ", var(--alto-carril)) 1fr";
             grid.appendChild(fila);
         }
-
-        // E-26: exportar los eventos del mes que se ve (también como .ics).
-        const barra = document.createElement("div");
-        barra.className = "barra-exportacion";
-        barra.appendChild(IngeriarExportacion.crearControles(
-            (formato) => this.exportarMes(formato),
-            [["ics", idioma.texto("calendario.formato_ics")]]));
-
-        const principal = document.createElement("div");
-        principal.className = "calendario-principal";
-        principal.append(barra, cabecera, grid);
-
-        const calendario = document.createElement("div");
-        calendario.className = "contenedor-calendario";
-        calendario.appendChild(principal);
-        this.contenedor.appendChild(calendario);
-        this.renderizarSeleccion();
-
-        anterior.addEventListener("click", () => {
-            this.fechaActual.setDate(1);
-            this.fechaActual.setMonth(this.fechaActual.getMonth() - 1);
-            this.fechaSeleccionada = null;
-            this.render();
-        });
-        siguiente.addEventListener("click", () => {
-            this.fechaActual.setDate(1);
-            this.fechaActual.setMonth(this.fechaActual.getMonth() + 1);
-            this.fechaSeleccionada = null;
-            this.render();
-        });
+        return grid;
     }
 
     crearBoton(etiqueta, texto) {
@@ -620,24 +651,73 @@ class IngeriarCalendario {
         });
     }
 
-    // ---------- E-26: exportación del mes ----------
+    // ---------- E-26: exportación del mes (E-46: o del trimestre del curso) ----------
 
-    exportarMes(formato) {
-        const eventos = this.obtenerEventosMes();
-        const mes = this.fechaActual.getFullYear() + "-" + String(this.fechaActual.getMonth() + 1).padStart(2, "0");
+    // E-46: trimestre del curso al que pertenece un mes. El curso empieza en septiembre:
+    // 1.º septiembre-diciembre, 2.º enero-marzo, 3.º abril-junio y verano julio-agosto.
+    trimestreCurso(fecha) {
+        const año = fecha.getFullYear();
+        const mes = fecha.getMonth();
+        const [clave, primerMes, numeroMeses] = mes >= 8 ? ["1", 8, 4]
+            : mes <= 2 ? ["2", 0, 3]
+                : mes <= 5 ? ["3", 3, 3]
+                    : ["verano", 6, 2];
+        const inicioCurso = mes >= 8 ? año : año - 1;
+        return {
+            clave,
+            meses: Array.from({length: numeroMeses}, (_, indice) => new Date(año, primerMes + indice, 1)),
+            curso: inicioCurso + "-" + String(inicioCurso + 1).slice(-2)
+        };
+    }
+
+    // Lo que se exporta según el periodo: los meses (el que se ve o los del trimestre), el
+    // título, el nombre del archivo y el aviso si no hay eventos.
+    periodoExportado(periodo) {
+        const nombreMes = (fecha) => idioma.fecha(fecha, {month: "long", year: "numeric"});
+        if (periodo !== "trimestre") {
+            const fecha = new Date(this.fechaActual.getFullYear(), this.fechaActual.getMonth(), 1);
+            return {
+                meses: [fecha],
+                titulo: idioma.texto("calendario.titulo_informe", {mes: nombreMes(fecha)}),
+                archivo: "ingeriar-calendario-" + fecha.getFullYear() + "-" +
+                    String(fecha.getMonth() + 1).padStart(2, "0"),
+                sinEventos: idioma.texto("calendario.sin_eventos_mes")
+            };
+        }
+        const trimestre = this.trimestreCurso(this.fechaActual);
+        const meses = trimestre.meses;
+        return {
+            meses,
+            titulo: idioma.texto("calendario.titulo_trimestre", {
+                trimestre: idioma.texto("calendario.trimestre_" + trimestre.clave),
+                curso: trimestre.curso
+            }),
+            detalle: idioma.texto("calendario.meses_trimestre", {
+                desde: nombreMes(meses[0]),
+                hasta: nombreMes(meses[meses.length - 1])
+            }),
+            archivo: "ingeriar-calendario-" + trimestre.curso + "-" +
+                (trimestre.clave === "verano" ? "verano" : "trimestre-" + trimestre.clave),
+            sinEventos: idioma.texto("calendario.sin_eventos_trimestre")
+        };
+    }
+
+    exportar(formato, periodo = "mes") {
+        const datos = this.periodoExportado(periodo);
+        const ultimoMes = datos.meses[datos.meses.length - 1];
+        const eventos = this.obtenerEventosEntre(datos.meses[0],
+            new Date(ultimoMes.getFullYear(), ultimoMes.getMonth() + 1, 0));
         if (formato === "ics") {
             if (!eventos.length) {
-                throw new Error(idioma.texto("calendario.sin_eventos_mes"));
+                throw new Error(datos.sinEventos);
             }
             // E-35: la vista previa enseña los mismos eventos en una tabla.
             IngeriarExportacion.mostrarVistaPrevia({
                 contenido: this.crearIcs(eventos),
-                nombre: "ingeriar-calendario-" + mes + ".ics",
+                nombre: datos.archivo + ".ics",
                 mime: "text/calendar;charset=utf-8",
                 tablas: [{
-                    titulo: idioma.texto("calendario.titulo_informe", {
-                        mes: idioma.fecha(this.fechaActual, {month: "long", year: "numeric"})
-                    }),
+                    titulo: datos.titulo,
                     columnas: ["evento", "inicio", "fin", "lugar"]
                         .map((columna) => idioma.texto("calendario.columna_" + columna)),
                     filas: eventos.map((evento) => [
@@ -650,7 +730,8 @@ class IngeriarCalendario {
             });
             return;
         }
-        // CSV y JSON llevan los eventos en una tabla; imprimir y HTML, el calendario tal como se ve.
+        // CSV y JSON llevan los eventos en una tabla; imprimir y HTML, el calendario tal como se
+        // ve. Con varios meses, cada uno con su nombre encima (y en su página, al imprimir).
         const columnas = ["evento", "tipo", "inicio", "fin", "lugar", "secciones", "responsable"]
             .map((columna) => idioma.texto("calendario.columna_" + columna));
         const filas = eventos.map((evento) => [
@@ -662,41 +743,53 @@ class IngeriarCalendario {
             this.seccionesEvento(evento),
             evento.responsable_nombre || ""
         ]);
-        const informeTitulo = idioma.texto("calendario.titulo_informe", {
-            mes: idioma.fecha(this.fechaActual, {month: "long", year: "numeric"})
-        });
+        const varios = datos.meses.length > 1;
+        const html = datos.meses.map((fecha) => (varios
+            ? "<h2 class=\"mes-calendario\">" + IngeriarExportacion.escaparHtml(
+                idioma.fecha(fecha, {month: "long", year: "numeric"})) + "</h2>"
+            : "") + this.rejillaExportable(fecha)).join("");
         IngeriarExportacion.exportarInforme(formato, {
-            titulo: informeTitulo,
-            subtitulo: idioma.texto("exportacion.generado", {fecha: idioma.fecha(new Date())}),
-            archivo: "ingeriar-calendario-" + mes,
-            html: this.rejillaExportable(),
+            titulo: datos.titulo,
+            subtitulo: [datos.detalle, idioma.texto("exportacion.generado", {fecha: idioma.fecha(new Date())})]
+                .filter(Boolean).join(" · "),
+            archivo: datos.archivo,
+            html,
             estilos: this.estilosExportables(),
             secciones: [],
-            datos: [{titulo: informeTitulo, columnas, filas}]
+            datos: [{titulo: datos.titulo, columnas, filas}]
         });
     }
 
-    // Copia de la rejilla del mes sin lo que solo sirve en la aplicación: el foco, los
+    // Copia de la rejilla de un mes sin lo que solo sirve en la aplicación: el foco, los
     // botones, el día marcado y hoy. Cada evento se lleva el color de su tipo ya calculado,
-    // así el documento no depende de estilo.css.
-    rejillaExportable() {
-        const original = this.contenedor.querySelector(".calendario-grid");
-        const copia = original.cloneNode(true);
-        const eventosOriginales = original.querySelectorAll(".cal-evento");
-        copia.querySelectorAll(".cal-evento").forEach((boton, posicion) => {
-            const evento = document.createElement("div");
-            evento.className = boton.className;
-            evento.setAttribute("style", boton.getAttribute("style") || "");
-            evento.style.background = getComputedStyle(eventosOriginales[posicion]).backgroundColor;
-            evento.textContent = boton.textContent;
-            boton.replaceWith(evento);
-        });
-        copia.querySelectorAll("*").forEach((elemento) => {
-            ["tabindex", "role", "aria-pressed", "aria-label", "title", "data-fecha"]
-                .forEach((atributo) => elemento.removeAttribute(atributo));
-            elemento.classList.remove("cal-seleccionado", "cal-hoy");
-        });
-        return copia.outerHTML;
+    // así el documento no depende de estilo.css. E-46: la rejilla se dibuja aparte (también
+    // para meses que no están en pantalla) y se pone un momento, invisible, en la vista para
+    // poder leer sus colores.
+    rejillaExportable(fechaMes) {
+        const original = this.crearRejillaMes(fechaMes);
+        original.style.cssText = "position:absolute;visibility:hidden;width:900px";
+        (this.contenedor.querySelector(".calendario-principal") || this.contenedor).appendChild(original);
+        try {
+            const copia = original.cloneNode(true);
+            copia.removeAttribute("style");
+            const eventosOriginales = original.querySelectorAll(".cal-evento");
+            copia.querySelectorAll(".cal-evento").forEach((boton, posicion) => {
+                const evento = document.createElement("div");
+                evento.className = boton.className;
+                evento.setAttribute("style", boton.getAttribute("style") || "");
+                evento.style.background = getComputedStyle(eventosOriginales[posicion]).backgroundColor;
+                evento.textContent = boton.textContent;
+                boton.replaceWith(evento);
+            });
+            copia.querySelectorAll("*").forEach((elemento) => {
+                ["tabindex", "role", "aria-pressed", "aria-label", "title", "data-fecha"]
+                    .forEach((atributo) => elemento.removeAttribute(atributo));
+                elemento.classList.remove("cal-seleccionado", "cal-hoy");
+            });
+            return copia.outerHTML;
+        } finally {
+            original.remove();
+        }
     }
 
     // Las reglas del calendario de estilo.css que necesita el documento exportado, con
@@ -718,7 +811,10 @@ class IngeriarCalendario {
             "text-overflow:ellipsis;white-space:nowrap}" +
             ".cal-evento-continua-antes{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}" +
             ".cal-evento-continua-despues{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}" +
-            "@media print{body{margin:0}.cal-semana{min-height:80px}}";
+            // E-46: los meses de un trimestre, cada uno con su nombre y en su página al imprimir.
+            ".mes-calendario{margin:28px 0 0;font-size:18px}.mes-calendario::first-letter{text-transform:uppercase}" +
+            "@media print{body{margin:0}.cal-semana{min-height:80px}" +
+            ".mes-calendario{break-before:page;margin-top:0}.mes-calendario:first-of-type{break-before:auto}}";
     }
 
     lugarEvento(evento) {
