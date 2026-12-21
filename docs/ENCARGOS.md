@@ -1069,7 +1069,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   caja se partía entre páginas. El anillo se imprime con un tamaño fijo, la leyenda va a su lado y los bloques del dashboard
   no se parten. El tamaño se cambia en una variable al principio de `@media print` de `estilo.css`, para que el usuario
   pueda probar otros valores.
-- Estado: hecho (rama `feat/E-47-menu-y-graficas`, sin fusionar)
+- Estado: fusionado (rama `feat/E-47-menu-y-graficas`)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
