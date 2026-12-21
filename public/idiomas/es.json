@@ -1295,5 +1295,26 @@
                 "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros."
             }
         }
+    },
+    "movil": {
+        "navegacion": "Secciones de la aplicación",
+        "atras": "Atrás",
+        "inicio": "Inicio",
+        "agenda": "Agenda",
+        "educandos": "Educandos",
+        "mis_educandos": "Mis educandos",
+        "galeria": "Galería",
+        "mas": "Más",
+        "saludo": "Hola, {nombre}",
+        "cargando": "Cargando…",
+        "pendientes": "Pendientes",
+        "proximos_eventos": "Próximos eventos",
+        "sin_proximos": "No hay eventos próximos.",
+        "ver_panel": "Ver el panel completo",
+        "otras_vistas": "Otras vistas",
+        "cuenta": "Cuenta",
+        "version_escritorio": "Versión de escritorio",
+        "version_escritorio_detalle": "La de un ordenador; se puede volver desde su menú",
+        "version_movil": "Versión móvil"
     }
 }

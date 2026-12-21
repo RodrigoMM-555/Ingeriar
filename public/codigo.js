@@ -87,6 +87,23 @@ const galeria = new IngeriarGaleria({
     datosEventos,
     contenedor: "main > section"
 });
+// E-48: interfaz móvil propia (public/movil/movil.js). Solo se crea si toca usarla; arranca
+// en cargarEntidades(), cuando el menú de escritorio (que reutiliza) ya está hecho.
+const movil = IngeriarMovil.elegida()
+    ? new IngeriarMovil({utilidades, datosEventos, datosInicio, contenedor: "main > section"})
+    : null;
+if (movil) {
+    // Un pendiente del tutor abre su ventana de asistencia; al cerrarla se repinta Inicio.
+    movil.alAbrirPendiente = function (eventoId) {
+        return dashboard.alAbrirPendiente(eventoId).then(() => {
+            formulario.alCerrar = () => movil.repintar();
+        });
+    };
+    // Mismo aviso que el menú de escritorio al salir de Configuración con cambios.
+    movil.puedeSalir = function () {
+        return !configuracion.hayCambiosSinGuardar() || confirm(idioma.texto("menu.salir_sin_guardar"));
+    };
+}
 const facturas = new IngeriarFacturas({
     utilidades,
     contenedor: "main > section"
@@ -320,6 +337,10 @@ function cargarEntidades(promesaConfiguracion) {
                 crearEnlaceFacturas();
                 ordenarMenu(datosConfiguracion?.orden_menu);
                 tablaActual = datos[0];
+                if (movil) {
+                    movil.iniciar(usuarioActual);
+                    return;
+                }
                 enlaceDashboard.classList.add("activo");
                 vistaActual = "dashboard";
                 dashboard.render();
@@ -383,6 +404,7 @@ function iniciarAplicacion() {
             if (utilidades.tienePermiso("configuracion.gestionar")) {
                 configuracion.crearBoton();
             }
+            prepararCambioInterfaz();
         })
         .catch(() => {
             // Si ya se va a otra página (sesión caducada o política sin aceptar), no se cambia.
@@ -438,6 +460,29 @@ function prepararMenuUsuario() {
             cerrar(false);
         }
     });
+}
+
+// E-48: desde el escritorio se puede volver a la interfaz móvil si la pantalla es estrecha o
+// si antes se eligió el escritorio en el móvil.
+function prepararCambioInterfaz() {
+    if (movil) {
+        return;
+    }
+    let guardada = null;
+    try {
+        guardada = localStorage.getItem(IngeriarMovil.CLAVE_INTERFAZ);
+    } catch (error) {
+        guardada = null;
+    }
+    if (guardada !== "escritorio" && !window.matchMedia("(max-width:700px)").matches) {
+        return;
+    }
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "opcion-version-movil";
+    boton.textContent = idioma.texto("movil.version_movil");
+    boton.addEventListener("click", () => IngeriarMovil.cambiar("movil"));
+    document.querySelector("#cerrar-sesion").before(boton);
 }
 
 prepararMenuUsuario();
