@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-41 parte 2 · Álbum de fotos con contraseña
-- Rama / commit: `feat/E-41-album-contrasena`, pendiente de revisión.
+- Rama / commit: `feat/E-41-album-contrasena`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Desde la pantalla de acceso, «Ver el álbum de fotos» lleva a `album.html`. Quien tenga la contraseña del álbum
     (por ejemplo, antiguos miembros sin cuenta) entra tras aceptar un aviso, y solo puede ver y descargar las fotos.

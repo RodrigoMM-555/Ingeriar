@@ -1095,7 +1095,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
       - La visita es una sesión aparte, sin cargos, que solo puede usar `listar` y `ver` de la galería.
       - Cambiar la contraseña o cerrar el álbum deja fuera a las visitas que había.
       - La casilla del aviso se pide en cada entrada, porque la visita no tiene cuenta donde guardar que la aceptó.
-- Estado: parte 1 fusionada en `main` el 2026-12-22 (rama `feat/E-41-galeria-rondas`), migración `2026-12-galeria-rondas.sql` aplicada en la base local. Parte 2 terminada en la rama `feat/E-41-album-contrasena`, pendiente de revisión.
+- Estado: parte 1 fusionada en `main` el 2026-12-22 (rama `feat/E-41-galeria-rondas`), migración `2026-12-galeria-rondas.sql` aplicada en la base local. Parte 2 fusionada en `main` el 2026-12-22 (rama `feat/E-41-album-contrasena`), migración `2026-12-album-galeria.sql` aplicada en la base local. Encargo terminado.
 
 ## E-42 · Cargo básico «comité»
 - Requisitos: RF-01 (usuarios y roles), RNF-03. Propuesto por el usuario el 2026-12-17, al revisar los permisos de las
