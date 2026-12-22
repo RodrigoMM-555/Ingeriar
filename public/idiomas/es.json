@@ -214,6 +214,7 @@
         "anadir_educando": "+ Añadir educando",
         "cargos": "Cargos",
         "cargos_adicionales": "Cargos adicionales (opcionales)",
+        "tutor_sin_adicionales": "El tutor no puede tener cargos adicionales. Si la familia tiene un cargo del grupo (por ejemplo, tesorería), elige Comité.",
         "educando_repetido": "Un educando aparece dos veces en Educandos relacionados.",
         "elige_seccion": "Selecciona al menos una sección o marca Todas.",
         "nuevo_usuarios": "Nuevo usuario",
@@ -861,7 +862,8 @@
         "cargos": {
             "sin_basico": "El usuario debe tener un cargo básico",
             "no_existe": "Algún cargo no existe o está desactivado",
-            "un_basico": "El usuario debe tener exactamente un cargo básico (administrador, monitor o tutor)",
+            "un_basico": "El usuario debe tener exactamente un cargo básico (administrador, monitor, tutor o comité)",
+            "tutor_sin_adicionales": "Un tutor no puede tener cargos adicionales: para una familia con un cargo del grupo, usa el cargo básico Comité",
             "codigo_no_valido": "El código del cargo solo admite minúsculas, números y guiones bajos",
             "sin_nombre": "El cargo necesita un nombre",
             "administrador_fijo": "Los permisos del administrador no se pueden cambiar",

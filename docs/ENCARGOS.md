@@ -1073,7 +1073,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   revisarlo con la política de privacidad (E-37).
 - Estado: propuesto (no iniciado)
 
-## E-42 · Cargo básico «comité» (propuesta, sin empezar)
+## E-42 · Cargo básico «comité»
 - Requisitos: RF-01 (usuarios y roles), RNF-03. Propuesto por el usuario el 2026-12-17, al revisar los permisos de las
   facturas (E-32). Se empieza después de fusionar E-32, en su propia rama.
 - Cargos básicos: administrador, monitor, tutor (el usuario normal; el código interno y el nombre visible siguen siendo
@@ -1087,7 +1087,15 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   ofrece borrar) y las pruebas que usan un tutor con tesorería.
 - Aceptación: crear un usuario de comité con tesorería funciona y ve todas las facturas; un tutor con tesorería → 400;
   comité sin cargos adicionales ve lo mismo que un tutor; pruebas automáticas de cada regla.
-- Estado: propuesto (no iniciado)
+- Decisiones (2026-12-22):
+  - El código `tutor` queda fijo en `validarRolesUsuario`, como ya lo está `administrador`. No hace falta una columna
+    nueva, porque desde Configuración no se crean cargos básicos.
+  - La migración `2026-12-cargo-comite.sql` copia a comité los permisos que tenga el tutor en ese momento. Desde
+    entonces se editan por separado.
+  - Datos vencidos (decisión del usuario): se ofrece borrar al comité sin cargos adicionales igual que a un tutor; al que
+    lleva tesorería u otro cargo, no.
+  - El formulario de usuario desactiva los cargos adicionales al marcar «Tutor», solo para avisar; lo exige el servidor.
+- Estado: hecho (rama `feat/E-42-cargo-comite`, 2026-12-22), pendiente de revisión y fusión.
 
 ## E-43 · Datos de ejemplo por casos de uso
 - Requisitos: RNF de pruebas (datos ficticios para comprobar la aplicación). Pedido por el usuario el 2026-12-17, para

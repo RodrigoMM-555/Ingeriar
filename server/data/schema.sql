@@ -121,6 +121,9 @@ INSERT IGNORE INTO roles (codigo, nombre, basico, activo, orden) VALUES
     ('administrador', 'Administrador', TRUE, TRUE, 10),
     ('scouter', 'Monitor', TRUE, TRUE, 20),
     ('tutor', 'Tutor', TRUE, TRUE, 30),
+    -- E-42: familias del comité del grupo. Mismos permisos que un tutor; a diferencia del tutor,
+    -- puede sumar cargos adicionales (por ejemplo, tesorería).
+    ('comite', 'Comité', TRUE, TRUE, 35),
     ('tesoreria', 'Tesorería', FALSE, TRUE, 40);
 
 INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
@@ -174,6 +177,11 @@ INSERT IGNORE INTO roles_permisos (codigo_rol, codigo_permiso) VALUES
     ('tutor', 'asistencia.responder_propios'),
     ('tutor', 'galeria.ver'),
     ('tutor', 'documentos.subir_propios'),
+    ('comite', 'educandos.ver_propios'),
+    ('comite', 'eventos.ver'),
+    ('comite', 'asistencia.responder_propios'),
+    ('comite', 'galeria.ver'),
+    ('comite', 'documentos.subir_propios'),
     ('tesoreria', 'facturas.ver_todas'),
     ('tesoreria', 'facturas.cambiar_estado'),
     -- E-32: tesorería ve, edita y cambia el estado de todas las facturas.

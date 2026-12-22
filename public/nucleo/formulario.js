@@ -635,7 +635,24 @@ class IngeriarFormulario {
                     const lista = document.createElement("div");
                     lista.className = "lista-cargos";
                     adicionales.forEach((rol) => lista.appendChild(crearOpcion(rol, "checkbox")));
-                    grupo.append(titulo, lista);
+                    // E-42: el tutor no puede tener cargos adicionales (lo exige el servidor);
+                    // aquí solo se avisa antes de guardar.
+                    const nota = document.createElement("small");
+                    nota.className = "nota-cargos-tutor";
+                    nota.textContent = idioma.texto("formulario.tutor_sin_adicionales");
+                    grupo.append(titulo, lista, nota);
+                    const ajustarAdicionales = () => {
+                        const esTutor = grupo.querySelector("input[name='cargo_basico']:checked")?.value === "tutor";
+                        lista.querySelectorAll("input[type='checkbox']").forEach((casilla) => {
+                            if (esTutor) {
+                                casilla.checked = false;
+                            }
+                            casilla.disabled = esTutor;
+                        });
+                        nota.hidden = !esTutor;
+                    };
+                    basicos.addEventListener("change", ajustarAdicionales);
+                    ajustarAdicionales();
                 }
                 this.controlRoles = grupo;
                 return grupo;

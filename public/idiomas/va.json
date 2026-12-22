@@ -214,6 +214,7 @@
         "anadir_educando": "+ Afegir educand",
         "cargos": "Càrrecs",
         "cargos_adicionales": "Càrrecs addicionals (opcionals)",
+        "tutor_sin_adicionales": "El tutor/a no pot tindre càrrecs addicionals. Si la família té un càrrec del grup (per exemple, tresoreria), tria Comité.",
         "educando_repetido": "Un educand apareix dues vegades en Educands relacionats.",
         "elige_seccion": "Selecciona almenys una secció o marca Totes.",
         "nuevo_usuarios": "Nou usuari",
@@ -861,7 +862,8 @@
         "cargos": {
             "sin_basico": "L'usuari ha de tindre un càrrec bàsic",
             "no_existe": "Algun càrrec no existix o està desactivat",
-            "un_basico": "L'usuari ha de tindre exactament un càrrec bàsic (administrador, monitor o tutor)",
+            "un_basico": "L'usuari ha de tindre exactament un càrrec bàsic (administrador, monitor, tutor/a o comité)",
+            "tutor_sin_adicionales": "Un tutor/a no pot tindre càrrecs addicionals: per a una família amb un càrrec del grup, utilitza el càrrec bàsic Comité",
             "codigo_no_valido": "El codi del càrrec només admet minúscules, números i guions baixos",
             "sin_nombre": "El càrrec necessita un nom",
             "administrador_fijo": "Els permisos de l'administrador no es poden canviar",

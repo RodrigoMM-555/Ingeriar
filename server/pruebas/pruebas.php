@@ -518,7 +518,7 @@ try {
     $scouterId = (int) $db->query("SELECT id FROM usuarios WHERE email = 'scouter" . DOMINIO_PRUEBAS . "'")->fetchColumn();
     $monitor2Id = crearUsuario($db, 'monitor2', 'scouter', '699000007');
     crearUsuario($db, 'tesorero', ['scouter', 'tesoreria'], '699000008');
-    crearUsuario($db, 'tutortesorero', ['tutor', 'tesoreria'], '699000009');
+    crearUsuario($db, 'comitetesorero', ['comite', 'tesoreria'], '699000009');
     $facturaScouter = crearFactura($db, $scouterId, 'Factura del scouter de prueba');
     $facturaMonitor2 = crearFactura($db, $monitor2Id, 'Factura del monitor 2 de prueba');
 
@@ -1151,8 +1151,8 @@ try {
     echo "\nCargos y permisos (E-13)\n";
     $tesorero = new ClienteHttp($base);
     $tesorero->iniciarSesion('tesorero' . DOMINIO_PRUEBAS);
-    $tutorTesorero = new ClienteHttp($base);
-    $tutorTesorero->iniciarSesion('tutortesorero' . DOMINIO_PRUEBAS);
+    $comiteTesorero = new ClienteHttp($base);
+    $comiteTesorero->iniciarSesion('comitetesorero' . DOMINIO_PRUEBAS);
     $idsFacturas = fn(ClienteHttp $cliente) => array_map('intval', array_column(
         (array) ($cliente->get('/api/superapi.php?ruta=tabla&tabla=facturas')['json']['registros'] ?? []), 'id'));
     $estadoFactura = function (int $id) use ($db): array {
@@ -1177,12 +1177,12 @@ try {
         return esperar($editar, 200) === true && $estado['codigo'] === 403 && $factura['estado'] === 'pendiente'
             && $factura['concepto'] === 'Editada por su monitor' ?: "editar {$editar['codigo']}, estado {$estado['codigo']}, " . json_encode($factura);
     });
-    prueba('ROL-05', 'Tesorería cambia el estado de una factura ajena y queda registrado quién', function () use ($apiFacturas, $tutorTesorero, $facturaMonitor2, $db) {
-        $respuesta = $apiFacturas($tutorTesorero, 'estado', ['id' => (string) $facturaMonitor2, 'estado' => 'revisada']);
+    prueba('ROL-05', 'Tesorería cambia el estado de una factura ajena y queda registrado quién', function () use ($apiFacturas, $comiteTesorero, $facturaMonitor2, $db) {
+        $respuesta = $apiFacturas($comiteTesorero, 'estado', ['id' => (string) $facturaMonitor2, 'estado' => 'revisada']);
         $factura = $db->query('SELECT f.estado, u.email, f.estado_cambiado_en FROM facturas f
             LEFT JOIN usuarios u ON u.id = f.estado_cambiado_por WHERE f.id = ' . $facturaMonitor2)->fetch();
         return esperar($respuesta, 200) === true && $factura['estado'] === 'revisada'
-            && $factura['email'] === 'tutortesorero' . DOMINIO_PRUEBAS && $factura['estado_cambiado_en'] !== null
+            && $factura['email'] === 'comitetesorero' . DOMINIO_PRUEBAS && $factura['estado_cambiado_en'] !== null
             ?: json_encode($factura);
     });
     prueba('ROL-06', 'La factura nueva de un monitor es suya y queda pendiente', function () use ($apiFacturas, $scouter, $db, $scouterId, $monitor2Id, $camposFactura, $conImagen) {
@@ -1192,9 +1192,9 @@ try {
             && $factura['estado'] === 'pendiente' && $factura['imagen_factura'] !== null
             ?: json_encode($factura ?: $respuesta['texto']);
     });
-    prueba('ROL-07', 'Unión de permisos: tutor con tesorería ve todas las facturas pero no sube fotos', function () use ($idsFacturas, $tutorTesorero, $facturaMonitor2, $subir, $eventoTropa, $imagen) {
-        $ve = in_array($facturaMonitor2, $idsFacturas($tutorTesorero), true);
-        $fotos = $subir($tutorTesorero, $eventoTropa, $imagen, 'x.png')['codigo'];
+    prueba('ROL-07', 'Unión de permisos: comité con tesorería ve todas las facturas pero no sube fotos', function () use ($idsFacturas, $comiteTesorero, $facturaMonitor2, $subir, $eventoTropa, $imagen) {
+        $ve = in_array($facturaMonitor2, $idsFacturas($comiteTesorero), true);
+        $fotos = $subir($comiteTesorero, $eventoTropa, $imagen, 'x.png')['codigo'];
         return $ve && $fotos === 403 ?: "ve facturas: " . var_export($ve, true) . ", subir fotos: {$fotos}";
     });
     $altaUsuario = fn(array $roles, string $email) => $admin->post('/api/superapi.php?ruta=crear', [
@@ -1211,6 +1211,71 @@ try {
         $roles = $db->query("SELECT ur.codigo_rol FROM usuarios_roles ur JOIN usuarios u ON u.id = ur.id_usuario
                              WHERE u.email = 'doscargos" . DOMINIO_PRUEBAS . "' ORDER BY ur.codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
         return esperar($respuesta, 200) === true && $roles === ['scouter', 'tesoreria'] ?: implode(',', $roles) . ' ' . $respuesta['texto'];
+    });
+    // E-42: cargo básico «comité».
+    prueba('COM-01', 'Un tutor con un cargo adicional → 400, al crearlo y al editarlo', function () use ($altaUsuario, $admin, $db, $tutorId) {
+        $alta = $altaUsuario(['tutor', 'tesoreria'], 'tutorcontesoreria');
+        $editar = $admin->post('/api/superapi.php?ruta=editar', [
+            'tabla' => 'usuarios', 'id' => (string) $tutorId,
+            'datos' => json_encode([
+                'nombre' => 'tutor', 'apellidos' => 'Prueba', 'email' => 'tutor' . DOMINIO_PRUEBAS,
+                'telefono' => '699000003', 'contraseña' => '', 'roles' => ['tutor', 'tesoreria'],
+            ]),
+        ]);
+        $roles = $db->query('SELECT codigo_rol FROM usuarios_roles WHERE id_usuario = ' . $tutorId)->fetchAll(PDO::FETCH_COLUMN);
+        return esperar($alta, 400) === true && esperar($editar, 400) === true && $roles === ['tutor']
+            && ($alta['json']['error'] ?? '') === texto('errores.cargos.tutor_sin_adicionales')
+            ?: "alta {$alta['codigo']}, editar {$editar['codigo']}, cargos " . implode(',', $roles) . ' ' . $alta['texto'];
+    });
+    prueba('COM-02', 'Alta de un usuario de comité con tesorería guarda los dos cargos', function () use ($altaUsuario, $db) {
+        $respuesta = $altaUsuario(['comite', 'tesoreria'], 'comitealta');
+        $roles = $db->query("SELECT ur.codigo_rol FROM usuarios_roles ur JOIN usuarios u ON u.id = ur.id_usuario
+                             WHERE u.email = 'comitealta" . DOMINIO_PRUEBAS . "' ORDER BY ur.codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
+        return esperar($respuesta, 200) === true && $roles === ['comite', 'tesoreria'] ?: implode(',', $roles) . ' ' . $respuesta['texto'];
+    });
+    prueba('COM-03', 'Comité sin cargos adicionales tiene los mismos permisos que un tutor y no ve las facturas', function () use ($base, $db, $tutor, $idsFacturas, $facturaMonitor2) {
+        crearUsuario($db, 'comite', 'comite', '699000020');
+        $comite = new ClienteHttp($base);
+        $comite->iniciarSesion('comite' . DOMINIO_PRUEBAS);
+        $permisos = fn(ClienteHttp $cliente) => (function (array $lista) { sort($lista); return $lista; })(
+            $cliente->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['permisos'] ?? []);
+        $delComite = $permisos($comite);
+        $delTutor = $permisos($tutor);
+        $facturas = in_array($facturaMonitor2, $idsFacturas($comite), true);
+        return $delComite && $delComite === $delTutor && !$facturas
+            ?: 'comité: ' . implode(',', $delComite) . '; tutor: ' . implode(',', $delTutor) . '; ve facturas: ' . var_export($facturas, true);
+    });
+    prueba('COM-04', 'La migración pasa a comité a los tutores con cargo adicional, y se puede repetir', function () use ($db, $raiz) {
+        $conTesoreria = crearUsuario($db, 'migraciontesorero', ['tutor', 'tesoreria'], '699000021');
+        $soloTutor = crearUsuario($db, 'migraciontutor', 'tutor', '699000022');
+        $sql = preg_replace('/^\s*--.*$/m', '', file_get_contents($raiz . '/server/data/migraciones/2026-12-cargo-comite.sql'));
+        foreach ([1, 2] as $vuelta) {
+            foreach (array_filter(array_map('trim', explode(';', $sql))) as $sentencia) {
+                $db->exec($sentencia);
+            }
+        }
+        $cargos = fn(int $id) => $db->query("SELECT codigo_rol FROM usuarios_roles WHERE id_usuario = {$id} ORDER BY codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
+        $permisosComite = $db->query("SELECT codigo_permiso FROM roles_permisos WHERE codigo_rol = 'comite' ORDER BY codigo_permiso")->fetchAll(PDO::FETCH_COLUMN);
+        $permisosTutor = $db->query("SELECT codigo_permiso FROM roles_permisos WHERE codigo_rol = 'tutor' ORDER BY codigo_permiso")->fetchAll(PDO::FETCH_COLUMN);
+        return $cargos($conTesoreria) === ['comite', 'tesoreria'] && $cargos($soloTutor) === ['tutor'] && $permisosComite === $permisosTutor
+            ?: 'con tesorería: ' . implode(',', $cargos($conTesoreria)) . '; solo tutor: ' . implode(',', $cargos($soloTutor))
+                . '; permisos comité: ' . implode(',', $permisosComite);
+    });
+    prueba('COM-05', 'Datos vencidos: se ofrece borrar al comité sin cargos adicionales, no al que lleva tesorería', function () use ($admin, $db) {
+        $comiteSolo = crearUsuario($db, 'comitevencido', 'comite', '699000023');
+        $comiteTesorero = crearUsuario($db, 'comitevencidotesorero', ['comite', 'tesoreria'], '699000024');
+        $vencido = date('Y-m-d', strtotime('-10 years'));
+        $educandos = [crearEducando($db, '99999980K', $vencido, $comiteSolo), crearEducando($db, '99999981K', $vencido, $comiteTesorero)];
+        try {
+            $datos = $admin->get('/api/superapi.php?ruta=conservacion')['json'] ?? [];
+            $ofrecidos = array_map('intval', array_column($datos['tutores_sin_educandos'] ?? [], 'id'));
+            return in_array($comiteSolo, $ofrecidos, true) && !in_array($comiteTesorero, $ofrecidos, true)
+                ?: 'ofrecidos: ' . implode(', ', $ofrecidos);
+        } finally {
+            foreach ($educandos as $id) {
+                $db->exec('DELETE FROM educandos WHERE id = ' . $id);
+            }
+        }
     });
     prueba('ROL-11', 'Un monitor no puede ver ni editar los cargos → 403', function () use ($scouter) {
         $ver = $scouter->get('/api/superapi.php?ruta=roles')['codigo'];
@@ -1340,8 +1405,8 @@ try {
     });
 
     echo "\nDocumentación de inscripción (E-14)\n";
-    $tutorTesoreroId = (int) $db->query("SELECT id FROM usuarios WHERE email = 'tutortesorero" . DOMINIO_PRUEBAS . "'")->fetchColumn();
-    $educandoAjenoId = crearEducando($db, '99999995Z', null, $tutorTesoreroId);
+    $comiteTesoreroId = (int) $db->query("SELECT id FROM usuarios WHERE email = 'comitetesorero" . DOMINIO_PRUEBAS . "'")->fetchColumn();
+    $educandoAjenoId = crearEducando($db, '99999995Z', null, $comiteTesoreroId);
     $documentosApi = fn(ClienteHttp $cliente, string $accion, array $campos) =>
         $cliente->post('/api/documentos.php?accion=' . $accion, $campos);
     $entregar = fn(ClienteHttp $cliente, int $educando, string $archivo = '', string $codigo = 'prueba_doc') => $documentosApi($cliente, 'subir', [
@@ -2371,16 +2436,16 @@ try {
         return $tutor && $tutor['telefono'] === '699000003' ?: json_encode($educando['relacionados'] ?? null);
     });
     $facturaTesoreria = crearFactura($db, $monitor2Id, 'Prueba E-32 tesorería');
-    prueba('PRM-07', 'Tesorería edita la factura de otro; un monitor no (403)', function () use ($apiFacturas, $tutorTesorero, $scouter, $facturaTesoreria, $camposFactura, $estadoFactura) {
+    prueba('PRM-07', 'Tesorería edita la factura de otro; un monitor no (403)', function () use ($apiFacturas, $comiteTesorero, $scouter, $facturaTesoreria, $camposFactura, $estadoFactura) {
         $monitor = $apiFacturas($scouter, 'editar', $camposFactura('Prueba E-32 por el monitor', ['id' => (string) $facturaTesoreria]))['codigo'];
-        $tesoreria = $apiFacturas($tutorTesorero, 'editar', $camposFactura('Prueba E-32 por tesorería', ['id' => (string) $facturaTesoreria]));
+        $tesoreria = $apiFacturas($comiteTesorero, 'editar', $camposFactura('Prueba E-32 por tesorería', ['id' => (string) $facturaTesoreria]));
         $factura = $estadoFactura($facturaTesoreria);
         return $monitor === 403 && esperar($tesoreria, 200) === true && $factura['concepto'] === 'Prueba E-32 por tesorería'
             ?: json_encode([$monitor, $tesoreria['texto'], $factura]);
     });
-    prueba('PRM-08', 'Un tutor con tesorería no crea facturas a su nombre (400), sí para un monitor', function () use ($apiFacturas, $tutorTesorero, $camposFactura, $conImagen, $monitor2Id, $db) {
-        $propia = $apiFacturas($tutorTesorero, 'crear', $conImagen($camposFactura('Prueba E-32 a su nombre')))['codigo'];
-        $ajena = $apiFacturas($tutorTesorero, 'crear', $conImagen($camposFactura('Prueba E-32 para un monitor', ['responsable_id' => (string) $monitor2Id])));
+    prueba('PRM-08', 'Un comité con tesorería no crea facturas a su nombre (400), sí para un monitor', function () use ($apiFacturas, $comiteTesorero, $camposFactura, $conImagen, $monitor2Id, $db) {
+        $propia = $apiFacturas($comiteTesorero, 'crear', $conImagen($camposFactura('Prueba E-32 a su nombre')))['codigo'];
+        $ajena = $apiFacturas($comiteTesorero, 'crear', $conImagen($camposFactura('Prueba E-32 para un monitor', ['responsable_id' => (string) $monitor2Id])));
         $responsable = $db->query("SELECT responsable_id FROM facturas WHERE concepto = 'Prueba E-32 para un monitor'")->fetchColumn();
         return $propia === 400 && esperar($ajena, 200) === true && (int) $responsable === $monitor2Id
             ?: json_encode([$propia, $ajena['texto'], $responsable]);

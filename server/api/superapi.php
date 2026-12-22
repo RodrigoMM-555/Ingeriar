@@ -1092,8 +1092,9 @@ switch ($ruta) {
         $idsVencidos = array_keys($vencidos);
 
         // Tutores cuyos educandos están todos vencidos: se quedarían sin ninguno.
-        // Solo se ofrecen los que no tienen ningún otro cargo (un tutor que además
-        // lleva un cargo del comité sigue haciendo falta).
+        // Solo se ofrecen los que no tienen ningún otro cargo: tutores y, desde E-42,
+        // comité sin cargos adicionales (quien lleva tesorería, por ejemplo, sigue
+        // haciendo falta).
         $tutoresSinEducandos = [];
         if ($idsVencidos) {
             $marcas = implode(',', array_fill(0, count($idsVencidos), '?'));
@@ -1101,9 +1102,9 @@ switch ($ruta) {
                 "SELECT u.id, u.nombre, u.apellidos, u.email
                  FROM usuarios u
                  WHERE EXISTS (SELECT 1 FROM usuarios_roles ur
-                               WHERE ur.id_usuario = u.id AND ur.codigo_rol = 'tutor')
+                               WHERE ur.id_usuario = u.id AND ur.codigo_rol IN ('tutor', 'comite'))
                    AND NOT EXISTS (SELECT 1 FROM usuarios_roles ur
-                                   WHERE ur.id_usuario = u.id AND ur.codigo_rol <> 'tutor')
+                                   WHERE ur.id_usuario = u.id AND ur.codigo_rol NOT IN ('tutor', 'comite'))
                    AND EXISTS (SELECT 1 FROM usuarios_educandos ue
                                WHERE ue.id_usuario = u.id AND ue.id_educando IN ({$marcas}))
                    AND NOT EXISTS (SELECT 1 FROM usuarios_educandos ue
@@ -1159,7 +1160,7 @@ switch ($ruta) {
                 "DELETE FROM usuarios WHERE id = ?
                  AND NOT EXISTS (SELECT 1 FROM usuarios_educandos WHERE id_usuario = ?)
                  AND NOT EXISTS (SELECT 1 FROM usuarios_roles
-                                 WHERE id_usuario = usuarios.id AND codigo_rol <> 'tutor')"
+                                 WHERE id_usuario = usuarios.id AND codigo_rol NOT IN ('tutor', 'comite'))"
             );
             foreach ($borrarTutores as $tutorId) {
                 $borrarTutor->execute([$tutorId, $tutorId]);

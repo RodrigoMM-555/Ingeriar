@@ -103,10 +103,15 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ROL-04 | Un monitor edita su factura pendiente pero no cambia estados (403) | RF-05, RNF-03 | Superada | 2026-11-17 |
 | ROL-05 | Tesorería cambia el estado de una factura ajena y queda registrado quién | RF-05 | Superada | 2026-11-17 |
 | ROL-06 | La factura nueva de un monitor es suya y queda pendiente | RF-05 | Superada | 2026-11-17 |
-| ROL-07 | Unión de permisos: tutor con tesorería ve todas las facturas pero no sube fotos | RF-01 | Superada | 2026-11-17 |
+| ROL-07 | Unión de permisos: comité con tesorería (E-42; antes, tutor) ve todas las facturas pero no sube fotos | RF-01 | Superada | 2026-11-17 |
 | ROL-08 | Un usuario no puede tener dos cargos básicos → 400 | RF-01 | Superada | 2026-11-17 |
 | ROL-09 | Un usuario sin cargo básico → 400 | RF-01 | Superada | 2026-11-17 |
 | ROL-10 | Alta con cargo básico y adicional guarda los dos | RF-01 | Superada | 2026-11-17 |
+| COM-01 | Un tutor con un cargo adicional → 400, al crearlo y al editarlo (E-42) | RF-01, RNF-03 | Superada | 2026-12-22 |
+| COM-02 | Alta de un usuario de comité con tesorería guarda los dos cargos | RF-01 | Superada | 2026-12-22 |
+| COM-03 | Comité sin cargos adicionales tiene los mismos permisos que un tutor y no ve las facturas | RF-01, RNF-03 | Superada | 2026-12-22 |
+| COM-04 | La migración pasa a comité a los tutores con cargo adicional, y se puede repetir | RF-01 | Superada | 2026-12-22 |
+| COM-05 | Datos vencidos: se ofrece borrar al comité sin cargos adicionales, no al que lleva tesorería | RNF-03 | Superada | 2026-12-22 |
 | ROL-11 | Un monitor no puede ver ni editar los cargos → 403 | RF-01, RNF-03 | Superada | 2026-11-17 |
 | ROL-12 | Los permisos del administrador no se pueden cambiar → 400 | RNF-03 | Superada | 2026-11-17 |
 | ROL-13 | Un cargo básico no se puede desactivar → 400 | RNF-03 | Superada | 2026-11-17 |
@@ -241,7 +246,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | PRM-05 | El monitor solo recibe de la lista de usuarios a los posibles responsables, sin email ni teléfono | RF-01, RNF-03 | Superada | 2026-12-17 |
 | PRM-06 | En educandos, el monitor recibe el email y el teléfono de los relacionados | RF-02 | Superada | 2026-12-17 |
 | PRM-07 | Tesorería edita la factura de otro; un monitor no (403) | RF-05, RNF-03 | Superada | 2026-12-17 |
-| PRM-08 | Un tutor con tesorería no crea facturas a su nombre (400), sí para un monitor | RF-05 | Superada | 2026-12-17 |
+| PRM-08 | Un comité con tesorería (E-42; antes, tutor) no crea facturas a su nombre (400), sí para un monitor | RF-05 | Superada | 2026-12-17 |
 | PRM-09 | Al borrar un usuario sus facturas se quedan, con su nombre, y las gestiona tesorería | RF-01, RF-05 | Superada | 2026-12-17 |
 | PRM-10 | Nadie edita una factura revisada (403), ni tesorería; tesorería la devuelve a pendiente y entonces sí | RF-05, RNF-03 | Superada | 2026-12-17 |
 | PRM-11 | A una factura de un usuario borrado no se le cambia el responsable (400) | RF-05 | Superada | 2026-12-17 |
@@ -305,6 +310,13 @@ ejecución dio 258 de 259: AVI-05 encontró que `mb_strlen()` no existe sin `mbs
 se cambió por `iconv_strlen()`. El *service worker*, la cola sin conexión, el aviso de conexión, compartir, el mapa y la
 pantalla de avisos se probaron además en Chromium sin interfaz por el protocolo de depuración, apagando el servidor
 para simular la falta de conexión.
+
+Resultado: 276 de 276 superadas el 2026-12-22 con COM-01 a COM-05 (cargo comité, E-42), a la primera, contra una base
+de pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-cargo-comite.sql` aplicada dos veces. La
+migración se probó además sobre el esquema anterior a E-42, con un tutor con tesorería y un permiso añadido a mano al
+tutor: el tutor pasa a comité con su tesorería, el monitor con tesorería no cambia y comité recibe los mismos permisos.
+Instalador: 8 de 8. Credenciales: 8 de 8. El formulario de usuario se probó en Chromium: al marcar «Tutor» se desmarca y
+desactiva tesorería y sale la nota; con comité o monitor se puede marcar.
 
 Resultado: 271 de 271 superadas el 2026-12-22 con IDI-04 a IDI-08 y PSH-07 (idiomas, E-36 parte 2), contra una base de
 pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-idioma-usuarios.sql` aplicada dos veces. IDI-05
@@ -614,3 +626,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-137 | Administrador | Configuración → identidad del grupo → «Idioma por defecto» → Valencià; un usuario sin idioma elegido entra en un navegador nuevo | Ve la pantalla de acceso y la aplicación en valenciano; la política de privacidad se redacta en valenciano | RF-07, RNF-06 | Pendiente | |
 | MAN-138 | Cualquiera | Móvil (E-25): Más → Configuración → idioma inglés; recorrer Inicio, Agenda, Educandos y Más | Todo sale en inglés y nada se sale de la pantalla con los textos más largos | RNF-06, RNF-02 | Pendiente | |
 | MAN-139 | Revisor | Leer `va.json` y `en.json`, sobre todo los términos scouts del glosario de E-36 | Los textos son correctos y usan el glosario aprobado | RNF-06 | Pendiente | |
+| MAN-140 | Administrador | Usuarios → nuevo: marcar «Tutor» y después «Comité» | Con «Tutor», «Tesorería» se desmarca, no se puede marcar y sale la nota; con «Comité» se puede marcar y el usuario se guarda con los dos cargos | RF-01 | Pendiente | |
+| MAN-141 | Comité con tesorería | Entrar con el usuario 7 de los datos de ejemplo | Ve a sus educandos y sus pendientes como un tutor, y además las facturas de todos | RF-01, RF-05 | Pendiente | |
