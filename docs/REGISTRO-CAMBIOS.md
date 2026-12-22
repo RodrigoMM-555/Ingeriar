@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-27 · Revisión de la accesibilidad vista por vista
-- Rama / commit: `feat/E-27-revision-vistas` (commits `6b2acff`, `ec8f5b2`, `b57ab03`, `d6f74fd` y el de documentación).
+- Rama / commit: `feat/E-27-revision-vistas`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Revisión automática de 72 vistas (administrador, monitor, tutor, acceso y álbum; escritorio y móvil; claro y
     oscuro) con un script de Chrome sin interfaz: contraste del texto, borde de los campos, foco con teclado, puntero

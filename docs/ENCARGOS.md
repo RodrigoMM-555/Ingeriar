@@ -631,7 +631,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     casillas.
   - C: con el dedo, casillas de 24 px con su etiqueta de 40 px; en los permisos de los cargos, toda la celda.
   - Antes, a petición del usuario: enlaces del álbum y de la política uno al lado del otro en la pantalla de acceso.
-- Estado: hecho (rama `feat/E-27-revision-vistas`)
+- Estado: fusionado en `main` el 2026-12-22 (revisión vista por vista; queda el visto bueno del usuario a los botones)
 
 ## E-28 · Circulares de evento prerrellenadas
 - Requisitos: RF-04, RF-03, RNF-03. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RF-04, que ya
