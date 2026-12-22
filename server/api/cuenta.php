@@ -1,0 +1,72 @@
+<?php
+
+// Cuenta del usuario de la sesión (E-52). Rutas (?accion=):
+//   estado              GET   si la contraseña es provisional y la longitud mínima
+//   cambiar_contrasena  POST  {actual, nueva, repetida}
+//
+// El usuario sale siempre de la sesión, nunca de la petición: nadie cambia la contraseña de
+// otro por aquí (eso es la tabla de usuarios, con usuarios.gestionar). Estas rutas se pueden
+// usar con la contraseña provisional y con la política de privacidad sin aceptar.
+
+require_once __DIR__ . '/../data/database.php';
+require_once __DIR__ . '/comun.php';
+require_once __DIR__ . '/../auth/permisos.php';
+require_once __DIR__ . '/../auth/contrasenas.php';
+require_once __DIR__ . '/../auth/registro.php';
+require_once __DIR__ . '/../dominio/ContrasenaUsuario.php';
+
+try {
+    $db = obtenerConexion();
+    $usuario = exigirUsuario($db, false, false);
+    $accion = $_GET['accion'] ?? '';
+
+    switch ($accion) {
+        case 'estado':
+            responder([
+                'provisional' => ContrasenaUsuario::estado($db, (int) $usuario['id'])['provisional'],
+                'longitud_minima' => longitudMinimaContrasena(),
+            ]);
+
+        case 'cambiar_contrasena':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
+            }
+            $datos = json_decode((string) file_get_contents('php://input'), true);
+            $datos = is_array($datos) ? $datos : [];
+            $actual = (string) ($datos['actual'] ?? '');
+            $nueva = (string) ($datos['nueva'] ?? '');
+            $repetida = (string) ($datos['repetida'] ?? '');
+            if ($actual === '' || $nueva === '' || $repetida === '') {
+                responder(['error' => texto('errores.cuenta.obligatorios')], 400);
+            }
+            $guardada = $db->prepare('SELECT `contraseña` FROM usuarios WHERE id = ?');
+            $guardada->execute([(int) $usuario['id']]);
+            // 400 y no 401: un 401 haría que el cliente diera la sesión por cerrada.
+            if (!verificarContrasena($actual, (string) $guardada->fetchColumn())) {
+                responder(['error' => texto('errores.cuenta.actual_incorrecta')], 400);
+            }
+            if ($nueva !== $repetida) {
+                responder(['error' => texto('errores.cuenta.no_coinciden')], 400);
+            }
+            $errorContrasena = validarContrasena($nueva);
+            if ($errorContrasena !== null) {
+                responder(['error' => $errorContrasena], 400);
+            }
+            if ($nueva === $actual) {
+                responder(['error' => texto('errores.cuenta.igual_que_actual')], 400);
+            }
+            ContrasenaUsuario::cambiarPropia($db, (int) $usuario['id'], $nueva);
+            // Las demás sesiones del usuario se cierran (empezaron antes del cambio); esta se
+            // renueva y sigue abierta.
+            session_regenerate_id(true);
+            $_SESSION['inicio'] = time();
+            registrarAcceso($db, $usuario, 'cambiar_contrasena', 'cuenta', null, 'propia');
+            responder(['ok' => true]);
+
+        default:
+            responder(['error' => texto('errores.comun.accion_no_valida')], 400);
+    }
+} catch (PDOException $error) {
+    error_log('Ingeriar: cuenta: ' . $error->getMessage());
+    responder(['error' => texto('errores.cuenta.base_datos')], 500);
+}

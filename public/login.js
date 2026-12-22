@@ -1,9 +1,13 @@
 // E-36: textos de la pantalla de acceso. El aviso de sesión caducada espera a los textos.
 idioma.cargar().catch(() => {}).then(() => {
-    // Vuelta desde la aplicación tras cerrar la sesión por inactividad (E-18).
-    if (new URLSearchParams(window.location.search).has("caducada")) {
+    // Vuelta desde la aplicación tras cerrar la sesión por inactividad (E-18) o porque la
+    // contraseña ha cambiado en otra sesión (E-52).
+    const parametros = new URLSearchParams(window.location.search);
+    const motivo = parametros.has("caducada") ? "login.sesion_caducada"
+        : parametros.has("contrasena") ? "login.contrasena_cambiada" : null;
+    if (motivo) {
         const aviso = document.querySelector("#error-login");
-        aviso.textContent = idioma.texto("login.sesion_caducada");
+        aviso.textContent = idioma.texto(motivo);
         aviso.hidden = false;
     }
 });
@@ -33,7 +37,8 @@ document.querySelector("#formulario-login").addEventListener("submit", (evento) 
         if (!respuesta.ok || datos.error) {
             throw new Error(datos.error || idioma.texto("login.error"));
         }
-        window.location.href = "index.html";
+        // E-52: con una contraseña provisional, primero hay que cambiarla.
+        window.location.href = datos.contrasena_provisional ? "contrasena.html" : "index.html";
     })).catch((fallo) => {
         error.textContent = fallo.message;
         error.hidden = false;

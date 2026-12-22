@@ -824,6 +824,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - El idioma se elige en Configuración (decisión del usuario, 2026-12-14), en un apartado nuevo «Mis preferencias» que
     ven **todos los usuarios**, tutores incluidos. Hoy el botón «Configuración» solo aparece con `configuracion.gestionar`:
     pasa a verse siempre, y los apartados actuales siguen exigiendo sus permisos, en el cliente y en el servidor.
+    (2026-12-22: E-52 ya ha creado «Mis preferencias», con el cambio de contraseña, y el botón se ve siempre. Aquí solo
+    queda añadir el idioma a ese apartado.)
   - La elección se guarda en la cuenta del usuario (columna nueva en `usuarios`, con su migración). Cada usuario cambia solo
     la suya: el servidor toma el usuario de la sesión, nunca de la petición.
   - El administrador elige además el idioma por defecto del grupo, para quien no haya elegido ninguno. La pantalla de
@@ -1213,10 +1215,17 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     `cambiar_contrasena`, recurso `cuenta`, quién, cuándo e IP), tanto si lo hace el propio usuario como si es el
     administrador. La contraseña no se guarda nunca. Como la política de privacidad describe lo que guarda ese
     registro, hay que ampliar el texto y publicar una versión nueva (E-37).
+- Hecho (2026-12-22): tabla `usuarios_contrasena` en lugar de columnas en `usuarios` (aprobado por el usuario): la tabla
+  de usuarios es genérica y unas columnas nuevas saldrían en su formulario, su lista y las exportaciones. Sin fila = la
+  contraseña no es provisional, así que los usuarios que ya existen (y los que crean las pruebas directamente en la base)
+  no cambian nada. Ruta nueva `api/cuenta.php`, pantalla `contrasena.html` y «Mis preferencias» en Configuración. Los
+  scripts de ejemplo quitan la marca a sus cuentas al entrar. El texto de la política ya cita los cambios de contraseña,
+  pero la versión nueva la publica el administrador desde Configuración. Pruebas CTR-01 a CTR-12 y MAN-119 a MAN-122.
 - Aceptación: un usuario recién creado entra, solo puede ir a la pantalla de cambio y, si llama a otra API, recibe 403;
   tras cambiarla usa la aplicación con normalidad; si el administrador le pone otra, se le vuelve a pedir; cambiar la
   propia exige la actual correcta; nadie puede cambiar la de otro sin `usuarios.gestionar`; pruebas automáticas nuevas.
-- Estado: propuesto (no iniciado)
+- Estado: hecho (rama `feat/E-52-cambio-contrasena`, sin fusionar). Migración `2026-12-cambio-contrasena.sql`, ya aplicada en
+  la base local (pedido del usuario). Falta la prueba manual (MAN-119 a MAN-122).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

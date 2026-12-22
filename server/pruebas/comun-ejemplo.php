@@ -10,6 +10,8 @@ if (PHP_SAPI !== 'cli') {
     exit('Este script solo se ejecuta desde la línea de comandos.');
 }
 
+require_once __DIR__ . '/../data/database.php';
+
 // ---------- Cliente HTTP con su propia sesión ----------
 
 class Cliente
@@ -69,7 +71,16 @@ class Cliente
 
     public function entrar(string $correo, string $contrasena): self
     {
-        $this->json('/api/login.php', ['email' => $correo, 'contrasena' => $contrasena]);
+        $login = $this->json('/api/login.php', ['email' => $correo, 'contrasena' => $contrasena]);
+        // E-52: las cuentas que se crean por la API nacen con la contraseña provisional. Las de
+        // ejemplo no tienen que cambiarla: se quita la marca en la base de datos (la misma de
+        // database.php, como reiniciar-ejemplo.php). Se borra la fila en lugar de marcarla como
+        // definitiva para no cerrar la sesión que se acaba de abrir.
+        if ($login['contrasena_provisional'] ?? false) {
+            obtenerConexion()->prepare(
+                'DELETE c FROM usuarios_contrasena c JOIN usuarios u ON u.id = c.id_usuario WHERE u.email = ?'
+            )->execute([$correo]);
+        }
         // E-37: si hay una política publicada, la cuenta de ejemplo la acepta al entrar.
         $privacidad = $this->get('/api/privacidad.php?accion=ver');
         if ($privacidad['pendiente'] ?? false) {

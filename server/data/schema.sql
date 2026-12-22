@@ -414,6 +414,17 @@ CREATE TABLE IF NOT EXISTS politicas_aceptaciones (
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- E-52: contraseña provisional (la puso el administrador) y fecha del último cambio, que
+-- cierra las sesiones anteriores. Aparte de usuarios para que no salga en su formulario ni en
+-- las exportaciones. Sin fila = contraseña definitiva.
+CREATE TABLE IF NOT EXISTS usuarios_contrasena (
+    id_usuario INT UNSIGNED PRIMARY KEY,
+    provisional BOOLEAN NOT NULL DEFAULT FALSE,
+    cambiada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 INSERT IGNORE INTO documentos_base
     (codigo, nombre, tipo, archivo_plantilla, obligatorio, activo, orden)
 VALUES

@@ -263,8 +263,25 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | EBJ-04 | El permiso educandos.borrar ya no existe | RNF-03 | Superada | 2026-12-21 |
 | EBJ-05 | Las fichas sin educando salen en la ronda de su archivo más reciente; las de un educando existente, en ninguna | RF-04, RNF-03 | Superada | 2026-12-21 |
 | EBJ-06 | Al borrar la ronda se borran sus fichas sin educando y no las demás; en el registro no queda el nombre | RF-04, RNF-03 | Superada | 2026-12-21 |
+| CTR-01 | Una cuenta que crea el administrador entra con la contraseña provisional y no puede hacer nada más → 403 | RF-01, RNF-03 | Superada | 2026-12-22 |
+| CTR-02 | Con la contraseña provisional se puede consultar el estado de la cuenta | RF-01 | Superada | 2026-12-22 |
+| CTR-03 | Con la contraseña actual mal no se cambia → 400 | RNF-03 | Superada | 2026-12-22 |
+| CTR-04 | Si las dos nuevas no coinciden no se cambia → 400 | RNF-03 | Superada | 2026-12-22 |
+| CTR-05 | La nueva no puede ser igual que la actual → 400 | RNF-03 | Superada | 2026-12-22 |
+| CTR-06 | La nueva tiene que cumplir la política de contraseñas → 400 | RNF-03 | Superada | 2026-12-22 |
+| CTR-07 | Tras cambiarla se usa la aplicación, la otra sesión abierta se cierra (401) y queda en el registro | RF-01, RNF-03 | Superada | 2026-12-22 |
+| CTR-08 | Si el administrador le pone otra, se cierra su sesión y al entrar se le vuelve a pedir el cambio | RF-01, RNF-03 | Superada | 2026-12-22 |
+| CTR-09 | Sin sesión no se puede cambiar ninguna contraseña → 401 | RNF-03 | Superada | 2026-12-22 |
+| CTR-10 | Un id en la petición no sirve para cambiar la contraseña de otro: solo cambia la propia | RNF-03 | Superada | 2026-12-22 |
+| CTR-11 | Un tutor abre «Mis preferencias» (lee la configuración) pero no puede guardar la del grupo → 403 | RF-07, RNF-03 | Superada | 2026-12-22 |
+| CTR-12 | El administrador que cambia la suya desde la tabla de usuarios sigue con su sesión y no queda provisional | RF-01 | Superada | 2026-12-22 |
 
-Resultado: 239 de 239 superadas el 2026-12-22 con INV-16 a INV-21 (marcas de recogida de las listas, E-51), contra una base de
+Resultado: 251 de 251 superadas el 2026-12-22 con CTR-01 a CTR-12 (cambio de contraseña, E-52), contra una base de pruebas
+recién creada con `schema.sql` y `demo.sql`. La migración `2026-12-cambio-contrasena.sql` se aplicó dos veces sobre esa base
+y una vez sobre el esquema anterior a E-52. Instalador: 7 de 7 (el modelo incluye la tabla nueva). Copias: 8 de 8.
+Credenciales: 6 de 6. `reiniciar-ejemplo.php` crea sus 30 cuentas sin ninguna contraseña provisional.
+
+Resultado anterior: 239 de 239 superadas el 2026-12-22 con INV-16 a INV-21 (marcas de recogida de las listas, E-51), contra una base de
 pruebas recién creada. Instalador: 7 de 7. Copias: 8 de 8.
 
 Resultado anterior: 233 de 233 superadas el 2026-12-21 con EBJ-01 a EBJ-06 (baja de educandos, E-38) y ROL-18 y PED-11 adaptadas, contra una base
@@ -523,3 +540,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-116 | Monitor | En el móvil: Inventario → Listas de material → una lista; «Editar lista», añadir algo que no está en el inventario y cambiar una cantidad; volver con Atrás sin guardar; «Guardar»; abrir una plantilla y «Usar para una salida»; «+ Nueva lista» | La lista sale agrupada por ubicación con su cantidad y, al final, lo que hay que comprar; al volver sin guardar aparece «Esta lista tiene cambios sin guardar» con Guardar y Descartar; al guardar se ve en el escritorio; la plantilla crea una lista nueva | RF-06, RNF-02 | Pendiente | |
 | MAN-117 | Dos monitores | Los dos abren la misma lista de una salida, uno en el móvil y otro en la web; cada uno marca algo; el del móvil sale a otra aplicación y vuelve; desmarcar algo; abrir una plantilla | Cada marca se guarda al momento y sale tachada con «por» quién; el otro la ve al volver a entrar o al volver a la aplicación; arriba se ve «Recogido N de M» y también en la lista; la plantilla no tiene casillas; con cambios sin guardar no se puede marcar | RF-06, RNF-02 | Pendiente | |
 | MAN-118 | Monitor | En el móvil: una lista con marcas → «Imprimir o guardar en PDF»; «Guardar como plantilla»; en la web, imprimir la misma lista | En el móvil se abre el documento en una pestaña y se pide imprimir; lo ya cogido sale con ☑ y lo demás con ☐; la plantilla nueva sale sin marcas | RF-06, RNF-02 | Pendiente | |
+| MAN-119 | Administrador y usuario nuevo | El administrador crea un usuario en la tabla de usuarios; ese usuario entra con la contraseña que le han puesto; prueba con la actual mal, con dos nuevas distintas y con una nueva igual a la actual; después la cambia bien | Al entrar va directamente a «Cambiar la contraseña», con la explicación de que la puso la administración y solo «Salir»; cada error sale en rojo debajo de los campos; al cambiarla entra en la aplicación (o en la política de privacidad, si falta aceptarla) | RF-01, RNF-03 | Pendiente | |
+| MAN-120 | Cualquiera | Con dos sesiones abiertas (por ejemplo, el móvil y la web), Configuración → «Mis preferencias» → cambiar la contraseña en una; usar la otra | En la primera sale «Contraseña cambiada» y sigue dentro; la otra vuelve al acceso con el aviso «La contraseña de tu cuenta ha cambiado» | RF-01, RNF-03 | Pendiente | |
+| MAN-121 | Tutor | Menú de tres rayas → Configuración, en la web y en el móvil | Solo aparece «Mis preferencias» con el cambio de contraseña; ningún apartado del grupo | RF-07, RNF-03 | Pendiente | |
+| MAN-122 | Administrador | Menú de tres rayas → Configuración | «Mis preferencias» va primero y debajo siguen todos los apartados de siempre; los tres campos de la contraseña están alineados en la misma fila | RF-07, RNF-06 | Pendiente | |

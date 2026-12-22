@@ -2819,6 +2819,40 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     text-align:center;
 }
 
+/* ==================== CAMBIO DE CONTRASEÑA (E-52) ==================== */
+
+/* Pantalla obligatoria (contrasena.html): la caja del acceso, algo más ancha para el texto */
+.pagina-contrasena .formulario-login{
+    width:min(420px, calc(100% - 40px));
+}
+
+/* .boton lleva su propio display y taparía el atributo hidden de «Salir» y «Volver» */
+.pagina-contrasena [hidden]{
+    display:none;
+}
+
+.campos-contrasena{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.campos-contrasena > .campo{
+    margin-bottom:0;
+}
+
+.explicacion-contrasena{
+    margin:0 0 4px;
+    line-height:1.5;
+}
+
+/* Longitud mínima, debajo de los tres campos (en la pantalla y en «Mis preferencias») */
+.ayuda-contrasena{
+    margin:0;
+    color:var(--color_secundario);
+    font-size:13px;
+}
+
 /* Documentación de inscripción (E-14) */
 .bloque-inscripcion{
     margin:12px 0 24px;

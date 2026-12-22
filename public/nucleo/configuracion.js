@@ -101,7 +101,8 @@ class IngeriarConfiguracion {
     }
 
     // E-47: «Configuración» es la primera opción del menú del usuario (antes, un botón ⚙ en la
-    // cabecera). Solo se añade si el usuario tiene el permiso (lo decide codigo.js).
+    // cabecera). E-52: la ven todos, porque tiene «Mis preferencias»; el resto de apartados
+    // solo aparece con configuracion.gestionar.
     crearBoton() {
         const boton = document.createElement("button");
         boton.type = "button";
@@ -135,6 +136,11 @@ class IngeriarConfiguracion {
             let titulo = document.createElement("h2");
             titulo.textContent = idioma.texto("configuracion.titulo");
             seccion.appendChild(titulo);
+            seccion.appendChild(this.crearApartadoPreferencias(configuracion));
+            // Lo demás es la configuración del grupo: el servidor también exige el permiso al guardar.
+            if (!this.utilidades.tienePermiso("configuracion.gestionar")) {
+                return;
+            }
 
             // [apartado, [[campo, tipo], …]]: los textos son configuracion.apartado_<apartado>
             // y configuracion.campo_<campo> en el fichero de idioma.
@@ -255,6 +261,26 @@ class IngeriarConfiguracion {
         contenedor.append(muestra, filas, anadir);
         actualizar();
         return contenedor;
+    }
+
+    // E-52: «Mis preferencias», lo que cada usuario configura de su propia cuenta. Por ahora,
+    // la contraseña; E-36 (parte 2) añadirá aquí el idioma.
+    crearApartadoPreferencias(configuracion) {
+        const caja = this.crearCaja(idioma.texto("configuracion.apartado_preferencias"));
+        const subtitulo = document.createElement("h4");
+        subtitulo.textContent = idioma.texto("configuracion.preferencias_contrasena");
+        const explicacion = document.createElement("p");
+        explicacion.textContent = idioma.texto("contrasena.explicacion");
+        caja.append(subtitulo, explicacion);
+        const cambio = new IngeriarCambioContrasena({
+            utilidades: this.utilidades,
+            prefijo: "preferencias-contrasena"
+        });
+        cambio.crearCampos(caja, Number(configuracion.contrasena_longitud_minima) || 8);
+        caja.appendChild(this.utilidades.crearAccionesGuardar(caja, () => cambio.enviar().then(() => {
+            alert(idioma.texto("contrasena.cambiada"));
+        }), idioma.texto("contrasena.cambiar")));
+        return caja;
     }
 
     crearCaja(texto) {

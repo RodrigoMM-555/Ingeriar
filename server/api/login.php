@@ -66,7 +66,13 @@ borrarRegistroVencido($db);
 
 session_regenerate_id(true);
 $_SESSION['ultima_actividad'] = time();
+// E-52: hora de entrada. Si la contraseña cambia después, esta sesión se cierra.
+$_SESSION['inicio'] = time();
 // Cargos y permisos del usuario (E-13). Se recargan en cada petición posterior.
 $_SESSION['usuario'] = cargarPermisosUsuario($db, (int) $usuario['id']);
 
-responderLogin(['usuario' => $_SESSION['usuario']]);
+// E-52: con una contraseña provisional, el cliente va directamente a cambiarla.
+responderLogin([
+    'usuario' => $_SESSION['usuario'],
+    'contrasena_provisional' => ContrasenaUsuario::estado($db, (int) $usuario['id'])['provisional'],
+]);

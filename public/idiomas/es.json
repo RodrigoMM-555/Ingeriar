@@ -25,6 +25,7 @@
         "contrasena": "Contraseña",
         "entrar": "Entrar",
         "sesion_caducada": "La sesión se ha cerrado por inactividad. Vuelve a entrar.",
+        "contrasena_cambiada": "La contraseña de tu cuenta ha cambiado. Vuelve a entrar con la nueva.",
         "respuesta_no_valida": "El servidor no devolvió una respuesta válida",
         "error": "No se pudo iniciar sesión"
     },
@@ -785,6 +786,8 @@
         "anadir": "+ Añadir",
         "tipos_ayuda": "Empieza y Termina se proponen al crear un evento de ese tipo. Abre: cuántos días antes del inicio pueden las familias empezar a responder y subir la circular (vacío: siempre). Cierra: cuántas horas antes del inicio deja de poder responderse (vacío: hasta que termina). Cada evento puede cambiar estos plazos.",
         "apartado_privacidad": "Datos para la política de privacidad",
+        "apartado_preferencias": "Mis preferencias",
+        "preferencias_contrasena": "Contraseña",
         "campo_privacidad_responsable": "Responsable de los datos",
         "campo_privacidad_contacto_responsable": "Contacto del responsable",
         "campo_privacidad_contacto_grupo": "Contacto del grupo (cargo y correo, sin nombre propio)",
@@ -844,7 +847,8 @@
             "incorrectos": "Email o contraseña incorrectos"
         },
         "sesion": {
-            "caducada": "La sesión se ha cerrado por inactividad"
+            "caducada": "La sesión se ha cerrado por inactividad",
+            "contrasena_cambiada": "La contraseña de esta cuenta ha cambiado. Vuelve a entrar."
         },
         "cargos": {
             "sin_basico": "El usuario debe tener un cargo básico",
@@ -861,6 +865,14 @@
         "contrasena": {
             "corta": "La contraseña debe tener al menos {n} caracteres",
             "sin_simbolo": "La contraseña debe incluir al menos un número o un carácter especial"
+        },
+        "cuenta": {
+            "provisional": "Antes de seguir tienes que cambiar la contraseña que te ha puesto la administración",
+            "obligatorios": "Escribe la contraseña actual y la nueva dos veces",
+            "actual_incorrecta": "La contraseña actual no es correcta",
+            "no_coinciden": "Las dos contraseñas nuevas no coinciden",
+            "igual_que_actual": "La contraseña nueva tiene que ser distinta de la actual",
+            "base_datos": "No se pudo cambiar la contraseña por un error de la base de datos"
         },
         "registro": {
             "no_modificable": "El registro de accesos no se puede modificar"
@@ -1267,7 +1279,7 @@
             },
             "datos": {
                 "titulo": "Qué datos se guardan",
-                "texto": "La mayoría son los que ya figuran en las fichas y autorizaciones que se entregan al grupo:\n- De los usuarios: nombre, apellidos, correo, teléfono, cargos en el grupo y relación con sus educandos. El DNI y el domicilio son opcionales y sirven para rellenar las circulares.\n- De los educandos: nombre, apellidos, DNI, fecha de nacimiento y, si dejan el grupo, la fecha de baja.\n- Documentos: ficha de inscripción, ficha sanitaria (contiene datos de salud), exclusión de responsabilidad, circulares de participación y autorizaciones, con su estado de revisión y las observaciones de los monitores.\n- Permisos del educando: grupos de WhatsApp, volver solo a casa, viajar en vehículo privado y uso de imagen.\n- Fotografías de las actividades.\n- Facturas de los gastos que adelantan los monitores.\nPara funcionar, la aplicación añade estos datos, que no son opcionales:\n- La contraseña de la cuenta. Se guarda cifrada de forma que nadie puede leerla.\n- La asistencia a cada actividad.\n- Un registro de quién abre, entrega o descarga documentación, con su correo, la fecha y la dirección IP.\n- Qué versión de esta política ha aceptado cada persona y cuándo."
+                "texto": "La mayoría son los que ya figuran en las fichas y autorizaciones que se entregan al grupo:\n- De los usuarios: nombre, apellidos, correo, teléfono, cargos en el grupo y relación con sus educandos. El DNI y el domicilio son opcionales y sirven para rellenar las circulares.\n- De los educandos: nombre, apellidos, DNI, fecha de nacimiento y, si dejan el grupo, la fecha de baja.\n- Documentos: ficha de inscripción, ficha sanitaria (contiene datos de salud), exclusión de responsabilidad, circulares de participación y autorizaciones, con su estado de revisión y las observaciones de los monitores.\n- Permisos del educando: grupos de WhatsApp, volver solo a casa, viajar en vehículo privado y uso de imagen.\n- Fotografías de las actividades.\n- Facturas de los gastos que adelantan los monitores.\nPara funcionar, la aplicación añade estos datos, que no son opcionales:\n- La contraseña de la cuenta. Se guarda cifrada de forma que nadie puede leerla. La que pone la administración al crear la cuenta o al cambiarla es provisional: hay que cambiarla al entrar.\n- La asistencia a cada actividad.\n- Un registro de quién abre, entrega o descarga documentación y de quién cambia una contraseña, con su correo, la fecha y la dirección IP.\n- Qué versión de esta política ha aceptado cada persona y cuándo."
             },
             "finalidad": {
                 "titulo": "Para qué se usan y con qué base legal",
@@ -1275,7 +1287,7 @@
             },
             "acceso": {
                 "titulo": "Quién puede verlos",
-                "texto": "Cada persona ve solo lo que permite su cargo:\n- Familias y educandos mayores de edad: los datos, los documentos y la asistencia de sus propios educandos, y las fotografías de las actividades a las que se convocó a su sección.\n- Personas del comité: lo mismo que las familias, salvo que tengan además otro cargo.\n- Monitores: los datos, los documentos (también la ficha sanitaria), los permisos y la asistencia de todos los educandos, el correo y el teléfono de sus familias, todas las fotografías y sus propias facturas. También pueden descargar las circulares rellenas, que incluyen el DNI y el domicilio de la familia si se han indicado.\n- Tesorería: las facturas de todos.\n- Administración: todo lo anterior, los datos completos de los usuarios, el registro de accesos y las copias de seguridad.\nAbrir, entregar o descargar la documentación de un educando queda anotado en el registro de accesos."
+                "texto": "Cada persona ve solo lo que permite su cargo:\n- Familias y educandos mayores de edad: los datos, los documentos y la asistencia de sus propios educandos, y las fotografías de las actividades a las que se convocó a su sección.\n- Personas del comité: lo mismo que las familias, salvo que tengan además otro cargo.\n- Monitores: los datos, los documentos (también la ficha sanitaria), los permisos y la asistencia de todos los educandos, el correo y el teléfono de sus familias, todas las fotografías y sus propias facturas. También pueden descargar las circulares rellenas, que incluyen el DNI y el domicilio de la familia si se han indicado.\n- Tesorería: las facturas de todos.\n- Administración: todo lo anterior, los datos completos de los usuarios, el registro de accesos y las copias de seguridad.\nAbrir, entregar o descargar la documentación de un educando, y cambiar una contraseña, queda anotado en el registro de accesos."
             },
             "galeria": {
                 "titulo": "Fotografías de la galería",
@@ -1302,6 +1314,21 @@
                 "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros."
             }
         }
+    },
+    "contrasena": {
+        "titulo_pagina": "Ingeriar | Cambiar la contraseña",
+        "titulo": "Cambiar la contraseña",
+        "explicacion_provisional": "Tu contraseña la ha puesto la administración del grupo. Antes de seguir, elige una nueva que solo sepas tú.",
+        "explicacion": "Al cambiarla se cierran las demás sesiones abiertas con tu cuenta, por ejemplo en otro dispositivo.",
+        "actual": "Contraseña actual",
+        "nueva": "Contraseña nueva",
+        "repetir": "Repite la contraseña nueva",
+        "ayuda": "Mínimo {n} caracteres, con un número o símbolo, y distinta de la actual",
+        "cambiar": "Cambiar la contraseña",
+        "salir": "Salir",
+        "volver": "Volver",
+        "cambiada": "Contraseña cambiada. Las demás sesiones de tu cuenta se han cerrado.",
+        "no_coinciden": "Las dos contraseñas nuevas no coinciden"
     },
     "movil": {
         "navegacion": "Secciones de la aplicación",

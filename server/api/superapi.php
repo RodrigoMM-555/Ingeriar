@@ -9,6 +9,7 @@ require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
 require_once __DIR__ . '/../dominio/PermisoEducando.php';
+require_once __DIR__ . '/../dominio/ContrasenaUsuario.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/registro.php';
 
@@ -1976,6 +1977,15 @@ switch ($ruta) {
                 $db->rollBack();
                 responder(['error' => texto('errores.cargos.sin_gestor')], 400);
             }
+            // E-52: la contraseña que pone el administrador es provisional (hay que cambiarla
+            // al entrar) y cierra las sesiones abiertas de ese usuario. Si se cambia la suya
+            // desde aquí, la ha elegido él: es definitiva y solo se cierran sus otras sesiones.
+            $contrasenaPropia = $registroId === (int) $usuario['id'];
+            if ($contrasena !== '') {
+                $contrasenaPropia
+                    ? ContrasenaUsuario::marcarDefinitiva($db, $registroId)
+                    : ContrasenaUsuario::marcarProvisional($db, $registroId);
+            }
         }
         if ($tabla === 'eventos') {
             $seccionesValidas = $db->query(
@@ -1996,6 +2006,14 @@ switch ($ruta) {
             }
         }
         $db->commit();
+        if ($tabla === 'usuarios' && $contrasena !== '' && $ruta === 'editar') {
+            if ($contrasenaPropia) {
+                session_regenerate_id(true);
+                $_SESSION['inicio'] = time();
+            }
+            registrarAcceso($db, $usuario, 'cambiar_contrasena', 'cuenta', null,
+                $contrasenaPropia ? 'propia' : 'usuario ' . $registroId);
+        }
         // E-17: si han cambiado la fecha o el nombre del evento, sus fotos van a su carpeta nueva.
         if ($tabla === 'eventos') {
             recolocarFotosEvento($db, $registroId);

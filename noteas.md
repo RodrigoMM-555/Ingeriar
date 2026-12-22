@@ -140,6 +140,7 @@ Ingeriar/
 │   ├── index.html                Aplicación (carga todos los scripts con ?v=<versión>)
 │   ├── login.html, login.js      Acceso
 │   ├── privacidad.html, .js      Política de privacidad (E-37)
+│   ├── contrasena.html, .js      Cambio obligatorio de la contraseña provisional (E-52)
 │   ├── instalador.html, instalador.js   Instalador en cuatro pasos (E-11)
 │   ├── codigo.js                 Arranque: crea los objetos de cada vista y el menú
 │   ├── estilo.css                Todos los estilos, por secciones
@@ -151,7 +152,8 @@ Ingeriar/
 ├── server/                       Código del servidor (denegado por .htaccess)
 │   ├── api/                      Una API por área (ver §12) + comun.php
 │   ├── auth/                     sesion.php, permisos.php, contrasenas.php, registro.php
-│   ├── dominio/                  Modelo, Educando, Evento, Factura, Usuario, AlmacenJson
+│   ├── dominio/                  Modelo, Educando, Evento, Factura, Usuario, AlmacenJson,
+│   │                             PoliticaPrivacidad, ContrasenaUsuario (E-52)…
 │   ├── data/
 │   │   ├── database.php          obtenerConexion() con los datos de variables.php
 │   │   ├── variables.php         variableEntorno(): entorno, SetEnv o credenciales.php (E-10)
@@ -296,6 +298,17 @@ porque `exigirUsuario()` los vuelve a cargar siempre.
   símbolo, comprobada en el servidor. El hash nunca sale del servidor (la ruta `tabla` no
   lo devuelve; al editar, vacío = se conserva). Las sha256 antiguas se migran al entrar;
   para ver cuántas quedan: ``SELECT COUNT(*) FROM usuarios WHERE `contraseña` NOT LIKE '$2%'``.
+- **Contraseña provisional y cambio propio** (E-52): la que pone el administrador (alta o
+  cambio en la tabla de usuarios) es provisional. `exigirUsuario()` responde 403 con
+  `contrasena_pendiente` hasta que la cambia, antes incluso que la política, y el cliente lo
+  lleva a `contrasena.html`. Cada usuario cambia la suya en Configuración → «Mis
+  preferencias» (`api/cuenta.php`, usuario siempre de la sesión): pide la actual, la nueva
+  dos veces, la política de siempre y que sea distinta. Al cambiarla se cierran sus demás
+  sesiones: la sesión guarda la hora de entrada (`$_SESSION['inicio']`) y, si
+  `usuarios_contrasena.cambiada_en` es posterior, `exigirUsuario()` la cierra con 401
+  `contrasena_cambiada`; la sesión que la cambia se renueva y sigue. Cada cambio queda en el
+  registro de accesos (`cambiar_contrasena`, detalle `propia` o `usuario N`). Los usuarios
+  anteriores a E-52 no tienen la marca.
 - **Sesión**: cookie `HttpOnly`, `SameSite=Lax` y `Secure` con HTTPS (`sesion.php`).
 - **Permisos siempre en el servidor** (§9). Ocultar botones en el cliente es solo comodidad.
 - **SQL**: consultas preparadas con PDO; los nombres de tabla o columna que no pueden ir
@@ -307,7 +320,8 @@ porque `exigirUsuario()` los vuelve a cargar siempre.
   carpeta base antes de leer, mover o borrar (evita `../`).
 - **Registro de accesos** (`registro_accesos`): quién, qué, sobre qué educando, cuándo y
   desde qué IP; solo se inserta desde PHP y nadie lo puede editar ni borrar. Se registran
-  ver y previsualizar entregas, subirlas, descargar copias y borrados por conservación.
+  ver y previsualizar entregas, subirlas, descargar copias, borrados por conservación y
+  cambios de contraseña (E-52).
   Cada anotación se borra al cumplir un año (`ANOS_REGISTRO_ACCESOS`, E-37).
 - **Política de privacidad** (E-37): se abre desde el menú de tres rayas de la cabecera (E-45, E-47). `exigirUsuario()` responde 403 con `politica_pendiente` a
   quien no ha aceptado la versión actual, y el cliente lo lleva a `privacidad.html`. Las
@@ -406,6 +420,7 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | `documentos_educando` | Ficha entregada: educando, documento, archivo, quién la subió, `estado` (`pendiente`, `revisado`, `corregir`), observaciones, quién y cuándo la revisó. Única por (educando, documento). |
 | `educandos_permisos` | Permisos de cada educando (E-20): `codigo_permiso` (`whatsapp`, `volver_solo`, `vehiculo`, `imagen`), `concedido` (NULL = sin datos), de qué documento sale, cuándo y quién lo anotó. PK (educando, permiso). Los anota a mano el monitor al marcar como correcto un documento que los recoge (`PermisoEducando::DE_DOCUMENTO`); vale la última revisión. |
 | `registro_accesos` | Registro inalterable de accesos a documentación sensible. |
+| `usuarios_contrasena` | E-52: `provisional` (la puso el administrador; hay que cambiarla al entrar) y `cambiada_en` (cierra las sesiones anteriores). Aparte de `usuarios` para que no salga en su formulario ni en las exportaciones. Sin fila = contraseña definitiva. |
 | `tipos_evento`, `secciones`, `categorias_factura` | Catálogos con `codigo` estable, nombre visible, `activo` y `orden`. Las secciones tienen edades y `color`; los tipos de evento, `color`, `hora_inicio`, `hora_fin`, `apertura_dias` y `cierre_horas` (E-18). Retirar = `activo = 0`, para conservar el histórico. |
 
 Las claves foráneas usan `ON DELETE CASCADE` donde lo dependiente no tiene sentido solo
@@ -497,6 +512,10 @@ circular de un evento, E-22) y `guardar_plantilla` (POST; `configuracion.gestion
 **`privacidad.php?accion=`** (E-37): `ver` (sin sesión), `aceptar`, y con `configuracion.gestionar`
 `estado`, `vista_previa` y `publicar`.
 
+**`cuenta.php?accion=`** (E-52, la cuenta de la sesión; funciona con la contraseña
+provisional y con la política sin aceptar): `estado` (si es provisional y la longitud
+mínima) y `cambiar_contrasena` (POST JSON `actual`, `nueva`, `repetida`).
+
 **`galeria.php?accion=`**: `listar` (árbol ronda › tipo › evento con las fotos visibles),
 `ver&id=` (`&descargar=1`), `subir` (POST `evento`, `fotos[]`; `galeria.subir`) y
 `borrar` (POST `id`).
@@ -570,7 +589,8 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `facturas.js` · `IngeriarFacturas` | Tablero de tres columnas con arrastrar entre estados, agrupado por responsable para tesorería, detalle e imagen. |
 | `documentos.js` · `IngeriarDocumentos` | Fichas de inscripción de un educando (descargar plantilla, entregar, revisar) y el bloque de plantillas de Configuración. |
 | `inventario.js` · `IngeriarInventario` | Plano y tabla del inventario, arrastrar y soltar, listas con reparto automático, documento para imprimir. Los datos y los cálculos vienen de `datos/inventario.js` (E-51). Con `alCambiar`, sus formularios repintan otra pantalla en vez de la vista (los usa el móvil). |
-| `configuracion.js` · `IngeriarConfiguracion` | Configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
+| `configuracion.js` · `IngeriarConfiguracion` | «Mis preferencias» (E-52, para todos), configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
+| `cambio-contrasena.js` · `IngeriarCambioContrasena` | E-52: los tres campos del cambio de la contraseña propia y su envío a `api/cuenta.php`; lo usan `contrasena.html` y «Mis preferencias». |
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. E-35: `generar(formato)` prepara la salida una sola vez y `mostrarVistaPrevia` la enseña en un `<dialog>` (documento en un `iframe`, tablas para CSV, texto para JSON); al confirmar se descarga esa misma salida o se imprime desde el mismo `iframe`. `imprimirInforme` imprime directo (listas de material). |
 | `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. |
 | `datos/*.js` · `IngeriarDatos…` (E-48) | Capa de datos: `eventos.js` (eventos del calendario, días, próximos, plazo para responder, respuestas y documentos del tutor), `asistencia.js` (asistencia de un evento, resumen, revisión, ZIP), `documentos.js` (fichas de inscripción), `galeria.js` (listado, álbumes, subir y borrar), `inicio.js` (dashboard) y `educandos.js` (lista, filtro, permisos y avisos de la ficha) e `inventario.js` (E-51: árbol de ubicaciones, búsqueda, existencias, reparto de las listas, qué coger por ubicación y qué comprar). Sin HTML; las vistas las reciben en su constructor. |
@@ -746,6 +766,10 @@ con el resumen por estado; el CSV y el JSON llevan una fila por factura con su r
 
 ### 15.7 Configuración
 
+Desde E-52 la ven todos: primero va **«Mis preferencias»** (lo de la propia cuenta: por
+ahora, cambiar la contraseña; E-36 parte 2 añadirá el idioma) y el resto de apartados solo
+aparece con `configuracion.gestionar`, que el servidor vuelve a exigir al guardar.
+
 Cada apartado es una caja con su propio botón «Guardar» abajo a la derecha (E-18); al
 cambiar algo aparece «Cambios sin guardar» y, al salir de Configuración con cambios, se
 pide confirmación. Los apartados de la configuración general envían solo sus campos (el
@@ -873,7 +897,8 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
-`2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38) y, cuando todo funcione,
+`2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38),
+`2026-12-cambio-contrasena.sql` (E-52) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -908,7 +933,7 @@ servidor, siempre cifrada y con la clave guardada aparte.
 
 ```bash
 INGERIAR_DB_HOST=... INGERIAR_DB_PORT=... INGERIAR_DB_PASSWORD=... \
-  php server/pruebas/pruebas.php <url> --confirmar        # 140 pruebas por HTTP
+  php server/pruebas/pruebas.php <url> --confirmar        # 251 pruebas por HTTP
 php server/pruebas/pruebas-copias.php --base-vacia=<base> --confirmar
 INGERIAR_DB_NAME=<base vacía> php server/pruebas/pruebas-instalador.php <url> --confirmar
 php server/pruebas/pruebas-credenciales.php             # E-10, sin base de datos
@@ -931,6 +956,10 @@ aplicación, así los archivos los escribe Apache y van a sus carpetas):
 | `reiniciar-ejemplo.php <url> --confirmar` (E-43) | **Borra** todos los datos (usuarios, educandos, eventos, respuestas, documentos, fotos, facturas y registro de accesos; no los roles, permisos ni la configuración) y los archivos subidos de `storage/` (no la biblioteca ni el logo), y carga datos ficticios pensados por casos de uso (abajo). Se lanza como Apache para poder borrar `storage/`: `sudo -u www-data php server/pruebas/reiniciar-ejemplo.php <url> --confirmar`. Si no puede borrar algún archivo, sale sin tocar nada. Usa la base que diga `database.php`. |
 | `inventario-ejemplo.php <url> <correo> <contraseña> --confirmar` | 18 ubicaciones, 33 materiales y 5 listas (una plantilla). No duplica. |
 | `fotos-ejemplo.php --confirmar` | Fotos para eventos sin fotos y tiques para facturas sin imagen (escribe directamente en `storage/`). |
+
+Las cuentas que crean `datos-ejemplo.php` y `reiniciar-ejemplo.php` por la API nacerían con
+la contraseña provisional (E-52): `Cliente::entrar()` (`comun-ejemplo.php`) les quita la
+marca en la base de datos al entrar, así se usan sin cambiarla.
 
 Las cuentas de `datos-ejemplo.php` entran con la contraseña `Seeonee-2026`:
 `marta.rodriguez@monitores.ingeriar.test` (monitora y tesorería), otros monitores
@@ -978,6 +1007,13 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-52 cambio de contraseña)
+
+- La contraseña que pone el administrador es provisional: al entrar hay que cambiarla
+  (`contrasena.html`). Cada usuario cambia la suya en Configuración → «Mis preferencias», que
+  ahora ven todos; al cambiarla se cierran sus demás sesiones y queda en el registro de accesos.
+  Tabla nueva `usuarios_contrasena` (migración `2026-12-cambio-contrasena.sql`). Pruebas CTR-01 a CTR-12.
 
 ### 2026-12-22 (E-10 credenciales fuera del código)
 
