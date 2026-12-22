@@ -1162,10 +1162,13 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
-### 2026-12-22 (E-50: botón «Datos»)
+### 2026-12-22 (E-50: botón «Datos», botones de icono y rebote de las ventanas)
 
 - Botones de la celda de acciones alineados en vertical, «Datos» y «Editar» del mismo tamaño y
   el texto de «Datos» en el mismo peso que los demás botones.
+- Botones de un icono (`.boton-icono`) redondos, de 36 px y con fondo gris, como los mini del
+  inventario; su color va en `--tinta` y se invierte con el ratón.
+- Ventanas sin rebote (`overscroll-behavior:none`) y fondo rojo liso detrás del título.
 
 ### 2026-12-22 (E-50: ajustes tras la revisión)
 

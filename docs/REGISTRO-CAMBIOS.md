@@ -15,6 +15,28 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-50 · Botones de icono como los del inventario y ventanas sin cabecera doble
+- Rama / commit: `feat/E-50-boton-datos`.
+- Qué se ha hecho:
+  - Ventanas: al estirar más allá del principio, el contenido rebotaba y dejaba ver el fondo de la ventana, que llevaba
+    pintada la banda roja con la pañoleta (detrás de la barra de desplazamiento): parecía una segunda cabecera. Ahora
+    la ventana no rebota y ese fondo es rojo liso, sin pañoleta.
+  - Botones de un icono (documentación del educando en la tabla, plantilla, ver entregado, subir, correcto y pedir
+    corrección): antes cuadrados, con borde fino y fondo blanco, distintos del resto. Ahora, como los botones mini del
+    inventario: redondos, de 36 × 36, fondo gris y borde fino. El icono conserva su color y con el ratón encima se
+    invierte; el estado marcado sigue relleno.
+- Archivos creados o modificados: `public/estilo.css`; versiones en los HTML y en `public/sw.js`; `noteas.md` y
+  `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: `overscroll-behavior:none` en `#contenedor-formulario` quita el rebote en Chrome,
+  Firefox y Safari; el fondo rojo liso es por si algún navegador rebota igualmente. El color de cada botón de icono va
+  en la variable `--tinta`, como en los demás botones con borde, para poder invertirlo.
+- Requisitos que cubre (RF/RNF): RNF-06.
+- Cómo probarlo (pasos): abrir la documentación de un educando: los botones son redondos y del mismo tamaño que los
+  del inventario; con el ratón encima se rellenan de su color. En un formulario largo, estirar hacia abajo estando
+  arriba del todo: no aparece una segunda cabecera. Auditoría de 72 vistas igual que antes; `pruebas.php` 300 de 300.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-22 · E-50 · Botón «Datos» del mismo tamaño que «Editar»
 - Rama / commit: `feat/E-50-boton-datos`.
 - Qué se ha hecho: el usuario seguía viendo «Datos» más grande. Tenía el mismo alto, pero iba unos 3 px más arriba

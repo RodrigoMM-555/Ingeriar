@@ -1316,7 +1316,10 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   aunque tenían el mismo alto. Iba más arriba (no estaba alineado en vertical), su texto salía en peso 400 y era más
   ancho. Ahora los botones de la celda de acciones van alineados, «Datos» y «Editar» miden lo mismo (84 × 36) y el
   icono de documentación es de 36 × 36.
-- Estado: fusionado en `main` el 2026-12-22 (las tres partes y los ajustes); arreglo de «Datos» en revisión.
+- En la misma rama: al estirar una ventana más allá del principio se veía dos veces la cabecera. Ahora la ventana no
+  rebota y el fondo que asoma es rojo liso. Los botones de un icono (documentación, descargar, ver, subir, revisar)
+  pasan a tener el aspecto de los botones mini del inventario: redondos, de 36 px y con fondo gris.
+- Estado: fusionado en `main` el 2026-12-22 (las tres partes y los ajustes); arreglos de botones y ventanas en revisión.
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
