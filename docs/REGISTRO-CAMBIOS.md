@@ -15,6 +15,62 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-51 · Inventario en el móvil
+- Rama / commit: `feat/E-51-inventario-movil` (sin fusionar). Sin cambios en el servidor ni en los JSON del inventario.
+- Qué se ha hecho: el inventario tiene pantallas propias en la versión móvil, sin tablas ni plano, y no hay que
+  desplazarse de lado:
+  - el árbol de ubicaciones se recorre por niveles y Atrás sube un nivel;
+  - un buscador dice cuánto hay de cada material y dónde, un sitio por línea;
+  - cada material tiene su ficha, con «Mover» en cada sitio;
+  - las listas de material salen agrupadas por ubicación, para recogerlas en el trastero, con lo que hay que comprar
+    al final y un editor sencillo.
+
+  La lógica que estaba dentro de la vista de escritorio pasa a una capa de datos, que usan las dos.
+- Archivos creados o modificados:
+  - Nuevos: `public/nucleo/datos/inventario.js` (`IngeriarDatosInventario`) y `public/movil/inventario.js`
+    (`IngeriarMovilInventario`).
+  - `public/nucleo/inventario.js`: usa la capa de datos (`datos`) en lugar de sus propios datos y cálculos. Con la
+    opción nueva `alCambiar`, sus formularios repintan otra pantalla.
+  - `public/movil/movil.js`: `vistasPropias` (vistas de «Más» con pantalla propia), títulos que pueden ser una
+    función (se actualizan al renombrar) y `pantallaActual()`.
+  - `public/codigo.js`, `public/estilo.css` (subsección «Inventario» de la interfaz móvil), `public/idiomas/es.json`
+    y `public/index.html`.
+- Decisiones técnicas y motivo:
+  - Una pantalla por nivel en lugar de un árbol con sangrías, por decisión del usuario: en el móvil las sangrías se
+    comen el ancho, y Atrás sube un nivel de forma natural.
+  - Para no duplicar los formularios, el móvil usa una segunda instancia de `IngeriarInventario` con `alCambiar`,
+    compartiendo la capa de datos. Mover se hace eligiendo el destino de una lista, porque no se puede arrastrar.
+  - Las listas se editan sobre una copia. Al volver con Atrás sin guardar se conserva como borrador y la lista avisa
+    con «Guardar» y «Descartar». No se bloquea Atrás, porque el botón del teléfono no se puede cancelar.
+  - En el móvil no hay plano, exportación, impresión ni reparto eligiendo la ubicación: siguen en el escritorio.
+  - No hay marcas de «ya cogido»: el usuario no lo ha decidido todavía (ver Pendiente).
+- Requisitos que cubre (RF/RNF): RF-06, RNF-02 y RNF-06.
+- Cómo probarlo (pasos):
+  - MAN-115 y MAN-116.
+  - Recorrido en Chromium con emulación táctil, con el administrador y el monitor a 360 px y el monitor con tesorería a
+    390 px en oscuro:
+    - entrar en dos niveles;
+    - buscar con y sin resultados;
+    - crear, renombrar y borrar una ubicación;
+    - crear, mover y borrar un material;
+    - comprobar que Atrás cierra el formulario abierto y vuelve atrás;
+    - abrir una lista, editarla y volver sin guardar (sale el aviso), descartar, guardar y deshacer;
+    - usar una plantilla para una salida y borrarla, y crear y borrar una lista nueva.
+
+    Sin errores, sin desplazamiento lateral y todo lo pulsable con al menos 40 px. El tutor no lo ve: no tiene permiso
+    de inventario.
+  - Escritorio a 1280 px: las 18 capturas son iguales que en `main`. Incluyen tabla, plano, listas y editor del
+    inventario. La única diferencia es una línea de 3 px en el borde del selector de exportar del dashboard, que
+    también cambia entre dos ejecuciones.
+  - Pruebas automáticas: 233 de 233, 7 de 7 y 8 de 8.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (capturas del inventario en el móvil), 2.6 y el
+  módulo de Desarrollo de interfaces (otra vista sobre la capa de datos).
+- Pendiente o problemas:
+  - Marcar en el móvil lo que ya se ha cogido de una lista: está por decidir si no se marca, si se marca solo en ese
+    teléfono o si se guarda en la lista.
+  - Con un formulario abierto, Atrás lo cierra y vuelve a la pantalla anterior. Es el comportamiento del E-48 en
+    todas las pantallas.
+
 ## 2026-12-22 · E-48 · Bajas plegadas y la Agenda empieza en el mes
 - Rama / commit: `feat/E-48-movil-capas` (sin fusionar). Sin cambios en el servidor.
 - Qué se ha hecho:

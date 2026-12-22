@@ -8,11 +8,14 @@
 // las elegidas arrastrando, después donde más hay) y calcula qué hay que comprar. La lista
 // no descuenta del inventario: genera un documento con qué coger, de dónde y qué comprar.
 class IngeriarInventario {
-    constructor({utilidades, contenedor}) {
+    // E-51: los datos y los cálculos (árbol, reparto de las listas) están en la capa de datos
+    // (IngeriarDatosInventario), compartida con el móvil. «alCambiar», si se da, sustituye a
+    // render(): el móvil reutiliza los formularios de esta clase y repinta su propia pantalla.
+    constructor({utilidades, contenedor, datos, alCambiar = null}) {
         this.utilidades = utilidades;
         this.contenedor = contenedor;
-        this.inventario = {ubicaciones: [], materiales: []};
-        this.listas = [];
+        this.datos = datos;
+        this.alCambiar = alCambiar;
         this.pestana = "inventario";
         // Vista con la que se abre el inventario: "tabla" o "plano" (decisión del usuario, 2026-12-10).
         this.vistaInventario = "tabla";
@@ -22,85 +25,60 @@ class IngeriarInventario {
         this.busqueda = "";
         this.lista = null;
         this.cambiosSinGuardar = false;
-        window.addEventListener("resize", () => this.ajustarAnchos());
+        if (!alCambiar) {
+            window.addEventListener("resize", () => this.ajustarAnchos());
+        }
+    }
+
+    get inventario() {
+        return this.datos.inventario;
+    }
+
+    get listas() {
+        return this.datos.listas;
     }
 
     cargar() {
-        return this.utilidades.obtenerJson("api/inventario.php?accion=datos")
-            .then((datos) => {
-                this.inventario = datos.inventario;
-                this.listas = datos.listas;
-                this.render();
-            });
+        return this.datos.cargar().then(() => this.render());
     }
 
-    // Envía una acción y actualiza los datos con lo que devuelve el servidor.
+    // Envía una acción; la capa de datos se queda con lo que devuelve el servidor.
     enviar(accion, datos) {
-        return this.utilidades.enviarJson("api/inventario.php?accion=" + accion, datos)
-            .then((respuesta) => {
-                if (respuesta.inventario) {
-                    this.inventario = respuesta.inventario;
-                }
-                if (respuesta.listas) {
-                    this.listas = respuesta.listas;
-                }
-                return respuesta;
-            });
+        return this.datos.enviar(accion, datos);
     }
 
-    // ---------- Utilidades del árbol ----------
+    // ---------- Utilidades del árbol (capa de datos) ----------
 
     ubicacion(id) {
-        return this.inventario.ubicaciones.find((ubicacion) => ubicacion.id === id);
+        return this.datos.ubicacion(id);
     }
 
     hijas(padre) {
-        return this.inventario.ubicaciones
-            .filter((ubicacion) => ubicacion.padre === padre)
-            .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma.local()));
+        return this.datos.hijas(padre);
     }
 
-    // «Trastero › Zona A › Estantería 1»
     ruta(id) {
-        const partes = [];
-        let actual = this.ubicacion(id);
-        while (actual) {
-            partes.unshift(actual.nombre);
-            actual = this.ubicacion(actual.padre);
-        }
-        return partes.join(" › ") || idioma.texto("inventario.ubicacion_borrada");
+        return this.datos.ruta(id);
     }
 
-    // La ubicación y todas las que tiene dentro.
     descendientes(id) {
-        return [id, ...this.hijas(id).flatMap((hija) => this.descendientes(hija.id))];
+        return this.datos.descendientes(id);
     }
 
-    // Todas las ubicaciones ordenadas como en el árbol, con su ruta.
     ubicacionesOrdenadas(padre = null) {
-        return this.hijas(padre).flatMap((ubicacion) => [
-            {id: ubicacion.id, ruta: this.ruta(ubicacion.id)},
-            ...this.ubicacionesOrdenadas(ubicacion.id)
-        ]);
+        return this.datos.ubicacionesOrdenadas(padre);
     }
 
     material(id) {
-        return this.inventario.materiales.find((material) => material.id === id);
+        return this.datos.material(id);
     }
 
     total(material) {
-        return material.existencias.reduce((suma, existencia) => suma + existencia.cantidad, 0);
+        return this.datos.total(material);
     }
 
-    // Materiales con existencias en una ubicación (sin contar las de dentro), por nombre.
     materialesEn(ubicacionId) {
-        return this.inventario.materiales
-            .map((material) => ({
-                material,
-                cantidad: material.existencias.find((existencia) => existencia.ubicacion === ubicacionId)?.cantidad || 0
-            }))
-            .filter((elemento) => elemento.cantidad > 0)
-            .sort((a, b) => a.material.nombre.localeCompare(b.material.nombre, idioma.local()));
+        return this.datos.materialesEn(ubicacionId);
     }
 
     // ---------- Arrastrar y soltar (E-15) ----------
@@ -553,6 +531,10 @@ class IngeriarInventario {
     // ---------- Vista general ----------
 
     render() {
+        if (this.alCambiar) {
+            this.alCambiar();
+            return;
+        }
         const seccion = document.querySelector(this.contenedor);
         seccion.className = "vista vista-inventario";
         seccion.replaceChildren();
@@ -702,14 +684,7 @@ class IngeriarInventario {
     }
 
     materialesFiltrados() {
-        const texto = this.busqueda.trim().toLowerCase();
-        const dentro = this.filtroUbicacion ? new Set(this.descendientes(this.filtroUbicacion)) : null;
-        return this.inventario.materiales
-            .filter((material) => !texto || material.nombre.toLowerCase().includes(texto))
-            .filter((material) => !dentro || material.existencias.some(
-                (existencia) => dentro.has(existencia.ubicacion) && existencia.cantidad > 0
-            ))
-            .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma.local()));
+        return this.datos.buscar(this.busqueda, this.filtroUbicacion);
     }
 
     crearTablaMateriales() {
@@ -936,26 +911,22 @@ class IngeriarInventario {
     }
 
     abrirLista(lista) {
-        this.lista = lista;
         // El reparto se recalcula al abrir con lo que hay ahora en el inventario.
-        this.lista.lineas.forEach((linea) => {
-            linea.preferidas = linea.preferidas || [];
-            this.repartir(linea);
-        });
+        this.lista = this.datos.copiaDeTrabajo(lista);
         this.cambiosSinGuardar = false;
         this.render();
     }
 
     lineaDe(materialId) {
-        return this.lista.lineas.find((linea) => linea.material === materialId);
+        return this.datos.lineaDe(this.lista, materialId);
     }
 
     cogido(linea) {
-        return linea.tomas.reduce((suma, toma) => suma + Number(toma.cantidad || 0), 0);
+        return this.datos.cogido(linea);
     }
 
     aComprar(linea) {
-        return Math.max(0, Number(linea.necesarios || 0) - this.cogido(linea));
+        return this.datos.aComprar(linea);
     }
 
     // Lo que la lista ya coge de un material en una ubicación.
@@ -963,28 +934,8 @@ class IngeriarInventario {
         return Number(this.lineaDe(materialId)?.tomas.find((toma) => toma.ubicacion === ubicacionId)?.cantidad || 0);
     }
 
-    // Reparto automático (E-15): primero las ubicaciones elegidas arrastrando (la última
-    // elegida, delante) y después donde más hay. Lo que no se cubre va a «Hay que comprar».
     repartir(linea) {
-        const material = this.material(linea.material);
-        const preferidas = linea.preferidas || [];
-        const orden = (ubicacion) => {
-            const posicion = preferidas.indexOf(ubicacion);
-            return posicion === -1 ? preferidas.length : posicion;
-        };
-        const existencias = (material?.existencias || [])
-            .filter((existencia) => existencia.cantidad > 0 && this.ubicacion(existencia.ubicacion))
-            .sort((a, b) => orden(a.ubicacion) - orden(b.ubicacion) || b.cantidad - a.cantidad ||
-                this.ruta(a.ubicacion).localeCompare(this.ruta(b.ubicacion), idioma.local()));
-        let resto = Number(linea.necesarios || 0);
-        linea.tomas = [];
-        existencias.forEach((existencia) => {
-            const cantidad = Math.min(resto, existencia.cantidad);
-            if (cantidad > 0) {
-                linea.tomas.push({ubicacion: existencia.ubicacion, cantidad});
-                resto -= cantidad;
-            }
-        });
+        this.datos.repartir(linea);
     }
 
     // Arrastrar una ficha a la lista (o «→»): pregunta cuántos se necesitan y esa
@@ -1003,16 +954,7 @@ class IngeriarInventario {
     }
 
     necesitar(material, cantidad, ubicacionId = null) {
-        let linea = this.lineaDe(material.id);
-        if (!linea) {
-            linea = {material: material.id, nombre: material.nombre, necesarios: 0, tomas: [], preferidas: []};
-            this.lista.lineas.push(linea);
-        }
-        linea.necesarios = cantidad;
-        if (ubicacionId) {
-            linea.preferidas = [ubicacionId, ...linea.preferidas.filter((id) => id !== ubicacionId)];
-        }
-        this.repartir(linea);
+        this.datos.necesitar(this.lista, material, cantidad, ubicacionId);
         this.cambiosSinGuardar = true;
         this.render();
     }

@@ -1392,6 +1392,18 @@
             "uno": "1 evento este mes. Toca un día para ver solo los suyos.",
             "otros": "{n} eventos este mes. Toca un día para ver solo los suyos."
         },
+        "ubicaciones_n": {
+            "uno": "1 ubicación",
+            "otros": "{n} ubicaciones"
+        },
+        "material_aqui": "Material aquí",
+        "en_total": "{n} en total",
+        "sin_guardar": "sin guardar",
+        "editar_lista": "Editar lista",
+        "nueva_lista": "Nueva lista",
+        "cambios_sin_guardar": "Esta lista tiene cambios sin guardar.",
+        "descartar": "Descartar",
+        "lista_vacia": "Todavía no hay nada. Escribe arriba lo que necesitáis.",
         "ayuda_desmarcar": "Toca otra vez el día para ver todo el mes."
     }
 }

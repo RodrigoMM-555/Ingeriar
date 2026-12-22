@@ -51,6 +51,9 @@ class IngeriarMovil {
         this.agenda = null;
         this.educandos = null;
         this.galeria = null;
+        // E-51: vistas de «Más» con pantalla móvil propia, por la clave de su enlace:
+        // {inventario: (zona) => …}. Las demás se abren con la adaptación del E-25.
+        this.vistasPropias = {};
         this.capa = null;
         // Si devuelve false no se cambia de pantalla (Configuración con cambios sin guardar).
         this.puedeSalir = null;
@@ -291,6 +294,10 @@ class IngeriarMovil {
         this.pintar(numero);
     }
 
+    pantallaActual() {
+        return this.pantallas.get(this.actual);
+    }
+
     // Vuelve a dibujar la pantalla actual (p. ej., Inicio tras resolver un pendiente).
     repintar() {
         if (this.actual) {
@@ -301,7 +308,8 @@ class IngeriarMovil {
     pintar(numero) {
         const pantalla = this.pantallas.get(numero);
         this.actual = numero;
-        this.barra.titulo.textContent = pantalla.titulo;
+        // El título puede ser una función: así cambia si se renombra lo que se ve.
+        this.barra.titulo.textContent = typeof pantalla.titulo === "function" ? pantalla.titulo() : pantalla.titulo;
         this.barra.atras.hidden = pantalla.raiz;
         this.pestanas.forEach((pestana) => {
             const activa = pestana.clave === pantalla.pestana;
@@ -466,7 +474,12 @@ class IngeriarMovil {
     // Más: solo las vistas que dependen del cargo (la cuenta está arriba a la derecha).
     pintarMas(zona) {
         const lista = this.crear("div", "lista-movil");
-        this.otrasVistas().forEach((enlace) => lista.appendChild(this.fila(enlace.textContent, null, () => this.abrirVista(enlace))));
+        this.otrasVistas().forEach((enlace) => {
+            const propia = this.vistasPropias[enlace.dataset.clave];
+            lista.appendChild(this.fila(enlace.textContent, null, propia
+                ? () => this.abrir({titulo: enlace.textContent, pintar: propia})
+                : () => this.abrirVista(enlace)));
+        });
         zona.appendChild(lista);
     }
 }
