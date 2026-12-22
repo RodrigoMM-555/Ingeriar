@@ -258,9 +258,20 @@ class IngeriarExportacion {
 
     // ---------- E-26: informes hechos con datos ----------
 
+    // E-54: ¿puede el usuario exportar? Los tutores no tienen el permiso. Solo decide si se
+    // muestran los controles: la exportación se hace en el navegador con los datos que ya ve.
+    static puedeExportar() {
+        return typeof usuarioActual !== "undefined" &&
+            Boolean(usuarioActual?.permisos?.includes("informes.exportar"));
+    }
+
     // Selector de formato y botón, como los de las tablas. «formatos» añade otros al final
     // (por ejemplo, el .ics del calendario): [[valor, texto], ...].
+    // E-54: sin el permiso devuelve un fragmento vacío, que no añade nada donde se coloque.
     static crearControles(alExportar, formatos = []) {
+        if (!IngeriarExportacion.puedeExportar()) {
+            return document.createDocumentFragment();
+        }
         const controles = document.createElement("div");
         controles.className = "controles-exportacion";
         const selector = document.createElement("select");

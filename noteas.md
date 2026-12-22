@@ -1162,6 +1162,12 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-22 (E-54: los tutores no exportan)
+
+- Permiso `informes.exportar` (administrador, monitor y comité; migración `2026-12-permiso-exportar.sql`). Sin él,
+  `IngeriarExportacion.crearControles()` devuelve un fragmento vacío y el dashboard, el calendario, la asistencia de
+  un evento y las tablas no añaden los controles de exportar.
+
 ### 2026-12-22 (E-50: botón «Datos», botones de icono y rebote de las ventanas)
 
 - Botones de la celda de acciones alineados en vertical, «Datos» y «Editar» del mismo tamaño y

@@ -59,7 +59,10 @@ class IngeriarAsistenciaEvento {
         if (descarga) {
             derecha.appendChild(descarga.zona);
         }
-        derecha.appendChild(this.crearControlesExportacion());
+        // E-54: los controles solo si puede exportar.
+        if (this.utilidades.tienePermiso("informes.exportar")) {
+            derecha.appendChild(this.crearControlesExportacion());
+        }
         cabecera.append(izquierda, derecha);
         seccion.appendChild(cabecera);
         // Mismos datos del evento que ve el tutor al responder, y el plazo debajo.

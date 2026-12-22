@@ -181,7 +181,9 @@ class IngeriarTabla {
         cabecera.className = "cabecera-tabla";
         let titulo = document.createElement("h2");
         titulo.textContent = this.utilidades.nombreTabla(this.tabla);
-        if (this.utilidades.tienePermiso("configuracion.gestionar")) {
+        // E-54: además del permiso de configuración, el de exportar.
+        if (this.utilidades.tienePermiso("configuracion.gestionar") &&
+            this.utilidades.tienePermiso("informes.exportar")) {
             let exportacion = document.createElement("div");
             exportacion.className = "controles-exportacion";
             let formato = document.createElement("select");

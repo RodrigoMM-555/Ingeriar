@@ -37,7 +37,9 @@ INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
     ('registro.ver', 'Consultar el registro de accesos'),
     ('documentos.subir_propios', 'Entregar la documentación de inscripción de sus educandos'),
     ('documentos.revisar', 'Revisar la documentación de inscripción, las circulares y las autorizaciones de ausencia'),
-    ('inventario.gestionar', 'Gestionar el inventario de material y las listas de material');
+    ('inventario.gestionar', 'Gestionar el inventario de material y las listas de material'),
+    -- E-54: los tutores no exportan.
+    ('informes.exportar', 'Exportar e imprimir los listados de las pantallas');
 
 -- El administrador tiene todos los permisos salvo los de tutor («sus» educandos), que
 -- describen una relación y no una capacidad: con ellos vería el panel de tutor.
@@ -58,6 +60,7 @@ INSERT IGNORE INTO roles_permisos (codigo_rol, codigo_permiso) VALUES
     ('scouter', 'facturas.subir_propias'),
     ('scouter', 'documentos.revisar'),
     ('scouter', 'inventario.gestionar'),
+    ('scouter', 'informes.exportar'),
     ('tutor', 'educandos.ver_propios'),
     ('tutor', 'eventos.ver'),
     ('tutor', 'asistencia.responder_propios'),
@@ -68,6 +71,7 @@ INSERT IGNORE INTO roles_permisos (codigo_rol, codigo_permiso) VALUES
     ('comite', 'asistencia.responder_propios'),
     ('comite', 'galeria.ver'),
     ('comite', 'documentos.subir_propios'),
+    ('comite', 'informes.exportar'),
     ('tesoreria', 'facturas.ver_todas'),
     ('tesoreria', 'facturas.cambiar_estado'),
     -- E-32: tesorería ve, edita y cambia el estado de todas las facturas.

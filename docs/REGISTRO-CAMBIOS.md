@@ -15,6 +15,26 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-54 · Los tutores no exportan
+- Rama / commit: `feat/E-54-exportar-sin-tutores`, pendiente de fusionar.
+- Qué se ha hecho: permiso nuevo `informes.exportar` para el administrador, el monitor y comité. El tutor no lo tiene,
+  así que no ve los controles de exportar en ninguna pantalla (dashboard, calendario, asistencia de un evento,
+  facturas, inventario y tablas). El permiso se puede cambiar en Configuración → «Cargos y permisos».
+- Archivos creados o modificados: `server/data/migraciones/2026-12-permiso-exportar.sql` (nuevo); `schema.sql` y
+  `semillas/roles-permisos.sql`; `public/nucleo/exportacion.js`, `calendario.js`, `dashboard.js`,
+  `asistencia-evento.js` y `tabla.js`; versiones en `index.html` y `sw.js`; `server/pruebas/pruebas.php`;
+  `docs/PERMISOS.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md` y `noteas.md`.
+- Decisiones técnicas y motivo:
+  - Es un permiso y no una regla fija del cargo tutor, para que se pueda cambiar desde Configuración sin tocar código.
+  - Tesorería no lo lleva porque es un cargo adicional: quien la tiene ya tiene un cargo básico.
+  - No hay comprobación en el servidor porque la exportación se genera en el navegador con los datos que el usuario
+    ya ve (el servidor ya los filtra por sus permisos). La exportación completa sigue con `copia.descargar`.
+- Requisitos que cubre (RF/RNF): RF-07 y RF-01. RF-07 deja de incluir la exportación para los tutores.
+- Cómo probarlo (pasos): aplicar la migración; entrar como tutor (`usuario3`): en el dashboard y el calendario no hay
+  selector ni botón «Exportar». Entrar como administrador: siguen en todas las pantallas. `pruebas.php` 302 de 302.
+- Impacto en la memoria (apartados que habría que revisar): RF-07 y la tabla de permisos por cargo (RF-01).
+- Pendiente o problemas: el tutor puede seguir imprimiendo la página con el navegador; eso no se puede impedir.
+
 ## 2026-12-22 · E-50 · Botones de icono como los del inventario y ventanas sin cabecera doble
 - Rama / commit: `feat/E-50-boton-datos`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

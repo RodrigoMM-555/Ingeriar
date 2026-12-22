@@ -133,9 +133,11 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ROL-10 | Alta con cargo básico y adicional guarda los dos | RF-01 | Superada | 2026-11-17 |
 | COM-01 | Un tutor con un cargo adicional → 400, al crearlo y al editarlo (E-42) | RF-01, RNF-03 | Superada | 2026-12-22 |
 | COM-02 | Alta de un usuario de comité con tesorería guarda los dos cargos | RF-01 | Superada | 2026-12-22 |
-| COM-03 | Comité sin cargos adicionales tiene los mismos permisos que un tutor y no ve las facturas | RF-01, RNF-03 | Superada | 2026-12-22 |
+| COM-03 | Comité sin cargos adicionales tiene los permisos de un tutor más el de exportar (E-54), y no ve las facturas | RF-01, RNF-03 | Superada | 2026-12-22 |
 | COM-04 | La migración pasa a comité a los tutores con cargo adicional, y se puede repetir | RF-01 | Superada | 2026-12-22 |
 | COM-05 | Datos vencidos: se ofrece borrar al comité sin cargos adicionales, no al que lleva tesorería | RNF-03 | Superada | 2026-12-22 |
+| EXP-01 | Tienen el permiso de exportar el administrador, el monitor y comité; el tutor no (E-54) | RF-07, RF-01 | Superada | 2026-12-22 |
+| EXP-02 | La migración del permiso de exportar se puede repetir y no se lo da al tutor ni a tesorería (E-54) | RF-07 | Superada | 2026-12-22 |
 | ROL-11 | Un monitor no puede ver ni editar los cargos → 403 | RF-01, RNF-03 | Superada | 2026-11-17 |
 | ROL-12 | Los permisos del administrador no se pueden cambiar → 400 | RNF-03 | Superada | 2026-11-17 |
 | ROL-13 | Un cargo básico no se puede desactivar → 400 | RNF-03 | Superada | 2026-11-17 |
@@ -343,6 +345,12 @@ y del administrador, Configuración y acceso), en claro y en oscuro.
 - Antes y después: 0 diferencias y las 62 capturas iguales píxel a píxel. Dos pasadas antes del cambio también daban 0
   diferencias, así que la comparación es estable.
 - Al cambiar `--espacio-2` y `--letra-m` solo durante la prueba, cambiaron las 38 vistas de escritorio y las 28 del móvil.
+
+Resultado: 302 de 302 superadas el 2026-12-22 con EXP-01 y EXP-02 (permiso de exportar, E-54; COM-03 y COM-04 cambian
+porque comité tiene un permiso más que el tutor), a la primera, contra una base de pruebas recién creada con
+`schema.sql` y `demo.sql`. En Chromium a 1280 px: el tutor no tiene controles de exportar en el dashboard, el
+calendario, la galería ni educandos; el administrador los tiene en el dashboard, el calendario, educandos, usuarios,
+inventario, facturas y el registro de accesos.
 
 Resultado: 300 de 300 superadas el 2026-12-22 con ALB-01 a ALB-15 (álbum con contraseña, E-41 parte 2), a la primera y
 dos veces seguidas (la segunda comprueba que las pruebas dejan el álbum como estaba), contra una base de pruebas recién
@@ -711,4 +719,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-172 | Administrador | Educandos y asistencia de un evento, en claro y en oscuro | Cada fila tiene un fondo suave de su sección, la franja a la izquierda y la pastilla; el texto se lee | RNF-06 | Pendiente | |
 | MAN-173 | Administrador | Usuarios: pasar el ratón por «Datos» y por «Cancelar» de una ventana | Tienen la misma altura que «Editar»; con el ratón encima el fondo y el texto se intercambian | RNF-06 | Pendiente | |
 | MAN-174 | Administrador | Abrir un formulario largo (nuevo evento) en el escritorio | La barra de desplazamiento es fina y gris; la banda roja y la pañoleta llegan hasta el borde derecho | RNF-06 | Pendiente | |
+| MAN-175 | Tutor | Recorrer el dashboard y el calendario en el escritorio y en el móvil | No hay selector de formato ni botón «Exportar» en ninguna pantalla | RF-07 | Pendiente | |
+| MAN-176 | Administrador | En Configuración → «Cargos y permisos», dar `informes.exportar` al tutor y volver a entrar como tutor | Aparecen los controles de exportar; al quitarlo desaparecen | RF-07, RF-01 | Pendiente | |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

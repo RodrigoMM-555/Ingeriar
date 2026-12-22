@@ -1550,7 +1550,8 @@ try {
                              WHERE u.email = 'comitealta" . DOMINIO_PRUEBAS . "' ORDER BY ur.codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
         return esperar($respuesta, 200) === true && $roles === ['comite', 'tesoreria'] ?: implode(',', $roles) . ' ' . $respuesta['texto'];
     });
-    prueba('COM-03', 'Comité sin cargos adicionales tiene los mismos permisos que un tutor y no ve las facturas', function () use ($base, $db, $tutor, $idsFacturas, $facturaMonitor2) {
+    // E-54: comité tiene los permisos del tutor y, además, el de exportar.
+    prueba('COM-03', 'Comité sin cargos adicionales tiene los permisos de un tutor más el de exportar, y no ve las facturas', function () use ($base, $db, $tutor, $idsFacturas, $facturaMonitor2) {
         crearUsuario($db, 'comite', 'comite', '699000020');
         $comite = new ClienteHttp($base);
         $comite->iniciarSesion('comite' . DOMINIO_PRUEBAS);
@@ -1559,7 +1560,9 @@ try {
         $delComite = $permisos($comite);
         $delTutor = $permisos($tutor);
         $facturas = in_array($facturaMonitor2, $idsFacturas($comite), true);
-        return $delComite && $delComite === $delTutor && !$facturas
+        $esperados = array_merge($delTutor, ['informes.exportar']);
+        sort($esperados);
+        return $delComite && $delComite === $esperados && !$facturas
             ?: 'comité: ' . implode(',', $delComite) . '; tutor: ' . implode(',', $delTutor) . '; ve facturas: ' . var_export($facturas, true);
     });
     prueba('COM-04', 'La migración pasa a comité a los tutores con cargo adicional, y se puede repetir', function () use ($db, $raiz) {
@@ -1574,9 +1577,33 @@ try {
         $cargos = fn(int $id) => $db->query("SELECT codigo_rol FROM usuarios_roles WHERE id_usuario = {$id} ORDER BY codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
         $permisosComite = $db->query("SELECT codigo_permiso FROM roles_permisos WHERE codigo_rol = 'comite' ORDER BY codigo_permiso")->fetchAll(PDO::FETCH_COLUMN);
         $permisosTutor = $db->query("SELECT codigo_permiso FROM roles_permisos WHERE codigo_rol = 'tutor' ORDER BY codigo_permiso")->fetchAll(PDO::FETCH_COLUMN);
+        // E-54: el permiso de exportar es lo único que el comité tiene de más.
+        $permisosTutor[] = 'informes.exportar';
+        sort($permisosTutor);
         return $cargos($conTesoreria) === ['comite', 'tesoreria'] && $cargos($soloTutor) === ['tutor'] && $permisosComite === $permisosTutor
             ?: 'con tesorería: ' . implode(',', $cargos($conTesoreria)) . '; solo tutor: ' . implode(',', $cargos($soloTutor))
                 . '; permisos comité: ' . implode(',', $permisosComite);
+    });
+    // E-54: exportar los listados de las pantallas. Solo decide si se ven los controles (la
+    // exportación se hace en el navegador), así que se comprueba el permiso de cada uno.
+    prueba('EXP-01', 'Tienen el permiso de exportar el administrador, el monitor y comité; el tutor no', function () use ($admin, $scouter, $tutor, $base) {
+        $comite = new ClienteHttp($base);
+        $comite->iniciarSesion('comite' . DOMINIO_PRUEBAS);
+        $tiene = fn(ClienteHttp $cliente) => in_array('informes.exportar',
+            $cliente->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['permisos'] ?? [], true);
+        $resultado = ['admin' => $tiene($admin), 'monitor' => $tiene($scouter), 'comité' => $tiene($comite), 'tutor' => $tiene($tutor)];
+        return $resultado === ['admin' => true, 'monitor' => true, 'comité' => true, 'tutor' => false]
+            ?: json_encode($resultado, JSON_UNESCAPED_UNICODE);
+    });
+    prueba('EXP-02', 'La migración del permiso de exportar se puede repetir y no se lo da al tutor ni a tesorería', function () use ($db, $raiz) {
+        $sql = preg_replace('/^\s*--.*$/m', '', file_get_contents($raiz . '/server/data/migraciones/2026-12-permiso-exportar.sql'));
+        foreach ([1, 2] as $vuelta) {
+            foreach (array_filter(array_map('trim', explode(';', $sql))) as $sentencia) {
+                $db->exec($sentencia);
+            }
+        }
+        $cargos = $db->query("SELECT codigo_rol FROM roles_permisos WHERE codigo_permiso = 'informes.exportar' ORDER BY codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
+        return $cargos === ['administrador', 'comite', 'scouter'] ?: implode(',', $cargos);
     });
     prueba('COM-05', 'Datos vencidos: se ofrece borrar al comité sin cargos adicionales, no al que lleva tesorería', function () use ($admin, $db) {
         $comiteSolo = crearUsuario($db, 'comitevencido', 'comite', '699000023');
