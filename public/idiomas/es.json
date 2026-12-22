@@ -1481,6 +1481,9 @@
         "respuestas_rechazadas": {
             "uno": "Una respuesta de asistencia hecha sin conexión no se ha podido guardar:",
             "otros": "{n} respuestas de asistencia hechas sin conexión no se han podido guardar:"
-        }
+        },
+        "compartir": "Compartir",
+        "no_compartido": "No se ha podido compartir.",
+        "ver_mapa": "Ver {lugar} en el mapa"
     }
 }

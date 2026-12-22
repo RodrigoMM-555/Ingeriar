@@ -141,6 +141,35 @@ class IngeriarPwa {
         enviar();
     }
 
+    // ---------- Funciones del dispositivo (solo si el navegador las tiene) ----------
+
+    // Vibración corta para confirmar una acción en el móvil (no existe en iPhone ni en escritorio).
+    vibrar(milisegundos = 30) {
+        if ("vibrate" in navigator) {
+            navigator.vibrate(milisegundos);
+        }
+    }
+
+    // Menú «Compartir» del sistema (WhatsApp, correo…): móvil y algunos navegadores de escritorio.
+    get puedeCompartir() {
+        return typeof navigator.share === "function";
+    }
+
+    compartir(titulo, texto) {
+        return navigator.share({title: titulo, text: texto}).catch((error) => {
+            // Cerrar el menú sin elegir nada no es un error.
+            if (error.name !== "AbortError") {
+                alert(idioma.texto("pwa.no_compartido"));
+            }
+        });
+    }
+
+    // Enlace que abre el lugar en el mapa (la aplicación de mapas en el móvil). Solo se envía la
+    // dirección, y solo si se pulsa.
+    static urlMapa(lugar) {
+        return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lugar);
+    }
+
     // Lo llama utilidades.obtenerJson cuando la respuesta viene de la copia guardada.
     marcarCopia(fecha) {
         if (!this.copiaMasAntigua || fecha < this.copiaMasAntigua) {

@@ -4540,6 +4540,13 @@ tr.fila-baja td{
     padding:4px 10px;
 }
 
+/* Lugar del evento en el móvil: abre el mapa */
+.enlace-mapa-movil{
+    color:var(--color_corporativo);
+    text-decoration:underline;
+    text-underline-offset:2px;
+}
+
 
 /* ==================== RESPONSIVE ==================== */
 

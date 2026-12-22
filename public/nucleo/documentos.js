@@ -226,7 +226,9 @@ class IngeriarDocumentos {
         etiqueta.appendChild(this.icono("subir"));
         const archivo = document.createElement("input");
         archivo.type = "file";
-        archivo.accept = ".pdf,.jpg,.jpeg,.png,.docx";
+        // E-19: con los tipos de imagen (no solo las extensiones), el móvil ofrece también la
+        // cámara en el selector. Sin «capture», que abriría solo la cámara y no dejaría elegir un PDF.
+        archivo.accept = "image/jpeg,image/png,.pdf,.jpg,.jpeg,.png,.docx";
         archivo.disabled = Boolean(desactivado);
         archivo.setAttribute("aria-label", desactivado
             ? idioma.texto("documentos.subir_desactivado", {texto, motivo: desactivado})
