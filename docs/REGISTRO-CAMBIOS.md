@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-19 · Reintento de las respuestas pendientes al volver a la aplicación
+- Rama / commit: `feat/E-19-reintento-cola`.
+- Qué se ha hecho: las respuestas de asistencia hechas sin conexión también se envían al volver a la aplicación
+  (desbloquear el teléfono, cambiar de pestaña), no solo al abrirla y cuando vuelve la red.
+- Archivos creados o modificados: `public/nucleo/pwa.js` (`vigilarCola`), versión de `pwa.js` en los cuatro HTML,
+  `docs/PWA.md` (§2.2) y `noteas.md` (diario).
+- Decisiones técnicas y motivo: al probarlo en el móvil por USB, con el cable desconectado el teléfono seguía con wifi y
+  no llegaba ningún evento `online` al reconectar. Pasa igual si se cae el servidor. Se reintenta con
+  `visibilitychange`, y solo si hay respuestas pendientes.
+- Requisitos que cubre: RNF-01 (disponibilidad), RF-03.
+- Cómo probarlo: MAN-126 desconectando el cable USB en lugar de usar el modo avión; al reconectar
+  (`adb reverse tcp:8080 tcp:80`), salir de la aplicación y volver a ella: la respuesta se envía sin pulsar «Actualizar».
+- Impacto en la memoria: ninguno nuevo (mismo apartado de E-19).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-22 · E-19 · Aplicación instalable para el móvil (PWA)
 - Rama / commit: `feat/E-19-pwa` (cinco commits, E-19 1/5 a 5/5), fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

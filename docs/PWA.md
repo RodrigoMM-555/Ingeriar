@@ -59,7 +59,9 @@ Por qué una PWA:
 
 - Sin conexión, «Asiste / No asiste» se guarda en IndexedDB y la pantalla ya lo muestra. El aviso de conexión cuenta las
   que faltan por enviar.
-- Se envían al abrir la aplicación con el mismo usuario y cuando vuelve la red (evento `online`).
+- Se envían al abrir la aplicación con el mismo usuario, cuando vuelve la red (evento `online`) y al volver a la
+  aplicación con respuestas pendientes (evento `visibilitychange`): si lo que falló fue el servidor y no la red del
+  móvil, no llega ningún `online`.
 - El servidor vuelve a comprobar todo: permiso, relación con el educando y plazo. Si las rechaza (por ejemplo, porque el
   plazo se cerró mientras tanto), se avisa del motivo y se quitan de la cola. Si el servidor falla o sigue sin haber red,
   se quedan.

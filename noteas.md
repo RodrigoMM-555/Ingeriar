@@ -1027,6 +1027,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-22 (E-19 reintento de la cola)
+
+- Las respuestas de asistencia pendientes también se reintentan al volver a la aplicación (`visibilitychange`), para
+  cuando lo que falló fue el servidor y no la red del móvil (visto al probarlo en el teléfono por USB).
+
 ### 2026-12-22 (E-19 aplicación instalable)
 
 - Ingeriar se instala en el móvil (manifiesto e icono de la pañoleta generados por PHP) y se abre sin conexión con los
