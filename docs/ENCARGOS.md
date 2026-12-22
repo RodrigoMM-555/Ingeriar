@@ -625,7 +625,13 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   Nombres en dos columnas en el detalle de las gráficas del dashboard (rama `feat/E-27-listas-dashboard`).
   Educandos relacionados y su relación en la fila «▸ Datos» de los usuarios, solo con `usuarios.gestionar`
   (rama `feat/E-27-educandos-de-usuario`).
-- Estado: en curso (parte 1 hecha)
+- Revisión vista por vista (2026-12-22, rama `feat/E-27-revision-vistas`), en tres partes:
+  - A: textos legibles en modo oscuro (variables `--color-texto-*`) y colores de evento con 4,5:1.
+  - B: bordes de los campos a 3:1, foco azul en campos y facturas, cabeceras ordenables con el teclado y mano en
+    casillas.
+  - C: con el dedo, casillas de 24 px con su etiqueta de 40 px; en los permisos de los cargos, toda la celda.
+  - Antes, a petición del usuario: enlaces del álbum y de la política uno al lado del otro en la pantalla de acceso.
+- Estado: hecho (rama `feat/E-27-revision-vistas`)
 
 ## E-28 · Circulares de evento prerrellenadas
 - Requisitos: RF-04, RF-03, RNF-03. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.6 (RF-04, que ya

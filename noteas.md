@@ -961,6 +961,17 @@ Criterios acordados con el usuario:
   anillo de `--color-foco`, más claro en modo oscuro). `cursor: pointer` solo en lo pulsable
   (las cabeceras solo en las tablas que ordenan). Los eventos del calendario reaccionan al
   ratón.
+- **Accesibilidad gráfica (E-27, revisión vista por vista)**: un texto de color nunca usa
+  directamente `--color_secundario`, `--color_corporativo`, `--color-peligro`, `--color-exito` ni
+  `--color-info`, sino `--color-texto-suave`, `--color-texto-corporativo`, `--color-texto-peligro`,
+  `--color-texto-exito` y `--color-texto-info`, que se aclaran en modo oscuro. Motivo:
+  `configuracion.js` fija `--color_corporativo` y `--color_secundario` en línea en `<html>`, y el
+  bloque del modo oscuro no los puede cambiar. Los campos de texto, desplegables y buscadores llevan
+  `--color-borde-campo` (3:1); `--color_borde` queda para cajas y tarjetas. El foco de los campos es
+  un anillo de `--color-foco`. Los colores de evento llegan a 4,5:1 con texto blanco. Las cabeceras
+  que ordenan se usan con el teclado (Intro o espacio, `aria-sort`). Con el dedo, casillas y opciones
+  de 24 px y su etiqueta de 40 px de alto. La revisión se hizo con un script de Chrome sin interfaz
+  (contraste, bordes, foco, puntero y tamaño) sobre 72 vistas, en claro, en oscuro y con pantalla táctil.
 - **Móvil (E-25)**: todas las páginas llevan `<meta name="viewport">`. La sección «MÓVIL Y
   PANTALLAS TÁCTILES» va al final de `estilo.css`, antes de la impresión: lo que depende del
   dedo usa `@media (pointer:coarse)` (todo lo pulsable mide al menos 40 px) y lo que depende
@@ -1117,6 +1128,14 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-27 revisión vista por vista)
+
+- Revisión de las 72 vistas, en claro y en oscuro, en escritorio y en móvil. Textos legibles en modo
+  oscuro con las variables `--color-texto-*`, colores de evento con contraste, bordes de campo a
+  3:1, foco azul en campos y facturas, cabeceras ordenables con el teclado, mano en casillas y
+  casillas de 24 px con el dedo (permisos de los cargos: toda la celda). Enlaces del álbum y de la
+  política uno al lado del otro en la pantalla de acceso.
 
 ### 2026-12-22 (E-41 parte 2: álbum con contraseña)
 

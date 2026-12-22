@@ -15,6 +15,51 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-27 · Revisión de la accesibilidad vista por vista
+- Rama / commit: `feat/E-27-revision-vistas` (commits `6b2acff`, `ec8f5b2`, `b57ab03`, `d6f74fd` y el de documentación).
+- Qué se ha hecho:
+  - Revisión automática de 72 vistas (administrador, monitor, tutor, acceso y álbum; escritorio y móvil; claro y
+    oscuro) con un script de Chrome sin interfaz: contraste del texto, borde de los campos, foco con teclado, puntero
+    y tamaño pulsable. Cada aviso se comprobó después en capturas; los falsos positivos se descartaron.
+  - Parte A: en modo oscuro unos 35 tipos de texto salían negros o granates sobre el fondo oscuro. Ahora se leen.
+    Excursión, campamento, taller y convivencia tienen colores más oscuros, con 4,5:1 con el texto blanco.
+  - Parte B: borde de los campos a 3:1, anillo de foco azul en campos, buscadores y tarjetas de factura, cabeceras
+    ordenables con el teclado y mano en casillas, opciones y selectores de archivo y color.
+  - Parte C: con pantalla táctil, casillas y opciones de 24 × 24 y su etiqueta con 40 px de alto; en la tabla de
+    permisos de los cargos se pulsa toda la celda.
+  - Pantalla de acceso: los enlaces del álbum y de la política, uno al lado del otro.
+- Archivos creados o modificados:
+  - `public/estilo.css`: variables nuevas, reglas de texto, bordes, foco y bloque táctil.
+  - `public/nucleo/tabla.js`: cabeceras ordenables con `tabindex`, Intro o espacio y `aria-sort`.
+  - `public/nucleo/configuracion.js`: cada casilla de permiso dentro de una etiqueta que llena la celda.
+  - `public/login.html`: contenedor `.enlaces-login`.
+  - Versiones en los HTML y en `public/sw.js`.
+  - Documentación: `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - `configuracion.js` pone `--color_corporativo` y `--color_secundario` en línea en `<html>`, con negro si el grupo no
+    elige secundario. Un estilo en línea gana al bloque del modo oscuro, así que esas variables no se pueden aclarar
+    allí. Por eso los textos usan variables propias (`--color-texto-suave`, `-corporativo`, `-peligro`, `-exito`,
+    `-info`): en claro valen lo mismo que antes y en oscuro se aclaran. El color del grupo se mezcla al 55 % con blanco
+    (`color-mix`), así sirve para cualquier color que elija el grupo.
+  - `--color-borde-campo` es aparte de `--color_borde`: oscurecer el borde de todas las cajas recargaba la interfaz,
+    y el 3:1 solo se exige a los controles.
+  - El anillo de foco de los campos pasa del granate (con halo al 20 %, casi invisible en oscuro) al azul de
+    `--color-foco`, como el resto de controles. Sobre las cabeceras de tabla, que llevan el color del grupo, el anillo
+    es blanco y va por dentro de la celda.
+  - Los sectores del gráfico del dashboard siguen siendo pulsables solo con el ratón: la leyenda ya son botones que
+    hacen lo mismo con el teclado.
+  - Con el dedo, 24 px es el mínimo de WCAG 2.5.8. Donde la casilla tiene etiqueta, la zona pulsable es toda la
+    etiqueta (40 px de alto).
+- Requisitos que cubre (RF/RNF): RNF-06 (usabilidad y accesibilidad), RNF-02 (móvil).
+- Cómo probarlo (pasos):
+  1. Recargar con Ctrl+F5 (o cerrar y abrir la aplicación instalada).
+  2. Pruebas manuales MAN-154 a MAN-158.
+- Impacto en la memoria: 2.6 (RNF-06) y el apartado de interfaz (criterios de color, foco y tamaño en móvil); módulo
+  Desarrollo de interfaces (RA4): el método de revisión (script de auditoría con Chrome sin interfaz).
+- Pendiente o problemas:
+  - Visto bueno del usuario a la apariencia de los botones (aceptación original del encargo).
+  - En modo claro solo cambian los colores de cuatro tipos de evento y el foco de los campos (de granate a azul).
+
 ## 2026-12-22 · E-41 parte 2 · Álbum de fotos con contraseña
 - Rama / commit: `feat/E-41-album-contrasena`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

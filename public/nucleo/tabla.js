@@ -32,8 +32,20 @@ class IngeriarTablaComun {
             flecha.setAttribute("aria-hidden", "true");
             flecha.textContent = "  ↕";
             th.appendChild(flecha);
+            // E-27: también con el teclado (Tab hasta la cabecera y Intro o espacio); aria-sort
+            // dice al lector de pantalla cómo está ordenada.
+            th.tabIndex = 0;
+            th.onkeydown = (evento) => {
+                if (evento.key === "Enter" || evento.key === " ") {
+                    evento.preventDefault();
+                    th.click();
+                }
+            };
             let ascendente = true;
             th.onclick = () => {
+                tabla.querySelectorAll("thead th[aria-sort]")
+                    .forEach((otra) => otra.removeAttribute("aria-sort"));
+                th.setAttribute("aria-sort", ascendente ? "ascending" : "descending");
                 const filas = Array.from(cuerpo.querySelectorAll(":scope > tr:not(.fila-detalle)"));
                 const valor = (fila) => {
                     const celda = fila.children[indice];
