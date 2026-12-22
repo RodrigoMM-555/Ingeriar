@@ -1331,8 +1331,8 @@
                 "texto": "Al aceptarla confirmas que has leído cómo se tratan los datos en la aplicación.\nEl uso de imagen, los grupos de WhatsApp, volver solo a casa, el vehículo privado y el tratamiento de los datos de salud se deciden aparte, en su ficha o autorización. Puedes decir que no al uso de imagen, a WhatsApp, a volver solo o al vehículo privado y seguir usando la aplicación."
             },
             "cookies": {
-                "titulo": "Cookies",
-                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros."
+                "titulo": "Cookies y datos guardados en el dispositivo",
+                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario y el panel de inicio), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
             }
         }
     },
@@ -1473,6 +1473,14 @@
         "actualizar": "Actualizar",
         "sin_datos_guardados": "Sin conexión, y estos datos no se habían guardado antes en este dispositivo.",
         "sin_conexion_peticion": "No hay conexión con el servidor. Inténtalo de nuevo cuando vuelva la conexión.",
-        "servidor_copia": "No se ha podido conectar con el servidor. Se muestran los datos guardados el {fecha}."
+        "servidor_copia": "No se ha podido conectar con el servidor. Se muestran los datos guardados el {fecha}.",
+        "respuestas_pendientes": {
+            "uno": "Hay 1 respuesta de asistencia pendiente de enviar.",
+            "otros": "Hay {n} respuestas de asistencia pendientes de enviar."
+        },
+        "respuestas_rechazadas": {
+            "uno": "Una respuesta de asistencia hecha sin conexión no se ha podido guardar:",
+            "otros": "{n} respuestas de asistencia hechas sin conexión no se han podido guardar:"
+        }
     }
 }

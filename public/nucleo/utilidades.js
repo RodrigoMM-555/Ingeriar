@@ -241,7 +241,9 @@ class IngeriarUtilidades {
     // del navegador («Failed to fetch»), uno propio.
     pedir(url, opciones) {
         return fetch(url, opciones).catch(() => {
-            throw new Error(idioma.texto("pwa.sin_conexion_peticion"));
+            const error = new Error(idioma.texto("pwa.sin_conexion_peticion"));
+            error.sinConexion = true;
+            throw error;
         });
     }
 
@@ -304,9 +306,12 @@ class IngeriarUtilidades {
             return respuesta.json().then((resultado) => {
                 this.comprobarSesion(respuesta, resultado);
                 if (!respuesta.ok || resultado.error) {
-                    throw new Error(
+                    const error = new Error(
                         resultado.error || idioma.texto("comun.error_operacion")
                     );
+                    // E-19: la cola de respuestas distingue un rechazo (4xx) de un fallo del servidor.
+                    error.estado = respuesta.status;
+                    throw error;
                 }
                 return resultado;
             });

@@ -19,7 +19,9 @@ const formulario = new IngeriarFormulario({
 const exportacion = new IngeriarExportacion({contenedor: "section"});
 // E-48: capa de datos del cliente (public/nucleo/datos/). Las vistas de escritorio y las del
 // móvil la comparten: piden a la API y calculan aquí, y solo dibujan en su clase.
-const datosEventos = new IngeriarDatosEventos({utilidades});
+// E-19: respuestas de asistencia hechas sin conexión, que se envían al volver.
+const colaRespuestas = new IngeriarColaRespuestas({utilidades, url: "api/superapi.php?ruta=asistencia_tutor"});
+const datosEventos = new IngeriarDatosEventos({utilidades, cola: colaRespuestas});
 const datosAsistencia = new IngeriarDatosAsistencia({utilidades});
 const datosDocumentos = new IngeriarDatosDocumentos({utilidades});
 const datosGaleria = new IngeriarDatosGaleria({utilidades});
@@ -454,6 +456,7 @@ function iniciarAplicacion() {
             // E-52: todos tienen «Mis preferencias»; los apartados del grupo exigen su permiso.
             configuracion.crearBoton();
             pwa.crearBotonInstalar("#menu-usuario");
+            pwa.vigilarCola(colaRespuestas, usuarioActual.id);
             prepararCambioInterfaz();
         })
         .catch(() => {

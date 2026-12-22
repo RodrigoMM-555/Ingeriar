@@ -8,6 +8,7 @@ class IngeriarPwa {
         this.botonInstalar = null;
         this.copiaMasAntigua = null;
         this.aviso = null;
+        this.pendientes = 0;
         window.addEventListener("beforeinstallprompt", (evento) => {
             // Chrome y Edge ofrecen instalar: se guarda el evento y se muestra la opción del menú.
             evento.preventDefault();
@@ -120,6 +121,26 @@ class IngeriarPwa {
         });
     }
 
+    // Respuestas hechas sin conexión (IngeriarColaRespuestas): el aviso cuenta las que faltan y
+    // se envían ahora y cada vez que vuelve la red. Si el servidor rechaza alguna, se avisa.
+    vigilarCola(cola, usuario) {
+        if (!cola.disponible) {
+            return;
+        }
+        cola.alCambiar = (cuantas) => {
+            this.pendientes = cuantas;
+            this.pintarAviso();
+        };
+        const enviar = () => cola.enviar(usuario).then((rechazadas) => {
+            if (rechazadas.length) {
+                alert(idioma.texto("pwa.respuestas_rechazadas", {n: rechazadas.length}) +
+                    "\n\n" + rechazadas.join("\n"));
+            }
+        });
+        window.addEventListener("online", enviar);
+        enviar();
+    }
+
     // Lo llama utilidades.obtenerJson cuando la respuesta viene de la copia guardada.
     marcarCopia(fecha) {
         if (!this.copiaMasAntigua || fecha < this.copiaMasAntigua) {
@@ -128,12 +149,12 @@ class IngeriarPwa {
         this.pintarAviso();
     }
 
-    // Aviso fijo arriba: sin conexión, con la hora de los datos si se ven datos guardados. Con
-    // red, si se ven datos guardados (el servidor no respondió) o la red ha vuelto, un botón para
-    // cargar los datos actuales.
+    // Aviso fijo arriba: sin conexión, con la hora de los datos si se ven datos guardados, y las
+    // respuestas que faltan por enviar. Con red y datos guardados (el servidor no respondió o la
+    // red ha vuelto), un botón para cargar los datos actuales.
     pintarAviso() {
         const sinConexion = !navigator.onLine;
-        if (!sinConexion && !this.copiaMasAntigua && !this.recuperada) {
+        if (!sinConexion && !this.copiaMasAntigua && !this.pendientes) {
             if (this.aviso) {
                 this.aviso.hidden = true;
             }
@@ -157,12 +178,17 @@ class IngeriarPwa {
                 texto.dataset.texto = "pwa.sin_conexion";
                 texto.textContent = idioma.texto("pwa.sin_conexion");
             }
-        } else {
-            texto.textContent = this.recuperada
-                ? idioma.texto("pwa.conexion_recuperada")
-                : idioma.texto("pwa.servidor_copia", {fecha});
+        } else if (this.recuperada) {
+            texto.textContent = idioma.texto("pwa.conexion_recuperada");
+        } else if (this.copiaMasAntigua) {
+            texto.textContent = idioma.texto("pwa.servidor_copia", {fecha});
         }
-        const hijos = [texto];
+        const hijos = texto.textContent ? [texto] : [];
+        if (this.pendientes) {
+            const pendientes = document.createElement("span");
+            pendientes.textContent = idioma.texto("pwa.respuestas_pendientes", {n: this.pendientes});
+            hijos.push(pendientes);
+        }
         if (!sinConexion) {
             const actualizar = document.createElement("button");
             actualizar.type = "button";
