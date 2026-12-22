@@ -705,7 +705,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Las pruebas DEP-01 y DEP-02 vigilan que la lista no se quede atrás cuando el código use algo nuevo.
   - Añadido respecto al texto: el instalador y la comprobación también miran los permisos de escritura de `storage/` y
     de `config.php`, que es el fallo más habitual al instalar.
-- Estado: hecho (rama `feat/E-30-dependencias`, sin fusionar).
+- Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-30-dependencias`). Falta seguir el documento en un Ubuntu limpio.
 
 ## E-31 · Conexión con la aplicación de reuniones (API de entrada y salida) — baja prioridad
 - Requisitos: RF-07, RNF-03, RNF-05. Pedido por el usuario el 2026-12-09. **Prioridad bajísima, como E-27: puede que no

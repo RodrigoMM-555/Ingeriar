@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-30 · Dependencias y requisitos del servidor
-- Rama / commit: `feat/E-30-dependencias` (sin fusionar).
+- Rama / commit: `feat/E-30-dependencias`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Documento nuevo `docs/DEPENDENCIAS.md`, con todo lo que hay que instalar y configurar en un Ubuntu limpio y una lista
     de comprobación del primer arranque. La lista sale del código, no de memoria.
