@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-texto="contrasena.titulo_pagina"></title>
+    <link rel="stylesheet" href="estilo.css?v=20261222o">
+</head>
+<body>
+    <main class="pantalla-login pagina-contrasena">
+        <form id="formulario-contrasena" class="formulario-login vista-superficie">
+            <h1 data-texto="contrasena.titulo"></h1>
+            <p id="explicacion-contrasena" class="explicacion-contrasena"></p>
+            <div id="campos-contrasena" class="campos-contrasena"></div>
+            <p id="error-contrasena" class="error-login" role="alert" hidden></p>
+            <button class="boton boton-crear" type="submit" data-texto="contrasena.cambiar"></button>
+            <button id="salir-contrasena" class="boton boton-cancelar" type="button" data-texto="contrasena.salir"></button>
+            <a id="volver-contrasena" class="boton boton-cancelar" href="index.html" data-texto="contrasena.volver" hidden></a>
+        </form>
+    </main>
+    <script src="nucleo/idioma.js?v=20261216c"></script>
+    <script src="nucleo/utilidades.js?v=20261222a"></script>
+    <script src="nucleo/cambio-contrasena.js?v=20261222a"></script>
+    <script src="contrasena.js?v=20261222a"></script>
+</body>
+</html>

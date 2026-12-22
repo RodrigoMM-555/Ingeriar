@@ -15,6 +15,63 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-52 · Cambio de contraseña por el propio usuario
+- Rama / commit: `feat/E-52-cambio-contrasena` (sin fusionar).
+- Qué se ha hecho:
+  - La contraseña que pone el administrador al crear una cuenta o al cambiarla es provisional. Al entrar, el usuario va a
+    una pantalla de cambio y el servidor no le deja hacer nada más hasta que la cambia.
+  - Cada usuario cambia la suya cuando quiere en Configuración → «Mis preferencias», que ahora ven todos.
+  - Al cambiarla se cierran sus demás sesiones abiertas, pero no la sesión desde la que se cambia, y el cambio queda en el
+    registro de accesos.
+- Archivos creados o modificados:
+  - Nuevos:
+    - `server/data/migraciones/2026-12-cambio-contrasena.sql` y `server/dominio/ContrasenaUsuario.php`;
+    - `server/api/cuenta.php` y `public/api/cuenta.php`;
+    - `public/contrasena.html` y `public/contrasena.js`;
+    - `public/nucleo/cambio-contrasena.js`.
+  - `server/data/schema.sql` y `server/data/modelo.json`: tabla `usuarios_contrasena`.
+  - `server/auth/permisos.php`: `exigirUsuario()` cierra las sesiones anteriores al último cambio (401) y bloquea con la
+    contraseña provisional (403). El nuevo parámetro `$exigirContrasena` lo pone a `false` solo `api/cuenta.php`.
+  - `server/api/login.php`: guarda la hora de entrada en la sesión y responde `contrasena_provisional`.
+  - `server/api/superapi.php`: al crear o editar un usuario con contraseña, la marca como provisional. Si es la cuenta del
+    propio administrador, la marca como definitiva. En los dos casos, al editar queda en el registro.
+  - `server/api/instalar.php`: con la contraseña provisional tampoco se reinstala.
+  - `public/nucleo/utilidades.js`, `public/login.js`, `public/nucleo/configuracion.js` y `public/codigo.js`: redirecciones,
+    «Mis preferencias» y el botón Configuración para todos.
+  - `public/estilo.css`: sección «Cambio de contraseña (E-52)». `public/idiomas/es.json`: textos nuevos y la política de
+    privacidad ampliada (los datos de la cuenta, el registro y quién ve qué).
+  - Las páginas `.html` llevan las versiones nuevas de los scripts y estilos.
+  - `server/pruebas/pruebas.php`: CTR-01 a CTR-12.
+  - `server/pruebas/comun-ejemplo.php`: `Cliente::entrar()` quita la marca a las cuentas de ejemplo.
+  - `server/pruebas/reiniciar-ejemplo.php`: vacía la tabla nueva.
+  - `noteas.md`, `docs/PLAN-PRUEBAS.md` (CTR-01 a CTR-12 y MAN-119 a MAN-122) y `docs/ENCARGOS.md` (E-52 y E-36).
+- Decisiones técnicas y motivo:
+  - Tabla aparte `usuarios_contrasena` y no columnas en `usuarios` (aprobado por el usuario). La tabla de usuarios es
+    genérica: se pinta, se edita y se exporta columna a columna, y estos datos internos aparecerían en todos esos sitios.
+    Sin fila, la contraseña no es provisional, así que la migración no marca a nadie (decisión del usuario).
+  - Cerrar las demás sesiones sin recorrerlas: PHP guarda cada sesión en un fichero y no se pueden listar. Por eso la
+    sesión guarda su hora de entrada, y `exigirUsuario()`, que ya recarga los permisos en cada petición, cierra la que
+    empezó antes del último cambio. La sesión que hace el cambio se renueva (`session_regenerate_id`). La fecha se lee
+    con `UNIX_TIMESTAMP()`, para que se compare bien con `time()` aunque MySQL y PHP tengan distinta zona horaria.
+  - El orden de los bloqueos es primero la contraseña y después la política. Así nadie acepta la política de una cuenta
+    que todavía tiene la contraseña provisional.
+  - Una contraseña actual incorrecta responde 400 y no 401, para que el cliente no dé la sesión por cerrada.
+  - El administrador que se cambia su propia contraseña desde la tabla de usuarios no queda con contraseña provisional:
+    la ha elegido él.
+- Requisitos que cubre: RF-01 (usuarios), RF-07 (configuración) y RNF-03 (seguridad).
+- Cómo probarlo:
+  1. Aplicar la migración (ya hecho en la base local).
+  2. Como administrador, crear un usuario y entrar con él: va a «Cambiar la contraseña». Probar los errores y cambiarla.
+  3. Con dos sesiones abiertas, cambiarla en «Mis preferencias»: la otra vuelve al acceso con un aviso.
+  4. Entrar como tutor: Configuración solo muestra «Mis preferencias».
+  5. `pruebas.php` contra una base de pruebas: 251 de 251.
+- Impacto en la memoria: requisitos (RF-01: cambio de contraseña y contraseña provisional), seguridad (cierre de sesiones
+  y registro), modelo de datos (tabla nueva), configuración («Mis preferencias») y plan de pruebas.
+- Pendiente o problemas:
+  - Falta la prueba manual en el navegador y en el móvil (MAN-119 a MAN-122).
+  - La versión nueva de la política de privacidad, con el texto ampliado, la tiene que publicar el administrador desde
+    Configuración.
+
 ## 2026-12-22 · E-10 · Credenciales fuera del código
 - Rama / commit: `feat/E-10-credenciales-locales`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

@@ -192,6 +192,16 @@ class IngeriarUtilidades {
             this.saliendo = true;
             window.location.href = "login.html?caducada=1";
         }
+        // E-52: la contraseña se ha cambiado desde otra sesión (o la ha cambiado la administración).
+        if (respuesta.status === 401 && datos && datos.contrasena_cambiada) {
+            this.saliendo = true;
+            window.location.href = "login.html?contrasena=1";
+        }
+        // E-52: contraseña provisional; el servidor no deja hacer nada hasta cambiarla.
+        if (respuesta.status === 403 && datos && datos.contrasena_pendiente) {
+            this.saliendo = true;
+            window.location.href = "contrasena.html";
+        }
         // E-37: hay una política de privacidad sin aceptar; el servidor no deja hacer nada más.
         if (respuesta.status === 403 && datos && datos.politica_pendiente) {
             this.saliendo = true;

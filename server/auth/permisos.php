@@ -12,6 +12,7 @@
 
 require_once __DIR__ . '/sesion.php';
 require_once __DIR__ . '/../dominio/PoliticaPrivacidad.php';
+require_once __DIR__ . '/../dominio/ContrasenaUsuario.php';
 
 // Lee los cargos activos y los permisos de un usuario. Devuelve null si el usuario
 // ya no existe.
@@ -69,9 +70,12 @@ function cargarPermisosUsuario(PDO $db, int $usuarioId): ?array
 }
 
 // Comprueba la sesión y recarga los permisos. Si el usuario ya no existe, cierra la sesión.
+// E-52: si la contraseña se cambió después de entrar, también la cierra (401); si es
+// provisional, corta con 403 hasta que la cambie. Solo api/cuenta.php pasa
+// $exigirContrasena = false, para poder cambiarla.
 // E-37: si hay una política de privacidad que no ha aceptado, corta con 403. Solo
-// api/privacidad.php pasa $exigirPolitica = false, para poder aceptarla.
-function exigirUsuario(PDO $db, bool $exigirPolitica = true): array
+// api/privacidad.php y api/cuenta.php pasan $exigirPolitica = false.
+function exigirUsuario(PDO $db, bool $exigirPolitica = true, bool $exigirContrasena = true): array
 {
     $sesion = exigirAutenticacion();
     // E-18: cierre de sesión tras X minutos sin actividad (0 = sin límite).
@@ -90,7 +94,17 @@ function exigirUsuario(PDO $db, bool $exigirPolitica = true): array
         session_destroy();
         responder(['error' => texto('errores.comun.no_autenticado')], 401);
     }
+    $contrasena = ContrasenaUsuario::estado($db, (int) $usuario['id']);
+    if ($contrasena['cambiada_en'] !== null && $contrasena['cambiada_en'] > (int) ($_SESSION['inicio'] ?? 0)) {
+        $_SESSION = [];
+        session_destroy();
+        responder(['error' => texto('errores.sesion.contrasena_cambiada'), 'contrasena_cambiada' => true], 401);
+    }
     $_SESSION['usuario'] = $usuario;
+    // La contraseña va antes que la política: hasta cambiarla no se puede hacer nada más.
+    if ($exigirContrasena && $contrasena['provisional']) {
+        responder(['error' => texto('errores.cuenta.provisional'), 'contrasena_pendiente' => true], 403);
+    }
     if ($exigirPolitica && PoliticaPrivacidad::pendiente($db, (int) $usuario['id'])) {
         responder(['error' => texto('errores.privacidad.pendiente'), 'politica_pendiente' => true], 403);
     }

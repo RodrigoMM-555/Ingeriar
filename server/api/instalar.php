@@ -65,9 +65,11 @@ function puedeReinstalar(): bool
     try {
         $db = obtenerConexion();
         $permisos = cargarPermisosUsuario($db, (int) usuarioActual()['id']);
-        // E-37: el instalador no pasa por exigirUsuario(), así que se comprueba aquí la política.
+        // E-37 y E-52: el instalador no pasa por exigirUsuario(), así que se comprueban aquí la
+        // política y la contraseña provisional.
         return in_array('configuracion.gestionar', $permisos['permisos'] ?? [], true)
-            && !PoliticaPrivacidad::pendiente($db, (int) usuarioActual()['id']);
+            && !PoliticaPrivacidad::pendiente($db, (int) usuarioActual()['id'])
+            && !ContrasenaUsuario::estado($db, (int) usuarioActual()['id'])['provisional'];
     } catch (Throwable $error) {
         return false;
     }

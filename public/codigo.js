@@ -451,9 +451,8 @@ function iniciarAplicacion() {
             cargarEntidades(promesaConfiguracion);
             crearRedimensionable(document.querySelector("#modulos"));
             crearRedimensionable(document.querySelector("#entidades"));
-            if (utilidades.tienePermiso("configuracion.gestionar")) {
-                configuracion.crearBoton();
-            }
+            // E-52: todos tienen «Mis preferencias»; los apartados del grupo exigen su permiso.
+            configuracion.crearBoton();
             prepararCambioInterfaz();
         })
         .catch(() => {
@@ -464,8 +463,8 @@ function iniciarAplicacion() {
         });
 }
 
-// E-45: menú del usuario. E-47: se abre con el botón de tres rayas y lleva Configuración (si
-// hay permiso, la añade configuracion.crearBoton()), la política de privacidad y salir. Se
+// E-45: menú del usuario. E-47: se abre con el botón de tres rayas y lleva Configuración (la
+// añade configuracion.crearBoton(); desde E-52, para todos), la política de privacidad y salir. Se
 // cierra con Escape (el foco vuelve al botón), con un clic fuera, al elegir una opción o al
 // salir de él con el tabulador.
 function prepararMenuUsuario() {

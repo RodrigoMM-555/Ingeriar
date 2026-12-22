@@ -2313,6 +2313,112 @@ try {
         return $cambiar === 400 && $responsable === null ?: json_encode([$cambiar, $responsable]);
     });
 
+    echo "\nCambio de contraseña (E-52)\n";
+    $correoCambio = 'cambio' . DOMINIO_PRUEBAS;
+    $datosCambio = fn(string $contrasena) => json_encode([
+        'nombre' => 'Cambio', 'apellidos' => 'Prueba', 'email' => $correoCambio,
+        'telefono' => '699000077', 'contraseña' => $contrasena, 'roles' => ['tutor'],
+    ]);
+    $entrarCon = function (string $contrasena) use ($base, $correoCambio): array {
+        $cliente = new ClienteHttp($base);
+        $login = $cliente->json('/api/login.php', ['email' => $correoCambio, 'contrasena' => $contrasena]);
+        return [$cliente, $login];
+    };
+    $cambiar = fn(ClienteHttp $cliente, string $actual, string $nueva, ?string $repetida = null, array $extra = [])
+        => $cliente->json('/api/cuenta.php?accion=cambiar_contrasena',
+            ['actual' => $actual, 'nueva' => $nueva, 'repetida' => $repetida ?? $nueva] + $extra);
+    $actualDe = fn(ClienteHttp $cliente) => $cliente->get('/api/superapi.php?ruta=usuario_actual');
+    $nuevaCambio = 'elegida-2026';
+    $esperaCambio = null;
+    prueba('CTR-01', 'Una cuenta que crea el administrador entra con la contraseña provisional y no puede hacer nada más → 403',
+        function () use ($admin, $datosCambio, $entrarCon, $actualDe, &$esperaCambio) {
+            esperar($admin->post('/api/superapi.php?ruta=crear', ['tabla' => 'usuarios', 'datos' => $datosCambio(CONTRASENA_PRUEBAS)]), 200);
+            [$cliente, $login] = $entrarCon(CONTRASENA_PRUEBAS);
+            $esperaCambio = $cliente;
+            $bloqueo = $actualDe($cliente);
+            $facturas = $cliente->get('/api/facturas.php?accion=listar')['codigo'];
+            return $login['codigo'] === 200 && ($login['json']['contrasena_provisional'] ?? false) === true
+                && $bloqueo['codigo'] === 403 && ($bloqueo['json']['contrasena_pendiente'] ?? false) === true
+                && $facturas === 403
+                ?: json_encode([$login['codigo'], $login['json']['contrasena_provisional'] ?? null, $bloqueo['codigo'], $facturas]);
+        });
+    prueba('CTR-02', 'Con la contraseña provisional se puede consultar el estado de la cuenta', function () use (&$esperaCambio) {
+        $estado = $esperaCambio->get('/api/cuenta.php?accion=estado');
+        return $estado['codigo'] === 200 && ($estado['json']['provisional'] ?? false) === true
+            && ($estado['json']['longitud_minima'] ?? 0) >= 6 ?: json_encode($estado['json']);
+    });
+    prueba('CTR-03', 'Con la contraseña actual mal no se cambia → 400', fn() =>
+        esperar($cambiar($esperaCambio, 'no-es-esta-1', $nuevaCambio), 400));
+    prueba('CTR-04', 'Si las dos nuevas no coinciden no se cambia → 400', fn() =>
+        esperar($cambiar($esperaCambio, CONTRASENA_PRUEBAS, $nuevaCambio, 'otra-distinta-1'), 400));
+    prueba('CTR-05', 'La nueva no puede ser igual que la actual → 400', fn() =>
+        esperar($cambiar($esperaCambio, CONTRASENA_PRUEBAS, CONTRASENA_PRUEBAS), 400));
+    prueba('CTR-06', 'La nueva tiene que cumplir la política de contraseñas → 400', fn() =>
+        esperar($cambiar($esperaCambio, CONTRASENA_PRUEBAS, 'abcdefghij'), 400));
+    prueba('CTR-07', 'Tras cambiarla se usa la aplicación, la otra sesión abierta se cierra (401) y queda en el registro',
+        function () use ($cambiar, $entrarCon, $actualDe, $nuevaCambio, $correoCambio, $db, &$esperaCambio) {
+            [$otra] = $entrarCon(CONTRASENA_PRUEBAS);
+            sleep(1);
+            $cambio = $cambiar($esperaCambio, CONTRASENA_PRUEBAS, $nuevaCambio)['codigo'];
+            $despues = $actualDe($esperaCambio)['codigo'];
+            $cerrada = $actualDe($otra);
+            $registro = (int) $db->query("SELECT COUNT(*) FROM registro_accesos WHERE accion = 'cambiar_contrasena'
+                AND detalle = 'propia' AND usuario_email = " . $db->quote($correoCambio))->fetchColumn();
+            [, $conNueva] = $entrarCon($nuevaCambio);
+            return $cambio === 200 && $despues === 200 && $cerrada['codigo'] === 401
+                && ($cerrada['json']['contrasena_cambiada'] ?? false) === true && $registro === 1
+                && $conNueva['codigo'] === 200 && ($conNueva['json']['contrasena_provisional'] ?? true) === false
+                ?: json_encode([$cambio, $despues, $cerrada['codigo'], $registro, $conNueva['codigo']]);
+        });
+    prueba('CTR-08', 'Si el administrador le pone otra, se cierra su sesión y al entrar se le vuelve a pedir el cambio',
+        function () use ($admin, $db, $datosCambio, $correoCambio, $entrarCon, $actualDe, &$esperaCambio) {
+            sleep(1);
+            $id = (int) $db->query('SELECT id FROM usuarios WHERE email = ' . $db->quote($correoCambio))->fetchColumn();
+            $edicion = $admin->post('/api/superapi.php?ruta=editar', ['tabla' => 'usuarios', 'id' => $id,
+                'datos' => $datosCambio('puesta-2026')])['codigo'];
+            $cerrada = $actualDe($esperaCambio)['codigo'];
+            [$cliente, $login] = $entrarCon('puesta-2026');
+            $registro = (int) $db->query("SELECT COUNT(*) FROM registro_accesos WHERE accion = 'cambiar_contrasena'
+                AND detalle = 'usuario {$id}'")->fetchColumn();
+            return $edicion === 200 && $cerrada === 401 && ($login['json']['contrasena_provisional'] ?? false) === true
+                && $actualDe($cliente)['codigo'] === 403 && $registro === 1
+                ?: json_encode([$edicion, $cerrada, $login['json']['contrasena_provisional'] ?? null, $registro]);
+        });
+    prueba('CTR-09', 'Sin sesión no se puede cambiar ninguna contraseña → 401', fn() =>
+        esperar($cambiar(new ClienteHttp($base), CONTRASENA_PRUEBAS, $nuevaCambio), 401));
+    prueba('CTR-10', 'Un id en la petición no sirve para cambiar la contraseña de otro: solo cambia la propia',
+        function () use ($cambiar, $entrarCon, $db) {
+            [$cliente] = $entrarCon('puesta-2026');
+            $otroId = (int) $db->query("SELECT id FROM usuarios WHERE email = 'tutor" . DOMINIO_PRUEBAS . "'")->fetchColumn();
+            $antes = $db->query('SELECT `contraseña` FROM usuarios WHERE id = ' . $otroId)->fetchColumn();
+            $codigo = $cambiar($cliente, 'puesta-2026', 'propia-2026', null, ['id' => $otroId, 'id_usuario' => $otroId])['codigo'];
+            $despues = $db->query('SELECT `contraseña` FROM usuarios WHERE id = ' . $otroId)->fetchColumn();
+            [, $login] = $entrarCon('propia-2026');
+            return $codigo === 200 && $antes === $despues && $login['codigo'] === 200
+                ?: json_encode([$codigo, $antes === $despues, $login['codigo']]);
+        });
+    prueba('CTR-11', 'Un tutor abre «Mis preferencias» (lee la configuración) pero no puede guardar la del grupo → 403',
+        function () use ($tutor) {
+            $leer = $tutor->get('/api/superapi.php?ruta=configuracion')['codigo'];
+            $guardar = $tutor->post('/api/superapi.php?ruta=configuracion',
+                ['configuracion' => json_encode(['nombre_grupo' => 'No debe guardarse'])])['codigo'];
+            return $leer === 200 && $guardar === 403 ?: "leer {$leer}, guardar {$guardar}";
+        });
+    prueba('CTR-12', 'El administrador que cambia la suya desde la tabla de usuarios sigue con su sesión y no queda provisional',
+        function () use ($admin, $db, $actualDe) {
+            sleep(1);
+            $fila = $db->query("SELECT id, nombre, apellidos, email, telefono FROM usuarios WHERE email = 'admin"
+                . DOMINIO_PRUEBAS . "'")->fetch();
+            $edicion = $admin->post('/api/superapi.php?ruta=editar', ['tabla' => 'usuarios', 'id' => $fila['id'],
+                'datos' => json_encode(['nombre' => $fila['nombre'], 'apellidos' => $fila['apellidos'],
+                    'email' => $fila['email'], 'telefono' => $fila['telefono'],
+                    'contraseña' => CONTRASENA_PRUEBAS, 'roles' => ['administrador']])])['codigo'];
+            $provisional = (int) $db->query('SELECT provisional FROM usuarios_contrasena WHERE id_usuario = '
+                . (int) $fila['id'])->fetchColumn();
+            return $edicion === 200 && $provisional === 0 && $actualDe($admin)['codigo'] === 200
+                ?: json_encode([$edicion, $provisional]);
+        });
+
     // Van al final: publicar una política corta el paso a todas las sesiones.
     echo "\nPolítica de privacidad (E-37)\n";
     $privacidad = fn(ClienteHttp $cliente, string $accion) => $cliente->get('/api/privacidad.php?accion=' . $accion);
