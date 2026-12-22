@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-50 · Pendientes del tutor a todo el ancho
-- Rama / commit: `feat/E-50-pendientes-ancho`, pendiente de fusionar.
+- Rama / commit: `feat/E-50-pendientes-ancho`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho: los botones de los educandos ya no se quedan pegados a la derecha. Cada fila reparte su ancho
   igual que las demás: un tercio para el evento y dos tercios para los educandos, cuyos botones se estiran hasta
   llenar el hueco. Así quedan alineados de una fila a otra.
