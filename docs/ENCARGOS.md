@@ -149,8 +149,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   instalador, que tenían cada uno su copia de la lectura y de la contraseña. El instalador no pide los datos de MySQL, así
   que no escribe `credenciales.php`. Revisado el repositorio: no hay más claves ni datos reales (el único DNI válido es el
   de ejemplo `12345678Z` y el único correo real es el contacto público de la FEV de la política de privacidad).
-- Estado: hecho (rama `feat/E-10-credenciales-locales`, sin fusionar). La contraseña antigua sigue en el historial de git:
-  hay que cambiarla en MySQL en cualquier servidor que la haya usado.
+- Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-10-credenciales-locales`). La contraseña antigua sigue en el
+  historial de git: hay que cambiarla en MySQL en cualquier servidor que la haya usado (el usuario la cambiará al pasar
+  a un servidor real; en desarrollo se mantiene).
 
 ## E-11 · Instalador interactivo
 - Requisitos: RNF-05, RNF-06, RNF-03. Apartados afectados: 3.1, 3.5, 4.4. Depende de que el esquema esté estable

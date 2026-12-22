@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-10 · Credenciales fuera del código
-- Rama / commit: `feat/E-10-credenciales-locales` (sin fusionar).
+- Rama / commit: `feat/E-10-credenciales-locales`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - La contraseña de MySQL ya no está escrita en el código. Estaba en cuatro sitios: `database.php`, las copias de
     seguridad, la restauración y sus pruebas.
