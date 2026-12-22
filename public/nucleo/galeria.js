@@ -208,7 +208,8 @@ class IngeriarGaleria {
         niveles.forEach((nivel, indice) => {
             if (indice > 0) {
                 const separador = document.createElement("span");
-                separador.textContent = "›";
+                separador.className = "separador-migas";
+                separador.appendChild(iconos.crear("siguiente"));
                 separador.setAttribute("aria-hidden", "true");
                 migas.appendChild(separador);
             }

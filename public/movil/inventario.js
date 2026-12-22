@@ -550,11 +550,11 @@ class IngeriarMovilInventario {
                 alCambiar(Math.max(0, parseInt(numero.value, 10) || 0));
                 cambiado();
             });
-            const quitar = this.movil.boton("×", "boton-borrar boton-quitar-movil", () => {
+            const quitar = iconos.ponerEn(this.movil.boton("", "boton-borrar boton-quitar-movil", () => {
                 alQuitar();
                 cambiado();
                 this.movil.repintar();
-            });
+            }), "cerrar");
             quitar.setAttribute("aria-label", idioma.texto("inventario.quitar_de_lista", {nombre: texto}));
             elemento.append(textos, numero, quitar);
             return elemento;

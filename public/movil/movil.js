@@ -452,10 +452,15 @@ class IngeriarMovil {
         }
     }
 
-    // Etiqueta con el nombre de la sección sobre un fondo suave de su color.
+    // Etiqueta con el nombre de la sección. E-50: pastilla del color de la sección (antes, fondo
+    // suave) con el texto blanco u oscuro, el que se lea mejor (como en el escritorio).
     etiquetaSeccion(codigo) {
         const etiqueta = this.crear("span", "etiqueta-seccion-movil", this.nombreSeccion(codigo));
-        etiqueta.style.setProperty("--color-seccion", this.colorSeccion(codigo));
+        const color = this.colorSeccion(codigo);
+        etiqueta.style.setProperty("--color-seccion", color);
+        if (/^#[0-9a-fA-F]{6}$/.test(color)) {
+            etiqueta.style.setProperty("--color-texto-seccion", IngeriarConfiguracion.textoSobre(color));
+        }
         return etiqueta;
     }
 

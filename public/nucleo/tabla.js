@@ -16,6 +16,15 @@ class IngeriarTablaComun {
         return String(posicion === -1 ? orden.length : posicion).padStart(3, "0");
     }
 
+    // E-50: el nombre de la sección en una pastilla de su color (el color lo da la clase
+    // fila-seccion-<código> de la fila, ver configuracion.js). Vacía la celda antes.
+    static pastillaSeccion(celda, nombre) {
+        const pastilla = document.createElement("span");
+        pastilla.className = "pastilla-seccion";
+        pastilla.textContent = nombre;
+        celda.replaceChildren(pastilla);
+    }
+
     // Cada cabecera (salvo la de acciones) ordena la tabla al pulsarla, alternando ascendente y
     // descendente. Una celda puede indicar su valor de orden en data-orden (fechas, secciones).
     // Una fila con fila.filaDetalle (E-24) se lleva su fila desplegable.
@@ -30,7 +39,7 @@ class IngeriarTablaComun {
             const flecha = document.createElement("span");
             flecha.className = "flecha-orden";
             flecha.setAttribute("aria-hidden", "true");
-            flecha.textContent = "  ↕";
+            flecha.appendChild(iconos.crear("ordenar"));
             th.appendChild(flecha);
             // E-27: también con el teclado (Tab hasta la cabecera y Intro o espacio); aria-sort
             // dice al lector de pantalla cómo está ordenada.
@@ -344,7 +353,7 @@ class IngeriarTabla {
                 }
                 if (nombre === "seccion" && registro.seccion) {
                     celda.classList.add("celda-seccion");
-                    celda.textContent = this.nombreSeccion(registro.seccion);
+                    IngeriarTablaComun.pastillaSeccion(celda, this.nombreSeccion(registro.seccion));
                     // Se ordena en el orden del catálogo de secciones.
                     celda.dataset.orden = IngeriarTablaComun.ordenSeccion(registro.seccion);
                 }
@@ -475,17 +484,19 @@ class IngeriarTabla {
         }
     }
 
-    // Botón ▸ que abre y cierra la fila de detalle de un usuario.
+    // Botón que abre y cierra la fila de detalle de un usuario. E-50: la flecha es un icono
+    // que gira con aria-expanded (CSS).
     crearBotonDetalle(filaDetalle) {
         const boton = document.createElement("button");
         boton.type = "button";
         boton.className = "boton boton-detalle";
-        boton.textContent = "▸ " + idioma.texto("tabla.datos");
+        const texto = document.createElement("span");
+        texto.textContent = idioma.texto("tabla.datos");
+        boton.append(iconos.crear("siguiente"), texto);
         boton.setAttribute("aria-expanded", "false");
         boton.onclick = () => {
             filaDetalle.hidden = !filaDetalle.hidden;
             boton.setAttribute("aria-expanded", String(!filaDetalle.hidden));
-            boton.textContent = (filaDetalle.hidden ? "▸ " : "▾ ") + idioma.texto("tabla.datos");
         };
         return boton;
     }

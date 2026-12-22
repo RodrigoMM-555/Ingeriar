@@ -538,7 +538,6 @@
             "uno": "{n} factura",
             "otros": "{n} factures"
         },
-        "titulo_columna": "{columna} ({n}) · {importe}",
         "ninguna": "Cap factura.",
         "ver_factura": "Veure la factura {concepto}",
         "sin_imagen": "Sense imatge",
