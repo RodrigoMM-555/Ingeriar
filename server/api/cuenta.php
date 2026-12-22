@@ -5,6 +5,9 @@
 //   cambiar_contrasena  POST  {actual, nueva, repetida}
 //   avisos              GET   tipos de aviso que puede recibir y si los tiene activados (E-19)
 //   guardar_avisos      POST  {preferencias: {tipo: bool}}
+//   push_estado         GET   si el servidor envía avisos push y su clave pública VAPID (E-53)
+//   push_suscribir      POST  suscripción del navegador: {endpoint, keys: {p256dh, auth}}
+//   push_anular         POST  {endpoint}: este dispositivo deja de recibirlos
 //
 // El usuario sale siempre de la sesión, nunca de la petición: nadie cambia la contraseña de
 // otro por aquí (eso es la tabla de usuarios, con usuarios.gestionar). Estas rutas se pueden
@@ -18,6 +21,7 @@ require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/registro.php';
 require_once __DIR__ . '/../dominio/ContrasenaUsuario.php';
 require_once __DIR__ . '/../dominio/Avisos.php';
+require_once __DIR__ . '/../dominio/AvisosPush.php';
 
 try {
     $db = obtenerConexion();
@@ -81,6 +85,37 @@ try {
                 $avisos->guardarPreferencias(array_map(fn($valor) => $valor === true, $elegidos));
             }
             responder(['preferencias' => $avisos->preferencias()]);
+
+        // E-53: avisos push de este dispositivo. El usuario sale de la sesión, nunca de la petición.
+        case 'push_estado':
+            exigirUsuario($db);
+            $disponible = AvisosPush::disponible();
+            responder([
+                'disponible' => $disponible,
+                'clave_publica' => $disponible ? AvisosPush::claves()['publica'] : null,
+            ]);
+
+        case 'push_suscribir':
+        case 'push_anular':
+            $usuario = exigirUsuario($db);
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
+            }
+            $datos = json_decode((string) file_get_contents('php://input'), true);
+            $datos = is_array($datos) ? $datos : [];
+            if ($accion === 'push_anular') {
+                AvisosPush::anular($db, (int) $usuario['id'], (string) ($datos['endpoint'] ?? ''));
+                responder(['ok' => true]);
+            }
+            $motivo = AvisosPush::motivoNoDisponible();
+            if ($motivo !== null) {
+                responder(['error' => texto($motivo)], 503);
+            }
+            $error = AvisosPush::suscribir($db, $usuario, $datos);
+            if ($error !== null) {
+                responder(['error' => texto($error)], 400);
+            }
+            responder(['ok' => true]);
 
         default:
             responder(['error' => texto('errores.comun.accion_no_valida')], 400);

@@ -283,6 +283,12 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | AVI-06 | Preferencias: solo los tipos de sus permisos; desactivar uno lo quita y no se guardan tipos ajenos | RF-07, RNF-03 | Superada | 2026-12-22 |
 | AVI-07 | Avisos y preferencias sin sesión → 401; guardar por GET → 405 | RNF-03 | Superada | 2026-12-22 |
 | AVI-08 | Manifiesto (`display: standalone`, 2 iconos) e icono PNG de 192 px sin sesión; tamaño no válido → 404 | RNF-02 | Superada | 2026-12-22 |
+| PSH-01 | Solo se aceptan suscripciones `https` de servicios de push conocidos (no otras direcciones: SSRF), con claves en base64url | RNF-03 | Superada | 2026-12-22 |
+| PSH-02 | Al suscribirse, los avisos que ya tiene se dan por enviados; el envío solo manda los nuevos, una vez | RF-03 | Superada | 2026-12-22 |
+| PSH-03 | Una suscripción caducada (404/410) se borra; con un error del servicio, el aviso se reintenta en la vuelta siguiente | RF-03, RNF-01 | Superada | 2026-12-22 |
+| PSH-04 | Un dispositivo suscrito con otra cuenta pasa a la nueva; anular solo quita la del propio usuario | RNF-03 | Superada | 2026-12-22 |
+| PSH-05 | Rutas push sin sesión → 401; suscribir por GET → 405; anular un dispositivo que no es suyo no falla ni lo borra | RNF-03 | Superada | 2026-12-22 |
+| PSH-06 | Con la librería y las claves en el servidor, suscribirse por la API guarda la suscripción y una mala → 400; sin ellas → 503 | RF-03 | Superada | 2026-12-22 |
 
 Resultado: 259 de 259 superadas el 2026-12-22 con AVI-01 a AVI-08 (aplicación instalable y avisos, E-19), contra una base de
 pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-avisos.sql` aplicada dos veces. La primera
@@ -290,6 +296,13 @@ ejecución dio 258 de 259: AVI-05 encontró que `mb_strlen()` no existe sin `mbs
 se cambió por `iconv_strlen()`. El *service worker*, la cola sin conexión, el aviso de conexión, compartir, el mapa y la
 pantalla de avisos se probaron además en Chromium sin interfaz por el protocolo de depuración, apagando el servidor
 para simular la falta de conexión.
+
+Resultado: 265 de 265 superadas el 2026-12-22 con PSH-01 a PSH-06 (avisos push, E-53), con la migración
+`2026-12-avisos-push.sql` aplicada dos veces y el servidor de pruebas con claves VAPID de usar y tirar. El envío real a
+los servicios de push no se prueba aquí: las pruebas usan un enviador falso que responde «enviado», «caducada» o «error».
+Se probó en el móvil (MAN-132). PSH-06 fallaba la segunda vez porque miraba si el push estaba disponible en el proceso
+de las pruebas y no en el servidor web; ahora se lo pregunta al servidor (`push_estado`). Instalador: 8 de 8 (INI-05 con
+las dos tablas nuevas en `modelo.json`). Credenciales y dependencias: 8 de 8.
 
 Resultado anterior: 251 de 251 superadas el 2026-12-22 con CTR-01 a CTR-12 (cambio de contraseña, E-52), contra una base de pruebas
 recién creada con `schema.sql` y `demo.sql`. La migración `2026-12-cambio-contrasena.sql` se aplicó dos veces sobre esa base
@@ -575,3 +588,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-129 | Tutor | Menú → «Avisos»; «Ver» en uno; «Elegir qué avisos recibo», desmarcar uno y guardar | El botón del menú tiene un punto rojo y «Avisos» el número; «Ver» abre la respuesta del evento; el tipo desmarcado deja de salir | RF-03, RF-07 | Pendiente | |
 | MAN-130 | Cualquiera | Android instalada: «Mis preferencias» → «Activar notificaciones en este dispositivo»; con la aplicación en segundo plano, que aparezca un aviso nuevo (por ejemplo, el monitor marca una circular «a corregir») | El navegador pide permiso; en menos de 15 minutos (o al volver a la aplicación) llega la notificación con la pañoleta; al pulsarla se abre la aplicación | RF-03, RNF-06 | Pendiente | |
 | MAN-131 | Administrador | Configuración → publicar la versión nueva de la política de privacidad; un tutor entra | El apartado «Cookies y datos guardados en el dispositivo» explica lo que se guarda sin conexión y cuándo se borra | RNF-03 | Pendiente | |
+| MAN-132 | Cualquiera | Android instalada, con el servidor preparado para push (`docs/DEPENDENCIAS.md` §2.10): «Mis preferencias» → «Activar notificaciones en este dispositivo»; **cerrar la aplicación** (quitarla de las recientes); en el ordenador, `php server/push/enviar-avisos.php --probar=<su correo>` | «Mis preferencias» dice que llegan también con la aplicación cerrada; el script escribe «Dispositivo N: ok»; en el móvil sale la notificación de prueba con la pañoleta; al pulsarla se abre la aplicación | RF-03, RNF-06 | Pendiente | |
+| MAN-133 | Tutor y monitor | Tutor con las notificaciones activadas y la aplicación cerrada; el monitor marca una circular suya «a corregir»; esperar al cron (o ejecutar `enviar-avisos.php` sin `--probar`) | Llega una sola notificación que nombra el documento y no al educando; al volver a ejecutar el script no llega otra | RF-03, RNF-03 | Pendiente | |
+| MAN-134 | Cualquiera | Con las notificaciones activadas en el móvil, «Salir»; ejecutar `enviar-avisos.php --probar=<su correo>` | El script dice que ese usuario no tiene ningún dispositivo suscrito; en el móvil no llega nada | RNF-03 | Pendiente | |

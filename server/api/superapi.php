@@ -1563,7 +1563,9 @@ switch ($ruta) {
                    'politicas_privacidad',
                    'politicas_aceptaciones',
                    'usuarios_contrasena',
-                   'usuarios_avisos'
+                   'usuarios_avisos',
+                   'suscripciones_push',
+                   'avisos_enviados'
                )
              ORDER BY TABLE_NAME"
         )->fetchAll(PDO::FETCH_COLUMN);

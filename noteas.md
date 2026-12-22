@@ -103,8 +103,10 @@ Principios que se repiten en todo el código:
   solo oculta botones para que la interfaz sea clara (`utilidades.tienePermiso`).
 - **Nada se sirve directamente de `storage/`**: todo archivo pasa por un PHP que comprueba
   sesión, permiso y que la ruta real (`realpath`) está dentro de la carpeta esperada.
-- **Sin dependencias externas** (ni Composer ni npm): se ve cómo funciona todo y solo se usa
-  lo que se estudia en DAM2.
+- **Sin dependencias externas** (ni npm ni librerías en el cliente): se ve cómo funciona todo
+  y solo se usa lo que se estudia en DAM2. Única excepción, decidida por el usuario: los avisos
+  push (E-53) usan `minishlink/web-push` con Composer, porque el cifrado y la firma de Web Push
+  son fáciles de hacer mal. Es opcional: sin ella la aplicación funciona igual.
 - **Datos derivados, no duplicados**: la sección, la ronda o el árbol de la galería se
   calculan; no se guardan copias que puedan desincronizarse.
 
@@ -123,10 +125,12 @@ Principios que se repiten en todo el código:
 | `finfo` | Tipo real de cada archivo subido | No fiarse de la extensión ni del tipo que dice el navegador. |
 | `mysqldump`, `PharData`, OpenSSL | Copias de seguridad | Zip sin la extensión zip; cifrado AES-256-CBC + HMAC con clave por PBKDF2. |
 | Apache + `.htaccess` | Servidor web | Entorno habitual; `.htaccess` deniega `server/`, `storage/` y `copias/`. |
+| Service worker, Web Push, VAPID | Aplicación instalable y avisos con la aplicación cerrada (E-19, E-53) | APIs estándar del navegador. El servidor cifra cada aviso para el dispositivo (RFC 8291) y firma la petición (RFC 8292) con `minishlink/web-push` (Composer). Ver `docs/PWA.md`. |
 
-Extensiones PHP necesarias: `pdo_mysql`, `fileinfo`, `curl` (solo scripts de prueba),
-`openssl`, `phar`, `iconv`. No se usa `mbstring` ni `gd` (las longitudes se cuentan con
-expresiones regulares UTF-8 y las imágenes de ejemplo se dibujan en PHP puro).
+Extensiones PHP necesarias: `pdo_mysql`, `fileinfo`, `curl` (scripts de prueba y avisos
+push), `openssl`, `phar`, `iconv`. El código propio no usa `mbstring` ni `gd` (las longitudes
+se cuentan con `iconv` y las imágenes se dibujan en PHP puro); `mbstring` y `gmp` solo las
+pide la librería de los avisos push. Lista completa: `docs/DEPENDENCIAS.md`.
 
 ## 5. Estructura de carpetas
 
@@ -135,6 +139,7 @@ Ingeriar/
 ├── CLAUDE.md                     Reglas del proyecto (stack, seguridad, forma de trabajar)
 ├── noteas.md                     Este documento
 ├── docs/                         ENCARGOS.md, REGISTRO-CAMBIOS.md, PLAN-PRUEBAS.md, DEPENDENCIAS.md, PWA.md
+├── composer.json, composer.lock  Librería de los avisos push (E-53); `composer install` crea vendor/ (fuera de git)
 ├── public/                       ÚNICA carpeta accesible desde Apache (DocumentRoot)
 │   ├── .htaccess                 Sin listados; deniega .env, .ini, .log, .sql, .db, .bak
 │   ├── index.html                Aplicación (carga todos los scripts con ?v=<versión>)
@@ -143,7 +148,7 @@ Ingeriar/
 │   ├── contrasena.html, .js      Cambio obligatorio de la contraseña provisional (E-52)
 │   ├── instalador.html, instalador.js   Instalador en cuatro pasos (E-11)
 │   ├── codigo.js                 Arranque: crea los objetos de cada vista y el menú
-│   ├── sw.js                     Service worker de la aplicación instalable (E-19, docs/PWA.md)
+│   ├── sw.js                     Service worker de la aplicación instalable y de los avisos push (E-19, E-53)
 │   ├── estilo.css                Todos los estilos, por secciones
 │   ├── api/*.php                 Puntos de entrada: require de server/api/<mismo>.php
 │   ├── servicios/salida.php      Entrada de la exportación JSON
@@ -155,7 +160,7 @@ Ingeriar/
 │   ├── auth/                     sesion.php, permisos.php, contrasenas.php, registro.php
 │   ├── dominio/                  Modelo, Educando, Evento, Factura, Usuario, AlmacenJson,
 │   │                             PoliticaPrivacidad, ContrasenaUsuario (E-52), Avisos e
-│   │                             IconoAplicacion (E-19)…
+│   │                             IconoAplicacion (E-19), AvisosPush (E-53)…
 │   ├── data/
 │   │   ├── database.php          obtenerConexion() con los datos de variables.php
 │   │   ├── variables.php         variableEntorno(): entorno, SetEnv o credenciales.php (E-10)
@@ -170,8 +175,9 @@ Ingeriar/
 │   │   └── migraciones/          Scripts para bases antiguas (SQL y PHP)
 │   ├── instalacion/ModeloDatos.php   Valida el modelo y genera el SQL del instalador
 │   ├── instalacion/Dependencias.php  Extensiones, programas y permisos que necesita (E-30)
-│   ├── herramientas/generar-modelo.php, comprobar-servidor.php (E-30)
+│   ├── herramientas/generar-modelo.php, comprobar-servidor.php (E-30), generar-claves-vapid.php (E-53)
 │   ├── copias/                   copia.php (cron), restaurar.php, comun-copias.php
+│   ├── push/enviar-avisos.php    Cron de los avisos push, cada 15 minutos (E-53)
 │   ├── servicios/salida.php      Exportación JSON de todas las tablas (sin contraseñas)
 │   └── pruebas/                  Pruebas automáticas y scripts de datos de ejemplo (§19)
 ├── storage/                      Archivos privados (denegado; contenido fuera de git)
@@ -428,6 +434,8 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | `educandos_permisos` | Permisos de cada educando (E-20): `codigo_permiso` (`whatsapp`, `volver_solo`, `vehiculo`, `imagen`), `concedido` (NULL = sin datos), de qué documento sale, cuándo y quién lo anotó. PK (educando, permiso). Los anota a mano el monitor al marcar como correcto un documento que los recoge (`PermisoEducando::DE_DOCUMENTO`); vale la última revisión. |
 | `registro_accesos` | Registro inalterable de accesos a documentación sensible. |
 | `usuarios_avisos` | E-19: tipos de aviso que el usuario ha desactivado (`id_usuario`, `tipo`, `activo`). Sin fila = activado. Los avisos no se guardan: los calcula `Avisos.php` en el momento. |
+| `suscripciones_push` | E-53: dispositivos suscritos a los avisos push: `id_usuario`, `endpoint` (URL del servicio de push), `huella` (SHA-256 del *endpoint*, única: un dispositivo es de una sola cuenta), claves `p256dh` y `auth`, `creada_en`. Se borra al desactivar las notificaciones, al salir, al borrar la cuenta (CASCADE) o cuando el servicio la da por caducada. |
+| `avisos_enviados` | E-53: ids de aviso ya enviados por push a cada usuario (PK `id_usuario`, `id_aviso`), para no repetirlos. Se borran los de más de 90 días. |
 | `usuarios_contrasena` | E-52: `provisional` (la puso el administrador; hay que cambiarla al entrar) y `cambiada_en` (cierra las sesiones anteriores). Aparte de `usuarios` para que no salga en su formulario ni en las exportaciones. Sin fila = contraseña definitiva. |
 | `tipos_evento`, `secciones`, `categorias_factura` | Catálogos con `codigo` estable, nombre visible, `activo` y `orden`. Las secciones tienen edades y `color`; los tipos de evento, `color`, `hora_inicio`, `hora_fin`, `apertura_dias` y `cierre_horas` (E-18). Retirar = `activo = 0`, para conservar el histórico. |
 
@@ -526,6 +534,10 @@ provisional y con la política sin aceptar): `estado` (si es provisional y la lo
 mínima) y `cambiar_contrasena` (POST JSON `actual`, `nueva`, `repetida`). E-19, ya con la
 cuenta al día: `avisos` (tipos que puede recibir y si están activados) y `guardar_avisos`
 (POST JSON `preferencias: {tipo: bool}`; los tipos ajenos a sus permisos se ignoran).
+E-53: `push_estado` (si el servidor envía avisos push y su clave pública VAPID),
+`push_suscribir` (POST JSON con la suscripción del navegador: `endpoint`, `keys.p256dh`,
+`keys.auth`; 503 si el servidor no está preparado, 400 si no es de un servicio de push
+conocido) y `push_anular` (POST JSON `endpoint`; solo borra la del propio usuario).
 
 **`pwa.php?accion=`** (E-19, sin sesión): `manifiesto` (manifiesto web con el nombre y el
 color del grupo) e `icono&tam=` (PNG de 180, 192 o 512 px, `IconoAplicacion`).
@@ -606,7 +618,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `configuracion.js` · `IngeriarConfiguracion` | «Mis preferencias» (E-52, para todos), configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
 | `pwa.js` · `IngeriarPwa` | E-19: registra `public/sw.js`, opción «Instalar la aplicación» (o instrucciones en iOS), aviso de conexión (sin red, servidor caído, copia guardada con su hora, respuestas pendientes), borrado de los datos guardados al salir, `vibrar`, `compartir`, `urlMapa`. Se carga en todas las páginas. Ver `docs/PWA.md`. |
 | `cola-respuestas.js` · `IngeriarColaRespuestas` | E-19: respuestas de asistencia hechas sin conexión (IndexedDB), que se envían al volver. |
-| `avisos.js` · `IngeriarAvisos` | E-19: «Avisos» en el menú con su contador, pantalla con la lista, notificaciones del dispositivo y su apartado en «Mis preferencias». |
+| `avisos.js` · `IngeriarAvisos` | E-19: «Avisos» en el menú con su contador, pantalla con la lista, notificaciones del dispositivo y su apartado en «Mis preferencias». E-53: suscripción a los avisos push al activarlas (`suscribirPush`), baja al desactivarlas o al salir (`cerrarSesion`). |
 | `cambio-contrasena.js` · `IngeriarCambioContrasena` | E-52: los tres campos del cambio de la contraseña propia y su envío a `api/cuenta.php`; lo usan `contrasena.html` y «Mis preferencias». |
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. E-35: `generar(formato)` prepara la salida una sola vez y `mostrarVistaPrevia` la enseña en un `<dialog>` (documento en un `iframe`, tablas para CSV, texto para JSON); al confirmar se descarga esa misma salida o se imprime desde el mismo `iframe`. `imprimirInforme` imprime directo (listas de material). |
 | `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. |
@@ -917,7 +929,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
 `2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38),
-`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19) y, cuando todo funcione,
+`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -1026,6 +1038,14 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-53 avisos push)
+
+- Los avisos llegan al móvil con la aplicación cerrada. El dispositivo se suscribe al activar las notificaciones
+  (`suscripciones_push`) y un cron cada 15 minutos (`server/push/enviar-avisos.php`) manda los avisos nuevos de
+  `Avisos.php`, una sola vez cada uno (`avisos_enviados`, migración `2026-12-avisos-push.sql`). Primera librería del
+  proyecto, con Composer y decidida por el usuario: `minishlink/web-push`. Solo servicios de push conocidos (SSRF).
+  Pruebas PSH-01 a PSH-06.
 
 ### 2026-12-22 (E-19 reintento de la cola)
 

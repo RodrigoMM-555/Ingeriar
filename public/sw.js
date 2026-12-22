@@ -13,7 +13,7 @@
 // volver a la pantalla de acceso (login.js), que es por donde se pasa al salir de la sesión o
 // cuando caduca.
 
-const VERSION = "20261222c";
+const VERSION = "20261222d";
 const CACHE_ARMAZON = "ingeriar-armazon-" + VERSION;
 const CACHE_DATOS = "ingeriar-datos";
 const PAGINAS = ["index.html", "login.html", "contrasena.html", "privacidad.html"];
@@ -58,8 +58,29 @@ self.addEventListener("message", (evento) => {
     }
 });
 
-// Al pulsar una notificación de aviso (nucleo/avisos.js): se vuelve a la aplicación si ya está
-// abierta o se abre.
+// E-53: aviso push enviado por el servidor (server/push/enviar-avisos.php), con la aplicación
+// cerrada. Llega cifrado para este dispositivo y el navegador ya lo ha descifrado:
+// {id, titulo, texto, url}. Mismo tag que la notificación local: no salen dos veces.
+self.addEventListener("push", (evento) => {
+    let aviso = {};
+    try {
+        aviso = evento.data ? evento.data.json() : {};
+    } catch {
+        aviso = {};
+    }
+    if (!aviso.titulo) {
+        return;
+    }
+    evento.waitUntil(self.registration.showNotification(aviso.titulo, {
+        body: aviso.texto || "",
+        tag: aviso.id || undefined,
+        icon: "api/pwa.php?accion=icono&tam=192",
+        data: {url: aviso.url || "index.html"}
+    }));
+});
+
+// Al pulsar una notificación de aviso (nucleo/avisos.js o push): se vuelve a la aplicación si
+// ya está abierta o se abre.
 self.addEventListener("notificationclick", (evento) => {
     evento.notification.close();
     const destino = new URL(evento.notification.data?.url || "index.html", self.location.href).href;

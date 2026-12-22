@@ -1265,27 +1265,38 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-52-cambio-contrasena`). Migración `2026-12-cambio-contrasena.sql`,
   ya aplicada en la base local. Falta la prueba manual (MAN-119 a MAN-122) y publicar la versión nueva de la política.
 
-## E-53 · Avisos push (propuesta, sin empezar)
+## E-53 · Avisos push
 - Requisitos: RF-03 (eventos y asistencia), RNF-06 (usabilidad). Resultados de aprendizaje: Programación multimedia y
   dispositivos móviles, RA2. Decidido por el usuario el 2026-12-22, al hacer E-19: va justo después.
 - Motivo: los avisos de E-19 solo llegan con la aplicación abierta o en segundo plano. Para que lleguen al móvil con la
   aplicación cerrada (se abre un plazo, se acerca una entrega), el servidor tiene que enviarlos: Web Push.
-- Alcance previsto:
-  - Claves VAPID (RFC 8292) generadas una vez con `openssl` (curva P-256) y guardadas fuera del repositorio, en
-    `credenciales.php` o en variables de entorno.
-  - Suscripción del navegador con `PushManager.subscribe()` desde «Mis preferencias». Tabla nueva de suscripciones
-    (usuario, *endpoint*, claves `p256dh` y `auth`, fecha), con su migración; se borran las que el servicio de push
-    da por caducadas (404/410).
-  - Cifrado del contenido (RFC 8291, `aes128gcm`) en PHP sin librerías: `openssl_pkey_new`/`openssl_pkey_derive` (ECDH),
-    `hash_hkdf` y `openssl_encrypt` con AES-128-GCM; JWT de VAPID firmado con `openssl_sign` (ES256).
-  - Un script de `cron` (como el de las copias) que recorre los usuarios suscritos, calcula sus avisos con
-    `server/dominio/Avisos.php` y envía los que no se hayan enviado antes (tabla de avisos enviados, por id de aviso).
-  - En `sw.js`, el evento `push` muestra la notificación; el `notificationclick` de E-19 ya abre la aplicación.
-- Límites: necesita HTTPS; en iPhone y iPad solo con la aplicación instalada (iOS 16.4 o posterior). Los textos ya
-  nombran el evento y no al educando, porque se ven en la pantalla bloqueada.
-- Habrá que ampliar la política de privacidad (la suscripción se guarda en el servidor) y `docs/DEPENDENCIAS.md` (cron
-  nuevo y claves VAPID).
-- Estado: pendiente (después de E-19).
+- Hecho:
+  - Claves VAPID (RFC 8292) generadas una vez con `server/herramientas/generar-claves-vapid.php` y guardadas fuera del
+    repositorio, en `credenciales.php` (`INGERIAR_VAPID_PUBLICA`, `_PRIVADA`, `_CONTACTO`).
+  - Suscripción del navegador con `PushManager.subscribe()` al activar las notificaciones en «Mis preferencias». Tabla
+    `suscripciones_push` (migración `2026-12-avisos-push.sql`); se borran las que el servicio de push da por caducadas.
+  - Script de `cron` cada 15 minutos (`server/push/enviar-avisos.php`, como `www-data`) que calcula los avisos de cada
+    usuario suscrito con `Avisos.php` y envía los que no estén en `avisos_enviados`. `--probar=<correo>` manda uno de
+    prueba.
+  - En `sw.js`, el evento `push` muestra la notificación; el `notificationclick` de E-19 abre la aplicación.
+  - Política de privacidad ampliada (la suscripción se guarda en el servidor; el aviso pasa cifrado por el servicio de
+    push del navegador) y `docs/DEPENDENCIAS.md` §2.10 (librería, claves y cron).
+- Decisiones:
+  - **Cambio sobre lo previsto (decisión del usuario, 2026-12-22):** el cifrado (RFC 8291) y la firma no se hacen a mano
+    con `openssl`, sino con la librería `minishlink/web-push` instalada con Composer, que se ve en Programación
+    multimedia y dispositivos móviles y en Desarrollo de interfaces. Es la primera librería del proyecto y es opcional:
+    sin ella, sin las extensiones (`mbstring`, `curl`; `gmp` recomendada) o sin claves, la aplicación sigue con las
+    notificaciones locales de E-19.
+  - Solo se aceptan suscripciones `https` de los servicios de push de Google, Mozilla, Apple y Microsoft, para que el
+    servidor no se pueda usar para llamar a otras direcciones (SSRF).
+  - Al suscribirse, los avisos que el usuario ya tiene se dan por enviados, para que no le lleguen todos de golpe.
+  - Un dispositivo es de una sola cuenta: si entra otra persona en el mismo móvil, la suscripción pasa a la suya. Al
+    salir, el dispositivo se da de baja.
+  - Con push activo, el dispositivo no muestra también las notificaciones locales, para que no salgan dos veces.
+- Límites: necesita HTTPS (o `localhost`) y que el móvil tenga internet; en iPhone y iPad solo con la aplicación instalada
+  (iOS 16.4 o posterior).
+- Pruebas: PSH-01 a PSH-06 (automáticas) y MAN-132 a MAN-134 (en el móvil).
+- Estado: hecho (rama `feat/E-53-avisos-push`, sin fusionar).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

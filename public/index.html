@@ -103,7 +103,7 @@
     <script src="nucleo/datos/educandos.js?v=20261222c"></script>
     <script src="nucleo/datos/inventario.js?v=20261222b"></script>
     <script src="nucleo/cambio-contrasena.js?v=20261222a"></script>
-    <script src="nucleo/avisos.js?v=20261222a"></script>
+    <script src="nucleo/avisos.js?v=20261222b"></script>
     <script src="nucleo/configuracion.js?v=20261222c"></script>
     <script src="nucleo/documentos.js?v=20261222b"></script>
     <script src="nucleo/graficas.js?v=20261216i"></script>
@@ -127,7 +127,9 @@
       document.querySelector("#cerrar-sesion").addEventListener("click", () => {
         // E-19: los datos guardados para consultar sin conexión se borran al salir.
         // Sin conexión también se sale (la sesión del servidor caducará sola).
-        fetch("api/logout.php").catch(() => null)
+        // E-53: antes, este dispositivo deja de recibir los avisos push de esta cuenta.
+        avisos.cerrarSesion()
+          .then(() => fetch("api/logout.php")).catch(() => null)
           .then(() => pwa.borrarDatos())
           .then(() => window.location.href = "login.html");
       });

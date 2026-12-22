@@ -1120,6 +1120,12 @@
             "faltan_datos": "Faltan datos del grupo para publicar la política de privacidad",
             "borrador_cambiado": "El borrador ha cambiado desde que lo revisaste. Vuelve a revisarlo.",
             "base_datos": "No se pudo consultar la política de privacidad. Comprueba que la migración está aplicada."
+        },
+        "push": {
+            "sin_libreria": "El servidor no tiene instalada la librería de avisos push: hay que ejecutar «composer install» en la raíz del proyecto.",
+            "sin_extensiones": "Al servidor le faltan las extensiones de PHP de los avisos push (mbstring y curl).",
+            "sin_claves": "El servidor no tiene claves VAPID: hay que generarlas con server/herramientas/generar-claves-vapid.php y copiarlas en credenciales.php.",
+            "suscripcion_no_valida": "La suscripción de este navegador no es válida o su servicio de avisos no está admitido."
         }
     },
     "permisos_educando": {
@@ -1316,7 +1322,7 @@
             },
             "comunicacion": {
                 "titulo": "A quién se comunican y dónde se guardan",
-                "texto": "Esta aplicación no envía datos a nadie de fuera del grupo. El envío a la FEV, a las entidades scouts y al seguro se hace por otros medios, según lo que se autoriza en las fichas de inscripción y sanitaria.\nLa aplicación y sus archivos están en {privacidad_alojamiento}."
+                "texto": "Esta aplicación no envía datos a nadie de fuera del grupo. Si activas las notificaciones, cada aviso pasa cifrado por el servicio de avisos de tu navegador (Google, Mozilla, Apple o Microsoft), que no puede leerlo; los avisos nombran el evento o el documento, nunca al educando. El envío a la FEV, a las entidades scouts y al seguro se hace por otros medios, según lo que se autoriza en las fichas de inscripción y sanitaria.\nLa aplicación y sus archivos están en {privacidad_alojamiento}."
             },
             "conservacion": {
                 "titulo": "Cuánto tiempo se guardan",
@@ -1332,7 +1338,7 @@
             },
             "cookies": {
                 "titulo": "Cookies y datos guardados en el dispositivo",
-                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario y el panel de inicio), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
+                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario y el panel de inicio), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca.\nSi activas las notificaciones, el servidor guarda la suscripción de ese dispositivo (la dirección de su servicio de avisos y las claves para cifrarlos) y qué avisos te ha enviado ya. La suscripción se borra al desactivarlas, al salir de la sesión en ese dispositivo y al borrar tu cuenta. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
             }
         }
     },
@@ -1561,6 +1567,11 @@
         "notificaciones_sin_permiso": "No se han activado: el navegador no ha dado permiso.",
         "notificaciones_no_disponibles": "Este navegador no permite notificaciones. En iPhone y iPad hay que instalar antes la aplicación en la pantalla de inicio.",
         "activar_notificaciones": "Activar notificaciones en este dispositivo",
-        "desactivar_notificaciones": "Desactivar notificaciones en este dispositivo"
+        "desactivar_notificaciones": "Desactivar notificaciones en este dispositivo",
+        "notificaciones_activas_push": "Las notificaciones están activadas en este dispositivo y llegan también con la aplicación cerrada.",
+        "prueba": {
+            "titulo": "Prueba de avisos",
+            "texto": "Si ves esto, los avisos push llegan a este dispositivo."
+        }
     }
 }

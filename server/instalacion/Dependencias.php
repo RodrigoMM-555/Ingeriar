@@ -23,6 +23,10 @@ class Dependencias
         'phar' => ['php-common', true],        // zip de las copias de seguridad
         'zlib' => ['php-common', true],        // compresión de las copias
         'zip' => ['php-zip', false],           // ZIP de circulares por sección (E-22)
+        // E-53: avisos push (minishlink/web-push, con Composer). Sin ellas, todo lo demás funciona.
+        'mbstring' => ['php-mbstring', false],
+        'curl' => ['php-curl', false],
+        'gmp' => ['php-gmp', false],           // opcional: acelera el cifrado de los avisos push
     ];
 
     // Programa externo => paquete de Ubuntu. Sin ellos la aplicación funciona,

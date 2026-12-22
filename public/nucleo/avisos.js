@@ -3,8 +3,9 @@
 // - «Avisos» en el menú del usuario, con cuántos hay (también en el botón del menú), y la
 //   pantalla con la lista; cada aviso lleva a donde se resuelve.
 // - Notificaciones del dispositivo, si el usuario las activa en este dispositivo y el navegador
-//   las admite. Son locales: se comprueban al abrir la aplicación y cada cuarto de hora mientras
-//   está abierta. Con la aplicación cerrada llegarán con los avisos push (E-53).
+//   las admite. Si el servidor envía avisos push (E-53), el dispositivo se suscribe y le llegan
+//   también con la aplicación cerrada; si no, son locales: se comprueban al abrir la aplicación,
+//   al volver a ella y cada cuarto de hora mientras está abierta.
 // - El apartado «Avisos» de «Mis preferencias».
 class IngeriarAvisos {
     constructor({utilidades, alAbrir}) {
@@ -33,9 +34,18 @@ class IngeriarAvisos {
             localStorage.getItem(this.clave("notificaciones")) === "1";
     }
 
+    // E-53: este dispositivo está suscrito a los avisos push con este usuario.
+    get pushActivo() {
+        return localStorage.getItem(this.clave("push")) === "1";
+    }
+
     iniciar(usuario, selectorMenu) {
         this.usuario = usuario.id;
         this.crearOpcion(selectorMenu);
+        // Quien activó las notificaciones antes de que el servidor enviara push, se suscribe ya.
+        if (this.notificacionesActivas && !this.pushActivo) {
+            this.suscribirPush().catch(() => {});
+        }
         const comprobar = () => this.cargar().catch(() => {});
         comprobar();
         setInterval(comprobar, IngeriarAvisos.MINUTOS_COMPROBAR * 60 * 1000);
@@ -171,8 +181,9 @@ class IngeriarAvisos {
 
     // Las nuevas (id no notificado antes en este dispositivo), como notificación del sistema. La
     // primera vez solo se apuntan: al activarlas no se recibe de golpe todo lo pendiente.
+    // Con push no se notifican aquí: ya los envía el servidor (con el mismo tag).
     notificarNuevos() {
-        if (!this.notificacionesActivas) {
+        if (!this.notificacionesActivas || this.pushActivo) {
             return;
         }
         let notificados;
@@ -204,12 +215,73 @@ class IngeriarAvisos {
             }
             localStorage.setItem(this.clave("notificaciones"), "1");
             localStorage.setItem(this.clave("notificados"), JSON.stringify(this.lista.map((aviso) => aviso.id)));
+            // Si el push falla (servidor sin claves, navegador sin PushManager…), quedan las locales.
+            return this.suscribirPush().catch(() => false);
         });
     }
 
     desactivarNotificaciones() {
-        localStorage.removeItem(this.clave("notificaciones"));
-        localStorage.removeItem(this.clave("notificados"));
+        return this.anularPush().catch(() => {}).finally(() => {
+            localStorage.removeItem(this.clave("notificaciones"));
+            localStorage.removeItem(this.clave("notificados"));
+        });
+    }
+
+    // E-53: suscribe este dispositivo a los avisos push y manda la suscripción al servidor.
+    // Devuelve true si queda suscrito; false si el navegador o el servidor no lo permiten.
+    suscribirPush() {
+        if (!("PushManager" in window)) {
+            return Promise.resolve(false);
+        }
+        return this.utilidades.obtenerJson("api/cuenta.php?accion=push_estado").then((estado) => {
+            if (!estado.disponible) {
+                return false;
+            }
+            const clave = IngeriarAvisos.bytesBase64Url(estado.clave_publica);
+            return navigator.serviceWorker.ready.then((registro) => {
+                const nueva = () => registro.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: clave});
+                return registro.pushManager.getSubscription()
+                    // Una suscripción con otra clave (se cambiaron las del servidor) no sirve.
+                    .then((actual) => actual && !IngeriarAvisos.mismaClave(actual, clave)
+                        ? actual.unsubscribe().then(nueva) : actual || nueva());
+            }).then((suscripcion) => this.utilidades.enviarJson("api/cuenta.php?accion=push_suscribir", suscripcion.toJSON()))
+                .then(() => {
+                    localStorage.setItem(this.clave("push"), "1");
+                    return true;
+                });
+        });
+    }
+
+    // Quita la suscripción de este dispositivo (en el servidor y en el navegador).
+    anularPush() {
+        localStorage.removeItem(this.clave("push"));
+        if (!("PushManager" in window) || !("serviceWorker" in navigator)) {
+            return Promise.resolve();
+        }
+        return navigator.serviceWorker.ready
+            .then((registro) => registro.pushManager.getSubscription())
+            .then((suscripcion) => suscripcion && this.utilidades.enviarJson("api/cuenta.php?accion=push_anular",
+                {endpoint: suscripcion.endpoint}).catch(() => null).then(() => suscripcion.unsubscribe()));
+    }
+
+    // Al salir de la sesión, el dispositivo deja de recibir los avisos de esta cuenta (otra
+    // persona puede usarlo después). Las notificaciones locales siguen activadas para ella.
+    cerrarSesion() {
+        return this.pushActivo ? this.anularPush().catch(() => {}) : Promise.resolve();
+    }
+
+    static bytesBase64Url(texto) {
+        const base64 = (texto + "=".repeat((4 - texto.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+        return Uint8Array.from(atob(base64), (caracter) => caracter.charCodeAt(0));
+    }
+
+    static mismaClave(suscripcion, clave) {
+        const actual = suscripcion.options?.applicationServerKey;
+        if (!actual) {
+            return true;
+        }
+        const bytes = new Uint8Array(actual);
+        return bytes.length === clave.length && bytes.every((byte, indice) => byte === clave[indice]);
     }
 
     // ---------- «Mis preferencias» ----------
@@ -264,7 +336,8 @@ class IngeriarAvisos {
             const bloqueadas = disponible && Notification.permission === "denied";
             estado.textContent = idioma.texto(!disponible ? "avisos.notificaciones_no_disponibles"
                 : bloqueadas ? "avisos.notificaciones_bloqueadas"
-                    : this.notificacionesActivas ? "avisos.notificaciones_activas" : "avisos.notificaciones_inactivas");
+                    : !this.notificacionesActivas ? "avisos.notificaciones_inactivas"
+                        : this.pushActivo ? "avisos.notificaciones_activas_push" : "avisos.notificaciones_activas");
             bloque.appendChild(estado);
             if (!disponible || bloqueadas) {
                 return;
@@ -275,9 +348,9 @@ class IngeriarAvisos {
             boton.textContent = idioma.texto(this.notificacionesActivas
                 ? "avisos.desactivar_notificaciones" : "avisos.activar_notificaciones");
             boton.onclick = () => {
+                boton.disabled = true;
                 if (this.notificacionesActivas) {
-                    this.desactivarNotificaciones();
-                    pintar();
+                    this.desactivarNotificaciones().finally(pintar);
                     return;
                 }
                 this.activarNotificaciones().catch((error) => alert(error.message)).finally(pintar);
