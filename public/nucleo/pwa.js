@@ -122,7 +122,7 @@ class IngeriarPwa {
     }
 
     // Respuestas hechas sin conexión (IngeriarColaRespuestas): el aviso cuenta las que faltan y
-    // se envían ahora y cada vez que vuelve la red. Si el servidor rechaza alguna, se avisa.
+    // se envían ahora, cada vez que vuelve la red y al volver a la aplicación. Si el servidor rechaza alguna, se avisa.
     vigilarCola(cola, usuario) {
         if (!cola.disponible) {
             return;
@@ -138,6 +138,13 @@ class IngeriarPwa {
             }
         });
         window.addEventListener("online", enviar);
+        // También al volver a la aplicación (desbloquear el teléfono, cambiar de pestaña): si lo
+        // que falló fue el servidor y no la red, no llega ningún evento «online».
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && this.pendientes) {
+                enviar();
+            }
+        });
         enviar();
     }
 
