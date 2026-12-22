@@ -195,8 +195,10 @@
     gap:var(--espacio-2-5);
 }
 
+/* Mismo reparto en todas las filas, para que se alineen: un tercio para el evento y el resto
+   para los educandos, que se estiran hasta llenarlo */
 .fila-agenda.fila-pendiente-tutor{
-    grid-template-columns:44px minmax(0,1fr) minmax(0,auto);
+    grid-template-columns:44px minmax(0,1fr) minmax(0,2fr);
     padding:var(--espacio-3) var(--espacio-3-5);
 }
 
@@ -239,12 +241,12 @@
 .educandos-pendiente-tutor{
     display:flex;
     flex-wrap:wrap;
-    justify-content:flex-end;
     gap:var(--espacio-2);
 }
 
 .pendiente-tutor{
     display:flex;
+    flex:1 1 200px;
     align-items:center;
     gap:var(--espacio-2-5);
     min-width:180px;

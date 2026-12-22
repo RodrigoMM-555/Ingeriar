@@ -1162,6 +1162,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-22 (E-50: pendientes del tutor a todo el ancho)
+
+- `.fila-pendiente-tutor` con columnas `44px 1fr 2fr` y botones de educando con `flex:1 1 200px`: ocupan el hueco
+  libre y se alinean entre filas.
+
 ### 2026-12-22 (E-50: pendientes del tutor como filas de agenda)
 
 - `renderPendientesTutor` pinta una `.fila-agenda` por evento (día, evento con su plazo y un botón por educando con
