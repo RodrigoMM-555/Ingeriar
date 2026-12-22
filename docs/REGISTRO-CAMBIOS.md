@@ -15,6 +15,65 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-51 · Marcar lo cogido de las listas y Atrás cierra las ventanas
+- Rama / commit: `feat/E-51-inventario-movil` (sin fusionar).
+- Qué se ha hecho:
+  - Las listas de material de una salida se rellenan entre todos, en la web y en el móvil. Se marca cada «coger N de tal
+    ubicación» y cada compra, y queda quién lo marcó. Arriba de la lista y en cada tarjeta se ve «Recogido N de M».
+  - Las plantillas no se marcan. De una plantilla sale una lista de una salida, que se edita, se marca y se puede
+    guardar como plantilla nueva, también desde el móvil.
+  - Imprimir sigue en las dos versiones, y lo ya marcado sale con ☑.
+  - En el móvil, Atrás con una ventana abierta (formulario, mover, documentación o vista previa) solo la cierra.
+- Archivos creados o modificados:
+  - `server/api/inventario.php`: acción `marcar_lista`; `guardar_lista` conserva las marcas que siguen valiendo; funciones
+    `tomasValidas`, `clavesDeLista` y `recogidaValida`.
+  - `server/pruebas/pruebas.php`: INV-16 a INV-21.
+  - `public/nucleo/datos/inventario.js`: claves, `marca`, `marcables`, `progreso` y `marcar`. Con marcas, el reparto
+    no se recalcula.
+  - `public/nucleo/inventario.js`: casillas en el editor de la lista, progreso en las tarjetas, ☑ al imprimir e
+    `informeLista()` separado de `imprimir()`.
+  - `public/movil/inventario.js`: filas que se marcan, progreso, «Guardar como plantilla» e imprimir en una pestaña.
+  - `public/movil/movil.js`: `vigilarVentana`, `hayVentana` y `cerrarVentanas`.
+  - `public/estilo.css`, `public/idiomas/es.json` y `public/index.html`.
+- Decisiones técnicas y motivo:
+  - Las marcas van en la propia lista (`recogida` en `listas.json`), sin migración. Cada marca es una petición propia
+    dentro del bloqueo del fichero, así dos monitores no se pisan. `guardar_lista` no acepta marcas del cliente: conserva
+    las del servidor que siguen valiendo.
+  - La primera marca fija el reparto que ve quien marca (el servidor comprueba que no se coja más de lo que hay ni de lo
+    que se necesita). Así, aunque alguien mueva material durante la recogida, todos ven «coger N de tal sitio» igual.
+  - Con cambios sin guardar en la lista no se marca: primero hay que guardarlos o descartarlos.
+  - Las marcas de los demás se ven al entrar en la lista y, en el móvil, al volver a la aplicación (`visibilitychange`).
+    No se pregunta al servidor cada cierto tiempo.
+  - La clave de una compra lleva el nombre tal como se guarda: el PHP del servidor de pruebas no tiene `mbstring`, y no
+    hace falta pasar a minúsculas.
+  - En el móvil se imprime abriendo el documento en una pestaña que pide imprimir al cargarse: imprimir un marco oculto
+    no funciona igual en todos los navegadores del móvil.
+  - Atrás: cada ventana abierta (`#modal-formulario` o un `<dialog>`) es un paso del historial. Si se cierra sola, ese
+    paso se quita, así Atrás nunca hay que pulsarlo dos veces.
+- Requisitos que cubre (RF/RNF): RF-06, RNF-02, RNF-03 (permiso comprobado en el servidor) y RNF-06.
+- Cómo probarlo (pasos):
+  - MAN-117 y MAN-118, y MAN-105 actualizado (Atrás).
+  - Pruebas automáticas: 239 de 239 (con INV-16 a INV-21), instalador 7 de 7 y copias 8 de 8.
+  - Recorrido en Chromium con dos monitores a la vez en el móvil (360 y 390 px) y un tercero en la web:
+    - cada uno marca, el otro lo ve al volver a la aplicación, y la web muestra las casillas marcadas con «por» quién;
+    - con un cambio sin guardar en la web, marcar avisa y no cambia;
+    - en el móvil, con cambios sin guardar no hay casillas;
+    - «Guardar como plantilla» crea una plantilla sin casillas;
+    - el documento impreso lleva ☑ en lo marcado;
+    - en modo oscuro se lee todo.
+
+    Atrás cierra solo la ventana en todos estos casos, y después vuelve una sola pantalla atrás:
+    - formulario del material abierto, cerrado con Cancelar, con Guardar y con Escape;
+    - cuadro de mover;
+    - formulario de un evento.
+
+    Imprimir no abre ventana en el móvil. El visor de fotos sigue igual. Sin errores en la consola.
+  - Escritorio a 1280 px igual que en `main`, salvo el «Recogido N de M» de la tarjeta de una lista marcada.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos JSON del inventario (`recogida`), RF-06 (el
+  inventario pasa a ser colaborativo), 2.5 (capturas) y Desarrollo de interfaces (historial con ventanas).
+- Pendiente o problemas: falta probar en un móvil real que imprimir desde la pestaña funciona en Chrome de Android y en
+  Safari de iPhone (MAN-118).
+
 ## 2026-12-22 · E-51 · Inventario en el móvil
 - Rama / commit: `feat/E-51-inventario-movil` (sin fusionar). Sin cambios en el servidor ni en los JSON del inventario.
 - Qué se ha hecho: el inventario tiene pantallas propias en la versión móvil, sin tablas ni plano, y no hay que
@@ -65,11 +124,8 @@ Añadir las entradas nuevas arriba. Formato:
   - Pruebas automáticas: 233 de 233, 7 de 7 y 8 de 8.
 - Impacto en la memoria (apartados que habría que revisar): 2.5 (capturas del inventario en el móvil), 2.6 y el
   módulo de Desarrollo de interfaces (otra vista sobre la capa de datos).
-- Pendiente o problemas:
-  - Marcar en el móvil lo que ya se ha cogido de una lista: está por decidir si no se marca, si se marca solo en ese
-    teléfono o si se guarda en la lista.
-  - Con un formulario abierto, Atrás lo cierra y vuelve a la pantalla anterior. Es el comportamiento del E-48 en
-    todas las pantallas.
+- Pendiente o problemas: las marcas de lo cogido y que Atrás solo cierre la ventana se resolvieron después, en la
+  entrada de arriba.
 
 ## 2026-12-22 · E-48 · Bajas plegadas y la Agenda empieza en el mes
 - Rama / commit: `feat/E-48-movil-capas` (sin fusionar). Sin cambios en el servidor.

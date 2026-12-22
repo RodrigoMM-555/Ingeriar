@@ -133,14 +133,68 @@ class IngeriarDatosInventario {
             .sort((a, b) => String(b.actualizada).localeCompare(String(a.actualizada)));
     }
 
-    // Copia de trabajo de una lista con el reparto recalculado con lo que hay ahora.
+    // Copia de trabajo de una lista con el reparto recalculado con lo que hay ahora. Si ya
+    // se ha empezado a recoger (tiene marcas), se mantiene el reparto guardado: así todos
+    // ven lo mismo aunque cambie el inventario (E-51).
     copiaDeTrabajo(lista) {
         const copia = structuredClone(lista);
+        const fijo = this.enRecogida(copia);
         copia.lineas.forEach((linea) => {
             linea.preferidas = linea.preferidas || [];
-            this.repartir(linea);
+            linea.tomas = linea.tomas || [];
+            if (!fijo) {
+                this.repartir(linea);
+            }
         });
         return copia;
+    }
+
+    // ---------- Marcas de recogida (E-51) ----------
+
+    // Las claves son las mismas que comprueba el servidor (server/api/inventario.php).
+    claveCoger(materialId, ubicacionId) {
+        return "coger:" + materialId + "@" + ubicacionId;
+    }
+
+    claveComprar(compra) {
+        // El nombre tal como lo guarda el servidor (ya sin espacios a los lados).
+        return compra.material ? "comprar:" + compra.material : "compra:" + compra.nombre;
+    }
+
+    // Marca de una clave ({por, fecha}) o null. Las plantillas no se marcan.
+    marca(lista, clave) {
+        const recogida = lista.recogida;
+        return recogida && !Array.isArray(recogida) && Object.hasOwn(recogida, clave) ? recogida[clave] : null;
+    }
+
+    enRecogida(lista) {
+        return Boolean(lista.recogida) && Object.keys(lista.recogida).length > 0;
+    }
+
+    // Todo lo que se puede marcar: cada «coger» y cada compra, con su clave.
+    marcables(lista) {
+        return [
+            ...lista.lineas.flatMap((linea) => linea.tomas
+                .filter((toma) => Number(toma.cantidad) > 0)
+                .map((toma) => this.claveCoger(linea.material, toma.ubicacion))),
+            ...this.compras(lista).map((compra) => this.claveComprar(compra))
+        ];
+    }
+
+    // {hechas, total}: cuánto de la lista está ya cogido o comprado.
+    progreso(lista) {
+        const claves = this.marcables(lista);
+        return {hechas: claves.filter((clave) => this.marca(lista, clave)).length, total: claves.length};
+    }
+
+    // Marca o desmarca en el servidor. Con la primera marca se envía el reparto que se ve,
+    // para que quede fijo. Devuelve la lista guardada.
+    marcar(lista, clave, marcado) {
+        const datos = {id: lista.id, clave, marcado};
+        if (!this.enRecogida(lista)) {
+            datos.tomas = Object.fromEntries(lista.lineas.map((linea) => [linea.material, linea.tomas]));
+        }
+        return this.enviar("marcar_lista", datos).then(() => this.lista(lista.id));
     }
 
     lineaDe(lista, materialId) {
@@ -202,7 +256,7 @@ class IngeriarDatosInventario {
             if (Number(toma.cantidad) > 0) {
                 const ruta = this.ruta(toma.ubicacion);
                 (grupos[ruta] ??= {ruta, ubicacion: toma.ubicacion, cosas: []}).cosas
-                    .push({nombre: linea.nombre, cantidad: Number(toma.cantidad)});
+                    .push({nombre: linea.nombre, cantidad: Number(toma.cantidad), material: linea.material});
             }
         }));
         return Object.values(grupos).sort((a, b) => a.ruta.localeCompare(b.ruta, idioma.local()));
@@ -217,7 +271,7 @@ class IngeriarDatosInventario {
                 const motivo = !material ? idioma.texto("inventario.ya_no_esta")
                     : this.total(material) === 0 ? idioma.texto("inventario.no_queda")
                         : idioma.texto("inventario.solo_hay", {n: this.cogido(linea)});
-                return {nombre: linea.nombre, cantidad: this.aComprar(linea), motivo};
+                return {nombre: linea.nombre, cantidad: this.aComprar(linea), motivo, material: linea.material};
             }),
             ...lista.compras.filter((compra) => Number(compra.cantidad) > 0)
                 .map((compra) => ({nombre: compra.nombre, cantidad: Number(compra.cantidad), motivo: idioma.texto("inventario.no_esta")}))

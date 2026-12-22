@@ -4003,6 +4003,43 @@ tr.fila-baja td{
     padding-left:18px;
 }
 
+/* E-51: lo que ya se ha cogido o comprado se marca con una casilla (se guarda al momento) */
+.lista-tomas:has(.casilla-recogida){
+    padding-left:0;
+    list-style:none;
+}
+
+.casilla-recogida{
+    display:inline-flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+}
+
+.casilla-recogida input{
+    width:18px;
+    height:18px;
+    margin:0;
+}
+
+/* El texto no se estira (en «Hay que comprar» los span de la fila son flex) y quién lo
+   marcó va siempre debajo */
+.casilla-recogida .texto-casilla{
+    display:inline;
+    flex:0 1 auto;
+    font-weight:inherit;
+}
+
+.casilla-recogida small{
+    flex-basis:100%;
+}
+
+.casilla-recogida.marcada .texto-casilla{
+    color:var(--color_secundario);
+    text-decoration:line-through;
+}
+
 .bloque-calculado{
     display:grid;
     gap:8px;
@@ -5924,6 +5961,50 @@ html[data-modo-oscuro="true"] .permisos-movil .permiso-no{
 
 .aviso-borrador-movil{
     margin-bottom:12px;
+}
+
+/* E-51: recogida. Progreso arriba y filas que se marcan tocándolas: casilla, textos y
+   cantidad, la misma rejilla en todas */
+.progreso-lista-movil{
+    display:grid;
+    gap:8px;
+    margin-bottom:4px;
+    padding:12px 14px;
+    border:1px solid var(--color_borde);
+}
+
+.pista-progreso-movil{
+    display:block;
+    height:10px;
+    border-radius:999px;
+    background:var(--color_borde);
+    overflow:hidden;
+}
+
+.relleno-progreso-movil{
+    display:block;
+    height:100%;
+    border-radius:999px;
+    background:var(--color-exito);
+}
+
+.fila-cantidad-movil.fila-marcable-movil{
+    grid-template-columns:28px minmax(0,1fr) auto;
+    min-height:48px;
+    cursor:pointer;
+}
+
+.fila-marcable-movil input{
+    width:24px;
+    height:24px;
+    margin:0;
+    accent-color:var(--color-exito);
+}
+
+.marcada-movil .nombre-marcable-movil,
+.marcada-movil .cantidad-movil{
+    color:var(--texto-suave-movil);
+    text-decoration:line-through;
 }
 
 .aviso-borrador-movil .botones-inventario-movil{

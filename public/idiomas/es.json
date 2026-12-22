@@ -644,7 +644,10 @@
         "generada": "Generada el {fecha}. La lista no descuenta del inventario.",
         "hay_que_coger": "Material que hay que coger",
         "nada": "Nada.",
-        "que": "Qué"
+        "que": "Qué",
+        "guarda_para_marcar": "Guarda antes los cambios de la lista para poder marcar.",
+        "recogido": "Recogido {hechas} de {total}",
+        "marcado_por": "por {nombre}"
     },
     "configuracion": {
         "nombre_grupo": "Nombre del grupo",
@@ -1041,7 +1044,11 @@
             "material_lista": "Algún material de la lista ya no existe en el inventario",
             "ubicacion_lista": "Alguna ubicación de la lista ya no existe",
             "solo_hay_en": "De «{material}» solo hay {n} en «{ubicacion}»",
-            "lista_no_existe": "La lista no existe"
+            "lista_no_existe": "La lista no existe",
+            "campo_marca": "lo que se marca",
+            "plantilla_sin_marcas": "Las plantillas no se marcan: usa la plantilla para una salida y marca esa lista",
+            "marca_no_valida": "Eso ya no está en la lista: vuelve a abrirla",
+            "reparto_no_valido": "De «{material}» se coge más de lo que se necesita"
         },
         "almacenamiento": {
             "tipo_desconocido": "Tipo de almacén desconocido: {tipo}",
@@ -1401,9 +1408,11 @@
         "sin_guardar": "sin guardar",
         "editar_lista": "Editar lista",
         "nueva_lista": "Nueva lista",
-        "cambios_sin_guardar": "Esta lista tiene cambios sin guardar.",
+        "cambios_sin_guardar": "Esta lista tiene cambios sin guardar. Guárdalos o descártalos para seguir marcando.",
         "descartar": "Descartar",
         "lista_vacia": "Todavía no hay nada. Escribe arriba lo que necesitáis.",
+        "plantilla_sin_marcas": "Plantilla: se edita, pero no se marca. Úsala para una salida para ir marcando lo que se coge.",
+        "imprimir": "Imprimir o guardar en PDF",
         "ayuda_desmarcar": "Toca otra vez el día para ver todo el mes."
     }
 }

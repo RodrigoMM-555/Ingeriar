@@ -14,6 +14,13 @@ class IngeriarMovilInventario {
         // Listas con cambios sin guardar, por id («nueva» para una lista sin guardar aún).
         // Siguen ahí al volver con Atrás, hasta que se guardan o se descartan.
         this.borradores = new Map();
+        // Al volver a la aplicación desde otra, una lista abierta se vuelve a pedir para ver
+        // lo que han marcado los demás.
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && this.movil.pantallaActual()?.lista) {
+                this.movil.repintar();
+            }
+        });
     }
 
     // ---------- Inicio del inventario ----------
@@ -259,6 +266,8 @@ class IngeriarMovilInventario {
                 listas.forEach((lista) => filas.appendChild(this.movil.fila(
                     lista.nombre,
                     [idioma.texto("inventario.materiales", {n: lista.lineas.length + lista.compras.length}),
+                        !esPlantilla && this.datos.enRecogida(lista)
+                            ? idioma.texto("inventario.recogido", this.datos.progreso(this.datos.copiaDeTrabajo(lista))) : null,
                         this.borradores.has(lista.id) ? idioma.texto("movil.sin_guardar") : null].filter(Boolean).join(" · "),
                     () => this.abrirLista(lista.id)
                 )));
@@ -285,23 +294,56 @@ class IngeriarMovilInventario {
     abrirLista(id) {
         this.movil.abrir({
             titulo: () => this.datos.lista(id)?.nombre || idioma.texto("inventario.lista_material"),
+            lista: true,
             pintar: (zona) => this.pintarLista(zona, id)
         });
     }
 
-    // Para recoger: qué coger agrupado por ubicación y qué hay que comprar.
+    // Al entrar se vuelve a pedir la lista, para ver lo que han marcado los demás.
     pintarLista(zona, id) {
+        if (id === "nueva" || this.borradores.has(id)) {
+            this.pintarContenidoLista(zona, id);
+            return;
+        }
+        this.movil.mensaje(zona, idioma.texto("movil.cargando"));
+        this.datos.cargar()
+            .then(() => {
+                zona.replaceChildren();
+                this.pintarContenidoLista(zona, id);
+            })
+            .catch((error) => {
+                zona.replaceChildren();
+                this.movil.mensaje(zona, error.message, "aviso-error");
+            });
+    }
+
+    // Para recoger: el progreso, qué coger agrupado por ubicación y qué hay que comprar. En
+    // una lista de una salida cada fila se marca al tocarla (se guarda al momento, E-51).
+    pintarContenidoLista(zona, id) {
         const lista = this.listaDeTrabajo(id);
         if (!lista) {
             this.movil.mensaje(zona, idioma.texto("inventario.ubicacion_borrada"));
             return;
         }
-        if (this.borradores.has(id)) {
+        const borrador = this.borradores.has(id);
+        // Se marca sobre la lista guardada: con cambios sin guardar, antes hay que guardarlos.
+        const marcable = Boolean(lista.id) && !lista.es_plantilla && !borrador;
+        if (borrador) {
             zona.appendChild(this.avisoBorrador(id));
         }
         if (lista.es_plantilla) {
-            zona.appendChild(this.movil.crear("p", "detalle-fila-movil", idioma.texto("inventario.plantilla")));
+            zona.appendChild(this.movil.crear("p", "detalle-fila-movil", idioma.texto("movil.plantilla_sin_marcas")));
+        } else if (lista.id) {
+            zona.appendChild(this.barraProgreso(lista));
         }
+        const repintar = () => {
+            zona.replaceChildren();
+            this.pintarContenidoLista(zona, id);
+        };
+        const fila = (nombre, detalle, cantidad, clave) => marcable
+            ? this.filaMarcable(lista, nombre, detalle, cantidad, clave, repintar)
+            : this.filaCantidad(nombre, detalle, cantidad);
+
         zona.appendChild(this.movil.titulo(idioma.texto("inventario.hay_que_coger")));
         const grupos = this.datos.porUbicacion(lista);
         if (!grupos.length) {
@@ -310,7 +352,8 @@ class IngeriarMovilInventario {
         grupos.forEach((grupo) => {
             const tarjeta = this.movil.crear("section", "tarjeta-movil grupo-coger-movil vista-superficie");
             tarjeta.appendChild(this.movil.crear("h3", "ruta-coger-movil", grupo.ruta));
-            grupo.cosas.forEach((cosa) => tarjeta.appendChild(this.filaCantidad(cosa.nombre, null, cosa.cantidad)));
+            grupo.cosas.forEach((cosa) => tarjeta.appendChild(fila(cosa.nombre, null, cosa.cantidad,
+                this.datos.claveCoger(cosa.material, grupo.ubicacion))));
             zona.appendChild(tarjeta);
         });
         zona.appendChild(this.movil.titulo(idioma.texto("inventario.hay_que_comprar")));
@@ -319,17 +362,36 @@ class IngeriarMovilInventario {
             this.movil.mensaje(zona, idioma.texto("inventario.nada_comprar"));
         } else {
             const tarjeta = this.movil.crear("section", "tarjeta-movil grupo-coger-movil vista-superficie");
-            compras.forEach((compra) => tarjeta.appendChild(this.filaCantidad(compra.nombre, compra.motivo, compra.cantidad)));
+            compras.forEach((compra) => tarjeta.appendChild(fila(compra.nombre, compra.motivo, compra.cantidad,
+                this.datos.claveComprar(compra))));
             zona.appendChild(tarjeta);
         }
+
         const acciones = [[idioma.texto("movil.editar_lista"), () => this.editarLista(id), "boton-editar"]];
         if (lista.es_plantilla && lista.id) {
             acciones.push([idioma.texto("inventario.usar_salida"), () => this.usarPlantilla(lista), "boton-crear"]);
         }
+        if (lista.id && !lista.es_plantilla && !borrador) {
+            acciones.push([idioma.texto("inventario.guardar_plantilla"), () => this.guardarComoPlantilla(lista)]);
+        }
+        acciones.push([idioma.texto("movil.imprimir"), () => this.imprimir(lista), "boton-descargar"]);
         if (lista.id) {
             acciones.push([idioma.texto("comun.borrar"), () => this.borrarLista(lista), "boton-borrar"]);
         }
         zona.appendChild(this.botones(acciones));
+    }
+
+    // «Recogido 12 de 30» con una barra.
+    barraProgreso(lista) {
+        const {hechas, total} = this.datos.progreso(lista);
+        const caja = this.movil.crear("div", "progreso-lista-movil vista-superficie");
+        const barra = this.movil.crear("span", "pista-progreso-movil");
+        const relleno = this.movil.crear("span", "relleno-progreso-movil");
+        relleno.style.width = (total ? Math.round(hechas * 100 / total) : 0) + "%";
+        barra.appendChild(relleno);
+        barra.setAttribute("aria-hidden", "true");
+        caja.append(this.movil.crear("strong", null, idioma.texto("inventario.recogido", {hechas, total})), barra);
+        return caja;
     }
 
     // Nombre (y detalle) a la izquierda y la cantidad a la derecha, en la misma rejilla.
@@ -342,6 +404,52 @@ class IngeriarMovilInventario {
         }
         fila.append(textos, this.movil.crear("strong", "cantidad-movil", String(cantidad)));
         return fila;
+    }
+
+    // La misma fila con una casilla delante: toda la fila es su etiqueta, así se marca
+    // tocando en cualquier sitio. Marcada, sale tachada y con quién la marcó.
+    filaMarcable(lista, nombre, detalle, cantidad, clave, alTerminar) {
+        const marca = this.datos.marca(lista, clave);
+        const fila = this.movil.crear("label", "fila-cantidad-movil fila-marcable-movil" + (marca ? " marcada-movil" : ""));
+        const casilla = document.createElement("input");
+        casilla.type = "checkbox";
+        casilla.checked = Boolean(marca);
+        const textos = this.movil.crear("span", "textos-fila-movil");
+        textos.appendChild(this.movil.crear("span", "nombre-marcable-movil", nombre));
+        const detalles = [detalle, marca ? idioma.texto("inventario.marcado_por", {nombre: marca.por}) : null].filter(Boolean);
+        if (detalles.length) {
+            textos.appendChild(this.movil.crear("span", "detalle-fila-movil", detalles.join(" · ")));
+        }
+        casilla.addEventListener("change", () => {
+            casilla.disabled = true;
+            this.datos.marcar(lista, clave, casilla.checked)
+                .catch((error) => alert(error.message))
+                .finally(alTerminar);
+        });
+        fila.append(casilla, textos, this.movil.crear("strong", "cantidad-movil", String(cantidad)));
+        return fila;
+    }
+
+    // El documento para imprimir o guardar en PDF es el del escritorio (con las marcas). En
+    // el teléfono se abre en una pestaña propia que pide imprimir al cargarse: imprimir un
+    // marco oculto no funciona igual en todos los navegadores del móvil.
+    imprimir(lista) {
+        this.formularios.lista = lista;
+        const documento = IngeriarExportacion.documentoInforme(this.formularios.informeLista())
+            .replace("</body>", "<script>addEventListener(\"load\", () => print());</script></body>");
+        const direccion = URL.createObjectURL(new Blob([documento], {type: "text/html;charset=utf-8"}));
+        window.open(direccion, "_blank");
+        setTimeout(() => URL.revokeObjectURL(direccion), 60000);
+    }
+
+    guardarComoPlantilla(lista) {
+        const nombre = prompt(idioma.texto("inventario.nombre_plantilla"), lista.nombre);
+        if (!nombre) {
+            return;
+        }
+        this.datos.enviar("copiar_lista", {id: lista.id, nombre, es_plantilla: true})
+            .then((respuesta) => this.abrirLista(respuesta.id))
+            .catch((error) => alert(error.message));
     }
 
     avisoBorrador(id) {

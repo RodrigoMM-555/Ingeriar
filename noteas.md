@@ -706,7 +706,9 @@ con el resumen por estado; el CSV y el JSON llevan una fila por factura con su r
 ### 15.6 Inventario y listas de material
 
 - Base documental en JSON (`inventario.json`: ubicaciones en árbol y materiales con sus
-  existencias por ubicación; `listas.json`: listas y plantillas).
+  existencias por ubicación; `listas.json`: listas y plantillas). Desde E-51 cada lista de una
+  salida lleva `recogida`: lo ya cogido o comprado, `{clave: {por, fecha}}`, con las claves
+  `coger:<material>@<ubicación>`, `comprar:<material>` y `compra:<nombre>`.
 - **Plano**: cada ubicación es una caja con sus sububicaciones dentro y una ficha por
   material. Arrastrar una ficha a otra caja mueve la cantidad elegida (`mover_material`,
   comprobado dentro del bloqueo). Arrastrar el título de una caja la mete en otra. Una
@@ -717,6 +719,12 @@ con el resumen por estado; el CSV y el JSON llevan una fila por factura con su r
   está en el inventario sale en «Hay que comprar». La lista no descuenta del inventario y
   genera un documento para imprimir agrupado por ubicación (desde E-26 se imprime
   directamente, sin pestaña intermedia). Las listas se guardan como plantilla y se reutilizan.
+- **Recogida** (E-51): en una lista de una salida, en la web y en el móvil, se marca lo que ya
+  se ha cogido o comprado (`marcar_lista`). Cada marca se guarda sola, dentro del bloqueo, así
+  varios monitores marcan a la vez sin pisarse, y queda quién la puso. La primera marca fija
+  el reparto: desde entonces no se recalcula al abrir. `guardar_lista` conserva las marcas que
+  siguen valiendo y `copiar_lista` copia sin marcas. Las plantillas no se marcan. Al imprimir,
+  lo marcado sale con ☑. En el móvil se imprime abriendo el documento en una pestaña.
 - **Exportar** (E-26): lo que se ve del inventario (en la tabla, con el filtro de ubicación
   y la búsqueda; en el plano, todo), una tabla por ubicación y el total de cada material.
 
@@ -952,6 +960,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-51 marcas de recogida y Atrás en el móvil)
+
+- Las listas de material se marcan entre todos (lo cogido y lo comprado, con quién), en la web y
+  en el móvil, y se siguen pudiendo imprimir. En el móvil, Atrás con una ventana abierta solo la
+  cierra.
 
 ### 2026-12-22 (E-51 inventario en el móvil)
 
