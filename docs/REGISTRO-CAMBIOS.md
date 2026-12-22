@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-50 · Botones de icono como los del inventario y ventanas sin cabecera doble
-- Rama / commit: `feat/E-50-boton-datos`.
+- Rama / commit: `feat/E-50-boton-datos`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Ventanas: al estirar más allá del principio, el contenido rebotaba y dejaba ver el fondo de la ventana, que llevaba
     pintada la banda roja con la pañoleta (detrás de la barra de desplazamiento): parecía una segunda cabecera. Ahora
@@ -38,7 +38,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: ninguno.
 
 ## 2026-12-22 · E-50 · Botón «Datos» del mismo tamaño que «Editar»
-- Rama / commit: `feat/E-50-boton-datos`.
+- Rama / commit: `feat/E-50-boton-datos`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho: el usuario seguía viendo «Datos» más grande. Tenía el mismo alto, pero iba unos 3 px más arriba
   (es `inline-flex` y se alineaba con el texto de la celda), su texto salía en peso 400 y era más ancho. Ahora todos
   los botones de la celda de acciones van centrados en vertical, «Datos» y «Editar» tienen el mismo ancho mínimo
