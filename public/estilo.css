@@ -106,6 +106,8 @@
     /* Duraciones de las transiciones */
     --duracion-rapida: .15s;
     --duracion: .2s;
+    /* E-50: entrada de pantallas, ventanas y tarjetas */
+    --duracion-entrada: .3s;
 }
 
 .dashboard-bloque{
@@ -1844,8 +1846,9 @@ table tbody tr td *{
 }
 
 
+/* E-50: al pulsarlo se hunde un poco (antes se quedaba en su tamaño) */
 .boton:active:not(:disabled){
-    transform:scale(1);
+    transform:scale(.96);
 
     filter:brightness(0.8);
 }
@@ -6968,11 +6971,226 @@ html[data-modo-oscuro="true"] .permisos-movil .permiso-no{
     font-size:var(--letra-4xl);
 }
 
+/* ==================== ANIMACIONES (E-50) ==================== */
+
+/* Cortas (0,1 a 0,8 s) y nunca bloquean: la pantalla responde aunque no hayan acabado. Con
+   «reducir movimiento» en el sistema no se mueve nada (bloque del final de esta sección). Las
+   animaciones de entrada no dejan nada aplicado al acabar (sin animation-fill-mode forwards). */
+
+@keyframes aparecer-fundido{
+    from{opacity:0;}
+}
+
+@keyframes subir-aparecer{
+    from{opacity:0;transform:translateY(12px);}
+}
+
+@keyframes bajar-aparecer{
+    from{opacity:0;transform:translateY(-6px);}
+}
+
+@keyframes entrar-derecha{
+    from{opacity:0;transform:translateX(32px);}
+}
+
+@keyframes entrar-izquierda{
+    from{opacity:0;transform:translateX(-32px);}
+}
+
+@keyframes crecer-barra{
+    from{transform:scaleX(0);}
+}
+
+@keyframes abrir-grafica{
+    from{opacity:0;transform:rotate(-90deg) scale(.6);}
+}
+
+@keyframes brillo-esqueleto{
+    from{background-position:100% 0;}
+    to{background-position:-200% 0;}
+}
+
+/* Respuesta al pulsar: lo pulsable se hunde un poco mientras se mantiene (.boton, más arriba) */
+.pestana-movil,
+.fila-movil,
+button.tarjeta-inicio-movil,
+.tarjeta-asistencia-inicio,
+.cal-dia,
+.dia-movil,
+.opcion-movil{
+    transition:transform .1s ease-out;
+}
+
+.pestana-movil:active,
+.fila-movil:active,
+button.tarjeta-inicio-movil:active,
+.tarjeta-asistencia-inicio:active,
+.dia-movil:active,
+.opcion-movil:active{
+    transform:scale(.97);
+}
+
+.cal-dia:active,
+button.pendiente-tutor:active{
+    transform:scale(.98);
+}
+
+/* Ventanas y menús: aparecen con un fundido rápido; al cerrar se quitan al momento */
+.modal-formulario:not([hidden]) .modal-fondo{
+    animation:aparecer-fundido var(--duracion) ease-out;
+}
+
+.modal-formulario:not([hidden]) .modal-dialogo{
+    animation:subir-aparecer var(--duracion-entrada) ease-out;
+}
+
+.menu-usuario:not([hidden]){
+    animation:bajar-aparecer var(--duracion) ease-out;
+}
+
+/* Escritorio: la vista elegida en el menú aparece con un fundido (codigo.js pone la clase) */
+main.vista-entrando > section{
+    animation:aparecer-fundido var(--duracion-entrada) ease-out;
+}
+
+/* Móvil: una pantalla hija entra desde la derecha, al volver atrás desde la izquierda y una
+   pestaña con un fundido (movil.js). main recorta el desplazamiento: sin barra lateral. */
+body.modo-movil main{
+    overflow-x:clip;
+}
+
+.vista-movil.entrar-derecha{
+    animation:entrar-derecha var(--duracion-entrada) ease-out;
+}
+
+.vista-movil.entrar-izquierda{
+    animation:entrar-izquierda var(--duracion-entrada) ease-out;
+}
+
+.vista-movil.entrar-fundido{
+    animation:aparecer-fundido var(--duracion) ease-out;
+}
+
+/* Tarjetas del inicio: suben y aparecen una tras otra. «backwards» las deja ocultas mientras
+   esperan su turno. */
+.dashboard-info-tarjeta,
+.tarjeta-inicio-movil{
+    animation:subir-aparecer .4s ease-out backwards;
+}
+
+.dashboard-info-tarjeta:nth-of-type(2),
+.tarjeta-inicio-movil:nth-child(2){
+    animation-delay:60ms;
+}
+
+.dashboard-info-tarjeta:nth-of-type(3),
+.tarjeta-inicio-movil:nth-child(3){
+    animation-delay:120ms;
+}
+
+.dashboard-info-tarjeta:nth-of-type(4),
+.tarjeta-inicio-movil:nth-child(4){
+    animation-delay:180ms;
+}
+
+.dashboard-info-tarjeta:nth-of-type(n+5),
+.tarjeta-inicio-movil:nth-child(n+5){
+    animation-delay:240ms;
+}
+
+/* Barras y gráficas: se llenan al cargar */
+.relleno-barra-inicio{
+    transform-origin:left center;
+    animation:crecer-barra .8s ease-out;
+}
+
+.grafica-agrupada{
+    animation:abrir-grafica .8s ease-out;
+}
+
+/* Esqueleto mientras llegan los datos (utilidades.crearEsqueleto) */
+.esqueleto{
+    --color-esqueleto:#e5e7eb;
+    --color-esqueleto-brillo:#f6f7f9;
+    display:grid;
+    gap:var(--espacio-2-5);
+}
+
+html[data-modo-oscuro="true"] .esqueleto{
+    --color-esqueleto:#2b3544;
+    --color-esqueleto-brillo:#3b4657;
+}
+
+.esqueleto-tarjetas{
+    grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.pieza-esqueleto{
+    display:block;
+    height:56px;
+    border-radius:var(--radio-campo);
+    background:linear-gradient(90deg,
+        var(--color-esqueleto) 0 40%,
+        var(--color-esqueleto-brillo) 50%,
+        var(--color-esqueleto) 60% 100%);
+    background-size:300% 100%;
+    animation:brillo-esqueleto 1.2s linear infinite;
+}
+
+.esqueleto-tarjetas .pieza-esqueleto{
+    height:96px;
+}
+
+/* Texto solo para lectores de pantalla */
+.texto-oculto{
+    position:absolute;
+    width:1px;
+    height:1px;
+    margin:-1px;
+    padding:0;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+    border:0;
+}
+
+/* «Reducir movimiento»: nada se mueve; el contenido sale directamente en su sitio y los
+   esqueletos se quedan quietos. Va al final para mandar sobre todo lo anterior. */
+@media (prefers-reduced-motion:reduce){
+    *,
+    *::before,
+    *::after{
+        animation:none !important;
+        transition:none !important;
+        scroll-behavior:auto !important;
+    }
+
+    .pestana-movil:active,
+    .fila-movil:active,
+    button.tarjeta-inicio-movil:active,
+    .tarjeta-asistencia-inicio:active,
+    .dia-movil:active,
+    .opcion-movil:active,
+    .cal-dia:active,
+    button.pendiente-tutor:active{
+        transform:none;
+    }
+}
+
 /* E-27: impresión. Los navegadores no imprimen los fondos por defecto: sin esto, la
    cabecera de las tablas (texto blanco sobre granate) salía en blanco sobre blanco. Se
    imprime solo el contenido de la vista, en negro sobre blanco, sin sombras ni fondos,
    con las tablas a todo el ancho, su cabecera repetida en cada página y sin partir filas. */
 @media print{
+    /* E-50: en papel y en la vista previa de la exportación no hay animaciones: las tarjetas
+       que esperan su turno saldrían en blanco. */
+    *,
+    *::before,
+    *::after{
+        animation:none !important;
+        transition:none !important;
+    }
+
     /* E-47: tamaño de las gráficas en papel. Para probar otro, cambiar estos valores y
        recargar (Ctrl+Mayús+R): la vista previa de «Imprimir» usa estas mismas reglas. */
     :root{

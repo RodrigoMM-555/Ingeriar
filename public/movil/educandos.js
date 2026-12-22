@@ -26,7 +26,7 @@ class IngeriarMovilEducandos {
     pintarLista(zona) {
         const cuerpo = this.movil.crear("div", "cuerpo-educandos-movil");
         zona.appendChild(cuerpo);
-        this.movil.mensaje(cuerpo, idioma.texto("movil.cargando"));
+        this.movil.esqueleto(cuerpo);
         this.datos.cargar()
             .then((educandos) => {
                 cuerpo.replaceChildren();

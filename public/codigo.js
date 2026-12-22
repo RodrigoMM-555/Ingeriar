@@ -199,6 +199,15 @@ function marcarEnlaceActivo(enlace) {
             elemento.classList.remove("activo");
         });
     enlace.classList.add("activo");
+    // E-50: la vista que se abre aparece con un fundido corto (estilo.css, «ANIMACIONES»).
+    // La clase va en <main> y no en la sección, porque cada vista cambia el className de la
+    // sección al pintarse. Leer offsetWidth hace que la animación empiece de nuevo.
+    const principal = document.querySelector("main");
+    if (principal && !document.body.classList.contains("modo-movil")) {
+        principal.classList.remove("vista-entrando");
+        void principal.offsetWidth;
+        principal.classList.add("vista-entrando");
+    }
     // E-25: en el móvil el menú se mueve de lado; la vista abierta queda a la vista.
     enlace.scrollIntoView({block: "nearest", inline: "center"});
 }

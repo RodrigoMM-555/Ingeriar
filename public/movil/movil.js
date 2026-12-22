@@ -346,6 +346,15 @@ class IngeriarMovil {
 
     pintar(numero) {
         const pantalla = this.pantallas.get(numero);
+        // E-50: hacia dónde se va, para la animación de entrada: al volver atrás (un número de
+        // pantalla menor) entra desde la izquierda; una pestaña nueva, con un fundido; una
+        // pantalla hija, desde la derecha. Repintar la misma pantalla no se anima.
+        let entrada = null;
+        if (this.actual && numero < this.actual) {
+            entrada = "entrar-izquierda";
+        } else if (numero !== this.actual) {
+            entrada = pantalla.raiz ? "entrar-fundido" : "entrar-derecha";
+        }
         this.actual = numero;
         // El título puede ser una función: así cambia si se renombra lo que se ve.
         this.barra.titulo.textContent = typeof pantalla.titulo === "function" ? pantalla.titulo() : pantalla.titulo;
@@ -365,6 +374,12 @@ class IngeriarMovil {
         this.barra.logo.hidden = !pantalla.raiz || !this.barra.logo.getAttribute("src");
         const zona = this.contenedor;
         zona.className = "vista vista-movil";
+        if (entrada) {
+            // Leer offsetWidth obliga al navegador a aplicar el cambio de clase: así la
+            // animación vuelve a empezar aunque la clase sea la misma que la vez anterior.
+            void zona.offsetWidth;
+            zona.classList.add(entrada);
+        }
         zona.replaceChildren();
         zona.scrollTop = 0;
         pantalla.pintar(zona);
@@ -402,6 +417,11 @@ class IngeriarMovil {
         boton.append(textos, flecha);
         boton.addEventListener("click", alPulsar);
         return boton;
+    }
+
+    // E-50: esqueleto mientras llegan los datos (utilidades.crearEsqueleto).
+    esqueleto(zona, forma = "filas") {
+        zona.appendChild(this.utilidades.crearEsqueleto(forma));
     }
 
     mensaje(zona, texto, clase = "sin-datos") {
