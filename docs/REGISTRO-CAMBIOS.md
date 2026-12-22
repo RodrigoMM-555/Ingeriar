@@ -15,6 +15,20 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-50 · Pendientes del tutor a todo el ancho
+- Rama / commit: `feat/E-50-pendientes-ancho`, pendiente de fusionar.
+- Qué se ha hecho: los botones de los educandos ya no se quedan pegados a la derecha. Cada fila reparte su ancho
+  igual que las demás: un tercio para el evento y dos tercios para los educandos, cuyos botones se estiran hasta
+  llenar el hueco. Así quedan alineados de una fila a otra.
+- Archivos creados o modificados: `public/estilo.css`; versiones en los HTML y en `public/sw.js`.
+- Decisiones técnicas y motivo: un reparto fijo (`1fr 2fr`) en vez de que el evento ocupe lo que necesite, para
+  que las filas queden alineadas (con `fit-content` cada fila empezaba los botones a una altura distinta).
+- Requisitos que cubre (RF/RNF): RNF-06.
+- Cómo probarlo (pasos): dashboard de un tutor con pendientes en el escritorio: los botones llegan desde la columna
+  del evento hasta el borde derecho y empiezan a la misma altura en todas las filas.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-22 · E-50 · Pendientes del tutor como filas de agenda
 - Rama / commit: `feat/E-50-pendientes-tutor`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho: los «Pendientes de este mes» del dashboard del tutor eran una tarjeta por evento con el título sin
