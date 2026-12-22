@@ -1922,7 +1922,9 @@ table tbody tr td *{
 
     .boton:hover:not(:disabled),
     .boton:active:not(:disabled),
-    .boton-menu-usuario:hover{
+    .boton-menu-usuario:hover,
+    .boton-icono:hover,
+    .boton-icono:active{
         transform:none;
     }
 }
@@ -1976,6 +1978,8 @@ table tbody tr td *{
     display:inline-flex;
     align-items:center;
     gap:var(--espacio-1);
+    /* E-50: un poco menos de relleno a la izquierda, donde va la flecha */
+    padding-left:var(--espacio-3);
 
     background:var(--color_superficie);
 
@@ -2056,6 +2060,24 @@ td.acciones > * + *{
 /* E-27: el botón de documentación del educando es un icono, a la altura de los demás */
 td.acciones > .boton-icono{
     vertical-align:middle;
+}
+
+/* E-50: todos los botones de la celda de acciones a la misma altura y en la misma línea
+   («Datos» es inline-flex y se alineaba por arriba). «Datos» y «Editar» con el mismo ancho
+   y el icono de documentación cuadrado de 36 px. */
+td.acciones > *{
+    vertical-align:middle;
+}
+
+td.acciones > .boton{
+    min-width:84px;
+    justify-content:center;
+}
+
+/* El texto de «Datos» va en un <span>: «table tbody tr td *» lo dejaba en peso 400 y se veía
+   distinto de «Editar» */
+table tbody tr td .boton-detalle > span{
+    font-weight:inherit;
 }
 
 th.columna-acciones{
@@ -2180,12 +2202,12 @@ tr.fila-detalle td{
     border-radius:var(--radio);
     /* Ajuste E-50: detrás de la barra de desplazamiento sigue la banda del título (rojo y la
        pañoleta), así llega hasta el borde derecho. Alto fijo del título: --alto-titulo-ventana. */
+    /* Rojo liso, sin la pañoleta: si el contenido rebota al estirar, lo que asoma es del
+       color de la cabecera y no parece una segunda cabecera. */
     --alto-titulo-ventana:66px;
     background:
-        var(--franjas-panoleta, repeating-linear-gradient(90deg, #d32f2f 0 24px, #bbdefb 24px 48px))
-            0 calc(var(--alto-titulo-ventana) - 6px) / 100% 6px no-repeat,
         linear-gradient(var(--color_corporativo), var(--color_corporativo))
-            0 0 / 100% calc(var(--alto-titulo-ventana) - 6px) no-repeat,
+            0 0 / 100% var(--alto-titulo-ventana) no-repeat,
         var(--color_superficie);
     box-shadow:var(--sombra-ventana);
 }
@@ -2241,6 +2263,9 @@ tr.fila-detalle td{
        como un borde derecho distinto y cortaba la banda roja del título) */
     scrollbar-width:thin;
     scrollbar-color:var(--color-borde-campo) transparent;
+    /* Sin rebote al llegar arriba o abajo: el contenido bajaba y se veía el fondo de la
+       ventana detrás de la cabecera */
+    overscroll-behavior:none;
     padding:0 var(--relleno-ventana) var(--relleno-ventana);
 }
 
@@ -3540,22 +3565,41 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     color:var(--color-texto-suave);
 }
 
+/* E-50: los botones de un icono (documentación, descargar, subir, revisar) con el aspecto de
+   los botones mini del inventario: redondos, fondo gris y borde fino. El icono conserva su
+   color (--tinta) y con el ratón encima se invierte, como los demás botones con borde. */
 .boton-icono{
+    --tinta:var(--color_texto);
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    width:34px;
-    height:var(--altura-icono);
+    flex:none;
+    width:36px;
+    height:36px;
     padding:0;
     border:1px solid var(--color_borde);
-    border-radius:var(--radio-m);
-    color:var(--color_texto);
-    background:var(--color_superficie);
+    border-radius:50%;
+    color:var(--tinta);
+    background:var(--color_fondo);
     cursor:pointer;
+    transition:
+        transform var(--duracion-rapida),
+        background-color var(--duracion-rapida),
+        color var(--duracion-rapida),
+        border-color var(--duracion-rapida);
 }
 
-.boton-icono:hover{
-    background:var(--color_fondo);
+@media (hover:hover){
+    .boton-icono:hover:not(.desactivado):not(.marcado){
+        transform:scale(1.05);
+        color:var(--color_superficie);
+        background:var(--tinta);
+        border-color:var(--tinta);
+    }
+}
+
+.boton-icono:active:not(.desactivado){
+    transform:scale(.96);
 }
 
 .icono{
@@ -3569,19 +3613,19 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .icono-descargar{
-    color:#1f5fd1;
+    --tinta:var(--color-texto-info);
 }
 
 .icono-documentacion{
-    color:var(--color-texto-info);
+    --tinta:var(--color-texto-info);
 }
 
 .icono-correcto{
-    color:var(--color-texto-exito);
+    --tinta:var(--color-texto-exito);
 }
 
 .icono-corregir{
-    color:var(--color-aviso-oscuro);
+    --tinta:var(--color-aviso-oscuro);
 }
 
 /* El icono del estado actual (revisado o a corregir) queda relleno */
