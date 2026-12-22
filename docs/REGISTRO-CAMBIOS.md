@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-50 · Ajustes tras la revisión del usuario
-- Rama / commit: `feat/E-50-ajustes`.
+- Rama / commit: `feat/E-50-ajustes`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Formulario de eventos: cada sección convocada marcada se resalta con su color (fondo suave y borde); «Todas las
     secciones» sigue con el del grupo.

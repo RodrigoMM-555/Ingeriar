@@ -1312,7 +1312,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   eventos resaltadas con el color de cada sección; las filas por sección vuelven a ir teñidas enteras (además de la
   franja y la pastilla) en todas las tablas; «Datos» con la misma altura que «Editar»; los botones con borde invierten
   sus colores al pasar el ratón; barra de desplazamiento de las ventanas fina y sin el borde blanco.
-- Estado: fusionado en `main` el 2026-12-22 (las tres partes); ajustes hechos, en revisión.
+- Estado: fusionado en `main` el 2026-12-22 (las tres partes y los ajustes).
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
