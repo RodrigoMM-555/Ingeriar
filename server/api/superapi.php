@@ -927,6 +927,9 @@ switch ($ruta) {
                 $configuracion += ['colores_panoleta' => COLORES_PANOLETA_POR_DEFECTO];
                 // E-37: datos de la política de privacidad, con una propuesta si no se han guardado.
                 $configuracion = array_merge($configuracion, PoliticaPrivacidad::datos($configuracion));
+                // E-36: idioma por defecto del grupo y los que se pueden elegir (uno por fichero).
+                $configuracion['idioma'] = idiomaGrupo();
+                $configuracion['idiomas_disponibles'] = idiomasDisponibles();
             }
             if (is_array($configuracion) && tablaExiste($db, 'tipos_evento')
                 && tablaExiste($db, 'secciones')
@@ -1005,6 +1008,13 @@ switch ($ruta) {
                     $validos[] = strtolower($color);
                 }
                 $configuracion['colores_panoleta'] = $validos;
+            }
+            // E-36: idioma por defecto del grupo; solo uno que tenga su fichero.
+            if (array_key_exists('idioma', $recibida)) {
+                if (!idiomaValido($recibida['idioma'])) {
+                    responder(['error' => texto('errores.configuracion.idioma_no_valido')], 400);
+                }
+                $configuracion['idioma'] = $recibida['idioma'];
             }
             if (isset($recibida['contrasena_longitud_minima'])) {
                 $configuracion['contrasena_longitud_minima'] = max(
@@ -1564,6 +1574,7 @@ switch ($ruta) {
                    'politicas_aceptaciones',
                    'usuarios_contrasena',
                    'usuarios_avisos',
+                   'usuarios_preferencias',
                    'suscripciones_push',
                    'avisos_enviados'
                )

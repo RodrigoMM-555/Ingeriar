@@ -15,6 +15,59 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-36 (parte 2) · Valenciano, inglés y selector de idioma
+- Rama / commit: `feat/E-36-idiomas-parte2`, pendiente de revisión y fusión.
+- Qué se ha hecho:
+  - `public/idiomas/va.json` y `public/idiomas/en.json` completos, con las mismas claves, variables y plurales que
+    `es.json`, menos el instalador.
+  - Cada usuario elige su idioma en Configuración → «Idioma». La elección se guarda en su cuenta y vale en todos sus
+    dispositivos. El administrador elige el idioma por defecto del grupo, que reciben quienes no eligen ninguno.
+  - Los errores del servidor y los avisos push salen en el idioma de cada usuario. La pantalla de acceso usa el último
+    idioma usado en ese navegador o, si no hay, el del grupo. `<html lang>`, las fechas y los importes siguen al idioma.
+- Archivos creados o modificados:
+  - Nuevos: `public/idiomas/va.json`, `public/idiomas/en.json`, `server/api/idiomas.php`, `public/api/idiomas.php`,
+    `server/data/migraciones/2026-12-idioma-usuarios.sql`.
+  - Servidor: `server/idioma/idioma.php`, `server/auth/permisos.php` (idioma en la sesión),
+    `server/api/cuenta.php` (`idioma`, `guardar_idioma`), `server/api/superapi.php` (idioma del grupo),
+    `server/api/instalar.php`, `server/api/pwa.php`, `server/dominio/PoliticaPrivacidad.php`,
+    `server/dominio/Avisos.php`, `server/dominio/AvisosPush.php`, `server/push/enviar-avisos.php`,
+    `server/data/schema.sql`, `server/data/modelo.json`.
+  - Cliente: `public/nucleo/idioma.js`, `public/nucleo/utilidades.js`, `public/nucleo/configuracion.js`,
+    `public/codigo.js`, `public/login.js`, `public/instalador.js`, `public/sw.js`, `public/idiomas/es.json` y los HTML
+    (versión de los scripts).
+  - Pruebas y documentos: `server/pruebas/pruebas.php` (IDI-04 a IDI-08, PSH-07), `server/pruebas/reiniciar-ejemplo.php`,
+    `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - **Tabla aparte (decisión del usuario):** el idioma va en `usuarios_preferencias` y no en una columna de `usuarios`,
+    igual que `usuarios_contrasena`. Así no sale en el formulario de usuarios ni en las exportaciones. El encargo decía
+    «columna nueva en `usuarios`».
+  - El usuario se toma siempre de la sesión. Un código de idioma solo vale si existe su fichero (`^[a-z]{2,3}$`), así que
+    no se puede leer otro archivo con `../`.
+  - Los idiomas disponibles son los ficheros de `public/idiomas/`. Para quitar el inglés al poner la aplicación en marcha
+    basta con borrar `en.json`: quien lo tuviera elegido pasa al idioma del grupo.
+  - La política de privacidad se redacta y se publica en el idioma del grupo: es un texto legal con versión, y todos
+    aceptan el mismo. El instalador sigue en castellano (decisión de 2026-12-14).
+  - Sin sesión, el cliente manda el idioma en la cabecera `X-Ingeriar-Idioma`, para que los errores de la pantalla de
+    acceso salgan en ese idioma.
+  - Al cambiar de idioma se recarga la página: es más sencillo y seguro que volver a pintar cada vista. Configuración se
+    vuelve a abrir sola.
+  - Glosario scout aprobado por el usuario (en `ENCARGOS.md`, E-36).
+- Requisitos que cubre (RF/RNF): RNF-06, RNF-05, RF-07, RNF-03 (el usuario de la sesión y el código validado).
+- Cómo probarlo (pasos):
+  1. Aplicar la migración `2026-12-idioma-usuarios.sql`.
+  2. Entrar como tutor → Configuración → «Idioma» → Valencià → Guardar: todo sale en valenciano y vuelve a Configuración.
+  3. «Salir»: la pantalla de acceso sigue en valenciano.
+  4. Como administrador, cambiar el idioma por defecto del grupo y entrar con un usuario sin idioma elegido.
+  5. En el móvil, lo mismo desde Más → Configuración.
+  6. `server/pruebas/pruebas.php`: 271 de 271.
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (RNF-06, idiomas), 2.5, 3.x (base de datos: tabla
+  `usuarios_preferencias`; API: `cuenta.php` e `idiomas.php`) y el módulo Desarrollo de interfaces (internacionalización
+  sin librerías).
+- Pendiente o problemas:
+  - El usuario debe revisar las traducciones, sobre todo los términos scouts.
+  - Los nombres configurables del grupo (secciones, cargos, tipos de evento) y lo que escriben los usuarios no se
+    traducen, como decía el encargo.
+
 ## 2026-12-22 · E-53 · Avisos push con la aplicación cerrada
 - Rama / commit: `feat/E-53-avisos-push`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

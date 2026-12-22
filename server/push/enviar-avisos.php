@@ -44,8 +44,10 @@ foreach (array_slice($argv, 1) as $argumento) {
 
 if ($probar !== null) {
     $stmt = $db->prepare(
-        'SELECT s.id, s.endpoint, s.p256dh, s.auth FROM suscripciones_push s
-         JOIN usuarios u ON u.id = s.id_usuario WHERE u.email = ?'
+        'SELECT s.id, s.endpoint, s.p256dh, s.auth, p.idioma FROM suscripciones_push s
+         JOIN usuarios u ON u.id = s.id_usuario
+         LEFT JOIN usuarios_preferencias p ON p.id_usuario = u.id
+         WHERE u.email = ?'
     );
     $stmt->execute([$probar]);
     $dispositivos = $stmt->fetchAll();
@@ -53,6 +55,8 @@ if ($probar !== null) {
         echo "Ese usuario no tiene ningún dispositivo suscrito.\n";
         exit(1);
     }
+    // E-36: en el idioma de ese usuario (o el del grupo).
+    establecerIdioma($dispositivos[0]['idioma'] ?? null);
     $carga = json_encode(AvisosPush::carga([
         'id' => 'prueba:' . time(),
         'titulo' => texto('avisos.prueba.titulo'),

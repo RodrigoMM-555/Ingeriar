@@ -131,6 +131,8 @@ class AvisosPush
                 continue;
             }
             $resumen['usuarios']++;
+            // E-36: los textos del aviso, en el idioma de ese usuario (o el del grupo).
+            establecerIdioma($usuario['idioma'] ?? null);
             $enviadosDe->execute([$usuarioId]);
             $enviados = array_flip($enviadosDe->fetchAll(PDO::FETCH_COLUMN));
             $nuevos = array_filter((new Avisos($db, $usuarioId, $usuario['permisos'] ?? []))->calcular(),
@@ -160,6 +162,7 @@ class AvisosPush
             }
             self::marcarEnviados($db, $usuarioId, $hechos);
         }
+        establecerIdioma(null);
         return $resumen;
     }
 

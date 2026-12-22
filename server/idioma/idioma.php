@@ -12,11 +12,84 @@
 
 const IDIOMA_POR_DEFECTO = 'es';
 
-// Idioma de la respuesta. En la parte 1 siempre es el castellano; la parte 2 lo tomará
-// de la cuenta del usuario o, si no ha elegido, del idioma del grupo.
+// Texto en castellano, sea cual sea el idioma de la petición. Para reconocer valores que se
+// guardaron en castellano, como el nombre del grupo que pone la instalación.
+function textoCastellano(string $clave): string
+{
+    $valor = buscarTexto(textosIdioma(IDIOMA_POR_DEFECTO), $clave);
+    return is_string($valor) ? $valor : $clave;
+}
+
+// Importe con los separadores y la posición del euro de cada idioma (12,50 € o €12.50).
+function importeTexto(float $importe): string
+{
+    return texto('idioma.importe', [
+        'n' => number_format($importe, 2, texto('idioma.decimal'), texto('idioma.miles')),
+    ]);
+}
+
+// Idiomas que hay: uno por fichero de public/idiomas/, con el nombre de su campo idioma.nombre
+// ([código => nombre]). Añadir o quitar un idioma es añadir o borrar su fichero (E-36).
+function idiomasDisponibles(): array
+{
+    static $disponibles = null;
+    if ($disponibles === null) {
+        $disponibles = [];
+        foreach (glob(__DIR__ . '/../../public/idiomas/*.json') ?: [] as $ruta) {
+            $codigo = basename($ruta, '.json');
+            if (preg_match('/^[a-z]{2,3}$/', $codigo) === 1) {
+                $nombre = buscarTexto(textosIdioma($codigo), 'idioma.nombre');
+                $disponibles[$codigo] = is_string($nombre) ? $nombre : $codigo;
+            }
+        }
+        ksort($disponibles);
+    }
+    return $disponibles;
+}
+
+function idiomaValido(mixed $codigo): bool
+{
+    return is_string($codigo) && array_key_exists($codigo, idiomasDisponibles());
+}
+
+// Idioma por defecto del grupo (Configuración), para quien no ha elegido ninguno.
+function idiomaGrupo(): string
+{
+    $configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true);
+    $codigo = $configuracion['idioma'] ?? null;
+    return idiomaValido($codigo) ? $codigo : IDIOMA_POR_DEFECTO;
+}
+
+// Fija el idioma de lo que queda de ejecución. Lo usan el cron de los avisos push (cada usuario
+// en el suyo), la publicación de la política (en el idioma del grupo) y el instalador (siempre
+// en castellano). null vuelve a decidirlo idiomaActual().
+function establecerIdioma(?string $codigo): void
+{
+    $GLOBALS['ingeriarIdiomaFijado'] = idiomaValido($codigo) ? $codigo : null;
+}
+
+// Idioma de la respuesta, por orden:
+// 1. el fijado con establecerIdioma();
+// 2. el elegido por el usuario de la sesión (se recarga en cada petición con sus permisos,
+//    así que un cambio hecho en otro dispositivo vale enseguida);
+// 3. el que usa la página, que el cliente manda en la cabecera X-Ingeriar-Idioma (antes de
+//    entrar o si el usuario no ha elegido): solo si existe su fichero;
+// 4. el del grupo.
 function idiomaActual(): string
 {
-    return IDIOMA_POR_DEFECTO;
+    $fijado = $GLOBALS['ingeriarIdiomaFijado'] ?? null;
+    if ($fijado !== null) {
+        return $fijado;
+    }
+    $usuario = session_status() === PHP_SESSION_ACTIVE ? ($_SESSION['usuario']['idioma'] ?? null) : null;
+    if (idiomaValido($usuario)) {
+        return $usuario;
+    }
+    $pagina = $_SERVER['HTTP_X_INGERIAR_IDIOMA'] ?? null;
+    if (idiomaValido($pagina)) {
+        return $pagina;
+    }
+    return idiomaGrupo();
 }
 
 // Lee y guarda en memoria (durante la petición) los textos de un idioma.

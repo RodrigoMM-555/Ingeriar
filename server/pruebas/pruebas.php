@@ -83,6 +83,17 @@ class ClienteHttp
         return $this->peticion($ruta, json_encode($datos), ['Content-Type: application/json']);
     }
 
+    // E-36: con cabeceras propias (X-Ingeriar-Idioma).
+    public function getCon(string $ruta, array $cabeceras): array
+    {
+        return $this->peticion($ruta, null, $cabeceras);
+    }
+
+    public function jsonCon(string $ruta, array $datos, array $cabeceras): array
+    {
+        return $this->peticion($ruta, json_encode($datos), ['Content-Type: application/json', ...$cabeceras]);
+    }
+
     // Envía varias peticiones POST con JSON a la vez (para probar escrituras simultáneas).
     public function jsonEnParalelo(string $ruta, array $cuerpos): array
     {
@@ -594,6 +605,101 @@ try {
     prueba('IDI-03', 'texto() en el servidor devuelve el texto o, si falta, la propia clave', fn() =>
         texto('idioma.local') === 'es-ES' && texto('no.existe') === 'no.existe'
             ?: texto('idioma.local') . ' / ' . texto('no.existe'));
+
+    // E-36 (parte 2): un texto tal como lo da un fichero de idioma concreto.
+    $textoEn = fn(string $codigo, string $clave) => (string) buscarTexto(textosIdioma($codigo), $clave);
+    // Claves de un fichero, aplanadas: [clave => [variables]]; los plurales, con sus formas.
+    $aplanar = function (array $textos, string $prefijo = '') use (&$aplanar): array {
+        $claves = [];
+        foreach ($textos as $clave => $valor) {
+            $ruta = $prefijo === '' ? (string) $clave : $prefijo . '.' . $clave;
+            if (is_array($valor) && isset($valor['otros']) && is_string($valor['otros'])) {
+                preg_match_all('/\{(\w+)\}/', implode(' ', array_filter($valor, 'is_string')), $marcas);
+                $variables = array_unique($marcas[1]);
+                sort($variables);
+                $claves[$ruta] = 'plural:' . implode(',', $variables);
+            } elseif (is_array($valor)) {
+                $claves += $aplanar($valor, $ruta);
+            } else {
+                preg_match_all('/\{(\w+)\}/', (string) $valor, $marcas);
+                $variables = array_unique($marcas[1]);
+                sort($variables);
+                $claves[$ruta] = implode(',', $variables);
+            }
+        }
+        return $claves;
+    };
+    // El instalador no se traduce (decisión del usuario): ni sus textos ni los errores que solo da él.
+    prueba('IDI-04', 'Cada idioma tiene las mismas claves, variables y plurales que es.json (el instalador va aparte)', function () use ($raiz, $aplanar) {
+        $sinInstalador = fn(array $claves) => array_filter($claves,
+            fn(string $clave) => !str_starts_with($clave, 'instalador.') && !str_starts_with($clave, 'errores.instalador.')
+                && !str_starts_with($clave, 'errores.modelo.'), ARRAY_FILTER_USE_KEY);
+        $base = $sinInstalador($aplanar(textosIdioma('es')));
+        $diferencias = [];
+        $otros = array_diff(array_keys(idiomasDisponibles()), ['es']);
+        foreach ($otros as $codigo) {
+            $claves = $sinInstalador($aplanar(textosIdioma($codigo)));
+            foreach (array_diff_key($base, $claves) as $clave => $_) {
+                $diferencias[] = "{$codigo}: falta {$clave}";
+            }
+            foreach (array_diff_key($claves, $base) as $clave => $_) {
+                $diferencias[] = "{$codigo}: sobra {$clave}";
+            }
+            foreach (array_intersect_key($claves, $base) as $clave => $variables) {
+                if ($variables !== $base[$clave]) {
+                    $diferencias[] = "{$codigo}: {$clave} lleva «{$variables}» y no «{$base[$clave]}»";
+                }
+            }
+        }
+        return $otros !== [] && $diferencias === [] ?: (implode('; ', array_slice($diferencias, 0, 15)) ?: 'solo hay es.json');
+    });
+    prueba('IDI-05', 'El usuario elige su idioma: los errores salen en él; uno que no existe → 400; null vuelve al del grupo', function () use ($tutor, $textoEn) {
+        $antes = $tutor->get('/api/cuenta.php?accion=idioma')['json'] ?? [];
+        $guardado = $tutor->json('/api/cuenta.php?accion=guardar_idioma', ['idioma' => 'va'])['codigo'];
+        $error = $tutor->get('/api/cuenta.php?accion=no_existe')['json']['error'] ?? '';
+        $actual = $tutor->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['idioma'] ?? null;
+        $malo = $tutor->json('/api/cuenta.php?accion=guardar_idioma', ['idioma' => 'xx'])['codigo'];
+        $vuelta = $tutor->json('/api/cuenta.php?accion=guardar_idioma', ['idioma' => null])['codigo'];
+        $despues = $tutor->get('/api/cuenta.php?accion=no_existe')['json']['error'] ?? '';
+        return array_key_exists('idioma', $antes) && $antes['idioma'] === null && isset($antes['disponibles']['va']) && $guardado === 200
+            && $error === $textoEn('va', 'errores.comun.accion_no_valida') && $actual === 'va' && $malo === 400
+            && $vuelta === 200 && $despues === $textoEn('es', 'errores.comun.accion_no_valida')
+            && $error !== $despues
+            ?: json_encode([$antes, $guardado, $error, $actual, $malo, $vuelta, $despues], JSON_UNESCAPED_UNICODE);
+    });
+    prueba('IDI-06', 'Sin sesión manda la cabecera X-Ingeriar-Idioma, si existe ese idioma; api/idiomas.php es pública y solo GET', function () use ($anonimo, $textoEn) {
+        $ingles = $anonimo->getCon('/api/superapi.php?ruta=usuario_actual', ['X-Ingeriar-Idioma: en'])['json']['error'] ?? '';
+        $inventado = $anonimo->getCon('/api/superapi.php?ruta=usuario_actual', ['X-Ingeriar-Idioma: ../es'])['json']['error'] ?? '';
+        $idiomas = $anonimo->get('/api/idiomas.php');
+        $post = $anonimo->json('/api/idiomas.php', [])['codigo'];
+        return $ingles === $textoEn('en', 'errores.comun.no_autenticado')
+            && $inventado === $textoEn('es', 'errores.comun.no_autenticado')
+            && $idiomas['codigo'] === 200 && ($idiomas['json']['grupo'] ?? '') === 'es'
+            && ($idiomas['json']['disponibles']['es'] ?? '') === 'Castellano' && $post === 405
+            ?: json_encode([$ingles, $inventado, $idiomas['json'], $post], JSON_UNESCAPED_UNICODE);
+    });
+    prueba('IDI-07', 'Cada usuario cambia solo su idioma: un id en la petición no sirve para cambiar el de otro', function () use ($tutor, $db, $tutorId) {
+        $adminId = (int) $db->query("SELECT id FROM usuarios WHERE email = 'admin" . DOMINIO_PRUEBAS . "'")->fetchColumn();
+        $codigo = $tutor->json('/api/cuenta.php?accion=guardar_idioma', ['idioma' => 'en', 'id_usuario' => $adminId, 'id' => $adminId])['codigo'];
+        $consulta = $db->prepare('SELECT id_usuario, idioma FROM usuarios_preferencias WHERE id_usuario IN (?, ?)');
+        $consulta->execute([$adminId, $tutorId]);
+        $filas = $consulta->fetchAll(PDO::FETCH_KEY_PAIR);
+        $tutor->json('/api/cuenta.php?accion=guardar_idioma', ['idioma' => null]);
+        return $codigo === 200 && $filas === [$tutorId => 'en'] ?: json_encode([$codigo, $filas]);
+    });
+    prueba('IDI-08', 'Idioma del grupo: el tutor → 403; uno que no existe → 400; con «va», quien no ha elegido lo recibe y la política se redacta en él', function () use ($tutor, $admin, $anonimo, $textoEn) {
+        $tutorPuede = $tutor->json('/api/superapi.php?ruta=configuracion', ['idioma' => 'va'])['codigo'];
+        $malo = $admin->json('/api/superapi.php?ruta=configuracion', ['idioma' => 'xx'])['codigo'];
+        $bien = $admin->json('/api/superapi.php?ruta=configuracion', ['idioma' => 'va'])['codigo'];
+        $grupo = $anonimo->get('/api/idiomas.php')['json']['grupo'] ?? '';
+        $error = $anonimo->get('/api/superapi.php?ruta=usuario_actual')['json']['error'] ?? '';
+        $politica = PoliticaPrivacidad::borrador([])[0]['titulo'] ?? '';
+        $admin->json('/api/superapi.php?ruta=configuracion', ['idioma' => 'es']);
+        return $tutorPuede === 403 && $malo === 400 && $bien === 200 && $grupo === 'va'
+            && $error === $textoEn('va', 'errores.comun.no_autenticado')
+            && $politica === $textoEn('va', 'privacidad.politica.responsable.titulo')
+            ?: json_encode([$tutorPuede, $malo, $bien, $grupo, $error, $politica], JSON_UNESCAPED_UNICODE);
+    });
 
     echo "\nContraseñas\n";
     $nuevoUsuario = fn(string $contrasena, string $email = 'nuevo') => $admin->post('/api/superapi.php?ruta=crear', [
@@ -2732,6 +2838,23 @@ try {
         $consulta->execute([$tutorId]);
         $fila = (int) $consulta->fetchColumn();
         return $bien === 200 && $mal === 400 && $fila === 1 ?: json_encode([$bien, $mal, $fila]);
+    });
+    prueba('PSH-07', 'Cada aviso push sale en el idioma de su usuario', function () use ($db, $tutorId, $eventoAvisos, $textoEn) {
+        $db->prepare('INSERT INTO usuarios_preferencias (id_usuario, idioma) VALUES (?, ?) ON DUPLICATE KEY UPDATE idioma = ?')
+            ->execute([$tutorId, 'en', 'en']);
+        $cargas = [];
+        $enviar = function (array $dispositivo, string $carga) use (&$cargas): string {
+            $cargas[] = json_decode($carga, true);
+            return 'ok';
+        };
+        $nombre = 'Prueba automática push idioma';
+        $evento = $eventoAvisos($nombre, '+14 days', 36500, 0);
+        AvisosPush::enviarPendientes($db, $enviar);
+        $db->prepare('DELETE FROM usuarios_preferencias WHERE id_usuario = ?')->execute([$tutorId]);
+        $titulos = array_column(array_filter($cargas, fn($carga) => $carga['id'] === "plazo_abierto:{$evento}"), 'titulo');
+        $esperado = str_replace('{evento}', $nombre, $textoEn('en', 'avisos.plazo_abierto.titulo'));
+        return $titulos !== [] && array_unique($titulos) === [$esperado] && texto('idioma.local') === 'es-ES'
+            ?: json_encode([$titulos, $esperado, texto('idioma.local')], JSON_UNESCAPED_UNICODE);
     });
 } finally {
     file_put_contents($rutaConfiguracion, $copiaConfiguracion);

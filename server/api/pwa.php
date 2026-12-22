@@ -15,7 +15,7 @@ $configuracion = is_array($configuracion) ? $configuracion : [];
 switch ($_GET['accion'] ?? '') {
     case 'manifiesto':
         $nombre = trim((string) ($configuracion['nombre_grupo'] ?? ''));
-        if ($nombre === '' || $nombre === texto('configuracion.nombre_grupo')) {
+        if ($nombre === '' || $nombre === textoCastellano('configuracion.nombre_grupo')) {
             $nombre = 'Ingeriar';
         }
         // Debajo del icono cabe poco: si el nombre del grupo es largo, se usa «Ingeriar».

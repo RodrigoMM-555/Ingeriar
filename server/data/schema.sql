@@ -436,6 +436,15 @@ CREATE TABLE IF NOT EXISTS usuarios_avisos (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- E-36 (parte 2): idioma elegido por cada usuario (sin fila o NULL = el del grupo). Aparte
+-- de usuarios para que no salga en su formulario ni en las exportaciones.
+CREATE TABLE IF NOT EXISTS usuarios_preferencias (
+    id_usuario INT UNSIGNED PRIMARY KEY,
+    idioma VARCHAR(10) NULL,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 -- E-53: avisos push. Suscripción de cada dispositivo de un usuario y avisos ya enviados.
 -- Suscripción de cada dispositivo (navegador) de un usuario. La crea el navegador con
 -- PushManager.subscribe() al activar las notificaciones en «Mis preferencias». endpoint es la

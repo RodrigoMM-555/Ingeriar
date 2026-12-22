@@ -1,7 +1,10 @@
 {
     "idioma": {
         "nombre": "Castellano",
-        "local": "es-ES"
+        "local": "es-ES",
+        "decimal": ",",
+        "miles": ".",
+        "importe": "{n} €"
     },
     "comun": {
         "guardar": "Guardar",
@@ -665,6 +668,7 @@
         "apartado_conservacion": "Conservación de datos",
         "campo_nombre_grupo": "Nombre del grupo",
         "campo_logo_archivo": "Logo del grupo",
+        "campo_idioma": "Idioma por defecto (para quien no elija ninguno)",
         "campo_color": "Color principal",
         "campo_color_secundario": "Color secundario",
         "campo_modo_oscuro": "Modo oscuro",
@@ -788,12 +792,16 @@
         "apartado_privacidad": "Datos para la política de privacidad",
         "apartado_preferencias": "Mis preferencias",
         "preferencias_contrasena": "Contraseña",
+        "apartado_idioma": "Idioma",
+        "idioma_explicacion": "El idioma en que ves la aplicación y te llegan los avisos. Se guarda en tu cuenta y vale en todos tus dispositivos.",
+        "campo_idioma_usuario": "Idioma de la aplicación",
+        "idioma_del_grupo": "El del grupo ({idioma})",
         "campo_privacidad_responsable": "Responsable de los datos",
         "campo_privacidad_contacto_responsable": "Contacto del responsable",
         "campo_privacidad_contacto_grupo": "Contacto del grupo (cargo y correo, sin nombre propio)",
         "campo_privacidad_alojamiento": "Dónde está el servidor (sin la dirección)",
         "politica": "Política de privacidad",
-        "politica_ayuda": "Al publicarla, todos los usuarios tienen que aceptarla para seguir usando la aplicación. Cada versión se guarda completa y no se puede modificar. El texto es un borrador: revísalo con la FEV antes de usar la aplicación con datos reales.",
+        "politica_ayuda": "Al publicarla, todos los usuarios tienen que aceptarla para seguir usando la aplicación. Cada versión se guarda completa y no se puede modificar. El texto es un borrador: revísalo con la FEV antes de usar la aplicación con datos reales. Se redacta y se publica en el idioma por defecto del grupo.",
         "politica_sin_publicar": "No hay ninguna política publicada: la aplicación no pide aceptarla.",
         "politica_faltan": "Para publicarla, rellena y guarda antes estos datos: {campos}.",
         "politica_distinta": "El texto o los datos del grupo han cambiado desde la última versión publicada.",
@@ -872,7 +880,8 @@
             "actual_incorrecta": "La contraseña actual no es correcta",
             "no_coinciden": "Las dos contraseñas nuevas no coinciden",
             "igual_que_actual": "La contraseña nueva tiene que ser distinta de la actual",
-            "base_datos": "No se pudo cambiar la contraseña por un error de la base de datos"
+            "base_datos": "No se pudo cambiar la contraseña por un error de la base de datos",
+            "idioma_no_valido": "Ese idioma no está disponible"
         },
         "registro": {
             "no_modificable": "El registro de accesos no se puede modificar"
@@ -906,7 +915,8 @@
             "logo_tipo": "El logo debe ser JPEG, PNG o WebP",
             "logo_carpeta": "No se pudo preparar el almacenamiento del logo",
             "logo_no_guardado": "No se pudo guardar el logo",
-            "no_guardada": "No se pudo guardar la configuración"
+            "no_guardada": "No se pudo guardar la configuración",
+            "idioma_no_valido": "Ese idioma no está disponible"
         },
         "conservacion": {
             "nada_seleccionado": "No hay nada vencido seleccionado",
@@ -1338,7 +1348,7 @@
             },
             "cookies": {
                 "titulo": "Cookies y datos guardados en el dispositivo",
-                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario y el panel de inicio), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca.\nSi activas las notificaciones, el servidor guarda la suscripción de ese dispositivo (la dirección de su servicio de avisos y las claves para cifrarlos) y qué avisos te ha enviado ya. La suscripción se borra al desactivarlas, al salir de la sesión en ese dispositivo y al borrar tu cuenta. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
+                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario y el panel de inicio), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\n- El último idioma que has usado, para mostrar en él la pantalla de acceso.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca.\nSi activas las notificaciones, el servidor guarda la suscripción de ese dispositivo (la dirección de su servicio de avisos y las claves para cifrarlos) y qué avisos te ha enviado ya. La suscripción se borra al desactivarlas, al salir de la sesión en ese dispositivo y al borrar tu cuenta. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
             }
         }
     },

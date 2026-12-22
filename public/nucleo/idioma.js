@@ -12,22 +12,71 @@
 // - Fechas, números e importes con Intl, según el campo «idioma.local» del fichero (es-ES…).
 // - El HTML fijo se traduce con atributos: data-texto (contenido), data-texto-title,
 //   data-texto-aria-label, data-texto-placeholder y data-texto-alt.
+// - Parte 2: el idioma de la página es el último usado en este navegador (localStorage) o, si
+//   no hay, el del grupo (api/idiomas.php). Al entrar, codigo.js aplica el de la cuenta. Cada
+//   petición lo manda al servidor en la cabecera X-Ingeriar-Idioma (utilidades.pedir), para
+//   que los errores salgan en el mismo idioma aunque el usuario no haya elegido ninguno.
 class IngeriarIdioma {
+    static CLAVE_GUARDADA = "idioma";
+
     constructor() {
         this.codigo = "es";
         this.textos = {};
         this.textosBase = {};
     }
 
-    // Carga el castellano (base de respaldo) y, si es otro, el idioma pedido. Después pone
-    // <html lang> y traduce el HTML fijo de la página.
-    cargar(codigo = "es") {
+    // Carga el castellano (base de respaldo) y, si es otro, el idioma pedido (sin pedir ninguno,
+    // el de codigoInicial). Después pone <html lang> y traduce el HTML fijo de la página.
+    cargar(pedido) {
+        return (pedido ? Promise.resolve(pedido) : this.codigoInicial())
+            .then((codigo) => this.cargarCodigo(codigo));
+    }
+
+    // El último idioma usado en este navegador o, si no hay, el del grupo. Sin conexión, castellano.
+    codigoInicial() {
+        const guardado = this.guardado();
+        if (guardado) {
+            return Promise.resolve(guardado);
+        }
+        return fetch("api/idiomas.php")
+            .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
+            .then((datos) => datos?.grupo || "es")
+            .catch(() => "es");
+    }
+
+    guardado() {
+        try {
+            return localStorage.getItem(IngeriarIdioma.CLAVE_GUARDADA);
+        } catch {
+            return null;
+        }
+    }
+
+    // Recuerda el idioma en este navegador para la próxima vez (también en la pantalla de
+    // acceso). null lo olvida: se vuelve a usar el del grupo.
+    recordar(codigo) {
+        try {
+            if (codigo) {
+                localStorage.setItem(IngeriarIdioma.CLAVE_GUARDADA, codigo);
+            } else {
+                localStorage.removeItem(IngeriarIdioma.CLAVE_GUARDADA);
+            }
+        } catch {
+            // Sin almacenamiento (modo privado estricto): se queda sin recordar.
+        }
+    }
+
+    cargarCodigo(codigo) {
         return this.leerFichero("es")
             .then((base) => {
                 this.textosBase = base;
                 return codigo === "es"
                     ? base
                     : this.leerFichero(codigo).catch(() => {
+                        // Ese idioma ya no existe (se ha quitado su fichero): castellano.
+                        if (this.guardado() === codigo) {
+                            this.recordar(null);
+                        }
                         codigo = "es";
                         return base;
                     });
@@ -35,7 +84,8 @@ class IngeriarIdioma {
             .then((textos) => {
                 this.codigo = codigo;
                 this.textos = textos;
-                document.documentElement.lang = codigo;
+                // «ca-ES-valencia», «en-GB»…: «va» no es un código de idioma válido.
+                document.documentElement.lang = this.local();
                 this.aplicar(document);
             });
     }

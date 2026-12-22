@@ -110,7 +110,7 @@ echo "Vaciando\n";
 // De las tablas que dependen de otras a las principales. TRUNCATE reinicia los id: el
 // administrador vuelve a ser el 1.
 $tablasDatos = [
-    'politicas_aceptaciones', 'politicas_privacidad', 'usuarios_contrasena', 'usuarios_avisos',
+    'politicas_aceptaciones', 'politicas_privacidad', 'usuarios_contrasena', 'usuarios_avisos', 'usuarios_preferencias',
     'suscripciones_push', 'avisos_enviados',
     'registro_accesos', 'educandos_permisos', 'ausencias_evento', 'documentos_educando', 'galeria_fotos',
     'educandos_asistencias', 'eventos_secciones', 'eventos', 'facturas', 'usuarios_educandos', 'usuarios_roles',
