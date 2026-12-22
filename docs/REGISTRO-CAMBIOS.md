@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-50 parte 2 · Pantallas
-- Rama / commit: `feat/E-50-pantallas`.
+- Rama / commit: `feat/E-50-pantallas`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Tablas: barra de filtros blanca; filas blancas con una franja de 6 px del color de la sección y el nombre en una
     pastilla de su color (decisión del usuario; antes, la fila entera teñida); icono de ordenar; botón «Datos» con

@@ -1303,7 +1303,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   calendario en tarjeta con casillas grises, facturas con columnas de franja de 6 px y número en pastilla, pendientes
   del tutor con franja de sección, calendario del trimestre como agenda, cargos y secciones convocadas en pastillas,
   pañoleta en la barra del móvil, selector del móvil en pastilla e iconos en lugar de ↕ ▸ ▾ ↑ ↓ + ✎ × ›.
-- Estado: parte 1 fusionada en `main` el 2026-12-22; parte 2 hecha, en revisión; parte 3 pendiente.
+- Estado: partes 1 y 2 fusionadas en `main` el 2026-12-22; parte 3 pendiente.
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
