@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-41 parte 1 · Galería por rondas, con Drive y franjas por evento
-- Rama / commit: `feat/E-41-galeria-rondas`, pendiente de revisión.
+- Rama / commit: `feat/E-41-galeria-rondas`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - La galería se ordena por ronda. En cada ronda hay una carpeta por tipo de evento y una carpeta «Drive» para las
     fotos que vienen del Drive del grupo, con sus propias subcarpetas.

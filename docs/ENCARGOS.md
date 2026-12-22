@@ -1088,7 +1088,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     - Quien ya ha iniciado sesión no la necesita.
     - Lleva límite de intentos, un aviso con casilla de aceptación y una versión nueva de la política de privacidad
       (E-37). Allí también se revisa lo que la política dice de quién ve las fotos.
-- Estado: parte 1 terminada en la rama `feat/E-41-galeria-rondas`, pendiente de revisión. Parte 2 sin empezar.
+- Estado: parte 1 fusionada en `main` el 2026-12-22 (rama `feat/E-41-galeria-rondas`), migración `2026-12-galeria-rondas.sql` aplicada en la base local. Parte 2 sin empezar.
 
 ## E-42 · Cargo básico «comité»
 - Requisitos: RF-01 (usuarios y roles), RNF-03. Propuesto por el usuario el 2026-12-17, al revisar los permisos de las
