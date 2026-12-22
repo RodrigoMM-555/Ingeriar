@@ -1137,7 +1137,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - **Marcas de recogida:** en la web y en el móvil se marca lo cogido y lo comprado, con quién lo marcó. Se guardan en el
     servidor, una a una, para que varios monitores se coordinen sin depender del papel.
   - **Imprimir:** se mantiene en las dos versiones (decisión del usuario).
-- Estado: hecho (rama `feat/E-51-inventario-movil`, sin fusionar). Falta la prueba en un móvil real (MAN-115 a MAN-118).
+- Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-51-inventario-movil`). Falta la prueba en un móvil real (MAN-115
+  a MAN-118).
 
 ## E-49 · Escala de diseño común en `estilo.css`
 - Requisitos: RNF-05 (mantenimiento) y RNF-06. Pedido por el usuario el 2026-12-22. Prepara el rework visual (E-50): un
