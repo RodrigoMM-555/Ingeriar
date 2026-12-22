@@ -1198,12 +1198,20 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     `exigirUsuario()` responde 403 con un código propio y el cliente lo lleva a la pantalla de cambio, en la web y en el
     móvil (E-48).
   - La nueva no puede ser igual que la provisional.
-- Por decidir con el usuario antes de empezar:
-  - Dónde se cambia a voluntad: en el menú del usuario de la cabecera (E-45) o en «Mis preferencias» de Configuración
-    (previsto en E-36 parte 2).
-  - Si a los usuarios que ya existen se les marca la contraseña como provisional al aplicar la migración o no.
-  - Si al cambiar la contraseña se cierran las demás sesiones abiertas de ese usuario.
-  - Si el cambio queda anotado en `registro_accesos`.
+- Decisiones del usuario (2026-12-22):
+  - Se cambia en un apartado nuevo «Mis preferencias» de Configuración, la configuración de cada usuario. Esto adelanta
+    una parte de E-36 parte 2: el botón «Configuración» pasa a verlo todo el mundo, tutores incluidos, y los apartados
+    de ahora siguen exigiendo sus permisos, en el cliente y en el servidor. E-36 añadirá después el idioma en ese
+    mismo apartado.
+  - La migración no marca a los usuarios que ya existen: solo las cuentas nuevas y las contraseñas que ponga el
+    administrador a partir de ahora. Así, los usuarios de prueba y de ejemplo siguen entrando como hasta ahora.
+  - Al cambiar la contraseña se cierran las demás sesiones abiertas de ese usuario, pero no la que la cambia. Como
+    las sesiones de PHP son ficheros y no se pueden recorrer, se guarda en `usuarios` cuándo se cambió la contraseña
+    y `exigirUsuario()`, que ya recarga los permisos en cada petición, cierra cualquier sesión iniciada antes.
+  - Registro (lo decide Claude Code, a petición del usuario): cada cambio queda en `registro_accesos` (acción
+    `cambiar_contrasena`, recurso `cuenta`, quién, cuándo e IP), tanto si lo hace el propio usuario como si es el
+    administrador. La contraseña no se guarda nunca. Como la política de privacidad describe lo que guarda ese
+    registro, hay que ampliar el texto y publicar una versión nueva (E-37).
 - Aceptación: un usuario recién creado entra, solo puede ir a la pantalla de cambio y, si llama a otra API, recibe 403;
   tras cambiarla usa la aplicación con normalidad; si el administrador le pone otra, se le vuelve a pedir; cambiar la
   propia exige la actual correcta; nadie puede cambiar la de otro sin `usuarios.gestionar`; pruebas automáticas nuevas.
