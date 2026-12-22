@@ -571,6 +571,8 @@ switch ($ruta) {
                         'seccion' => $seccion,
                         'evento_id' => (int) $evento['id'],
                         'evento' => $evento['nombre'],
+                        // E-50: para la franja del color del tipo de evento.
+                        'tipo' => $evento['tipo'],
                         'fecha' => $evento['fecha_inicio'],
                         'cierra' => $ventana['hasta']->format('Y-m-d H:i:s'),
                     ];

@@ -282,7 +282,7 @@
         "tramo_numero": "{tramo} ({n})",
         "pendientes_mes": "Pendents d'este mes",
         "sin_pendientes": "No tens res pendent este mes.",
-        "responde_antes": "· respon abans del {fecha} a les {hora}",
+        "responde_antes": "Respon abans del {fecha} a les {hora}",
         "necesita_circular": "Necessita circular",
         "confirmar_asistencia_de": "Confirmar l'assistència de {nombre}",
         "entregar_circular_de": "Entregar la circular de {nombre}",

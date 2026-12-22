@@ -1162,6 +1162,12 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-22 (E-50: pendientes del tutor como filas de agenda)
+
+- `renderPendientesTutor` pinta una `.fila-agenda` por evento (día, evento con su plazo y un botón por educando con
+  el color de su sección). `diaAgenda()` es común con el calendario del trimestre. Icono `reloj`. El plazo sale en
+  rojo si cierra en menos de 48 h.
+
 ### 2026-12-22 (E-54: los tutores no exportan)
 
 - Permiso `informes.exportar` (administrador, monitor y comité; migración `2026-12-permiso-exportar.sql`). Sin él,

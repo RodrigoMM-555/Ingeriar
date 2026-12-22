@@ -282,7 +282,7 @@
         "tramo_numero": "{tramo} ({n})",
         "pendientes_mes": "Pendientes de este mes",
         "sin_pendientes": "No tienes nada pendiente este mes.",
-        "responde_antes": "· responde antes del {fecha} a las {hora}",
+        "responde_antes": "Responde antes del {fecha} a las {hora}",
         "necesita_circular": "Necesita circular",
         "confirmar_asistencia_de": "Confirmar asistencia de {nombre}",
         "entregar_circular_de": "Entregar la circular de {nombre}",
