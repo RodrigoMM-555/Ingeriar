@@ -1297,7 +1297,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   insignias, tarjetas con franja de color, botones en pastilla, campos de 2 px y pañoleta en franjas rectas de 24 px
   sin separación (decisión del usuario), también arriba de las ventanas. Auditoría de 72 vistas igual que al cerrar
   E-27 y 300 de 300 pruebas.
-- Estado: parte 1 hecha, en revisión; partes 2 y 3 pendientes.
+- Estado: parte 1 fusionada en `main` el 2026-12-22; partes 2 y 3 pendientes.
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la

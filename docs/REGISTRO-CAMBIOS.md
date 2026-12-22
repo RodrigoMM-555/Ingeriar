@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-50 parte 1 · Base visual «Ahora + Scout»
-- Rama / commit: `feat/E-50-base-visual`.
+- Rama / commit: `feat/E-50-base-visual`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Plan visual: lienzo de diseño con 27 propuestas en cuatro rondas (plano, degradado, cristal, bento, brutalista,
     Material 3, web 2.0, Bootstrap, scout, cuaderno y mezclas). El usuario eligió la 15, «Ahora + Scout»: el estilo de
