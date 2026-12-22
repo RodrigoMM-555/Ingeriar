@@ -1296,7 +1296,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Límites: necesita HTTPS (o `localhost`) y que el móvil tenga internet; en iPhone y iPad solo con la aplicación instalada
   (iOS 16.4 o posterior).
 - Pruebas: PSH-01 a PSH-06 (automáticas) y MAN-132 a MAN-134 (en el móvil).
-- Estado: hecho (rama `feat/E-53-avisos-push`, sin fusionar).
+- Estado: fusionado (rama `feat/E-53-avisos-push`, fusionada en `main` el 2026-12-22).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

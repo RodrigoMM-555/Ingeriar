@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-53 · Avisos push con la aplicación cerrada
-- Rama / commit: `feat/E-53-avisos-push`, sin fusionar.
+- Rama / commit: `feat/E-53-avisos-push`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Los avisos de E-19 llegan también al móvil con la aplicación cerrada. Al activar las notificaciones en «Mis
     preferencias», el dispositivo se suscribe con `PushManager.subscribe()` y la suscripción se guarda en el servidor.
