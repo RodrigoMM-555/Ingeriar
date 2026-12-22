@@ -904,7 +904,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     poner la aplicación en marcha: basta con borrar `en.json`; quien lo tuviera elegido pasa al idioma del grupo.
   - Los avisos push salen en el idioma de cada usuario.
 - Estado: parte 1 hecha (rama `feat/E-36-idiomas-parte1`, 2026-12-16); parte 2 hecha (rama `feat/E-36-idiomas-parte2`,
-  2026-12-22), pendiente de revisión y fusión.
+  2026-12-22), fusionada en `main` el 2026-12-22.
 
 ## E-37 · Política de privacidad y su aceptación
 - Requisitos: RNF-03, RF-01, RF-04, RF-07. Pedido por el usuario el 2026-12-14. Apartados de la memoria afectados: 2.6 (RNF-03) y

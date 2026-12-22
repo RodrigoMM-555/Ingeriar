@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-36 (parte 2) · Valenciano, inglés y selector de idioma
-- Rama / commit: `feat/E-36-idiomas-parte2`, pendiente de revisión y fusión.
+- Rama / commit: `feat/E-36-idiomas-parte2`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - `public/idiomas/va.json` y `public/idiomas/en.json` completos, con las mismas claves, variables y plurales que
     `es.json`, menos el instalador.
