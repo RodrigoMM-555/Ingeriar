@@ -4390,6 +4390,20 @@ tr.fila-baja td{
     padding:24px 16px 48px;
 }
 
+/* E-30: lo que le falta al servidor, una línea por dependencia, debajo del aviso */
+.lista-dependencias{
+    margin:8px 0 16px;
+    padding-left:22px;
+    line-height:1.6;
+}
+
+.lista-dependencias .nota-dependencias{
+    margin-top:6px;
+    list-style:none;
+    color:var(--color_secundario);
+    font-size:14px;
+}
+
 .pasos-instalador{
     display:flex;
     flex-wrap:wrap;

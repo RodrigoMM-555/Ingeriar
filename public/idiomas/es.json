@@ -1083,7 +1083,8 @@
             "archivo_grande": "El archivo supera el máximo de 1 MB",
             "utf8": "El archivo debe estar en UTF-8",
             "sin_sentencias": "El archivo no contiene sentencias que ejecutar",
-            "mysql_root": "No se pudo autenticar MySQL. No uses root desde PHP; crea el usuario ingeriar_app y configura INGERIAR_DB_USER e INGERIAR_DB_PASSWORD."
+            "mysql_root": "No se pudo autenticar MySQL. No uses root desde PHP; crea el usuario ingeriar_app y configura INGERIAR_DB_USER e INGERIAR_DB_PASSWORD.",
+            "dependencias": "Faltan dependencias obligatorias del servidor: el instalador indica cuáles"
         },
         "modelo": {
             "sin_tablas": "El modelo no tiene tablas",
@@ -1228,7 +1229,27 @@
         "ya_instalada": "La aplicación ya está instalada. Para volver a ejecutar el instalador, inicia sesión como administrador.",
         "en_uso": "La aplicación ya está en uso: estás reinstalando como administrador (las tablas existentes no se borran).",
         "nueva": "Instalación nueva.",
-        "falta_zip": "Falta la extensión zip de PHP (paquete php-zip): no se podrán descargar las circulares en un ZIP. Instálala y reinicia Apache; el resto de la aplicación funciona igual.",
+        "dependencias_obligatorias": "Faltan cosas en el servidor sin las que Ingeriar no funciona. Instálalas (las órdenes están en docs/DEPENDENCIAS.md) y vuelve a abrir el instalador:",
+        "dependencias_avisos": "Se puede instalar, pero al servidor le falta algo y esas funciones darán error hasta que se instale (docs/DEPENDENCIAS.md):",
+        "dependencia_php": "PHP {version}: hace falta la versión {minima} o posterior",
+        "dependencia": "{nombre} (paquete {paquete}): {para}",
+        "dependencia_escritura": "Apache no puede escribir en {ruta}: revisa sus permisos",
+        "dependencias_nota": "Después de instalar una extensión de PHP hay que reiniciar Apache.",
+        "dependencia_para": {
+            "pdo_mysql": "toda la base de datos",
+            "session": "el inicio de sesión",
+            "json": "la API, la configuración y el inventario",
+            "fileinfo": "comprobar el tipo real de los archivos subidos",
+            "iconv": "los nombres de carpeta y las circulares en PDF",
+            "ctype": "leer los PDF de las circulares",
+            "openssl": "cifrar las copias de seguridad",
+            "phar": "el zip de las copias de seguridad",
+            "zlib": "comprimir las copias de seguridad",
+            "zip": "descargar las circulares de una sección en un ZIP",
+            "pdftoppm": "la vista previa de los PDF entregados",
+            "mysqldump": "hacer las copias de seguridad",
+            "mysql": "restaurar una copia de seguridad"
+        },
         "semilla_catalogos": "Catálogos: tipos de evento, secciones y categorías de factura",
         "semilla_roles": "Cargos y permisos (administrador, monitor, tutor, tesorería)",
         "semilla_documentos": "Documentos base (fichas de inscripción y circular de participación)",

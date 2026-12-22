@@ -484,6 +484,40 @@ function pasoRevisar() {
     return caja;
 }
 
+// ---------- Dependencias del servidor (E-30) ----------
+
+function faltaAlgoObligatorio(dependencias) {
+    return Boolean(dependencias) && (Boolean(dependencias.php)
+        || dependencias.extensiones.some((extension) => extension.obligatoria));
+}
+
+function hayDependenciasQueFaltan(dependencias) {
+    return Boolean(dependencias) && (dependencias.extensiones.length > 0
+        || dependencias.programas.length > 0 || dependencias.escritura.length > 0);
+}
+
+// Una línea por cada cosa que falta, con el paquete de Ubuntu y para qué sirve.
+function listaDependencias(dependencias) {
+    const lineas = [];
+    if (dependencias.php) {
+        lineas.push(idioma.texto("instalador.dependencia_php",
+            {version: dependencias.php, minima: dependencias.php_minima}));
+    }
+    [...dependencias.extensiones, ...dependencias.programas].forEach((dependencia) => {
+        lineas.push(idioma.texto("instalador.dependencia", {
+            nombre: dependencia.codigo,
+            paquete: dependencia.paquete,
+            para: idioma.texto("instalador.dependencia_para." + dependencia.codigo)
+        }));
+    });
+    dependencias.escritura.forEach((ruta) => {
+        lineas.push(idioma.texto("instalador.dependencia_escritura", {ruta}));
+    });
+    return crear("ul", {className: "lista-dependencias"},
+        lineas.map((linea) => crear("li", {textContent: linea})),
+        crear("li", {className: "nota-dependencias", textContent: idioma.texto("instalador.dependencias_nota")}));
+}
+
 // ---------- Inicio ----------
 
 // Primero los textos (si el fichero no carga, se ven las claves) y después el estado.
@@ -491,15 +525,24 @@ idioma.cargar().catch(() => {}).then(() => peticion("estado")).then((estado) => 
     instalador.estado = estado;
     instalador.semillas = estado.semillas.map((semilla) => semilla.codigo);
     const texto = document.querySelector("#estado-instalador");
+    // E-30: sin PHP suficiente o sin una extensión obligatoria no se puede instalar.
+    if (faltaAlgoObligatorio(estado.dependencias)) {
+        texto.textContent = idioma.texto("instalador.dependencias_obligatorias");
+        texto.className = "aviso-error";
+        texto.after(listaDependencias(estado.dependencias));
+        return;
+    }
     if (!estado.puede_instalar) {
         texto.textContent = idioma.texto("instalador.ya_instalada");
         texto.className = "aviso-error";
         return;
     }
     texto.textContent = idioma.texto(estado.en_uso ? "instalador.en_uso" : "instalador.nueva");
-    // E-22: sin php-zip no se pueden descargar las circulares de una sección en un ZIP.
-    if ((estado.extensiones_faltan || []).includes("zip")) {
-        texto.after(crear("p", {className: "aviso-error", textContent: idioma.texto("instalador.falta_zip")}));
+    // E-30 (antes, E-22 solo con php-zip): lo que falta sin impedir la instalación.
+    if (hayDependenciasQueFaltan(estado.dependencias)) {
+        const aviso = crear("p", {className: "aviso-error", textContent: idioma.texto("instalador.dependencias_avisos")});
+        texto.after(aviso);
+        aviso.after(listaDependencias(estado.dependencias));
     }
     pintar();
 }).catch((error) => {

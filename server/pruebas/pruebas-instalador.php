@@ -100,6 +100,12 @@ try {
         $estado = http($base . '/api/instalar.php?accion=estado')['json'] ?? [];
         return ($estado['puede_instalar'] ?? false) && !($estado['en_uso'] ?? true) ?: json_encode($estado);
     });
+    prueba('INI-08', 'El estado dice qué dependencias del servidor faltan, con su paquete (E-30)', function () use ($base) {
+        $dependencias = (http($base . '/api/instalar.php?accion=estado')['json'] ?? [])['dependencias'] ?? null;
+        $claves = ['php', 'php_minima', 'extensiones', 'programas', 'escritura'];
+        return is_array($dependencias) && array_diff($claves, array_keys($dependencias)) === []
+            && $dependencias['php'] === null ?: json_encode($dependencias);
+    });
     prueba('INI-02', 'Un schema.sql con DROP, GRANT o INTO OUTFILE se rechaza sin ejecutar nada', function () use ($base, $peligroso, $db) {
         $codigos = [];
         foreach (["CREATE TABLE a (id INT PRIMARY KEY);\nDROP TABLE usuarios;",
@@ -167,7 +173,9 @@ try {
     prueba('INI-07', 'Con la aplicación en uso, el instalador responde 403 sin sesión', function () use ($base) {
         $estado = http($base . '/api/instalar.php?accion=estado')['json'] ?? [];
         $instalar = http($base . '/api/instalar.php?accion=instalar', ['modelo' => ['tablas' => []]])['codigo'];
+        // E-30: a quien no puede instalar no se le dice qué le falta al servidor.
         return ($estado['en_uso'] ?? false) && !($estado['puede_instalar'] ?? true) && $instalar === 403
+            && array_key_exists('dependencias', $estado) && $estado['dependencias'] === null
             ?: json_encode($estado) . " instalar {$instalar}";
     });
 } finally {

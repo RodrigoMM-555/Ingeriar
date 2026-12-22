@@ -340,7 +340,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - RA1 (evaluar tecnologías y capacidades): documento que compare PWA, aplicación nativa e híbrida (ventajas y límites en
   Android e iOS), detección de capacidades del dispositivo (cámara, modo sin conexión, avisos) y pruebas en móviles o
   emuladores. RA2 (desarrollar la aplicación): lo anterior implementado.
-- Pendiente de confirmar con el profesor que una PWA sirve para estos RA (algunos esperan una app Android nativa).
+- Confirmado (2026-12-22, el usuario lo ha consultado con el profesor): la PWA sirve para los RA1 y RA2.
 - Aceptación (cuando se haga): se instala en Android; funciona sin conexión para consultar y responder; la cámara sube
   la circular; pruebas manuales nuevas en `docs/PLAN-PRUEBAS.md`.
 - Estado: pendiente (se empieza después de E-25)
@@ -692,7 +692,20 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Debe mantenerse al día: cada encargo que añada una dependencia nueva la anota aquí.
 - Aceptación: un servidor Ubuntu limpio se puede dejar listo solo con ese documento; las dependencias coinciden con lo que
   el código usa realmente (revisado con `git grep`); el instalador avisa si falta alguna extensión.
-- Estado: pendiente
+- Hecho (2026-12-22):
+  - `docs/DEPENDENCIAS.md`. La lista sale de buscar en el código las funciones y clases de cada extensión y los
+    programas que se lanzan con `proc_open`. No se usan `mbstring`, `gd` ni `intl`. PHP 8.1 como mínimo, por el tipo
+    `never`. MySQL 8.0, por `WITH RECURSIVE` en `demo.sql`.
+  - `server/instalacion/Dependencias.php` reúne la lista: extensiones, programas y carpetas en las que se escribe.
+  - El instalador la usa:
+    - en `estado`, para dar la lista completa (sustituye a `extensiones_faltan`, que solo miraba `php-zip`), y solo a
+      quien puede instalar;
+    - para no dejar instalar si falta algo obligatorio.
+  - `server/herramientas/comprobar-servidor.php` hace la comprobación desde la terminal, como `www-data`.
+  - Las pruebas DEP-01 y DEP-02 vigilan que la lista no se quede atrás cuando el código use algo nuevo.
+  - Añadido respecto al texto: el instalador y la comprobación también miran los permisos de escritura de `storage/` y
+    de `config.php`, que es el fallo más habitual al instalar.
+- Estado: hecho (rama `feat/E-30-dependencias`, sin fusionar).
 
 ## E-31 · Conexión con la aplicación de reuniones (API de entrada y salida) — baja prioridad
 - Requisitos: RF-07, RNF-03, RNF-05. Pedido por el usuario el 2026-12-09. **Prioridad bajísima, como E-27: puede que no

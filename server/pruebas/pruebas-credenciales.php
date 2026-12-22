@@ -1,6 +1,7 @@
 <?php
 
 // Pruebas de las credenciales del servidor (E-10): de dónde se lee la contraseña de MySQL.
+// Desde E-30, también que la lista de dependencias (Dependencias.php) cubre lo que usa el código.
 //
 // Uso: php server/pruebas/pruebas-credenciales.php
 //
@@ -113,6 +114,37 @@ try {
             }
         }
         return $encontrados === [] ?: 'en: ' . implode(', ', $encontrados);
+    });
+
+    // E-30: la lista de dependencias coincide con lo que el código usa.
+    prueba('DEP-01', 'Cada extensión de PHP que usa el código está en Dependencias::EXTENSIONES', function () use ($raiz) {
+        require_once "{$raiz}/server/instalacion/Dependencias.php";
+        // Funciones o clases que delatan cada extensión, buscadas en server/ (sin las pruebas).
+        $pistas = ['pdo_mysql' => 'new PDO(', 'fileinfo' => 'finfo', 'zip' => 'ZipArchive', 'phar' => 'PharData',
+            'openssl' => 'openssl_', 'iconv' => 'iconv(', 'ctype' => 'ctype_', 'session' => 'session_start',
+            'json' => 'json_encode', 'curl' => 'curl_init(', 'mbstring' => 'mb_', 'gd' => 'imagecreate',
+            'intl' => 'Normalizer::', 'sodium' => 'sodium_'];
+        $codigo = '';
+        $ficheros = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$raiz}/server", FilesystemIterator::SKIP_DOTS));
+        foreach ($ficheros as $fichero) {
+            if ($fichero->getExtension() === 'php' && !str_contains($fichero->getPathname(), '/server/pruebas/')) {
+                $codigo .= file_get_contents($fichero->getPathname());
+            }
+        }
+        $faltan = array_keys(array_filter($pistas, fn($pista, $extension) => str_contains($codigo, $pista)
+            && !isset(Dependencias::EXTENSIONES[$extension]), ARRAY_FILTER_USE_BOTH));
+        return $faltan === [] ?: 'usadas y no listadas: ' . implode(', ', $faltan);
+    });
+
+    prueba('DEP-02', 'Cada programa externo que lanza el código está en Dependencias::PROGRAMAS', function () use ($raiz) {
+        $lanzados = [];
+        foreach (['server/api/archivo.php', 'server/copias/copia.php', 'server/copias/restaurar.php'] as $ruta) {
+            // proc_open() y ejecutar() reciben la orden como array: el primer elemento es el programa.
+            preg_match_all("/\\[\\s*'([a-z0-9_-]+)',/", file_get_contents("{$raiz}/{$ruta}"), $coincidencias);
+            $lanzados = [...$lanzados, ...array_intersect($coincidencias[1], ['pdftoppm', 'mysqldump', 'mysql', 'zip', 'gzip', 'tar', 'convert'])];
+        }
+        $faltan = array_diff(array_unique($lanzados), array_keys(Dependencias::PROGRAMAS));
+        return $lanzados !== [] && $faltan === [] ?: 'lanzados: ' . implode(', ', $lanzados) . '; sin listar: ' . implode(', ', $faltan);
     });
 } finally {
     $ficheros = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($copia, FilesystemIterator::SKIP_DOTS),
