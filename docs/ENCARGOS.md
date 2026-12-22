@@ -3,7 +3,7 @@
 Estados: `pendiente`, `en curso`, `hecho` (rama sin fusionar), `fusionado`.
 
 Orden de ejecución (actualizado el 2026-12-14): E-24 → E-23 → E-20 → E-21 → E-36 (parte 1) → E-39 → E-28 → E-22 → E-32 → E-37 → E-38 →
-E-35 → E-26 → E-25 → E-19 → E-36 (parte 2). E-36 (idiomas) se parte en dos: la base cuanto antes, para que los encargos siguientes
+E-35 → E-26 → E-25 → E-19 → E-53 → E-36 (parte 2). E-36 (idiomas) se parte en dos: la base cuanto antes, para que los encargos siguientes
 ya nazcan con sus textos en los ficheros de idioma, y las traducciones al final, cuando los textos no cambien (decisión
 del usuario). E-35 va antes que E-26 (decisión del usuario). E-37 (privacidad) va
 después de E-32, que deja la tabla de quién ve cada dato (decisión del usuario). E-24 va primero porque
@@ -11,6 +11,7 @@ aporta los datos (DNI, provincia, domicilio, relación) que necesita E-28; E-25 
 la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-32 (revisión de permisos) va
 después de E-22: no es urgente, pero tampoco de prioridad baja (decisión del usuario). E-27, E-29 y E-31 son de prioridad
 baja y sin fecha. E-10 se hizo el 2026-12-22 (con fichero local de credenciales); después va E-52 (contraseñas de los usuarios).
+E-53 (avisos push) va justo después de E-19, que deja calculados los avisos (decisión del usuario, 2026-12-22).
 
 Orden anterior (2026-11-17, ya completado salvo E-10): E-10 → E-13 → E-05 → E-02 → E-04 → E-12 → E-11. E-13 iba antes que
 E-05 porque las facturas dependen de los permisos nuevos; E-11 al final porque el instalador debía construirse sobre el
@@ -343,7 +344,30 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Confirmado (2026-12-22, el usuario lo ha consultado con el profesor): la PWA sirve para los RA1 y RA2.
 - Aceptación (cuando se haga): se instala en Android; funciona sin conexión para consultar y responder; la cámara sube
   la circular; pruebas manuales nuevas en `docs/PLAN-PRUEBAS.md`.
-- Estado: pendiente (se empieza después de E-25)
+- Decisiones del usuario (2026-12-22):
+  - Icono: la pañoleta del grupo con sus colores de Configuración, sobre el color corporativo.
+  - Avisos: los siete tipos propuestos, por usuario y elegibles en «Mis preferencias»: plazo abierto, plazo que cierra
+    mañana, circular que falta de un evento cercano y documento «a corregir» (familias); evento propio que cierra
+    respuestas con familias sin contestar (monitores); facturas por revisar (tesorería); factura propia pagada.
+  - En E-19 los avisos son locales (en la aplicación y como notificación del dispositivo mientras está abierta o en
+    segundo plano). Los avisos push, con la aplicación cerrada, van en un encargo aparte justo después: E-53. El cálculo
+    de los avisos se hace en el servidor para que E-53 lo reutilice.
+  - Se pueden usar tecnologías fuera del temario si es más fácil, avisando y explicándolo. No ha hecho falta ninguna:
+    todo son APIs del navegador (*service worker*, Cache API, IndexedDB, Notification, Web Share, Vibration) y PHP.
+- Hecho (2026-12-22):
+  - Manifiesto e iconos generados por PHP (`api/pwa.php`, `IconoAplicacion.php`), `public/sw.js`, `nucleo/pwa.js`,
+    `nucleo/cola-respuestas.js` y `nucleo/avisos.js`; `server/dominio/Avisos.php` y tabla `usuarios_avisos` (migración
+    `2026-12-avisos.sql`). Documento de RA1 en `docs/PWA.md`.
+  - Cámara (decisión técnica de Claude Code, avisada al usuario): no se usa el atributo `capture`, que en Android abre
+    solo la cámara y no deja elegir un PDF o una foto ya hecha. Los selectores aceptan tipos de imagen, con lo que el
+    móvil ofrece «Cámara» dentro del selector. La interfaz móvil ya lo hacía (E-48); se ha añadido al escritorio.
+  - El mapa se abre con un enlace de Google Maps (`maps/search/?api=1`), que en el móvil abre la aplicación de mapas.
+    Solo se envía la dirección, y solo si se pulsa.
+  - La política de privacidad amplía «Cookies» con lo que se guarda en el dispositivo; falta que el administrador
+    publique la versión nueva.
+  - Pruebas AVI-01 a AVI-08 y MAN-123 a MAN-131.
+- Estado: hecho en la rama `feat/E-19-pwa`, pendiente de revisión y fusión. Falta aplicar la migración en la base
+  local y las pruebas manuales en un Android y un iPhone.
 
 ## E-20 · Permisos de los educandos
 - Requisitos: RF-02, RF-04. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (gestión de educandos), 2.6 (RF-02 «Permisos y autorizaciones» y RF-04).
@@ -1239,6 +1263,28 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   propia exige la actual correcta; nadie puede cambiar la de otro sin `usuarios.gestionar`; pruebas automáticas nuevas.
 - Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-52-cambio-contrasena`). Migración `2026-12-cambio-contrasena.sql`,
   ya aplicada en la base local. Falta la prueba manual (MAN-119 a MAN-122) y publicar la versión nueva de la política.
+
+## E-53 · Avisos push (propuesta, sin empezar)
+- Requisitos: RF-03 (eventos y asistencia), RNF-06 (usabilidad). Resultados de aprendizaje: Programación multimedia y
+  dispositivos móviles, RA2. Decidido por el usuario el 2026-12-22, al hacer E-19: va justo después.
+- Motivo: los avisos de E-19 solo llegan con la aplicación abierta o en segundo plano. Para que lleguen al móvil con la
+  aplicación cerrada (se abre un plazo, se acerca una entrega), el servidor tiene que enviarlos: Web Push.
+- Alcance previsto:
+  - Claves VAPID (RFC 8292) generadas una vez con `openssl` (curva P-256) y guardadas fuera del repositorio, en
+    `credenciales.php` o en variables de entorno.
+  - Suscripción del navegador con `PushManager.subscribe()` desde «Mis preferencias». Tabla nueva de suscripciones
+    (usuario, *endpoint*, claves `p256dh` y `auth`, fecha), con su migración; se borran las que el servicio de push
+    da por caducadas (404/410).
+  - Cifrado del contenido (RFC 8291, `aes128gcm`) en PHP sin librerías: `openssl_pkey_new`/`openssl_pkey_derive` (ECDH),
+    `hash_hkdf` y `openssl_encrypt` con AES-128-GCM; JWT de VAPID firmado con `openssl_sign` (ES256).
+  - Un script de `cron` (como el de las copias) que recorre los usuarios suscritos, calcula sus avisos con
+    `server/dominio/Avisos.php` y envía los que no se hayan enviado antes (tabla de avisos enviados, por id de aviso).
+  - En `sw.js`, el evento `push` muestra la notificación; el `notificationclick` de E-19 ya abre la aplicación.
+- Límites: necesita HTTPS; en iPhone y iPad solo con la aplicación instalada (iOS 16.4 o posterior). Los textos ya
+  nombran el evento y no al educando, porque se ven en la pantalla bloqueada.
+- Habrá que ampliar la política de privacidad (la suscripción se guarda en el servidor) y `docs/DEPENDENCIAS.md` (cron
+  nuevo y claves VAPID).
+- Estado: pendiente (después de E-19).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

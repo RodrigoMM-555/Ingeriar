@@ -4,7 +4,9 @@
     <title>Ingeriar | nombre_grupo</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="estilo.css?v=20261222p">
+    <link rel="stylesheet" href="estilo.css?v=20261222t">
+    <link rel="manifest" href="api/pwa.php?accion=manifiesto">
+    <link rel="apple-touch-icon" href="api/pwa.php?accion=icono&amp;tam=180">
   </head>
   <body>
     <header>
@@ -89,9 +91,11 @@
     </template>
 
     <script src="nucleo/idioma.js?v=20261216c"></script>
-    <script src="nucleo/utilidades.js?v=20261222a"></script>
+    <script src="nucleo/pwa.js?v=20261222c"></script>
+    <script src="nucleo/utilidades.js?v=20261222c"></script>
     <!-- E-48: capa de datos del cliente (sin HTML); la usan el escritorio y el móvil -->
-    <script src="nucleo/datos/eventos.js?v=20261222a"></script>
+    <script src="nucleo/cola-respuestas.js?v=20261222a"></script>
+    <script src="nucleo/datos/eventos.js?v=20261222b"></script>
     <script src="nucleo/datos/asistencia.js?v=20261222a"></script>
     <script src="nucleo/datos/documentos.js?v=20261222a"></script>
     <script src="nucleo/datos/galeria.js?v=20261222b"></script>
@@ -99,8 +103,9 @@
     <script src="nucleo/datos/educandos.js?v=20261222c"></script>
     <script src="nucleo/datos/inventario.js?v=20261222b"></script>
     <script src="nucleo/cambio-contrasena.js?v=20261222a"></script>
-    <script src="nucleo/configuracion.js?v=20261222b"></script>
-    <script src="nucleo/documentos.js?v=20261222a"></script>
+    <script src="nucleo/avisos.js?v=20261222a"></script>
+    <script src="nucleo/configuracion.js?v=20261222c"></script>
+    <script src="nucleo/documentos.js?v=20261222b"></script>
     <script src="nucleo/graficas.js?v=20261216i"></script>
     <script src="nucleo/tabla.js?v=20261222b"></script>
     <script src="nucleo/formulario.js?v=20261221b"></script>
@@ -113,14 +118,18 @@
     <script src="nucleo/inventario.js?v=20261222b"></script>
     <script src="movil/movil.js?v=20261222h"></script>
     <script src="movil/inicio.js?v=20261222a"></script>
-    <script src="movil/agenda.js?v=20261222d"></script>
+    <script src="movil/agenda.js?v=20261222e"></script>
     <script src="movil/educandos.js?v=20261222c"></script>
     <script src="movil/galeria.js?v=20261222b"></script>
-    <script src="movil/inventario.js?v=20261222b"></script>
-    <script src="codigo.js?v=20261222j"></script>
+    <script src="movil/inventario.js?v=20261222c"></script>
+    <script src="codigo.js?v=20261222m"></script>
     <script>
       document.querySelector("#cerrar-sesion").addEventListener("click", () => {
-        fetch("api/logout.php").then(() => window.location.href = "login.html");
+        // E-19: los datos guardados para consultar sin conexión se borran al salir.
+        // Sin conexión también se sale (la sesión del servidor caducará sola).
+        fetch("api/logout.php").catch(() => null)
+          .then(() => pwa.borrarDatos())
+          .then(() => window.location.href = "login.html");
       });
     </script>
   </body>

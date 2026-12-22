@@ -10,6 +10,7 @@ require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
 require_once __DIR__ . '/../dominio/PermisoEducando.php';
 require_once __DIR__ . '/../dominio/ContrasenaUsuario.php';
+require_once __DIR__ . '/../dominio/Avisos.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/registro.php';
 
@@ -361,6 +362,10 @@ function exigirPermisoTabla(array $usuario, string $tabla, string $operacion): v
 switch ($ruta) {
     case 'usuario_actual':
         responder(['usuario' => $usuario]);
+
+    // E-19: avisos del usuario (los tipos que le permiten sus permisos y tiene activados).
+    case 'avisos':
+        responder(['avisos' => (new Avisos($db, (int) $usuario['id'], $usuario['permisos'] ?? []))->calcular()]);
 
     case 'dashboard':
         $consultar = function (string $sql, array $parametros = []) use ($db): array {
@@ -1556,7 +1561,9 @@ switch ($ruta) {
                    'educandos_permisos',
                    'ausencias_evento',
                    'politicas_privacidad',
-                   'politicas_aceptaciones'
+                   'politicas_aceptaciones',
+                   'usuarios_contrasena',
+                   'usuarios_avisos'
                )
              ORDER BY TABLE_NAME"
         )->fetchAll(PDO::FETCH_COLUMN);

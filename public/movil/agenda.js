@@ -256,12 +256,23 @@ class IngeriarMovilAgenda {
             [this.utilidades.nombreCampo("responsable_nombre"), evento.responsable_nombre],
             [idioma.texto("asistencia.circular"), idioma.texto(evento.circular ? "movil.circular_si" : "movil.circular_no")]
         ].forEach(([nombre, valor]) => {
-            lista.append(
-                this.movil.crear("dt", null, nombre),
-                this.movil.crear("dd", null, valor || idioma.texto("comun.sin_indicar"))
-            );
+            const dato = this.movil.crear("dd", null, valor || idioma.texto("comun.sin_indicar"));
+            // E-19: el lugar abre el mapa.
+            if (valor && valor === lugar) {
+                dato.replaceChildren(this.enlaceMapa(lugar));
+            }
+            lista.append(this.movil.crear("dt", null, nombre), dato);
         });
         return lista;
+    }
+
+    enlaceMapa(lugar) {
+        const enlace = this.movil.crear("a", "enlace-mapa-movil", lugar);
+        enlace.href = IngeriarPwa.urlMapa(lugar);
+        enlace.target = "_blank";
+        enlace.rel = "noopener";
+        enlace.setAttribute("aria-label", idioma.texto("pwa.ver_mapa", {lugar}));
+        return enlace;
     }
 
     // ---------- Responder (tutor y comité) ----------
@@ -325,6 +336,7 @@ class IngeriarMovilAgenda {
                 });
                 this.datosEventos.responder(evento.id, asistencia.educando_id, valor)
                     .then(() => {
+                        pwa.vibrar();
                         asistencia.estado = valor;
                         if (valor === "no") {
                             // El servidor quita la circular entregada al decir que no asiste.

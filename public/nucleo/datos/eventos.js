@@ -3,8 +3,10 @@
 // evento y respuesta del tutor). Los permisos los comprueba siempre el servidor: aquí solo
 // llegan los eventos y las asistencias que el usuario puede ver.
 class IngeriarDatosEventos {
-    constructor({utilidades}) {
+    constructor({utilidades, cola = null}) {
         this.utilidades = utilidades;
+        // E-19: respuestas hechas sin conexión (IngeriarColaRespuestas), si el navegador lo admite.
+        this.cola = cola && cola.disponible ? cola : null;
         // Últimos eventos cargados (todos los que el usuario puede ver).
         this.eventos = [];
     }
@@ -86,17 +88,38 @@ class IngeriarDatosEventos {
 
     // ---------- Respuestas del tutor (asistencia.responder_propios) ----------
 
-    // Sus educandos convocados al evento, con su respuesta y sus documentos.
+    // Sus educandos convocados al evento, con su respuesta y sus documentos. E-19: encima, las
+    // respuestas hechas sin conexión que aún no se han enviado.
     asistenciaTutor(idEvento) {
         return this.utilidades.obtenerJson(
-            "api/superapi.php?ruta=asistencia_tutor&evento=" + encodeURIComponent(idEvento));
+            "api/superapi.php?ruta=asistencia_tutor&evento=" + encodeURIComponent(idEvento))
+            .then((asistencias) => !this.cola || !usuarioActual ? asistencias
+                : this.cola.pendientes(usuarioActual.id).then((pendientes) => {
+                    pendientes.filter((pendiente) => String(pendiente.evento) === String(idEvento))
+                        .forEach((pendiente) => {
+                            const asistencia = asistencias.find((fila) =>
+                                String(fila.educando_id) === String(pendiente.educando));
+                            if (asistencia) {
+                                asistencia.estado = pendiente.estado;
+                            }
+                        });
+                    return asistencias;
+                }));
     }
 
+    // E-19: sin conexión, la respuesta se guarda en la cola y se envía al volver; la promesa se
+    // cumple igual, con {encolada: true}.
     responder(idEvento, idEducando, estado) {
         return this.utilidades.enviarJson("api/superapi.php?ruta=asistencia_tutor", {
             evento: idEvento,
             educando: idEducando,
             estado
+        }).catch((error) => {
+            if (!error.sinConexion || !this.cola || !usuarioActual) {
+                throw error;
+            }
+            return this.cola.guardar(usuarioActual.id, Number(idEvento), Number(idEducando), estado)
+                .then(() => ({encolada: true}));
         });
     }
 

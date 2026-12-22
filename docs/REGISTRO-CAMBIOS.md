@@ -15,6 +15,77 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-19 · Aplicación instalable para el móvil (PWA)
+- Rama / commit: `feat/E-19-pwa` (cinco commits, E-19 1/5 a 5/5), sin fusionar.
+- Qué se ha hecho:
+  - Ingeriar se instala en el móvil como aplicación. El icono es la pañoleta con los colores del grupo y se abre a
+    pantalla completa.
+  - Sin conexión, abre con los últimos datos guardados y avisa de su hora. Las respuestas de asistencia hechas sin
+    conexión se envían al volver.
+  - La cámara se ofrece al entregar documentos. El móvil vibra al confirmar, comparte la lista de material y abre el
+    lugar del evento en el mapa.
+  - Siete tipos de aviso, calculados en el servidor según los permisos, con su pantalla, notificaciones del dispositivo
+    y elección en «Mis preferencias».
+- Archivos creados o modificados:
+  - Nuevos:
+    - `docs/PWA.md`: evaluación PWA, nativa e híbrida, detección de capacidades y cómo probarla (RA1);
+    - `public/sw.js`, `public/nucleo/pwa.js`, `public/nucleo/cola-respuestas.js` y `public/nucleo/avisos.js`;
+    - `server/api/pwa.php` y `public/api/pwa.php` (manifiesto e iconos);
+    - `server/dominio/IconoAplicacion.php` (PNG en PHP puro) y `server/dominio/Avisos.php`;
+    - `server/data/migraciones/2026-12-avisos.sql` (tabla `usuarios_avisos`).
+  - `server/data/schema.sql` y `server/data/modelo.json`: tabla `usuarios_avisos`.
+  - `server/api/superapi.php`: ruta `avisos`. Además, `usuarios_contrasena` (E-52) y `usuarios_avisos` dejan de salir
+    en el menú de tablas: la primera aparecía por error.
+  - `server/api/cuenta.php`: acciones `avisos` y `guardar_avisos`.
+  - Cliente:
+    - `public/nucleo/utilidades.js`: mensaje propio sin conexión; los errores llevan `sinConexion` o el estado HTTP;
+      `obtenerJson` detecta las copias guardadas;
+    - `public/nucleo/datos/eventos.js`: encola sin conexión y aplica lo pendiente;
+    - `public/codigo.js`: cola, avisos, «Instalar» y `abrirAviso()`;
+    - `public/nucleo/configuracion.js`: apartado de avisos en «Mis preferencias»;
+    - `public/nucleo/documentos.js`: tipos de imagen en el selector, para la cámara;
+    - `public/movil/agenda.js`: vibración y enlace al mapa;
+    - `public/movil/inventario.js`: vibración y «Compartir»;
+    - `public/login.js` y `index.html`: borran los datos guardados.
+  - `public/estilo.css`: sección «APLICACIÓN INSTALABLE (E-19)».
+  - `public/idiomas/es.json`: grupos `pwa` y `avisos`, y la política de privacidad («Cookies y datos guardados en el
+    dispositivo»).
+  - Los cuatro HTML: manifiesto, `apple-touch-icon`, `pwa.js` y las versiones nuevas.
+  - `server/pruebas/pruebas.php` (AVI-01 a AVI-08) y `server/pruebas/reiniciar-ejemplo.php` (vacía `usuarios_avisos`).
+  - Documentación: `noteas.md` (§5, §10, §12, §14, §17 y diario), `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md` (E-19, E-53
+    nuevo y orden) y `docs/DEPENDENCIAS.md` (HTTPS).
+- Decisiones técnicas y motivo:
+  - Sin tecnologías nuevas: solo APIs del navegador (*service worker*, Cache API, IndexedDB, Notification, Web Share,
+    Vibration) y PHP con sus extensiones de siempre.
+  - **Manifiesto e iconos en PHP.** Así llevan el nombre y los colores de Configuración. El icono se dibuja sin `gd`,
+    que no es una dependencia del servidor.
+  - **Lista cerrada de lecturas guardadas.** Solo se guardan lecturas que el usuario ya ve, con su hora, y se borran al
+    salir. Nunca documentos, fotos ni facturas.
+  - **Cola sin conexión.** Solo un rechazo del servidor (4xx) quita una respuesta de la cola. Si no hay red, la sesión
+    ha caducado o el servidor falla, la respuesta espera.
+  - **Cámara sin `capture`.** El atributo abriría solo la cámara y no dejaría elegir un PDF.
+  - **Avisos calculados, no guardados.** Cada uno tiene un id estable para no notificarlo dos veces, y los textos no
+    nombran al educando: así E-53 los podrá enviar a la pantalla bloqueada.
+  - `iconv_strlen` y no `mb_strlen`: `mbstring` no está entre las dependencias (lo encontró AVI-05).
+- Requisitos que cubre:
+  - RNF-02 (compatibilidad), RNF-06 (usabilidad), RNF-01 (disponibilidad sin conexión), RF-03 (eventos y asistencia),
+    RF-05 (facturas, avisos) y RNF-03 (privacidad de lo guardado).
+  - Programación multimedia y dispositivos móviles: RA1 (`docs/PWA.md`) y RA2.
+- Cómo probarlo:
+  1. Aplicar `server/data/migraciones/2026-12-avisos.sql` en la base.
+  2. `pruebas.php`: 259 de 259. Instalador: 8 de 8.
+  3. En Chrome: Herramientas → Application (manifiesto, *service worker*, Cache Storage, IndexedDB) y Network →
+     Offline.
+  4. En Android por USB con `chrome://inspect` (`docs/PWA.md` §4): MAN-123 a MAN-131.
+- Impacto en la memoria:
+  - Programación multimedia y dispositivos móviles: evaluación de tecnologías (`docs/PWA.md` §1 y §3) y desarrollo (§2).
+  - Diseño de la interfaz móvil, base de datos (`usuarios_avisos`), API, seguridad y privacidad (datos en el
+    dispositivo) y plan de pruebas.
+- Pendiente o problemas:
+  - Sin probar en un teléfono de verdad (solo en Chromium sin interfaz, por el protocolo de depuración). Las
+    notificaciones no se pueden probar ahí: MAN-130.
+  - Falta publicar la versión nueva de la política de privacidad. Los avisos con la aplicación cerrada son E-53.
+
 ## 2026-12-22 · E-30 · Dependencias y requisitos del servidor
 - Rama / commit: `feat/E-30-dependencias`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

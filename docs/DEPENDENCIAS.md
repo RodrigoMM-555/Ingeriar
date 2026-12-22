@@ -113,7 +113,9 @@ sudo apache2ctl configtest && sudo systemctl reload apache2
 `http://localhost/Ingeriar/public`, tiene que estar en esa carpeta. Si no, se pueden abrir `server/`, `storage/` y
 `copias/` desde el navegador.
 
-Con datos reales hace falta HTTPS (por ejemplo, con `certbot --apache`): con HTTPS la cookie de sesión lleva `Secure`.
+Con datos reales hace falta HTTPS (por ejemplo, con `certbot --apache`): con HTTPS la cookie de sesión lleva `Secure`, y la
+aplicación instalable (E-19) solo funciona con HTTPS (o en `localhost`): sin él no hay *service worker*, ni modo sin conexión,
+ni notificaciones. Ver `docs/PWA.md`.
 
 **PHP (`php.ini` de Apache)**: `upload_max_filesize`, `post_max_size` y `max_file_uploads` tienen que dar para subir
 varias fotos a la vez. La aplicación limita además el tamaño con «Tamaño máximo de archivos» de Configuración.

@@ -2545,6 +2545,109 @@ try {
         $quedan = $db->query("SELECT usuario_email FROM registro_accesos WHERE accion = 'prueba'")->fetchAll(PDO::FETCH_COLUMN);
         return $quedan === ['reciente' . DOMINIO_PRUEBAS] ?: json_encode($quedan);
     });
+
+    echo "\nAvisos (E-19)\n";
+    // Eventos con fechas relativas a ahora (los avisos dependen de la hora). Sin secciones:
+    // convocan a todos, también al educando del tutor de prueba.
+    $eventoAvisos = function (string $nombre, string $inicio, ?int $apertura, ?int $cierre, bool $circular = false, ?int $responsable = null) use ($db): int {
+        $empieza = new DateTimeImmutable($inicio);
+        $db->prepare("INSERT INTO eventos (nombre, fecha_inicio, fecha_fin, tipo, circular, apertura_dias, cierre_horas, id_responsable)
+                      VALUES (?, ?, ?, 'sabado', ?, ?, ?, ?)")
+            ->execute([$nombre, $empieza->format('Y-m-d H:i:s'), $empieza->modify('+3 hours')->format('Y-m-d H:i:s'),
+                (int) $circular, $apertura, $cierre, $responsable]);
+        return (int) $db->lastInsertId();
+    };
+    $avisosDe = fn(ClienteHttp $cliente) => $cliente->get('/api/superapi.php?ruta=avisos');
+    $idsAvisos = fn(ClienteHttp $cliente) => array_column($avisosDe($cliente)['json']['avisos'] ?? [], 'id');
+    $tutor->aceptarPolitica();
+    $tesorero->aceptarPolitica();
+    $monitorAvisosId = crearUsuario($db, 'monitoravisos', 'scouter', '699000017');
+    $monitorAvisos = new ClienteHttp($base);
+    $monitorAvisos->iniciarSesion('monitoravisos' . DOMINIO_PRUEBAS);
+    $avAbierto = $eventoAvisos('Prueba automática avisos abierto', '+10 days', 36500, 0);
+    $avCierra = $eventoAvisos('Prueba automática avisos cierra', '+30 hours', 36500, 12, false, $monitorAvisosId);
+    $avCircular = $eventoAvisos('Prueba automática avisos circular', '+3 days', 36500, 0, true);
+    $avCorregir = $eventoAvisos('Prueba automática avisos corregir', '+5 days', 36500, 0, true);
+    $avLejano = $eventoAvisos('Prueba automática avisos lejano', '+60 days', 36500, 0);
+    $avPasado = $eventoAvisos('Prueba automática avisos pasado', '-2 days', 36500, 0);
+    $avSinAbrir = $eventoAvisos('Prueba automática avisos sin abrir', '+20 days', 5, 0);
+    $responderAviso = $db->prepare("INSERT INTO educandos_asistencias (id_educando, id_evento, estado, archivo_entrega, estado_circular)
+                                    VALUES (?, ?, 'si', ?, ?)");
+    $responderAviso->execute([$educandoId, $avCircular, null, 'pendiente']);
+    $responderAviso->execute([$educandoId, $avCorregir, 'prueba/circular-avisos.pdf', 'corregir']);
+    $db->prepare("INSERT INTO documentos_educando (id_educando, codigo_documento, archivo, estado)
+                  VALUES (?, 'ficha_inscripcion', 'prueba/ficha-avisos.pdf', 'corregir')
+                  ON DUPLICATE KEY UPDATE estado = 'corregir'")->execute([$educandoId]);
+    prueba('AVI-01', 'Familia: plazo abierto, plazo que cierra, circular que falta y documentos por corregir; nada de eventos lejanos, pasados o sin abrir',
+        function () use ($tutor, $idsAvisos, $avAbierto, $avCierra, $avCircular, $avCorregir, $avLejano, $avPasado, $avSinAbrir, $educandoId) {
+            $ids = $idsAvisos($tutor);
+            $esperados = ["plazo_abierto:{$avAbierto}", "plazo_cierra:{$avCierra}", "falta_circular:{$avCircular}",
+                "documento_corregir:circular:{$avCorregir}:{$educandoId}", "documento_corregir:inscripcion:{$educandoId}:ficha_inscripcion"];
+            $prohibidos = ["plazo_abierto:{$avCierra}", "plazo_abierto:{$avCircular}", "plazo_abierto:{$avLejano}",
+                "plazo_abierto:{$avPasado}", "plazo_abierto:{$avSinAbrir}", "falta_circular:{$avCorregir}"];
+            return !array_diff($esperados, $ids) && !array_intersect($prohibidos, $ids) ?: json_encode($ids);
+        });
+    prueba('AVI-02', 'Los textos nombran el evento o el documento, nunca al educando', function () use ($tutor, $avisosDe) {
+        $avisos = $avisosDe($tutor)['json']['avisos'] ?? [];
+        $textos = implode(' ', array_map(fn($aviso) => $aviso['titulo'] . ' ' . $aviso['texto'], $avisos));
+        return $avisos && str_contains($textos, 'Prueba automática avisos') && !str_contains($textos, 'Educando')
+            && !str_contains($textos, 'avisos.') ?: $textos;
+    });
+    prueba('AVI-03', 'Responsable del evento: el plazo cierra pronto y faltan respuestas; el tutor no recibe avisos de monitor ni de facturas',
+        function () use ($monitorAvisos, $tutor, $idsAvisos, $avCierra, $avAbierto) {
+            $monitor = $idsAvisos($monitorAvisos);
+            $deTutor = $idsAvisos($tutor);
+            return in_array("evento_sin_respuestas:{$avCierra}", $monitor, true)
+                && !in_array("evento_sin_respuestas:{$avAbierto}", $monitor, true)
+                && !preg_grep('/^(evento_sin_respuestas|facturas_|factura_)/', $deTutor)
+                && !preg_grep('/^(plazo_|falta_circular|documento_)/', $monitor) ?: json_encode([$monitor, $deTutor]);
+        });
+    prueba('AVI-04', 'Tesorería: facturas por revisar; el id cambia al llegar una factura nueva', function () use ($tesorero, $idsAvisos, $db, $monitorAvisosId) {
+        $antes = preg_grep('/^facturas_revisar:/', $idsAvisos($tesorero));
+        $nueva = crearFactura($db, $monitorAvisosId, 'Factura de prueba de avisos');
+        $despues = preg_grep('/^facturas_revisar:/', $idsAvisos($tesorero));
+        return count($despues) === 1 && reset($despues) === "facturas_revisar:{$nueva}" && $antes !== $despues
+            ?: json_encode([$antes, $despues]);
+    });
+    prueba('AVI-05', 'Quien sube facturas: avisa de las pagadas hace poco, no de las antiguas ni de las de otros', function () use ($monitorAvisos, $idsAvisos, $db, $monitorAvisosId, $facturaScouter) {
+        $reciente = crearFactura($db, $monitorAvisosId, 'Factura pagada reciente');
+        $antigua = crearFactura($db, $monitorAvisosId, 'Factura pagada antigua');
+        $pagar = $db->prepare("UPDATE facturas SET estado = 'pagada', estado_cambiado_en = DATE_SUB(NOW(), INTERVAL ? DAY) WHERE id = ?");
+        $pagar->execute([1, $reciente]);
+        $pagar->execute([30, $antigua]);
+        $pagar->execute([1, $facturaScouter]);
+        $ids = $idsAvisos($monitorAvisos);
+        return in_array("factura_pagada:{$reciente}", $ids, true) && !in_array("factura_pagada:{$antigua}", $ids, true)
+            && !in_array("factura_pagada:{$facturaScouter}", $ids, true) ?: json_encode($ids);
+    });
+    prueba('AVI-06', 'Preferencias: solo los tipos de sus permisos; desactivar uno lo quita y no se guardan tipos ajenos', function () use ($tutor, $idsAvisos, $db, $tutorId, $avAbierto) {
+        $tipos = array_keys($tutor->get('/api/cuenta.php?accion=avisos')['json']['preferencias'] ?? []);
+        $guardar = $tutor->json('/api/cuenta.php?accion=guardar_avisos',
+            ['preferencias' => ['plazo_abierto' => false, 'facturas_revisar' => false, 'inventado' => false]]);
+        $ids = $idsAvisos($tutor);
+        $filas = $db->query("SELECT tipo, activo FROM usuarios_avisos WHERE id_usuario = {$tutorId} ORDER BY tipo")->fetchAll(PDO::FETCH_KEY_PAIR);
+        $volver = $tutor->json('/api/cuenta.php?accion=guardar_avisos', ['preferencias' => ['plazo_abierto' => true]])['codigo'];
+        return $tipos === ['plazo_abierto', 'plazo_cierra', 'falta_circular', 'documento_corregir'] && $guardar['codigo'] === 200
+            && ($guardar['json']['preferencias']['plazo_abierto'] ?? null) === false
+            && !in_array("plazo_abierto:{$avAbierto}", $ids, true) && !isset($filas['facturas_revisar']) && !isset($filas['inventado'])
+            && (int) $filas['plazo_abierto'] === 0 && $volver === 200 && in_array("plazo_abierto:{$avAbierto}", $idsAvisos($tutor), true)
+            ?: json_encode([$tipos, $guardar['json'], $ids, $filas]);
+    });
+    prueba('AVI-07', 'Sin sesión → 401; guardar por GET → 405', function () use ($anonimo, $tutor) {
+        return esperar($anonimo->get('/api/superapi.php?ruta=avisos'), 401) === true
+            && esperar($anonimo->get('/api/cuenta.php?accion=avisos'), 401) === true
+            && esperar($tutor->get('/api/cuenta.php?accion=guardar_avisos'), 405) === true ?: 'códigos distintos';
+    });
+    prueba('AVI-08', 'Manifiesto e iconos de la aplicación instalable (sin sesión)', function () use ($anonimo) {
+        $manifiesto = $anonimo->get('/api/pwa.php?accion=manifiesto');
+        $icono = $anonimo->get('/api/pwa.php?accion=icono&tam=192');
+        $malo = $anonimo->get('/api/pwa.php?accion=icono&tam=100')['codigo'];
+        $datos = $manifiesto['json'] ?? [];
+        return $manifiesto['codigo'] === 200 && ($datos['display'] ?? '') === 'standalone'
+            && count($datos['icons'] ?? []) === 2 && $icono['codigo'] === 200
+            && str_starts_with($icono['texto'], "\x89PNG") && getimagesizefromstring($icono['texto'])[0] === 192 && $malo === 404
+            ?: json_encode([$manifiesto['codigo'], $datos, $icono['codigo'], $malo]);
+    });
 } finally {
     file_put_contents($rutaConfiguracion, $copiaConfiguracion);
     // Inventario: se dejan los ficheros como estaban antes de las pruebas.

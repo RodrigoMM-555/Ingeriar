@@ -375,6 +375,9 @@ class IngeriarMovilInventario {
             acciones.push([idioma.texto("inventario.guardar_plantilla"), () => this.guardarComoPlantilla(lista)]);
         }
         acciones.push([idioma.texto("movil.imprimir"), () => this.imprimir(lista), "boton-descargar"]);
+        if (pwa.puedeCompartir) {
+            acciones.push([idioma.texto("pwa.compartir"), () => this.compartir(lista), "boton-descargar"]);
+        }
         if (lista.id) {
             acciones.push([idioma.texto("comun.borrar"), () => this.borrarLista(lista), "boton-borrar"]);
         }
@@ -423,6 +426,7 @@ class IngeriarMovilInventario {
         casilla.addEventListener("change", () => {
             casilla.disabled = true;
             this.datos.marcar(lista, clave, casilla.checked)
+                .then(() => pwa.vibrar(15))
                 .catch((error) => alert(error.message))
                 .finally(alTerminar);
         });
@@ -440,6 +444,26 @@ class IngeriarMovilInventario {
         const direccion = URL.createObjectURL(new Blob([documento], {type: "text/html;charset=utf-8"}));
         window.open(direccion, "_blank");
         setTimeout(() => URL.revokeObjectURL(direccion), 60000);
+    }
+
+    // E-19: la lista en texto, para mandarla por el menú «Compartir» del teléfono: qué coger en
+    // cada ubicación y qué comprar. Lo recogido lleva una marca.
+    compartir(lista) {
+        const linea = (nombre, cantidad, clave) => (lista.es_plantilla || !this.datos.marca(lista, clave) ? "- " : "✓ ") +
+            cantidad + " × " + nombre;
+        const partes = [lista.nombre || idioma.texto("inventario.lista_material"), "",
+            idioma.texto("inventario.hay_que_coger")];
+        this.datos.porUbicacion(lista).forEach((grupo) => {
+            partes.push(grupo.ruta);
+            grupo.cosas.forEach((cosa) => partes.push(linea(cosa.nombre, cosa.cantidad,
+                this.datos.claveCoger(cosa.material, grupo.ubicacion))));
+        });
+        const compras = this.datos.compras(lista);
+        if (compras.length) {
+            partes.push("", idioma.texto("inventario.hay_que_comprar"));
+            compras.forEach((compra) => partes.push(linea(compra.nombre, compra.cantidad, this.datos.claveComprar(compra))));
+        }
+        pwa.compartir(lista.nombre, partes.join("\n"));
     }
 
     guardarComoPlantilla(lista) {

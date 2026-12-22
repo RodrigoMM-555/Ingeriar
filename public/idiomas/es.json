@@ -1331,8 +1331,8 @@
                 "texto": "Al aceptarla confirmas que has leído cómo se tratan los datos en la aplicación.\nEl uso de imagen, los grupos de WhatsApp, volver solo a casa, el vehículo privado y el tratamiento de los datos de salud se deciden aparte, en su ficha o autorización. Puedes decir que no al uso de imagen, a WhatsApp, a volver solo o al vehículo privado y seguir usando la aplicación."
             },
             "cookies": {
-                "titulo": "Cookies",
-                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros."
+                "titulo": "Cookies y datos guardados en el dispositivo",
+                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario y el panel de inicio), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
             }
         }
     },
@@ -1462,5 +1462,105 @@
         "plantilla_sin_marcas": "Plantilla: se edita, pero no se marca. Úsala para una salida para ir marcando lo que se coge.",
         "imprimir": "Imprimir o guardar en PDF",
         "ayuda_desmarcar": "Toca otra vez el día para ver todo el mes."
+    },
+    "pwa": {
+        "descripcion": "Gestión interna del grupo scout: agenda, asistencia, documentos, facturas e inventario.",
+        "instalar": "Instalar la aplicación",
+        "instalar_ios": "Para instalarla en el iPhone o el iPad: abre esta página en Safari, pulsa el botón Compartir y elige «Añadir a pantalla de inicio».",
+        "sin_conexion": "Sin conexión. Los cambios no se pueden guardar hasta que vuelva.",
+        "sin_conexion_copia": "Sin conexión. Se muestran los datos guardados el {fecha}.",
+        "conexion_recuperada": "Vuelve a haber conexión.",
+        "actualizar": "Actualizar",
+        "sin_datos_guardados": "Sin conexión, y estos datos no se habían guardado antes en este dispositivo.",
+        "sin_conexion_peticion": "No hay conexión con el servidor. Inténtalo de nuevo cuando vuelva la conexión.",
+        "servidor_copia": "No se ha podido conectar con el servidor. Se muestran los datos guardados el {fecha}.",
+        "respuestas_pendientes": {
+            "uno": "Hay 1 respuesta de asistencia pendiente de enviar.",
+            "otros": "Hay {n} respuestas de asistencia pendientes de enviar."
+        },
+        "respuestas_rechazadas": {
+            "uno": "Una respuesta de asistencia hecha sin conexión no se ha podido guardar:",
+            "otros": "{n} respuestas de asistencia hechas sin conexión no se han podido guardar:"
+        },
+        "compartir": "Compartir",
+        "no_compartido": "No se ha podido compartir.",
+        "ver_mapa": "Ver {lugar} en el mapa"
+    },
+    "avisos": {
+        "menu": "Avisos",
+        "menu_con_avisos": {
+            "uno": "Menú (1 aviso)",
+            "otros": "Menú ({n} avisos)"
+        },
+        "titulo": "Avisos",
+        "ninguno": "No tienes avisos pendientes.",
+        "ir": "Ver",
+        "elegir": "Elegir qué avisos recibo",
+        "fecha": "{fecha} a las {hora}",
+        "documento_circular": "La circular de participación",
+        "documento_ausencia": "La autorización de ausencia",
+        "plazo_abierto": {
+            "titulo": "Responde a «{evento}»",
+            "texto": {
+                "uno": "Falta 1 respuesta de asistencia. Puedes responder hasta el {fecha}.",
+                "otros": "Faltan {n} respuestas de asistencia. Puedes responder hasta el {fecha}."
+            }
+        },
+        "plazo_cierra": {
+            "titulo": "Último día para responder a «{evento}»",
+            "texto": {
+                "uno": "El plazo cierra el {fecha} y falta 1 respuesta de asistencia.",
+                "otros": "El plazo cierra el {fecha} y faltan {n} respuestas de asistencia."
+            }
+        },
+        "falta_circular": {
+            "titulo": "Falta la circular de «{evento}»",
+            "texto": {
+                "uno": "Falta entregar 1 circular firmada. Plazo hasta el {fecha}.",
+                "otros": "Faltan {n} circulares firmadas. Plazo hasta el {fecha}."
+            }
+        },
+        "documento_corregir": {
+            "titulo": "Documento por corregir",
+            "texto": "{documento}: un monitor ha pedido que lo corrijas.",
+            "texto_evento": "{documento} de «{evento}»: un monitor ha pedido que la corrijas."
+        },
+        "evento_sin_respuestas": {
+            "titulo": "«{evento}» cierra las respuestas pronto",
+            "texto": {
+                "uno": "Falta 1 respuesta; el plazo cierra el {fecha}.",
+                "otros": "Faltan {n} respuestas; el plazo cierra el {fecha}."
+            }
+        },
+        "facturas_revisar": {
+            "titulo": "Facturas por revisar",
+            "texto": {
+                "uno": "Hay 1 factura pendiente de revisar.",
+                "otros": "Hay {n} facturas pendientes de revisar."
+            }
+        },
+        "factura_pagada": {
+            "titulo": "Factura pagada",
+            "texto": "Tu factura «{concepto}» de {importe} se ha pagado."
+        },
+        "tipos": {
+            "plazo_abierto": "Se abre el plazo para responder a un evento",
+            "plazo_cierra": "El plazo para responder cierra mañana",
+            "falta_circular": "Falta la circular de un evento cercano",
+            "documento_corregir": "Un monitor pide corregir un documento",
+            "evento_sin_respuestas": "Un evento del que soy responsable cierra las respuestas con familias sin contestar",
+            "facturas_revisar": "Hay facturas nuevas por revisar",
+            "factura_pagada": "Una factura mía se ha pagado"
+        },
+        "preferencias_titulo": "Avisos",
+        "preferencias_explicacion": "Elige qué avisos quieres ver en la aplicación (menú «Avisos») y, si las activas, como notificaciones de este dispositivo.",
+        "sin_tipos": "Con tus permisos no hay avisos que elegir.",
+        "notificaciones_activas": "Las notificaciones están activadas en este dispositivo. Llegan mientras la aplicación está abierta (o en segundo plano).",
+        "notificaciones_inactivas": "Las notificaciones de este dispositivo están desactivadas.",
+        "notificaciones_bloqueadas": "El navegador tiene bloqueadas las notificaciones de esta aplicación. Se pueden permitir desde los ajustes del sitio en el navegador.",
+        "notificaciones_sin_permiso": "No se han activado: el navegador no ha dado permiso.",
+        "notificaciones_no_disponibles": "Este navegador no permite notificaciones. En iPhone y iPad hay que instalar antes la aplicación en la pantalla de inicio.",
+        "activar_notificaciones": "Activar notificaciones en este dispositivo",
+        "desactivar_notificaciones": "Desactivar notificaciones en este dispositivo"
     }
 }
