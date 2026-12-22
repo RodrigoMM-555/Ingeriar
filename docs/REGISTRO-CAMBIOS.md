@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-19 · Reintento de las respuestas pendientes al volver a la aplicación
-- Rama / commit: `feat/E-19-reintento-cola`.
+- Rama / commit: `feat/E-19-reintento-cola`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho: las respuestas de asistencia hechas sin conexión también se envían al volver a la aplicación
   (desbloquear el teléfono, cambiar de pestaña), no solo al abrirla y cuando vuelve la red.
 - Archivos creados o modificados: `public/nucleo/pwa.js` (`vigilarCola`), versión de `pwa.js` en los cuatro HTML,
