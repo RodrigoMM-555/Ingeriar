@@ -382,9 +382,9 @@ class IngeriarGaleria {
             pie.append(mover, borrar);
         }
 
-        const anterior = this.crearBotonVisor("‹", idioma.texto("galeria.foto_anterior"), "visor-anterior");
-        const siguiente = this.crearBotonVisor("›", idioma.texto("galeria.foto_siguiente"), "visor-siguiente");
-        const cerrar = this.crearBotonVisor("×", idioma.texto("galeria.cerrar_visor"), "visor-cerrar");
+        const anterior = this.crearBotonVisor("anterior", idioma.texto("galeria.foto_anterior"), "visor-anterior");
+        const siguiente = this.crearBotonVisor("siguiente", idioma.texto("galeria.foto_siguiente"), "visor-siguiente");
+        const cerrar = this.crearBotonVisor("cerrar", idioma.texto("galeria.cerrar_visor"), "visor-cerrar");
 
         const mostrar = (nuevoIndice) => {
             indice = (nuevoIndice + fotos.length) % fotos.length;
@@ -433,11 +433,12 @@ class IngeriarGaleria {
         cerrar.focus();
     }
 
-    crearBotonVisor(texto, etiqueta, clase) {
+    // E-50: icono es el nombre de nucleo/iconos.js.
+    crearBotonVisor(icono, etiqueta, clase) {
         const boton = document.createElement("button");
         boton.type = "button";
         boton.className = "boton-visor " + clase;
-        boton.textContent = texto;
+        iconos.ponerEn(boton, icono);
         boton.setAttribute("aria-label", etiqueta);
         return boton;
     }

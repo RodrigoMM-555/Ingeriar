@@ -190,19 +190,19 @@ class IngeriarDashboard {
 
         const cabecera = document.createElement("div");
         cabecera.className = "cabecera-asistencias";
-        const crearFlecha = (clave, texto) => {
+        const crearFlecha = (clave, icono) => {
             const boton = document.createElement("button");
             boton.type = "button";
             boton.className = "boton boton-navegacion-calendario no-exportar";
             boton.setAttribute("aria-label", idioma.texto(clave));
             boton.title = idioma.texto(clave);
-            boton.textContent = texto;
+            iconos.ponerEn(boton, icono);
             // Con un solo evento no hay a dónde ir.
             boton.hidden = eventos.length === 1;
             return boton;
         };
-        const anterior = crearFlecha("dashboard.evento_anterior", "‹");
-        const siguiente = crearFlecha("dashboard.evento_siguiente", "›");
+        const anterior = crearFlecha("dashboard.evento_anterior", "anterior");
+        const siguiente = crearFlecha("dashboard.evento_siguiente", "siguiente");
         const titulo = document.createElement("h3");
         cabecera.append(anterior, titulo, siguiente);
         const grafica = document.createElement("div");

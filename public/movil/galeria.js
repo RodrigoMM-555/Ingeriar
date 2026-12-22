@@ -190,7 +190,7 @@ class IngeriarMovilGaleria {
         const barra = this.movil.crear("div", "barra-visor-movil");
         const posicion = this.movil.crear("span", "posicion-visor-movil");
         posicion.setAttribute("aria-live", "polite");
-        const cerrar = this.movil.crear("button", "boton-visor-movil", "×");
+        const cerrar = iconos.ponerEn(this.movil.crear("button", "boton-visor-movil"), "cerrar");
         cerrar.type = "button";
         cerrar.setAttribute("aria-label", idioma.texto("galeria.cerrar_visor"));
         barra.append(posicion, cerrar);
@@ -199,10 +199,10 @@ class IngeriarMovilGaleria {
         const imagen = document.createElement("img");
         imagen.className = "imagen-visor-movil";
         imagen.draggable = false;
-        const anterior = this.movil.crear("button", "boton-visor-movil paso-visor-movil paso-anterior", "‹");
+        const anterior = iconos.ponerEn(this.movil.crear("button", "boton-visor-movil paso-visor-movil paso-anterior"), "anterior");
         anterior.type = "button";
         anterior.setAttribute("aria-label", idioma.texto("galeria.foto_anterior"));
-        const siguiente = this.movil.crear("button", "boton-visor-movil paso-visor-movil paso-siguiente", "›");
+        const siguiente = iconos.ponerEn(this.movil.crear("button", "boton-visor-movil paso-visor-movil paso-siguiente"), "siguiente");
         siguiente.type = "button";
         siguiente.setAttribute("aria-label", idioma.texto("galeria.foto_siguiente"));
         marco.append(anterior, imagen, siguiente);

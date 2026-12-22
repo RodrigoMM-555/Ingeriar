@@ -130,7 +130,7 @@ class IngeriarMovil {
         const atras = document.createElement("button");
         atras.type = "button";
         atras.className = "boton-atras-movil";
-        atras.textContent = "‹";
+        iconos.ponerEn(atras, "anterior");
         atras.setAttribute("aria-label", idioma.texto("movil.atras"));
         atras.title = idioma.texto("movil.atras");
         atras.addEventListener("click", () => window.history.back());
@@ -192,29 +192,29 @@ class IngeriarMovil {
         const familia = this.esFamilia();
         const vista = (clave) => () => this.enlaceVista(clave)?.click();
         this.pestanas = [
-            {clave: "inicio", texto: "movil.inicio", icono: "⌂", pintar: (zona) => this.inicio?.pintar(zona)},
+            {clave: "inicio", texto: "movil.inicio", icono: "inicio", pintar: (zona) => this.inicio?.pintar(zona)},
             {
                 clave: "agenda",
                 texto: "movil.agenda",
-                icono: "▦",
+                icono: "calendario",
                 enlace: "calendario",
                 pintar: this.agenda ? (zona) => this.agenda.pintarAgenda(zona) : vista("calendario")
             },
             {
                 clave: "educandos",
                 texto: familia ? "movil.mis_educandos" : "movil.educandos",
-                icono: "☺",
+                icono: "educandos",
                 enlace: "educandos",
                 pintar: this.educandos ? (zona) => this.educandos.pintarLista(zona) : vista("educandos")
             },
             {
                 clave: "galeria",
                 texto: "movil.galeria",
-                icono: "▣",
+                icono: "galeria",
                 enlace: "galeria",
                 pintar: this.galeria ? (zona) => this.galeria.pintarAlbumes(zona) : vista("galeria")
             },
-            {clave: "mas", texto: "movil.mas", icono: "☰", pintar: (zona) => this.pintarMas(zona)}
+            {clave: "mas", texto: "movil.mas", icono: "mas", pintar: (zona) => this.pintarMas(zona)}
         ].filter((pestana) => !pestana.enlace || this.enlaceVista(pestana.enlace));
         // «Más» solo tiene las vistas que dependen del cargo; sin ninguna (el tutor), no sale.
         if (!this.otrasVistas().length) {
@@ -233,7 +233,7 @@ class IngeriarMovil {
             const icono = document.createElement("span");
             icono.className = "icono-pestana";
             icono.setAttribute("aria-hidden", "true");
-            icono.textContent = pestana.icono;
+            icono.appendChild(iconos.crear(pestana.icono));
             const texto = document.createElement("span");
             texto.textContent = idioma.texto(pestana.texto);
             boton.append(icono, texto);
@@ -396,7 +396,8 @@ class IngeriarMovil {
         if (detalle) {
             textos.appendChild(this.crear("span", "detalle-fila-movil", detalle));
         }
-        const flecha = this.crear("span", "flecha-fila-movil", "›");
+        const flecha = this.crear("span", "flecha-fila-movil");
+        flecha.appendChild(iconos.crear("siguiente"));
         flecha.setAttribute("aria-hidden", "true");
         boton.append(textos, flecha);
         boton.addEventListener("click", alPulsar);

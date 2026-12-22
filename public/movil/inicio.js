@@ -151,7 +151,8 @@ class IngeriarMovilInicio {
                 this.movil.crear("strong", null, datos.evento.nombre),
                 this.movil.crear("span", "detalle-fila-movil", this.movil.fechaEvento(datos.evento))
             );
-            const flecha = this.movil.crear("span", "flecha-fila-movil", "›");
+            const flecha = this.movil.crear("span", "flecha-fila-movil");
+            flecha.appendChild(iconos.crear("siguiente"));
             flecha.setAttribute("aria-hidden", "true");
             cabecera.append(textos, flecha);
             const resumen = this.movil.crear("span", "detalle-fila-movil cifras-asistencia-inicio", [

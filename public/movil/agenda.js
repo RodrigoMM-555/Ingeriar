@@ -101,9 +101,9 @@ class IngeriarMovilAgenda {
             zona.replaceChildren();
             this.pintarMes(zona);
         };
-        const anterior = this.movil.boton("‹", "boton-cancelar boton-mes-movil", () => cambiarMes(-1));
+        const anterior = iconos.ponerEn(this.movil.boton("", "boton-cancelar boton-mes-movil", () => cambiarMes(-1)), "anterior");
         anterior.setAttribute("aria-label", idioma.texto("movil.mes_anterior"));
-        const siguiente = this.movil.boton("›", "boton-cancelar boton-mes-movil", () => cambiarMes(1));
+        const siguiente = iconos.ponerEn(this.movil.boton("", "boton-cancelar boton-mes-movil", () => cambiarMes(1)), "siguiente");
         siguiente.setAttribute("aria-label", idioma.texto("movil.mes_siguiente"));
         const nombreMes = this.movil.crear("h2", "nombre-mes-movil",
             idioma.fecha(this.mes, {month: "long", year: "numeric"}));

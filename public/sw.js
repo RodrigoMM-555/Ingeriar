@@ -13,7 +13,7 @@
 // volver a la pantalla de acceso (login.js), que es por donde se pasa al salir de la sesión o
 // cuando caduca.
 
-const VERSION = "20261222o";
+const VERSION = "20261222p";
 const CACHE_ARMAZON = "ingeriar-armazon-" + VERSION;
 const CACHE_DATOS = "ingeriar-datos";
 const PAGINAS = ["index.html", "login.html", "contrasena.html", "privacidad.html"];

@@ -148,13 +148,13 @@ class IngeriarCalendario {
 
         const cabecera = document.createElement("div");
         cabecera.className = "cabecera-calendario";
-        const anterior = this.crearBoton(idioma.texto("calendario.mes_anterior"), "‹");
+        const anterior = this.crearBoton(idioma.texto("calendario.mes_anterior"), "anterior");
         const titulo = document.createElement("h2");
         titulo.textContent = idioma.fecha(this.fechaActual, {
             month: "long",
             year: "numeric"
         });
-        const siguiente = this.crearBoton(idioma.texto("calendario.mes_siguiente"), "›");
+        const siguiente = this.crearBoton(idioma.texto("calendario.mes_siguiente"), "siguiente");
         cabecera.append(anterior, titulo, siguiente);
 
         const grid = this.crearRejillaMes(this.fechaActual);
@@ -329,12 +329,13 @@ class IngeriarCalendario {
         return grid;
     }
 
-    crearBoton(etiqueta, texto) {
+    // E-50: icono es «anterior» o «siguiente» (nucleo/iconos.js).
+    crearBoton(etiqueta, icono) {
         const boton = document.createElement("button");
         boton.type = "button";
         boton.className = "boton boton-navegacion-calendario";
         boton.setAttribute("aria-label", etiqueta);
-        boton.textContent = texto;
+        iconos.ponerEn(boton, icono);
         return boton;
     }
 

@@ -15,6 +15,49 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-50 parte 1 · Base visual «Ahora + Scout»
+- Rama / commit: `feat/E-50-base-visual`.
+- Qué se ha hecho:
+  - Plan visual: lienzo de diseño con 27 propuestas en cuatro rondas (plano, degradado, cristal, bento, brutalista,
+    Material 3, web 2.0, Bootstrap, scout, cuaderno y mezclas). El usuario eligió la 15, «Ahora + Scout»: el estilo de
+    ahora con detalles scout.
+  - Letra Nunito Sans servida por la propia aplicación, con títulos en peso 900.
+  - Iconos SVG propios en lugar de caracteres: menú lateral (en una insignia redonda), pestañas del móvil, botón del
+    menú del usuario, × de las ventanas y flechas del calendario, del dashboard, de la agenda del móvil, del visor de
+    la galería y de las filas del móvil.
+  - Tarjetas del inicio blancas, con sombra y franja de color a la izquierda; botones en pastilla con letra gruesa (los
+    mismos colores); campos con borde de 2 px y esquinas de 12 px.
+  - Pañoleta en franjas rectas de 24 px, sin separación entre colores, en la cabecera y arriba de cada ventana.
+- Archivos creados o modificados:
+  - Nuevos: `public/fuentes/NunitoSans.woff2`, `public/fuentes/OFL-NunitoSans.txt` (licencia) y
+    `public/nucleo/iconos.js`.
+  - `public/estilo.css`: `@font-face`, radios `--radio-campo` y `--radio-tarjeta`, menú, insignias, tarjetas, botones,
+    campos, franja de las ventanas y sección «ICONOS (E-50)».
+  - `public/nucleo/configuracion.js`: `franjasPanoleta()` a 90° y 24 px.
+  - `public/codigo.js`: insignias del menú en `ordenarMenu()`.
+  - `public/nucleo/calendario.js`, `dashboard.js`, `galeria.js`, `public/movil/movil.js`, `inicio.js`, `agenda.js`,
+    `galeria.js`: los botones de flecha y cierre usan `iconos.ponerEn()`.
+  - `public/index.html` (iconos de ☰ y ×, script `iconos.js`), `public/album.html` (script `iconos.js`), versiones en
+    los HTML y en `public/sw.js`.
+  - Documentación: `noteas.md` (§14, §16 y §21), `docs/PLAN-PRUEBAS.md` (MAN-159 a MAN-162) y `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - La letra va en `public/fuentes/` y no en un servicio externo: la aplicación no pide nada a terceros (privacidad) y
+    funciona sin conexión con el service worker. Un solo archivo variable de 31 KB con todos los pesos y los caracteres
+    latinos. Licencia SIL OFL, que permite incluirla. Antes se pedía Ubuntu, que nunca se cargaba: solo se veía en
+    equipos con Ubuntu instalado.
+  - Iconos dibujados en SVG por la aplicación (sin librería de iconos): los caracteres ⌂ ▦ ☺ ▣ ☰ ‹ › × se veían distintos
+    en cada sistema. Toman el color del texto (`currentColor`) y llevan `aria-hidden`, porque cada botón ya tenía su
+    `aria-label`. El SVG no tiene texto, así que el código que lee `textContent` de los enlaces del menú no cambia.
+  - Pañoleta: franjas rectas y sin blanco entre los colores, por decisión del usuario.
+  - Colores de las franjas de las tarjetas: amarillo, azul y verde fijos y el cuarto, el del grupo.
+- Requisitos que cubre (RF/RNF): RNF-06 (interfaz y accesibilidad) y el módulo de Desarrollo de interfaces.
+- Cómo probarlo (pasos): MAN-159 a MAN-162. Comprobado con la auditoría de E-27 (72 vistas; los mismos avisos que al
+  cerrar E-27, todos falsos positivos ya revisados) y `pruebas.php` (300 de 300).
+- Impacto en la memoria (apartados que habría que revisar): diseño de la interfaz (tipografía, iconos, colores y
+  componentes); capturas de pantalla.
+- Pendiente o problemas: parte 2 (pantallas una a una y los caracteres que quedan: ↑ ↓ ▸ ↕, × del inventario y del
+  instalador, › de las migas) y parte 3 (animaciones).
+
 ## 2026-12-22 · E-27 · Revisión de la accesibilidad vista por vista
 - Rama / commit: `feat/E-27-revision-vistas`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

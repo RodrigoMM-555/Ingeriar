@@ -203,13 +203,14 @@ class IngeriarConfiguracion {
         });
     }
 
-    // E-34: «repeating-linear-gradient» a 45° que intercala los colores en franjas iguales.
+    // E-34: «repeating-linear-gradient» que intercala los colores en franjas iguales.
+    // E-50: franjas rectas (90°) y más anchas, sin separación entre colores.
     franjasPanoleta(colores) {
         const lista = Array.isArray(colores) && colores.length ? colores : ["#d32f2f", "#bbdefb"];
-        const ancho = 10;
+        const ancho = 24;
         const tramos = lista.map((color, indice) =>
             color + " " + (indice * ancho) + "px " + ((indice + 1) * ancho) + "px");
-        return "repeating-linear-gradient(135deg, " + tramos.join(", ") + ")";
+        return "repeating-linear-gradient(90deg, " + tramos.join(", ") + ")";
     }
 
     // E-34: lista editable de colores (pañoleta). Devuelve el contenedor con valor() para

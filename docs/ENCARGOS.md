@@ -1289,7 +1289,15 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   toque.
 - Aceptación: plan visual con capturas de antes y después, aprobado por el usuario antes de programarlo; mismas
   comprobaciones de 360 px, 40 px pulsables, teclado y modo oscuro que en E-25 y E-48.
-- Estado: pendiente (al final, después de las funcionalidades).
+- Plan visual (2026-12-22): lienzo de diseño con 27 propuestas en cuatro rondas. El usuario eligió la 15, «Ahora +
+  Scout», y lo divide en tres partes: 1) base visual (letra, iconos, menú, tarjetas, botones, campos y pañoleta);
+  2) pantallas (dashboard, calendario, facturas, formularios y móvil, y los caracteres que quedan: ↑ ↓ ▸ ↕, × del
+  inventario y del instalador, › de las migas); 3) animaciones con «reducir movimiento».
+- Parte 1 hecha (2026-12-22, rama `feat/E-50-base-visual`): Nunito Sans propia, `nucleo/iconos.js`, menú con
+  insignias, tarjetas con franja de color, botones en pastilla, campos de 2 px y pañoleta en franjas rectas de 24 px
+  sin separación (decisión del usuario), también arriba de las ventanas. Auditoría de 72 vistas igual que al cerrar
+  E-27 y 300 de 300 pruebas.
+- Estado: parte 1 hecha, en revisión; partes 2 y 3 pendientes.
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
