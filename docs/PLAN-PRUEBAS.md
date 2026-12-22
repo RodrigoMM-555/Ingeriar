@@ -311,6 +311,15 @@ se cambió por `iconv_strlen()`. El *service worker*, la cola sin conexión, el 
 pantalla de avisos se probaron además en Chromium sin interfaz por el protocolo de depuración, apagando el servidor
 para simular la falta de conexión.
 
+Comprobación de E-49 (escala de diseño, 2026-12-22), en Chromium sin interfaz contra la base de pruebas. Se volcó el
+estilo calculado de todos los elementos, con sus `::before` y `::after` y 42 propiedades (letra, colores, bordes, radios,
+sombras, espacios, tamaños y transiciones). Se hizo en 66 vistas: escritorio a 1280 px (acceso, política, todas las vistas
+del administrador, el formulario de usuario, Configuración, monitor y tutor) y móvil a 360 px (todas las pestañas del tutor
+y del administrador, Configuración y acceso), en claro y en oscuro.
+- Antes y después: 0 diferencias y las 62 capturas iguales píxel a píxel. Dos pasadas antes del cambio también daban 0
+  diferencias, así que la comparación es estable.
+- Al cambiar `--espacio-2` y `--letra-m` solo durante la prueba, cambiaron las 38 vistas de escritorio y las 28 del móvil.
+
 Resultado: 276 de 276 superadas el 2026-12-22 con COM-01 a COM-05 (cargo comité, E-42), a la primera, contra una base
 de pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-cargo-comite.sql` aplicada dos veces. La
 migración se probó además sobre el esquema anterior a E-42, con un tutor con tesorería y un permiso añadido a mano al

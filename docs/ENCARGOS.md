@@ -1235,7 +1235,12 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - hacer común la variable del móvil y explicar la escala en `noteas.md`.
 - Aceptación: no cambia nada visible. Las capturas de escritorio a 1280 px y del móvil a 360 px, en claro y en oscuro,
   salen iguales que antes. Cambiar un valor de la escala se nota en las dos versiones.
-- Estado: pendiente. Va antes de E-50.
+- Decisiones (2026-12-22, aprobadas por el usuario): nombres `--letra-*` por tallas y `--espacio-*` en pasos de 4 px con
+  medios pasos. Solo se sustituye un valor si coincide exactamente con un paso; los que no encajan se quedan escritos a
+  mano (lista en `noteas.md` §16) y se revisan en E-50, porque redondearlos sería un cambio visible.
+  `--texto-suave-movil` pasa a ser `--color-texto-suave`, en `:root`; el escritorio sigue con `--color_secundario`
+  hasta E-50.
+- Estado: hecho (rama `feat/E-49-escala-diseno`, 2026-12-22), pendiente de revisión y fusión. Va antes de E-50.
 
 ## E-50 · Mejora visual completa y animaciones
 - Requisitos: RNF-06 y el módulo de Desarrollo de interfaces. Pedido por el usuario el 2026-12-22. Se hace al final,

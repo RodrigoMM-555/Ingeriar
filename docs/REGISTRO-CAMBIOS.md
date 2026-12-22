@@ -15,6 +15,38 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-49 · Escala de diseño común en `estilo.css`
+- Rama / commit: `feat/E-49-escala-diseno`, pendiente de revisión y fusión.
+- Qué se ha hecho:
+  - Escala de diseño con nombres al final de `:root`, común a la web y al móvil: letra, espacios, radios, sombras,
+    alturas, dos colores que faltaban y duraciones.
+  - Unos 830 valores escritos a mano en `estilo.css` pasan a usar la escala: 124 tamaños de letra, 562 espacios, 44
+    radios, 32 alturas, 4 sombras, 17 duraciones y 45 colores.
+  - `--texto-suave-movil` pasa a ser `--color-texto-suave`, definida en `:root` y en el modo oscuro.
+  - No cambia nada visible.
+- Archivos creados o modificados: `public/estilo.css`, los cinco HTML (versión de `estilo.css`), `public/sw.js`
+  (versión de la caché), `noteas.md` (§16: la escala y sus excepciones), `docs/ENCARGOS.md`, `docs/PLAN-PRUEBAS.md`.
+- Decisiones técnicas y motivo:
+  - Nombres aprobados por el usuario: `--letra-*` por tallas (de `2xs` a `8xl`) y `--espacio-*` en pasos de 4 px con
+    medios pasos (`--espacio-2` = 8 px, `--espacio-1-5` = 6 px).
+  - Solo se sustituye un valor si coincide exactamente con un paso de la escala. Los que no encajan (19 px de letra; 3, 5,
+    7, 9, 22 o 25 px de espacio; radios de 3, 5 y 7 px; 54 colores sueltos) se quedan escritos a mano y listados en
+    `noteas.md`. Redondearlos ya es un cambio visible, y eso le toca a E-50.
+  - La sustitución la hizo un script que no toca los comentarios ni las variables y solo cambia propiedades conocidas.
+  - El escritorio sigue usando `--color_secundario` para el texto secundario: pasarlo a `--color-texto-suave`
+    cambiaría el modo oscuro, y queda para E-50.
+- Requisitos que cubre (RF/RNF): RNF-05 (mantenimiento) y RNF-06.
+- Cómo probarlo (pasos):
+  1. Recargar la aplicación en el escritorio y en el móvil: todo se ve igual.
+  2. Cambiar, por ejemplo, `--espacio-2` en `:root`: se nota en las dos versiones.
+  3. Se comprobó en Chromium con 66 vistas (escritorio a 1280 px y móvil a 360 px, claro y oscuro): el estilo calculado de
+     todos los elementos y las capturas salen iguales antes y después; con un paso cambiado solo para la prueba, cambian
+     todas.
+  4. `pruebas.php`: 276 de 276.
+- Impacto en la memoria (apartados que habría que revisar): módulo Desarrollo de interfaces (variables CSS y escala de
+  diseño) y el apartado de mantenimiento (RNF-05).
+- Pendiente o problemas: los valores fuera de la escala se revisan en E-50.
+
 ## 2026-12-22 · E-42 · Cargo básico «comité»
 - Rama / commit: `feat/E-42-cargo-comite`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

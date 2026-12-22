@@ -876,6 +876,31 @@ Clases comunes: `.vista` (y `.vista-tabla`, `.vista-dashboard`…), `.vista-supe
 (`boton-crear`, `boton-editar`, `boton-borrar`, `boton-cancelar`, `boton-descargar`,
 `boton-mini`), `.fila-seccion-<código>` (color de fondo de cada sección).
 
+**Escala de diseño (E-49)**, al final de `:root`, común a la web y al móvil. Cambiar un paso
+se nota en las dos versiones. Al escribir CSS nuevo se usa la escala, no valores a mano:
+
+| Grupo | Variables |
+|---|---|
+| Letra | `--letra-2xs` 10 · `-xs` 11 · `-s` 12 · `-m` 13 · `-base` 14 · `-l` 15 · `-xl` 16 · `-2xl` 17 · `-3xl` 18 · `-4xl` 20 · `-5xl` 22 · `-6xl` 24 · `-7xl` 26 · `-8xl` 30 px |
+| Espacios (`gap`, `padding`, `margin`) | Pasos de 4 px: `--espacio-1` 4 · `-2` 8 · `-3` 12 · `-4` 16 · `-5` 20 · `-6` 24; medios pasos `-0-5` 2 · `-1-5` 6 · `-2-5` 10 · `-3-5` 14 · `-4-5` 18 px |
+| Radios | `--radio-xs` 4 · `--radio-s` 6 · `--radio-m` 8 · `--radio` 10 (cajas) · `--radio-pastilla` 999 px |
+| Sombras | `--sombra` (cajas; cambia en modo oscuro), `--sombra-elevada`, `--sombra-ventana` |
+| Alturas | `--altura-icono` 34 · `--altura-tactil-minima` 40 · `--altura-tactil` 44 · `--altura-fila-movil` 48 · `--altura-barra` 58 px (cabeceras de las vistas y pestañas del móvil) |
+| Colores | `--color-sobre-color` (texto blanco sobre fondo de color), `--color-aviso-oscuro` (`#d97706`), `--color-texto-suave` (texto secundario; claro en modo oscuro; hoy solo lo usa el móvil) |
+| Duraciones | `--duracion-rapida` .15 s · `--duracion` .2 s |
+
+Se quedan escritos a mano los valores que no encajan, porque redondearlos cambiaría lo que se
+ve; se revisan en E-50:
+- letra de 19 px y los tamaños en `pt` y `em` de la impresión;
+- espacios de 1, 3, 5, 7, 9, 11, 13, 15, 17, 22, 25, 26, 28, 30, 40, 48 y 60 px, y los negativos;
+- radios de 3, 5 y 7 px, y `50 %` (círculos);
+- alturas fijas de logos, avatares, muestras de color y gráficas;
+- 54 colores sueltos (78 usos), casi todos usados una o dos veces.
+
+Se comprobó que no cambia nada visible: el estilo calculado de todos los elementos de 66 vistas
+(escritorio a 1280 px y móvil a 360 px, claro y oscuro) y sus capturas salen iguales antes y
+después.
+
 Criterios acordados con el usuario:
 
 - **Filas alineadas**: en cualquier lista de filas con controles, todas usan la misma
@@ -905,7 +930,7 @@ Criterios acordados con el usuario:
   `estilo.css`). Filas pulsables de al menos 56 px con la misma rejilla (textos y flecha),
   botones de 44 a 48 px, botones de opción con `aria-pressed` (Lista/Mes, secciones en rejilla
   de columnas iguales), tarjetas para los educandos y visor negro a pantalla completa. Los
-  textos secundarios usan `--texto-suave-movil`, claro en modo oscuro. Cada sección conserva su
+  textos secundarios usan `--color-texto-suave` (E-49; antes `--texto-suave-movil`), claro en modo oscuro. Cada sección conserva su
   color (franja, etiqueta con fondo `color-mix` y botones), tomado de `data-secciones`. Las
   pestañas alinean el icono desde arriba en una caja de 24 px. El inventario (E-51) no usa tablas
   ni el plano: filas por nivel y tarjetas por ubicación, sin desplazamiento lateral. Las pantallas se eligen
@@ -1050,6 +1075,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-49 escala de diseño)
+
+- Escala común en `:root` (letra, espacios, radios, sombras, alturas, colores que faltaban y duraciones) y unos 830
+  valores de `estilo.css` sustituidos por ella, en la web y en el móvil. `--texto-suave-movil` pasa a ser
+  `--color-texto-suave`. No cambia nada visible: estilo calculado y capturas de 66 vistas iguales antes y después.
 
 ### 2026-12-22 (E-42 cargo básico «comité»)
 
