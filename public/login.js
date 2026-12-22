@@ -1,3 +1,6 @@
+// E-19: al llegar aquí (salida, sesión caducada) se borran los datos guardados sin conexión.
+pwa.borrarDatos();
+
 // E-36: textos de la pantalla de acceso. El aviso de sesión caducada espera a los textos.
 idioma.cargar().catch(() => {}).then(() => {
     // Vuelta desde la aplicación tras cerrar la sesión por inactividad (E-18) o porque la

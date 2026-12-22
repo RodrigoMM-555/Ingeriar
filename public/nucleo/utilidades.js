@@ -237,10 +237,27 @@ class IngeriarUtilidades {
         });
     }
 
+    // E-19: fetch solo falla sin respuesta (sin conexión o servidor caído): en lugar del mensaje
+    // del navegador («Failed to fetch»), uno propio.
+    pedir(url, opciones) {
+        return fetch(url, opciones).catch(() => {
+            throw new Error(idioma.texto("pwa.sin_conexion_peticion"));
+        });
+    }
+
     obtenerJson(url) {
-        return fetch(url).then((respuesta) => {
+        return this.pedir(url).then((respuesta) => {
             return respuesta.json().catch(() => ({})).then((datos) => {
                 this.comprobarSesion(respuesta, datos);
+                // E-19: sin conexión, el service worker da la última copia guardada (con su hora)
+                // o un 503 con «sin_conexion» si nunca se guardó.
+                const copia = respuesta.headers.get("X-Ingeriar-Copia");
+                if (copia && typeof pwa !== "undefined") {
+                    pwa.marcarCopia(copia);
+                }
+                if (respuesta.status === 503 && datos.sin_conexion) {
+                    throw new Error(idioma.texto("pwa.sin_datos_guardados"));
+                }
                 if (!respuesta.ok) {
                     throw new Error(
                         datos.error || idioma.texto("comun.error_obtener")
@@ -252,7 +269,7 @@ class IngeriarUtilidades {
     }
 
     enviarFormulario(url, datos) {
-        return fetch(url, {
+        return this.pedir(url, {
             method: "POST",
             body: datos
         }).then((respuesta) => {
@@ -271,7 +288,7 @@ class IngeriarUtilidades {
     // Envía un archivo a una ruta que responde los errores en texto, no en JSON
     // (api/archivo.php: circulares y, desde E-21, autorizaciones de ausencia).
     enviarArchivo(url, datos) {
-        return fetch(url, {method: "POST", body: datos}).then((respuesta) => respuesta.ok
+        return this.pedir(url, {method: "POST", body: datos}).then((respuesta) => respuesta.ok
             ? respuesta.json()
             : respuesta.text().then((mensaje) => {
                 throw new Error(mensaje || idioma.texto("comun.error_entregar"));
@@ -279,7 +296,7 @@ class IngeriarUtilidades {
     }
 
     enviarJson(url, datos) {
-        return fetch(url, {
+        return this.pedir(url, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(datos)

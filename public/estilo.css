@@ -4500,6 +4500,47 @@ tr.fila-baja td{
 }
 
 
+/* ==================== APLICACIÓN INSTALABLE (E-19) ==================== */
+
+/* El display:block de los botones del menú taparía el atributo hidden */
+.menu-usuario .opcion-instalar[hidden]{
+    display:none;
+}
+
+/* Aviso de conexión: arriba y centrado, por encima de la barra del móvil */
+.aviso-conexion{
+    position:fixed;
+    top:calc(10px + env(safe-area-inset-top, 0px));
+    left:50%;
+    z-index:200;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    max-width:calc(100vw - 20px);
+    padding:8px 14px;
+    border-radius:var(--radio);
+    color:#fff;
+    background:var(--color-info);
+    box-shadow:var(--sombra);
+    font-size:14px;
+    transform:translateX(-50%);
+}
+
+.aviso-conexion.sin-conexion{
+    color:var(--color-texto-aviso);
+    background:var(--color-aviso);
+}
+
+.aviso-conexion[hidden]{
+    display:none;
+}
+
+.aviso-conexion .boton{
+    flex:0 0 auto;
+    padding:4px 10px;
+}
+
+
 /* ==================== RESPONSIVE ==================== */
 
 @media(max-width:900px){

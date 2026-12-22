@@ -1462,5 +1462,17 @@
         "plantilla_sin_marcas": "Plantilla: se edita, pero no se marca. Úsala para una salida para ir marcando lo que se coge.",
         "imprimir": "Imprimir o guardar en PDF",
         "ayuda_desmarcar": "Toca otra vez el día para ver todo el mes."
+    },
+    "pwa": {
+        "descripcion": "Gestión interna del grupo scout: agenda, asistencia, documentos, facturas e inventario.",
+        "instalar": "Instalar la aplicación",
+        "instalar_ios": "Para instalarla en el iPhone o el iPad: abre esta página en Safari, pulsa el botón Compartir y elige «Añadir a pantalla de inicio».",
+        "sin_conexion": "Sin conexión. Los cambios no se pueden guardar hasta que vuelva.",
+        "sin_conexion_copia": "Sin conexión. Se muestran los datos guardados el {fecha}.",
+        "conexion_recuperada": "Vuelve a haber conexión.",
+        "actualizar": "Actualizar",
+        "sin_datos_guardados": "Sin conexión, y estos datos no se habían guardado antes en este dispositivo.",
+        "sin_conexion_peticion": "No hay conexión con el servidor. Inténtalo de nuevo cuando vuelva la conexión.",
+        "servidor_copia": "No se ha podido conectar con el servidor. Se muestran los datos guardados el {fecha}."
     }
 }

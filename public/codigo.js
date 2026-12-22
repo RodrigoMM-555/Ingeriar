@@ -453,6 +453,7 @@ function iniciarAplicacion() {
             crearRedimensionable(document.querySelector("#entidades"));
             // E-52: todos tienen «Mis preferencias»; los apartados del grupo exigen su permiso.
             configuracion.crearBoton();
+            pwa.crearBotonInstalar("#menu-usuario");
             prepararCambioInterfaz();
         })
         .catch(() => {
