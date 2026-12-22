@@ -13,7 +13,7 @@
 //               circular a corregir, ficha a corregir, fichas por revisar y una ausencia
 //   Usuario 5   tutor con una hija de 18 años en Rutas, todo entregado y correcto
 //   Usuario 6   tutor con un hijo dado de baja hace meses y otro hace 6 años (datos vencidos)
-//   Usuario 7   tutor con tesorería
+//   Usuario 7   comité con tesorería
 //   Usuario 8   monitor con facturas, para borrarlo y ver «(usuario borrado)»
 //   Usuarios 9 a 14    monitores
 //   Usuarios 15 a 30   familias con uno o dos hijos repartidos por las secciones
@@ -170,7 +170,7 @@ $familias = [
     4 => [['tutor'], [[6, null], [8, null], [11, null], [14, null]]],
     5 => [['tutor'], [[18, null]]],
     6 => [['tutor'], [[8, '-5 months'], [14, '-6 years']]],
-    7 => [['tutor', 'tesoreria'], [[10, null]]],
+    7 => [['comite', 'tesoreria'], [[10, null]]],
 ];
 $edadesRelleno = [[5], [7, 12], [9], [10, 15], [13], [16], [6, 11], [8], [12], [14, 17], [5, 9], [15], [19], [7], [11, 13], [16, 6]];
 foreach ($edadesRelleno as $indice => $edades) {
@@ -602,5 +602,5 @@ array_map('unlink', glob($carpetaTemporal . '/*'));
 rmdir($carpetaTemporal);
 echo "\nHecho. Cuentas usuarioN" . DOMINIO_EJEMPLO . " con la contraseña demo-N:\n"
     . "  1 administrador · 2 monitor · 3 monitor y tesorería · 4 tutor con hijos en todas las secciones menos Rutas\n"
-    . "  5 tutor con una hija de 18 años, todo en orden · 6 tutor con dos hijos dados de baja · 7 tutor y tesorería\n"
+    . "  5 tutor con una hija de 18 años, todo en orden · 6 tutor con dos hijos dados de baja · 7 comité y tesorería\n"
     . "  8 monitor con facturas (para borrarlo) · 9-14 monitores · 15-30 familias\n";

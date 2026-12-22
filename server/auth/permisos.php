@@ -170,7 +170,9 @@ function usuariosQueGestionanRoles(PDO $db): int
 }
 
 // Comprueba la lista de cargos de un usuario: deben existir y estar activos, y debe
-// haber exactamente un cargo básico. Devuelve el mensaje de error o null.
+// haber exactamente un cargo básico. E-42: el tutor (el usuario normal) no puede tener
+// cargos adicionales; las familias con un cargo del grupo usan el básico «comité».
+// Devuelve el mensaje de error o null.
 function validarRolesUsuario(PDO $db, array $codigos): ?string
 {
     $codigos = array_values(array_unique(array_map('strval', $codigos)));
@@ -187,6 +189,9 @@ function validarRolesUsuario(PDO $db, array $codigos): ?string
     $basicos = count(array_filter($encontrados, fn($basico) => (bool) $basico));
     if ($basicos !== 1) {
         return texto('errores.cargos.un_basico');
+    }
+    if (isset($encontrados['tutor']) && count($encontrados) > 1) {
+        return texto('errores.cargos.tutor_sin_adicionales');
     }
     return null;
 }

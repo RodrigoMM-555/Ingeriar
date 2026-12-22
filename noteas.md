@@ -356,8 +356,10 @@ Control de acceso basado en roles (E-13):
 usuarios ─< usuarios_roles >─ roles ─< roles_permisos >─ permisos
 ```
 
-- **Cargo básico** (`roles.basico = 1`): administrador, monitor (`scouter`) o tutor. Todo
-  usuario tiene exactamente uno (`validarRolesUsuario`).
+- **Cargo básico** (`roles.basico = 1`): administrador, monitor (`scouter`), tutor o comité
+  (`comite`, E-42). Todo usuario tiene exactamente uno (`validarRolesUsuario`). Comité son las
+  familias del comité del grupo: empieza con los mismos permisos que el tutor y, a diferencia de
+  él, puede sumar cargos adicionales. **Un tutor no puede tener cargos adicionales** (400).
 - **Cargos adicionales**: tesorería y los que cree el administrador. Se suman al básico.
 - **Permisos de un usuario** = unión de los permisos de sus cargos activos
   (`cargarPermisosUsuario`). `tienePermiso()`, `tieneAlgunPermiso()` y `exigirPermiso()`
@@ -373,7 +375,7 @@ usuarios ─< usuarios_roles >─ roles ─< roles_permisos >─ permisos
   no se desactivan y se rechaza cualquier cambio que deje a nadie con `roles.gestionar`
   (`usuariosQueGestionanRoles`).
 
-| Permiso | Para qué sirve | Admin | Monitor | Tutor | Tesorería |
+| Permiso | Para qué sirve | Admin | Monitor | Tutor y comité | Tesorería |
 |---|---|:-:|:-:|:-:|:-:|
 | `usuarios.ver` | Ver los posibles responsables, sin contacto (E-32) | ✓ | ✓ | | |
 | `usuarios.gestionar` | Crear, editar y borrar usuarios y asignar cargos | ✓ | | | |
@@ -939,7 +941,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
 `2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38),
-`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36) y, cuando todo funcione,
+`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -1022,7 +1024,7 @@ Las cuentas de `reiniciar-ejemplo.php` son `usuarioN@ingeriar.test` con la contr
 | 4 | Tutor con hijos en Colonia, Manada, Tropa y Posta: un evento sin contestar (Manada), una circular «a corregir» (Tropa), documentación sin entregar (Posta), una ficha «a corregir», fichas sin revisar y un permiso de imagen denegado. |
 | 5 | Tutor con una hija de 18 años (Rutas): todo contestado, entregado y revisado. |
 | 6 | Tutor con dos hijos dados de baja (uno hace 6 años, en «Datos vencidos»). |
-| 7 | Tutor con tesorería (un hijo que no va a la acampada). |
+| 7 | Comité con tesorería (E-42; un hijo que no va a la acampada). |
 | 8 | Monitor con facturas, para probar a borrarlo (sus facturas se quedan con «(usuario borrado)»). |
 | 9-14 / 15-30 | Monitores y familias de relleno con respuestas al azar. |
 
@@ -1048,6 +1050,13 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-42 cargo básico «comité»)
+
+- Cuarto cargo básico, `comite`, con los permisos del tutor. Un tutor ya no puede tener cargos adicionales
+  (`validarRolesUsuario` → 400; el formulario los desactiva al marcar «Tutor»). La migración
+  `2026-12-cargo-comite.sql` pasa a comité a los tutores con algún cargo adicional. En los datos vencidos se ofrece
+  borrar al comité sin cargos adicionales, como a un tutor. Pruebas COM-01 a COM-05.
 
 ### 2026-12-22 (E-52 corrección: autorrelleno de la contraseña)
 

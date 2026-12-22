@@ -15,6 +15,40 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-42 · Cargo básico «comité»
+- Rama / commit: `feat/E-42-cargo-comite`, pendiente de revisión y fusión.
+- Qué se ha hecho:
+  - Cuarto cargo básico, «Comité» (`comite`), para las familias del comité del grupo. Tiene los mismos permisos que el
+    tutor y puede sumar cargos adicionales (por ejemplo, tesorería).
+  - Un tutor ya no puede tener cargos adicionales: el servidor responde 400. En el formulario, al marcar «Tutor», los
+    cargos adicionales se desmarcan y se desactivan, con una nota.
+  - La migración pasa a comité a los tutores que ya tenían algún cargo adicional.
+- Archivos creados o modificados:
+  - Nuevo: `server/data/migraciones/2026-12-cargo-comite.sql`.
+  - Servidor: `server/auth/permisos.php` (`validarRolesUsuario`), `server/api/superapi.php` (datos vencidos),
+    `server/data/schema.sql`, `server/data/semillas/roles-permisos.sql`.
+  - Cliente: `public/nucleo/formulario.js`, `public/index.html` y `public/sw.js` (versiones), `public/idiomas/es.json`,
+    `va.json` y `en.json`.
+  - Pruebas y documentos: `server/pruebas/pruebas.php` (COM-01 a COM-05; el usuario «tutor con tesorería» pasa a
+    comité), `server/pruebas/reiniciar-ejemplo.php` (el usuario 7 pasa a comité con tesorería), `docs/PERMISOS.md`,
+    `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - El código `tutor` queda fijo en `validarRolesUsuario`, como `administrador`. Desde Configuración solo se crean cargos
+    adicionales, así que no hace falta una columna nueva en `roles`.
+  - La migración copia a comité los permisos que tenga el tutor en ese momento, por si se cambiaron en Configuración.
+    Desde entonces se editan por separado.
+  - Datos vencidos (decisión del usuario): se ofrece borrar al comité sin cargos adicionales igual que a un tutor.
+  - El formulario solo avisa; la regla la comprueba el servidor en altas y ediciones.
+- Requisitos que cubre (RF/RNF): RF-01 (usuarios y cargos), RNF-03 (permisos comprobados en el servidor).
+- Cómo probarlo (pasos):
+  1. Aplicar la migración `2026-12-cargo-comite.sql`.
+  2. Como administrador, Usuarios → nuevo: con «Tutor», tesorería no se puede marcar; con «Comité», sí.
+  3. Entrar con el usuario 7 de los datos de ejemplo (comité con tesorería): ve sus educandos y todas las facturas.
+  4. `server/pruebas/pruebas.php`: 276 de 276.
+- Impacto en la memoria (apartados que habría que revisar): análisis de usuarios y roles (cargos básicos: ahora cuatro),
+  la tabla de permisos y el diagrama de la base de datos si enumera los cargos.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-22 · E-52 (corrección) · El autorrelleno de la contraseña no cuenta como cambio
 - Rama / commit: directamente en `main`, a petición del usuario.
 - Qué se ha hecho: al salir de Configuración ya no pide confirmar «cambios sin guardar» cuando solo el navegador ha

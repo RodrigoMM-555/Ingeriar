@@ -5,7 +5,8 @@ documentación, y actualizada con los cambios del paso 3 (marcados «E-32»). Re
 la interfaz solo oculta botones y no cuenta.
 
 - Cargos: **A** administrador · **M** monitor (`scouter`) · **T** tutor · **Ts** tesorería (cargo adicional, se suma
-  al básico). «Sesión» = cualquier usuario con la sesión iniciada.
+  al básico). E-42: **comité** (`comite`) es un cargo básico con los mismos permisos que el tutor: donde pone T vale
+  también para comité. A diferencia del tutor, comité puede sumar cargos adicionales. «Sesión» = cualquier usuario con la sesión iniciada.
 - Los permisos de cada cargo salen de `server/data/semillas/roles-permisos.sql` (y `schema.sql`). Se pueden cambiar
   desde Configuración → «Cargos y permisos», salvo los del administrador.
 - «Reglas» son las condiciones que no son permisos: «solo sus educandos», plazos, estados…
@@ -53,7 +54,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver la lista de posibles responsables | `super` `tabla`, `columnas` | `usuarios.ver` | M | E-32: solo los usuarios con `eventos.gestionar` o `facturas.subir_propias` (no las familias), y sin DNI, domicilio, email ni teléfono. Sirve para elegir el responsable de un evento. |
 | Ver la opción «Usuarios» del menú | `super` `entidades` | `usuarios.gestionar` | A | El monitor recibe la lista, pero no tiene la opción en el menú. |
 | Ver los educandos vinculados de cada usuario | `super` `tabla` (fila «▸ Datos»), `educandos_usuario` | `usuarios.gestionar` | A | Incluye los dados de baja, marcados. |
-| Crear y editar (incluidos cargos y educandos vinculados) | `super` `crear`, `editar` | `usuarios.gestionar` | A | Exactamente un cargo básico; contraseña obligatoria al crear y con la longitud mínima; DNI y código postal válidos y DNI no repetido; se rechaza si nadie quedaría con `roles.gestionar`. |
+| Crear y editar (incluidos cargos y educandos vinculados) | `super` `crear`, `editar` | `usuarios.gestionar` | A | Exactamente un cargo básico; un tutor sin cargos adicionales (E-42, 400: para eso está comité); contraseña obligatoria al crear y con la longitud mínima; DNI y código postal válidos y DNI no repetido; se rechaza si nadie quedaría con `roles.gestionar`. |
 | Borrar | `super` `borrar` | `usuarios.gestionar` | A | Se rechaza si nadie quedaría con `roles.gestionar`. E-32: sus facturas se conservan, en su estado, con su nombre («Juan Pérez (usuario borrado)»). |
 
 ## 2. Cargos y permisos
@@ -87,7 +88,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Editar o reactivar (vaciar `fecha_baja`) | `super` `editar` | `educandos.gestionar` | A, M | Sin regla propia: el monitor puede reactivarlos. |
 | Entregar documentos o ausencias | `documentos` `subir`, `archivo` | — | Nadie | Se rechaza si el educando no está activo. |
 | Borrar uno desde la tabla | `super` `borrar` | — | Nadie | E-38: 400, también para el administrador. |
-| Borrar los vencidos (con sus archivos) | `super` `conservacion` | `conservacion.gestionar` | A | Solo los dados de baja hace más de `plazo_conservacion_anos` (5 por defecto). Ofrece borrar también a los tutores que se quedarían sin educandos, si no tienen ningún otro cargo. |
+| Borrar los vencidos (con sus archivos) | `super` `conservacion` | `conservacion.gestionar` | A | Solo los dados de baja hace más de `plazo_conservacion_anos` (5 por defecto). Ofrece borrar también a los tutores que se quedarían sin educandos, si no tienen ningún otro cargo (E-42: también al comité sin cargos adicionales). |
 | Borrar las fichas de educandos que ya no están en la base | `super` `conservacion_rondas` | `conservacion.gestionar` | A | E-38: con la ronda vencida de su archivo más reciente. |
 
 ## 5. Eventos
@@ -151,7 +152,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 |---|---|---|---|---|
 | Entrar en Facturas | `facturas` (todas las acciones) | `facturas.subir_propias` o `facturas.ver_todas` | A, M, Ts | — |
 | Ver la lista y las imágenes | `facturas` `listar`, `imagen`; `super` `tabla` | El de entrar | A, M, Ts | Sin `facturas.ver_todas`, solo las propias (responsable). |
-| Crear | `facturas` `crear` | `facturas.subir_propias` o `facturas.gestionar_todas` | A, M, Ts | La imagen es obligatoria y empieza pendiente. Con `gestionar_todas` se elige el responsable entre quienes tienen `subir_propias`. E-32: el responsable siempre tiene que tener `subir_propias` (un tutor con tesorería no puede ponerla a su nombre, 400). |
+| Crear | `facturas` `crear` | `facturas.subir_propias` o `facturas.gestionar_todas` | A, M, Ts | La imagen es obligatoria y empieza pendiente. Con `gestionar_todas` se elige el responsable entre quienes tienen `subir_propias`. E-32: el responsable siempre tiene que tener `subir_propias` (un comité con tesorería no puede ponerla a su nombre, 400). |
 | Editar y borrar | `facturas` `editar`, `borrar` | Depende del estado | A, Ts (cualquiera pendiente); M (las suyas pendientes) | E-32: solo pendientes, para todos (revisada, 403; pagada, 409). Para corregir una revisada, tesorería la devuelve antes a pendiente. Con `gestionar_todas`, cualquiera; si no, solo las propias con `subir_propias`. |
 | Ver y gestionar las de usuarios borrados | `facturas` | Como las demás | A, Ts | E-32: conservan el nombre del responsable («… (usuario borrado)») y su estado, en cualquier estado. Solo las edita quien tiene `gestionar_todas`, y su responsable no se puede cambiar (400). |
 | Cambiar el estado (revisar, pagar, devolver) | `facturas` `estado`; dashboard | `facturas.cambiar_estado` | A, Ts | También en sus propias facturas. |

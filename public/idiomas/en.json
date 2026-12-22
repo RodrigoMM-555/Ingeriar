@@ -214,6 +214,7 @@
         "anadir_educando": "+ Add youth member",
         "cargos": "Roles",
         "cargos_adicionales": "Additional roles (optional)",
+        "tutor_sin_adicionales": "A parent or guardian cannot have additional roles. If the family has a group role (for example, treasurer), choose Committee.",
         "educando_repetido": "A youth member appears twice in Linked youth members.",
         "elige_seccion": "Select at least one section or tick All.",
         "nuevo_usuarios": "New user",
@@ -861,7 +862,8 @@
         "cargos": {
             "sin_basico": "The user must have a basic role",
             "no_existe": "A role does not exist or is disabled",
-            "un_basico": "The user must have exactly one basic role (administrator, leader or parent/guardian)",
+            "un_basico": "The user must have exactly one basic role (administrator, leader, parent or guardian, or committee)",
+            "tutor_sin_adicionales": "A parent or guardian cannot have additional roles: for a family with a group role, use the basic role Committee",
             "codigo_no_valido": "The role code only allows lowercase letters, numbers and underscores",
             "sin_nombre": "The role needs a name",
             "administrador_fijo": "The administrator's permissions cannot be changed",
