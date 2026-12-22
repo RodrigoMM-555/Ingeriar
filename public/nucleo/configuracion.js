@@ -84,8 +84,8 @@ class IngeriarConfiguracion {
         const reglas = [];
         (catalogos.secciones || []).forEach((seccion) => {
             if (color(seccion.color)) {
-                reglas.push(".fila-seccion-" + CSS.escape(seccion.codigo) +
-                    "{--color-seccion:" + seccion.color + ";--color-texto-seccion:" +
+                reglas.push(".fila-seccion-" + CSS.escape(seccion.codigo) + ",.color-seccion-" +
+                    CSS.escape(seccion.codigo) + "{--color-seccion:" + seccion.color + ";--color-texto-seccion:" +
                     IngeriarConfiguracion.textoSobre(seccion.color) + ";}");
             }
         });

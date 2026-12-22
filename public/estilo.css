@@ -1522,41 +1522,49 @@ table td{
 /* E-50: las filas de una sección ya no se pintan enteras: llevan una franja de 6 px de su color
    a la izquierda y el nombre en una pastilla. Los colores los pone configuracion.js a partir
    del catálogo (--color-seccion y --color-texto-seccion); estos son los de por defecto. */
-.fila-seccion-colonia{
+.fila-seccion-colonia,
+.color-seccion-colonia{
     --color-seccion:#ef6c00;
     --color-texto-seccion:#1d1d1b;
 }
 
-.fila-seccion-manada{
+.fila-seccion-manada,
+.color-seccion-manada{
     --color-seccion:#f2b705;
     --color-texto-seccion:#1d1d1b;
 }
 
-.fila-seccion-tropa{
+.fila-seccion-tropa,
+.color-seccion-tropa{
     --color-seccion:#1e63c6;
     --color-texto-seccion:#ffffff;
 }
 
-.fila-seccion-posta{
+.fila-seccion-posta,
+.color-seccion-posta{
     --color-seccion:#d32f2f;
     --color-texto-seccion:#ffffff;
 }
 
-.fila-seccion-rutas{
+.fila-seccion-rutas,
+.color-seccion-rutas{
     --color-seccion:#2e7d32;
     --color-texto-seccion:#ffffff;
 }
 
-table tbody tr[class^="fila-seccion-"]{
-    background:var(--color_superficie);
+/* Ajuste E-50 (decisión del usuario): la fila entera vuelve a llevar un fondo suave de su
+   sección, además de la franja y la pastilla. Va en las celdas y mezclado con la superficie,
+   así en modo oscuro el tinte es oscuro y el texto claro se sigue leyendo. */
+table tbody tr[class^="fila-seccion-"] > *{
+    background:color-mix(in srgb, var(--color-seccion) 22%, var(--color_superficie));
 }
 
 table tbody tr[class^="fila-seccion-"] > :first-child{
     box-shadow:inset 6px 0 0 var(--color-seccion);
 }
 
-table tbody tr[class^="fila-seccion-"]:hover{
-    background:color-mix(in srgb, var(--color-seccion) 8%, var(--color_superficie));
+table tbody tr[class^="fila-seccion-"]:hover > *{
+    background:color-mix(in srgb, var(--color-seccion) 32%, var(--color_superficie));
 }
 
 .celda-seccion{
@@ -1846,6 +1854,51 @@ table tbody tr td *{
 }
 
 
+/* Ajuste E-50: los botones con borde (Datos, Cancelar, flechas redondas, botones mini)
+   invierten sus colores al pasar el ratón: el fondo toma el color del texto («--tinta») y el
+   texto, el de la superficie; el borde se funde con el fondo. Sin oscurecer. Solo con ratón
+   (hover:hover): en una pantalla táctil el color se quedaría puesto tras tocar. */
+.boton-detalle,
+.boton-cancelar{
+    --tinta:var(--color_texto);
+}
+
+.boton-navegacion-calendario{
+    --tinta:var(--color-texto-corporativo);
+}
+
+.boton-mini{
+    --tinta:var(--color_texto);
+}
+
+.boton-mini-borrar{
+    --tinta:var(--color-texto-peligro);
+}
+
+.boton-detalle,
+.boton-cancelar,
+.boton-navegacion-calendario,
+.boton-mini{
+    transition:
+        transform var(--duracion-rapida),
+        background-color var(--duracion-rapida),
+        color var(--duracion-rapida),
+        box-shadow var(--duracion-rapida);
+}
+
+@media (hover:hover){
+    .boton-detalle:hover:not(:disabled),
+    .boton-cancelar:hover:not(:disabled),
+    .boton-navegacion-calendario:hover:not(:disabled),
+    .boton-mini:hover:not(:disabled){
+        color:var(--color_superficie);
+        background:var(--tinta);
+        border-color:var(--tinta);
+        box-shadow:inset 0 0 0 2px var(--tinta);
+        filter:none;
+    }
+}
+
 /* E-50: al pulsarlo se hunde un poco (antes se quedaba en su tamaño) */
 .boton:active:not(:disabled){
     transform:scale(.96);
@@ -1928,13 +1981,17 @@ table tbody tr td *{
 
     color:var(--color_texto);
 
-    border:2px solid var(--color-borde-campo);
+    /* Ajuste E-50: el borde es una sombra por dentro (como «Cancelar»), así mide lo mismo que
+       «Editar»; con un borde de verdad medía 4 px más */
+    border:0;
+
+    box-shadow:inset 0 0 0 2px var(--color-borde-campo);
 }
 
 /* E-50: la flecha gira al abrir el detalle */
 .boton-detalle .icono{
-    width:16px;
-    height:16px;
+    width:14px;
+    height:14px;
     transition:transform var(--duracion);
 }
 
@@ -2121,7 +2178,15 @@ tr.fila-detalle td{
     flex-direction:column;
     overflow:hidden;
     border-radius:var(--radio);
-    background:var(--color_superficie);
+    /* Ajuste E-50: detrás de la barra de desplazamiento sigue la banda del título (rojo y la
+       pañoleta), así llega hasta el borde derecho. Alto fijo del título: --alto-titulo-ventana. */
+    --alto-titulo-ventana:66px;
+    background:
+        var(--franjas-panoleta, repeating-linear-gradient(90deg, #d32f2f 0 24px, #bbdefb 24px 48px))
+            0 calc(var(--alto-titulo-ventana) - 6px) / 100% 6px no-repeat,
+        linear-gradient(var(--color_corporativo), var(--color_corporativo))
+            0 0 / 100% calc(var(--alto-titulo-ventana) - 6px) no-repeat,
+        var(--color_superficie);
     box-shadow:var(--sombra-ventana);
 }
 
@@ -2172,6 +2237,10 @@ tr.fila-detalle td{
     flex:1 1 auto;
     min-height:0;
     overflow:auto;
+    /* Ajuste E-50: barra fina, del gris de los bordes y sin fondo propio (la blanca se veía
+       como un borde derecho distinto y cortaba la banda roja del título) */
+    scrollbar-width:thin;
+    scrollbar-color:var(--color-borde-campo) transparent;
     padding:0 var(--relleno-ventana) var(--relleno-ventana);
 }
 
@@ -2185,6 +2254,7 @@ body.modal-abierto{
     position:relative;
     margin:0 calc(-1 * var(--relleno-ventana));
     padding:var(--espacio-4) 64px calc(var(--espacio-4) + 6px) var(--relleno-ventana);
+    min-height:var(--alto-titulo-ventana);
     color:var(--color-sobre-color);
     background:var(--color_corporativo);
     font-size:var(--letra-4xl);
@@ -2326,6 +2396,16 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     box-shadow:inset 0 0 0 2px var(--color-texto-corporativo);
 }
 
+/* E-50: cada sección marcada, con su propio color (la opción «Todas» sigue con el del grupo) */
+.opcion-seccion[class*="color-seccion-"]:has(input:checked){
+    background:color-mix(in srgb, var(--color-seccion) 18%, var(--color_superficie));
+    box-shadow:inset 0 0 0 2px var(--color-seccion);
+}
+
+.opcion-seccion[class*="color-seccion-"] input{
+    accent-color:var(--color-seccion);
+}
+
 .opcion-seccion:has(input:disabled){
     opacity:.6;
     cursor:default;
@@ -2397,7 +2477,8 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     padding:0;
     color:var(--color-texto-corporativo);
     background:var(--color_superficie);
-    border:2px solid var(--color-borde-campo);
+    border:0;
+    box-shadow:inset 0 0 0 2px var(--color-borde-campo);
     line-height:1;
 }
 

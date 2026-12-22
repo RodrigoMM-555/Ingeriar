@@ -1308,7 +1308,11 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   en cascada, barras y gráfica que crecen, esqueletos en el dashboard y en el inicio, educandos, galería e inventario
   del móvil, y un bloque común para «reducir movimiento» (también se quitan al imprimir). Comprobado con Chrome en los
   dos modos.
-- Estado: fusionado en `main` el 2026-12-22 (las tres partes).
+- Ajustes tras la revisión del usuario (2026-12-22, rama `feat/E-50-ajustes`): secciones convocadas del formulario de
+  eventos resaltadas con el color de cada sección; las filas por sección vuelven a ir teñidas enteras (además de la
+  franja y la pastilla) en todas las tablas; «Datos» con la misma altura que «Editar»; los botones con borde invierten
+  sus colores al pasar el ratón; barra de desplazamiento de las ventanas fina y sin el borde blanco.
+- Estado: fusionado en `main` el 2026-12-22 (las tres partes); ajustes hechos, en revisión.
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
