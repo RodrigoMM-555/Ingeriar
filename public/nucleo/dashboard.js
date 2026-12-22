@@ -36,10 +36,8 @@ class IngeriarDashboard {
             // Al entrar se vuelve al primer evento; al recargar se queda el que se veía.
             this.eventoAsistencia = null;
             this.contenedor.innerHTML = "";
-            const cargando = document.createElement("p");
-            cargando.className = "vacio";
-            cargando.textContent = idioma.texto("dashboard.cargando");
-            this.contenedor.appendChild(cargando);
+            // E-50: esqueleto de las tarjetas en lugar del texto «Cargando…»
+            this.contenedor.appendChild(this.utilidades.crearEsqueleto("tarjetas"));
         }
 
         try {

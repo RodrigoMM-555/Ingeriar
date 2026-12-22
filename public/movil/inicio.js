@@ -21,7 +21,8 @@ class IngeriarMovilInicio {
             bloques[clave] = this.movil.crear("div", "bloque-movil");
             zona.appendChild(bloques[clave]);
         });
-        const cargando = this.movil.crear("p", "sin-datos", idioma.texto("movil.cargando"));
+        // E-50: esqueleto de las tarjetas mientras llegan los datos
+        const cargando = this.utilidades.crearEsqueleto("tarjetas");
         bloques.resumen.appendChild(cargando);
 
         this.datosInicio.cargar()

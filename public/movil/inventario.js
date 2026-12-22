@@ -43,7 +43,7 @@ class IngeriarMovilInventario {
                 this.pintarRaiz(cuerpo);
             }
         };
-        this.movil.mensaje(cuerpo, idioma.texto("movil.cargando"));
+        this.movil.esqueleto(cuerpo);
         this.datos.cargar()
             .then(pintar)
             .catch((error) => {
@@ -305,7 +305,7 @@ class IngeriarMovilInventario {
             this.pintarContenidoLista(zona, id);
             return;
         }
-        this.movil.mensaje(zona, idioma.texto("movil.cargando"));
+        this.movil.esqueleto(zona);
         this.datos.cargar()
             .then(() => {
                 zona.replaceChildren();

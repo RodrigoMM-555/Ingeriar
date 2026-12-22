@@ -991,6 +991,17 @@ Criterios acordados con el usuario:
   de la ventana es `--relleno-ventana`. «Cancelar» (`.boton-cancelar`) es blanco con un borde de 2 px
   hecho con `box-shadow` por dentro. Opciones que se marcan (cargos, secciones convocadas, selectores
   del móvil) en pastilla. Flechas de los desplegables dibujadas con dos bordes que giran.
+- **Animaciones (E-50 parte 3)**: sección «ANIMACIONES (E-50)» de `estilo.css`, antes de la
+  impresión. Solo CSS (`@keyframes`, `transition`) y clases que pone el JavaScript: `movil.js`
+  elige `entrar-derecha` (pantalla hija), `entrar-izquierda` (volver atrás, número de pantalla
+  menor) o `entrar-fundido` (pestaña); `codigo.js` pone `vista-entrando` en `<main>` (no en la
+  sección, porque cada vista cambia su `className`). Para que una animación vuelva a empezar se
+  lee `offsetWidth` entre quitar y poner la clase. Duraciones de 0,1 a 0,8 s, sin `forwards`: nada
+  queda aplicado y nada bloquea un toque. Esqueletos con `utilidades.crearEsqueleto("tarjetas" |
+  "filas")`, con `role="status"` y el texto «Cargando…» en `.texto-oculto`. Con
+  `prefers-reduced-motion: reduce` un bloque común quita todas las animaciones y transiciones; en
+  `@media print` también (la vista previa de la exportación usa esas reglas y las tarjetas que
+  esperan su turno saldrían en blanco).
 - **Móvil (E-25)**: todas las páginas llevan `<meta name="viewport">`. La sección «MÓVIL Y
   PANTALLAS TÁCTILES» va al final de `estilo.css`, antes de la impresión: lo que depende del
   dedo usa `@media (pointer:coarse)` (todo lo pulsable mide al menos 40 px) y lo que depende
@@ -1147,6 +1158,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-50 parte 3: animaciones)
+
+- Animaciones cortas con CSS: al pulsar, ventanas y menú, pantallas del móvil, vista del
+  escritorio, tarjetas en cascada, barras y gráfica, y esqueletos mientras cargan. Con «reducir
+  movimiento» y al imprimir no hay ninguna.
 
 ### 2026-12-22 (E-50 parte 2: pantallas)
 

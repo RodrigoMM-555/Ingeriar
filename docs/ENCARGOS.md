@@ -1303,7 +1303,12 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   calendario en tarjeta con casillas grises, facturas con columnas de franja de 6 px y número en pastilla, pendientes
   del tutor con franja de sección, calendario del trimestre como agenda, cargos y secciones convocadas en pastillas,
   pañoleta en la barra del móvil, selector del móvil en pastilla e iconos en lugar de ↕ ▸ ▾ ↑ ↓ + ✎ × ›.
-- Estado: partes 1 y 2 fusionadas en `main` el 2026-12-22; parte 3 pendiente.
+- Parte 3 hecha (2026-12-22, rama `feat/E-50-animaciones`): respuesta al pulsar, ventanas y menú con fundido,
+  pantallas del móvil que entran deslizando según la dirección, fundido de la vista en el escritorio, tarjetas del inicio
+  en cascada, barras y gráfica que crecen, esqueletos en el dashboard y en el inicio, educandos, galería e inventario
+  del móvil, y un bloque común para «reducir movimiento» (también se quitan al imprimir). Comprobado con Chrome en los
+  dos modos.
+- Estado: partes 1 y 2 fusionadas en `main` el 2026-12-22; parte 3 hecha, en revisión.
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la

@@ -155,6 +155,26 @@ class IngeriarUtilidades {
         return (usuario?.roles || []).map((rol) => rol.nombre).join(" · ");
     }
 
+    // E-50: esqueleto mientras llegan los datos: la silueta gris de lo que va a salir, con un
+    // brillo que la recorre (estilo.css, «ANIMACIONES»). forma: «tarjetas» (rejilla de cuatro)
+    // o «filas» (lista de cuatro). Los lectores de pantalla oyen «Cargando…» (role=status).
+    crearEsqueleto(forma = "filas") {
+        const esqueleto = document.createElement("div");
+        esqueleto.className = "esqueleto esqueleto-" + forma;
+        esqueleto.setAttribute("role", "status");
+        const texto = document.createElement("span");
+        texto.className = "texto-oculto";
+        texto.textContent = idioma.texto("comun.cargando");
+        esqueleto.appendChild(texto);
+        for (let i = 0; i < 4; i++) {
+            const pieza = document.createElement("span");
+            pieza.className = "pieza-esqueleto";
+            pieza.setAttribute("aria-hidden", "true");
+            esqueleto.appendChild(pieza);
+        }
+        return esqueleto;
+    }
+
     // E-27: cabecera común de las ventanas (#modal-formulario): el título y, si los hay,
     // otros elementos fijos (p. ej., las pestañas de la documentación). Se queda arriba
     // mientras el contenido se desplaza (estilo.css, «.modal-cabecera»).

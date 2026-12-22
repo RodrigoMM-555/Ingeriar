@@ -15,6 +15,43 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-50 parte 3 · Animaciones
+- Rama / commit: `feat/E-50-animaciones`.
+- Qué se ha hecho:
+  - Al pulsar, botones, pestañas, filas, tarjetas y días del calendario se hunden un poco.
+  - Ventanas y menú del usuario aparecen con un fundido; al cerrar se quitan al momento.
+  - Móvil: una pantalla hija entra desde la derecha, al volver atrás desde la izquierda y una pestaña con un fundido.
+    Escritorio: la vista elegida en el menú aparece con un fundido.
+  - Tarjetas del inicio en cascada; barras de asistencia del móvil que se llenan y gráfica de anillos que se abre.
+  - Esqueletos (silueta gris con brillo) en lugar de «Cargando…» en el dashboard del escritorio y en el inicio,
+    educandos, galería e inventario del móvil.
+  - «Reducir movimiento» del sistema: ninguna animación ni transición. Al imprimir y en la vista previa de la
+    exportación, tampoco.
+- Archivos creados o modificados:
+  - `public/estilo.css`: sección «ANIMACIONES (E-50)», `--duracion-entrada`, `.boton:active` y bloque de impresión.
+  - `public/nucleo/utilidades.js`: `crearEsqueleto()`. `public/nucleo/dashboard.js`: esqueleto al cargar.
+  - `public/codigo.js`: clase `vista-entrando` en `<main>` al elegir una vista.
+  - `public/movil/movil.js`: dirección de la animación en `pintar()` y `esqueleto()`. `public/movil/inicio.js`,
+    `educandos.js`, `galeria.js` e `inventario.js`: esqueleto al cargar.
+  - Versiones en los HTML y en `public/sw.js`; documentación en `noteas.md` (§16 y §21), `docs/PLAN-PRUEBAS.md`
+    (MAN-167 a MAN-170) y `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - Solo CSS y clases puestas por el JavaScript, sin librerías (límite del encargo). Ninguna animación usa
+    `forwards`: al acabar no queda nada aplicado (un `transform` que se quedara cambiaría la posición de lo que va
+    dentro con `position:fixed`).
+  - La gráfica de anillos se anima entera (gira y crece desde el centro): llenar cada trozo por separado complicaría
+    `graficas.js` sin ganar mucho.
+  - La dirección del móvil se saca del número de pantalla del historial: uno menor es volver atrás.
+  - En `@media print` se quitan las animaciones porque la exportación pasa esas reglas a la vista previa: las tarjetas
+    con retraso salían transparentes.
+  - Los textos de carga pequeños (ventanas de Configuración y de documentos) se quedan como texto.
+- Requisitos que cubre (RF/RNF): RNF-06 y RNF-02; módulo de Desarrollo de interfaces.
+- Cómo probarlo (pasos): MAN-167 a MAN-170. Prueba con Chrome sin interfaz, en modo normal y con «reducir
+  movimiento»: animaciones de cada caso, esqueletos con red lenta y ninguna animación en el modo reducido. Auditoría de
+  72 vistas igual que en la parte 2; `pruebas.php` 300 de 300.
+- Impacto en la memoria (apartados que habría que revisar): diseño de la interfaz (animaciones y accesibilidad).
+- Pendiente o problemas: con esto se cierra E-50 (falta la revisión del usuario).
+
 ## 2026-12-22 · E-50 parte 2 · Pantallas
 - Rama / commit: `feat/E-50-pantallas`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

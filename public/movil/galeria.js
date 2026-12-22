@@ -30,7 +30,7 @@ class IngeriarMovilGaleria {
 
     // Pinta una pantalla con lo listado: «pintar(zona, datos)»; si falla, el error.
     conDatos(zona, pintar) {
-        this.movil.mensaje(zona, idioma.texto("movil.cargando"));
+        this.movil.esqueleto(zona);
         return this.cargar()
             .then((datos) => {
                 zona.replaceChildren();
