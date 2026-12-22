@@ -18,6 +18,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/../data/database.php';
+require_once __DIR__ . '/../dominio/AvisosPush.php';
 require_once __DIR__ . '/../data/almacenamiento.php';
 require_once __DIR__ . '/../data/secciones.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
@@ -2647,6 +2648,90 @@ try {
             && count($datos['icons'] ?? []) === 2 && $icono['codigo'] === 200
             && str_starts_with($icono['texto'], "\x89PNG") && getimagesizefromstring($icono['texto'])[0] === 192 && $malo === 404
             ?: json_encode([$manifiesto['codigo'], $datos, $icono['codigo'], $malo]);
+    });
+
+    echo "\nAvisos push (E-53)\n";
+    // Sin enviar nada de verdad: el envío es una función que apunta lo que recibe.
+    $suscripcionPush = fn(string $nombre, string $servidor = 'fcm.googleapis.com') => [
+        'endpoint' => "https://{$servidor}/fcm/send/prueba-{$nombre}",
+        'keys' => ['p256dh' => 'BPruebaClavePublica_' . $nombre, 'auth' => 'pruebaAuth-' . $nombre],
+    ];
+    $usuarioPush = fn(int $id) => cargarPermisosUsuario($db, $id);
+    prueba('PSH-01', 'Solo se aceptan suscripciones https de servicios de push conocidos, con claves en base64url', function () use ($suscripcionPush, $usuarioPush, $db, $tutorId) {
+        $usuario = $usuarioPush($tutorId);
+        $malas = [
+            $suscripcionPush('a', 'localhost'), $suscripcionPush('b', '127.0.0.1'), $suscripcionPush('c', 'fcm.googleapis.com.ejemplo.org'),
+            ['endpoint' => 'http://fcm.googleapis.com/fcm/send/x', 'keys' => ['p256dh' => 'abc', 'auth' => 'def']],
+            ['endpoint' => 'https://fcm.googleapis.com:8443/x', 'keys' => ['p256dh' => 'abc', 'auth' => 'def']],
+            ['endpoint' => 'https://fcm.googleapis.com/x', 'keys' => ['p256dh' => 'a b', 'auth' => 'def']],
+            ['endpoint' => 'https://fcm.googleapis.com/x'],
+        ];
+        $errores = array_map(fn($datos) => AvisosPush::suscribir($db, $usuario, $datos), $malas);
+        $buenas = [AvisosPush::suscribir($db, $usuario, $suscripcionPush('tutor')),
+            AvisosPush::suscribir($db, $usuario, $suscripcionPush('apple', 'web.push.apple.com'))];
+        $filas = (int) $db->query("SELECT COUNT(*) FROM suscripciones_push WHERE id_usuario = {$tutorId}")->fetchColumn();
+        return count(array_filter($errores)) === count($malas) && $buenas === [null, null] && $filas === 2
+            ?: json_encode([$errores, $buenas, $filas]);
+    });
+    prueba('PSH-02', 'Al suscribirse, los avisos que ya tiene se dan por enviados; el envío solo manda los nuevos', function () use ($db, $tutorId, $eventoAvisos) {
+        $antes = (int) $db->query("SELECT COUNT(*) FROM avisos_enviados WHERE id_usuario = {$tutorId}")->fetchColumn();
+        $enviados = [];
+        $enviar = function (array $dispositivo, string $carga) use (&$enviados): string {
+            $enviados[] = [$dispositivo['endpoint'], json_decode($carga, true)];
+            return 'ok';
+        };
+        $vacio = AvisosPush::enviarPendientes($db, $enviar);
+        $nuevo = $eventoAvisos('Prueba automática push nuevo', '+12 days', 36500, 0);
+        $resumen = AvisosPush::enviarPendientes($db, $enviar);
+        $otraVez = AvisosPush::enviarPendientes($db, $enviar);
+        $cargas = array_column($enviados, 1);
+        return $antes > 0 && $vacio['envios'] === 0 && $resumen['envios'] === 2 && $otraVez['envios'] === 0
+            && array_unique(array_column($cargas, 'id')) === ["plazo_abierto:{$nuevo}"]
+            && str_contains($cargas[0]['titulo'], 'Prueba automática push nuevo') && $cargas[0]['url'] === 'index.html'
+            ?: json_encode([$antes, $vacio, $resumen, $otraVez, $enviados]);
+    });
+    prueba('PSH-03', 'Una suscripción caducada se borra; con un error del servicio el aviso se reintenta', function () use ($db, $tutorId, $eventoAvisos) {
+        $evento = $eventoAvisos('Prueba automática push error', '+13 days', 36500, 0);
+        $fallar = fn(array $dispositivo, string $carga) => 'error';
+        $conError = AvisosPush::enviarPendientes($db, $fallar);
+        $marcado = (int) $db->query("SELECT COUNT(*) FROM avisos_enviados WHERE id_usuario = {$tutorId}
+                                    AND id_aviso = 'plazo_abierto:{$evento}'")->fetchColumn();
+        $caducar = fn(array $dispositivo, string $carga) => str_contains($dispositivo['endpoint'], 'apple') ? 'caducada' : 'ok';
+        $reintento = AvisosPush::enviarPendientes($db, $caducar);
+        $quedan = $db->query("SELECT endpoint FROM suscripciones_push WHERE id_usuario = {$tutorId}")->fetchAll(PDO::FETCH_COLUMN);
+        return $conError['errores'] === 2 && $marcado === 0 && $reintento['envios'] === 1 && $reintento['caducadas'] === 1
+            && count($quedan) === 1 && !str_contains($quedan[0], 'apple') ?: json_encode([$conError, $marcado, $reintento, $quedan]);
+    });
+    prueba('PSH-04', 'Un dispositivo suscrito con otra cuenta pasa a la nueva; anular solo quita la del propio usuario', function () use ($db, $suscripcionPush, $usuarioPush, $tutorId, $monitorAvisosId) {
+        AvisosPush::suscribir($db, $usuarioPush($monitorAvisosId), $suscripcionPush('tutor'));
+        $duenio = (int) $db->query("SELECT id_usuario FROM suscripciones_push WHERE endpoint LIKE '%prueba-tutor'")->fetchColumn();
+        AvisosPush::anular($db, $tutorId, $suscripcionPush('tutor')['endpoint']);
+        $sigue = (int) $db->query("SELECT COUNT(*) FROM suscripciones_push WHERE endpoint LIKE '%prueba-tutor'")->fetchColumn();
+        AvisosPush::anular($db, $monitorAvisosId, $suscripcionPush('tutor')['endpoint']);
+        $quitada = (int) $db->query("SELECT COUNT(*) FROM suscripciones_push WHERE endpoint LIKE '%prueba-tutor'")->fetchColumn();
+        return $duenio === $monitorAvisosId && $sigue === 1 && $quitada === 0 ?: json_encode([$duenio, $sigue, $quitada]);
+    });
+    prueba('PSH-05', 'Rutas push: sin sesión → 401; suscribir por GET → 405; anular de otro dispositivo no falla', function () use ($anonimo, $tutor) {
+        $estado = $tutor->get('/api/cuenta.php?accion=push_estado');
+        return esperar($anonimo->get('/api/cuenta.php?accion=push_estado'), 401) === true
+            && esperar($anonimo->json('/api/cuenta.php?accion=push_suscribir', []), 401) === true
+            && esperar($tutor->get('/api/cuenta.php?accion=push_suscribir'), 405) === true
+            && $estado['codigo'] === 200 && is_bool($estado['json']['disponible'] ?? null)
+            && esperar($tutor->json('/api/cuenta.php?accion=push_anular', ['endpoint' => 'https://fcm.googleapis.com/otro']), 200) === true
+            ?: json_encode($estado);
+    });
+    prueba('PSH-06', 'Con el servidor preparado, suscribirse por la API guarda la suscripción; una mala → 400', function () use ($tutor, $db, $tutorId, $suscripcionPush) {
+        // Lo que cuenta es si el servidor web tiene la librería y las claves, no este proceso.
+        $estado = $tutor->get('/api/cuenta.php?accion=push_estado');
+        if (empty($estado['json']['disponible'])) {
+            return esperar($tutor->json('/api/cuenta.php?accion=push_suscribir', $suscripcionPush('api')), 503);
+        }
+        $bien = $tutor->json('/api/cuenta.php?accion=push_suscribir', $suscripcionPush('api'))['codigo'];
+        $mal = $tutor->json('/api/cuenta.php?accion=push_suscribir', $suscripcionPush('mala', 'ejemplo.org'))['codigo'];
+        $consulta = $db->prepare("SELECT COUNT(*) FROM suscripciones_push WHERE id_usuario = ? AND endpoint LIKE '%prueba-api'");
+        $consulta->execute([$tutorId]);
+        $fila = (int) $consulta->fetchColumn();
+        return $bien === 200 && $mal === 400 && $fila === 1 ?: json_encode([$bien, $mal, $fila]);
     });
 } finally {
     file_put_contents($rutaConfiguracion, $copiaConfiguracion);

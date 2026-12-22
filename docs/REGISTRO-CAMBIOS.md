@@ -15,6 +15,54 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-53 · Avisos push con la aplicación cerrada
+- Rama / commit: `feat/E-53-avisos-push`, sin fusionar.
+- Qué se ha hecho:
+  - Los avisos de E-19 llegan también al móvil con la aplicación cerrada. Al activar las notificaciones en «Mis
+    preferencias», el dispositivo se suscribe con `PushManager.subscribe()` y la suscripción se guarda en el servidor.
+  - Un cron cada 15 minutos calcula los avisos de cada usuario suscrito con `Avisos.php` y le manda los nuevos, una vez
+    cada uno. El *service worker* los muestra (evento `push`) y al pulsarlos se abre la aplicación.
+- Archivos creados o modificados:
+  - Nuevos: `server/dominio/AvisosPush.php`, `server/push/enviar-avisos.php`,
+    `server/herramientas/generar-claves-vapid.php`, `server/data/migraciones/2026-12-avisos-push.sql`, `composer.json`,
+    `composer.lock`.
+  - Servidor: `server/api/cuenta.php` (`push_estado`, `push_suscribir`, `push_anular`), `server/api/superapi.php` (las dos
+    tablas nuevas no salen en las entidades), `server/data/schema.sql`, `server/data/modelo.json`,
+    `server/data/credenciales.ejemplo.php`, `server/instalacion/Dependencias.php` (`mbstring`, `curl`, `gmp`).
+  - Cliente: `public/nucleo/avisos.js`, `public/sw.js`, `public/index.html` (salir da de baja el dispositivo),
+    `public/idiomas/es.json` (textos y política de privacidad).
+  - Pruebas y documentos: `server/pruebas/pruebas.php` (PSH-01 a PSH-06), `server/pruebas/reiniciar-ejemplo.php`,
+    `.gitignore` (`vendor/`), `docs/PWA.md` (§2.4), `docs/DEPENDENCIAS.md` (§2.10), `docs/PLAN-PRUEBAS.md`, `noteas.md`.
+- Decisiones técnicas y motivo:
+  - **Librería con Composer (decisión del usuario):** `minishlink/web-push` 11 en lugar del cifrado a mano con `openssl`
+    que proponía el encargo. El cifrado RFC 8291 y la firma VAPID son fáciles de hacer mal. Composer se ve en
+    Programación multimedia y dispositivos móviles y en Desarrollo de interfaces. Es opcional: sin la librería, sin las
+    extensiones o sin las claves, la aplicación sigue con las notificaciones locales de E-19.
+  - Cifrado `aes128gcm` (el estándar) puesto de forma explícita, porque la librería usa por defecto el borrador antiguo.
+  - Solo *endpoints* `https` de los servicios de push de Google, Mozilla, Apple y Microsoft, para evitar SSRF.
+  - Al suscribirse, lo que el usuario ya tiene se da por enviado. Un dispositivo es de una sola cuenta (huella SHA-256 del
+    *endpoint*). Al salir se da de baja. Las caducadas (404/410) se borran; con otros errores se reintenta.
+  - Con push activo, el dispositivo no muestra además las notificaciones locales, para que no salgan dos veces.
+- Requisitos que cubre (RF/RNF): RF-03, RNF-06 y RNF-03 (privacidad: los textos no nombran al educando y el contenido va
+  cifrado hasta el dispositivo).
+- Cómo probarlo (pasos):
+  - Servidor: `composer install --no-dev`, claves con `generar-claves-vapid.php` en `credenciales.php` y la migración
+    (`docs/DEPENDENCIAS.md` §2.10).
+  - En el móvil: MAN-132 a MAN-134. Activar las notificaciones, cerrar la aplicación y ejecutar
+    `php server/push/enviar-avisos.php --probar=<correo>`.
+  - Automáticas: `pruebas.php` 265 de 265; instalador 8 de 8; credenciales y dependencias 8 de 8.
+- Impacto en la memoria (apartados que habría que revisar):
+  - Tecnologías: primera librería externa, con Composer y su motivo.
+  - Desarrollo móvil (RA2): avisos con la aplicación cerrada.
+  - Base de datos: `suscripciones_push` y `avisos_enviados`.
+  - Seguridad: la lista de servicios permitidos contra SSRF y las claves VAPID fuera del repositorio.
+  - Despliegue: el cron nuevo.
+  - Privacidad: el aviso pasa cifrado por el servicio de push del navegador.
+- Pendiente o problemas:
+  - El envío real solo se puede probar en el móvil: las pruebas automáticas usan un enviador falso.
+  - En el servidor real hace falta HTTPS.
+  - Hay que publicar la versión nueva de la política de privacidad.
+
 ## 2026-12-22 · E-19 · Reintento de las respuestas pendientes al volver a la aplicación
 - Rama / commit: `feat/E-19-reintento-cola`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho: las respuestas de asistencia hechas sin conexión también se envían al volver a la aplicación

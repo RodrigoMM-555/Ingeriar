@@ -20,3 +20,5 @@ copias/*
 # Credenciales locales del servidor (E-10): el repositorio es público.
 # Plantilla versionada: server/data/credenciales.ejemplo.php
 server/data/credenciales.php
+# Librerías de Composer (E-53): se instalan con «composer install», no se versionan.
+vendor/

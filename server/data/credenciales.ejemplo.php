@@ -18,4 +18,9 @@ return [
     // 'INGERIAR_COPIAS_CLAVE' => '',
     // 'INGERIAR_COPIAS_DESTINO' => '/ruta/copias',
     // 'INGERIAR_COPIAS_RETENER' => '10',
+    // E-53: claves VAPID de los avisos push. Se generan una vez con
+    // php server/herramientas/generar-claves-vapid.php (cambiarlas anula las suscripciones).
+    // 'INGERIAR_VAPID_PUBLICA' => '',
+    // 'INGERIAR_VAPID_PRIVADA' => '',
+    // 'INGERIAR_VAPID_CONTACTO' => 'mailto:correo-del-grupo@example.org',
 ];

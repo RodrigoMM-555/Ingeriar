@@ -1,8 +1,9 @@
-# Aplicación instalable (PWA) · E-19
+# Aplicación instalable (PWA) · E-19 y E-53
 
 Ingeriar se puede instalar en el móvil como una aplicación (PWA, aplicación web progresiva): icono en la pantalla de
 inicio, ventana propia sin barra del navegador, consulta sin conexión, respuestas de asistencia sin cobertura, cámara,
-vibración, compartir, mapa y notificaciones. Todo con APIs estándar del navegador, sin frameworks ni librerías.
+vibración, compartir, mapa y notificaciones, también con la aplicación cerrada. En el cliente, todo con APIs estándar
+del navegador, sin frameworks ni librerías. En el servidor, el envío de los avisos push usa una librería (§2.4).
 Este documento recoge la evaluación de tecnologías del RA1 de Programación multimedia y dispositivos móviles y cómo se
 ha hecho y probado (RA2).
 
@@ -38,6 +39,7 @@ Por qué una PWA:
 | Registro y aviso | `public/nucleo/pwa.js` | Registra el *service worker*; opción «Instalar la aplicación» en el menú del usuario; aviso de conexión; vibrar, compartir y mapa. |
 | Cola sin conexión | `public/nucleo/cola-respuestas.js` | Respuestas de asistencia hechas sin conexión, en IndexedDB, que se envían al volver. |
 | Avisos | `server/dominio/Avisos.php`, `public/nucleo/avisos.js` | Siete tipos de aviso calculados en el servidor; lista en la aplicación y notificaciones del dispositivo. |
+| Avisos push | `server/dominio/AvisosPush.php`, `server/push/enviar-avisos.php`, evento `push` de `sw.js` | Suscripciones de los dispositivos y envío de los avisos nuevos cada 15 minutos, con la aplicación cerrada (E-53). |
 
 ### 2.1 Qué se guarda y cómo (`sw.js`)
 
@@ -87,8 +89,44 @@ Por qué una PWA:
 - **Notificaciones locales (E-19).** Si el usuario las activa en «Mis preferencias» (permiso del navegador, por
   dispositivo), la aplicación comprueba los avisos al abrirse, al volver a ella y cada 15 minutos. Los nuevos salen con
   `registration.showNotification()`.
-- **Avisos push (E-53).** Para recibirlos con la aplicación cerrada hace falta que los envíe el servidor (Web Push con
-  claves VAPID). Es un encargo aparte que reutilizará `Avisos.php`.
+- **Avisos push (E-53).** Con la aplicación cerrada los envía el servidor (§2.4). Si el servidor los tiene preparados,
+  sustituyen a las notificaciones locales en ese dispositivo, para que no salgan dos veces.
+
+### 2.4 Avisos push (E-53)
+
+Cómo llega un aviso al móvil con la aplicación cerrada:
+
+1. **Suscripción.** Al activar las notificaciones en «Mis preferencias», `avisos.js` pide al servidor su clave pública
+   VAPID (`cuenta.php?accion=push_estado`) y llama a `registration.pushManager.subscribe()` con
+   `userVisibleOnly: true`. El navegador da un *endpoint* (una URL de su servicio de push: Google en Chrome y Android,
+   Mozilla en Firefox, Apple en Safari) y dos claves (`p256dh`, `auth`). Se guardan en `suscripciones_push`
+   (`push_suscribir`). Los avisos que el usuario ya tiene se dan por enviados, para que no le lleguen de golpe.
+2. **Envío.** Un cron (`server/push/enviar-avisos.php`, cada 15 minutos) recorre los usuarios suscritos y calcula sus
+   avisos con el mismo `Avisos.php` (con sus permisos y sus preferencias). Los que no estén en `avisos_enviados` se
+   cifran para cada dispositivo y se mandan a su *endpoint*.
+3. **Recepción.** El navegador despierta al *service worker* aunque la aplicación esté cerrada. El evento `push` de
+   `sw.js` muestra la notificación (`tag` = id del aviso, para no repetirla). Al pulsarla, el `notificationclick` de
+   E-19 abre la aplicación.
+
+Decisiones:
+- **Librería.** El cifrado del contenido (RFC 8291, `aes128gcm`) y la firma de VAPID (RFC 8292, JWT con ES256) se
+  podían hacer con `openssl` a mano, pero son fáciles de hacer mal y difíciles de comprobar. El usuario eligió
+  `minishlink/web-push`, instalada con Composer (que se ve en Programación multimedia y dispositivos móviles y en
+  Desarrollo de interfaces). `composer.json` y `composer.lock` están en el repositorio y `vendor/` no.
+- **Sin la librería o sin claves, todo sigue funcionando.** `AvisosPush::motivoNoDisponible()` lo dice; `push_estado`
+  responde `disponible: false` y el cliente se queda con las notificaciones locales de E-19.
+- **Solo servicios de push conocidos.** El servidor manda peticiones a la URL que le da el navegador. Para que nadie la
+  use para hacer que el servidor llame a otras direcciones (SSRF), solo se aceptan *endpoints* `https` de
+  `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.push.apple.com` y `*.notify.windows.com`.
+- **Un dispositivo, una cuenta.** La suscripción se identifica por la huella SHA-256 de su *endpoint*. Si en el mismo
+  móvil entra otra persona, la suscripción pasa a su cuenta. Al cerrar sesión, el dispositivo se da de baja
+  (`push_anular` y `unsubscribe()`), para que no lleguen avisos de una cuenta que ya no está abierta.
+- **Caducadas y errores.** Si el servicio de push dice que la suscripción ya no existe (404/410), se borra. Si falla por
+  otra cosa, el aviso no se marca como enviado y se reintenta en la vuelta siguiente.
+- **Privacidad.** El contenido va cifrado de extremo a extremo: el servicio de push no lo puede leer. Los textos ya
+  nombran el evento y no al educando. `avisos_enviados` se vacía de filas de más de 90 días.
+- **Clave cambiada.** Si el servidor cambia sus claves VAPID, `avisos.js` lo detecta al comparar la clave de la
+  suscripción con la del servidor, y se vuelve a suscribir.
 
 ## 3. Detección de capacidades
 
@@ -104,6 +142,7 @@ funcionando como una web normal.
 | Vibración | `"vibrate" in navigator` | Nada (iPhone y escritorio no vibran). |
 | Compartir | `typeof navigator.share === "function"` | No sale el botón «Compartir»; queda «Imprimir». |
 | Notificaciones | `"Notification" in window` y *service worker*; `Notification.permission` | «Mis preferencias» explica que este navegador no las permite o que están bloqueadas. |
+| Avisos push | `"PushManager" in window` y `push_estado` del servidor | Notificaciones locales de E-19: solo con la aplicación abierta o en segundo plano. |
 | Conexión | `navigator.onLine` y eventos `online`/`offline`; además, una petición que falla | Aviso arriba: sin conexión, servidor caído o red recuperada. |
 
 Decisión sobre la cámara: no se usa el atributo `capture`. En Android abre directamente la cámara y ya no deja elegir
@@ -122,5 +161,8 @@ las dos cosas.
   instalación ni el modo sin conexión.
 - **Emulación en el ordenador**: Chrome → Herramientas de desarrollo → Application (manifiesto, *service worker*,
   Cache Storage, IndexedDB) y Network → «Offline».
-- Pruebas automáticas: AVI-01 a AVI-08 en `server/pruebas/pruebas.php`. Pruebas manuales: MAN-123 a MAN-131 en
-  `docs/PLAN-PRUEBAS.md`.
+- **Avisos push**: también con HTTPS o `localhost`, la librería y las claves (`docs/DEPENDENCIAS.md` §2.10). El móvil
+  necesita conexión a internet para recibirlos (pasan por el servicio de push), aunque el servidor sea `localhost`.
+  Para mandar uno de prueba sin esperar a un aviso real: `php server/push/enviar-avisos.php --probar=<correo>`.
+- Pruebas automáticas: AVI-01 a AVI-08 y PSH-01 a PSH-06 en `server/pruebas/pruebas.php`. Pruebas manuales: MAN-123 a
+  MAN-134 en `docs/PLAN-PRUEBAS.md`.

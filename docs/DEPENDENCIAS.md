@@ -12,11 +12,14 @@ Qué hay que instalar y configurar para poner Ingeriar en marcha en un servidor 
 
 | Pieza | Versión o paquete de Ubuntu | Para qué | ¿Obligatoria? |
 |---|---|---|---|
-| PHP | 8.1 o posterior (probado con 8.5) | Toda la aplicación (usa el tipo `never`, de PHP 8.1) | Sí |
+| PHP | 8.1 o posterior (probado con 8.5); 8.2 para los avisos push | Toda la aplicación (usa el tipo `never`, de PHP 8.1) | Sí |
 | `pdo_mysql` | `php-mysql` | Conexión con MySQL | Sí |
 | `session`, `json`, `fileinfo`, `iconv`, `ctype`, `openssl`, `phar`, `zlib` | `php-common` (viene con PHP) | Sesiones, API, tipo real de los archivos subidos, circulares en PDF, cifrado y zip de las copias | Sí |
 | `zip` | `php-zip` | Descargar las circulares de una sección en un ZIP (E-22). Sin ella, esa descarga responde 501 | No |
-| `curl` | `php-curl` | Solo las pruebas automáticas (`pruebas.php`) | No |
+| `curl` | `php-curl` | Las pruebas automáticas (`pruebas.php`) y los avisos push (E-53) | No |
+| `mbstring` | `php-mbstring` | Avisos push: la librería `minishlink/web-push` la necesita | No |
+| `gmp` | `php-gmp` | Avisos push: acelera el cifrado de cada aviso | No |
+| Composer | `composer` | Instalar la librería de los avisos push (`vendor/`, E-53) | No, pero sin ella no hay avisos push |
 | PHP de terminal | `php-cli` | Cron de copias, restauración, migraciones en PHP y pruebas | Sí |
 | MySQL | 8.0 o posterior (probado con 8.4); paquete `mysql-server` | Base de datos (`utf8mb4`, InnoDB; `demo.sql` usa `WITH RECURSIVE`) | Sí |
 | `mysqldump` y `mysql` | `mysql-client` | Hacer y restaurar copias de seguridad | No, pero sin ellos no hay copias |
@@ -24,8 +27,12 @@ Qué hay que instalar y configurar para poner Ingeriar en marcha en un servidor 
 | Apache | `apache2` con `libapache2-mod-php` | Servidor web | Sí |
 | `mod_env` | Viene con Apache (`a2enmod env`) | Solo si las credenciales van en `SetEnv` en lugar de `credenciales.php` | No |
 
-No hacen falta `mbstring`, `gd` ni `intl`: el código no los usa (los textos con varios idiomas, los PDF y las imágenes
-se tratan en PHP puro).
+No hacen falta `gd` ni `intl`: el código no los usa (los textos con varios idiomas, los PDF y las imágenes se tratan en
+PHP puro). `mbstring` solo la necesita la librería de los avisos push; el código propio usa `iconv`.
+
+Los avisos push (E-53) son la única parte que usa una librería de fuera: `minishlink/web-push`, instalada con Composer
+(decisión del usuario, 2026-12-22). Sin ella, sin las extensiones o sin las claves VAPID la aplicación funciona igual y
+los avisos solo llegan con la aplicación abierta, como en E-19. El instalador y `comprobar-servidor.php` lo avisan.
 
 ## 2. Instalación paso a paso (Ubuntu Server)
 
@@ -34,8 +41,8 @@ se tratan en PHP puro).
 ```bash
 sudo apt update
 sudo apt install apache2 libapache2-mod-php php-cli php-mysql php-zip mysql-server mysql-client poppler-utils
-# Opcional, para pasar las pruebas automáticas en el servidor:
-sudo apt install php-curl
+# Opcional: avisos push con la aplicación cerrada (E-53) y pruebas automáticas en el servidor:
+sudo apt install php-curl php-mbstring php-gmp composer
 ```
 
 ### 2.2 Base de datos y usuario de la aplicación
@@ -57,6 +64,14 @@ GRANT ALL PRIVILEGES ON ingeriar.* TO 'ingeriar_app'@'localhost';
 
 ```bash
 sudo git clone https://github.com/<usuario>/Ingeriar.git /var/www/ingeriar
+```
+
+Para los avisos push, instalar la librería con las versiones exactas de `composer.lock`. Crea `vendor/` en la raíz del
+proyecto, fuera de `public/`, así que no se sirve por la web:
+
+```bash
+cd /var/www/ingeriar
+sudo composer install --no-dev --optimize-autoloader
 ```
 
 ### 2.4 Credenciales
@@ -84,6 +99,7 @@ eso se recomienda el fichero.
 | `INGERIAR_COPIAS_CLAVE` | Muy recomendable | Sin ella las copias, que llevan datos de menores, no se cifran |
 | `INGERIAR_COPIAS_DESTINO`, `INGERIAR_COPIAS_RETENER` | No | `copias/` del proyecto, `10` |
 | `INGERIAR_TOKEN_INSTALACION` | No | Si existe, el instalador pide escribirlo |
+| `INGERIAR_VAPID_PUBLICA`, `INGERIAR_VAPID_PRIVADA`, `INGERIAR_VAPID_CONTACTO` | No | Sin ellas no hay avisos push (paso 2.10) |
 
 ### 2.5 Apache
 
@@ -169,6 +185,34 @@ sudo crontab -u www-data -e
 La contraseña de MySQL y `INGERIAR_COPIAS_CLAVE` se toman de `credenciales.php`. La carpeta de copias hay que copiarla
 además fuera del servidor, cifrada y con la clave guardada aparte (`noteas.md` §18).
 
+### 2.10 Avisos push (opcional, E-53)
+
+Necesitan HTTPS, la librería del paso 2.3 y unas claves VAPID propias de la instalación. Las claves se generan **una sola
+vez**: si se cambian, todas las suscripciones dejan de valer y cada usuario tiene que volver a activar las notificaciones.
+
+```bash
+cd /var/www/ingeriar
+php server/herramientas/generar-claves-vapid.php   # escribe las tres líneas
+sudo nano server/data/credenciales.php               # pegarlas y poner el correo del grupo en INGERIAR_VAPID_CONTACTO
+```
+
+La clave privada no se sube nunca al repositorio. El correo de contacto lo usa el servicio de push (Google, Mozilla,
+Apple) si tiene que avisar de un problema.
+
+El envío lo hace un cron cada 15 minutos, también como el usuario de Apache:
+
+```bash
+sudo crontab -u www-data -e
+*/15 * * * * php /var/www/ingeriar/server/push/enviar-avisos.php
+```
+
+Calcula los avisos de cada usuario suscrito y manda solo los que no se le hayan mandado antes. Si una vuelta no ha
+terminado cuando empieza la siguiente, la segunda no hace nada. Para probarlo con un usuario concreto:
+
+```bash
+sudo -u www-data php /var/www/ingeriar/server/push/enviar-avisos.php --probar=<correo del usuario>
+```
+
 ## 3. Lista de comprobación del primer arranque
 
 | # | Comprobación | Orden | Resultado esperado |
@@ -183,6 +227,7 @@ además fuera del servidor, cifrada y con la clave guardada aparte (`noteas.md` 
 | 8 | El instalador | Abrir `instalador.html` | «Instalación nueva.» y ningún aviso de dependencias |
 | 9 | Una copia de prueba | `sudo -u www-data php server/copias/copia.php` | Un `.zip.cifrado` nuevo en `copias/` |
 | 10 | Pruebas automáticas | Ver abajo | Todas superadas |
+| 11 | Avisos push (si se usan) | `sudo -u www-data php server/push/enviar-avisos.php` | Una línea con «usuarios 0, avisos nuevos 0…», sin errores |
 
 **Pruebas automáticas.** Se pasan solo contra una base de pruebas y nunca contra la de producción, porque crean y borran
 datos. Cómo prepararla: `docs/PLAN-PRUEBAS.md`.
@@ -197,4 +242,5 @@ INGERIAR_DB_NAME=<base vacía> php server/pruebas/pruebas-instalador.php <url> -
 ## 4. Instalaciones que ya existen
 
 Al actualizar el código de una instalación que ya funciona hay que aplicar las migraciones nuevas
-(`server/data/migraciones/`, en el orden de `noteas.md` §17). Después, repetir la comprobación del paso 2.7.
+(`server/data/migraciones/`, en el orden de `noteas.md` §17). Si `composer.lock` ha cambiado, ejecutar también
+`composer install --no-dev --optimize-autoloader`. Después, repetir la comprobación del paso 2.7.
