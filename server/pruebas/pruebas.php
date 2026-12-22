@@ -1475,6 +1475,83 @@ try {
         return esperar($respuesta, 200) === true && $lista && $lista['lineas'][0]['preferidas'] === [$idUbicacion('Prueba Local')]
             ?: json_encode($lista ?: $respuesta['texto']);
     });
+    echo "\nMarcar lo ya cogido de una lista (E-51)\n";
+    $listaPorNombre = function (string $nombre) use ($datosInventario): ?array {
+        return array_values(array_filter($datosInventario()['listas'] ?? [], fn($l) => $l['nombre'] === $nombre))[0] ?? null;
+    };
+    $marcar = fn(ClienteHttp $cliente, ?array $lista, string $clave, bool $marcado = true, array $extra = []) =>
+        $inventarioApi($cliente, 'marcar_lista', ['id' => $lista['id'] ?? '', 'clave' => $clave, 'marcado' => $marcado] + $extra);
+    prueba('INV-16', 'Se marca y se desmarca lo que se coge y lo que se compra, con quién lo marcó', function () use ($marcar, $scouter, $listaPorNombre, $idMaterial, $idUbicacion) {
+        $lista = $listaPorNombre('Prueba acampada 2027');
+        $coger = 'coger:' . $idMaterial() . '@' . $idUbicacion('Prueba Zona A');
+        $respuestas = [
+            $marcar($scouter, $lista, $coger)['codigo'],
+            $marcar($scouter, $lista, 'compra:Prueba pilas')['codigo'],
+            $marcar($scouter, $lista, 'comprar:' . $idMaterial())['codigo'],
+        ];
+        $marcada = $listaPorNombre('Prueba acampada 2027')['recogida'] ?? [];
+        $desmarcar = $marcar($scouter, $lista, 'comprar:' . $idMaterial(), false)['codigo'];
+        $despues = $listaPorNombre('Prueba acampada 2027')['recogida'] ?? [];
+        return $respuestas === [200, 200, 200] && $desmarcar === 200 && count($marcada) === 3
+            && !empty($marcada[$coger]['por']) && !empty($marcada[$coger]['fecha']) && count($despues) === 2
+            && !isset($despues['comprar:' . $idMaterial()])
+            ?: json_encode([$respuestas, $desmarcar, $marcada, $despues]);
+    });
+    prueba('INV-17', 'No se marca lo que no está en la lista (400), una plantilla (400) ni sin permiso (403)', function () use ($marcar, $scouter, $tutor, $listaPorNombre) {
+        $lista = $listaPorNombre('Prueba acampada 2027');
+        $codigos = [
+            $marcar($scouter, $lista, 'compra:no está en la lista')['codigo'],
+            $marcar($scouter, $listaPorNombre('Prueba plantilla'), 'compra:Prueba pilas')['codigo'],
+            $marcar($tutor, $lista, 'compra:Prueba pilas')['codigo'],
+            $marcar($scouter, ['id' => 'l-no-existe'], 'compra:Prueba pilas')['codigo'],
+        ];
+        return $codigos === [400, 400, 403, 404] ?: implode(',', $codigos);
+    });
+    prueba('INV-18', 'Guardar la lista conserva las marcas que siguen valiendo y quita las demás', function () use ($inventarioApi, $scouter, $listaPorNombre, $idMaterial, $idUbicacion) {
+        $lista = $listaPorNombre('Prueba acampada 2027');
+        // Se deja de coger de la Zona A: esa marca sobra; la de las pilas sigue.
+        $respuesta = $inventarioApi($scouter, 'guardar_lista', ['id' => $lista['id'], 'nombre' => $lista['nombre'], 'lineas' => [[
+            'material' => $idMaterial(), 'necesarios' => 60, 'tomas' => [['ubicacion' => $idUbicacion('Prueba Local'), 'cantidad' => 20]],
+        ]], 'compras' => $lista['compras'], 'recogida' => ['compra:inventada' => ['por' => 'cliente']]]);
+        $recogida = $listaPorNombre('Prueba acampada 2027')['recogida'] ?? [];
+        return esperar($respuesta, 200) === true && array_keys($recogida) === ['compra:Prueba pilas']
+            ?: json_encode([$recogida, $respuesta['texto']]);
+    });
+    prueba('INV-19', 'Una lista con marcas se copia como plantilla sin marcas', function () use ($inventarioApi, $scouter, $listaPorNombre) {
+        $lista = $listaPorNombre('Prueba acampada 2027');
+        $copia = $inventarioApi($scouter, 'copiar_lista', ['id' => $lista['id'], 'nombre' => 'Prueba plantilla marcada', 'es_plantilla' => true]);
+        $plantilla = $listaPorNombre('Prueba plantilla marcada');
+        return esperar($copia, 200) === true && $plantilla && empty($plantilla['recogida'])
+            ?: json_encode($plantilla ?: $copia['texto']);
+    });
+    prueba('INV-20', 'La primera marca fija el reparto que se ve; no se acepta uno que pase de lo necesario', function () use ($inventarioApi, $marcar, $scouter, $listaPorNombre, $idMaterial, $idUbicacion) {
+        $inventarioApi($scouter, 'guardar_lista', ['nombre' => 'Prueba reparto', 'lineas' => [[
+            'material' => $idMaterial(), 'necesarios' => 10, 'tomas' => [['ubicacion' => $idUbicacion('Prueba Zona A'), 'cantidad' => 10]],
+        ]]]);
+        $lista = $listaPorNombre('Prueba reparto');
+        $excesivo = $marcar($scouter, $lista, 'coger:' . $idMaterial() . '@' . $idUbicacion('Prueba Local'), true, [
+            'tomas' => [$idMaterial() => [['ubicacion' => $idUbicacion('Prueba Local'), 'cantidad' => 11]]],
+        ])['codigo'];
+        $fijado = $marcar($scouter, $lista, 'coger:' . $idMaterial() . '@' . $idUbicacion('Prueba Local'), true, [
+            'tomas' => [$idMaterial() => [['ubicacion' => $idUbicacion('Prueba Local'), 'cantidad' => 10]]],
+        ])['codigo'];
+        // Con marcas, un reparto distinto ya no cambia nada.
+        $marcar($scouter, $lista, 'comprar:' . $idMaterial(), true, [
+            'tomas' => [$idMaterial() => [['ubicacion' => $idUbicacion('Prueba Zona A'), 'cantidad' => 10]]],
+        ]);
+        $tomas = $listaPorNombre('Prueba reparto')['lineas'][0]['tomas'];
+        return $excesivo === 400 && $fijado === 200 && $tomas === [['ubicacion' => $idUbicacion('Prueba Local'), 'cantidad' => 10]]
+            ?: json_encode([$excesivo, $fijado, $tomas]);
+    });
+    prueba('INV-21', 'Diez monitores marcando a la vez no pierden ninguna marca', function () use ($inventarioApi, $scouter, $listaPorNombre) {
+        $compras = array_map(fn($i) => ['nombre' => 'Prueba compra ' . $i, 'cantidad' => 1], range(1, 10));
+        $inventarioApi($scouter, 'guardar_lista', ['nombre' => 'Prueba a la vez', 'lineas' => [], 'compras' => $compras]);
+        $lista = $listaPorNombre('Prueba a la vez');
+        $cuerpos = array_map(fn($i) => ['id' => $lista['id'], 'clave' => 'compra:Prueba compra ' . $i, 'marcado' => true], range(1, 10));
+        $codigos = $scouter->jsonEnParalelo('/api/inventario.php?accion=marcar_lista', $cuerpos);
+        $marcas = count($listaPorNombre('Prueba a la vez')['recogida'] ?? []);
+        return $marcas === 10 && array_unique($codigos) === [200] ?: "marcas {$marcas} de 10, códigos " . implode(',', $codigos);
+    });
     echo "\nEdad de los educandos y domicilio de los usuarios (E-24)\n";
     $crearUsuarioApi = fn(string $nombre, string $telefono, array $extra = []) => $admin->post('/api/superapi.php?ruta=crear', [
         'tabla' => 'usuarios', 'datos' => json_encode([

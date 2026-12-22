@@ -4003,6 +4003,43 @@ tr.fila-baja td{
     padding-left:18px;
 }
 
+/* E-51: lo que ya se ha cogido o comprado se marca con una casilla (se guarda al momento) */
+.lista-tomas:has(.casilla-recogida){
+    padding-left:0;
+    list-style:none;
+}
+
+.casilla-recogida{
+    display:inline-flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+}
+
+.casilla-recogida input{
+    width:18px;
+    height:18px;
+    margin:0;
+}
+
+/* El texto no se estira (en «Hay que comprar» los span de la fila son flex) y quién lo
+   marcó va siempre debajo */
+.casilla-recogida .texto-casilla{
+    display:inline;
+    flex:0 1 auto;
+    font-weight:inherit;
+}
+
+.casilla-recogida small{
+    flex-basis:100%;
+}
+
+.casilla-recogida.marcada .texto-casilla{
+    color:var(--color_secundario);
+    text-decoration:line-through;
+}
+
 .bloque-calculado{
     display:grid;
     gap:8px;
@@ -5820,6 +5857,201 @@ html[data-modo-oscuro="true"] .permisos-movil .permiso-no{
     box-sizing:border-box;
     width:100%;
     min-height:44px;
+}
+
+/* --- Inventario (public/movil/inventario.js, E-51) --- */
+
+.cuerpo-inventario-movil{
+    margin-top:12px;
+}
+
+/* Ruta de la ubicación (Local › Trastero) encima de su contenido */
+.ruta-inventario-movil{
+    margin:0 0 4px;
+    overflow-wrap:anywhere;
+}
+
+/* Ubicaciones con una franja del color del grupo; material sin franja */
+.fila-movil.fila-ubicacion-movil{
+    border-left:6px solid var(--color_corporativo);
+}
+
+/* Búsqueda: cada sitio donde está el material en su línea, con sangría */
+.sitio-material-movil{
+    padding-left:10px;
+    overflow-wrap:anywhere;
+}
+
+/* Botones de acción: columnas del mismo ancho, de dos en dos */
+.botones-inventario-movil{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:8px;
+    margin-top:16px;
+}
+
+.botones-inventario-movil .boton{
+    min-height:48px;
+}
+
+.botones-inventario-movil .boton:only-child{
+    grid-column:1 / -1;
+}
+
+/* Ficha del material: total grande y notas */
+.cabecera-material-movil{
+    display:grid;
+    gap:4px;
+    padding:14px;
+    border:1px solid var(--color_borde);
+}
+
+.cabecera-material-movil p{
+    margin:4px 0 0;
+}
+
+/* Dónde está: la fila de la ubicación y «Mover» al lado, la misma rejilla en todas */
+.fila-existencia-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 56px;
+    gap:8px;
+    align-items:stretch;
+    margin-bottom:8px;
+}
+
+.fila-existencia-movil .fila-movil{
+    margin:0;
+}
+
+.boton-mover-movil{
+    min-width:0;
+    padding:0;
+    font-size:20px;
+}
+
+/* Lista para recoger: una tarjeta por ubicación con lo que hay que coger */
+.grupo-coger-movil{
+    gap:0;
+    padding:4px 14px;
+    border:1px solid var(--color_borde);
+}
+
+.ruta-coger-movil{
+    margin:8px 0 4px;
+    font-size:15px;
+    overflow-wrap:anywhere;
+}
+
+.fila-cantidad-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+    min-height:44px;
+    border-top:1px solid var(--color_borde);
+}
+
+.ruta-coger-movil + .fila-cantidad-movil{
+    border-top:none;
+}
+
+.cantidad-movil{
+    font-size:17px;
+}
+
+.aviso-borrador-movil{
+    margin-bottom:12px;
+}
+
+/* E-51: recogida. Progreso arriba y filas que se marcan tocándolas: casilla, textos y
+   cantidad, la misma rejilla en todas */
+.progreso-lista-movil{
+    display:grid;
+    gap:8px;
+    margin-bottom:4px;
+    padding:12px 14px;
+    border:1px solid var(--color_borde);
+}
+
+.pista-progreso-movil{
+    display:block;
+    height:10px;
+    border-radius:999px;
+    background:var(--color_borde);
+    overflow:hidden;
+}
+
+.relleno-progreso-movil{
+    display:block;
+    height:100%;
+    border-radius:999px;
+    background:var(--color-exito);
+}
+
+.fila-cantidad-movil.fila-marcable-movil{
+    grid-template-columns:28px minmax(0,1fr) auto;
+    min-height:48px;
+    cursor:pointer;
+}
+
+.fila-marcable-movil input{
+    width:24px;
+    height:24px;
+    margin:0;
+    accent-color:var(--color-exito);
+}
+
+.marcada-movil .nombre-marcable-movil,
+.marcada-movil .cantidad-movil{
+    color:var(--texto-suave-movil);
+    text-decoration:line-through;
+}
+
+.aviso-borrador-movil .botones-inventario-movil{
+    margin-top:8px;
+}
+
+/* Editor de la lista: añadir (material y cuántos) y cada necesidad con su número y quitar */
+.anadir-lista-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 72px;
+    gap:8px;
+}
+
+.anadir-lista-movil input,
+.cantidad-necesidad-movil{
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    padding:8px 10px;
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    color:var(--color_texto);
+    background:var(--color_superficie);
+    font:inherit;
+}
+
+.anadir-lista-movil .boton{
+    grid-column:1 / -1;
+    min-height:48px;
+}
+
+.fila-necesidad-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 72px 44px;
+    gap:8px;
+    align-items:center;
+    margin-bottom:8px;
+    padding:8px 8px 8px 14px;
+    border:1px solid var(--color_borde);
+}
+
+.boton-quitar-movil{
+    min-width:0;
+    min-height:44px;
+    padding:0;
+    font-size:20px;
 }
 
 /* E-27: impresión. Los navegadores no imprimen los fondos por defecto: sin esto, la

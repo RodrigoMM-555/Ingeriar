@@ -14,7 +14,18 @@
 //   guardar_lista      POST  {id?, nombre, es_plantilla, origen, lineas, compras}
 //                            líneas: {material, necesarios, tomas:[{ubicacion, cantidad}], preferidas:[ubicación]}
 //   copiar_lista       POST  {id, nombre, es_plantilla}   plantilla ↔ lista, o versión nueva
+//                            (la copia sale sin marcas)
 //   borrar_lista       POST  {id}
+//   marcar_lista       POST  {id, clave, marcado, tomas?}  marca o desmarca lo ya cogido (E-51)
+//
+// Marcas de recogida (E-51): cada lista de una salida guarda en «recogida» lo que ya se ha
+// cogido o comprado, con quién y cuándo: {clave: {por, fecha}}. Claves:
+//   coger:<material>@<ubicación>   lo que se coge de una ubicación
+//   comprar:<material>             lo que falta de un material del inventario
+//   compra:<nombre>                lo que no está en el inventario (el nombre guardado)
+// Cada marca se guarda sola, dentro del bloqueo, para que varios monitores marquen a la vez
+// sin pisarse. Con la primera marca se fija el reparto que ve el cliente («tomas»), así
+// todos ven lo mismo aunque luego cambie el inventario. Las plantillas no llevan marcas.
 //
 // Una lista no descuenta del inventario: indica qué coger y de dónde y qué hay que comprar
 // (necesarios − lo que se coge). Desde E-15 el cliente reparte solo (primero las
@@ -76,6 +87,55 @@ function estaDentroDe(array $ubicaciones, ?string $posibleDescendiente, string $
         $actual = $indice[$actual]['padre'] ?? null;
     }
     return false;
+}
+
+// Tomas de una línea («coger N de tal ubicación») comprobadas contra lo que hay.
+function tomasValidas(array $tomasCliente, array $material, array $ubicaciones): array
+{
+    $stock = array_column($material['existencias'], 'cantidad', 'ubicacion');
+    $tomas = [];
+    foreach ($tomasCliente as $toma) {
+        $ubicacion = (string) ($toma['ubicacion'] ?? '');
+        $cantidad = cantidadValida($toma['cantidad'] ?? '', $material['nombre']);
+        if ($cantidad === 0) {
+            continue;
+        }
+        if (!isset($ubicaciones[$ubicacion])) {
+            fallar(texto('errores.inventario.ubicacion_lista'));
+        }
+        // No se puede coger de un sitio más de lo que hay allí.
+        if ($cantidad > ($stock[$ubicacion] ?? 0)) {
+            fallar(texto('errores.inventario.solo_hay_en', [
+                'material' => $material['nombre'],
+                'n' => $stock[$ubicacion] ?? 0,
+                'ubicacion' => $ubicaciones[$ubicacion]['nombre'],
+            ]));
+        }
+        $tomas[] = ['ubicacion' => $ubicacion, 'cantidad' => $cantidad];
+    }
+    return $tomas;
+}
+
+// Claves de marca que admite una lista (ver «Marcas de recogida» arriba).
+function clavesDeLista(array $lista): array
+{
+    $claves = [];
+    foreach ($lista['lineas'] as $linea) {
+        foreach ($linea['tomas'] as $toma) {
+            $claves[] = 'coger:' . $linea['material'] . '@' . $toma['ubicacion'];
+        }
+        $claves[] = 'comprar:' . $linea['material'];
+    }
+    foreach ($lista['compras'] as $compra) {
+        $claves[] = 'compra:' . $compra['nombre'];
+    }
+    return $claves;
+}
+
+// Las marcas que siguen valiendo después de cambiar la lista.
+function recogidaValida(array $recogida, array $lista): array
+{
+    return array_intersect_key($recogida, array_flip(clavesDeLista($lista)));
 }
 
 $db = obtenerConexion();
@@ -262,27 +322,7 @@ try {
                     fallar(texto('errores.inventario.material_lista'));
                 }
                 $material = $materiales[$materialId];
-                $stock = array_column($material['existencias'], 'cantidad', 'ubicacion');
-                $tomas = [];
-                foreach ((array) ($linea['tomas'] ?? []) as $toma) {
-                    $ubicacion = (string) ($toma['ubicacion'] ?? '');
-                    $cantidad = cantidadValida($toma['cantidad'] ?? '', $material['nombre']);
-                    if ($cantidad === 0) {
-                        continue;
-                    }
-                    if (!isset($ubicaciones[$ubicacion])) {
-                        fallar(texto('errores.inventario.ubicacion_lista'));
-                    }
-                    // No se puede coger de un sitio más de lo que hay allí.
-                    if ($cantidad > ($stock[$ubicacion] ?? 0)) {
-                        fallar(texto('errores.inventario.solo_hay_en', [
-                            'material' => $material['nombre'],
-                            'n' => $stock[$ubicacion] ?? 0,
-                            'ubicacion' => $ubicaciones[$ubicacion]['nombre'],
-                        ]));
-                    }
-                    $tomas[] = ['ubicacion' => $ubicacion, 'cantidad' => $cantidad];
-                }
+                $tomas = tomasValidas((array) ($linea['tomas'] ?? []), $material, $ubicaciones);
                 // Ubicaciones elegidas arrastrando (E-15): el reparto automático empieza por ellas.
                 $preferidas = array_values(array_unique(array_filter(
                     array_map('strval', (array) ($linea['preferidas'] ?? [])),
@@ -330,6 +370,11 @@ try {
                         $lista['creada'] = $existente['creada'] ?? $ahora;
                         $lista['es_plantilla'] = $existente['es_plantilla'];
                         $lista['origen'] = $existente['origen'] ?? null;
+                        // E-51: las marcas no vienen del cliente; se conservan las que siguen
+                        // valiendo con la lista nueva (otros pueden haber marcado mientras tanto).
+                        if (!$lista['es_plantilla'] && !empty($existente['recogida'])) {
+                            $lista['recogida'] = recogidaValida($existente['recogida'], $lista);
+                        }
                         $existente = $lista;
                         $encontrada = true;
                     }
@@ -374,6 +419,62 @@ try {
                     $documento['listas'],
                     fn($lista) => $lista['id'] !== $id
                 ));
+                return $documento;
+            });
+            responder(['ok' => true, 'listas' => $resultado['listas']]);
+
+        case 'marcar_lista':
+            $clave = textoValido($datos['clave'] ?? '', texto('errores.inventario.campo_marca'), 400);
+            $marcado = (bool) ($datos['marcado'] ?? false);
+            $inventario = $almacen->leer('inventario', INVENTARIO_VACIO);
+            $materiales = porId($inventario['materiales']);
+            $ubicaciones = porId($inventario['ubicaciones']);
+            $resultado = $almacen->modificar('listas', LISTAS_VACIAS, function (array $documento) use (
+                $datos, $clave, $marcado, $materiales, $ubicaciones, $usuario
+            ) {
+                $id = (string) ($datos['id'] ?? '');
+                $encontrada = false;
+                foreach ($documento['listas'] as &$lista) {
+                    if ($lista['id'] !== $id) {
+                        continue;
+                    }
+                    $encontrada = true;
+                    if (!empty($lista['es_plantilla'])) {
+                        fallar(texto('errores.inventario.plantilla_sin_marcas'));
+                    }
+                    $recogida = $lista['recogida'] ?? [];
+                    // Primera marca: se fija el reparto que ve quien marca.
+                    if (!$recogida && is_array($datos['tomas'] ?? null)) {
+                        foreach ($lista['lineas'] as &$linea) {
+                            $material = $materiales[$linea['material']] ?? null;
+                            if ($material === null || !array_key_exists($linea['material'], $datos['tomas'])) {
+                                continue;
+                            }
+                            $tomas = tomasValidas((array) $datos['tomas'][$linea['material']], $material, $ubicaciones);
+                            if (array_sum(array_column($tomas, 'cantidad')) > $linea['necesarios']) {
+                                fallar(texto('errores.inventario.reparto_no_valido', ['material' => $material['nombre']]));
+                            }
+                            $linea['tomas'] = $tomas;
+                        }
+                        unset($linea);
+                    }
+                    if (!in_array($clave, clavesDeLista($lista), true)) {
+                        fallar(texto('errores.inventario.marca_no_valida'));
+                    }
+                    if ($marcado) {
+                        $recogida[$clave] = [
+                            'por' => trim($usuario['nombre'] . ' ' . $usuario['apellidos']),
+                            'fecha' => date('Y-m-d H:i:s'),
+                        ];
+                    } else {
+                        unset($recogida[$clave]);
+                    }
+                    $lista['recogida'] = $recogida;
+                }
+                unset($lista);
+                if (!$encontrada) {
+                    fallar(texto('errores.inventario.lista_no_existe'), 404);
+                }
                 return $documento;
             });
             responder(['ok' => true, 'listas' => $resultado['listas']]);

@@ -51,6 +51,9 @@ class IngeriarMovil {
         this.agenda = null;
         this.educandos = null;
         this.galeria = null;
+        // E-51: vistas de «Más» con pantalla móvil propia, por la clave de su enlace:
+        // {inventario: (zona) => …}. Las demás se abren con la adaptación del E-25.
+        this.vistasPropias = {};
         this.capa = null;
         // Si devuelve false no se cambia de pantalla (Configuración con cambios sin guardar).
         this.puedeSalir = null;
@@ -69,6 +72,39 @@ class IngeriarMovil {
         this.crearPestanas();
         window.addEventListener("popstate", (evento) => this.alVolverHistorial(evento));
         this.mostrarPestana("inicio", {reemplazar: true});
+        this.vigilarVentana();
+    }
+
+    // E-51: una ventana abierta (formularios, mover, documentación, la vista previa de
+    // imprimir…) es un paso más del historial, así Atrás solo la cierra. Si se cierra sola
+    // (Guardar, Cancelar, ✕, Escape), se quita ese paso; la vuelta llega a la misma pantalla y
+    // no se repinta (alVolverHistorial).
+    vigilarVentana() {
+        this.ventanaEnHistorial = false;
+        new MutationObserver(() => {
+            const abierta = this.hayVentana();
+            if (abierta && !this.ventanaEnHistorial) {
+                this.ventanaEnHistorial = true;
+                window.history.pushState({movil: this.actual, ventana: true}, "");
+            } else if (!abierta && this.ventanaEnHistorial) {
+                this.ventanaEnHistorial = false;
+                window.history.back();
+            }
+        }).observe(document.body, {attributes: true, attributeFilter: ["hidden", "open"], subtree: true, childList: true});
+    }
+
+    // La ventana de formularios (#modal-formulario) o un <dialog> abiertos.
+    hayVentana() {
+        const modal = document.querySelector("#modal-formulario");
+        return Boolean((modal && !modal.hidden) || document.querySelector("dialog[open]"));
+    }
+
+    cerrarVentanas() {
+        document.querySelectorAll("dialog[open]").forEach((ventana) => ventana.close());
+        const modal = document.querySelector("#modal-formulario");
+        if (modal && !modal.hidden) {
+            modal.querySelector(".modal-cerrar")?.click();
+        }
     }
 
     // Enlace del menú de escritorio de una vista («calendario», «educandos»…), si el usuario la tiene.
@@ -271,6 +307,14 @@ class IngeriarMovil {
         if (!numero || !this.pantallas.has(numero)) {
             return;
         }
+        // Atrás con una ventana abierta: solo se cierra.
+        if (this.ventanaEnHistorial) {
+            this.ventanaEnHistorial = false;
+            this.cerrarVentanas();
+            if (numero === this.actual) {
+                return;
+            }
+        }
         if (this.capa) {
             const cerrar = this.capa;
             this.capa = null;
@@ -279,16 +323,18 @@ class IngeriarMovil {
                 return;
             }
         }
-        // Adelante hasta una capa ya cerrada: no hay nada que abrir.
-        if (evento.state.capa) {
+        // Adelante hasta una capa o una ventana ya cerradas, o la vuelta tras cerrar una
+        // ventana: se sigue en la misma pantalla, sin repintar.
+        if (evento.state.capa || evento.state.ventana || numero === this.actual) {
             return;
         }
-        // Una ventana abierta (formulario, asistencia del tutor) se cierra antes de cambiar.
-        const modal = document.querySelector("#modal-formulario");
-        if (modal && !modal.hidden) {
-            modal.querySelector(".modal-cerrar")?.click();
-        }
+        // Por si quedara una ventana abierta, se cierra antes de cambiar de pantalla.
+        this.cerrarVentanas();
         this.pintar(numero);
+    }
+
+    pantallaActual() {
+        return this.pantallas.get(this.actual);
     }
 
     // Vuelve a dibujar la pantalla actual (p. ej., Inicio tras resolver un pendiente).
@@ -301,7 +347,8 @@ class IngeriarMovil {
     pintar(numero) {
         const pantalla = this.pantallas.get(numero);
         this.actual = numero;
-        this.barra.titulo.textContent = pantalla.titulo;
+        // El título puede ser una función: así cambia si se renombra lo que se ve.
+        this.barra.titulo.textContent = typeof pantalla.titulo === "function" ? pantalla.titulo() : pantalla.titulo;
         this.barra.atras.hidden = pantalla.raiz;
         this.pestanas.forEach((pestana) => {
             const activa = pestana.clave === pantalla.pestana;
@@ -466,7 +513,12 @@ class IngeriarMovil {
     // Más: solo las vistas que dependen del cargo (la cuenta está arriba a la derecha).
     pintarMas(zona) {
         const lista = this.crear("div", "lista-movil");
-        this.otrasVistas().forEach((enlace) => lista.appendChild(this.fila(enlace.textContent, null, () => this.abrirVista(enlace))));
+        this.otrasVistas().forEach((enlace) => {
+            const propia = this.vistasPropias[enlace.dataset.clave];
+            lista.appendChild(this.fila(enlace.textContent, null, propia
+                ? () => this.abrir({titulo: enlace.textContent, pintar: propia})
+                : () => this.abrirVista(enlace)));
+        });
         zona.appendChild(lista);
     }
 }

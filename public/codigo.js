@@ -24,6 +24,7 @@ const datosAsistencia = new IngeriarDatosAsistencia({utilidades});
 const datosDocumentos = new IngeriarDatosDocumentos({utilidades});
 const datosGaleria = new IngeriarDatosGaleria({utilidades});
 const datosInicio = new IngeriarDatosInicio({utilidades});
+const datosInventario = new IngeriarDatosInventario({utilidades});
 const documentos = new IngeriarDocumentos({utilidades, datos: datosDocumentos});
 const tabla = new IngeriarTabla({
     utilidades,
@@ -134,6 +135,19 @@ if (movil) {
     });
     // Álbumes, fotos, visor y subida.
     movil.galeria = new IngeriarMovilGaleria({movil, utilidades, datosGaleria, datosEventos});
+    // E-51: inventario por niveles, desde «Más». Los formularios son los del escritorio en
+    // una instancia propia que, al guardar, repinta la pantalla móvil en vez de la vista.
+    const inventarioMovil = new IngeriarMovilInventario({
+        movil,
+        datosInventario,
+        formularios: new IngeriarInventario({
+            utilidades,
+            contenedor: "main > section",
+            datos: datosInventario,
+            alCambiar: () => movil.repintar()
+        })
+    });
+    movil.vistasPropias.inventario = (zona) => inventarioMovil.pintarInicio(zona);
     // Mismo aviso que el menú de escritorio al salir de Configuración con cambios.
     movil.puedeSalir = function () {
         return !configuracion.hayCambiosSinGuardar() || confirm(idioma.texto("menu.salir_sin_guardar"));
@@ -145,7 +159,8 @@ const facturas = new IngeriarFacturas({
 });
 const inventario = new IngeriarInventario({
     utilidades,
-    contenedor: "main > section"
+    contenedor: "main > section",
+    datos: datosInventario
 });
 
 // Salir de Configuración con cambios sin guardar pide confirmación (E-18). Se escucha en

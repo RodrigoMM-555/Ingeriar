@@ -93,8 +93,9 @@ Servidor                      server/api/*.php  (decide permisos y datos; no cam
 
 Las dos presentaciones usan las mismas clases de datos (`IngeriarDatosEventos`,
 `IngeriarDatosAsistencia`, `IngeriarDatosDocumentos`, `IngeriarDatosGaleria`,
-`IngeriarDatosInicio`, `IngeriarDatosEducandos`): la regla del plazo para responder, el estado
-de una circular o los álbumes de la galería se calculan en un solo sitio.
+`IngeriarDatosInicio`, `IngeriarDatosEducandos`, `IngeriarDatosInventario`): la regla del plazo
+para responder, el estado de una circular, los álbumes de la galería o el reparto de una lista
+de material se calculan en un solo sitio.
 
 Principios que se repiten en todo el código:
 
@@ -552,12 +553,13 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `galeria.js` · `IngeriarGaleria` | Carpetas ronda › tipo › evento con migas, visor con teclado, subida múltiple y borrado. |
 | `facturas.js` · `IngeriarFacturas` | Tablero de tres columnas con arrastrar entre estados, agrupado por responsable para tesorería, detalle e imagen. |
 | `documentos.js` · `IngeriarDocumentos` | Fichas de inscripción de un educando (descargar plantilla, entregar, revisar) y el bloque de plantillas de Configuración. |
-| `inventario.js` · `IngeriarInventario` | Plano y tabla del inventario, arrastrar y soltar, listas con reparto automático, documento para imprimir. |
+| `inventario.js` · `IngeriarInventario` | Plano y tabla del inventario, arrastrar y soltar, listas con reparto automático, documento para imprimir. Los datos y los cálculos vienen de `datos/inventario.js` (E-51). Con `alCambiar`, sus formularios repintan otra pantalla en vez de la vista (los usa el móvil). |
 | `configuracion.js` · `IngeriarConfiguracion` | Configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. E-35: `generar(formato)` prepara la salida una sola vez y `mostrarVistaPrevia` la enseña en un `<dialog>` (documento en un `iframe`, tablas para CSV, texto para JSON); al confirmar se descarga esa misma salida o se imprime desde el mismo `iframe`. `imprimirInforme` imprime directo (listas de material). |
 | `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. |
-| `datos/*.js` · `IngeriarDatos…` (E-48) | Capa de datos: `eventos.js` (eventos del calendario, días, próximos, plazo para responder, respuestas y documentos del tutor), `asistencia.js` (asistencia de un evento, resumen, revisión, ZIP), `documentos.js` (fichas de inscripción), `galeria.js` (listado, álbumes, subir y borrar), `inicio.js` (dashboard) y `educandos.js` (lista, filtro, permisos y avisos de la ficha). Sin HTML; las vistas las reciben en su constructor. |
+| `datos/*.js` · `IngeriarDatos…` (E-48) | Capa de datos: `eventos.js` (eventos del calendario, días, próximos, plazo para responder, respuestas y documentos del tutor), `asistencia.js` (asistencia de un evento, resumen, revisión, ZIP), `documentos.js` (fichas de inscripción), `galeria.js` (listado, álbumes, subir y borrar), `inicio.js` (dashboard) y `educandos.js` (lista, filtro, permisos y avisos de la ficha) e `inventario.js` (E-51: árbol de ubicaciones, búsqueda, existencias, reparto de las listas, qué coger por ubicación y qué comprar). Sin HTML; las vistas las reciben en su constructor. |
 | `../movil/movil.js` · `IngeriarMovil` (E-48) | Armazón móvil: barra superior (Atrás o logo, título con el nombre del grupo y la cuenta con su desplegable, que es el bloque de sesión del escritorio), pestañas inferiores, pantallas en el historial (`history.pushState`, también capas como el visor), Más (solo las vistas del cargo) y piezas comunes (filas, botones de opción con color de sección, etiquetas de sección, fechas). |
+| `../movil/inventario.js` · `IngeriarMovilInventario` (E-51) | Inventario desde «Más»: ubicaciones por niveles (una pantalla por nivel), buscador con dónde está cada cosa, ficha del material con «Mover», y listas de material agrupadas por ubicación para recogerlas, con un editor sencillo y borradores sin guardar. Los formularios son los del escritorio. |
 | `../movil/inicio.js` · `IngeriarMovilInicio` (E-48) | Inicio con los datos del dashboard: pendientes del tutor, próximas actividades, asistencia de los próximos eventos por sección, facturas de tesorería y próximos eventos. |
 | `../movil/agenda.js`, `educandos.js`, `galeria.js` (E-48) | Pantallas móviles: Agenda (mes o próximos), evento, Responder y Asistencia; lista y ficha de educandos (bajas en un desplegable); álbumes, fotos, visor con deslizamiento y subida. |
 | `documento-preview-worker.js` | Web Worker que descarga una imagen, la reduce a 320×240 con `OffscreenCanvas` y devuelve un JPEG; cada mensaje lleva un `id` y la respuesta lo devuelve. |
@@ -704,7 +706,9 @@ con el resumen por estado; el CSV y el JSON llevan una fila por factura con su r
 ### 15.6 Inventario y listas de material
 
 - Base documental en JSON (`inventario.json`: ubicaciones en árbol y materiales con sus
-  existencias por ubicación; `listas.json`: listas y plantillas).
+  existencias por ubicación; `listas.json`: listas y plantillas). Desde E-51 cada lista de una
+  salida lleva `recogida`: lo ya cogido o comprado, `{clave: {por, fecha}}`, con las claves
+  `coger:<material>@<ubicación>`, `comprar:<material>` y `compra:<nombre>`.
 - **Plano**: cada ubicación es una caja con sus sububicaciones dentro y una ficha por
   material. Arrastrar una ficha a otra caja mueve la cantidad elegida (`mover_material`,
   comprobado dentro del bloqueo). Arrastrar el título de una caja la mete en otra. Una
@@ -715,6 +719,12 @@ con el resumen por estado; el CSV y el JSON llevan una fila por factura con su r
   está en el inventario sale en «Hay que comprar». La lista no descuenta del inventario y
   genera un documento para imprimir agrupado por ubicación (desde E-26 se imprime
   directamente, sin pestaña intermedia). Las listas se guardan como plantilla y se reutilizan.
+- **Recogida** (E-51): en una lista de una salida, en la web y en el móvil, se marca lo que ya
+  se ha cogido o comprado (`marcar_lista`). Cada marca se guarda sola, dentro del bloqueo, así
+  varios monitores marcan a la vez sin pisarse, y queda quién la puso. La primera marca fija
+  el reparto: desde entonces no se recalcula al abrir. `guardar_lista` conserva las marcas que
+  siguen valiendo y `copiar_lista` copia sin marcas. Las plantillas no se marcan. Al imprimir,
+  lo marcado sale con ☑. En el móvil se imprime abriendo el documento en una pestaña.
 - **Exportar** (E-26): lo que se ve del inventario (en la tabla, con el filtro de ubicación
   y la búsqueda; en el plano, todo), una tabla por ubicación y el total de cada material.
 
@@ -816,7 +826,8 @@ Criterios acordados con el usuario:
   de columnas iguales), tarjetas para los educandos y visor negro a pantalla completa. Los
   textos secundarios usan `--texto-suave-movil`, claro en modo oscuro. Cada sección conserva su
   color (franja, etiqueta con fondo `color-mix` y botones), tomado de `data-secciones`. Las
-  pestañas alinean el icono desde arriba en una caja de 24 px. Las pantallas se eligen
+  pestañas alinean el icono desde arriba en una caja de 24 px. El inventario (E-51) no usa tablas
+  ni el plano: filas por nivel y tarjetas por ubicación, sin desplazamiento lateral. Las pantallas se eligen
   por permisos (`asistencia.responder_propios`, `asistencia.ver_todas`, `eventos.gestionar`).
 
 ## 17. Instalación y migraciones
@@ -949,6 +960,18 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-51 marcas de recogida y Atrás en el móvil)
+
+- Las listas de material se marcan entre todos (lo cogido y lo comprado, con quién), en la web y
+  en el móvil, y se siguen pudiendo imprimir. En el móvil, Atrás con una ventana abierta solo la
+  cierra.
+
+### 2026-12-22 (E-51 inventario en el móvil)
+
+- Capa de datos del inventario (`public/nucleo/datos/inventario.js`), usada por el escritorio y por las
+  pantallas móviles nuevas (`public/movil/inventario.js`). En el móvil, las ubicaciones se recorren por
+  niveles, con buscador, ficha del material y listas de material agrupadas por ubicación.
 
 ### 2026-12-22 (E-48 bajas plegadas y agenda en mes)
 

@@ -1109,6 +1109,36 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-48-movil-capas`). Falta la prueba en un móvil real (MAN-105 a
   MAN-114).
 
+## E-51 · Inventario en el móvil
+- Requisitos: RF-06, RNF-02 y RNF-06. Pedido por el usuario el 2026-12-22, después del E-48. El inventario lo usarán
+  muchos monitores desde el teléfono, así que debe ser cómodo de usar en él. Usuarios y Registro de accesos se quedan
+  con la adaptación del E-25, porque solo los usa el administrador.
+- Decisiones del usuario (2026-12-22):
+  - ubicaciones con una pantalla por nivel, y Atrás sube un nivel;
+  - nada de desplazarse de lado;
+  - en el móvil no hay plano.
+- Capa de datos (`public/nucleo/datos/inventario.js`): la lógica que estaba dentro de `nucleo/inventario.js` (árbol,
+  búsqueda y reparto de las listas) pasa aquí, y el escritorio la usa sin cambiar lo que se ve.
+- Pantallas móviles (`public/movil/inventario.js`), desde «Más»:
+  - ubicaciones principales y buscador;
+  - cada ubicación con su ruta, sus sububicaciones y el material que hay ahí;
+  - ficha del material con su total y dónde está (con «Mover»);
+  - listas de material con lo que hay que coger agrupado por ubicación y lo que hay que comprar;
+  - editor sencillo de la lista (añadir escribiendo, cantidades, quitar). Los cambios sin guardar se conservan al
+    volver con Atrás, hasta guardarlos o descartarlos.
+  - Los formularios (material, ubicación, mover) son los del escritorio. El servidor no cambia.
+- Fuera del móvil: el plano, la exportación y el reparto eligiendo la ubicación arrastrando.
+- Aceptación: a 360 y 390 px no hay desplazamiento lateral y todo lo pulsable mide al menos 40 px; funciona en modo
+  oscuro; el escritorio se ve igual que en `main`; las pruebas automáticas pasan.
+- Segunda parte, con el plan confirmado por el usuario el 2026-12-22:
+  - **Atrás:** en el móvil, Atrás con una ventana abierta solo la cierra.
+  - **Plantillas y listas:** las plantillas son modelos que se editan pero no se marcan. De ellas salen las listas de cada
+    salida, que se editan, se rellenan entre todos y se pueden guardar como plantilla nueva.
+  - **Marcas de recogida:** en la web y en el móvil se marca lo cogido y lo comprado, con quién lo marcó. Se guardan en el
+    servidor, una a una, para que varios monitores se coordinen sin depender del papel.
+  - **Imprimir:** se mantiene en las dos versiones (decisión del usuario).
+- Estado: hecho (rama `feat/E-51-inventario-movil`, sin fusionar). Falta la prueba en un móvil real (MAN-115 a MAN-118).
+
 ## E-49 · Escala de diseño común en `estilo.css`
 - Requisitos: RNF-05 (mantenimiento) y RNF-06. Pedido por el usuario el 2026-12-22. Prepara el rework visual (E-50): un
   cambio en un sitio tiene que aplicarse a la web y al móvil a la vez.
