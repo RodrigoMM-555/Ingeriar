@@ -65,7 +65,7 @@ function conexion(string $base): PDO
         'mysql:host=' . variableEntorno('INGERIAR_DB_HOST', 'localhost') . ';port='
             . (int) variableEntorno('INGERIAR_DB_PORT', '3306') . ";dbname={$base};charset=utf8mb4",
         variableEntorno('INGERIAR_DB_USER', 'ingeriar_app'),
-        variableEntorno('INGERIAR_DB_PASSWORD', 'contraseña1234$'),
+        contrasenaBaseDatos(),
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
     );
 }

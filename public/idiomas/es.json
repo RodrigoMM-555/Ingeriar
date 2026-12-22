@@ -1057,7 +1057,7 @@
             "no_movido": "No se pudo mover {archivo}"
         },
         "base_datos": {
-            "sin_contrasena": "Falta INGERIAR_DB_PASSWORD. Configúrala en el VirtualHost de Apache y reinicia Apache."
+            "sin_contrasena": "Falta INGERIAR_DB_PASSWORD. Defínela en el VirtualHost de Apache (SetEnv) o en server/data/credenciales.php (plantilla: credenciales.ejemplo.php)."
         },
         "instalador": {
             "ya_instalada": "La aplicación ya está instalada. Solo un administrador con la sesión iniciada puede volver a ejecutar el instalador.",
@@ -1128,7 +1128,7 @@
         "siguiente": "Siguiente",
         "con_flecha": "{texto} →",
         "base_titulo": "1. Base de datos",
-        "base_ayuda": "Se instalará en la base «{base}». El usuario y la contraseña de MySQL se configuran en el servidor (variables de entorno de Apache), no aquí.",
+        "base_ayuda": "Se instalará en la base «{base}». El usuario y la contraseña de MySQL se configuran en el servidor (variables de entorno de Apache o server/data/credenciales.php), no aquí.",
         "token": "Token de instalación (INGERIAR_TOKEN_INSTALACION)",
         "como_tablas": "¿Cómo quieres crear las tablas?",
         "modo_asistente": "Con el asistente: elegir o modificar las tablas (recomendado)",

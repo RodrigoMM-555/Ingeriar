@@ -15,6 +15,51 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-10 · Credenciales fuera del código
+- Rama / commit: `feat/E-10-credenciales-locales` (sin fusionar).
+- Qué se ha hecho:
+  - La contraseña de MySQL ya no está escrita en el código. Estaba en cuatro sitios: `database.php`, las copias de
+    seguridad, la restauración y sus pruebas.
+  - Los datos del servidor se leen con una sola función, `variableEntorno()`. Busca en la variable de entorno, después
+    en el `SetEnv` de Apache y, al final, en un fichero local `server/data/credenciales.php`, que no se sube al
+    repositorio.
+  - Sin contraseña configurada, la aplicación y los scripts paran con un mensaje que dice dónde ponerla.
+  - Se ha revisado el repositorio: no hay más claves ni datos reales.
+- Archivos creados o modificados:
+  - Nuevos: `server/data/variables.php` (`variableEntorno()` y `contrasenaBaseDatos()`),
+    `server/data/credenciales.ejemplo.php` (plantilla) y `server/pruebas/pruebas-credenciales.php` (CRE-01 a CRE-06).
+  - `server/data/database.php`: usa `variables.php`, sin contraseña por defecto.
+  - `server/copias/comun-copias.php`: quita su copia de `variableEntorno()`. Lee la contraseña antes de crear el
+    fichero temporal de opciones de MySQL, para que no quede sin borrar si falta.
+  - `server/copias/restaurar.php` y `server/pruebas/pruebas-copias.php`: `contrasenaBaseDatos()`.
+  - `server/api/instalar.php`: el nombre de la base y el token del instalador también se leen con `variableEntorno()`.
+  - `.gitignore` (`server/data/credenciales.php`).
+  - `public/idiomas/es.json`: `errores.base_datos.sin_contrasena` e `instalador.base_ayuda` citan `credenciales.php`.
+  - `noteas.md` (§5, §6, §8, §19, §20 y diario), `docs/PLAN-PRUEBAS.md` y `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - Fichero local además de la variable de entorno (decisión del usuario). El encargo se revirtió porque sin la
+    contraseña escrita en el código la instalación local dejaba de conectarse. Con `credenciales.php` sigue funcionando
+    sin tocar el VirtualHost, y en un servidor real se puede seguir usando `SetEnv`.
+  - Si los dos definen lo mismo, manda la variable de entorno, para que el cron o la terminal puedan apuntar a otra base
+    (pruebas) sin editar el fichero.
+  - El fichero es PHP (`return [...]`) y no JSON ni `.ini`. Está fuera de `public/` y, aunque se sirviera por error,
+    PHP lo ejecutaría y no mostraría su contenido.
+  - El instalador no escribe `credenciales.php`: no pide los datos de MySQL (los toma del servidor) y así PHP no
+    necesita permiso de escritura en `server/data/` para eso.
+- Requisitos que cubre: RNF-03 (seguridad y datos) y RNF-05 (mantenimiento y despliegue).
+- Cómo probarlo:
+  1. `php server/pruebas/pruebas-credenciales.php`: 6 de 6.
+  2. Sin `SetEnv` ni `credenciales.php`, abrir la aplicación: sale el mensaje de configuración.
+  3. Copiar `credenciales.ejemplo.php` como `credenciales.php` con la contraseña real: la aplicación entra.
+  4. `git status` no muestra `credenciales.php`.
+- Impacto en la memoria: despliegue y configuración del servidor (cómo se configuran las credenciales), seguridad
+  (ninguna credencial en el repositorio) y plan de pruebas (batería CRE).
+- Pendiente o problemas:
+  - La contraseña antigua sigue en el historial público de git: hay que cambiarla en MySQL en cualquier servidor que la
+    haya usado, incluida la instalación local.
+  - `pruebas.php` y `pruebas-copias.php` no se han vuelto a ejecutar contra la base de pruebas. Leen la conexión por el
+    mismo camino ya probado en CRE-01 a CRE-04.
+
 ## 2026-12-22 · E-51 · Marcar lo cogido de las listas y Atrás cierra las ventanas
 - Rama / commit: `feat/E-51-inventario-movil` (sin fusionar).
 - Qué se ha hecho:

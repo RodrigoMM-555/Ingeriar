@@ -36,7 +36,7 @@ const TAMANO_MAXIMO_SQL = 1048576;
 
 function nombreBase(): string
 {
-    $nombre = getenv('INGERIAR_DB_NAME') ?: ($_SERVER['INGERIAR_DB_NAME'] ?? 'ingeriar');
+    $nombre = variableEntorno('INGERIAR_DB_NAME', 'ingeriar');
     return preg_match('/^[A-Za-z0-9_]+$/', $nombre) ? $nombre : 'ingeriar';
 }
 
@@ -75,7 +75,7 @@ function puedeReinstalar(): bool
 
 function tokenRequerido(): string
 {
-    return (string) (getenv('INGERIAR_TOKEN_INSTALACION') ?: ($_SERVER['INGERIAR_TOKEN_INSTALACION'] ?? ''));
+    return variableEntorno('INGERIAR_TOKEN_INSTALACION');
 }
 
 // Corta con 403 si no se puede instalar ahora.

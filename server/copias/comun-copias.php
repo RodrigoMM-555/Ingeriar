@@ -1,23 +1,15 @@
 <?php
 
-require_once __DIR__ . '/../idioma/idioma.php';
+require_once __DIR__ . '/../data/variables.php';
 
 // Funciones comunes de las copias de seguridad (E-12): copia.php, restaurar.php y la API.
 //
-// Configuración por variables de entorno (las mismas que usa Apache para la base de datos):
+// Configuración con variableEntorno() (server/data/variables.php): las mismas variables que usa
+// Apache para la base de datos, o server/data/credenciales.php.
 //   INGERIAR_COPIAS_DESTINO   carpeta de las copias (por defecto, copias/ en la raíz del
 //                             proyecto, fuera de public/ y con acceso denegado)
 //   INGERIAR_COPIAS_RETENER   cuántas copias se conservan (por defecto 10)
 //   INGERIAR_COPIAS_CLAVE     si existe, la copia se cifra con AES-256
-
-function variableEntorno(string $nombre, string $porDefecto = ''): string
-{
-    $valor = getenv($nombre);
-    if ($valor === false || $valor === '') {
-        $valor = $_SERVER[$nombre] ?? $porDefecto;
-    }
-    return (string) $valor;
-}
 
 function carpetaCopias(): string
 {
@@ -58,6 +50,8 @@ function listarCopias(string $carpeta): array
 // en la línea de órdenes (la vería cualquiera con «ps»). Hay que borrarlo al terminar.
 function ficheroOpcionesMysql(): string
 {
+    // Antes de crear el fichero: si falta la contraseña, no queda un temporal sin borrar.
+    $contrasena = contrasenaBaseDatos();
     $ruta = tempnam(sys_get_temp_dir(), 'ingeriar-mysql-');
     chmod($ruta, 0600);
     $escapar = fn(string $valor) => '"' . str_replace(['\\', '"'], ['\\\\', '\\"'], $valor) . '"';
@@ -65,8 +59,7 @@ function ficheroOpcionesMysql(): string
         . 'host=' . $escapar(variableEntorno('INGERIAR_DB_HOST', 'localhost')) . "\n"
         . 'port=' . (int) variableEntorno('INGERIAR_DB_PORT', '3306') . "\n"
         . 'user=' . $escapar(variableEntorno('INGERIAR_DB_USER', 'ingeriar_app')) . "\n"
-        // Misma contraseña provisional que database.php mientras E-10 siga revertido.
-        . 'password=' . $escapar(variableEntorno('INGERIAR_DB_PASSWORD', 'contraseña1234$')) . "\n");
+        . 'password=' . $escapar($contrasena) . "\n");
     return $ruta;
 }
 

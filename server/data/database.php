@@ -1,28 +1,16 @@
 <?php
 
-require_once __DIR__ . '/../idioma/idioma.php';
+require_once __DIR__ . '/variables.php';
 
+// Conexión con MySQL. Los datos se leen con variableEntorno() (variables.php): entorno,
+// SetEnv de Apache o server/data/credenciales.php. Nunca se conecta como root.
 function obtenerConexion(bool $incluirBase = true): PDO
 {
-    $obtenerVariable = static function (string $nombre, string $porDefecto = ''): string {
-        $valor = getenv($nombre);
-        if ($valor === false || $valor === '') {
-            $valor = $_SERVER[$nombre] ?? $porDefecto;
-        }
-        return (string) $valor;
-    };
-
-    $host = $obtenerVariable('INGERIAR_DB_HOST', 'localhost');
-    $puerto = $obtenerVariable('INGERIAR_DB_PORT', '3306');
-    $nombre = $obtenerVariable('INGERIAR_DB_NAME', 'ingeriar');
-    $usuario = $obtenerVariable('INGERIAR_DB_USER', 'ingeriar_app');
-    // INGERIAR_DB_PASSWORD se usa la contraseña de desarrollo escrita aquí.
-    // Pendiente de volver a variables de entorno.
-    $contrasena = $obtenerVariable('INGERIAR_DB_PASSWORD', 'contraseña1234$');
-
-    if ($contrasena === '') {
-        throw new RuntimeException(texto('errores.base_datos.sin_contrasena'));
-    }
+    $host = variableEntorno('INGERIAR_DB_HOST', 'localhost');
+    $puerto = variableEntorno('INGERIAR_DB_PORT', '3306');
+    $nombre = variableEntorno('INGERIAR_DB_NAME', 'ingeriar');
+    $usuario = variableEntorno('INGERIAR_DB_USER', 'ingeriar_app');
+    $contrasena = contrasenaBaseDatos();
 
     $dsn = "mysql:host={$host};port={$puerto};"
         . ($incluirBase ? "dbname={$nombre};" : '')

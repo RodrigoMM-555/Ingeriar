@@ -10,7 +10,7 @@ después de E-32, que deja la tabla de quién ve cada dato (decisión del usuari
 aporta los datos (DNI, provincia, domicilio, relación) que necesita E-28; E-25 antes que E-19 porque la PWA se apoya en
 la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-32 (revisión de permisos) va
 después de E-22: no es urgente, pero tampoco de prioridad baja (decisión del usuario). E-27, E-29 y E-31 son de prioridad
-baja y sin fecha. E-10 sigue pendiente aparte.
+baja y sin fecha. E-10 se hizo el 2026-12-22 (con fichero local de credenciales); después va E-52 (contraseñas de los usuarios).
 
 Orden anterior (2026-11-17, ya completado salvo E-10): E-10 → E-13 → E-05 → E-02 → E-04 → E-12 → E-11. E-13 iba antes que
 E-05 porque las facturas dependen de los permisos nuevos; E-11 al final porque el instalador debía construirse sobre el
@@ -142,7 +142,15 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   Contradice la regla de `CLAUDE.md` de no subir credenciales; la contraseña ya estaba en el historial público.
 - 2026-11-30 (commit `61497e9`): el comentario de `database.php` ya no cita este encargo («Pendiente de volver a
   variables de entorno»). La contraseña de desarrollo sigue en el código, así que el encargo sigue pendiente.
-- Estado: pendiente (revertido)
+- Retomado (2026-12-22, decisión del usuario): para no perder el acceso a la instalación local sin tocar Apache, además de
+  la variable de entorno se lee un fichero local `server/data/credenciales.php` (en `.gitignore`; plantilla
+  `credenciales.ejemplo.php`). Orden: entorno, `SetEnv` de Apache, `credenciales.php`. Una sola función,
+  `variableEntorno()` en `server/data/variables.php`, para la aplicación, las copias, la restauración, sus pruebas y el
+  instalador, que tenían cada uno su copia de la lectura y de la contraseña. El instalador no pide los datos de MySQL, así
+  que no escribe `credenciales.php`. Revisado el repositorio: no hay más claves ni datos reales (el único DNI válido es el
+  de ejemplo `12345678Z` y el único correo real es el contacto público de la FEV de la política de privacidad).
+- Estado: hecho (rama `feat/E-10-credenciales-locales`, sin fusionar). La contraseña antigua sigue en el historial de git:
+  hay que cambiarla en MySQL en cualquier servidor que la haya usado.
 
 ## E-11 · Instalador interactivo
 - Requisitos: RNF-05, RNF-06, RNF-03. Apartados afectados: 3.1, 3.5, 4.4. Depende de que el esquema esté estable
@@ -1174,6 +1182,40 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: plan visual con capturas de antes y después, aprobado por el usuario antes de programarlo; mismas
   comprobaciones de 360 px, 40 px pulsables, teclado y modo oscuro que en E-25 y E-48.
 - Estado: pendiente (al final, después de las funcionalidades).
+
+## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
+- Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
+  memoria afectados: 2.5 (RF-01), 2.6 (RNF-03) y el apartado de seguridad.
+- Hoy solo cambia contraseñas quien tiene `usuarios.gestionar` (tabla de usuarios, `superapi.php`): ningún usuario puede
+  cambiar la suya, y la que pone el administrador al crear la cuenta se queda para siempre.
+- Lo que se pide:
+  - Cada usuario cambia su propia contraseña cuando quiera, escribiendo la actual y la nueva dos veces. Se aplica la misma
+    política que hoy (`validarContrasena()`, longitud mínima de Configuración). El servidor toma el usuario de la sesión,
+    nunca de la petición.
+  - Contraseña provisional: cuando el administrador crea una cuenta o le pone una contraseña nueva, el usuario tiene que
+    cambiarla al entrar. Columna nueva en `usuarios` (por ejemplo `debe_cambiar_contrasena`), con su migración.
+  - Mientras tenga la provisional, el servidor no le deja hacer nada más: igual que con la política de privacidad (E-37),
+    `exigirUsuario()` responde 403 con un código propio y el cliente lo lleva a la pantalla de cambio, en la web y en el
+    móvil (E-48).
+  - La nueva no puede ser igual que la provisional.
+- Decisiones del usuario (2026-12-22):
+  - Se cambia en un apartado nuevo «Mis preferencias» de Configuración, la configuración de cada usuario. Esto adelanta
+    una parte de E-36 parte 2: el botón «Configuración» pasa a verlo todo el mundo, tutores incluidos, y los apartados
+    de ahora siguen exigiendo sus permisos, en el cliente y en el servidor. E-36 añadirá después el idioma en ese
+    mismo apartado.
+  - La migración no marca a los usuarios que ya existen: solo las cuentas nuevas y las contraseñas que ponga el
+    administrador a partir de ahora. Así, los usuarios de prueba y de ejemplo siguen entrando como hasta ahora.
+  - Al cambiar la contraseña se cierran las demás sesiones abiertas de ese usuario, pero no la que la cambia. Como
+    las sesiones de PHP son ficheros y no se pueden recorrer, se guarda en `usuarios` cuándo se cambió la contraseña
+    y `exigirUsuario()`, que ya recarga los permisos en cada petición, cierra cualquier sesión iniciada antes.
+  - Registro (lo decide Claude Code, a petición del usuario): cada cambio queda en `registro_accesos` (acción
+    `cambiar_contrasena`, recurso `cuenta`, quién, cuándo e IP), tanto si lo hace el propio usuario como si es el
+    administrador. La contraseña no se guarda nunca. Como la política de privacidad describe lo que guarda ese
+    registro, hay que ampliar el texto y publicar una versión nueva (E-37).
+- Aceptación: un usuario recién creado entra, solo puede ir a la pantalla de cambio y, si llama a otra API, recibe 403;
+  tras cambiarla usa la aplicación con normalidad; si el administrador le pone otra, se le vuelve a pedir; cambiar la
+  propia exige la actual correcta; nadie puede cambiar la de otro sin `usuarios.gestionar`; pruebas automáticas nuevas.
+- Estado: propuesto (no iniciado)
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
