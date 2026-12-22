@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-50 · Botón «Datos» del mismo tamaño que «Editar»
+- Rama / commit: `feat/E-50-boton-datos`.
+- Qué se ha hecho: el usuario seguía viendo «Datos» más grande. Tenía el mismo alto, pero iba unos 3 px más arriba
+  (es `inline-flex` y se alineaba con el texto de la celda), su texto salía en peso 400 y era más ancho. Ahora todos
+  los botones de la celda de acciones van centrados en vertical, «Datos» y «Editar» tienen el mismo ancho mínimo
+  (84 × 36) y el icono de documentación mide 36 × 36.
+- Archivos creados o modificados: `public/estilo.css`; versiones en los HTML y en `public/sw.js`; `noteas.md` y
+  `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: la regla `table tbody tr td *` (peso 400 en las celdas) alcanzaba al `<span>` con el
+  texto de «Datos»; se sobrescribe solo para ese `<span>`, para no tocar otros botones.
+- Requisitos que cubre (RF/RNF): RNF-06.
+- Cómo probarlo (pasos): Usuarios y Educandos: los botones de una fila tienen la misma altura, están en la misma
+  línea y «Datos» y «Editar» miden igual (MAN-173). `pruebas.php` 300 de 300.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-22 · E-50 · Ajustes tras la revisión del usuario
 - Rama / commit: `feat/E-50-ajustes`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

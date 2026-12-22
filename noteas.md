@@ -1162,6 +1162,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-22 (E-50: botón «Datos»)
+
+- Botones de la celda de acciones alineados en vertical, «Datos» y «Editar» del mismo tamaño y
+  el texto de «Datos» en el mismo peso que los demás botones.
+
 ### 2026-12-22 (E-50: ajustes tras la revisión)
 
 - Secciones del formulario de eventos con su color, filas por sección teñidas otra vez, «Datos»

@@ -1976,6 +1976,8 @@ table tbody tr td *{
     display:inline-flex;
     align-items:center;
     gap:var(--espacio-1);
+    /* E-50: un poco menos de relleno a la izquierda, donde va la flecha */
+    padding-left:var(--espacio-3);
 
     background:var(--color_superficie);
 
@@ -2056,6 +2058,29 @@ td.acciones > * + *{
 /* E-27: el botón de documentación del educando es un icono, a la altura de los demás */
 td.acciones > .boton-icono{
     vertical-align:middle;
+}
+
+/* E-50: todos los botones de la celda de acciones a la misma altura y en la misma línea
+   («Datos» es inline-flex y se alineaba por arriba). «Datos» y «Editar» con el mismo ancho
+   y el icono de documentación cuadrado de 36 px. */
+td.acciones > *{
+    vertical-align:middle;
+}
+
+td.acciones > .boton{
+    min-width:84px;
+    justify-content:center;
+}
+
+td.acciones > .boton-icono{
+    width:36px;
+    height:36px;
+}
+
+/* El texto de «Datos» va en un <span>: «table tbody tr td *» lo dejaba en peso 400 y se veía
+   distinto de «Editar» */
+table tbody tr td .boton-detalle > span{
+    font-weight:inherit;
 }
 
 th.columna-acciones{
