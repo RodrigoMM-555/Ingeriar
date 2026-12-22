@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title data-texto="login.titulo_pagina"></title>
-    <link rel="stylesheet" href="estilo.css?v=20261222w">
+    <link rel="stylesheet" href="estilo.css?v=20261222x">
     <link rel="manifest" href="api/pwa.php?accion=manifiesto">
     <link rel="apple-touch-icon" href="api/pwa.php?accion=icono&amp;tam=180">
 </head>
@@ -18,11 +18,13 @@
             <input id="contrasena" name="contrasena" type="password" required autocomplete="current-password">
             <button class="boton boton-crear" type="submit" data-texto="login.entrar"></button>
             <p id="error-login" class="error-login" role="alert" hidden></p>
+            <!-- E-41: solo con el álbum de fotos abierto (login.js) -->
+            <a id="enlace-album" class="enlace-politica" href="album.html" data-texto="login.ver_album" hidden></a>
             <a class="enlace-politica" href="privacidad.html" data-texto="privacidad.enlace"></a>
         </form>
     </main>
     <script src="nucleo/idioma.js?v=20261222p"></script>
     <script src="nucleo/pwa.js?v=20261222d"></script>
-    <script src="login.js?v=20261222p"></script>
+    <script src="login.js?v=20261222q"></script>
 </body>
 </html>

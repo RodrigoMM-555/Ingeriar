@@ -21,6 +21,8 @@
 //
 // E-41: todos los que tienen galeria.ver ven la galería entera (decisión del usuario): las
 // fotos sin evento y las del Drive no tienen sección con la que filtrar.
+// E-41 (parte 2): sin cuenta, una visita del álbum (entró con su contraseña, auth/album.php)
+// puede usar listar y ver (también descargar), y nada más.
 // Las fotos se guardan en storage/galeria/ (almacenamiento.php) con nombre aleatorio y nunca
 // se sirven directamente: todo pasa por este archivo.
 
@@ -29,6 +31,7 @@ require_once __DIR__ . '/../data/secciones.php';
 require_once __DIR__ . '/../data/almacenamiento.php';
 require_once __DIR__ . '/comun.php';
 require_once __DIR__ . '/../auth/permisos.php';
+require_once __DIR__ . '/../auth/album.php';
 
 const FORMATOS_GALERIA = [
     'image/jpeg' => 'jpg',
@@ -296,10 +299,17 @@ function exigirPost(): void
 }
 
 $db = obtenerConexion();
-$usuario = exigirUsuario($db);
-exigirPermiso('galeria.ver');
 $accion = $_GET['accion'] ?? '';
-$puedeEditar = tienePermiso('galeria.subir');
+if (usuarioActual() === null && isset($_SESSION['album']) && in_array($accion, ['listar', 'ver'], true)) {
+    // Visita del álbum: solo mirar.
+    exigirVisitaAlbum($db);
+    $usuario = null;
+    $puedeEditar = false;
+} else {
+    $usuario = exigirUsuario($db);
+    exigirPermiso('galeria.ver');
+    $puedeEditar = tienePermiso('galeria.subir');
+}
 
 switch ($accion) {
     case 'listar':

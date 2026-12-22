@@ -2882,6 +2882,83 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     text-align:center;
 }
 
+/* ==================== ÁLBUM DE FOTOS (E-41) ==================== */
+
+/* album.html: la caja del acceso, más ancha para el aviso; dentro, la galería a toda la página */
+.pagina-album .formulario-album{
+    width:min(480px, calc(100% - 40px));
+    margin:var(--espacio-6) 0;
+}
+
+/* .pantalla-login, .boton y la cabecera llevan su propio display y taparían el atributo hidden */
+.pagina-album [hidden]{
+    display:none;
+}
+
+.campos-album{
+    display:flex;
+    flex-direction:column;
+    gap:var(--espacio-2-5);
+}
+
+.texto-aviso-album{
+    padding:var(--espacio-3) var(--espacio-3-5);
+    border-left:4px solid var(--color_corporativo);
+    border-radius:var(--radio-s);
+    background:var(--color_fondo);
+    font-size:var(--letra-m);
+}
+
+.texto-aviso-album p{
+    margin:0 0 var(--espacio-2);
+}
+
+.texto-aviso-album p:last-child{
+    margin-bottom:0;
+}
+
+.casilla-album{
+    display:flex;
+    align-items:flex-start;
+    gap:var(--espacio-2);
+    font-size:var(--letra-m);
+}
+
+.casilla-album input{
+    margin-top:var(--espacio-0-5);
+}
+
+.cabecera-album{
+    align-items:center;
+    gap:var(--espacio-4);
+}
+
+.contenido-album{
+    display:block;
+    padding:var(--espacio-6);
+}
+
+@media (max-width:600px){
+    /* La cabecera general oculta en el móvil los títulos que no son el nombre del grupo */
+    .cabecera-album h1:not(#nombre){
+        display:block;
+    }
+
+    .contenido-album{
+        padding:var(--espacio-4);
+    }
+
+    /* Dos miniaturas por fila, como en la galería del móvil */
+    .contenido-album .rejilla-fotos{
+        grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+}
+
+/* E-41: bloque del álbum en Configuración */
+.estado-album{
+    color:var(--color_secundario);
+}
+
 /* ==================== CAMBIO DE CONTRASEÑA (E-52) ==================== */
 
 /* Pantalla obligatoria (contrasena.html): la caja del acceso, algo más ancha para el texto */

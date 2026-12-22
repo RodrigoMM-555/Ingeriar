@@ -23,6 +23,7 @@ require_once __DIR__ . '/../data/almacenamiento.php';
 require_once __DIR__ . '/../data/secciones.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/permisos.php';
+require_once __DIR__ . '/../auth/album.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
@@ -1050,6 +1051,151 @@ try {
             && count($campamento['carpetas'][0]['fotos'] ?? []) === 2
             ?: json_encode($ronda);
     });
+
+    // ---------- E-41 (parte 2): álbum de fotos con contraseña ----------
+    echo "\nÁlbum de fotos con contraseña (E-41, parte 2)\n";
+    // El estado del álbum de esta base se guarda y se deja como estaba al terminar.
+    $albumAntes = $db->query('SELECT * FROM galeria_album')->fetchAll();
+    $inicioAlbum = (string) $db->query('SELECT NOW()')->fetchColumn();
+    $quitarIntentos = fn() => $db->exec("DELETE FROM galeria_album_intentos WHERE ip IN ('127.0.0.1', '::1')");
+    try {
+        $db->exec('DELETE FROM galeria_album');
+        $quitarIntentos();
+        $visita = new ClienteHttp($base);
+        $guardarAlbum = fn(ClienteHttp $cliente, bool $activo, string $contrasena = '') =>
+            $cliente->json('/api/album.php?accion=guardar', ['activo' => $activo, 'contrasena' => $contrasena]);
+        $entrar = fn(ClienteHttp $cliente, string $contrasena, bool $acepto = true) =>
+            $cliente->json('/api/album.php?accion=entrar', ['contrasena' => $contrasena, 'acepto' => $acepto]);
+        $claveAlbum = 'Album-prueba-2026';
+        $fotoAlbum = (string) $fotoPorNombre('raiz.png')['id'];
+
+        prueba('ALB-01', 'Sin álbum configurado está cerrado y no se puede entrar → 403', function () use ($anonimo, $entrar, $claveAlbum) {
+            $estado = $anonimo->get('/api/album.php?accion=estado')['json'] ?? [];
+            $codigo = $entrar($anonimo, $claveAlbum)['codigo'];
+            return ($estado['abierto'] ?? null) === false && $codigo === 403 ?: json_encode([$estado, $codigo]);
+        });
+        prueba('ALB-02', 'Abrirlo sin contraseña o con una contraseña corta → 400', fn() =>
+            [$guardarAlbum($admin, true)['codigo'], $guardarAlbum($admin, true, 'abc')['codigo']] === [400, 400] ?: 'no dio 400');
+        prueba('ALB-03', 'Solo la administración gestiona el álbum → 403', function () use ($scouter, $tutor, $guardarAlbum, $claveAlbum) {
+            $codigos = [
+                $guardarAlbum($scouter, true, $claveAlbum)['codigo'],
+                $guardarAlbum($tutor, true, $claveAlbum)['codigo'],
+                $scouter->get('/api/album.php?accion=configuracion')['codigo'],
+            ];
+            return $codigos === [403, 403, 403] ?: implode(', ', $codigos);
+        });
+        prueba('ALB-04', 'El administrador lo abre con contraseña; el hash no sale nunca', function () use ($admin, $anonimo, $guardarAlbum, $claveAlbum, $db) {
+            $guardar = $guardarAlbum($admin, true, $claveAlbum);
+            $configuracion = $admin->get('/api/album.php?accion=configuracion');
+            $hash = (string) $db->query('SELECT contrasena_hash FROM galeria_album WHERE id = 1')->fetchColumn();
+            $estado = $anonimo->get('/api/album.php?accion=estado')['json'] ?? [];
+            return esperar($guardar, 200) === true && ($configuracion['json']['activo'] ?? null) === true
+                && ($configuracion['json']['tiene_contrasena'] ?? null) === true
+                && !str_contains($configuracion['texto'], '$2y$') && password_verify($claveAlbum, $hash)
+                && ($estado['abierto'] ?? null) === true
+                ?: json_encode([$guardar['texto'], $configuracion['texto'], $estado]);
+        });
+        prueba('ALB-05', 'Entrar sin marcar el aviso → 400; con la contraseña mal → 401', function () use ($visita, $entrar, $claveAlbum) {
+            $codigos = [$entrar($visita, $claveAlbum, false)['codigo'], $entrar($visita, 'otra-clave-1')['codigo']];
+            return $codigos === [400, 401] ?: implode(', ', $codigos);
+        });
+        prueba('ALB-06', 'Sin entrar, la visita no lista la galería → 401', fn() =>
+            esperar($visita->get('/api/galeria.php?accion=listar'), 401));
+        prueba('ALB-07', 'La visita entra y ve la galería sin poder editarla', function () use ($visita, $entrar, $claveAlbum) {
+            $entrada = $entrar($visita, $claveAlbum);
+            $estado = $visita->get('/api/album.php?accion=estado')['json'] ?? [];
+            $lista = $visita->get('/api/galeria.php?accion=listar');
+            return esperar($entrada, 200) === true && ($estado['dentro'] ?? null) === true && ($estado['cuenta'] ?? null) === false
+                && esperar($lista, 200) === true && ($lista['json']['puede_editar'] ?? null) === false
+                && count($lista['json']['rondas'] ?? []) > 0
+                ?: json_encode([$entrada['texto'], $estado, $lista['codigo']]);
+        });
+        prueba('ALB-08', 'La visita abre y descarga una foto', function () use ($visita, $fotoAlbum) {
+            $ver = $visita->get('/api/galeria.php?accion=ver&id=' . $fotoAlbum);
+            $descargar = $visita->get('/api/galeria.php?accion=ver&descargar=1&id=' . $fotoAlbum);
+            return esperar($ver, 200) === true && ($ver['cabeceras']['content-type'] ?? '') === 'image/png'
+                && str_starts_with($descargar['cabeceras']['content-disposition'] ?? '', 'attachment')
+                ?: json_encode([$ver['codigo'], $descargar['cabeceras']['content-disposition'] ?? null]);
+        });
+        prueba('ALB-09', 'La visita no puede nada más → 401', function () use ($visita, $fotoAlbum) {
+            $codigos = [
+                $visita->get('/api/galeria.php?accion=opciones')['codigo'],
+                $visita->post('/api/galeria.php?accion=borrar', ['id' => $fotoAlbum])['codigo'],
+                $visita->post('/api/galeria.php?accion=crear_carpeta', ['ronda' => '2026', 'nombre' => 'Prueba automática visita'])['codigo'],
+                $visita->get('/api/superapi.php?ruta=tabla&tabla=educandos')['codigo'],
+                $visita->get('/api/superapi.php?ruta=configuracion')['codigo'],
+                $visita->get('/servicios/salida.php')['codigo'],
+                $visita->get('/api/album.php?accion=configuracion')['codigo'],
+            ];
+            return $codigos === [401, 401, 401, 401, 401, 401, 401] ?: implode(', ', $codigos);
+        });
+        prueba('ALB-10', 'Con una cuenta iniciada se entra sin contraseña', function () use ($tutor, $entrar) {
+            $respuesta = $entrar($tutor, '', false);
+            return esperar($respuesta, 200) === true && ($respuesta['json']['cuenta'] ?? null) === true ?: $respuesta['texto'];
+        });
+        prueba('ALB-11', 'Al cambiar la contraseña la visita queda fuera; entra con la nueva', function () use ($admin, $visita, $guardarAlbum, $entrar, $claveAlbum) {
+            $cambio = $guardarAlbum($admin, true, $claveAlbum . '-b');
+            $fuera = $visita->get('/api/galeria.php?accion=listar');
+            $vieja = $entrar($visita, $claveAlbum)['codigo'];
+            $nueva = $entrar($visita, $claveAlbum . '-b')['codigo'];
+            return esperar($cambio, 200) === true && $fuera['codigo'] === 401 && ($fuera['json']['album_cerrado'] ?? null) === true
+                && $vieja === 401 && $nueva === 200
+                ?: json_encode([$cambio['codigo'], $fuera['texto'], $vieja, $nueva]);
+        });
+        prueba('ALB-12', 'Al cerrar el álbum la visita queda fuera y no se puede entrar → 403', function () use ($admin, $visita, $anonimo, $guardarAlbum, $entrar, $claveAlbum) {
+            $cerrar = $guardarAlbum($admin, false);
+            $fuera = $visita->get('/api/galeria.php?accion=listar')['codigo'];
+            $entrada = $entrar($anonimo, $claveAlbum . '-b')['codigo'];
+            $estado = $anonimo->get('/api/album.php?accion=estado')['json'] ?? [];
+            // Se vuelve a abrir con la misma contraseña, sin escribirla otra vez.
+            $abrir = $guardarAlbum($admin, true)['codigo'];
+            return esperar($cerrar, 200) === true && $fuera === 401 && $entrada === 403
+                && ($estado['abierto'] ?? null) === false && $abrir === 200
+                ?: json_encode([$cerrar['codigo'], $fuera, $entrada, $estado, $abrir]);
+        });
+        prueba('ALB-13', 'Cinco contraseñas mal en 15 minutos bloquean la entrada → 429', function () use ($base, $entrar, $claveAlbum, $quitarIntentos) {
+            $quitarIntentos();
+            $cliente = new ClienteHttp($base);
+            $codigos = [];
+            for ($intento = 0; $intento < INTENTOS_ALBUM; $intento++) {
+                $codigos[] = $entrar($cliente, 'mal-' . $intento)['codigo'];
+            }
+            $bloqueada = $entrar($cliente, $claveAlbum . '-b');
+            $quitarIntentos();
+            $despues = $entrar($cliente, $claveAlbum . '-b')['codigo'];
+            return $codigos === array_fill(0, INTENTOS_ALBUM, 401) && $bloqueada['codigo'] === 429
+                && str_contains($bloqueada['json']['error'] ?? '', (string) MINUTOS_BLOQUEO_ALBUM) && $despues === 200
+                ?: json_encode([$codigos, $bloqueada['texto'], $despues]);
+        });
+        prueba('ALB-14', 'Las entradas quedan en el registro de accesos, sin usuario', function () use ($db, $inicioAlbum) {
+            $stmt = $db->prepare("SELECT COUNT(*) FROM registro_accesos
+                                  WHERE recurso = 'album' AND accion = 'entrar' AND id_usuario IS NULL AND ip IS NOT NULL AND fecha >= ?");
+            $stmt->execute([$inicioAlbum]);
+            $entradas = (int) $stmt->fetchColumn();
+            return $entradas >= 3 ?: 'entradas anotadas: ' . $entradas;
+        });
+        prueba('ALB-15', 'El hash no sale en la copia ni en la API genérica', function () use ($admin, $db) {
+            $hash = (string) $db->query('SELECT contrasena_hash FROM galeria_album WHERE id = 1')->fetchColumn();
+            $copia = $admin->get('/servicios/salida.php');
+            $tabla = $admin->get('/api/superapi.php?ruta=tabla&tabla=galeria_album')['codigo'];
+            $filas = $copia['json']['galeria_album'] ?? null;
+            return esperar($copia, 200) === true && is_array($filas) && count($filas) === 1
+                && !array_key_exists('contrasena_hash', $filas[0]) && $hash !== '' && !str_contains($copia['texto'], $hash) && $tabla === 403
+                ?: json_encode([$filas, $tabla]);
+        });
+    } finally {
+        // El álbum vuelve a como estaba y se quitan los intentos y las entradas de las pruebas.
+        $db->exec('DELETE FROM galeria_album');
+        foreach ($albumAntes as $fila) {
+            $db->prepare('INSERT INTO galeria_album (id, activo, contrasena_hash, version, cambiada_en, cambiada_por)
+                          VALUES (?, ?, ?, ?, ?, ?)')
+                ->execute([$fila['id'], $fila['activo'], $fila['contrasena_hash'], $fila['version'], $fila['cambiada_en'],
+                    $fila['cambiada_por']]);
+        }
+        $quitarIntentos();
+        $db->prepare("DELETE FROM registro_accesos WHERE recurso = 'album' AND id_usuario IS NULL AND fecha >= ?")
+            ->execute([$inicioAlbum]);
+    }
 
     echo "\nBajas, conservación y registro de accesos\n";
     prueba('BAJ-01', 'El tutor no ve a su educando dado de baja', function () use ($tutor, $educandoId) {

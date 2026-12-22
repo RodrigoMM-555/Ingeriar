@@ -35,7 +35,8 @@ function registrarAcceso(
                 (id_usuario, usuario_email, accion, recurso, id_educando, detalle, ip)
              VALUES (?, ?, ?, ?, ?, ?, ?)'
         )->execute([
-            (int) $usuario['id'],
+            // E-41: las visitas del álbum no tienen usuario.
+            isset($usuario['id']) ? (int) $usuario['id'] : null,
             (string) ($usuario['email'] ?? ''),
             $accion,
             $recurso,

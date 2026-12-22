@@ -11,7 +11,8 @@ la interfaz solo oculta botones y no cuenta.
   desde Configuración → «Cargos y permisos», salvo los del administrador.
 - «Reglas» son las condiciones que no son permisos: «solo sus educandos», plazos, estados…
 - Puntos de entrada: `superapi.php?ruta=` (abreviado `super`), `documentos.php`, `archivo.php`, `facturas.php`,
-  `galeria.php`, `inventario.php`, `copias.php`, `servicios/salida.php` e `instalar.php`.
+  `galeria.php`, `album.php` (E-41), `inventario.php`, `copias.php`, `servicios/salida.php` e `instalar.php`.
+- E-41: **V** = visita del álbum de fotos, sin cuenta, que entró con la contraseña del álbum.
 
 ## 0. Permisos por cargo (hoy)
 
@@ -144,6 +145,9 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 |---|---|---|---|---|
 | Ver y descargar fotos | `galeria` `listar`, `ver`, `opciones`, `eventos` | `galeria.ver` | A, M, T | E-41 (decisión del usuario): todas las fotos de todas las rondas. Antes un tutor solo veía las de los eventos que convocaban la sección de sus educandos. |
 | Subir fotos | `galeria` `subir` | `galeria.subir` | A, M | Como máximo 20 por petición (el cliente sube en tandas); tipo real con `finfo`. Ronda, tipo, evento y carpeta se comprueban en el servidor (`leerDestino`): el evento tiene que ser de esa ronda y ese tipo. |
+| Ver y descargar fotos sin cuenta (E-41) | `galeria` `listar`, `ver` | contraseña del álbum | V | Solo con el álbum abierto y tras marcar el aviso. Nada más de la aplicación: el resto de rutas responde 401. Queda fuera al cambiar la contraseña, cerrar el álbum o por inactividad. |
+| Entrar al álbum | `album` `entrar` | — | Cualquiera | 5 contraseñas mal en 15 minutos desde una IP → 429. Con cuenta entra sin contraseña. Cada entrada queda en el registro de accesos, sin usuario y con la IP. |
+| Abrir o cerrar el álbum y cambiar su contraseña | `album` `configuracion`, `guardar` | `configuracion.gestionar` | A | La contraseña cumple la política de las cuentas y se guarda con `password_hash`; nunca se devuelve. Las tablas `galeria_album` y `galeria_album_intentos` no se pueden leer ni escribir por `super`. |
 | Mover fotos | `galeria` `mover` | `galeria.subir` | A, M | Hasta 500 a la vez; el archivo cambia de carpeta en el disco. |
 | Crear, renombrar, mover y borrar carpetas del Drive | `galeria` `crear_carpeta`, `renombrar_carpeta`, `mover_carpeta`, `borrar_carpeta` | `galeria.subir` | A, M | Nombre único en su sitio (409); no dentro de sí misma (400); solo se borra vacía (409). |
 | Borrar fotos | `galeria` `borrar` | `galeria.subir` | A, M | Cualquier foto, no solo las suyas. Desde E-41 no se borran al borrar el evento: se quedan «sin evento concreto». |

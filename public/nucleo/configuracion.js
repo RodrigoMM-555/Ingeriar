@@ -178,6 +178,7 @@ class IngeriarConfiguracion {
                 ));
             });
             seccion.appendChild(this.crearBloquePolitica());
+            seccion.appendChild(this.crearBloqueAlbum());
             seccion.appendChild(this.crearApartadoMenu(configuracion.orden_menu));
             seccion.appendChild(this.crearApartadoListas(configuracion.catalogos || {
                 tipos_evento: [], secciones: [], categorias_factura: []
@@ -1076,6 +1077,61 @@ class IngeriarConfiguracion {
 
     // Enlace de descarga de la copia de seguridad en JSON.
     // El servidor comprueba que el usuario es administrador.
+    // E-41 (parte 2): álbum de fotos con contraseña para entrar a la galería sin cuenta desde la
+    // pantalla de acceso. La contraseña nunca vuelve del servidor: solo si tiene y cuándo se cambió.
+    crearBloqueAlbum() {
+        const bloque = this.crearCaja(idioma.texto("configuracion.album"));
+        const ayuda = document.createElement("p");
+        ayuda.textContent = idioma.texto("configuracion.album_ayuda");
+        const estado = document.createElement("p");
+        estado.className = "estado-album";
+        estado.textContent = idioma.texto("comun.cargando");
+
+        const campoActivo = document.createElement("div");
+        campoActivo.className = "campo";
+        const etiquetaActivo = document.createElement("label");
+        etiquetaActivo.htmlFor = "config-album-activo";
+        etiquetaActivo.textContent = idioma.texto("configuracion.album_activo");
+        const activo = document.createElement("input");
+        activo.type = "checkbox";
+        activo.id = "config-album-activo";
+        campoActivo.append(etiquetaActivo, activo);
+
+        const campoContrasena = document.createElement("div");
+        campoContrasena.className = "campo";
+        const etiquetaContrasena = document.createElement("label");
+        etiquetaContrasena.htmlFor = "config-album-contrasena";
+        etiquetaContrasena.textContent = idioma.texto("configuracion.album_contrasena");
+        const contrasena = document.createElement("input");
+        contrasena.type = "password";
+        contrasena.id = "config-album-contrasena";
+        // Para que el navegador no la rellene con la contraseña de la cuenta.
+        contrasena.autocomplete = "new-password";
+        const ayudaContrasena = document.createElement("small");
+        ayudaContrasena.textContent = idioma.texto("configuracion.album_ayuda_contrasena");
+        campoContrasena.append(etiquetaContrasena, contrasena, ayudaContrasena);
+
+        bloque.append(ayuda, estado, campoActivo, campoContrasena);
+        const cargar = () => this.utilidades.obtenerJson("api/album.php?accion=configuracion").then((datos) => {
+            activo.checked = datos.activo;
+            contrasena.value = "";
+            estado.textContent = datos.tiene_contrasena && datos.cambiada_en
+                ? idioma.texto("configuracion.album_cambiada", {
+                    fecha: idioma.fecha(String(datos.cambiada_en).substring(0, 10), {dateStyle: "long"})
+                })
+                : idioma.texto("configuracion.album_sin_contrasena");
+        }).catch((error) => {
+            estado.textContent = error.message;
+        });
+        cargar();
+        bloque.appendChild(this.utilidades.crearAccionesGuardar(bloque, () =>
+            this.utilidades.enviarJson("api/album.php?accion=guardar", {
+                activo: activo.checked,
+                contrasena: contrasena.value
+            }).then(cargar)));
+        return bloque;
+    }
+
     crearBloqueCopia() {
         const bloque = document.createElement("div");
         bloque.className = "caja-configuracion vista-superficie";

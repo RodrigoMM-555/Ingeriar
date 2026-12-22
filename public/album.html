@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-texto="album.titulo_pagina"></title>
+    <link rel="stylesheet" href="estilo.css?v=20261222x">
+    <link rel="manifest" href="api/pwa.php?accion=manifiesto">
+    <link rel="apple-touch-icon" href="api/pwa.php?accion=icono&amp;tam=180">
+</head>
+<!-- E-41 (parte 2): álbum de fotos con contraseña, sin cuenta. Solo se ven y descargan fotos. -->
+<body class="pagina-album">
+    <main id="entrada-album" class="pantalla-login" hidden>
+        <form id="formulario-album" class="formulario-login formulario-album vista-superficie">
+            <h1 data-texto="album.titulo"></h1>
+            <p id="aviso-album" class="aviso-copias" role="status" hidden></p>
+            <div id="campos-album" class="campos-album">
+                <div id="texto-aviso-album" class="texto-aviso-album"></div>
+                <label for="contrasena-album" data-texto="album.contrasena"></label>
+                <input id="contrasena-album" type="password" required autocomplete="current-password">
+                <label class="casilla-album">
+                    <input id="casilla-album" type="checkbox" required>
+                    <span data-texto="album.casilla"></span>
+                </label>
+                <button class="boton boton-crear" type="submit" data-texto="album.entrar"></button>
+            </div>
+            <p id="error-album" class="error-login" role="alert" hidden></p>
+            <a class="enlace-politica" href="login.html" data-texto="album.volver"></a>
+            <a class="enlace-politica" href="privacidad.html" data-texto="privacidad.enlace"></a>
+        </form>
+    </main>
+    <header id="cabecera-album" class="cabecera-album" hidden>
+        <h1 data-texto="album.titulo"></h1>
+        <button id="salir-album" class="boton boton-cancelar" type="button" data-texto="album.salir"></button>
+    </header>
+    <main id="zona-album" class="contenido-album" hidden>
+        <section id="galeria-album"></section>
+    </main>
+    <script src="nucleo/idioma.js?v=20261222p"></script>
+    <script src="nucleo/utilidades.js?v=20261222q"></script>
+    <script src="nucleo/datos/galeria.js?v=20261222c"></script>
+    <script src="nucleo/galeria.js?v=20261222b"></script>
+    <script src="album.js?v=20261222a"></script>
+</body>
+</html>
