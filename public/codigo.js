@@ -346,6 +346,10 @@ function ordenarMenu(orden) {
     };
     enlaces.sort((a, b) => posicion(a) - posicion(b))
         .forEach((enlace) => menu.appendChild(enlace));
+    // E-50: cada enlace lleva delante su icono en una insignia redonda (una sola vez, aunque
+    // el menú se vuelva a ordenar). El SVG no tiene texto: textContent sigue siendo el nombre.
+    enlaces.filter((enlace) => !enlace.querySelector(".insignia-menu"))
+        .forEach((enlace) => enlace.prepend(iconos.insigniaMenu(enlace.dataset.clave)));
 }
 
 function cargarEntidades(promesaConfiguracion) {

@@ -645,6 +645,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 |---|---|
 | `codigo.js` | Arranque, menú lateral (`cargarEntidades`, enlaces fijos), cambio de vista. |
 | `utilidades.js` · `IngeriarUtilidades` | `obtenerJson`, `enviarJson`, `enviarFormulario` (convierte errores en excepciones), `tienePermiso`, miniaturas en segundo plano (ver abajo), `crearAccionesGuardar`, `claseTipoEvento`, textos comunes. |
+| `iconos.js` · `IngeriarIconos` | Iconos SVG propios (E-50): `iconos.crear(nombre)`, `iconos.ponerEn(boton, nombre)` e `iconos.insigniaMenu(clave)` para el menú lateral. Trazo de 2 px con el color del texto y `aria-hidden`: lo que hace el botón lo dice su `aria-label`. |
 | `tabla.js` · `IngeriarTabla` | Tablas genéricas: buscador por columna, orden, colores por sección, bajas en cursiva, acciones (ver documentación, editar, borrar) según permisos. |
 | `formulario.js` · `IngeriarFormulario` | Formularios automáticos a partir de las columnas: fecha, número, ENUM, sí/no, relaciones con nombres legibles, secciones convocadas, educandos vinculados y cargos. |
 | `asistencia-evento.js` · `IngeriarAsistenciaEvento` | Vista de asistencia de un evento (E-22): plazo, gráfica del dashboard, tabla filtrable por sección y exportación. |
@@ -925,7 +926,7 @@ se nota en las dos versiones. Al escribir CSS nuevo se usa la escala, no valores
 |---|---|
 | Letra | `--letra-2xs` 10 · `-xs` 11 · `-s` 12 · `-m` 13 · `-base` 14 · `-l` 15 · `-xl` 16 · `-2xl` 17 · `-3xl` 18 · `-4xl` 20 · `-5xl` 22 · `-6xl` 24 · `-7xl` 26 · `-8xl` 30 px |
 | Espacios (`gap`, `padding`, `margin`) | Pasos de 4 px: `--espacio-1` 4 · `-2` 8 · `-3` 12 · `-4` 16 · `-5` 20 · `-6` 24; medios pasos `-0-5` 2 · `-1-5` 6 · `-2-5` 10 · `-3-5` 14 · `-4-5` 18 px |
-| Radios | `--radio-xs` 4 · `--radio-s` 6 · `--radio-m` 8 · `--radio` 10 (cajas) · `--radio-pastilla` 999 px |
+| Radios | `--radio-xs` 4 · `--radio-s` 6 · `--radio-m` 8 · `--radio` 10 (cajas) · `--radio-campo` 12 (campos, E-50) · `--radio-tarjeta` 14 (E-50) · `--radio-pastilla` 999 px |
 | Sombras | `--sombra` (cajas; cambia en modo oscuro), `--sombra-elevada`, `--sombra-ventana` |
 | Alturas | `--altura-icono` 34 · `--altura-tactil-minima` 40 · `--altura-tactil` 44 · `--altura-fila-movil` 48 · `--altura-barra` 58 px (cabeceras de las vistas y pestañas del móvil) |
 | Colores | `--color-sobre-color` (texto blanco sobre fondo de color), `--color-aviso-oscuro` (`#d97706`), `--color-texto-suave` (texto secundario; claro en modo oscuro; hoy solo lo usa el móvil) |
@@ -972,6 +973,16 @@ Criterios acordados con el usuario:
   que ordenan se usan con el teclado (Intro o espacio, `aria-sort`). Con el dedo, casillas y opciones
   de 24 px y su etiqueta de 40 px de alto. La revisión se hizo con un script de Chrome sin interfaz
   (contraste, bordes, foco, puntero y tamaño) sobre 72 vistas, en claro, en oscuro y con pantalla táctil.
+- **Base visual (E-50 parte 1)**: estilo elegido por el usuario entre las propuestas del lienzo de
+  diseño («Ahora + Scout»). Letra Nunito Sans servida por la propia aplicación
+  (`public/fuentes/NunitoSans.woff2`, licencia SIL OFL; antes se pedía Ubuntu, que no se cargaba y solo
+  se veía en equipos con Ubuntu), títulos en peso 900. Iconos SVG de `nucleo/iconos.js` en lugar de
+  los caracteres ⌂ ▦ ☺ ▣ ☰ ‹ › ×. Menú lateral con insignia redonda por enlace. Tarjetas del inicio
+  blancas, con sombra y una franja de 6 px de color distinto (amarillo, azul, verde y el del grupo),
+  etiqueta en mayúsculas de 11 px y cifra en 900. Botones en pastilla (`--radio-pastilla`, peso 800) con
+  los mismos colores. Campos con borde de 2 px y `--radio-campo` (12 px); `.vista-superficie` con
+  `--radio-tarjeta` (14 px). Pañoleta en franjas rectas (90°) de 24 px, sin separación, en la cabecera
+  y arriba de cada ventana.
 - **Móvil (E-25)**: todas las páginas llevan `<meta name="viewport">`. La sección «MÓVIL Y
   PANTALLAS TÁCTILES» va al final de `estilo.css`, antes de la impresión: lo que depende del
   dedo usa `@media (pointer:coarse)` (todo lo pulsable mide al menos 40 px) y lo que depende
@@ -1128,6 +1139,13 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-50 parte 1: base visual)
+
+- Estilo «Ahora + Scout»: letra Nunito Sans propia, iconos SVG (`nucleo/iconos.js`) en el menú, las
+  pestañas del móvil y los botones de flecha y cierre, menú lateral con insignias, tarjetas del
+  inicio con franja de color, botones en pastilla, campos de 2 px y pañoleta en franjas rectas en
+  la cabecera y en las ventanas.
 
 ### 2026-12-22 (E-27 revisión vista por vista)
 

@@ -1,0 +1,67 @@
+// E-50: iconos de la aplicación, dibujados aquí en SVG (rejilla de 24 × 24 y trazo de 2 px, que
+// toma el color del texto). Sustituyen a los caracteres sueltos (⌂ ▦ ☺ ▣ ☰ ‹ › ×), que cada
+// sistema dibujaba a su manera. Son decorativos: lo que hace cada botón lo dice su texto o su
+// aria-label, por eso el SVG lleva aria-hidden.
+class IngeriarIconos {
+    static TRAZOS = {
+        inicio: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+        calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        galeria: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+        educandos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',
+        usuarios: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.9-4 4-6.5 8-6.5s7.1 2.5 8 6.5"/>',
+        facturas: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+        inventario: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+        registro: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+        tabla: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/>',
+        mas: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
+        anterior: '<path d="m15 5-7 7 7 7"/>',
+        siguiente: '<path d="m9 5 7 7-7 7"/>'
+    };
+
+    // Icono de cada enlace del menú lateral (las vistas y las tablas, por su clave). Una tabla
+    // sin icono propio lleva el de tabla.
+    static DE_MENU = {
+        dashboard: "inicio",
+        calendario: "calendario",
+        galeria: "galeria",
+        facturas: "facturas",
+        inventario: "inventario",
+        educandos: "educandos",
+        usuarios: "usuarios",
+        registro_accesos: "registro"
+    };
+
+    // Un <svg> nuevo con el icono pedido; si no existe, el de tabla.
+    crear(nombre) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        svg.classList.add("icono");
+        // Los trazos son constantes de este archivo, nunca datos de fuera.
+        svg.innerHTML = IngeriarIconos.TRAZOS[nombre] || IngeriarIconos.TRAZOS.tabla;
+        return svg;
+    }
+
+    // Cambia el contenido de un botón por el icono (el botón ya tiene su aria-label).
+    ponerEn(boton, nombre) {
+        boton.replaceChildren(this.crear(nombre));
+        return boton;
+    }
+
+    // Insignia redonda del menú lateral, delante del texto del enlace.
+    insigniaMenu(clave) {
+        const insignia = document.createElement("span");
+        insignia.className = "insignia-menu";
+        insignia.appendChild(this.crear(IngeriarIconos.DE_MENU[clave] || "tabla"));
+        return insignia;
+    }
+}
+
+const iconos = new IngeriarIconos();

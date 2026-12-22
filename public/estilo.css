@@ -1,3 +1,13 @@
+/* E-50: Nunito Sans (licencia SIL OFL, ver fuentes/OFL-NunitoSans.txt), servida desde la propia
+   aplicación: un solo archivo variable con todos los pesos (200-1000) y los caracteres latinos. */
+@font-face{
+    font-family:"Nunito Sans";
+    src:url("fuentes/NunitoSans.woff2") format("woff2");
+    font-weight:200 1000;
+    font-style:normal;
+    font-display:swap;
+}
+
 :root{
     --color_corporativo: darkred;
     --color_corporativo2: color-mix(in srgb,var(--color_corporativo),black 12%);
@@ -62,6 +72,9 @@
     --radio-s: 6px;
     --radio-m: 8px;
     --radio-pastilla: 999px;
+    /* E-50: campos de formulario y tarjetas */
+    --radio-campo: 12px;
+    --radio-tarjeta: 14px;
 
     /* Sombras (--sombra, la de las cajas, va arriba y cambia en modo oscuro) */
     --sombra-elevada: 0 6px 16px rgba(0,0,0,.1);
@@ -278,24 +291,45 @@ button.pendiente-tutor:hover{
     flex-basis:100%;
 }
 
+/* E-50: tarjeta blanca con sombra suave y una franja de color a la izquierda, distinta en cada
+   tarjeta (amarillo, azul, verde y el color del grupo) */
 .dashboard-info-tarjeta{
     display:flex;
     flex-direction:column;
     gap:7px;
     min-width:0;
     padding:var(--espacio-3-5);
-    border-left:4px solid var(--color_corporativo);
-    background:var(--color_fondo);
+    border:1px solid var(--color_borde);
+    border-left:6px solid var(--color-tarjeta, var(--color_corporativo));
+    border-radius:var(--radio-campo);
+    background:var(--color_superficie);
+    box-shadow:var(--sombra);
+}
+
+.dashboard-info-tarjeta:nth-of-type(4n+1){
+    --color-tarjeta:#f2c94c;
+}
+
+.dashboard-info-tarjeta:nth-of-type(4n+2){
+    --color-tarjeta:#1d4ed8;
+}
+
+.dashboard-info-tarjeta:nth-of-type(4n+3){
+    --color-tarjeta:#15803d;
 }
 
 .dashboard-info-tarjeta strong{
     color:var(--color-texto-suave);
-    font-size:var(--letra-m);
+    font-size:var(--letra-xs);
+    font-weight:800;
+    letter-spacing:.06em;
+    text-transform:uppercase;
 }
 
 .dashboard-info-tarjeta b{
-    color:var(--color-texto-corporativo);
+    color:var(--color_texto);
     font-size:var(--letra-4xl);
+    font-weight:900;
 }
 
 .dashboard-info-tarjeta span{
@@ -350,6 +384,7 @@ body{
     height:100%;
 
     font-family:
+        "Nunito Sans",
         Ubuntu,
         Arial,
         sans-serif;
@@ -409,7 +444,7 @@ header::after{
     right:0;
     bottom:0;
     height:6px;
-    background:var(--franjas-panoleta, repeating-linear-gradient(135deg, #d32f2f 0 10px, #bbdefb 10px 20px));
+    background:var(--franjas-panoleta, repeating-linear-gradient(90deg, #d32f2f 0 24px, #bbdefb 24px 48px));
 }
 
 header h1{
@@ -417,7 +452,8 @@ header h1{
     margin:0;
 
     font-size:var(--letra-6xl);
-    font-weight:600;
+    /* E-50: títulos en el peso más grueso */
+    font-weight:900;
 }
 
 header div{
@@ -574,8 +610,8 @@ header div{
 
 .formulario-login input{
     padding:var(--espacio-2-5);
-    border:1px solid var(--color-borde-campo);
-    border-radius:var(--radio-s);
+    border:2px solid var(--color-borde-campo);
+    border-radius:var(--radio-campo);
 }
 
 .error-login{
@@ -761,11 +797,16 @@ nav{
 
 
 nav a{
-    display:block;
+    /* E-50: insignia con el icono a la izquierda y el nombre al lado */
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-2-5);
 
-    padding:var(--espacio-3) var(--espacio-3-5);
+    padding:var(--espacio-2) var(--espacio-3);
 
-    border-radius:var(--radio-m);
+    border-radius:var(--radio-campo);
+
+    font-weight:700;
 
     background:rgba(255,255,255,0.08);
 
@@ -793,7 +834,7 @@ nav a.activo{
 
     color:var(--color_corporativo);
 
-    font-weight:600;
+    font-weight:800;
 
     box-shadow:
         0 2px 8px rgba(0,0,0,0.12);
@@ -818,7 +859,27 @@ section h2{
 
     font-size:var(--letra-6xl);
 
-    font-weight:600;
+    font-weight:900;
+}
+
+/* E-50: insignia redonda con el icono de cada enlace del menú lateral */
+.insignia-menu{
+    display:grid;
+    place-items:center;
+    flex:none;
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    background:rgba(255,255,255,.15);
+}
+
+.insignia-menu .icono{
+    width:17px;
+    height:17px;
+}
+
+nav a.activo .insignia-menu{
+    background:#fde2e2;
 }
 
 /* VISTAS */
@@ -1073,7 +1134,7 @@ a.boton{
 
 .vista-superficie{
     border:1px solid var(--color_borde);
-    border-radius:var(--radio);
+    border-radius:var(--radio-tarjeta);
     background:var(--color_superficie);
     box-shadow:var(--sombra);
 }
@@ -1127,8 +1188,9 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
 .formulario-login input{
     font-family:inherit;
     color:var(--color_texto);
-    border:1px solid var(--color-borde-campo);
-    border-radius:7px;
+    /* E-50: borde de 2 px y esquinas más redondas */
+    border:2px solid var(--color-borde-campo);
+    border-radius:var(--radio-campo);
     background:var(--color_superficie);
     font-size:var(--letra-base);
 }
@@ -1200,8 +1262,8 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
 .buscador-tabla{
     min-width:220px;
     padding:9px var(--espacio-3);
-    border:1px solid var(--color-borde-campo);
-    border-radius:7px;
+    border:2px solid var(--color-borde-campo);
+    border-radius:var(--radio-campo);
     background:var(--color_superficie);
     color:var(--color_texto);
     font-family:inherit;
@@ -1637,20 +1699,60 @@ table tbody tr td *{
 }
 
 
+/* ==================== ICONOS (E-50) ==================== */
+
+/* Los SVG de nucleo/iconos.js: trazo del color del texto y tamaño fijo, que no depende del
+   tamaño de letra que el botón tenía para el carácter de antes. */
+.icono{
+    display:block;
+    flex:none;
+    width:20px;
+    height:20px;
+}
+
+.boton-menu-usuario .icono,
+.icono-pestana .icono,
+.boton-atras-movil .icono,
+.boton-visor-movil .icono{
+    width:24px;
+    height:24px;
+}
+
+.boton-visor .icono{
+    width:28px;
+    height:28px;
+}
+
+.flecha-fila-movil .icono{
+    width:18px;
+    height:18px;
+}
+
+.boton-menu-usuario,
+.boton-atras-movil,
+.boton-visor,
+.boton-visor-movil,
+.boton-navegacion-calendario,
+.boton-mes-movil{
+    display:inline-grid;
+    place-items:center;
+}
+
 /* ==================== BOTONES ==================== */
 
 .boton{
     border:0;
 
-    border-radius:7px;
+    /* E-50: botones en forma de pastilla y letra gruesa (los colores no cambian) */
+    border-radius:var(--radio-pastilla);
 
-    padding:9px var(--espacio-3-5);
+    padding:9px var(--espacio-4);
 
     font-family:inherit;
 
     font-size:var(--letra-m);
 
-    font-weight:600;
+    font-weight:800;
 
     cursor:pointer;
 
@@ -1930,14 +2032,24 @@ tr.fila-detalle td{
     box-shadow:var(--sombra-ventana);
 }
 
+/* E-50: la ventana lleva arriba la franja de la pañoleta, como la cabecera */
+.modal-dialogo::before{
+    content:"";
+    flex:none;
+    height:6px;
+    background:var(--franjas-panoleta, repeating-linear-gradient(90deg, #d32f2f 0 24px, #bbdefb 24px 48px));
+}
+
 .modal-asistencia .modal-dialogo{
     width:min(1100px,calc(100% - 32px));
 }
 
 .modal-cerrar{
     position:absolute;
-    top:10px;
+    top:16px;
     right:12px;
+    display:grid;
+    place-items:center;
     /* Por encima de la cabecera fija de la ventana (z-index 2) */
     z-index:3;
     width:34px;
@@ -6063,8 +6175,8 @@ html[data-modo-oscuro="true"] .cifra-no strong{
     min-height:var(--altura-tactil);
     margin-bottom:var(--espacio-3);
     padding:var(--espacio-2) var(--espacio-3);
-    border:1px solid var(--color-borde-campo);
-    border-radius:var(--radio);
+    border:2px solid var(--color-borde-campo);
+    border-radius:var(--radio-campo);
     color:var(--color_texto);
     background:var(--color_superficie);
     font:inherit;
@@ -6566,8 +6678,8 @@ html[data-modo-oscuro="true"] .permisos-movil .permiso-no{
     min-width:0;
     min-height:var(--altura-tactil);
     padding:var(--espacio-2) var(--espacio-2-5);
-    border:1px solid var(--color-borde-campo);
-    border-radius:var(--radio);
+    border:2px solid var(--color-borde-campo);
+    border-radius:var(--radio-campo);
     color:var(--color_texto);
     background:var(--color_superficie);
     font:inherit;
