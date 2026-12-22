@@ -153,7 +153,9 @@ Ingeriar/
 │   ├── auth/                     sesion.php, permisos.php, contrasenas.php, registro.php
 │   ├── dominio/                  Modelo, Educando, Evento, Factura, Usuario, AlmacenJson
 │   ├── data/
-│   │   ├── database.php          obtenerConexion() con variables de entorno
+│   │   ├── database.php          obtenerConexion() con los datos de variables.php
+│   │   ├── variables.php         variableEntorno(): entorno, SetEnv o credenciales.php (E-10)
+│   │   ├── credenciales.ejemplo.php  plantilla de credenciales.php (local, en .gitignore)
 │   │   ├── config.php            Configuración del grupo (JSON, aunque termine en .php)
 │   │   ├── secciones.php         Ronda, sección por edad, nombre de carpeta del educando
 │   │   ├── almacenamiento.php    Rutas de galería y facturas en storage/ (E-17)
@@ -178,7 +180,7 @@ entera (como en la instalación local `http://localhost/Ingeriar/public`), los `
 de `server/`, `storage/` y `copias/` (`Require all denied`) impiden el acceso; para eso
 Apache necesita `AllowOverride All` en esa carpeta.
 
-**Variables de entorno** (en el VirtualHost, con `mod_env`):
+**Variables de entorno** (en el VirtualHost, con `mod_env`, o en `server/data/credenciales.php`):
 
 ```apache
 SetEnv INGERIAR_DB_HOST localhost
@@ -193,10 +195,19 @@ SetEnv INGERIAR_COPIAS_DESTINO /ruta/copias   # por defecto copias/ del proyecto
 SetEnv INGERIAR_COPIAS_RETENER 10
 ```
 
-`obtenerConexion()` lee cada variable con `getenv()` o `$_SERVER`. **Provisional**: si falta
-`INGERIAR_DB_PASSWORD` usa la contraseña de desarrollo escrita en `database.php` (decisión
-del usuario, E-10 revertido); en un servidor real hay que definir la variable y usar otra
-contraseña, porque la del código es pública. Nunca se conecta como `root`.
+Todas se leen con `variableEntorno()` (`server/data/variables.php`, E-10), por este orden:
+la variable de entorno (`getenv()`, la de la terminal o del cron), la de Apache
+(`$_SERVER`, `SetEnv`), `server/data/credenciales.php` y, al final, el valor por defecto.
+`credenciales.php` es un fichero local que devuelve un array con esas mismas claves; está
+en `.gitignore` y su plantilla es `credenciales.ejemplo.php`. Sirve cuando no se puede (o
+no se quiere) tocar el VirtualHost, como en la instalación local. La contraseña de MySQL
+no tiene valor por defecto: sin ella, `contrasenaBaseDatos()` corta con el mensaje
+`errores.base_datos.sin_contrasena`. Nunca se conecta como `root`.
+
+**Contraseña antigua**: hasta E-10, `database.php` y los scripts de copias traían escrita
+una contraseña de desarrollo. Sigue en el historial público de git, así que cualquier
+servidor que la haya usado debe cambiarla (`ALTER USER 'ingeriar_app'@'localhost'
+IDENTIFIED BY '…'`) y poner la nueva en `SetEnv` o en `credenciales.php`.
 
 **Usuario de MySQL**: `ingeriar_app` con permisos solo sobre `ingeriar.*` (y
 `ingeriar_instalacion.*` si se usan las pruebas del instalador).
@@ -215,8 +226,12 @@ suficientes para subir varias fotos (la aplicación limita a su vez con
 
 ```bash
 rsync -a --exclude='.git' --exclude='/storage/' --exclude='/copias/' \
-  --exclude='/server/data/config.php' ./ /var/www/html/Ingeriar/
+  --exclude='/server/data/config.php' --exclude='/server/data/credenciales.php' \
+  ./ /var/www/html/Ingeriar/
 ```
+
+La instalación local tiene su propio `server/data/credenciales.php` con la contraseña de
+MySQL: no se copia ni se sobrescribe.
 
 `server/data/config.php` lo escribe la aplicación al guardar la configuración: Apache
 necesita permiso de escritura sobre ese archivo
@@ -302,7 +317,8 @@ porque `exigirUsuario()` los vuelve a cargar siempre.
   `INGERIAR_TOKEN_INSTALACION` además pide el token. El SQL lo genera el servidor.
 - **Protección de datos**: plazos de conservación (§15.9) y copias cifradas (§18). El
   repositorio es público: solo datos ficticios (dominios `.test`) y nada de `storage/`.
-- **Pendiente (E-10)**: quitar la contraseña de desarrollo de `database.php`.
+- **Credenciales** (E-10): ninguna contraseña en el código. La de MySQL y las demás claves
+  del servidor van en `SetEnv` o en `server/data/credenciales.php`, que no se versiona (§6).
 
 ## 9. Cargos y permisos
 
@@ -895,12 +911,14 @@ INGERIAR_DB_HOST=... INGERIAR_DB_PORT=... INGERIAR_DB_PASSWORD=... \
   php server/pruebas/pruebas.php <url> --confirmar        # 140 pruebas por HTTP
 php server/pruebas/pruebas-copias.php --base-vacia=<base> --confirmar
 INGERIAR_DB_NAME=<base vacía> php server/pruebas/pruebas-instalador.php <url> --confirmar
+php server/pruebas/pruebas-credenciales.php             # E-10, sin base de datos
 ```
 
 Solo contra una **base de pruebas**: crean y borran sus propios datos (usuarios
 `@pruebas.ingeriar.test`, eventos «Prueba automática…», DNI `9999999?Z`) y dejan los JSON
 del inventario como estaban. Antes de lanzarlas hay que comprobar a qué base se conectan:
-sin las variables de entorno, `database.php` usa la base local de desarrollo. El servidor
+sin las variables de entorno se usa `server/data/credenciales.php` si existe en esa carpeta,
+y si no hay ninguna de las dos, no se conectan (E-10). El servidor
 de pruebas usa el `storage/` de la carpeta desde la que se arranca:
 `php -S 127.0.0.1:8099 -t public`.
 
@@ -949,8 +967,8 @@ crean a 5, 9 y 17 días vista.
   El usuario revisa y fusiona en `main`; el «chat del documento» que redacta la memoria
   solo ve `main`.
 - Código y comentarios en español; sin frameworks ni librerías nuevas sin consultarlo.
-- **Pendiente**: E-10 (credenciales fuera del código y cambiar la contraseña de MySQL, que
-  está en el historial público); pruebas manuales MAN-01 a MAN-49; puesta en un servidor
+- **Pendiente**: cambiar la contraseña de MySQL de los servidores que usaron la de
+  desarrollo, que está en el historial público (E-10); pruebas manuales MAN-01 a MAN-49; puesta en un servidor
   real (publicar solo `public/`, cron de copias como `www-data`, `INGERIAR_COPIAS_CLAVE`);
   la cabecera de «Cargos y permisos» es estrecha y corta el nombre «Administrador».
 - **Encargos pendientes** (2026-12-09), en este orden: E-24 → E-23 → E-20 → E-21 → E-28 → E-22 →
@@ -960,6 +978,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-10 credenciales fuera del código)
+
+- La contraseña de MySQL ya no está en el código: se lee del entorno, de `SetEnv` o de
+  `server/data/credenciales.php` (local, fuera del repositorio) con `variableEntorno()`, común a
+  la aplicación, las copias y el instalador. Pruebas CRE-01 a CRE-06.
 
 ### 2026-12-22 (E-51 marcas de recogida y Atrás en el móvil)
 

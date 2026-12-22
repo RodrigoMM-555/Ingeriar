@@ -7,7 +7,7 @@
 //       [--sobrescribir]        permite restaurar sobre una base o una carpeta con datos
 //
 // Si la copia está cifrada, la clave se toma de INGERIAR_COPIAS_CLAVE. La conexión con
-// MySQL usa las mismas variables de entorno que la aplicación.
+// MySQL usa los mismos datos que la aplicación (server/data/variables.php).
 // Procedimiento completo y recomendaciones: noteas.md, apartado «Copias de seguridad».
 
 if (PHP_SAPI !== 'cli') {
@@ -98,7 +98,7 @@ try {
         'mysql:host=' . variableEntorno('INGERIAR_DB_HOST', 'localhost') . ';port='
             . (int) variableEntorno('INGERIAR_DB_PORT', '3306') . ';dbname=' . $base . ';charset=utf8mb4',
         variableEntorno('INGERIAR_DB_USER', 'ingeriar_app'),
-        variableEntorno('INGERIAR_DB_PASSWORD', 'contraseña1234$'),
+        contrasenaBaseDatos(),
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
     );
     $tablas = (int) $pdo->query('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()')->fetchColumn();

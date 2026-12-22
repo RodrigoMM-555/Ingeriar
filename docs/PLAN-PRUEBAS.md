@@ -363,6 +363,22 @@ base quedó vacía otra vez.
 Resultado anterior: 7 de 7 superadas el 2026-11-18 (con el modelo de E-18). El token de instalación (`INGERIAR_TOKEN_INSTALACION`) se comprobó a mano:
 sin token o con uno incorrecto, 403; con el correcto, 200.
 
+### Credenciales del servidor (`server/pruebas/pruebas-credenciales.php`, E-10)
+
+No necesita base de datos: copia los ficheros que intervienen en una carpeta temporal y ejecuta cada caso sin las
+variables `INGERIAR_*` de la terminal, así nunca lee ni escribe un `credenciales.php` de verdad.
+
+| ID | Prueba | Requisito | Resultado | Fecha |
+|---|---|---|---|---|
+| CRE-01 | Sin variable ni `credenciales.php` no se conecta y explica dónde configurar la contraseña | RNF-03, RNF-05 | Superada | 2026-12-22 |
+| CRE-02 | La contraseña se toma de la variable de entorno | RNF-05 | Superada | 2026-12-22 |
+| CRE-03 | Sin variable, los datos se toman de `credenciales.php` | RNF-05 | Superada | 2026-12-22 |
+| CRE-04 | La variable de entorno manda sobre `credenciales.php` y lo que falta usa el valor por defecto | RNF-05 | Superada | 2026-12-22 |
+| CRE-05 | La plantilla `credenciales.ejemplo.php` se puede copiar tal cual y trae todas las claves de la base | RNF-05 | Superada | 2026-12-22 |
+| CRE-06 | Ninguna contraseña de MySQL escrita en el código del servidor | RNF-03 | Superada | 2026-12-22 |
+
+Resultado: 6 de 6 superadas el 2026-12-22.
+
 ### Comprobaciones complementarias (2026-12-09)
 
 Hechas a mano desde la línea de comandos, porque no están en ningún script:
