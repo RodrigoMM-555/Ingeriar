@@ -3455,6 +3455,13 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     width:128px;
 }
 
+/* E-27: cada casilla de permiso va en una etiqueta que llena la celda: se pulsa en toda ella */
+.tabla-roles .zona-casilla{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
 .tabla-roles th[scope="col"] small,
 .tabla-roles th[scope="col"] label{
     display:block;
@@ -5060,6 +5067,30 @@ tr.fila-baja td{
     .nombre-ficha,
     .boton-menu-usuario,
     input[type="color"]{
+        min-width:40px;
+        min-height:var(--altura-tactil-minima);
+    }
+
+    /* E-27: casillas y opciones de 24 × 24 (el mínimo de WCAG 2.5.8 para lo que no llega a 40).
+       Se repiten los selectores que les dan tamaño en escritorio para mandar sobre ellos. */
+    input[type="checkbox"],
+    input[type="radio"],
+    .campo > input[type="checkbox"],
+    .opcion-aviso input[type="checkbox"],
+    .opcion-seccion input[type="checkbox"],
+    .fila-catalogo input[type="checkbox"]{
+        width:24px;
+        height:24px;
+    }
+
+    /* La etiqueta que envuelve la casilla también se pulsa: alto táctil */
+    label:has(> input[type="checkbox"]),
+    label:has(> input[type="radio"]){
+        min-height:var(--altura-tactil-minima);
+    }
+
+    /* Permisos de los cargos: la celda entera, 40 × 40 */
+    .tabla-roles .zona-casilla{
         min-width:40px;
         min-height:var(--altura-tactil-minima);
     }

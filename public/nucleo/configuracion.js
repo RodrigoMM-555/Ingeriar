@@ -652,7 +652,12 @@ class IngeriarConfiguracion {
                     })
                 );
                 columna.casillas.push(casilla);
-                celda.appendChild(casilla);
+                // E-27: la etiqueta ocupa la celda, así se pulsa en toda ella y no solo en la
+                // casilla (en el móvil, 40 × 40). El nombre accesible sigue en aria-label.
+                const zona = document.createElement("label");
+                zona.className = "zona-casilla";
+                zona.appendChild(casilla);
+                celda.appendChild(zona);
                 fila.appendChild(celda);
             });
             tabla.appendChild(fila);
