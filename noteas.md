@@ -145,6 +145,7 @@ Ingeriar/
 │   ├── index.html                Aplicación (carga todos los scripts con ?v=<versión>)
 │   ├── login.html, login.js      Acceso
 │   ├── privacidad.html, .js      Política de privacidad (E-37)
+│   ├── album.html, album.js      Álbum de fotos con contraseña, sin cuenta (E-41)
 │   ├── contrasena.html, .js      Cambio obligatorio de la contraseña provisional (E-52)
 │   ├── instalador.html, instalador.js   Instalador en cuatro pasos (E-11)
 │   ├── codigo.js                 Arranque: crea los objetos de cada vista y el menú
@@ -158,7 +159,7 @@ Ingeriar/
 │   └── movil/                    Interfaz móvil: armazón y pantallas (E-48)
 ├── server/                       Código del servidor (denegado por .htaccess)
 │   ├── api/                      Una API por área (ver §12) + comun.php
-│   ├── auth/                     sesion.php, permisos.php, contrasenas.php, registro.php
+│   ├── auth/                     sesion.php, permisos.php, contrasenas.php, registro.php, album.php
 │   ├── dominio/                  Modelo, Educando, Evento, Factura, Usuario, AlmacenJson,
 │   │                             PoliticaPrivacidad, ContrasenaUsuario (E-52), Avisos e
 │   │                             IconoAplicacion (E-19), AvisosPush (E-53)…
@@ -341,6 +342,13 @@ porque `exigirUsuario()` los vuelve a cargar siempre.
   quien no ha aceptado la versión actual, y el cliente lo lleva a `privacidad.html`. Las
   versiones publicadas guardan su texto completo y no se modifican. Si un encargo guarda un
   dato personal nuevo, hay que actualizar `privacidad.politica` en `es.json` y publicar otra.
+- **Álbum de fotos** (E-41): sin cuenta, con la contraseña del álbum (`password_hash` en `galeria_album`, nunca
+  en `config.php`, que está en el repositorio). La visita va en `$_SESSION['album']`, separada de la cuenta: no
+  tiene cargos y solo vale para `galeria.php` `listar` y `ver`. Hay que marcar la casilla del aviso (lo comprueba el
+  servidor). 5 contraseñas mal en 15 minutos desde una IP → 429 (`galeria_album_intentos`). Cada cambio de
+  contraseña o cierre del álbum sube `version` y deja fuera a las visitas anteriores; también caducan por
+  inactividad. Las entradas quedan en el registro de accesos sin usuario y con la IP. El hash no sale en la copia de
+  `salida.php` ni por la API genérica.
 - **Instalador**: con usuarios ya creados solo lo usa un administrador con sesión; con
   `INGERIAR_TOKEN_INSTALACION` además pide el token. El SQL lo genera el servidor.
 - **Protección de datos**: plazos de conservación (§15.9) y copias cifradas (§18). El
@@ -430,6 +438,8 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | `eventos_secciones` | Secciones convocadas por evento (PK compuesta). Sin filas = todas. |
 | `educandos_asistencias` | Respuesta por educando y evento: `estado` (`pendiente`, `si`, `no`) y `archivo_entrega` (circular). Única por (educando, evento). |
 | `galeria_fotos` | Foto (E-41): `ronda` (año en que empieza), y, o bien `tipo_evento` con `id_evento` opcional (NULL = sin evento concreto; al borrar el evento pasa a NULL y la foto se queda), o bien, con `tipo_evento` NULL, el Drive de la ronda con `id_carpeta` opcional (NULL = raíz). `archivo` (ruta relativa en `storage/galeria/`), nombre original, quién la subió. |
+| `galeria_album` | Álbum de fotos con contraseña (E-41): una fila (`id` = 1) con `activo`, `contrasena_hash`, `version` (sube al cambiar la contraseña o cerrarlo) y quién y cuándo la cambió. |
+| `galeria_album_intentos` | Contraseñas del álbum mal escritas: `ip` y `fecha` (límite de 5 en 15 minutos; se borran al día siguiente o al acertar). |
 | `galeria_carpetas` | Carpetas del Drive de cada ronda (E-41): `ronda`, `id_padre` (NULL = raíz; no se borra una carpeta con hijas), `nombre` (único en su sitio, lo comprueba la API). |
 | `facturas` | responsable, número, CIF, fechas de emisión y compra, concepto, precio, categoría, `estado` (`pendiente`, `revisada`, `pagada`), `imagen_factura`, quién y cuándo cambió el estado. |
 | `documentos_base` | Catálogo de documentos: `tipo` (`inscripcion` = ficha permanente; `actividad` = se entrega por evento: la circular `participacion` y la `autorizacion_ausencia`, E-21), plantilla en blanco, obligatorio, activo, orden. |
@@ -535,6 +545,12 @@ entregadas de esa sección en un ZIP (sin `seccion`, todas, en una carpeta por s
 `revisar_circular` (POST `evento`, `educando`, `estado`, `observaciones`; lo mismo para la
 circular de un evento, E-22) y `guardar_plantilla` (POST; `configuracion.gestionar`).
 
+**`album.php?accion=`** (E-41): `estado` (sin sesión: `abierto`, `dentro` y `cuenta`), `entrar` (POST JSON
+`{contrasena, acepto}`; con cuenta responde `cuenta: true` sin pedirla; 401 si está mal, 429 tras 5 fallos en 15
+minutos, 403 con el álbum cerrado), `salir` (POST) y, con `configuracion.gestionar`, `configuracion` (si está abierto,
+si tiene contraseña y cuándo se cambió) y `guardar` (POST JSON `{activo, contrasena}`; vacía = no se cambia).
+`galeria.php` admite la visita en `listar` y `ver` (también `&descargar=1`).
+
 **`privacidad.php?accion=`** (E-37): `ver` (sin sesión), `aceptar`, y con `configuracion.gestionar`
 `estado`, `vista_previa` y `publicar`.
 
@@ -608,7 +624,10 @@ tabla); las reglas de negocio están en estas clases.
   `validarRolesUsuario`.
 - `server/auth/contrasenas.php`: `validarContrasena`, `cifrarContrasena`,
   `verificarContrasena`, `contrasenaNecesitaActualizarse`.
-- `server/auth/registro.php`: `registrarAcceso($db, $usuario, $acción, $recurso, $educando, $detalle)`.
+- `server/auth/registro.php`: `registrarAcceso($db, $usuario, $acción, $recurso, $educando, $detalle)`. Con
+  `$usuario['id']` nulo anota una entrada sin usuario (visitas del álbum, E-41).
+- `server/auth/album.php` (E-41): `estadoAlbum`, `visitaAlbumValida`, `exigirVisitaAlbum` (401 con
+  `album_cerrado`), `intentosAlbum`, `minutosParaReintentar`; `INTENTOS_ALBUM` = 5 y `MINUTOS_BLOQUEO_ALBUM` = 15.
 - `server/data/secciones.php`: `rondaActual(fecha)`, `seccionDeEducando`,
   `seccionDeEducandoConCatalogo`, `nombreCarpetaEducando`.
 - `server/data/almacenamiento.php`: ver §11.
@@ -660,7 +679,8 @@ con la siguiente. Si se cambia de vista, `vaciarColaMiniaturas()` vacía la cola
 vigilar los huecos antiguos y libera las URL de las miniaturas (`URL.revokeObjectURL`);
 los resultados que llegan para elementos que ya no están en la página se descartan. Lo usan
 la galería, el tablero de facturas y las circulares de la documentación del educando.
-| `login.js`, `instalador.js` | Acceso e instalador. |
+| `login.js`, `instalador.js` | Acceso (con el enlace al álbum si está abierto, E-41) e instalador. |
+| `album.js` (E-41) | Álbum con contraseña: aviso, casilla y contraseña; dentro, `IngeriarGaleria` en solo lectura con «Salir del álbum». Si la visita caduca, `utilidades` vuelve a `album.html?caducada=1`. |
 
 Convenciones: nombres en español, clases con prefijo `Ingeriar`, sin `innerHTML` con datos
 del usuario (se usa `textContent`), los permisos del cliente solo deciden qué se enseña.
@@ -780,6 +800,9 @@ a la más antigua) y, al final, «Sin evento concreto». El Drive tiene sus prop
   niveles). El cliente sube en tandas de 20; el servidor valida cada tanda entera antes de guardar nada.
 - Mover: se seleccionan fotos (o una desde el visor) y se elige otro destino; el archivo cambia de carpeta en el disco.
 - Al borrar un evento sus fotos se quedan en su tipo, como «Sin evento concreto».
+- Álbum con contraseña (E-41, parte 2): con el álbum abierto en Configuración → «Álbum de fotos», la pantalla de
+  acceso ofrece «Ver el álbum de fotos». Quien tenga la contraseña (por ejemplo, antiguos miembros) entra sin cuenta
+  tras aceptar el aviso, y solo ve y descarga fotos. Quien ya tiene sesión va a la galería sin contraseña.
 
 ### 15.5 Facturas
 
@@ -985,7 +1008,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
 `2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38),
-`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42), `2026-12-galeria-rondas.sql` (E-41) y, cuando todo funcione,
+`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42), `2026-12-galeria-rondas.sql` (E-41), `2026-12-album-galeria.sql` (E-41) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -1094,6 +1117,13 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-41 parte 2: álbum con contraseña)
+
+- Álbum de fotos desde la pantalla de acceso con una contraseña que pone el administrador en Configuración (hash en
+  `galeria_album`): aviso con casilla obligatoria, 5 intentos cada 15 minutos por IP, solo ver y descargar, y la
+  visita queda fuera al cambiar la contraseña o cerrar el álbum. Política de privacidad actualizada (falta
+  publicarla). Migración `2026-12-album-galeria.sql`; pruebas ALB-01 a ALB-15.
 
 ### 2026-12-22 (E-41 parte 1: galería por rondas)
 

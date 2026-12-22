@@ -30,7 +30,8 @@
         "sesion_caducada": "Your session was closed due to inactivity. Please sign in again.",
         "contrasena_cambiada": "Your account password has changed. Please sign in with the new one.",
         "respuesta_no_valida": "The server did not return a valid response",
-        "error": "Could not sign in"
+        "error": "Could not sign in",
+        "ver_album": "View the photo album"
     },
     "cabecera": {
         "salir": "Sign out",
@@ -865,7 +866,14 @@
         "politica_volver_a_pedir": "Ask everyone to accept it again (tick it if the change is important)",
         "politica_confirmar": "This version will be published and cannot be changed. If it requires acceptance, all users, you included, will have to accept it to continue. Continue?",
         "fichas_sin_educando": "Forms of youth members who no longer exist in the application:",
-        "ficha_sin_educando": "{carpeta} · {archivos}"
+        "ficha_sin_educando": "{carpeta} · {archivos}",
+        "album": "Photo album",
+        "album_ayuda": "While the album is open, anyone can enter the gallery from the sign-in screen with this password, without an account (for example, former members). They can only view and download photos. It is a good idea to change it from time to time, for example every scout year.",
+        "album_activo": "Album open",
+        "album_contrasena": "New password",
+        "album_ayuda_contrasena": "Leave it empty to keep it. When it changes or the album is closed, anyone inside has to enter it again.",
+        "album_sin_contrasena": "It has no password yet.",
+        "album_cambiada": "Password changed on {fecha}."
     },
     "errores": {
         "comun": {
@@ -1146,6 +1154,18 @@
             "sin_extensiones": "The server is missing the PHP extensions for push notifications (mbstring and curl).",
             "sin_claves": "The server has no VAPID keys: generate them with server/herramientas/generar-claves-vapid.php and copy them into credenciales.php.",
             "suscripcion_no_valida": "This browser's subscription is not valid or its notification service is not supported."
+        },
+        "album": {
+            "sin_visita": "Enter the album password to come in",
+            "cerrado": "The album is not open",
+            "bloqueado": {
+                "uno": "Too many attempts. Try again in {n} minute.",
+                "otros": "Too many attempts. Try again in {n} minutes."
+            },
+            "incorrecta": "The album password is not correct",
+            "aceptar_aviso": "Tick the notice box to come in",
+            "sin_contrasena": "Set a password before opening the album",
+            "base_datos": "The album could not be loaded"
         }
     },
     "permisos_educando": {
@@ -1194,11 +1214,11 @@
             },
             "acceso": {
                 "titulo": "Who can see it",
-                "texto": "Each person only sees what their role allows:\n- Families and adult youth members: the details, documents and attendance of their own youth members, and the photographs of the activities their section was invited to.\n- Committee members: the same as families, unless they also have another role.\n- Leaders: the details, documents (including the health form), permissions and attendance of all youth members, the email and phone of their families, all photographs and their own invoices. They can also download the filled-in consent letters, which include the family's ID number and address if these have been given.\n- Treasurer: everyone's invoices.\n- Administration: all of the above, the users' full details, the access log and the backups.\nOpening, submitting or downloading a youth member's documents, and changing a password, is recorded in the access log."
+                "texto": "Each person only sees what their role allows:\n- Families and adult youth members: the details, documents and attendance of their own youth members, and all the photographs in the gallery.\n- Committee members: the same as families, unless they also have another role.\n- Leaders: the details, documents (including the health form), permissions and attendance of all youth members, the email and phone of their families, all photographs and their own invoices. They can also download the filled-in consent letters, which include the family's ID number and address if these have been given.\n- Treasurer: everyone's invoices.\n- Administration: all of the above, the users' full details, the access log and the backups.\n- Anyone who enters the album with its password, without an account: only the photographs in the gallery.\nOpening, submitting or downloading a youth member's documents, and changing a password, is recorded in the access log."
             },
             "galeria": {
                 "titulo": "Photographs in the gallery",
-                "texto": "The gallery is internal: it is not public and can only be entered with an account. It can be seen by people who take part in the group and by people who have taken part and still have their account. The group can remove a person's access.\nThe photographs in the gallery are not censored. They may show youth members who have not authorised the use of their image.\nThe group does not publish those photographs as they are outside the gallery, for example on social media. Before publishing, it discards the photographs showing youth members without authorisation or covers their faces.\nIf you do not want a photograph to be in the gallery, ask for it to be removed by writing to the group contact.\nPublishing or forwarding other people's photographs outside the group is not allowed."
+                "texto": "The gallery is not public. It is entered with an account or, from the sign-in screen, with the album password, which the group gives to people who take part or have taken part in it (for example, former members). With the password, photographs can only be viewed and downloaded. The group changes the password when it sees fit, for example every scout year, and can close the album or remove an account's access.\nBefore entering with the password, a notice about the use of the photographs must be accepted. Each entry is recorded in the access log with its IP address and, after several failed attempts, entry is blocked for a while.\nThe photographs in the gallery are not censored. They may show youth members who have not authorised the use of their image.\nThe group does not publish those photographs as they are outside the gallery, for example on social media. Before publishing, it discards the photographs showing youth members without authorisation or covers their faces.\nIf you do not want a photograph to be in the gallery, ask for it to be removed by writing to the group contact.\nPublishing or forwarding other people's photographs outside the group is not allowed."
             },
             "comunicacion": {
                 "titulo": "Who it is shared with and where it is stored",
@@ -1206,7 +1226,7 @@
             },
             "conservacion": {
                 "titulo": "How long it is kept",
-                "texto": "- A youth member's details and forms: while they take part in the group and for {plazo} after they leave.\n- Consent letters, absence authorisations, attendance and invoices: {plazo} from the end of the scout year.\n- User accounts: while the person remains linked to the group or until their account is deleted.\n- Photographs: they have no time limit, because the gallery keeps the group's history. They are deleted if they are removed or if their activity is deleted.\n- Access log: {plazo_registro}.\nOnce the period for youth members and scout years has passed, the administration deletes the data permanently. Deleted data may remain in the backups for some time, until new backups replace the old ones."
+                "texto": "- A youth member's details and forms: while they take part in the group and for {plazo} after they leave.\n- Consent letters, absence authorisations, attendance and invoices: {plazo} from the end of the scout year.\n- User accounts: while the person remains linked to the group or until their account is deleted.\n- Photographs: they have no time limit, because the gallery keeps the group's history. They are deleted if they are removed; if their activity is deleted, they stay in the gallery without it.\n- Access log: {plazo_registro}.\nOnce the period for youth members and scout years has passed, the administration deletes the data permanently. Deleted data may remain in the backups for some time, until new backups replace the old ones."
             },
             "derechos": {
                 "titulo": "Your rights",
@@ -1218,7 +1238,7 @@
             },
             "cookies": {
                 "titulo": "Cookies and data stored on the device",
-                "texto": "The application uses a single cookie of its own, needed to keep you signed in. There are no advertising, analytics or third-party cookies.\nSo that it can be opened offline, the browser stores on the device itself:\n- The application's pages, styles and scripts, which contain no personal data.\n- A copy of some data you can already see (your user, the diary, the youth members and attendance that concern you, the inventory and the home panel), with the time it was saved. No photos or documents are stored.\n- Attendance replies made offline, until they are sent.\n- The last language you used, to show the sign-in screen in it.\nThe copy of the data is deleted when you sign out and when the session expires.\nIf you turn on notifications, the server stores that device's subscription (the address of its notification service and the keys to encrypt them) and which notifications it has already sent you. The subscription is deleted when you turn them off, when you sign out on that device and when your account is deleted. Pending replies are only sent with the session of the person who made them."
+                "texto": "The application uses a single cookie of its own, needed to keep you signed in or to keep your visit to the photo album. There are no advertising, analytics or third-party cookies.\nSo that it can be opened offline, the browser stores on the device itself:\n- The application's pages, styles and scripts, which contain no personal data.\n- A copy of some data you can already see (your user, the diary, the youth members and attendance that concern you, the inventory and the home panel), with the time it was saved. No photos or documents are stored.\n- Attendance replies made offline, until they are sent.\n- The last language you used, to show the sign-in screen in it.\nThe copy of the data is deleted when you sign out and when the session expires.\nIf you turn on notifications, the server stores that device's subscription (the address of its notification service and the keys to encrypt them) and which notifications it has already sent you. The subscription is deleted when you turn them off, when you sign out on that device and when your account is deleted. Pending replies are only sent with the session of the person who made them."
             }
         }
     },
@@ -1453,5 +1473,17 @@
             "titulo": "Notification test",
             "texto": "If you can see this, push notifications reach this device."
         }
+    },
+    "album": {
+        "titulo_pagina": "Ingeriar | Photo album",
+        "titulo": "Photo album",
+        "aviso": "The photographs in the album belong to the group and many of them show minors. They are not censored: they may show youth members who have not authorised the use of their image.\nYou may only view and download them for personal use. Publishing or forwarding them outside the group, for example on social media or in messaging groups, is not allowed.\nIf you do not want a photograph to be in the album, ask for it to be removed by writing to the group contact.",
+        "contrasena": "Album password",
+        "casilla": "I have read the notice and agree to follow it.",
+        "entrar": "Enter the album",
+        "volver": "Back to the sign-in screen",
+        "cerrado": "The album is not open right now.",
+        "salir": "Leave the album",
+        "caducada": "Your album visit has ended. Please enter the password again."
     }
 }

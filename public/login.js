@@ -15,6 +15,14 @@ idioma.cargar().catch(() => {}).then(() => {
     }
 });
 
+// E-41: el enlace al álbum de fotos solo sale si el álbum está abierto.
+fetch("api/album.php?accion=estado")
+    .then((respuesta) => respuesta.json())
+    .then((estado) => {
+        document.querySelector("#enlace-album").hidden = !estado.abierto;
+    })
+    .catch(() => {});
+
 document.querySelector("#formulario-login").addEventListener("submit", (evento) => {
     evento.preventDefault();
     const formulario = new FormData(evento.currentTarget);

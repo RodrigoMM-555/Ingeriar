@@ -30,7 +30,8 @@
         "sesion_caducada": "La sesión se ha cerrado por inactividad. Vuelve a entrar.",
         "contrasena_cambiada": "La contraseña de tu cuenta ha cambiado. Vuelve a entrar con la nueva.",
         "respuesta_no_valida": "El servidor no devolvió una respuesta válida",
-        "error": "No se pudo iniciar sesión"
+        "error": "No se pudo iniciar sesión",
+        "ver_album": "Ver el álbum de fotos"
     },
     "cabecera": {
         "salir": "Salir",
@@ -865,7 +866,14 @@
         "politica_volver_a_pedir": "Volver a pedir la aceptación a todos (márcalo si el cambio es importante)",
         "politica_confirmar": "Se publicará esta versión y no se podrá modificar. Si exige aceptación, todos los usuarios, tú también, tendrán que aceptarla para seguir. ¿Continuar?",
         "fichas_sin_educando": "Fichas de educandos que ya no existen en la aplicación:",
-        "ficha_sin_educando": "{carpeta} · {archivos}"
+        "ficha_sin_educando": "{carpeta} · {archivos}",
+        "album": "Álbum de fotos",
+        "album_ayuda": "Con el álbum abierto, desde la pantalla de acceso se puede entrar a la galería con esta contraseña, sin cuenta (por ejemplo, antiguos miembros). Solo se pueden ver y descargar fotos. Conviene cambiarla de vez en cuando, por ejemplo cada ronda.",
+        "album_activo": "Álbum abierto",
+        "album_contrasena": "Contraseña nueva",
+        "album_ayuda_contrasena": "Déjala vacía para no cambiarla. Al cambiarla o cerrar el álbum, quien esté dentro tiene que volver a escribirla.",
+        "album_sin_contrasena": "Todavía no tiene contraseña.",
+        "album_cambiada": "Contraseña cambiada el {fecha}."
     },
     "errores": {
         "comun": {
@@ -1188,6 +1196,18 @@
             "sin_extensiones": "Al servidor le faltan las extensiones de PHP de los avisos push (mbstring y curl).",
             "sin_claves": "El servidor no tiene claves VAPID: hay que generarlas con server/herramientas/generar-claves-vapid.php y copiarlas en credenciales.php.",
             "suscripcion_no_valida": "La suscripción de este navegador no es válida o su servicio de avisos no está admitido."
+        },
+        "album": {
+            "sin_visita": "Escribe la contraseña del álbum para entrar",
+            "cerrado": "El álbum no está abierto",
+            "bloqueado": {
+                "uno": "Demasiados intentos. Vuelve a probar dentro de {n} minuto.",
+                "otros": "Demasiados intentos. Vuelve a probar dentro de {n} minutos."
+            },
+            "incorrecta": "La contraseña del álbum no es correcta",
+            "aceptar_aviso": "Marca la casilla del aviso para entrar",
+            "sin_contrasena": "Pon una contraseña antes de abrir el álbum",
+            "base_datos": "No se pudo consultar el álbum"
         }
     },
     "permisos_educando": {
@@ -1376,11 +1396,11 @@
             },
             "acceso": {
                 "titulo": "Quién puede verlos",
-                "texto": "Cada persona ve solo lo que permite su cargo:\n- Familias y educandos mayores de edad: los datos, los documentos y la asistencia de sus propios educandos, y las fotografías de las actividades a las que se convocó a su sección.\n- Personas del comité: lo mismo que las familias, salvo que tengan además otro cargo.\n- Monitores: los datos, los documentos (también la ficha sanitaria), los permisos y la asistencia de todos los educandos, el correo y el teléfono de sus familias, todas las fotografías y sus propias facturas. También pueden descargar las circulares rellenas, que incluyen el DNI y el domicilio de la familia si se han indicado.\n- Tesorería: las facturas de todos.\n- Administración: todo lo anterior, los datos completos de los usuarios, el registro de accesos y las copias de seguridad.\nAbrir, entregar o descargar la documentación de un educando, y cambiar una contraseña, queda anotado en el registro de accesos."
+                "texto": "Cada persona ve solo lo que permite su cargo:\n- Familias y educandos mayores de edad: los datos, los documentos y la asistencia de sus propios educandos, y todas las fotografías de la galería.\n- Personas del comité: lo mismo que las familias, salvo que tengan además otro cargo.\n- Monitores: los datos, los documentos (también la ficha sanitaria), los permisos y la asistencia de todos los educandos, el correo y el teléfono de sus familias, todas las fotografías y sus propias facturas. También pueden descargar las circulares rellenas, que incluyen el DNI y el domicilio de la familia si se han indicado.\n- Tesorería: las facturas de todos.\n- Administración: todo lo anterior, los datos completos de los usuarios, el registro de accesos y las copias de seguridad.\n- Quien entra en el álbum con su contraseña, sin cuenta: solo las fotografías de la galería.\nAbrir, entregar o descargar la documentación de un educando, y cambiar una contraseña, queda anotado en el registro de accesos."
             },
             "galeria": {
                 "titulo": "Fotografías de la galería",
-                "texto": "La galería es interna: no es pública y solo se entra con una cuenta. Pueden verla personas que participan en el grupo y personas que han participado y conservan su cuenta. El grupo puede retirar el acceso a una persona.\nLas fotografías de la galería no están censuradas. En ellas pueden aparecer educandos que no tienen autorizado el uso de imagen.\nEl grupo no publica esas fotografías tal cual fuera de la galería, por ejemplo en redes sociales. Antes de publicar, descarta las fotografías en las que aparezcan educandos sin autorización o les tapa la cara.\nSi no quieres que una fotografía esté en la galería, pide que se retire escribiendo al contacto del grupo.\nNo está permitido publicar ni reenviar fuera del grupo las fotografías de otras personas."
+                "texto": "La galería no es pública. Se entra con una cuenta o, desde la pantalla de acceso, con la contraseña del álbum, que el grupo da a quien participa o ha participado en él (por ejemplo, antiguos miembros). Con la contraseña solo se pueden ver y descargar fotografías. El grupo cambia la contraseña cuando lo cree necesario, por ejemplo cada ronda, y puede cerrar el álbum o retirar el acceso a una cuenta.\nAntes de entrar con la contraseña hay que aceptar un aviso sobre el uso de las fotografías. Cada entrada queda anotada en el registro de accesos con su IP y, tras varios intentos fallidos, se bloquea un tiempo.\nLas fotografías de la galería no están censuradas. En ellas pueden aparecer educandos que no tienen autorizado el uso de imagen.\nEl grupo no publica esas fotografías tal cual fuera de la galería, por ejemplo en redes sociales. Antes de publicar, descarta las fotografías en las que aparezcan educandos sin autorización o les tapa la cara.\nSi no quieres que una fotografía esté en la galería, pide que se retire escribiendo al contacto del grupo.\nNo está permitido publicar ni reenviar fuera del grupo las fotografías de otras personas."
             },
             "comunicacion": {
                 "titulo": "A quién se comunican y dónde se guardan",
@@ -1388,7 +1408,7 @@
             },
             "conservacion": {
                 "titulo": "Cuánto tiempo se guardan",
-                "texto": "- Datos y fichas de un educando: mientras participa en el grupo y {plazo} desde su baja.\n- Circulares, autorizaciones de ausencia, asistencia y facturas: {plazo} desde el final de la ronda.\n- Cuentas de usuario: mientras la persona siga vinculada al grupo o hasta que se borre su cuenta.\n- Fotografías: no tienen plazo, porque la galería conserva la historia del grupo. Se borran si se retiran o si se borra su actividad.\n- Registro de accesos: {plazo_registro}.\nPasado el plazo de los educandos y de las rondas, la administración borra los datos de forma definitiva. Lo borrado puede seguir un tiempo en las copias de seguridad, hasta que las copias nuevas sustituyen a las antiguas."
+                "texto": "- Datos y fichas de un educando: mientras participa en el grupo y {plazo} desde su baja.\n- Circulares, autorizaciones de ausencia, asistencia y facturas: {plazo} desde el final de la ronda.\n- Cuentas de usuario: mientras la persona siga vinculada al grupo o hasta que se borre su cuenta.\n- Fotografías: no tienen plazo, porque la galería conserva la historia del grupo. Se borran si se retiran; si se borra su actividad, se quedan en la galería sin ella.\n- Registro de accesos: {plazo_registro}.\nPasado el plazo de los educandos y de las rondas, la administración borra los datos de forma definitiva. Lo borrado puede seguir un tiempo en las copias de seguridad, hasta que las copias nuevas sustituyen a las antiguas."
             },
             "derechos": {
                 "titulo": "Tus derechos",
@@ -1400,7 +1420,7 @@
             },
             "cookies": {
                 "titulo": "Cookies y datos guardados en el dispositivo",
-                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario y el panel de inicio), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\n- El último idioma que has usado, para mostrar en él la pantalla de acceso.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca.\nSi activas las notificaciones, el servidor guarda la suscripción de ese dispositivo (la dirección de su servicio de avisos y las claves para cifrarlos) y qué avisos te ha enviado ya. La suscripción se borra al desactivarlas, al salir de la sesión en ese dispositivo y al borrar tu cuenta. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
+                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada o la visita al álbum de fotos. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario y el panel de inicio), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\n- El último idioma que has usado, para mostrar en él la pantalla de acceso.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca.\nSi activas las notificaciones, el servidor guarda la suscripción de ese dispositivo (la dirección de su servicio de avisos y las claves para cifrarlos) y qué avisos te ha enviado ya. La suscripción se borra al desactivarlas, al salir de la sesión en ese dispositivo y al borrar tu cuenta. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
             }
         }
     },
@@ -1635,5 +1655,17 @@
             "titulo": "Prueba de avisos",
             "texto": "Si ves esto, los avisos push llegan a este dispositivo."
         }
+    },
+    "album": {
+        "titulo_pagina": "Ingeriar | Álbum de fotos",
+        "titulo": "Álbum de fotos",
+        "aviso": "Las fotografías del álbum son del grupo y en muchas aparecen menores. No están censuradas: pueden salir educandos que no tienen autorizado el uso de su imagen.\nSolo puedes verlas y descargarlas para uso personal. No está permitido publicarlas ni reenviarlas fuera del grupo, por ejemplo en redes sociales o en grupos de mensajería.\nSi no quieres que una fotografía esté en el álbum, pide que se retire escribiendo al contacto del grupo.",
+        "contrasena": "Contraseña del álbum",
+        "casilla": "He leído el aviso y me comprometo a cumplirlo.",
+        "entrar": "Entrar al álbum",
+        "volver": "Volver a la pantalla de acceso",
+        "cerrado": "El álbum no está abierto ahora mismo.",
+        "salir": "Salir del álbum",
+        "caducada": "La visita al álbum se ha cerrado. Vuelve a escribir la contraseña."
     }
 }

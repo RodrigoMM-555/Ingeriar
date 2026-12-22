@@ -38,6 +38,13 @@ foreach ($tablas as $tabla) {
         }
         unset($fila);
     }
+    // E-41: tampoco el de la contraseña del álbum.
+    if ($tabla === 'galeria_album') {
+        foreach ($filas as &$fila) {
+            unset($fila['contrasena_hash']);
+        }
+        unset($fila);
+    }
     $baseDeDatos[$tabla] = $filas;
 }
 

@@ -1083,12 +1083,19 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
       1. Todo el que tiene `galeria.ver` ve toda la galería: los tutores también, todas las rondas.
       2. Al borrar un evento sus fotos se quedan como «Sin evento concreto».
       3. El selector de ronda va de la actual a la más antigua con datos, más «Otra ronda anterior…» con el año.
-  - **Parte 2, acceso al álbum con contraseña** (sin empezar):
+  - **Parte 2, acceso al álbum con contraseña** (rama `feat/E-41-album-contrasena`):
     - Se entra al álbum desde la pantalla de inicio de sesión con una contraseña de álbum.
     - Quien ya ha iniciado sesión no la necesita.
     - Lleva límite de intentos, un aviso con casilla de aceptación y una versión nueva de la política de privacidad
       (E-37). Allí también se revisa lo que la política dice de quién ve las fotos.
-- Estado: parte 1 fusionada en `main` el 2026-12-22 (rama `feat/E-41-galeria-rondas`), migración `2026-12-galeria-rondas.sql` aplicada en la base local. Parte 2 sin empezar.
+    - Decisiones del usuario (2026-12-22): la visita puede ver y descargar las fotos, y el límite es de 5 intentos
+      cada 15 minutos. Otras decisiones:
+      - La contraseña la pone el administrador en Configuración y se guarda con `password_hash` en la base de datos
+        (`config.php` está en el repositorio).
+      - La visita es una sesión aparte, sin cargos, que solo puede usar `listar` y `ver` de la galería.
+      - Cambiar la contraseña o cerrar el álbum deja fuera a las visitas que había.
+      - La casilla del aviso se pide en cada entrada, porque la visita no tiene cuenta donde guardar que la aceptó.
+- Estado: parte 1 fusionada en `main` el 2026-12-22 (rama `feat/E-41-galeria-rondas`), migración `2026-12-galeria-rondas.sql` aplicada en la base local. Parte 2 terminada en la rama `feat/E-41-album-contrasena`, pendiente de revisión.
 
 ## E-42 · Cargo básico «comité»
 - Requisitos: RF-01 (usuarios y roles), RNF-03. Propuesto por el usuario el 2026-12-17, al revisar los permisos de las

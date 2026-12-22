@@ -15,6 +15,68 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-41 parte 2 · Álbum de fotos con contraseña
+- Rama / commit: `feat/E-41-album-contrasena`, pendiente de revisión.
+- Qué se ha hecho:
+  - Desde la pantalla de acceso, «Ver el álbum de fotos» lleva a `album.html`. Quien tenga la contraseña del álbum
+    (por ejemplo, antiguos miembros sin cuenta) entra tras aceptar un aviso, y solo puede ver y descargar las fotos.
+  - Quien ya tiene sesión va a la galería sin contraseña.
+  - El administrador abre o cierra el álbum y cambia su contraseña en Configuración → «Álbum de fotos».
+  - Límite de 5 contraseñas mal en 15 minutos por IP.
+  - Nueva versión de la política de privacidad (pendiente de publicar desde Configuración).
+- Archivos creados o modificados:
+  - Nuevos: `server/auth/album.php`, `server/api/album.php`, `public/api/album.php`, `public/album.html`,
+    `public/album.js`, `server/data/migraciones/2026-12-album-galeria.sql`.
+  - Servidor:
+    - `server/api/galeria.php`: admite la visita en `listar` y `ver`.
+    - `server/auth/registro.php`: entradas sin usuario.
+    - `server/api/superapi.php`: tablas nuevas fuera del menú y sin acceso genérico.
+    - `server/servicios/salida.php`: sin el hash.
+    - `server/data/schema.sql` y `server/data/modelo.json`.
+  - Cliente:
+    - `public/login.html` y `public/login.js`: el enlace al álbum.
+    - `public/nucleo/configuracion.js`: el bloque del álbum.
+    - `public/nucleo/utilidades.js`: vuelta a `album.html` cuando la visita caduca.
+    - `public/estilo.css`, los idiomas (es, va, en) y las versiones de los HTML y `sw.js`.
+  - Pruebas: `server/pruebas/pruebas.php` (ALB-01 a ALB-15), `server/pruebas/reiniciar-ejemplo.php`.
+  - Documentación: `noteas.md`, `docs/PERMISOS.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - La contraseña se guarda con `password_hash` en `galeria_album`. En `config.php` no puede ir, porque está en el
+    repositorio, que es público. Nunca se devuelve: tampoco sale en la copia de `salida.php` ni por la API genérica.
+  - La visita va en `$_SESSION['album']`, separada de la cuenta. Como no tiene cargos, ninguna ruta que use
+    `exigirUsuario()` la acepta. Solo `galeria.php` la deja pasar, y solo en `listar` y `ver`.
+  - Cada cambio de contraseña o cierre del álbum sube `version`. Es la misma idea que el cierre de sesiones de
+    E-52, pero con un contador para no depender de la hora.
+  - Los fallos se cuentan por IP en la base de datos (`galeria_album_intentos`), sin depender de la sesión, porque
+    borrar la cookie no debe reiniciar el contador. Con 5 fallos en la ventana, ni la contraseña buena entra.
+  - Las entradas quedan en el registro de accesos sin usuario y con la IP, como el resto de accesos.
+  - La política cambia en cuatro apartados:
+    - acceso: las familias ven toda la galería, desde la parte 1, y se añade la visita del álbum;
+    - galería: quién entra con la contraseña, el aviso y el bloqueo;
+    - conservación: las fotos ya no se borran con su actividad;
+    - cookies: la misma cookie sirve para la visita.
+- Requisitos que cubre (RF/RNF): RF-04 (galería), RNF-03 (seguridad y datos), RNF-02 (móvil), RNF-06.
+- Cómo probarlo (pasos):
+  1. Aplicar `server/data/migraciones/2026-12-album-galeria.sql`.
+  2. Como administrador, en Configuración → «Álbum de fotos», poner una contraseña, marcar «Álbum abierto» y guardar.
+  3. Salir. En la pantalla de acceso, «Ver el álbum de fotos»: con la contraseña mal sale un error; con la buena y la
+     casilla marcada se ve la galería sin botones de editar, y las fotos se pueden descargar.
+  4. Cambiar la contraseña desde otra sesión: la visita vuelve a la entrada con un aviso.
+  5. Publicar la versión nueva de la política desde Configuración.
+  6. Automáticas: `pruebas.php` 300 de 300, dos veces seguidas; instalador, credenciales y copias, 8 de 8 cada una.
+     Se probó en Chromium a 1280 px y 360 px.
+- Impacto en la memoria (apartados que habría que revisar):
+  - RF-04: el álbum para personas sin cuenta.
+  - Seguridad: el hash, el límite de intentos y la sesión aparte.
+  - El modelo de datos: las dos tablas nuevas.
+  - La tabla de permisos: la visita.
+  - La política de privacidad: cuatro apartados cambian.
+- Pendiente o problemas:
+  - Hay que publicar la versión nueva de la política. Hasta entonces sigue vigente la anterior, que ya no describe
+    bien la galería.
+  - El límite por IP afecta a todas las personas detrás de la misma red (por ejemplo, la wifi del local). Una vez
+    pasados los 15 minutos, se puede volver a intentar.
+
 ## 2026-12-22 · E-41 parte 1 · Galería por rondas, con Drive y franjas por evento
 - Rama / commit: `feat/E-41-galeria-rondas`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

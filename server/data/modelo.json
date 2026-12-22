@@ -1041,6 +1041,119 @@
             ]
         },
         {
+            "nombre": "galeria_album",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "TINYINT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "activo",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": false
+                },
+                {
+                    "nombre": "contrasena_hash",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "version",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": "0"
+                },
+                {
+                    "nombre": "cambiada_en",
+                    "tipo": "DATETIME",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "cambiada_por",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "cambiada_por",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
+            "nombre": "galeria_album_intentos",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "ip",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 45
+                },
+                {
+                    "nombre": "fecha",
+                    "tipo": "DATETIME",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "CURRENT_TIMESTAMP"
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [],
+            "indices": [
+                {
+                    "nombre": "idx_album_intentos",
+                    "columnas": [
+                        "ip",
+                        "fecha"
+                    ]
+                }
+            ],
+            "foraneas": []
+        },
+        {
             "nombre": "galeria_carpetas",
             "columnas": [
                 {

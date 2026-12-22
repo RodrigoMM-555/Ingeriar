@@ -197,6 +197,11 @@ class IngeriarUtilidades {
             this.saliendo = true;
             window.location.href = "login.html?contrasena=1";
         }
+        // E-41: la visita al álbum se ha cerrado (inactividad, contraseña nueva o álbum cerrado).
+        if (respuesta.status === 401 && datos && datos.album_cerrado) {
+            this.saliendo = true;
+            window.location.href = "album.html?caducada=1";
+        }
         // E-52: contraseña provisional; el servidor no deja hacer nada hasta cambiarla.
         if (respuesta.status === 403 && datos && datos.contrasena_pendiente) {
             this.saliendo = true;

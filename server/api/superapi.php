@@ -338,6 +338,15 @@ const PERMISOS_TABLAS = [
         'lectura' => ['configuracion.gestionar'],
         'escritura' => [],
     ],
+    // E-41 (parte 2): el álbum guarda el hash de su contraseña. Solo se maneja desde api/album.php.
+    'galeria_album' => [
+        'lectura' => [],
+        'escritura' => [],
+    ],
+    'galeria_album_intentos' => [
+        'lectura' => [],
+        'escritura' => [],
+    ],
 ];
 
 function permisosTabla(string $tabla, string $operacion): array
@@ -1564,6 +1573,8 @@ switch ($ruta) {
                    'categorias_factura',
                    'galeria_fotos',
                    'galeria_carpetas',
+                   'galeria_album',
+                   'galeria_album_intentos',
                    'roles',
                    'permisos',
                    'usuarios_roles',

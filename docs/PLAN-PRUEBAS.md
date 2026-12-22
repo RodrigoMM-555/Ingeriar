@@ -86,6 +86,21 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | GAL-18 | Cambiar el tipo de un evento cambia el de sus fotos | RF-04 | Superada | 2026-12-22 |
 | GAL-19 | Al borrar un evento sus fotos se quedan, sin evento concreto | RF-04 | Superada | 2026-12-22 |
 | GAL-20 | El listado agrupa por ronda, tipo y evento, y trae el Drive | RF-04 | Superada | 2026-12-22 |
+| ALB-01 | Sin álbum configurado está cerrado y no se puede entrar → 403 | RF-04, RNF-03 | Superada | 2026-12-22 |
+| ALB-02 | Abrir el álbum sin contraseña o con una contraseña corta → 400 | RF-04, RNF-03 | Superada | 2026-12-22 |
+| ALB-03 | Solo la administración gestiona el álbum → 403 | RNF-03 | Superada | 2026-12-22 |
+| ALB-04 | El administrador lo abre con contraseña; el hash no sale nunca | RF-04, RNF-03 | Superada | 2026-12-22 |
+| ALB-05 | Entrar sin marcar el aviso → 400; con la contraseña mal → 401 | RF-04, RNF-03 | Superada | 2026-12-22 |
+| ALB-06 | Sin entrar, la visita no lista la galería → 401 | RNF-03 | Superada | 2026-12-22 |
+| ALB-07 | La visita entra y ve la galería sin poder editarla | RF-04 | Superada | 2026-12-22 |
+| ALB-08 | La visita abre y descarga una foto | RF-04 | Superada | 2026-12-22 |
+| ALB-09 | La visita no puede nada más (subir, borrar, carpetas, tablas, copia, configuración) → 401 | RNF-03 | Superada | 2026-12-22 |
+| ALB-10 | Con una cuenta iniciada se entra sin contraseña | RF-04 | Superada | 2026-12-22 |
+| ALB-11 | Al cambiar la contraseña la visita queda fuera; entra con la nueva | RF-04, RNF-03 | Superada | 2026-12-22 |
+| ALB-12 | Al cerrar el álbum la visita queda fuera y no se puede entrar → 403 | RF-04, RNF-03 | Superada | 2026-12-22 |
+| ALB-13 | Cinco contraseñas mal en 15 minutos bloquean la entrada → 429 | RNF-03 | Superada | 2026-12-22 |
+| ALB-14 | Las entradas quedan en el registro de accesos, sin usuario | RNF-03 | Superada | 2026-12-22 |
+| ALB-15 | El hash no sale en la copia ni en la API genérica | RNF-03, RNF-04 | Superada | 2026-12-22 |
 
 | BAJ-01 | El tutor no ve a su educando dado de baja | RF-02, RNF-03 | Superada | 2026-11-17 |
 | BAJ-02 | El tutor confirma la asistencia de un educando activo | RF-03 | Superada | 2026-11-17 |
@@ -328,6 +343,15 @@ y del administrador, Configuración y acceso), en claro y en oscuro.
 - Antes y después: 0 diferencias y las 62 capturas iguales píxel a píxel. Dos pasadas antes del cambio también daban 0
   diferencias, así que la comparación es estable.
 - Al cambiar `--espacio-2` y `--letra-m` solo durante la prueba, cambiaron las 38 vistas de escritorio y las 28 del móvil.
+
+Resultado: 300 de 300 superadas el 2026-12-22 con ALB-01 a ALB-15 (álbum con contraseña, E-41 parte 2), a la primera y
+dos veces seguidas (la segunda comprueba que las pruebas dejan el álbum como estaba), contra una base de pruebas recién
+creada con `schema.sql` y `demo.sql` y la migración `2026-12-album-galeria.sql` aplicada dos veces. Instalador: 8 de 8.
+Credenciales: 8 de 8. Copias: 8 de 8. En Chromium (1280 px y 360 px): el bloque de Configuración (abrir sin contraseña
+avisa; con contraseña queda abierto), el enlace en la pantalla de acceso, la entrada con contraseña mal y bien, la
+galería sin botones de editar, el visor con «Descargar» y sin «Mover» ni «Borrar», la visita que caduca al cambiar la
+contraseña (vuelve a la entrada con el aviso), «Salir del álbum» y, con cuenta, `album.html` lleva a la aplicación;
+sin desbordes ni errores en la consola.
 
 Resultado: 285 de 285 superadas el 2026-12-22 con GAL-12 a GAL-20 (galería por rondas, E-41 parte 1; GAL-04 y GAL-06
 cambian porque el tutor ahora ve toda la galería), a la primera, contra una base de pruebas recién creada con
@@ -661,3 +685,9 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-145 | Monitor | Drive → «+ Nueva carpeta», renombrarla, moverla dentro de otra, intentar moverla dentro de sí misma y borrarla con fotos y vacía | Cada paso funciona; dentro de sí misma y con fotos sale el error | RF-04 | Pendiente | |
 | MAN-146 | Tutor | Galería en el escritorio y en el móvil | Ve todas las rondas, tipos y el Drive, sin botones de subir ni mover | RF-04, RNF-02 | Pendiente | |
 | MAN-147 | Administrador | Borrar un evento con fotos | Sus fotos siguen en su tipo, en «Sin evento concreto» | RF-04 | Pendiente | |
+| MAN-148 | Administrador | Configuración → «Álbum de fotos»: marcar «Álbum abierto» sin contraseña y guardar; después con una contraseña | Sin contraseña avisa; con ella dice la fecha del cambio | RF-04 | Pendiente | |
+| MAN-149 | Cualquiera, sin sesión | Pantalla de acceso → «Ver el álbum de fotos»; contraseña mal; después bien, con la casilla | Sale el aviso; con la mal, el error; con la buena, la galería sin botones de subir; las fotos se abren y se descargan | RF-04 | Pendiente | |
+| MAN-150 | Cualquiera, sin sesión | Escribir mal la contraseña del álbum 6 veces | La sexta dice cuántos minutos esperar | RNF-03 | Pendiente | |
+| MAN-151 | Administrador y visita | Con una visita dentro, el administrador cambia la contraseña; la visita abre otra carpeta o foto | La visita vuelve a la entrada con «La visita al álbum se ha cerrado» | RF-04, RNF-03 | Pendiente | |
+| MAN-152 | Administrador | Configuración → política de privacidad → revisar y publicar la versión nueva | Los apartados de acceso, galería, conservación y cookies hablan del álbum y de que las familias ven toda la galería | RF-04, RNF-03 | Pendiente | |
+| MAN-153 | Cualquiera, sin sesión | Álbum desde el móvil | El aviso, la entrada y la galería se ven sin desplazarse de lado, con dos fotos por fila | RNF-02 | Pendiente | |

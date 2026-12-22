@@ -113,6 +113,7 @@ $tablasDatos = [
     'politicas_aceptaciones', 'politicas_privacidad', 'usuarios_contrasena', 'usuarios_avisos', 'usuarios_preferencias',
     'suscripciones_push', 'avisos_enviados',
     'registro_accesos', 'educandos_permisos', 'ausencias_evento', 'documentos_educando', 'galeria_fotos', 'galeria_carpetas',
+    'galeria_album_intentos',
     'educandos_asistencias', 'eventos_secciones', 'eventos', 'facturas', 'usuarios_educandos', 'usuarios_roles',
     'educandos', 'usuarios',
 ];
@@ -123,6 +124,10 @@ foreach ($tablasDatos as $tabla) {
     }
 }
 $db->exec('SET FOREIGN_KEY_CHECKS = 1');
+// E-41: el álbum es configuración y se conserva, pero quien cambió su contraseña ya no existe.
+if ($db->query("SHOW TABLES LIKE 'galeria_album'")->fetchColumn()) {
+    $db->exec('UPDATE galeria_album SET cambiada_por = NULL');
+}
 $borrar = function (string $ruta) use (&$borrar): void {
     if (is_dir($ruta) && !is_link($ruta)) {
         foreach (scandir($ruta) as $nombre) {

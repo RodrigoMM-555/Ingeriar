@@ -30,7 +30,8 @@
         "sesion_caducada": "La sessió s'ha tancat per inactivitat. Torna a entrar.",
         "contrasena_cambiada": "La contrasenya del teu compte ha canviat. Torna a entrar amb la nova.",
         "respuesta_no_valida": "El servidor no ha tornat una resposta vàlida",
-        "error": "No s'ha pogut iniciar la sessió"
+        "error": "No s'ha pogut iniciar la sessió",
+        "ver_album": "Veure l'àlbum de fotos"
     },
     "cabecera": {
         "salir": "Eixir",
@@ -865,7 +866,14 @@
         "politica_volver_a_pedir": "Tornar a demanar l'acceptació a tots (marca-ho si el canvi és important)",
         "politica_confirmar": "Es publicarà esta versió i no es podrà modificar. Si exigix acceptació, tots els usuaris, tu també, hauran d'acceptar-la per a continuar. Vols continuar?",
         "fichas_sin_educando": "Fitxes d'educands que ja no existixen en l'aplicació:",
-        "ficha_sin_educando": "{carpeta} · {archivos}"
+        "ficha_sin_educando": "{carpeta} · {archivos}",
+        "album": "Àlbum de fotos",
+        "album_ayuda": "Amb l'àlbum obert, des de la pantalla d'accés es pot entrar a la galeria amb esta contrasenya, sense compte (per exemple, antics membres). Només es poden veure i descarregar fotos. Convé canviar-la de tant en tant, per exemple cada ronda.",
+        "album_activo": "Àlbum obert",
+        "album_contrasena": "Contrasenya nova",
+        "album_ayuda_contrasena": "Deixa-la buida per a no canviar-la. En canviar-la o tancar l'àlbum, qui estiga dins ha de tornar a escriure-la.",
+        "album_sin_contrasena": "Encara no té contrasenya.",
+        "album_cambiada": "Contrasenya canviada el {fecha}."
     },
     "errores": {
         "comun": {
@@ -1146,6 +1154,18 @@
             "sin_extensiones": "Al servidor li falten les extensions de PHP dels avisos push (mbstring i curl).",
             "sin_claves": "El servidor no té claus VAPID: cal generar-les amb server/herramientas/generar-claves-vapid.php i copiar-les en credenciales.php.",
             "suscripcion_no_valida": "La subscripció d'este navegador no és vàlida o el seu servei d'avisos no està admés."
+        },
+        "album": {
+            "sin_visita": "Escriu la contrasenya de l'àlbum per a entrar",
+            "cerrado": "L'àlbum no està obert",
+            "bloqueado": {
+                "uno": "Massa intents. Torna a provar d'ací a {n} minut.",
+                "otros": "Massa intents. Torna a provar d'ací a {n} minuts."
+            },
+            "incorrecta": "La contrasenya de l'àlbum no és correcta",
+            "aceptar_aviso": "Marca la casella de l'avís per a entrar",
+            "sin_contrasena": "Posa una contrasenya abans d'obrir l'àlbum",
+            "base_datos": "No s'ha pogut consultar l'àlbum"
         }
     },
     "permisos_educando": {
@@ -1194,11 +1214,11 @@
             },
             "acceso": {
                 "titulo": "Qui pot veure-les",
-                "texto": "Cada persona veu només el que permet el seu càrrec:\n- Famílies i educands majors d'edat: les dades, els documents i l'assistència dels seus propis educands, i les fotografies de les activitats a què es va convocar la seua secció.\n- Persones del comité: el mateix que les famílies, llevat que tinguen a més un altre càrrec.\n- Monitors: les dades, els documents (també la fitxa sanitària), els permisos i l'assistència de tots els educands, el correu i el telèfon de les seues famílies, totes les fotografies i les seues pròpies factures. També poden descarregar les circulars emplenades, que inclouen el DNI i el domicili de la família si s'han indicat.\n- Tresoreria: les factures de tots.\n- Administració: tot l'anterior, les dades completes dels usuaris, el registre d'accessos i les còpies de seguretat.\nObrir, entregar o descarregar la documentació d'un educand, i canviar una contrasenya, queda anotat en el registre d'accessos."
+                "texto": "Cada persona veu només el que permet el seu càrrec:\n- Famílies i educands majors d'edat: les dades, els documents i l'assistència dels seus propis educands, i totes les fotografies de la galeria.\n- Persones del comité: el mateix que les famílies, llevat que tinguen a més un altre càrrec.\n- Monitors: les dades, els documents (també la fitxa sanitària), els permisos i l'assistència de tots els educands, el correu i el telèfon de les seues famílies, totes les fotografies i les seues pròpies factures. També poden descarregar les circulars emplenades, que inclouen el DNI i el domicili de la família si s'han indicat.\n- Tresoreria: les factures de tots.\n- Administració: tot l'anterior, les dades completes dels usuaris, el registre d'accessos i les còpies de seguretat.\n- Qui entra en l'àlbum amb la seua contrasenya, sense compte: només les fotografies de la galeria.\nObrir, entregar o descarregar la documentació d'un educand, i canviar una contrasenya, queda anotat en el registre d'accessos."
             },
             "galeria": {
                 "titulo": "Fotografies de la galeria",
-                "texto": "La galeria és interna: no és pública i només s'hi entra amb un compte. Poden veure-la persones que participen en el grup i persones que hi han participat i conserven el seu compte. El grup pot retirar l'accés a una persona.\nLes fotografies de la galeria no estan censurades. Hi poden aparéixer educands que no tenen autoritzat l'ús d'imatge.\nEl grup no publica eixes fotografies tal qual fora de la galeria, per exemple en xarxes socials. Abans de publicar, descarta les fotografies en què apareguen educands sense autorització o els tapa la cara.\nSi no vols que una fotografia estiga en la galeria, demana que es retire escrivint al contacte del grup.\nNo està permés publicar ni reenviar fora del grup les fotografies d'altres persones."
+                "texto": "La galeria no és pública. S'hi entra amb un compte o, des de la pantalla d'accés, amb la contrasenya de l'àlbum, que el grup dona a qui hi participa o hi ha participat (per exemple, antics membres). Amb la contrasenya només es poden veure i descarregar fotografies. El grup canvia la contrasenya quan ho creu necessari, per exemple cada ronda, i pot tancar l'àlbum o retirar l'accés a un compte.\nAbans d'entrar amb la contrasenya cal acceptar un avís sobre l'ús de les fotografies. Cada entrada queda anotada en el registre d'accessos amb la seua IP i, després de diversos intents fallits, es bloqueja un temps.\nLes fotografies de la galeria no estan censurades. Hi poden aparéixer educands que no tenen autoritzat l'ús d'imatge.\nEl grup no publica eixes fotografies tal qual fora de la galeria, per exemple en xarxes socials. Abans de publicar, descarta les fotografies en què apareguen educands sense autorització o els tapa la cara.\nSi no vols que una fotografia estiga en la galeria, demana que es retire escrivint al contacte del grup.\nNo està permés publicar ni reenviar fora del grup les fotografies d'altres persones."
             },
             "comunicacion": {
                 "titulo": "A qui es comuniquen i on es guarden",
@@ -1206,7 +1226,7 @@
             },
             "conservacion": {
                 "titulo": "Quant de temps es guarden",
-                "texto": "- Dades i fitxes d'un educand: mentres participa en el grup i {plazo} des de la seua baixa.\n- Circulars, autoritzacions d'absència, assistència i factures: {plazo} des del final de la ronda.\n- Comptes d'usuari: mentres la persona continue vinculada al grup o fins que s'esborre el seu compte.\n- Fotografies: no tenen termini, perquè la galeria conserva la història del grup. S'esborren si es retiren o si s'esborra la seua activitat.\n- Registre d'accessos: {plazo_registro}.\nPassat el termini dels educands i de les rondes, l'administració esborra les dades de manera definitiva. El que s'ha esborrat pot continuar un temps en les còpies de seguretat, fins que les còpies noves substituïxen les antigues."
+                "texto": "- Dades i fitxes d'un educand: mentres participa en el grup i {plazo} des de la seua baixa.\n- Circulars, autoritzacions d'absència, assistència i factures: {plazo} des del final de la ronda.\n- Comptes d'usuari: mentres la persona continue vinculada al grup o fins que s'esborre el seu compte.\n- Fotografies: no tenen termini, perquè la galeria conserva la història del grup. S'esborren si es retiren; si s'esborra la seua activitat, es queden en la galeria sense ella.\n- Registre d'accessos: {plazo_registro}.\nPassat el termini dels educands i de les rondes, l'administració esborra les dades de manera definitiva. El que s'ha esborrat pot continuar un temps en les còpies de seguretat, fins que les còpies noves substituïxen les antigues."
             },
             "derechos": {
                 "titulo": "Els teus drets",
@@ -1218,7 +1238,7 @@
             },
             "cookies": {
                 "titulo": "Galetes i dades guardades en el dispositiu",
-                "texto": "L'aplicació usa una sola galeta pròpia, necessària per a mantindre la sessió iniciada. No hi ha galetes de publicitat, d'anàlisi ni de tercers.\nPer a poder obrir-la sense connexió, el navegador guarda en el mateix dispositiu:\n- Les pàgines, estils i scripts de l'aplicació, que no porten dades personals.\n- Una còpia d'algunes dades que ja pots veure (el teu usuari, l'agenda, els educands i les assistències que et corresponen, l'inventari i el tauler d'inici), amb l'hora en què es va guardar. No es guarden fotos ni documents.\n- Les respostes d'assistència fetes sense connexió, fins que s'envien.\n- L'últim idioma que has usat, per a mostrar-hi la pantalla d'accés.\nLa còpia de les dades s'esborra en eixir de la sessió i quan la sessió caduca.\nSi actives les notificacions, el servidor guarda la subscripció d'eixe dispositiu (l'adreça del seu servei d'avisos i les claus per a xifrar-los) i quins avisos t'ha enviat ja. La subscripció s'esborra en desactivar-les, en eixir de la sessió en eixe dispositiu i en esborrar el teu compte. Les respostes pendents només s'envien amb la sessió de qui les va fer."
+                "texto": "L'aplicació usa una sola galeta pròpia, necessària per a mantindre la sessió iniciada o la visita a l'àlbum de fotos. No hi ha galetes de publicitat, d'anàlisi ni de tercers.\nPer a poder obrir-la sense connexió, el navegador guarda en el mateix dispositiu:\n- Les pàgines, estils i scripts de l'aplicació, que no porten dades personals.\n- Una còpia d'algunes dades que ja pots veure (el teu usuari, l'agenda, els educands i les assistències que et corresponen, l'inventari i el tauler d'inici), amb l'hora en què es va guardar. No es guarden fotos ni documents.\n- Les respostes d'assistència fetes sense connexió, fins que s'envien.\n- L'últim idioma que has usat, per a mostrar-hi la pantalla d'accés.\nLa còpia de les dades s'esborra en eixir de la sessió i quan la sessió caduca.\nSi actives les notificacions, el servidor guarda la subscripció d'eixe dispositiu (l'adreça del seu servei d'avisos i les claus per a xifrar-los) i quins avisos t'ha enviat ja. La subscripció s'esborra en desactivar-les, en eixir de la sessió en eixe dispositiu i en esborrar el teu compte. Les respostes pendents només s'envien amb la sessió de qui les va fer."
             }
         }
     },
@@ -1453,5 +1473,17 @@
             "titulo": "Prova d'avisos",
             "texto": "Si veus açò, els avisos push arriben a este dispositiu."
         }
+    },
+    "album": {
+        "titulo_pagina": "Ingeriar | Àlbum de fotos",
+        "titulo": "Àlbum de fotos",
+        "aviso": "Les fotografies de l'àlbum són del grup i en moltes apareixen menors. No estan censurades: hi poden eixir educands que no tenen autoritzat l'ús de la seua imatge.\nNomés pots veure-les i descarregar-les per a ús personal. No està permés publicar-les ni reenviar-les fora del grup, per exemple en xarxes socials o en grups de missatgeria.\nSi no vols que una fotografia estiga en l'àlbum, demana que es retire escrivint al contacte del grup.",
+        "contrasena": "Contrasenya de l'àlbum",
+        "casilla": "He llegit l'avís i em compromet a complir-lo.",
+        "entrar": "Entrar a l'àlbum",
+        "volver": "Tornar a la pantalla d'accés",
+        "cerrado": "L'àlbum no està obert ara mateix.",
+        "salir": "Eixir de l'àlbum",
+        "caducada": "La visita a l'àlbum s'ha tancat. Torna a escriure la contrasenya."
     }
 }
