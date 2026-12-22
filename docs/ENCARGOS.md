@@ -1397,6 +1397,28 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Pruebas: PSH-01 a PSH-06 (automáticas) y MAN-132 a MAN-134 (en el móvil).
 - Estado: fusionado (rama `feat/E-53-avisos-push`, fusionada en `main` el 2026-12-22).
 
+## E-54 · Los tutores no exportan
+- Requisitos: RF-07 (dashboard, exportación y configuración), RF-01 (roles). Pedido por el usuario el 2026-12-22.
+- **Aviso:** RF-07 incluye la exportación sin distinguir cargos; desde E-54 los tutores no la tienen. El usuario lo
+  decidió así.
+- Hecho:
+  - Permiso nuevo `informes.exportar` en `schema.sql`, `semillas/roles-permisos.sql` y la migración
+    `2026-12-permiso-exportar.sql`. Lo tienen el administrador, el monitor y comité; el tutor no. Tesorería no lo lleva
+    porque es un cargo adicional y se suma al básico. Se puede cambiar en Configuración → «Cargos y permisos».
+  - Sin el permiso no se muestran los controles de exportar en ninguna pantalla: dashboard, calendario (también el
+    `.ics` y el periodo), asistencia de un evento, facturas, inventario y tablas genéricas.
+    `IngeriarExportacion.crearControles()` devuelve un fragmento vacío y los demás sitios lo comprueban antes de
+    añadir los controles.
+- Decisiones:
+  - No hay comprobación en el servidor porque no hay nada que proteger: la exportación se hace en el navegador con los
+    datos que el usuario ya ve, que el servidor ya filtra. La exportación completa (`servicios/salida.php`) sigue con
+    `copia.descargar`.
+  - La lista de material del inventario no cambia: se imprime con `inventario.gestionar`, que el tutor no tiene.
+  - Las tablas genéricas siguen pidiendo además `configuracion.gestionar` (solo el administrador), como antes.
+- Pruebas: EXP-01 y EXP-02 (automáticas); COM-03 y COM-04 cambian (comité tiene un permiso más que el tutor);
+  MAN-175 y MAN-176.
+- Estado: hecho en la rama `feat/E-54-exportar-sin-tutores`, pendiente de fusionar.
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el

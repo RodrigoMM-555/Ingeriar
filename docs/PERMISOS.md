@@ -5,7 +5,7 @@ documentación, y actualizada con los cambios del paso 3 (marcados «E-32»). Re
 la interfaz solo oculta botones y no cuenta.
 
 - Cargos: **A** administrador · **M** monitor (`scouter`) · **T** tutor · **Ts** tesorería (cargo adicional, se suma
-  al básico). E-42: **comité** (`comite`) es un cargo básico con los mismos permisos que el tutor: donde pone T vale
+  al básico). E-42: **comité** (`comite`) es un cargo básico con los mismos permisos que el tutor (desde E-54, más `informes.exportar`): donde pone T vale
   también para comité. A diferencia del tutor, comité puede sumar cargos adicionales. «Sesión» = cualquier usuario con la sesión iniciada.
 - Los permisos de cada cargo salen de `server/data/semillas/roles-permisos.sql` (y `schema.sql`). Se pueden cambiar
   desde Configuración → «Cargos y permisos», salvo los del administrador.
@@ -43,6 +43,7 @@ la interfaz solo oculta botones y no cuenta.
 | `copia.descargar` | ✓ | | | |
 | `conservacion.gestionar` | ✓ | | | |
 | `registro.ver` | ✓ | | | |
+| `informes.exportar` (E-54; también comité) | ✓ | ✓ | | |
 
 El administrador tiene todos menos los tres «propios» (describen una relación, no una capacidad).
 
@@ -188,6 +189,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 |---|---|---|---|---|
 | Listar y descargar las copias | `copias` `listar`, `descargar` | `copia.descargar` | A | Solo nombres de copia válidos. La descarga queda en el registro. |
 | Exportación completa en JSON | `servicios/salida.php` | `copia.descargar` | A | Sin los hashes de las contraseñas. Queda en el registro. |
+| Exportar e imprimir los listados de las pantallas (E-54) | Cliente (`IngeriarExportacion`), sin llamada al servidor | `informes.exportar` | A, M, comité | El permiso solo decide si se ven los controles: el informe se genera en el navegador con los datos que el usuario ya ve, que el servidor filtra por sus permisos. Las tablas genéricas piden además `configuracion.gestionar`. La lista de material del inventario se sigue imprimiendo con `inventario.gestionar`. |
 | Crear y restaurar copias | `server/copias/copia.php`, `restaurar.php` | Solo por consola (`PHP_SAPI = cli`) | — | No hay acceso web. |
 
 ## 14. Registro de accesos

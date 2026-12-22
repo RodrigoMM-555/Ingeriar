@@ -118,7 +118,11 @@ class IngeriarDashboard {
 
         const textos = document.createElement("div");
         textos.append(titulo, descripcion);
-        cabecera.append(textos, exportacion);
+        // E-54: los controles solo si puede exportar.
+        cabecera.appendChild(textos);
+        if (this.utilidades.tienePermiso("informes.exportar")) {
+            cabecera.appendChild(exportacion);
+        }
         this.contenedor.appendChild(cabecera);
     }
 

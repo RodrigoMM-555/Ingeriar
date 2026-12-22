@@ -162,31 +162,37 @@ class IngeriarCalendario {
         // E-26: exportar los eventos del mes que se ve (también como .ics). E-46: o los del
         // trimestre del curso al que pertenece ese mes; el periodo elegido se recuerda al
         // cambiar de mes.
+        // E-54: sin permiso de exportar no hay barra.
         const barra = document.createElement("div");
         barra.className = "barra-exportacion";
-        const periodo = document.createElement("select");
-        periodo.className = "selector-periodo";
-        periodo.setAttribute("aria-label", idioma.texto("calendario.periodo"));
-        [["mes", "calendario.periodo_mes"], ["trimestre", "calendario.periodo_trimestre"]]
-            .forEach(([valor, clave]) => {
-                const opcion = document.createElement("option");
-                opcion.value = valor;
-                opcion.textContent = idioma.texto(clave);
-                periodo.appendChild(opcion);
+        if (IngeriarExportacion.puedeExportar()) {
+            const periodo = document.createElement("select");
+            periodo.className = "selector-periodo";
+            periodo.setAttribute("aria-label", idioma.texto("calendario.periodo"));
+            [["mes", "calendario.periodo_mes"], ["trimestre", "calendario.periodo_trimestre"]]
+                .forEach(([valor, clave]) => {
+                    const opcion = document.createElement("option");
+                    opcion.value = valor;
+                    opcion.textContent = idioma.texto(clave);
+                    periodo.appendChild(opcion);
+                });
+            periodo.value = this.periodoExportacion;
+            periodo.addEventListener("change", () => {
+                this.periodoExportacion = periodo.value;
             });
-        periodo.value = this.periodoExportacion;
-        periodo.addEventListener("change", () => {
-            this.periodoExportacion = periodo.value;
-        });
-        const controles = IngeriarExportacion.crearControles(
-            (formato) => this.exportar(formato, periodo.value),
-            [["ics", idioma.texto("calendario.formato_ics")]]);
-        controles.prepend(periodo);
-        barra.appendChild(controles);
+            const controles = IngeriarExportacion.crearControles(
+                (formato) => this.exportar(formato, periodo.value),
+                [["ics", idioma.texto("calendario.formato_ics")]]);
+            controles.prepend(periodo);
+            barra.appendChild(controles);
+        }
 
         const principal = document.createElement("div");
         principal.className = "calendario-principal";
-        principal.append(barra, cabecera, grid);
+        if (barra.childElementCount) {
+            principal.appendChild(barra);
+        }
+        principal.append(cabecera, grid);
 
         const calendario = document.createElement("div");
         calendario.className = "contenedor-calendario";
