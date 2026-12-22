@@ -47,6 +47,8 @@ const PLANTILLA_CIRCULAR_PRUEBAS = 'prueba-automatica-circular.pdf';
 const PLANTILLA_AUSENCIA_PRUEBAS = 'prueba-automatica-ausencia.pdf';
 // Ronda ficticia muy antigua (2000-2001) para probar el borrado de rondas vencidas (E-16).
 const RONDA_ANTIGUA_PRUEBAS = '00-01';
+// E-41: ronda de la galería en la que suben las pruebas las fotos sin evento y las del Drive.
+const RONDA_GALERIA_PRUEBAS = 1960;
 // Final del nombre de las carpetas de fichas permanentes que crean las pruebas (E-38).
 const SUFIJO_FICHAS_PRUEBAS = '-prueba-automatica-fichas';
 
@@ -328,6 +330,8 @@ function limpiarDatosPrueba(PDO $db): void
         foreach ($fotos->fetchAll(PDO::FETCH_COLUMN) as $archivo) {
             borrarDeAlmacen('galeria', $archivo);
         }
+        // E-41: al borrar un evento sus fotos se quedan (sin evento): se quitan antes.
+        $db->prepare('DELETE FROM galeria_fotos WHERE id_evento = ?')->execute([$evento]);
         $db->prepare('DELETE FROM eventos WHERE id = ?')->execute([$evento]);
     }
     // Documentación de inscripción (E-14) de los educandos y plantillas de prueba.
@@ -386,6 +390,24 @@ function limpiarDatosPrueba(PDO $db): void
                       WHERE p.publicada_por IN {$dePruebas}")->execute(['%' . DOMINIO_PRUEBAS]);
         $db->prepare("DELETE FROM politicas_privacidad WHERE publicada_por IN {$dePruebas}")
             ->execute(['%' . DOMINIO_PRUEBAS]);
+    }
+    // E-41: fotos subidas por los usuarios de prueba o en la ronda de pruebas, y las carpetas
+    // del Drive de esa ronda (de las más hondas hacia arriba: una carpeta con hijas no se borra).
+    if ($db->query("SHOW TABLES LIKE 'galeria_carpetas'")->fetchColumn()) {
+        $fotos = $db->prepare('SELECT archivo FROM galeria_fotos
+                               WHERE ronda = ? OR id_usuario IN (SELECT id FROM usuarios WHERE email LIKE ?)');
+        $fotos->execute([RONDA_GALERIA_PRUEBAS, '%' . DOMINIO_PRUEBAS]);
+        foreach ($fotos->fetchAll(PDO::FETCH_COLUMN) as $archivo) {
+            borrarDeAlmacen('galeria', $archivo);
+        }
+        $db->prepare('DELETE FROM galeria_fotos WHERE ronda = ? OR id_usuario IN (SELECT id FROM usuarios WHERE email LIKE ?)')
+            ->execute([RONDA_GALERIA_PRUEBAS, '%' . DOMINIO_PRUEBAS]);
+        $hojas = $db->prepare('DELETE c FROM galeria_carpetas c LEFT JOIN galeria_carpetas h ON h.id_padre = c.id
+                               WHERE c.ronda = ? AND h.id IS NULL');
+        do {
+            $hojas->execute([RONDA_GALERIA_PRUEBAS]);
+        } while ($hojas->rowCount() > 0);
+        borrarCarpeta(__DIR__ . '/../../storage/galeria/' . codigoDeRonda(RONDA_GALERIA_PRUEBAS));
     }
     $db->prepare('DELETE FROM usuarios WHERE email LIKE ?')->execute(['%' . DOMINIO_PRUEBAS]);
     $db->prepare("DELETE FROM roles WHERE codigo LIKE 'prueba\\_%'")->execute();
@@ -826,15 +848,17 @@ try {
         $stmt->execute([$evento]);
         return (int) $stmt->fetchColumn();
     };
-    prueba('GAL-04', 'El tutor ve el evento de su sección y no el de otra', function () use ($tutor, $eventoTropa, $eventoColonia) {
-        $texto = json_encode($tutor->get('/api/galeria.php?accion=listar')['json']);
+    // E-41: quien tiene «galeria.ver» ve toda la galería, también el tutor.
+    prueba('GAL-04', 'El tutor ve las fotos de todos los eventos', function () use ($tutor, $eventoTropa, $eventoColonia) {
         $eventos = [];
-        foreach (json_decode($texto, true)['rondas'] ?? [] as $ronda) {
+        foreach ($tutor->get('/api/galeria.php?accion=listar')['json']['rondas'] ?? [] as $ronda) {
             foreach ($ronda['tipos'] as $tipo) {
-                $eventos = [...$eventos, ...array_column($tipo['eventos'], 'id')];
+                foreach ($tipo['grupos'] as $grupo) {
+                    $eventos[] = $grupo['evento']['id'] ?? 0;
+                }
             }
         }
-        return in_array($eventoTropa, $eventos, true) && !in_array($eventoColonia, $eventos, true)
+        return in_array($eventoTropa, $eventos, true) && in_array($eventoColonia, $eventos, true)
             ?: 'eventos visibles: ' . implode(', ', $eventos);
     });
     prueba('GAL-05', 'El tutor abre una foto de su sección', function () use ($tutor, $fotoDe, $eventoTropa) {
@@ -842,8 +866,8 @@ try {
         return esperar($respuesta, 200) === true && ($respuesta['cabeceras']['content-type'] ?? '') === 'image/png'
             ?: 'no se sirvió la imagen';
     });
-    prueba('GAL-06', 'El tutor no abre una foto de otra sección → 403', fn() => esperar(
-        $tutor->get('/api/galeria.php?accion=ver&id=' . $fotoDe($eventoColonia)), 403));
+    prueba('GAL-06', 'El tutor abre también una foto de otra sección', fn() => esperar(
+        $tutor->get('/api/galeria.php?accion=ver&id=' . $fotoDe($eventoColonia)), 200));
     prueba('GAL-07', 'Ver una foto sin sesión → 401', fn() => esperar(
         $anonimo->get('/api/galeria.php?accion=ver&id=' . $fotoDe($eventoTropa)), 401));
     prueba('GAL-08', 'Tutor no puede borrar fotos → 403', fn() => esperar(
@@ -878,6 +902,153 @@ try {
         return esperar($respuesta, 200) === true && str_starts_with($despues, '25-26/' . $evento . '-')
             && is_file($base . $despues) && !is_file($base . $antes) && !is_dir(dirname($base . $antes))
             ?: json_encode([$antes, $despues, $respuesta['texto']]);
+    });
+
+    // ---------- E-41: rondas, tipos sin evento, Drive, mover y carpetas ----------
+    $rondaPruebas = (string) RONDA_GALERIA_PRUEBAS;
+    $codigoPruebas = codigoDeRonda(RONDA_GALERIA_PRUEBAS);
+    $baseGaleria = __DIR__ . '/../../storage/galeria/';
+    // Sube fotos a un destino: $campos lleva ronda, destino, tipo, evento o carpeta.
+    $subirA = function (ClienteHttp $cliente, array $campos, array $nombres, array $subcarpetas = []) use ($imagen): array {
+        foreach (array_values($nombres) as $indice => $nombre) {
+            $campos["fotos[{$indice}]"] = new CURLFile($imagen, 'image/png', $nombre);
+            if (isset($subcarpetas[$indice])) {
+                $campos["subcarpeta[{$indice}]"] = $subcarpetas[$indice];
+            }
+        }
+        return $cliente->post('/api/galeria.php?accion=subir', $campos);
+    };
+    $fotoPorNombre = function (string $nombre) use ($db): array {
+        $stmt = $db->prepare('SELECT * FROM galeria_fotos WHERE nombre_original = ? ORDER BY id DESC LIMIT 1');
+        $stmt->execute([$nombre]);
+        return $stmt->fetch() ?: [];
+    };
+    $carpetaPorNombre = function (string $nombre) use ($db): array {
+        $stmt = $db->prepare('SELECT * FROM galeria_carpetas WHERE ronda = ? AND nombre = ?');
+        $stmt->execute([RONDA_GALERIA_PRUEBAS, $nombre]);
+        return $stmt->fetch() ?: [];
+    };
+    $galeriaApi = fn(ClienteHttp $cliente, string $accion, array $campos) =>
+        $cliente->post('/api/galeria.php?accion=' . $accion, $campos);
+
+    prueba('GAL-12', 'Fotos de una ronda y un tipo sin evento concreto', function () use ($subirA, $scouter, $rondaPruebas, $codigoPruebas, $fotoPorNombre, $baseGaleria) {
+        $respuesta = $subirA($scouter, ['ronda' => $rondaPruebas, 'destino' => 'tipo', 'tipo' => 'sabado', 'evento' => '0'],
+            ['sabado-1.png', 'sabado-2.png']);
+        $foto = $fotoPorNombre('sabado-2.png');
+        return esperar($respuesta, 200) === true && ($respuesta['json']['subidas'] ?? 0) === 2
+            && (int) $foto['ronda'] === RONDA_GALERIA_PRUEBAS && $foto['tipo_evento'] === 'sabado'
+            && $foto['id_evento'] === null && $foto['id_carpeta'] === null
+            && str_starts_with($foto['archivo'], $codigoPruebas . '/sin-evento-sabado/') && is_file($baseGaleria . $foto['archivo'])
+            ?: json_encode([$respuesta['texto'], $foto]);
+    });
+    prueba('GAL-13', 'Drive: la ruta de cada foto crea sus subcarpetas', function () use ($subirA, $scouter, $rondaPruebas, $codigoPruebas, $fotoPorNombre, $carpetaPorNombre, $baseGaleria) {
+        $respuesta = $subirA($scouter, ['ronda' => $rondaPruebas, 'destino' => 'drive', 'carpeta' => '0'],
+            ['dia1-a.png', 'dia1-b.png', 'raiz.png'],
+            ['Prueba automática campamento/Día 1', 'Prueba automática campamento/Día 1', '']);
+        $madre = $carpetaPorNombre('Prueba automática campamento');
+        $hija = $carpetaPorNombre('Día 1');
+        $a = $fotoPorNombre('dia1-a.png');
+        $b = $fotoPorNombre('dia1-b.png');
+        $raiz = $fotoPorNombre('raiz.png');
+        return esperar($respuesta, 200) === true && $madre && $madre['id_padre'] === null
+            && $hija && (int) $hija['id_padre'] === (int) $madre['id']
+            && (int) $a['id_carpeta'] === (int) $hija['id'] && (int) $b['id_carpeta'] === (int) $hija['id']
+            && $raiz['id_carpeta'] === null && $a['tipo_evento'] === null
+            && str_starts_with($a['archivo'], $codigoPruebas . '/drive/') && is_file($baseGaleria . $a['archivo'])
+            ?: json_encode([$respuesta['texto'], $madre, $hija, $a, $raiz]);
+    });
+    prueba('GAL-14', 'Ronda, tipo, destino o evento que no casan → 400', function () use ($subirA, $scouter, $rondaPruebas, $eventoTropa) {
+        $codigos = [
+            $subirA($scouter, ['ronda' => '1949', 'destino' => 'tipo', 'tipo' => 'sabado'], ['x.png'])['codigo'],
+            $subirA($scouter, ['ronda' => '2200', 'destino' => 'tipo', 'tipo' => 'sabado'], ['x.png'])['codigo'],
+            $subirA($scouter, ['ronda' => $rondaPruebas, 'destino' => 'tipo', 'tipo' => 'inventado'], ['x.png'])['codigo'],
+            $subirA($scouter, ['ronda' => $rondaPruebas, 'destino' => 'otro'], ['x.png'])['codigo'],
+            // El evento de tropa es de la ronda 2026, no de la de pruebas.
+            $subirA($scouter, ['ronda' => $rondaPruebas, 'destino' => 'tipo', 'tipo' => 'sabado', 'evento' => (string) $eventoTropa], ['x.png'])['codigo'],
+            // Y es un sábado, no un festival.
+            $subirA($scouter, ['ronda' => '2026', 'destino' => 'tipo', 'tipo' => 'festival', 'evento' => (string) $eventoTropa], ['x.png'])['codigo'],
+            $subirA($scouter, ['ronda' => $rondaPruebas, 'destino' => 'drive', 'carpeta' => '999999999'], ['x.png'])['codigo'],
+        ];
+        return $codigos === [400, 400, 400, 400, 400, 400, 400] ?: implode(', ', $codigos);
+    });
+    prueba('GAL-15', 'Mover fotos a otro destino mueve también el archivo', function () use ($galeriaApi, $scouter, $rondaPruebas, $codigoPruebas, $fotoPorNombre, $carpetaPorNombre, $baseGaleria) {
+        $antes = $fotoPorNombre('sabado-1.png');
+        $otra = $fotoPorNombre('sabado-2.png');
+        $carpeta = $carpetaPorNombre('Prueba automática campamento');
+        $respuesta = $galeriaApi($scouter, 'mover', [
+            'ids[0]' => (string) $antes['id'], 'ids[1]' => (string) $otra['id'],
+            'ronda' => $rondaPruebas, 'destino' => 'drive', 'carpeta' => (string) $carpeta['id'],
+        ]);
+        $despues = $fotoPorNombre('sabado-1.png');
+        return esperar($respuesta, 200) === true && ($respuesta['json']['movidas'] ?? 0) === 2
+            && (int) $despues['id_carpeta'] === (int) $carpeta['id'] && $despues['tipo_evento'] === null
+            && str_starts_with($despues['archivo'], $codigoPruebas . '/drive/')
+            && is_file($baseGaleria . $despues['archivo']) && !is_file($baseGaleria . $antes['archivo'])
+            ?: json_encode([$respuesta['texto'], $antes, $despues]);
+    });
+    prueba('GAL-16', 'Carpetas del Drive: crear, repetida, dentro de sí, renombrar y borrar', function () use ($galeriaApi, $admin, $rondaPruebas, $carpetaPorNombre) {
+        $crearA = $galeriaApi($admin, 'crear_carpeta', ['ronda' => $rondaPruebas, 'padre' => '0', 'nombre' => 'Prueba automática A']);
+        $idA = (string) ($crearA['json']['id'] ?? 0);
+        $repetida = $galeriaApi($admin, 'crear_carpeta', ['ronda' => $rondaPruebas, 'padre' => '0', 'nombre' => 'Prueba automática A']);
+        $crearB = $galeriaApi($admin, 'crear_carpeta', ['ronda' => $rondaPruebas, 'padre' => $idA, 'nombre' => 'Prueba automática B']);
+        $idB = (string) ($crearB['json']['id'] ?? 0);
+        $dentro = $galeriaApi($admin, 'mover_carpeta', ['id' => $idA, 'padre' => $idB]);
+        $sinNombre = $galeriaApi($admin, 'renombrar_carpeta', ['id' => $idA, 'nombre' => '  ']);
+        $renombrar = $galeriaApi($admin, 'renombrar_carpeta', ['id' => $idA, 'nombre' => 'Prueba automática A2']);
+        $llena = $galeriaApi($admin, 'borrar_carpeta', ['id' => $idA]);
+        $sacar = $galeriaApi($admin, 'mover_carpeta', ['id' => $idB, 'padre' => '0']);
+        $borrarA = $galeriaApi($admin, 'borrar_carpeta', ['id' => $idA]);
+        $borrarB = $galeriaApi($admin, 'borrar_carpeta', ['id' => $idB]);
+        $codigos = array_map(fn($respuesta) => $respuesta['codigo'],
+            [$crearA, $repetida, $crearB, $dentro, $sinNombre, $renombrar, $llena, $sacar, $borrarA, $borrarB]);
+        return $codigos === [200, 409, 200, 400, 400, 200, 409, 200, 200, 200]
+            && !$carpetaPorNombre('Prueba automática A2') && !$carpetaPorNombre('Prueba automática B')
+            ?: implode(', ', $codigos);
+    });
+    prueba('GAL-17', 'Carpeta con fotos no se borra; tutor no gestiona la galería → 403', function () use ($galeriaApi, $admin, $tutor, $rondaPruebas, $fotoPorNombre, $carpetaPorNombre) {
+        $carpeta = $carpetaPorNombre('Día 1');
+        $codigos = [
+            $galeriaApi($admin, 'borrar_carpeta', ['id' => (string) $carpeta['id']])['codigo'],
+            $galeriaApi($tutor, 'crear_carpeta', ['ronda' => $rondaPruebas, 'nombre' => 'Prueba automática tutor'])['codigo'],
+            $galeriaApi($tutor, 'renombrar_carpeta', ['id' => (string) $carpeta['id'], 'nombre' => 'Otra'])['codigo'],
+            $galeriaApi($tutor, 'borrar_carpeta', ['id' => (string) $carpeta['id']])['codigo'],
+            $galeriaApi($tutor, 'mover', ['ids[0]' => (string) $fotoPorNombre('raiz.png')['id'],
+                'ronda' => $rondaPruebas, 'destino' => 'tipo', 'tipo' => 'sabado'])['codigo'],
+        ];
+        return $codigos === [409, 403, 403, 403, 403] ?: implode(', ', $codigos);
+    });
+    prueba('GAL-18', 'Cambiar el tipo de un evento cambia el de sus fotos', function () use ($db, $admin, $scouter, $subir, $fotoDe, $imagen) {
+        $evento = crearEvento($db, 'Prueba automática que cambia de tipo', 'tropa', '2026-11-07');
+        esperar($subir($scouter, $evento, $imagen, 'tipo.png'), 200);
+        $respuesta = $admin->post('/api/superapi.php?ruta=editar', [
+            'tabla' => 'eventos', 'id' => (string) $evento,
+            'datos' => json_encode([
+                'nombre' => 'Prueba automática que cambia de tipo', 'tipo' => 'excursion',
+                'fecha_inicio' => '2026-11-07 09:00:00', 'fecha_fin' => '2026-11-07 18:00:00',
+                'convocatorias' => ['tropa'],
+            ]),
+        ]);
+        $tipo = $db->query('SELECT tipo_evento FROM galeria_fotos WHERE id = ' . $fotoDe($evento))->fetchColumn();
+        return esperar($respuesta, 200) === true && $tipo === 'excursion' ?: json_encode([$tipo, $respuesta['texto']]);
+    });
+    prueba('GAL-19', 'Al borrar un evento sus fotos se quedan, sin evento concreto', function () use ($db, $admin, $scouter, $subir, $fotoDe, $imagen, $baseGaleria) {
+        $evento = crearEvento($db, 'Prueba automática que se borra', 'tropa', '2026-11-14');
+        esperar($subir($scouter, $evento, $imagen, 'se-queda.png'), 200);
+        $id = $fotoDe($evento);
+        $respuesta = $admin->post('/api/superapi.php?ruta=borrar', ['tabla' => 'eventos', 'id' => (string) $evento]);
+        $foto = $db->query('SELECT * FROM galeria_fotos WHERE id = ' . $id)->fetch() ?: [];
+        return esperar($respuesta, 200) === true && $foto && $foto['id_evento'] === null
+            && (int) $foto['ronda'] === 2026 && $foto['tipo_evento'] === 'sabado' && is_file($baseGaleria . $foto['archivo'])
+            ?: json_encode([$respuesta['texto'], $foto]);
+    });
+    prueba('GAL-20', 'El listado agrupa por ronda, tipo y evento, y trae el Drive', function () use ($tutor, $codigoPruebas) {
+        $rondas = $tutor->get('/api/galeria.php?accion=listar')['json']['rondas'] ?? [];
+        $ronda = array_values(array_filter($rondas, fn($datos) => $datos['ano'] === RONDA_GALERIA_PRUEBAS))[0] ?? null;
+        $campamento = $ronda['drive']['carpetas'][0] ?? null;
+        return $ronda && $ronda['codigo'] === $codigoPruebas && count($ronda['drive']['fotos'] ?? []) === 1
+            && ($campamento['nombre'] ?? '') === 'Prueba automática campamento' && count($campamento['fotos']) === 2
+            && count($campamento['carpetas'][0]['fotos'] ?? []) === 2
+            ?: json_encode($ronda);
     });
 
     echo "\nBajas, conservación y registro de accesos\n";

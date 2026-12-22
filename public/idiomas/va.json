@@ -461,7 +461,6 @@
         "ubicacion": "Ubicació en la galeria",
         "todas_rondas": "Totes les rondes",
         "vacia_editor": "Encara no hi ha fotos. Usa «Pujar fotos» per a afegir les primeres.",
-        "vacia_tutor": "Encara no hi ha fotos de les seccions dels teus educands.",
         "ver_foto": "Veure {nombre}",
         "visor": "Visor de fotos",
         "descargar": "Descarregar",
@@ -473,10 +472,52 @@
         "titulo_subir": "Pujar fotos",
         "evento": "Esdeveniment",
         "fotos_formatos": "Fotos (JPEG, PNG o WebP)",
-        "ayuda_subir": "La galeria s'ordena sola per ronda i tipus d'esdeveniment.",
+        "ayuda_subir": "Tria la ronda, el tipus d'esdeveniment i, si el saps, l'esdeveniment. Pots triar diverses fotos alhora.",
         "subir": "Pujar",
         "subiendo": "Pujant…",
-        "ronda": "Ronda {inicio}-{fin}"
+        "ronda": "Ronda {inicio}-{fin}",
+        "vacia": "Encara no hi ha fotos en la galeria.",
+        "drive": "Drive",
+        "sin_evento": "Sense esdeveniment concret",
+        "raiz_drive": "Arrel del Drive",
+        "campo_ronda": "Ronda",
+        "otra_ronda": "Una altra ronda anterior…",
+        "campo_ano_ronda": "Any en què va començar la ronda",
+        "campo_destino": "Tipus d'esdeveniment o Drive",
+        "campo_carpeta": "Carpeta",
+        "carpetas": {
+            "uno": "{n} carpeta",
+            "otros": "{n} carpetes"
+        },
+        "nueva_carpeta": "+ Nova carpeta",
+        "renombrar_carpeta": "Canviar el nom de la carpeta",
+        "mover_carpeta": "Moure la carpeta",
+        "borrar_carpeta": "Esborrar la carpeta",
+        "seleccionar": "Seleccionar",
+        "seleccion": "Fotos seleccionades",
+        "elegidas": {
+            "uno": "{n} foto triada",
+            "otros": "{n} fotos triades"
+        },
+        "elegir_todas": "Triar-les totes",
+        "mover_elegidas": "Moure les triades",
+        "elegir_foto": "Triar {nombre}",
+        "mover": "Moure",
+        "titulo_mover": {
+            "uno": "Moure {n} foto",
+            "otros": "Moure {n} fotos"
+        },
+        "carpeta_entera": "O una carpeta sencera",
+        "ayuda_carpeta_entera": "Es pugen les seues fotos i es creen dins del Drive les mateixes subcarpetes.",
+        "elige_fotos": "Tria almenys una foto o una carpeta.",
+        "subidas_de": "Pujades {n} de {total}…",
+        "saltados": {
+            "uno": "S'ha saltat {n} fitxer que no és una imatge JPEG, PNG o WebP.",
+            "otros": "S'han saltat {n} fitxers que no són imatges JPEG, PNG o WebP."
+        },
+        "subida_parada": "S'han pujat {n} de {total} fotos i la pujada s'ha aturat.",
+        "nombre_carpeta": "Nom de la carpeta",
+        "confirmar_borrar_carpeta": "Esborrar la carpeta «{nombre}»?"
     },
     "facturas": {
         "columna_pendiente": "Pendents",
@@ -963,7 +1004,6 @@
         },
         "galeria": {
             "no_existe": "No existix la foto",
-            "sin_permisos": "No tens permisos per a veure esta foto",
             "sin_archivo": "No es troba l'arxiu de la foto",
             "no_imagen": "L'arxiu guardat no és una imatge vàlida",
             "evento_no_valido": "Selecciona un esdeveniment vàlid",
@@ -975,7 +1015,17 @@
             "foto_no_guardada": {
                 "uno": "No s'ha pogut guardar «{nombre}». S'ha guardat {n} foto.",
                 "otros": "No s'ha pogut guardar «{nombre}». S'han guardat {n} fotos."
-            }
+            },
+            "ronda_no_valida": "Tria una ronda vàlida",
+            "tipo_no_valido": "Tria un tipus d'esdeveniment vàlid",
+            "destino_no_valido": "Tria on van les fotos",
+            "carpeta_no_valida": "Tria una carpeta vàlida",
+            "carpeta_nombre": "El nom de la carpeta ha de tindre entre 1 i {n} caràcters",
+            "carpeta_repetida": "Ja hi ha una carpeta «{nombre}» en eixe lloc",
+            "carpeta_no_vacia": "Només es pot esborrar una carpeta buida",
+            "carpeta_dentro_de_si": "Una carpeta no pot anar dins d'ella mateixa",
+            "ninguna_elegida": "No s'ha triat cap foto",
+            "maximo_mover": "Es poden moure com a màxim {n} fotos alhora"
         },
         "documentos": {
             "indica_correccion": "Indica què cal corregir",

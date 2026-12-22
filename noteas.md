@@ -40,7 +40,7 @@ Aplicación web de gestión interna del Grupo Scout Seeonee (proyecto intermodul
 - educandos (los niños y jóvenes), sus familias y su sección por edad;
 - calendario de eventos, asistencias y circulares de autorización;
 - documentación de inscripción (fichas) con su revisión;
-- galería de fotos por ronda y evento;
+- galería de fotos por ronda, tipo de evento y evento, con una carpeta «Drive» por ronda;
 - facturas de los monitores con su flujo de revisión y pago;
 - inventario de material y listas de material para las salidas;
 - conservación y borrado de datos personales según plazos;
@@ -412,7 +412,7 @@ Base `ingeriar`, motor InnoDB, `utf8mb4`. Esquema completo en `server/data/schem
 ```text
 usuarios ─< usuarios_educandos >─ educandos ─< educandos_asistencias >─ eventos ─< eventos_secciones
    │                                  │                                     │
-   ├─< usuarios_roles >─ roles ─< roles_permisos >─ permisos              └─< galeria_fotos
+   ├─< usuarios_roles >─ roles ─< roles_permisos >─ permisos              └─< galeria_fotos >─ galeria_carpetas
    ├─< facturas (responsable_id, estado_cambiado_por)
    ├─< documentos_educando (subido_por, revisado_por) >─ educandos
    ├─< educandos_permisos (actualizado_por) >─ educandos, documentos_base
@@ -429,7 +429,8 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | `eventos` | nombre, `fecha_inicio`, `fecha_fin`, `id_responsable`, lugar, municipio, provincia (E-24), comunidad, `tipo` (código de `tipos_evento`), `circular`, y su plazo de respuesta propio `apertura_dias` / `cierre_horas` (NULL = el de su tipo). |
 | `eventos_secciones` | Secciones convocadas por evento (PK compuesta). Sin filas = todas. |
 | `educandos_asistencias` | Respuesta por educando y evento: `estado` (`pendiente`, `si`, `no`) y `archivo_entrega` (circular). Única por (educando, evento). |
-| `galeria_fotos` | Foto: `id_evento`, `archivo` (ruta relativa en `storage/galeria/`), nombre original, quién la subió. |
+| `galeria_fotos` | Foto (E-41): `ronda` (año en que empieza), y, o bien `tipo_evento` con `id_evento` opcional (NULL = sin evento concreto; al borrar el evento pasa a NULL y la foto se queda), o bien, con `tipo_evento` NULL, el Drive de la ronda con `id_carpeta` opcional (NULL = raíz). `archivo` (ruta relativa en `storage/galeria/`), nombre original, quién la subió. |
+| `galeria_carpetas` | Carpetas del Drive de cada ronda (E-41): `ronda`, `id_padre` (NULL = raíz; no se borra una carpeta con hijas), `nombre` (único en su sitio, lo comprueba la API). |
 | `facturas` | responsable, número, CIF, fechas de emisión y compra, concepto, precio, categoría, `estado` (`pendiente`, `revisada`, `pagada`), `imagen_factura`, quién y cuándo cambió el estado. |
 | `documentos_base` | Catálogo de documentos: `tipo` (`inscripcion` = ficha permanente; `actividad` = se entrega por evento: la circular `participacion` y la `autorizacion_ausencia`, E-21), plantilla en blanco, obligatorio, activo, orden. |
 | `ausencias_evento` | Autorización de ausencia (E-21): evento, educando, archivo, quién la subió y cuándo, `estado` (`pendiente`, `revisado`, `corregir`), observaciones, quién y cuándo la revisó. Única por (evento, educando). Solo si el educando asiste; se borra con la ronda vencida. |
@@ -466,17 +467,21 @@ storage/
 │   ├── biblioteca/                   Plantillas en blanco de documentos_base (nombre aleatorio)
 │   ├── permanente/<id>-<educando>/   Fichas de inscripción (E-16): no dependen de la ronda
 │   └── <ronda>/<sección>/<id>-<educando>/   Circulares de eventos (ronda y sección del evento)
-├── galeria/<ronda>/<id>-<evento>/    Fotos (E-17): ronda de la fecha de inicio del evento
+├── galeria/<ronda>/<id>-<evento>/    Fotos de un evento (E-17): ronda de la fecha de inicio del evento
+│          <ronda>/sin-evento-<tipo>/ Fotos de un tipo sin evento concreto (E-41)
+│          <ronda>/drive/             Fotos del Drive de la ronda (E-41); las subcarpetas solo están en la base
 ├── facturas/<ronda>/                 Imágenes de facturas (E-17): ronda de la fecha de compra
 └── inventario/                       inventario.json, listas.json y .bloqueo (E-04)
 ```
 
 - En la base de datos se guarda la **ruta relativa** a la carpeta de su tipo.
 - `server/data/almacenamiento.php` reúne las rutas de galería y facturas: `baseAlmacen`,
-  `rutaEnAlmacen` (ruta segura), `carpetaGaleriaEvento`, `carpetaFactura`,
+  `rutaEnAlmacen` (ruta segura), `anoDeRonda`, `codigoDeRonda` (2026 → `26-27`), `carpetaGaleriaEvento`,
+  `carpetaGaleriaTipo`, `carpetaGaleriaDrive` (E-41), `carpetaFactura`,
   `guardarSubidoEn`, `borrarDeAlmacen` (quita carpetas vacías), `recolocarEnAlmacen`,
   `recolocarFotosEvento` y `recolocarImagenFactura`. Al cambiar la fecha o el nombre de un
-  evento, o la fecha de compra de una factura, el archivo se mueve a su carpeta nueva.
+  evento, o la fecha de compra de una factura, el archivo se mueve a su carpeta nueva; si cambia el tipo del evento,
+  sus fotos cambian de tipo (E-41). Mover fotos en la galería también mueve su archivo.
 - Los nombres de carpeta llevan el id delante (`45-acampada-de-otono`): no chocan aunque
   dos elementos se llamen igual.
 - Las fotos no se borran con las rondas vencidas (decisión del usuario); las circulares y
@@ -551,9 +556,14 @@ pantalla de acceso.
 **`pwa.php?accion=`** (E-19, sin sesión): `manifiesto` (manifiesto web con el nombre y el
 color del grupo) e `icono&tam=` (PNG de 180, 192 o 512 px, `IconoAplicacion`).
 
-**`galeria.php?accion=`**: `listar` (árbol ronda › tipo › evento con las fotos visibles),
-`ver&id=` (`&descargar=1`), `subir` (POST `evento`, `fotos[]`; `galeria.subir`) y
-`borrar` (POST `id`).
+**`galeria.php?accion=`** (E-41; todo con `galeria.ver`, lo que escribe con `galeria.subir`): `listar` (rondas ›
+tipos › una franja por evento y «sin evento», y el árbol del Drive de cada ronda), `ver&id=` (`&descargar=1`),
+`opciones` (rondas que se ofrecen, primera ronda admitida, tipos y máximo por subida), `eventos&ronda=` (eventos de
+una ronda), `subir` (POST `ronda`, `destino` = `tipo` con `tipo` y `evento` (0 = sin evento) o `drive` con `carpeta`
+(0 = raíz); `fotos[]` y `subcarpeta[]` con la ruta de cada foto al subir una carpeta entera; también vale solo
+`evento`, como antes), `borrar` (POST `id`), `mover` (POST `ids[]`, hasta 500, y el mismo destino),
+`crear_carpeta` (POST `ronda`, `padre`, `nombre`), `renombrar_carpeta` (`id`, `nombre`), `mover_carpeta` (`id`,
+`padre`; no dentro de sí misma → 400) y `borrar_carpeta` (`id`; con fotos o subcarpetas → 409).
 
 **`facturas.php?accion=`**: `listar`, `imagen&id=`, `crear`, `editar`, `borrar` (POST con
 los campos y la `imagen`) y `estado` (POST `id`, `estado`; `facturas.cambiar_estado`).
@@ -622,7 +632,8 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `calendario.js` · `IngeriarCalendario` | Calendario mensual, eventos por día con color por tipo, alta y edición, y la ventana de asistencias (tutor: responder y subir circular; monitor: ver por sección). |
 | `dashboard.js` · `IngeriarDashboard` | Bloques por permiso (§15.1). |
 | `graficas.js` · `DarkorangeGraficas` | Gráficas SVG: barras, tarta, anillo y el anillo doble agrupado por sección. |
-| `galeria.js` · `IngeriarGaleria` | Carpetas ronda › tipo › evento con migas, visor con teclado, subida múltiple y borrado. |
+| `galeria.js` · `IngeriarGaleria` | Rondas › tipos (todas las fotos del tipo en franjas, una por evento, como las facturas) o el Drive con sus carpetas, con migas; visor con teclado; subida múltiple o de una carpeta entera (en tandas de 20, con barra de avance); selección para mover fotos; crear, renombrar, mover y borrar carpetas del Drive (E-41). |
+| `destino-galeria.js` · `IngeriarDestinoGaleria` (E-41) | Campos para elegir dónde van unas fotos: ronda (o «Otra ronda anterior…» con su año), tipo de evento o Drive, y el evento (o «sin evento concreto») o la carpeta. Lo usan la subida y el mover del escritorio y la subida del móvil. |
 | `facturas.js` · `IngeriarFacturas` | Tablero de tres columnas con arrastrar entre estados, agrupado por responsable para tesorería, detalle e imagen. |
 | `documentos.js` · `IngeriarDocumentos` | Fichas de inscripción de un educando (descargar plantilla, entregar, revisar) y el bloque de plantillas de Configuración. |
 | `inventario.js` · `IngeriarInventario` | Plano y tabla del inventario, arrastrar y soltar, listas con reparto automático, documento para imprimir. Los datos y los cálculos vienen de `datos/inventario.js` (E-51). Con `alCambiar`, sus formularios repintan otra pantalla en vez de la vista (los usa el móvil). |
@@ -633,11 +644,11 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `cambio-contrasena.js` · `IngeriarCambioContrasena` | E-52: los tres campos del cambio de la contraseña propia y su envío a `api/cuenta.php`; lo usan `contrasena.html` y «Mis preferencias». |
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. E-35: `generar(formato)` prepara la salida una sola vez y `mostrarVistaPrevia` la enseña en un `<dialog>` (documento en un `iframe`, tablas para CSV, texto para JSON); al confirmar se descarga esa misma salida o se imprime desde el mismo `iframe`. `imprimirInforme` imprime directo (listas de material). |
 | `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. Parte 2: empieza por el último idioma usado en el navegador (`localStorage`) o el del grupo; tras entrar manda el de la cuenta; pone `<html lang>`. `utilidades.pedir` envía `X-Ingeriar-Idioma`. |
-| `datos/*.js` · `IngeriarDatos…` (E-48) | Capa de datos: `eventos.js` (eventos del calendario, días, próximos, plazo para responder, respuestas y documentos del tutor), `asistencia.js` (asistencia de un evento, resumen, revisión, ZIP), `documentos.js` (fichas de inscripción), `galeria.js` (listado, álbumes, subir y borrar), `inicio.js` (dashboard) y `educandos.js` (lista, filtro, permisos y avisos de la ficha) e `inventario.js` (E-51: árbol de ubicaciones, búsqueda, existencias, reparto de las listas, qué coger por ubicación y qué comprar). Sin HTML; las vistas las reciben en su constructor. |
+| `datos/*.js` · `IngeriarDatos…` (E-48) | Capa de datos: `eventos.js` (eventos del calendario, días, próximos, plazo para responder, respuestas y documentos del tutor), `asistencia.js` (asistencia de un evento, resumen, revisión, ZIP), `documentos.js` (fichas de inscripción), `galeria.js` (listado, rondas, tipos y carpetas, subir en tandas, mover, carpetas y borrar), `inicio.js` (dashboard) y `educandos.js` (lista, filtro, permisos y avisos de la ficha) e `inventario.js` (E-51: árbol de ubicaciones, búsqueda, existencias, reparto de las listas, qué coger por ubicación y qué comprar). Sin HTML; las vistas las reciben en su constructor. |
 | `../movil/movil.js` · `IngeriarMovil` (E-48) | Armazón móvil: barra superior (Atrás o logo, título con el nombre del grupo y la cuenta con su desplegable, que es el bloque de sesión del escritorio), pestañas inferiores, pantallas en el historial (`history.pushState`, también capas como el visor), Más (solo las vistas del cargo) y piezas comunes (filas, botones de opción con color de sección, etiquetas de sección, fechas). |
 | `../movil/inventario.js` · `IngeriarMovilInventario` (E-51) | Inventario desde «Más»: ubicaciones por niveles (una pantalla por nivel), buscador con dónde está cada cosa, ficha del material con «Mover», y listas de material agrupadas por ubicación para recogerlas, con un editor sencillo y borradores sin guardar. Los formularios son los del escritorio. |
 | `../movil/inicio.js` · `IngeriarMovilInicio` (E-48) | Inicio con los datos del dashboard: pendientes del tutor, próximas actividades, asistencia de los próximos eventos por sección, facturas de tesorería y próximos eventos. |
-| `../movil/agenda.js`, `educandos.js`, `galeria.js` (E-48) | Pantallas móviles: Agenda (mes o próximos), evento, Responder y Asistencia; lista y ficha de educandos (bajas en un desplegable); álbumes, fotos, visor con deslizamiento y subida. |
+| `../movil/agenda.js`, `educandos.js`, `galeria.js` (E-48) | Pantallas móviles: Agenda (mes o próximos), evento, Responder y Asistencia; lista y ficha de educandos (bajas en un desplegable); rondas, tipos con franjas por evento, Drive con subcarpetas, visor con deslizamiento y subida (E-41). |
 | `documento-preview-worker.js` | Web Worker que descarga una imagen, la reduce a 320×240 con `OffscreenCanvas` y devuelve un JPEG; cada mensaje lleva un `id` y la respuesta lo devuelve. |
 
 **Miniaturas en segundo plano** (`IngeriarUtilidades`): `iniciarTrabajadores()` crea una
@@ -757,10 +768,18 @@ del usuario (se usa `textContent`), los permisos del cliente solo deciden qué s
 
 ### 15.4 Galería
 
-Árbol calculado ronda › tipo de evento › evento. Administración y monitores ven, suben (20
-fotos por subida, validadas todas antes de guardar ninguna) y borran. Un tutor solo ve los
-eventos que convocaban a la sección que tenían sus educandos en esa fecha y en los que
-seguían en el grupo.
+Ordenada por ronda (E-41). Dentro de cada ronda hay una carpeta por tipo de evento y otra, «Drive», para lo que viene
+del Drive del grupo. En un tipo se ven todas sus fotos juntas, en franjas plegables: una por evento (de la más reciente
+a la más antigua) y, al final, «Sin evento concreto». El Drive tiene sus propias subcarpetas, sin evento.
+
+- Ver: quien tenga `galeria.ver` ve toda la galería (decisión del usuario en E-41; antes un tutor solo veía los
+  eventos de la sección de sus educandos).
+- Subir (`galeria.subir`): se elige la ronda (de la actual a la más antigua con datos, u «Otra ronda anterior…» con
+  el año, desde 1950), el tipo de evento o Drive y, según eso, el evento (o «Sin evento concreto») o la carpeta. Se
+  pueden elegir varias fotos o, en el Drive, una carpeta entera del ordenador: se crean las mismas subcarpetas (hasta 6
+  niveles). El cliente sube en tandas de 20; el servidor valida cada tanda entera antes de guardar nada.
+- Mover: se seleccionan fotos (o una desde el visor) y se elige otro destino; el archivo cambia de carpeta en el disco.
+- Al borrar un evento sus fotos se quedan en su tipo, como «Sin evento concreto».
 
 ### 15.5 Facturas
 
@@ -966,7 +985,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
 `2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38),
-`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42) y, cuando todo funcione,
+`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42), `2026-12-galeria-rondas.sql` (E-41) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -1075,6 +1094,13 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-41 parte 1: galería por rondas)
+
+- La galería se ordena por ronda: en cada una, un tipo de evento con todas sus fotos en franjas por evento (y «Sin
+  evento concreto») y una carpeta «Drive» con subcarpetas. Formulario de subida por ronda › tipo › evento, varias fotos
+  o una carpeta entera en tandas de 20, mover fotos y gestionar carpetas. Todo el que tiene `galeria.ver` ve toda la
+  galería y, al borrar un evento, sus fotos se quedan. Migración `2026-12-galeria-rondas.sql`; pruebas GAL-12 a GAL-20.
 
 ### 2026-12-22 (E-49 escala de diseño)
 

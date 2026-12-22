@@ -3,6 +3,8 @@
 // Carpetas de los archivos subidos de la galería y las facturas (E-17).
 //
 //   storage/galeria/<ronda>/<id>-<nombre-del-evento>/<aleatorio>.<ext>
+//   storage/galeria/<ronda>/sin-evento-<tipo>/<aleatorio>.<ext>     (E-41: tipo sin evento)
+//   storage/galeria/<ronda>/drive/<aleatorio>.<ext>                 (E-41: carpeta Drive)
 //   storage/facturas/<ronda>/factura-<id>-<aleatorio>.<ext>
 //
 // La ronda de una foto es la de la fecha de inicio de su evento; la de una factura, la de
@@ -54,6 +56,33 @@ function carpetaConNombre(int $id, string $nombre): string
 function carpetaGaleriaEvento(int $id, string $nombre, string $fechaInicio): string
 {
     return rondaActual(new DateTimeImmutable($fechaInicio)) . '/' . carpetaConNombre($id, $nombre);
+}
+
+// E-41: año en que empieza la ronda de una fecha (2026 = ronda 2026-2027, de septiembre a agosto).
+function anoDeRonda(string $fecha): int
+{
+    $momento = new DateTimeImmutable($fecha);
+    $ano = (int) $momento->format('Y');
+    return (int) $momento->format('n') >= 9 ? $ano : $ano - 1;
+}
+
+// «26-27»: el código de la carpeta de una ronda, a partir del año en que empieza.
+function codigoDeRonda(int $ano): string
+{
+    return sprintf('%02d-%02d', $ano % 100, ($ano + 1) % 100);
+}
+
+// E-41: carpeta de las fotos de un tipo de evento sin evento concreto, y la del Drive.
+// Las subcarpetas del Drive solo están en la base de datos: en el disco van todas juntas.
+function carpetaGaleriaTipo(int $ronda, string $tipo): string
+{
+    // El tipo es un código del catálogo (sabado, acampada…): solo se dejan letras, cifras y guiones.
+    return codigoDeRonda($ronda) . '/sin-evento-' . (preg_replace('/[^a-z0-9_-]/', '', strtolower($tipo)) ?: 'tipo');
+}
+
+function carpetaGaleriaDrive(int $ronda): string
+{
+    return codigoDeRonda($ronda) . '/drive';
 }
 
 function carpetaFactura(string $fechaCompra): string
@@ -116,18 +145,21 @@ function recolocarEnAlmacen(string $tipo, string $relativa, string $carpeta): st
 }
 
 // Pone las fotos de un evento en su carpeta (tras cambiar su fecha o su nombre).
+// E-41: también les pone la ronda y el tipo del evento, por si han cambiado.
 // Devuelve cuántas se han movido.
 function recolocarFotosEvento(PDO $db, int $eventoId): int
 {
     if (!$db->query("SHOW TABLES LIKE 'galeria_fotos'")->fetchColumn()) {
         return 0;
     }
-    $stmt = $db->prepare('SELECT id, nombre, fecha_inicio FROM eventos WHERE id = ?');
+    $stmt = $db->prepare('SELECT id, nombre, fecha_inicio, tipo FROM eventos WHERE id = ?');
     $stmt->execute([$eventoId]);
     $evento = $stmt->fetch();
     if (!$evento) {
         return 0;
     }
+    $db->prepare('UPDATE galeria_fotos SET ronda = ?, tipo_evento = ? WHERE id_evento = ?')
+        ->execute([anoDeRonda($evento['fecha_inicio']), $evento['tipo'], $eventoId]);
     $carpeta = carpetaGaleriaEvento((int) $evento['id'], $evento['nombre'], $evento['fecha_inicio']);
     $fotos = $db->prepare('SELECT id, archivo FROM galeria_fotos WHERE id_evento = ?');
     $fotos->execute([$eventoId]);

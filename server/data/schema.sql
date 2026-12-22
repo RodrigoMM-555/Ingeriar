@@ -286,17 +286,41 @@ CREATE TABLE IF NOT EXISTS educandos_asistencias (
         ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- Galería de fotografías (E-03). El archivo se guarda en storage/galeria/ con un
--- nombre aleatorio; la ronda y la carpeta se calculan a partir del evento.
+-- Galería de fotografías (E-03; reorganizada en E-41). Cada foto es de una ronda
+-- (año en que empieza: 2026 = ronda 2026-2027) y está en uno de estos sitios:
+--   - un evento concreto: tipo_evento e id_evento (la ronda y el tipo son los del evento);
+--   - un tipo de evento sin evento concreto: tipo_evento, sin id_evento;
+--   - la carpeta «Drive» de la ronda: sin tipo ni evento; id_carpeta (NULL = su raíz).
+-- El servidor (api/galeria.php) comprueba que encaja en uno de los tres. El archivo se
+-- guarda en storage/galeria/ con un nombre aleatorio. Al borrar un evento, sus fotos se
+-- conservan como «sin evento concreto» de su tipo y su ronda.
+CREATE TABLE IF NOT EXISTS galeria_carpetas (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    ronda SMALLINT UNSIGNED NOT NULL,
+    id_padre INT UNSIGNED NULL,
+    nombre VARCHAR(100) NOT NULL,
+    creada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_galeria_carpetas_ronda (ronda),
+    -- Una carpeta con subcarpetas o fotos no se puede borrar (se vacía antes).
+    CONSTRAINT fk_galeria_carpeta_padre FOREIGN KEY (id_padre) REFERENCES galeria_carpetas(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS galeria_fotos (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    id_evento INT UNSIGNED NOT NULL,
+    ronda SMALLINT UNSIGNED NOT NULL,
+    tipo_evento VARCHAR(50) NULL,
+    id_evento INT UNSIGNED NULL,
+    id_carpeta INT UNSIGNED NULL,
     archivo VARCHAR(255) NOT NULL UNIQUE,
     nombre_original VARCHAR(255) NOT NULL,
     id_usuario INT UNSIGNED NULL,
     fecha_subida DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_evento) REFERENCES eventos(id)
-        ON DELETE CASCADE ON UPDATE CASCADE,
+    INDEX idx_galeria_fotos_ronda (ronda, tipo_evento),
+    CONSTRAINT fk_galeria_evento FOREIGN KEY (id_evento) REFERENCES eventos(id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_galeria_carpeta FOREIGN KEY (id_carpeta) REFERENCES galeria_carpetas(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
     FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
         ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;

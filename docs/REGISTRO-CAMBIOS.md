@@ -15,6 +15,65 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-41 parte 1 · Galería por rondas, con Drive y franjas por evento
+- Rama / commit: `feat/E-41-galeria-rondas`, pendiente de revisión.
+- Qué se ha hecho:
+  - La galería se ordena por ronda. En cada ronda hay una carpeta por tipo de evento y una carpeta «Drive» para las
+    fotos que vienen del Drive del grupo, con sus propias subcarpetas.
+  - En un tipo se ven todas sus fotos juntas, en franjas plegables: una por evento y «Sin evento concreto».
+  - El formulario de subida pide ronda › tipo › evento (o «Sin evento concreto»), o ronda › Drive › carpeta. Acepta
+    varias fotos o, en el Drive, una carpeta entera con subcarpetas, y sube en tandas de 20 con barra de avance.
+  - Se pueden seleccionar fotos para moverlas y crear, renombrar, mover y borrar carpetas del Drive.
+  - El móvil tiene la misma organización y también puede subir.
+- Archivos creados o modificados:
+  - Nuevos: `server/data/migraciones/2026-12-galeria-rondas.sql`, `public/nucleo/destino-galeria.js`.
+  - Servidor: `server/api/galeria.php` (reescrito), `server/data/almacenamiento.php` (rondas y carpetas nuevas),
+    `server/api/superapi.php` (no borra las fotos al borrar un evento; `galeria_carpetas` fuera del menú),
+    `server/dominio/Evento.php` (se quita `archivosGaleria`), `server/data/schema.sql`, `server/data/modelo.json`.
+  - Cliente: `public/nucleo/galeria.js` y `public/movil/galeria.js` (reescritos), `public/nucleo/datos/galeria.js`,
+    `public/estilo.css`, `public/idiomas/es.json`, `va.json`, `en.json`, `public/index.html`, los HTML (versión de
+    `estilo.css`) y `public/sw.js`.
+  - Pruebas: `server/pruebas/pruebas.php` (GAL-04 y GAL-06 cambian, GAL-12 a GAL-20 nuevas, limpieza de fotos y
+    carpetas), `server/pruebas/reiniciar-ejemplo.php` (vacía `galeria_carpetas`).
+  - Documentación: `noteas.md`, `docs/PERMISOS.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - Cada foto guarda su ronda y su tipo, y el evento pasa a ser opcional. Así una foto puede estar en un tipo sin
+    evento y sobrevivir al borrado del evento (`ON DELETE SET NULL`).
+  - Una foto con tipo está en la carpeta de ese tipo; una sin tipo está en el Drive, en su carpeta o en la raíz.
+  - Las carpetas del Drive están en la base de datos (`galeria_carpetas`, con `id_padre`), no en el disco. En el disco,
+    las fotos del Drive van todas a `<ronda>/drive/` con nombre aleatorio, y las de un tipo sin evento, a
+    `<ronda>/sin-evento-<tipo>/`. Por eso renombrar o mover una carpeta no mueve archivos.
+  - La ronda se guarda como el año en que empieza (2026 = 2026-2027). Se admite desde 1950 hasta la ronda del evento
+    más lejano.
+  - La subida en tandas la hace el cliente: el servidor sigue con su máximo de 20 por petición y valida cada tanda
+    entera antes de guardar. Si una tanda falla, se avisa de cuántas fotos se subieron.
+  - La carpeta entera usa `webkitdirectory` del navegador (sin librerías). Cada foto envía su ruta en
+    `subcarpeta[]` y el servidor crea las carpetas que falten, hasta 6 niveles.
+  - Al cambiar el tipo de un evento, sus fotos cambian de tipo (`recolocarFotosEvento`).
+  - `subir` sigue aceptando solo `evento`, así que `reiniciar-ejemplo.php` funciona sin cambios.
+- Requisitos que cubre (RF/RNF): RF-04 (galería), RNF-03 (todo se comprueba en el servidor), RNF-02 (móvil), RNF-06.
+- Cómo probarlo (pasos):
+  1. Aplicar `server/data/migraciones/2026-12-galeria-rondas.sql`.
+  2. Como monitor, en Galería → «Subir fotos», elegir la ronda actual, «Sábado» y «Sin evento concreto», con varias
+     fotos: salen en Sábado, en la franja «Sin evento concreto».
+  3. Subir al Drive una carpeta entera con subcarpetas: aparecen las mismas carpetas.
+  4. En un tipo, «Seleccionar» y «Mover las elegidas» a otro destino.
+  5. En el Drive, crear, renombrar, mover y borrar carpetas.
+  6. Como tutor (escritorio y móvil): se ve todo, sin botones de subir.
+  7. Automáticas: `pruebas.php` 285 de 285; instalador 8 de 8; credenciales 8 de 8; copias 8 de 8. La migración se
+     probó sobre el esquema anterior, dos veces. Se probó en Chromium a 1280 px y en el móvil a 360 px.
+- Impacto en la memoria (apartados que habría que revisar):
+  - RF-04 y el apartado de la galería: organización por ronda, Drive, subir y mover.
+  - El modelo de datos: `galeria_fotos` cambia y aparece `galeria_carpetas`.
+  - La tabla de permisos: el tutor ve toda la galería.
+  - La política de privacidad: el texto de la galería sigue valiendo, pero lo que dice de quién ve las fotos se revisa
+    en la parte 2.
+- Pendiente o problemas:
+  - Parte 2 (acceso al álbum con contraseña desde el inicio de sesión).
+  - Los eventos de `demo.sql` tienen tipos que no están en el catálogo («Campamento», «Taller»…). Sus fotos se ven,
+    pero en el formulario no se puede elegir ese tipo, porque solo ofrece los del catálogo. Con eventos creados desde la
+    aplicación no pasa.
+
 ## 2026-12-22 · E-49 · Escala de diseño común en `estilo.css`
 - Rama / commit: `feat/E-49-escala-diseno`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

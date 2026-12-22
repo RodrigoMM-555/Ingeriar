@@ -1059,7 +1059,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Los grupos de opciones obligatorios (los cargos del usuario) llevan el asterisco tras su leyenda.
 - Estado: fusionado (rama `feat/E-40-campos-obligatorios`)
 
-## E-41 · Galería como álbum histórico (propuesta, sin empezar)
+## E-41 · Galería como álbum histórico
 - Requisitos: RF-04 (galería), RNF-03 (seguridad y datos). Propuesto por el usuario el 2026-12-17, al revisar los permisos
   (E-32, observación 9). Prioridad sin fijar. **No empezar** hasta concretar cómo se entra y qué fotos se ven.
 - Idea: la galería pasa a ser un álbum histórico del grupo donde se ven todas las rondas guardadas, y pueden entrar
@@ -1071,7 +1071,24 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   miembro»); qué pasa con los educandos sin permiso de imagen (E-20) en un álbum abierto; si se importan las fotos
   del Drive y cómo (por ronda y evento, E-17); si los tutores pasan a ver todas las rondas. Son fotos de menores: hay que
   revisarlo con la política de privacidad (E-37).
-- Estado: propuesto (no iniciado)
+- Decisiones (2026-12-22): el encargo se divide en dos partes.
+  - **Parte 1, galería por rondas** (rama `feat/E-41-galeria-rondas`):
+    - Cada ronda tiene una carpeta por tipo de evento y otra, «Drive», con sus propias subcarpetas y sin evento.
+    - En un tipo se ven todas sus fotos juntas, en franjas por evento como en las facturas, y «Sin evento concreto».
+    - Para subir se elige ronda › tipo › evento (o «Sin evento concreto»), o ronda › Drive › carpeta. Así se pueden
+      subir, por ejemplo, todas las fotos de los sábados de una ronda sin saber de qué sábado es cada una.
+    - Se pueden subir varias fotos o, en el Drive, una carpeta entera con sus subcarpetas.
+    - Se pueden mover fotos y crear, renombrar, mover y borrar carpetas.
+    - Tres decisiones del usuario:
+      1. Todo el que tiene `galeria.ver` ve toda la galería: los tutores también, todas las rondas.
+      2. Al borrar un evento sus fotos se quedan como «Sin evento concreto».
+      3. El selector de ronda va de la actual a la más antigua con datos, más «Otra ronda anterior…» con el año.
+  - **Parte 2, acceso al álbum con contraseña** (sin empezar):
+    - Se entra al álbum desde la pantalla de inicio de sesión con una contraseña de álbum.
+    - Quien ya ha iniciado sesión no la necesita.
+    - Lleva límite de intentos, un aviso con casilla de aceptación y una versión nueva de la política de privacidad
+      (E-37). Allí también se revisa lo que la política dice de quién ve las fotos.
+- Estado: parte 1 terminada en la rama `feat/E-41-galeria-rondas`, pendiente de revisión. Parte 2 sin empezar.
 
 ## E-42 · Cargo básico «comité»
 - Requisitos: RF-01 (usuarios y roles), RNF-03. Propuesto por el usuario el 2026-12-17, al revisar los permisos de las

@@ -137,6 +137,52 @@
             ]
         },
         {
+            "nombre": "avisos_enviados",
+            "columnas": [
+                {
+                    "nombre": "id_usuario",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_aviso",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 150
+                },
+                {
+                    "nombre": "enviado_en",
+                    "tipo": "DATETIME",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "CURRENT_TIMESTAMP"
+                }
+            ],
+            "clave_primaria": [
+                "id_usuario",
+                "id_aviso"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_usuario",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
             "nombre": "categorias_factura",
             "columnas": [
                 {
@@ -995,6 +1041,74 @@
             ]
         },
         {
+            "nombre": "galeria_carpetas",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "ronda",
+                    "tipo": "SMALLINT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_padre",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "nombre",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 100
+                },
+                {
+                    "nombre": "creada_en",
+                    "tipo": "DATETIME",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "CURRENT_TIMESTAMP"
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [],
+            "indices": [
+                {
+                    "nombre": "idx_galeria_carpetas_ronda",
+                    "columnas": [
+                        "ronda"
+                    ]
+                }
+            ],
+            "foraneas": [
+                {
+                    "columna": "id_padre",
+                    "tabla": "galeria_carpetas",
+                    "referencia": "id",
+                    "al_borrar": "RESTRICT",
+                    "al_actualizar": "CASCADE",
+                    "nombre": "fk_galeria_carpeta_padre"
+                }
+            ]
+        },
+        {
             "nombre": "galeria_fotos",
             "columnas": [
                 {
@@ -1006,9 +1120,34 @@
                     "defecto": null
                 },
                 {
+                    "nombre": "ronda",
+                    "tipo": "SMALLINT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "tipo_evento",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 50
+                },
+                {
                     "nombre": "id_evento",
                     "tipo": "INT",
-                    "nulo": false,
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_carpeta",
+                    "tipo": "INT",
+                    "nulo": true,
                     "auto": false,
                     "sin_signo": true,
                     "defecto": null
@@ -1056,15 +1195,31 @@
                     "archivo"
                 ]
             ],
-            "indices": [],
+            "indices": [
+                {
+                    "nombre": "idx_galeria_fotos_ronda",
+                    "columnas": [
+                        "ronda",
+                        "tipo_evento"
+                    ]
+                }
+            ],
             "foraneas": [
+                {
+                    "columna": "id_carpeta",
+                    "tabla": "galeria_carpetas",
+                    "referencia": "id",
+                    "al_borrar": "RESTRICT",
+                    "al_actualizar": "CASCADE",
+                    "nombre": "fk_galeria_carpeta"
+                },
                 {
                     "columna": "id_evento",
                     "tabla": "eventos",
                     "referencia": "id",
-                    "al_borrar": "CASCADE",
+                    "al_borrar": "SET NULL",
                     "al_actualizar": "CASCADE",
-                    "nombre": null
+                    "nombre": "fk_galeria_evento"
                 },
                 {
                     "columna": "id_usuario",
@@ -1501,6 +1656,90 @@
             "foraneas": []
         },
         {
+            "nombre": "suscripciones_push",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_usuario",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "endpoint",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 1000
+                },
+                {
+                    "nombre": "huella",
+                    "tipo": "CHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 64
+                },
+                {
+                    "nombre": "p256dh",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "auth",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "creada_en",
+                    "tipo": "DATETIME",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "CURRENT_TIMESTAMP"
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [
+                [
+                    "huella"
+                ]
+            ],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_usuario",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
             "nombre": "tipos_evento",
             "columnas": [
                 {
@@ -1866,6 +2105,43 @@
             ]
         },
         {
+            "nombre": "usuarios_preferencias",
+            "columnas": [
+                {
+                    "nombre": "id_usuario",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "idioma",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 10
+                }
+            ],
+            "clave_primaria": [
+                "id_usuario"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_usuario",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
             "nombre": "usuarios_roles",
             "columnas": [
                 {
@@ -1905,173 +2181,6 @@
                     "columna": "codigo_rol",
                     "tabla": "roles",
                     "referencia": "codigo",
-                    "al_borrar": "CASCADE",
-                    "al_actualizar": "CASCADE",
-                    "nombre": null
-                }
-            ]
-        },
-        {
-            "nombre": "avisos_enviados",
-            "columnas": [
-                {
-                    "nombre": "id_usuario",
-                    "tipo": "INT",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": true,
-                    "defecto": null
-                },
-                {
-                    "nombre": "id_aviso",
-                    "tipo": "VARCHAR",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": null,
-                    "longitud": 150
-                },
-                {
-                    "nombre": "enviado_en",
-                    "tipo": "DATETIME",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": "CURRENT_TIMESTAMP"
-                }
-            ],
-            "clave_primaria": [
-                "id_usuario",
-                "id_aviso"
-            ],
-            "unicos": [],
-            "indices": [],
-            "foraneas": [
-                {
-                    "columna": "id_usuario",
-                    "tabla": "usuarios",
-                    "referencia": "id",
-                    "al_borrar": "CASCADE",
-                    "al_actualizar": "CASCADE",
-                    "nombre": null
-                }
-            ]
-        },
-        {
-            "nombre": "suscripciones_push",
-            "columnas": [
-                {
-                    "nombre": "id",
-                    "tipo": "INT",
-                    "nulo": false,
-                    "auto": true,
-                    "sin_signo": true,
-                    "defecto": null
-                },
-                {
-                    "nombre": "id_usuario",
-                    "tipo": "INT",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": true,
-                    "defecto": null
-                },
-                {
-                    "nombre": "endpoint",
-                    "tipo": "VARCHAR",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": null,
-                    "longitud": 1000
-                },
-                {
-                    "nombre": "huella",
-                    "tipo": "CHAR",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": null,
-                    "longitud": 64
-                },
-                {
-                    "nombre": "p256dh",
-                    "tipo": "VARCHAR",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": null,
-                    "longitud": 255
-                },
-                {
-                    "nombre": "auth",
-                    "tipo": "VARCHAR",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": null,
-                    "longitud": 255
-                },
-                {
-                    "nombre": "creada_en",
-                    "tipo": "DATETIME",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": "CURRENT_TIMESTAMP"
-                }
-            ],
-            "clave_primaria": [
-                "id"
-            ],
-            "unicos": [
-                [
-                    "huella"
-                ]
-            ],
-            "indices": [],
-            "foraneas": [
-                {
-                    "columna": "id_usuario",
-                    "tabla": "usuarios",
-                    "referencia": "id",
-                    "al_borrar": "CASCADE",
-                    "al_actualizar": "CASCADE",
-                    "nombre": null
-                }
-            ]
-        },
-        {
-            "nombre": "usuarios_preferencias",
-            "columnas": [
-                {
-                    "nombre": "id_usuario",
-                    "tipo": "INT",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": true,
-                    "defecto": null
-                },
-                {
-                    "nombre": "idioma",
-                    "tipo": "VARCHAR",
-                    "nulo": true,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": null,
-                    "longitud": 10
-                }
-            ],
-            "clave_primaria": [
-                "id_usuario"
-            ],
-            "unicos": [],
-            "indices": [],
-            "foraneas": [
-                {
-                    "columna": "id_usuario",
-                    "tabla": "usuarios",
-                    "referencia": "id",
                     "al_borrar": "CASCADE",
                     "al_actualizar": "CASCADE",
                     "nombre": null
