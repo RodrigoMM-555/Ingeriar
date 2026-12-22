@@ -187,88 +187,133 @@
     flex:1 1 200px;
 }
 
-/* Pendientes del tutor: una tarjeta por evento con una ficha por educando dentro, con el
-   color de su sección */
+/* Pendientes del tutor. E-50: una fila de agenda por evento (la misma .fila-agenda del
+   calendario del trimestre): el día, el evento con su plazo y un botón por educando */
 .lista-pendientes-tutor{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
-    align-items:start;
-    gap:var(--espacio-3-5);
-}
-
-.evento-pendiente{
     display:flex;
     flex-direction:column;
     gap:var(--espacio-2-5);
+}
+
+.fila-agenda.fila-pendiente-tutor{
+    grid-template-columns:44px minmax(0,1fr) minmax(0,auto);
     padding:var(--espacio-3) var(--espacio-3-5);
 }
 
-.evento-pendiente-ancho{
-    grid-column:span 2;
+.evento-pendiente-tutor{
+    align-self:stretch;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:flex-start;
+    gap:var(--espacio-1);
+    padding-left:var(--espacio-2-5);
+    border-left:5px solid var(--color-evento, var(--color_corporativo));
 }
 
-@media (max-width:700px){
-    .evento-pendiente-ancho{
-        grid-column:auto;
-    }
+.evento-pendiente-tutor strong{
+    font-weight:800;
+    overflow-wrap:anywhere;
 }
 
-.cabecera-evento-pendiente{
+.plazo-pendiente{
+    display:inline-flex;
+    align-items:center;
+    gap:var(--espacio-1-5);
+    color:var(--color-texto-suave);
+    font-size:var(--letra-s);
+}
+
+.plazo-pendiente .icono{
+    flex:none;
+    width:16px;
+    height:16px;
+}
+
+/* Cierra en menos de dos días */
+.plazo-pendiente.plazo-cercano{
+    color:var(--color-texto-peligro);
+    font-weight:700;
+}
+
+.educandos-pendiente-tutor{
     display:flex;
     flex-wrap:wrap;
-    align-items:center;
-    gap:var(--espacio-1) var(--espacio-2-5);
-}
-
-.cabecera-evento-pendiente strong{
-    flex-basis:100%;
-}
-
-.fecha-evento-pendiente{
-    color:var(--color-texto-suave);
-    font-size:var(--letra-m);
-}
-
-.educandos-evento-pendiente{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    justify-content:flex-end;
     gap:var(--espacio-2);
-}
-
-.educandos-evento-pendiente .etiqueta-pendiente{
-    white-space:nowrap;
-    font-size:var(--letra-xs);
 }
 
 .pendiente-tutor{
     display:flex;
-    flex-direction:column;
-    align-items:flex-start;
-    gap:var(--espacio-1-5);
-    padding:var(--espacio-2-5) var(--espacio-3);
-    /* E-50: ficha blanca con la franja de la sección (antes, fondo del color de la sección) */
+    align-items:center;
+    gap:var(--espacio-2-5);
+    min-width:180px;
+    padding:var(--espacio-2) var(--espacio-3);
     border:1px solid var(--color_borde);
     border-left:6px solid var(--color-seccion, var(--color_borde));
     border-radius:var(--radio-campo);
-    background:var(--color_superficie);
+    background:color-mix(in srgb, var(--color-seccion, var(--color_borde)) 10%, var(--color_superficie));
     color:var(--color_texto);
+}
+
+.textos-pendiente-tutor{
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    gap:var(--espacio-0-5);
+}
+
+.motivo-pendiente{
+    color:var(--color-texto-suave);
+    font-size:var(--letra-s);
+    font-weight:700;
+}
+
+.motivo-pendiente.motivo-falta{
+    color:var(--color-texto-peligro);
+}
+
+.pendiente-tutor > .icono{
+    flex:none;
+    width:18px;
+    height:18px;
+    color:var(--color-texto-suave);
 }
 
 /* E-27: la ficha es un botón que abre la ventana de asistencia del evento */
 button.pendiente-tutor{
     font:inherit;
     text-align:left;
-    transition:transform var(--duracion-rapida), filter var(--duracion-rapida);
+    cursor:pointer;
+    transition:transform var(--duracion-rapida), background var(--duracion-rapida);
 }
 
-button.pendiente-tutor:hover{
-    transform:scale(1.03);
-    background:color-mix(in srgb, var(--color-seccion, var(--color_borde)) 8%, var(--color_superficie));
+@media (hover:hover){
+    button.pendiente-tutor:hover{
+        transform:translateY(-1px);
+        background:color-mix(in srgb, var(--color-seccion, var(--color_borde)) 22%, var(--color_superficie));
+    }
 }
 
 @media (prefers-reduced-motion:reduce){
     button.pendiente-tutor:hover{
         transform:none;
+    }
+}
+
+/* En pantallas estrechas, los educandos debajo del evento */
+@media (max-width:760px){
+    .fila-agenda.fila-pendiente-tutor{
+        grid-template-columns:44px minmax(0,1fr);
+    }
+
+    .educandos-pendiente-tutor{
+        grid-column:1 / -1;
+        justify-content:stretch;
+    }
+
+    .pendiente-tutor{
+        flex:1 1 100%;
     }
 }
 
@@ -280,16 +325,8 @@ button.pendiente-tutor:hover{
     font-weight:800;
 }
 
-.etiqueta-confirmar{
-    background:#4b5563;
-}
-
 .etiqueta-circular{
     background:#1e63c6;
-}
-
-.etiqueta-falta-documentacion{
-    background:var(--color_peligro);
 }
 
 .dashboard-resumen h3{
@@ -2862,7 +2899,8 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     display:block;
     font-weight:400;
     font-size:var(--letra-s);
-    color:#252525;
+    /* E-50: el color del texto del tema (antes #252525, que no se leía en oscuro) */
+    color:var(--color_texto);
 }
 
 .celda-documento-evento .observaciones-circular{

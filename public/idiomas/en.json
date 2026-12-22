@@ -282,7 +282,7 @@
         "tramo_numero": "{tramo} ({n})",
         "pendientes_mes": "Pending this month",
         "sin_pendientes": "You have nothing pending this month.",
-        "responde_antes": "· reply before {fecha} at {hora}",
+        "responde_antes": "Reply before {fecha} at {hora}",
         "necesita_circular": "Needs a consent letter",
         "confirmar_asistencia_de": "Confirm attendance of {nombre}",
         "entregar_circular_de": "Submit the consent letter of {nombre}",

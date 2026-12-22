@@ -21,7 +21,8 @@ class IngeriarIconos {
         subir: '<path d="M12 19V5M6 11l6-6 6 6"/>',
         bajar: '<path d="M12 5v14M6 13l6 6 6-6"/>',
         anadir: '<path d="M12 5v14M5 12h14"/>',
-        editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>'
+        editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+        reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
     };
 
     // Icono de cada enlace del menú lateral (las vistas y las tablas, por su clave). Una tabla

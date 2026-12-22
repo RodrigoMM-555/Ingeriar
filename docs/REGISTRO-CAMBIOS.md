@@ -15,6 +15,33 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-50 · Pendientes del tutor como filas de agenda
+- Rama / commit: `feat/E-50-pendientes-tutor`, pendiente de fusionar.
+- Qué se ha hecho: los «Pendientes de este mes» del dashboard del tutor eran una tarjeta por evento con el título sin
+  negrita, un «· responde antes…» con un punto suelto y una ficha blanca por educando con una pastilla gris. Ahora
+  son filas de agenda, como el «Calendario del trimestre» de debajo:
+  - el día a la izquierda;
+  - el evento con la franja del color de su tipo y el plazo con un reloj, en rojo si cierra en menos de dos días;
+  - «Necesita circular» como pastilla;
+  - a la derecha, un botón por educando con el fondo suave y la franja de su sección, lo que falta (en rojo si es la
+    circular) y una flecha.
+  - En pantallas de menos de 760 px, los educandos pasan debajo del evento.
+- Archivos creados o modificados: `public/nucleo/dashboard.js` (`renderPendientesTutor`, `fichaPendienteTutor` y
+  `diaAgenda`, que comparte con el calendario del trimestre); `public/nucleo/iconos.js` (icono `reloj`);
+  `public/estilo.css`; `server/api/superapi.php` (los pendientes llevan el tipo del evento); `responde_antes` en los
+  tres idiomas; versiones en los HTML y en `public/sw.js`.
+- Decisiones técnicas y motivo:
+  - Se reutiliza `.fila-agenda` para que las dos listas del tutor se vean iguales.
+  - El texto de lo que hay que corregir usa el color del tema: antes era `#252525` y no se leía en oscuro, también en
+    la tabla de asistencia.
+  - Se quitan las reglas que ya no usa nadie (`.etiqueta-confirmar`, `.etiqueta-falta-documentacion` y las de la
+    tarjeta antigua).
+- Requisitos que cubre (RF/RNF): RNF-06 y RF-03.
+- Cómo probarlo (pasos): entrar como un tutor con pendientes (por ejemplo, `usuario18`) y mirar el dashboard en el
+  escritorio, en claro y en oscuro. Pulsar un educando abre la ventana de asistencia del evento.
+- Impacto en la memoria (apartados que habría que revisar): capturas del dashboard del tutor.
+- Pendiente o problemas: `pruebas.php` no se ha repetido (en el servidor solo se añade un campo a la respuesta).
+
 ## 2026-12-22 · E-50 · Botones de icono como los del inventario y ventanas sin cabecera doble
 - Rama / commit: `feat/E-50-boton-datos`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
