@@ -13,7 +13,7 @@
 // volver a la pantalla de acceso (login.js), que es por donde se pasa al salir de la sesión o
 // cuando caduca.
 
-const VERSION = "20261222b";
+const VERSION = "20261222c";
 const CACHE_ARMAZON = "ingeriar-armazon-" + VERSION;
 const CACHE_DATOS = "ingeriar-datos";
 const PAGINAS = ["index.html", "login.html", "contrasena.html", "privacidad.html"];
@@ -56,6 +56,17 @@ self.addEventListener("message", (evento) => {
     if (mensaje.tipo === "borrar-datos") {
         evento.waitUntil(caches.delete(CACHE_DATOS));
     }
+});
+
+// Al pulsar una notificación de aviso (nucleo/avisos.js): se vuelve a la aplicación si ya está
+// abierta o se abre.
+self.addEventListener("notificationclick", (evento) => {
+    evento.notification.close();
+    const destino = new URL(evento.notification.data?.url || "index.html", self.location.href).href;
+    evento.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then((ventanas) => {
+        const abierta = ventanas.find((ventana) => new URL(ventana.url).pathname === new URL(destino).pathname);
+        return abierta ? abierta.focus() : self.clients.openWindow(destino);
+    }));
 });
 
 self.addEventListener("fetch", (evento) => {

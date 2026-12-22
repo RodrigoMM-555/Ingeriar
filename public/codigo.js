@@ -38,6 +38,9 @@ const configuracion = new IngeriarConfiguracion({
     utilidades,
     menu: "#menu-usuario"
 });
+// E-19: avisos del usuario (menú, pantalla, notificaciones y su apartado de «Mis preferencias»).
+const avisos = new IngeriarAvisos({utilidades, alAbrir: abrirAviso});
+configuracion.avisos = avisos;
 const graficas = DarkorangeGraficas;
 const dashboard = new IngeriarDashboard({
     utilidades,
@@ -457,6 +460,7 @@ function iniciarAplicacion() {
             configuracion.crearBoton();
             pwa.crearBotonInstalar("#menu-usuario");
             pwa.vigilarCola(colaRespuestas, usuarioActual.id);
+            avisos.iniciar(usuarioActual, "#menu-usuario");
             prepararCambioInterfaz();
         })
         .catch(() => {
@@ -465,6 +469,42 @@ function iniciarAplicacion() {
                 window.location.href = "login.html";
             }
         });
+}
+
+// E-19: lleva a donde se resuelve un aviso. Los de las familias abren la respuesta del evento;
+// el del responsable, la asistencia del evento; el resto, su vista (facturas, educandos).
+const AVISOS_FAMILIA = ["plazo_abierto", "plazo_cierra", "falta_circular", "documento_corregir"];
+function abrirAviso(aviso) {
+    const familia = AVISOS_FAMILIA.includes(aviso.tipo);
+    if (aviso.destino === "agenda" && aviso.evento) {
+        if (movil) {
+            return familia ? movil.agenda.abrirResponder(aviso.evento) : movil.agenda.abrirAsistencia(aviso.evento);
+        }
+        return datosEventos.cargar()
+            .then(() => {
+                const evento = datosEventos.buscar(aviso.evento);
+                if (!evento) {
+                    throw new Error(idioma.texto("dashboard.evento_no_encontrado"));
+                }
+                return familia ? calendario.mostrarAsistencias(evento) : calendario.alVerAsistencia(evento);
+            })
+            .catch((error) => alert(error.message));
+    }
+    const enlace = document.querySelector(`#entidades a[data-clave="${aviso.destino}"]`);
+    if (!movil) {
+        enlace?.click();
+        return;
+    }
+    if (aviso.destino === "educandos") {
+        movil.mostrarPestana("educandos");
+    } else if (enlace) {
+        const propia = movil.vistasPropias[aviso.destino];
+        if (propia) {
+            movil.abrir({titulo: enlace.textContent, pintar: propia});
+        } else {
+            movil.abrirVista(enlace);
+        }
+    }
 }
 
 // E-45: menú del usuario. E-47: se abre con el botón de tres rayas y lleva Configuración (la

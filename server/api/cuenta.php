@@ -3,10 +3,13 @@
 // Cuenta del usuario de la sesión (E-52). Rutas (?accion=):
 //   estado              GET   si la contraseña es provisional y la longitud mínima
 //   cambiar_contrasena  POST  {actual, nueva, repetida}
+//   avisos              GET   tipos de aviso que puede recibir y si los tiene activados (E-19)
+//   guardar_avisos      POST  {preferencias: {tipo: bool}}
 //
 // El usuario sale siempre de la sesión, nunca de la petición: nadie cambia la contraseña de
 // otro por aquí (eso es la tabla de usuarios, con usuarios.gestionar). Estas rutas se pueden
-// usar con la contraseña provisional y con la política de privacidad sin aceptar.
+// usar con la contraseña provisional y con la política de privacidad sin aceptar, salvo las
+// de los avisos.
 
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/comun.php';
@@ -14,6 +17,7 @@ require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/registro.php';
 require_once __DIR__ . '/../dominio/ContrasenaUsuario.php';
+require_once __DIR__ . '/../dominio/Avisos.php';
 
 try {
     $db = obtenerConexion();
@@ -62,6 +66,21 @@ try {
             $_SESSION['inicio'] = time();
             registrarAcceso($db, $usuario, 'cambiar_contrasena', 'cuenta', null, 'propia');
             responder(['ok' => true]);
+
+        // E-19: qué avisos quiere recibir. Necesitan la cuenta al día (contraseña y política).
+        case 'avisos':
+        case 'guardar_avisos':
+            $usuario = exigirUsuario($db);
+            $avisos = new Avisos($db, (int) $usuario['id'], $usuario['permisos'] ?? []);
+            if ($accion === 'guardar_avisos') {
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                    responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
+                }
+                $datos = json_decode((string) file_get_contents('php://input'), true);
+                $elegidos = is_array($datos['preferencias'] ?? null) ? $datos['preferencias'] : [];
+                $avisos->guardarPreferencias(array_map(fn($valor) => $valor === true, $elegidos));
+            }
+            responder(['preferencias' => $avisos->preferencias()]);
 
         default:
             responder(['error' => texto('errores.comun.accion_no_valida')], 400);

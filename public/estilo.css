@@ -4540,6 +4540,110 @@ tr.fila-baja td{
     padding:4px 10px;
 }
 
+/* Avisos: contador en la opción del menú y punto en el botón del menú */
+.menu-usuario .opcion-avisos{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+}
+
+.contador-avisos{
+    min-width:22px;
+    padding:1px 7px;
+    border-radius:999px;
+    color:#fff;
+    background:var(--color-peligro);
+    font-size:12px;
+    font-weight:700;
+    text-align:center;
+}
+
+.boton-menu-usuario{
+    position:relative;
+}
+
+.boton-menu-usuario.con-avisos::after{
+    content:"";
+    position:absolute;
+    top:2px;
+    right:2px;
+    width:10px;
+    height:10px;
+    border:2px solid #fff;
+    border-radius:50%;
+    background:var(--color-peligro);
+}
+
+.vista-avisos h2{
+    margin-bottom:16px;
+}
+
+/* Lista de avisos: misma rejilla en todas las filas (texto | botón) */
+.lista-avisos{
+    display:grid;
+    gap:10px;
+    margin-bottom:16px;
+}
+
+.aviso-usuario{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    border:1px solid var(--color_borde);
+    border-left:4px solid var(--color_corporativo);
+    border-radius:var(--radio);
+}
+
+.aviso-usuario.aviso-plazo_cierra,
+.aviso-usuario.aviso-evento_sin_respuestas,
+.aviso-usuario.aviso-documento_corregir{
+    border-left-color:var(--color-aviso);
+}
+
+.textos-aviso{
+    display:grid;
+    gap:3px;
+}
+
+.textos-aviso span{
+    font-size:14px;
+}
+
+/* Preferencias de avisos */
+.opciones-avisos{
+    display:grid;
+    gap:8px;
+    margin-bottom:12px;
+}
+
+.opcion-aviso{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    font-size:14px;
+}
+
+.opcion-aviso input[type="checkbox"]{
+    flex:0 0 auto;
+    width:18px;
+    height:18px;
+    margin:1px 0 0;
+}
+
+.notificaciones-avisos{
+    margin-top:16px;
+    padding-top:12px;
+    border-top:1px solid var(--color_borde);
+}
+
+.notificaciones-avisos p{
+    margin:0 0 10px;
+    font-size:14px;
+}
+
 /* Lugar del evento en el móvil: abre el mapa */
 .enlace-mapa-movil{
     color:var(--color_corporativo);

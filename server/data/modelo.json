@@ -1864,6 +1864,52 @@
                     "nombre": null
                 }
             ]
+        },
+        {
+            "nombre": "usuarios_avisos",
+            "columnas": [
+                {
+                    "nombre": "id_usuario",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "tipo",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 40
+                },
+                {
+                    "nombre": "activo",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": true
+                }
+            ],
+            "clave_primaria": [
+                "id_usuario",
+                "tipo"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_usuario",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
         }
     ]
 }

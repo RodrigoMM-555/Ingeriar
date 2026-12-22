@@ -137,6 +137,10 @@ class IngeriarConfiguracion {
             titulo.textContent = idioma.texto("configuracion.titulo");
             seccion.appendChild(titulo);
             seccion.appendChild(this.crearApartadoPreferencias(configuracion));
+            // E-19: qué avisos recibe y las notificaciones de este dispositivo.
+            if (this.avisos) {
+                seccion.appendChild(this.avisos.crearApartadoPreferencias(this));
+            }
             // Lo demás es la configuración del grupo: el servidor también exige el permiso al guardar.
             if (!this.utilidades.tienePermiso("configuracion.gestionar")) {
                 return;

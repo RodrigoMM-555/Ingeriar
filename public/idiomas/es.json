@@ -1485,5 +1485,82 @@
         "compartir": "Compartir",
         "no_compartido": "No se ha podido compartir.",
         "ver_mapa": "Ver {lugar} en el mapa"
+    },
+    "avisos": {
+        "menu": "Avisos",
+        "menu_con_avisos": {
+            "uno": "Menú (1 aviso)",
+            "otros": "Menú ({n} avisos)"
+        },
+        "titulo": "Avisos",
+        "ninguno": "No tienes avisos pendientes.",
+        "ir": "Ver",
+        "elegir": "Elegir qué avisos recibo",
+        "fecha": "{fecha} a las {hora}",
+        "documento_circular": "La circular de participación",
+        "documento_ausencia": "La autorización de ausencia",
+        "plazo_abierto": {
+            "titulo": "Responde a «{evento}»",
+            "texto": {
+                "uno": "Falta 1 respuesta de asistencia. Puedes responder hasta el {fecha}.",
+                "otros": "Faltan {n} respuestas de asistencia. Puedes responder hasta el {fecha}."
+            }
+        },
+        "plazo_cierra": {
+            "titulo": "Último día para responder a «{evento}»",
+            "texto": {
+                "uno": "El plazo cierra el {fecha} y falta 1 respuesta de asistencia.",
+                "otros": "El plazo cierra el {fecha} y faltan {n} respuestas de asistencia."
+            }
+        },
+        "falta_circular": {
+            "titulo": "Falta la circular de «{evento}»",
+            "texto": {
+                "uno": "Falta entregar 1 circular firmada. Plazo hasta el {fecha}.",
+                "otros": "Faltan {n} circulares firmadas. Plazo hasta el {fecha}."
+            }
+        },
+        "documento_corregir": {
+            "titulo": "Documento por corregir",
+            "texto": "{documento}: un monitor ha pedido que lo corrijas.",
+            "texto_evento": "{documento} de «{evento}»: un monitor ha pedido que la corrijas."
+        },
+        "evento_sin_respuestas": {
+            "titulo": "«{evento}» cierra las respuestas pronto",
+            "texto": {
+                "uno": "Falta 1 respuesta; el plazo cierra el {fecha}.",
+                "otros": "Faltan {n} respuestas; el plazo cierra el {fecha}."
+            }
+        },
+        "facturas_revisar": {
+            "titulo": "Facturas por revisar",
+            "texto": {
+                "uno": "Hay 1 factura pendiente de revisar.",
+                "otros": "Hay {n} facturas pendientes de revisar."
+            }
+        },
+        "factura_pagada": {
+            "titulo": "Factura pagada",
+            "texto": "Tu factura «{concepto}» de {importe} se ha pagado."
+        },
+        "tipos": {
+            "plazo_abierto": "Se abre el plazo para responder a un evento",
+            "plazo_cierra": "El plazo para responder cierra mañana",
+            "falta_circular": "Falta la circular de un evento cercano",
+            "documento_corregir": "Un monitor pide corregir un documento",
+            "evento_sin_respuestas": "Un evento del que soy responsable cierra las respuestas con familias sin contestar",
+            "facturas_revisar": "Hay facturas nuevas por revisar",
+            "factura_pagada": "Una factura mía se ha pagado"
+        },
+        "preferencias_titulo": "Avisos",
+        "preferencias_explicacion": "Elige qué avisos quieres ver en la aplicación (menú «Avisos») y, si las activas, como notificaciones de este dispositivo.",
+        "sin_tipos": "Con tus permisos no hay avisos que elegir.",
+        "notificaciones_activas": "Las notificaciones están activadas en este dispositivo. Llegan mientras la aplicación está abierta (o en segundo plano).",
+        "notificaciones_inactivas": "Las notificaciones de este dispositivo están desactivadas.",
+        "notificaciones_bloqueadas": "El navegador tiene bloqueadas las notificaciones de esta aplicación. Se pueden permitir desde los ajustes del sitio en el navegador.",
+        "notificaciones_sin_permiso": "No se han activado: el navegador no ha dado permiso.",
+        "notificaciones_no_disponibles": "Este navegador no permite notificaciones. En iPhone y iPad hay que instalar antes la aplicación en la pantalla de inicio.",
+        "activar_notificaciones": "Activar notificaciones en este dispositivo",
+        "desactivar_notificaciones": "Desactivar notificaciones en este dispositivo"
     }
 }
