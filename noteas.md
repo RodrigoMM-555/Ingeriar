@@ -134,7 +134,7 @@ expresiones regulares UTF-8 y las imágenes de ejemplo se dibujan en PHP puro).
 Ingeriar/
 ├── CLAUDE.md                     Reglas del proyecto (stack, seguridad, forma de trabajar)
 ├── noteas.md                     Este documento
-├── docs/                         ENCARGOS.md, REGISTRO-CAMBIOS.md, PLAN-PRUEBAS.md, DEPENDENCIAS.md
+├── docs/                         ENCARGOS.md, REGISTRO-CAMBIOS.md, PLAN-PRUEBAS.md, DEPENDENCIAS.md, PWA.md
 ├── public/                       ÚNICA carpeta accesible desde Apache (DocumentRoot)
 │   ├── .htaccess                 Sin listados; deniega .env, .ini, .log, .sql, .db, .bak
 │   ├── index.html                Aplicación (carga todos los scripts con ?v=<versión>)
@@ -143,6 +143,7 @@ Ingeriar/
 │   ├── contrasena.html, .js      Cambio obligatorio de la contraseña provisional (E-52)
 │   ├── instalador.html, instalador.js   Instalador en cuatro pasos (E-11)
 │   ├── codigo.js                 Arranque: crea los objetos de cada vista y el menú
+│   ├── sw.js                     Service worker de la aplicación instalable (E-19, docs/PWA.md)
 │   ├── estilo.css                Todos los estilos, por secciones
 │   ├── api/*.php                 Puntos de entrada: require de server/api/<mismo>.php
 │   ├── servicios/salida.php      Entrada de la exportación JSON
@@ -153,7 +154,8 @@ Ingeriar/
 │   ├── api/                      Una API por área (ver §12) + comun.php
 │   ├── auth/                     sesion.php, permisos.php, contrasenas.php, registro.php
 │   ├── dominio/                  Modelo, Educando, Evento, Factura, Usuario, AlmacenJson,
-│   │                             PoliticaPrivacidad, ContrasenaUsuario (E-52)…
+│   │                             PoliticaPrivacidad, ContrasenaUsuario (E-52), Avisos e
+│   │                             IconoAplicacion (E-19)…
 │   ├── data/
 │   │   ├── database.php          obtenerConexion() con los datos de variables.php
 │   │   ├── variables.php         variableEntorno(): entorno, SetEnv o credenciales.php (E-10)
@@ -425,6 +427,7 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | `documentos_educando` | Ficha entregada: educando, documento, archivo, quién la subió, `estado` (`pendiente`, `revisado`, `corregir`), observaciones, quién y cuándo la revisó. Única por (educando, documento). |
 | `educandos_permisos` | Permisos de cada educando (E-20): `codigo_permiso` (`whatsapp`, `volver_solo`, `vehiculo`, `imagen`), `concedido` (NULL = sin datos), de qué documento sale, cuándo y quién lo anotó. PK (educando, permiso). Los anota a mano el monitor al marcar como correcto un documento que los recoge (`PermisoEducando::DE_DOCUMENTO`); vale la última revisión. |
 | `registro_accesos` | Registro inalterable de accesos a documentación sensible. |
+| `usuarios_avisos` | E-19: tipos de aviso que el usuario ha desactivado (`id_usuario`, `tipo`, `activo`). Sin fila = activado. Los avisos no se guardan: los calcula `Avisos.php` en el momento. |
 | `usuarios_contrasena` | E-52: `provisional` (la puso el administrador; hay que cambiarla al entrar) y `cambiada_en` (cierra las sesiones anteriores). Aparte de `usuarios` para que no salga en su formulario ni en las exportaciones. Sin fila = contraseña definitiva. |
 | `tipos_evento`, `secciones`, `categorias_factura` | Catálogos con `codigo` estable, nombre visible, `activo` y `orden`. Las secciones tienen edades y `color`; los tipos de evento, `color`, `hora_inicio`, `hora_fin`, `apertura_dias` y `cierre_horas` (E-18). Retirar = `activo = 0`, para conservar el histórico. |
 
@@ -490,6 +493,7 @@ instalador vacío. Entre paréntesis, el permiso necesario.
 | `catalogos` | GET / POST | Tipos de evento, secciones y categorías (POST: `configuracion.gestionar`). |
 | `configuracion`, `configuracion_logo` | GET / POST | Configuración del grupo y logo (POST: `configuracion.gestionar`). |
 | `roles` | GET / POST | Cargos y permisos (`roles.gestionar`). |
+| `avisos` | GET | E-19: avisos del usuario (`Avisos::calcular()`): id, tipo, título, texto, fecha, evento y destino. |
 | `asistencia_tutor` | GET `evento` / POST `{evento, educando, estado}` | Respuestas de un tutor para sus educandos (`asistencia.responder_propios`); no en eventos pasados. |
 | `educando_documentos&educando=` | GET | Circulares entregadas de un educando. |
 | `educandos_usuario&usuario=` | GET | Educandos vinculados a un usuario (`usuarios.gestionar`). |
@@ -519,7 +523,12 @@ circular de un evento, E-22) y `guardar_plantilla` (POST; `configuracion.gestion
 
 **`cuenta.php?accion=`** (E-52, la cuenta de la sesión; funciona con la contraseña
 provisional y con la política sin aceptar): `estado` (si es provisional y la longitud
-mínima) y `cambiar_contrasena` (POST JSON `actual`, `nueva`, `repetida`).
+mínima) y `cambiar_contrasena` (POST JSON `actual`, `nueva`, `repetida`). E-19, ya con la
+cuenta al día: `avisos` (tipos que puede recibir y si están activados) y `guardar_avisos`
+(POST JSON `preferencias: {tipo: bool}`; los tipos ajenos a sus permisos se ignoran).
+
+**`pwa.php?accion=`** (E-19, sin sesión): `manifiesto` (manifiesto web con el nombre y el
+color del grupo) e `icono&tam=` (PNG de 180, 192 o 512 px, `IconoAplicacion`).
 
 **`galeria.php?accion=`**: `listar` (árbol ronda › tipo › evento con las fotos visibles),
 `ver&id=` (`&descargar=1`), `subir` (POST `evento`, `fotos[]`; `galeria.subir`) y
@@ -595,6 +604,9 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `documentos.js` · `IngeriarDocumentos` | Fichas de inscripción de un educando (descargar plantilla, entregar, revisar) y el bloque de plantillas de Configuración. |
 | `inventario.js` · `IngeriarInventario` | Plano y tabla del inventario, arrastrar y soltar, listas con reparto automático, documento para imprimir. Los datos y los cálculos vienen de `datos/inventario.js` (E-51). Con `alCambiar`, sus formularios repintan otra pantalla en vez de la vista (los usa el móvil). |
 | `configuracion.js` · `IngeriarConfiguracion` | «Mis preferencias» (E-52, para todos), configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
+| `pwa.js` · `IngeriarPwa` | E-19: registra `public/sw.js`, opción «Instalar la aplicación» (o instrucciones en iOS), aviso de conexión (sin red, servidor caído, copia guardada con su hora, respuestas pendientes), borrado de los datos guardados al salir, `vibrar`, `compartir`, `urlMapa`. Se carga en todas las páginas. Ver `docs/PWA.md`. |
+| `cola-respuestas.js` · `IngeriarColaRespuestas` | E-19: respuestas de asistencia hechas sin conexión (IndexedDB), que se envían al volver. |
+| `avisos.js` · `IngeriarAvisos` | E-19: «Avisos» en el menú con su contador, pantalla con la lista, notificaciones del dispositivo y su apartado en «Mis preferencias». |
 | `cambio-contrasena.js` · `IngeriarCambioContrasena` | E-52: los tres campos del cambio de la contraseña propia y su envío a `api/cuenta.php`; lo usan `contrasena.html` y «Mis preferencias». |
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. E-35: `generar(formato)` prepara la salida una sola vez y `mostrarVistaPrevia` la enseña en un `<dialog>` (documento en un `iframe`, tablas para CSV, texto para JSON); al confirmar se descarga esa misma salida o se imprime desde el mismo `iframe`. `imprimirInforme` imprime directo (listas de material). |
 | `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. |
@@ -905,7 +917,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
 `2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38),
-`2026-12-cambio-contrasena.sql` (E-52) y, cuando todo funcione,
+`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -1014,6 +1026,14 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-19 aplicación instalable)
+
+- Ingeriar se instala en el móvil (manifiesto e icono de la pañoleta generados por PHP) y se abre sin conexión con los
+  datos guardados (`sw.js`). Las respuestas de asistencia sin conexión esperan en IndexedDB. Vibración, compartir la
+  lista de material y mapa del lugar. Siete tipos de aviso calculados en el servidor (`Avisos.php`), con su pantalla,
+  notificaciones del dispositivo y elección en «Mis preferencias» (tabla `usuarios_avisos`, migración
+  `2026-12-avisos.sql`). Documento de evaluación en `docs/PWA.md`. Pruebas AVI-01 a AVI-08.
 
 ### 2026-12-22 (E-30 dependencias del servidor)
 

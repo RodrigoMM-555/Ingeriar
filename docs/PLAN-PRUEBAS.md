@@ -275,8 +275,23 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CTR-10 | Un id en la petición no sirve para cambiar la contraseña de otro: solo cambia la propia | RNF-03 | Superada | 2026-12-22 |
 | CTR-11 | Un tutor abre «Mis preferencias» (lee la configuración) pero no puede guardar la del grupo → 403 | RF-07, RNF-03 | Superada | 2026-12-22 |
 | CTR-12 | El administrador que cambia la suya desde la tabla de usuarios sigue con su sesión y no queda provisional | RF-01 | Superada | 2026-12-22 |
+| AVI-01 | Familia: plazo abierto, plazo que cierra, circular que falta y documentos por corregir; nada de eventos lejanos, pasados o con el plazo sin abrir | RF-03, RNF-06 | Superada | 2026-12-22 |
+| AVI-02 | Los textos de los avisos nombran el evento o el documento, nunca al educando | RNF-03 | Superada | 2026-12-22 |
+| AVI-03 | El responsable del evento recibe «cierra pronto con respuestas pendientes»; el tutor no recibe avisos de monitor ni de facturas | RF-03, RNF-03 | Superada | 2026-12-22 |
+| AVI-04 | Tesorería: facturas por revisar; el id del aviso cambia al llegar una factura nueva | RF-05 | Superada | 2026-12-22 |
+| AVI-05 | Quien sube facturas: aviso de las pagadas hace poco, no de las antiguas ni de las de otros | RF-05, RNF-03 | Superada | 2026-12-22 |
+| AVI-06 | Preferencias: solo los tipos de sus permisos; desactivar uno lo quita y no se guardan tipos ajenos | RF-07, RNF-03 | Superada | 2026-12-22 |
+| AVI-07 | Avisos y preferencias sin sesión → 401; guardar por GET → 405 | RNF-03 | Superada | 2026-12-22 |
+| AVI-08 | Manifiesto (`display: standalone`, 2 iconos) e icono PNG de 192 px sin sesión; tamaño no válido → 404 | RNF-02 | Superada | 2026-12-22 |
 
-Resultado: 251 de 251 superadas el 2026-12-22 con CTR-01 a CTR-12 (cambio de contraseña, E-52), contra una base de pruebas
+Resultado: 259 de 259 superadas el 2026-12-22 con AVI-01 a AVI-08 (aplicación instalable y avisos, E-19), contra una base de
+pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-avisos.sql` aplicada dos veces. La primera
+ejecución dio 258 de 259: AVI-05 encontró que `mb_strlen()` no existe sin `mbstring`, que no es una dependencia del servidor;
+se cambió por `iconv_strlen()`. El *service worker*, la cola sin conexión, el aviso de conexión, compartir, el mapa y la
+pantalla de avisos se probaron además en Chromium sin interfaz por el protocolo de depuración, apagando el servidor
+para simular la falta de conexión.
+
+Resultado anterior: 251 de 251 superadas el 2026-12-22 con CTR-01 a CTR-12 (cambio de contraseña, E-52), contra una base de pruebas
 recién creada con `schema.sql` y `demo.sql`. La migración `2026-12-cambio-contrasena.sql` se aplicó dos veces sobre esa base
 y una vez sobre el esquema anterior a E-52. Instalador: 7 de 7 (el modelo incluye la tabla nueva). Copias: 8 de 8.
 Credenciales: 6 de 6. `reiniciar-ejemplo.php` crea sus 30 cuentas sin ninguna contraseña provisional.
@@ -551,3 +566,12 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-120 | Cualquiera | Con dos sesiones abiertas (por ejemplo, el móvil y la web), Configuración → «Mis preferencias» → cambiar la contraseña en una; usar la otra | En la primera sale «Contraseña cambiada» y sigue dentro; la otra vuelve al acceso con el aviso «La contraseña de tu cuenta ha cambiado» | RF-01, RNF-03 | Pendiente | |
 | MAN-121 | Tutor | Menú de tres rayas → Configuración, en la web y en el móvil | Solo aparece «Mis preferencias» con el cambio de contraseña; ningún apartado del grupo | RF-07, RNF-03 | Pendiente | |
 | MAN-122 | Administrador | Menú de tres rayas → Configuración | «Mis preferencias» va primero y debajo siguen todos los apartados de siempre; los tres campos de la contraseña están alineados en la misma fila | RF-07, RNF-06 | Pendiente | |
+| MAN-123 | Cualquiera | Android, Chrome por USB (`docs/PWA.md` §4): abrir la aplicación; menú → «Instalar la aplicación»; abrirla desde el icono | Sale el diálogo de instalación; el icono es la pañoleta con los colores del grupo; se abre a pantalla completa, sin barra del navegador; la opción ya no sale en el menú | RNF-02, RNF-06 | Pendiente | |
+| MAN-124 | Cualquiera | iPhone, Safari con HTTPS: menú → «Instalar la aplicación»; seguir las instrucciones | Sale la explicación de «Compartir → Añadir a pantalla de inicio»; instalada, se abre sin barra de Safari | RNF-02 | Pendiente | |
+| MAN-125 | Tutor | Con la aplicación abierta una vez, modo avión; abrirla de nuevo; ir a la agenda y a «Mis educandos» | Se abre igual, con el aviso amarillo «Sin conexión. Se muestran los datos guardados el …»; lo que nunca se abrió dice que no está guardado | RNF-01 | Pendiente | |
+| MAN-126 | Tutor | Sin conexión, responder «Asiste» a un evento abierto; volver a activar la red | El aviso cuenta «1 respuesta pendiente de enviar»; la respuesta se ve marcada; al volver la red desaparece y en la web del monitor sale la respuesta | RF-03, RNF-01 | Pendiente | |
+| MAN-127 | Tutor | Entregar la circular desde el móvil con «Entregar o hacer foto» → Cámara | El selector ofrece la cámara y los archivos; la foto se sube y se ve en la entrega | RF-03 | Pendiente | |
+| MAN-128 | Monitor | En el móvil: una lista de material → «Compartir»; un evento con lugar → pulsar el lugar | Se abre el menú de compartir del teléfono con la lista en texto (lo recogido con ✓); el lugar abre la aplicación de mapas | RF-06, RNF-06 | Pendiente | |
+| MAN-129 | Tutor | Menú → «Avisos»; «Ver» en uno; «Elegir qué avisos recibo», desmarcar uno y guardar | El botón del menú tiene un punto rojo y «Avisos» el número; «Ver» abre la respuesta del evento; el tipo desmarcado deja de salir | RF-03, RF-07 | Pendiente | |
+| MAN-130 | Cualquiera | Android instalada: «Mis preferencias» → «Activar notificaciones en este dispositivo»; con la aplicación en segundo plano, que aparezca un aviso nuevo (por ejemplo, el monitor marca una circular «a corregir») | El navegador pide permiso; en menos de 15 minutos (o al volver a la aplicación) llega la notificación con la pañoleta; al pulsarla se abre la aplicación | RF-03, RNF-06 | Pendiente | |
+| MAN-131 | Administrador | Configuración → publicar la versión nueva de la política de privacidad; un tutor entra | El apartado «Cookies y datos guardados en el dispositivo» explica lo que se guarda sin conexión y cuándo se borra | RNF-03 | Pendiente | |

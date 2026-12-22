@@ -126,7 +126,10 @@
     <script>
       document.querySelector("#cerrar-sesion").addEventListener("click", () => {
         // E-19: los datos guardados para consultar sin conexión se borran al salir.
-        fetch("api/logout.php").finally(() => pwa.borrarDatos()).then(() => window.location.href = "login.html");
+        // Sin conexión también se sale (la sesión del servidor caducará sola).
+        fetch("api/logout.php").catch(() => null)
+          .then(() => pwa.borrarDatos())
+          .then(() => window.location.href = "login.html");
       });
     </script>
   </body>
