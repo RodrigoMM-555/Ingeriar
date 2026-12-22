@@ -366,8 +366,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - La política de privacidad amplía «Cookies» con lo que se guarda en el dispositivo; falta que el administrador
     publique la versión nueva.
   - Pruebas AVI-01 a AVI-08 y MAN-123 a MAN-131.
-- Estado: hecho en la rama `feat/E-19-pwa`, pendiente de revisión y fusión. Falta aplicar la migración en la base
-  local y las pruebas manuales en un Android y un iPhone.
+- Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-19-pwa`). Migración `2026-12-avisos.sql`, ya aplicada en la
+  base local. Falta la prueba manual (MAN-123 a MAN-131) en un Android y un iPhone y publicar la versión nueva de la
+  política.
 
 ## E-20 · Permisos de los educandos
 - Requisitos: RF-02, RF-04. Pedido por el usuario el 2026-11-23. Apartados de la memoria afectados: 2.5 (gestión de educandos), 2.6 (RF-02 «Permisos y autorizaciones» y RF-04).

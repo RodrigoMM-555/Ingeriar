@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-19 · Aplicación instalable para el móvil (PWA)
-- Rama / commit: `feat/E-19-pwa` (cinco commits, E-19 1/5 a 5/5), sin fusionar.
+- Rama / commit: `feat/E-19-pwa` (cinco commits, E-19 1/5 a 5/5), fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Ingeriar se instala en el móvil como aplicación. El icono es la pañoleta con los colores del grupo y se abre a
     pantalla completa.
