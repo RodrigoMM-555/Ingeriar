@@ -2882,6 +2882,19 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     text-align:center;
 }
 
+/* Enlaces de la pantalla de acceso (álbum y política) uno al lado del otro; si no caben, debajo */
+.enlaces-login{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:var(--espacio-1) var(--espacio-3);
+}
+
+/* En el móvil el enlace lleva display propio, que taparía el hidden del enlace al álbum */
+.enlaces-login [hidden]{
+    display:none;
+}
+
 /* ==================== ÁLBUM DE FOTOS (E-41) ==================== */
 
 /* album.html: la caja del acceso, más ancha para el aviso; dentro, la galería a toda la página */
