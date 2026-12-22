@@ -1240,7 +1240,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   mano (lista en `noteas.md` §16) y se revisan en E-50, porque redondearlos sería un cambio visible.
   `--texto-suave-movil` pasa a ser `--color-texto-suave`, en `:root`; el escritorio sigue con `--color_secundario`
   hasta E-50.
-- Estado: hecho (rama `feat/E-49-escala-diseno`, 2026-12-22), pendiente de revisión y fusión. Va antes de E-50.
+- Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-49-escala-diseno`). Va antes de E-50.
 
 ## E-50 · Mejora visual completa y animaciones
 - Requisitos: RNF-06 y el módulo de Desarrollo de interfaces. Pedido por el usuario el 2026-12-22. Se hace al final,

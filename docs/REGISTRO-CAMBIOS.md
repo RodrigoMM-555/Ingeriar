@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-49 · Escala de diseño común en `estilo.css`
-- Rama / commit: `feat/E-49-escala-diseno`, pendiente de revisión y fusión.
+- Rama / commit: `feat/E-49-escala-diseno`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Escala de diseño con nombres al final de `:root`, común a la web y al móvil: letra, espacios, radios, sombras,
     alturas, dos colores que faltaban y duraciones.
