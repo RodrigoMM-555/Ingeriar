@@ -983,6 +983,14 @@ Criterios acordados con el usuario:
   los mismos colores. Campos con borde de 2 px y `--radio-campo` (12 px); `.vista-superficie` con
   `--radio-tarjeta` (14 px). Pañoleta en franjas rectas (90°) de 24 px, sin separación, en la cabecera
   y arriba de cada ventana.
+- **Pantallas (E-50 parte 2)**: una sección no pinta la fila entera: `configuracion.js` da a
+  `.fila-seccion-<código>` las variables `--color-seccion` y `--color-texto-seccion` (blanco u oscuro
+  según el contraste, `IngeriarConfiguracion.textoSobre()`), y la fila lleva una franja de 6 px y el
+  nombre en `.pastilla-seccion` (`IngeriarTablaComun.pastillaSeccion()`). El título de las ventanas
+  (`#modal-formulario-titulo`) va en una banda del color del grupo con la pañoleta debajo; el relleno
+  de la ventana es `--relleno-ventana`. «Cancelar» (`.boton-cancelar`) es blanco con un borde de 2 px
+  hecho con `box-shadow` por dentro. Opciones que se marcan (cargos, secciones convocadas, selectores
+  del móvil) en pastilla. Flechas de los desplegables dibujadas con dos bordes que giran.
 - **Móvil (E-25)**: todas las páginas llevan `<meta name="viewport">`. La sección «MÓVIL Y
   PANTALLAS TÁCTILES» va al final de `estilo.css`, antes de la impresión: lo que depende del
   dedo usa `@media (pointer:coarse)` (todo lo pulsable mide al menos 40 px) y lo que depende
@@ -1139,6 +1147,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-50 parte 2: pantallas)
+
+- Tablas con filas blancas, franja y pastilla de sección; ventanas con título rojo y pañoleta;
+  «Cancelar» blanco con borde; calendario, facturas, dashboard del tutor y móvil con el estilo
+  «Ahora + Scout»; iconos SVG en lugar de los caracteres que quedaban.
 
 ### 2026-12-22 (E-50 parte 1: base visual)
 

@@ -485,6 +485,8 @@ switch ($ruta) {
             fn($evento): array => [
                 'fecha' => substr($evento['fecha_inicio'], 0, 10),
                 'nombre' => $evento['nombre'],
+                // E-50: el cliente pinta la franja con el color del tipo
+                'tipo' => $evento['tipo'],
             ],
             array_values(array_filter(
                 $eventosVisibles,

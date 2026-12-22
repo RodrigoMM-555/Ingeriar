@@ -69,7 +69,9 @@ class IngeriarConfiguracion {
         }
     }
 
-    // Colores de secciones (fondo claro de filas y fichas) y de tipos de evento (calendario).
+    // Colores de secciones y de tipos de evento (calendario).
+    // E-50: la sección ya no pinta el fondo de la fila: da --color-seccion (franja y pastilla) y
+    // --color-texto-seccion, blanco u oscuro según cuál se lea mejor sobre ese color.
     // Los colores llegan validados del servidor (#rrggbb); los códigos se escapan.
     aplicarColoresCatalogos(catalogos) {
         let estilo = document.querySelector("#colores-catalogos");
@@ -83,7 +85,8 @@ class IngeriarConfiguracion {
         (catalogos.secciones || []).forEach((seccion) => {
             if (color(seccion.color)) {
                 reglas.push(".fila-seccion-" + CSS.escape(seccion.codigo) +
-                    "{background:color-mix(in srgb," + seccion.color + " 26%,white);}");
+                    "{--color-seccion:" + seccion.color + ";--color-texto-seccion:" +
+                    IngeriarConfiguracion.textoSobre(seccion.color) + ";}");
             }
         });
         (catalogos.tipos_evento || []).forEach((tipo) => {
@@ -93,6 +96,17 @@ class IngeriarConfiguracion {
             }
         });
         estilo.textContent = reglas.join("\n");
+    }
+
+    // E-50: color del texto sobre un fondo #rrggbb: blanco si llega a 4,5:1 (WCAG AA), si no,
+    // casi negro. Luminancia relativa de WCAG 2.
+    static textoSobre(fondo) {
+        const canal = (inicio) => {
+            const valor = parseInt(fondo.slice(inicio, inicio + 2), 16) / 255;
+            return valor <= 0.03928 ? valor / 12.92 : Math.pow((valor + 0.055) / 1.055, 2.4);
+        };
+        const luminancia = 0.2126 * canal(1) + 0.7152 * canal(3) + 0.0722 * canal(5);
+        return 1.05 / (luminancia + 0.05) >= 4.5 ? "#ffffff" : "#1d1d1b";
     }
 
     // ¿Algún apartado tiene cambios sin guardar? (para avisar al salir de Configuración)
@@ -477,15 +491,17 @@ class IngeriarConfiguracion {
                 const subir = document.createElement("button");
                 subir.type = "button";
                 subir.className = "boton boton-mini";
-                subir.textContent = "↑";
+                iconos.ponerEn(subir, "subir");
                 subir.title = idioma.texto("configuracion.subir", {nombre: nombre.textContent});
+                subir.setAttribute("aria-label", subir.title);
                 subir.disabled = indice === 0;
                 subir.onclick = () => mover(-1);
                 const bajar = document.createElement("button");
                 bajar.type = "button";
                 bajar.className = "boton boton-mini";
-                bajar.textContent = "↓";
+                iconos.ponerEn(bajar, "bajar");
                 bajar.title = idioma.texto("configuracion.bajar", {nombre: nombre.textContent});
+                bajar.setAttribute("aria-label", bajar.title);
                 bajar.disabled = indice === orden.length - 1;
                 bajar.onclick = () => mover(1);
                 fila.append(nombre, subir, bajar);

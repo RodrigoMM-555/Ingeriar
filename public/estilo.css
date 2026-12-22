@@ -244,9 +244,12 @@
     align-items:flex-start;
     gap:var(--espacio-1-5);
     padding:var(--espacio-2-5) var(--espacio-3);
-    border:1px solid rgba(0,0,0,0.08);
-    border-radius:var(--radio);
-    color:#252525;
+    /* E-50: ficha blanca con la franja de la sección (antes, fondo del color de la sección) */
+    border:1px solid var(--color_borde);
+    border-left:6px solid var(--color-seccion, var(--color_borde));
+    border-radius:var(--radio-campo);
+    background:var(--color_superficie);
+    color:var(--color_texto);
 }
 
 /* E-27: la ficha es un botón que abre la ventana de asistencia del evento */
@@ -258,7 +261,7 @@ button.pendiente-tutor{
 
 button.pendiente-tutor:hover{
     transform:scale(1.03);
-    filter:brightness(0.95);
+    background:color-mix(in srgb, var(--color-seccion, var(--color_borde)) 8%, var(--color_superficie));
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -268,15 +271,15 @@ button.pendiente-tutor:hover{
 }
 
 .etiqueta-pendiente{
-    padding:var(--espacio-0-5) var(--espacio-2);
+    padding:var(--espacio-0-5) var(--espacio-2-5);
     border-radius:var(--radio-pastilla);
     color:var(--color-sobre-color);
     font-size:var(--letra-s);
-    font-weight:600;
+    font-weight:800;
 }
 
 .etiqueta-confirmar{
-    background:#555;
+    background:#4b5563;
 }
 
 .etiqueta-circular{
@@ -346,24 +349,49 @@ button.pendiente-tutor:hover{
 
 .mini-calendario{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
     gap:var(--espacio-2-5);
 }
 
-.mini-calendario div{
-    display:flex;
-    flex-direction:column;
-    gap:var(--espacio-1);
-    padding:var(--espacio-3);
+/* E-50: fila de agenda (calendario del trimestre del tutor): fecha a la izquierda y el nombre
+   con una franja del color del tipo de evento (--color-evento, de las clases cal-evento-*) */
+.fila-agenda{
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr);
+    align-items:center;
+    gap:var(--espacio-3);
+    min-height:56px;
+    padding:var(--espacio-2) var(--espacio-3);
     border:1px solid var(--color_borde);
-    border-radius:var(--radio);
-    background:var(--color_fondo);
+    border-radius:var(--radio-tarjeta);
+    background:var(--color_superficie);
 }
 
-.mini-calendario span{
+.dia-agenda{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
     color:var(--color-texto-suave);
-    font-size:var(--letra-m);
-    text-align:left;
+    font-size:var(--letra-xs);
+    font-weight:700;
+    line-height:1.2;
+    text-transform:uppercase;
+}
+
+.dia-agenda b{
+    color:var(--color_texto);
+    font-size:var(--letra-4xl);
+    font-weight:900;
+}
+
+.nombre-agenda{
+    align-self:stretch;
+    display:flex;
+    align-items:center;
+    padding-left:var(--espacio-2-5);
+    border-left:5px solid var(--color-evento, var(--color_corporativo));
+    font-weight:800;
+    overflow-wrap:anywhere;
 }
 
 
@@ -1236,9 +1264,12 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
     flex-wrap: wrap;
     gap: var(--espacio-2-5);
     margin-bottom: var(--espacio-2-5);
-    background: var(--color_corporativo);
+    /* E-50: barra blanca, como una tarjeta (antes, del color del grupo) */
+    background: var(--color_superficie);
     padding: var(--espacio-2-5);
-    border-radius: var(--radio);
+    border: 1px solid var(--color_borde);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra);
 }
 
 
@@ -1458,6 +1489,16 @@ th.th-ordenable{
     cursor:pointer;
 }
 
+/* E-50: icono de ordenar al lado del nombre de la columna */
+.flecha-orden .icono{
+    display:inline-block;
+    width:14px;
+    height:14px;
+    margin-left:var(--espacio-1);
+    vertical-align:-2px;
+    opacity:.8;
+}
+
 /* E-27: con el teclado se llega a la cabecera. Va sobre el color del grupo: el azul del foco no
    se veía y la tabla recortaba el anillo, así que es blanco y por dentro de la celda. */
 th.th-ordenable:focus-visible{
@@ -1476,32 +1517,62 @@ table td{
     font-size:var(--letra-base);
 }
 
+/* E-50: las filas de una sección ya no se pintan enteras: llevan una franja de 6 px de su color
+   a la izquierda y el nombre en una pastilla. Los colores los pone configuracion.js a partir
+   del catálogo (--color-seccion y --color-texto-seccion); estos son los de por defecto. */
 .fila-seccion-colonia{
-    background:#ffe0b2;
+    --color-seccion:#ef6c00;
+    --color-texto-seccion:#1d1d1b;
 }
 
 .fila-seccion-manada{
-    background:#fff3a6;
+    --color-seccion:#f2b705;
+    --color-texto-seccion:#1d1d1b;
 }
 
 .fila-seccion-tropa{
-    background:#c7ddff;
+    --color-seccion:#1e63c6;
+    --color-texto-seccion:#ffffff;
 }
 
 .fila-seccion-posta{
-    background:#ffc7c7;
+    --color-seccion:#d32f2f;
+    --color-texto-seccion:#ffffff;
 }
 
 .fila-seccion-rutas{
-    background:#c9efc9;
+    --color-seccion:#2e7d32;
+    --color-texto-seccion:#ffffff;
+}
+
+table tbody tr[class^="fila-seccion-"]{
+    background:var(--color_superficie);
+}
+
+table tbody tr[class^="fila-seccion-"] > :first-child{
+    box-shadow:inset 6px 0 0 var(--color-seccion);
 }
 
 table tbody tr[class^="fila-seccion-"]:hover{
-    filter:brightness(0.96);
+    background:color-mix(in srgb, var(--color-seccion) 8%, var(--color_superficie));
 }
 
 .celda-seccion{
     font-weight:400;
+}
+
+/* Más específico que «table tbody tr td *» (peso 400) */
+.pastilla-seccion,
+table tbody tr td .pastilla-seccion{
+    display:inline-block;
+    padding:var(--espacio-0-5) var(--espacio-2-5);
+    border-radius:var(--radio-pastilla);
+    background:var(--color-seccion, var(--color_borde));
+    color:var(--color-texto-seccion, var(--color_texto));
+    font-size:var(--letra-s);
+    font-weight:800;
+    line-height:1.5;
+    white-space:nowrap;
 }
 
 .opcion-seccion input[type="checkbox"]{
@@ -1834,19 +1905,38 @@ table tbody tr td *{
 }
 
 
+/* E-50: blanco con borde oscuro de 2 px (antes, gris). El borde es una sombra por dentro
+   para que mida lo mismo que los demás botones. */
 .boton-cancelar{
-    background:#6c757d;
-
-    color:var(--color-sobre-color);
-}
-
-/* Abre la fila de detalle de un usuario (E-24) */
-.boton-detalle{
     background:var(--color_superficie);
 
     color:var(--color_texto);
 
-    border:1px solid var(--color_borde);
+    box-shadow:inset 0 0 0 2px var(--color_texto);
+}
+
+/* Abre la fila de detalle de un usuario (E-24) */
+.boton-detalle{
+    display:inline-flex;
+    align-items:center;
+    gap:var(--espacio-1);
+
+    background:var(--color_superficie);
+
+    color:var(--color_texto);
+
+    border:2px solid var(--color-borde-campo);
+}
+
+/* E-50: la flecha gira al abrir el detalle */
+.boton-detalle .icono{
+    width:16px;
+    height:16px;
+    transition:transform var(--duracion);
+}
+
+.boton-detalle[aria-expanded="true"] .icono{
+    transform:rotate(90deg);
 }
 
 
@@ -2032,40 +2122,37 @@ tr.fila-detalle td{
     box-shadow:var(--sombra-ventana);
 }
 
-/* E-50: la ventana lleva arriba la franja de la pañoleta, como la cabecera */
-.modal-dialogo::before{
-    content:"";
-    flex:none;
-    height:6px;
-    background:var(--franjas-panoleta, repeating-linear-gradient(90deg, #d32f2f 0 24px, #bbdefb 24px 48px));
-}
-
 .modal-asistencia .modal-dialogo{
     width:min(1100px,calc(100% - 32px));
 }
 
+/* E-50: la × va sobre el título rojo, en un círculo translúcido */
 .modal-cerrar{
     position:absolute;
-    top:16px;
+    top:12px;
     right:12px;
     display:grid;
     place-items:center;
     /* Por encima de la cabecera fija de la ventana (z-index 2) */
     z-index:3;
-    width:34px;
-    height:var(--altura-icono);
+    width:40px;
+    height:40px;
     border:0;
     border-radius:50%;
-    color:var(--color-texto-suave);
-    background:transparent;
-    font-size:var(--letra-7xl);
+    color:var(--color-sobre-color);
+    background:rgba(255,255,255,.15);
     line-height:1;
     cursor:pointer;
+    transition:background var(--duracion-rapida);
 }
 
 .modal-cerrar:hover{
-    color:var(--color_texto);
-    background:var(--color_fondo);
+    background:rgba(255,255,255,.3);
+}
+
+.modal-cerrar:focus-visible{
+    outline:3px solid var(--color-sobre-color);
+    outline-offset:-3px;
 }
 
 .modal-dialogo .formulario{
@@ -2076,18 +2163,39 @@ tr.fila-detalle td{
 }
 
 #contenedor-formulario{
+    /* E-50: el relleno va en una variable para que la cabecera (márgenes negativos) llegue
+       justo a los bordes también en el móvil */
+    --relleno-ventana:25px;
     flex:1 1 auto;
     min-height:0;
     overflow:auto;
-    padding:0 25px 25px;
+    padding:0 var(--relleno-ventana) var(--relleno-ventana);
 }
 
 body.modal-abierto{
     overflow:hidden;
 }
 
+/* E-50: el título va en una banda del color del grupo con la pañoleta debajo (como la
+   cabecera de la aplicación); lo demás de la cabecera fija (pestañas) queda en blanco. */
 #modal-formulario-titulo{
-    margin:0;
+    position:relative;
+    margin:0 calc(-1 * var(--relleno-ventana));
+    padding:var(--espacio-4) 64px calc(var(--espacio-4) + 6px) var(--relleno-ventana);
+    color:var(--color-sobre-color);
+    background:var(--color_corporativo);
+    font-size:var(--letra-4xl);
+    font-weight:900;
+}
+
+#modal-formulario-titulo::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:6px;
+    background:var(--franjas-panoleta, repeating-linear-gradient(90deg, #d32f2f 0 24px, #bbdefb 24px 48px));
 }
 
 /* E-27: todas las ventanas tienen la misma estructura. La ventana no se desplaza (así la ×
@@ -2099,12 +2207,17 @@ body.modal-abierto{
     z-index:2;
     display:grid;
     gap:var(--espacio-3);
-    margin:0 -25px var(--espacio-4);
-    /* A la derecha deja sitio a la × */
-    padding:25px 60px var(--espacio-3) 25px;
+    margin:0 calc(-1 * var(--relleno-ventana)) var(--espacio-4);
+    padding:0 var(--relleno-ventana) var(--espacio-3);
     color:var(--color_texto);
     background:var(--color_superficie);
     border-bottom:1px solid var(--color_borde);
+}
+
+/* Solo el título: sin la raya de abajo (ya está la pañoleta) */
+.modal-cabecera:not(:has(> :nth-child(2))){
+    padding-bottom:0;
+    border-bottom:0;
 }
 
 .modal-cabecera .pestanas-documentos{
@@ -2140,9 +2253,10 @@ body.modal-abierto{
 .campo label{
     font-size:var(--letra-base);
 
-    font-weight:600;
+    /* E-50 */
+    font-weight:800;
 
-    color:#444;
+    color:var(--color_texto);
 }
 
 /* E-40: asterisco tras la etiqueta de los campos obligatorios, sacado del atributo required
@@ -2176,7 +2290,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     display:flex;
     grid-column:1 / -1;
     flex-wrap:wrap;
-    gap:var(--espacio-2-5) var(--espacio-4);
+    gap:var(--espacio-2);
     padding:var(--espacio-3-5);
     border:1px solid var(--color_borde);
     border-radius:var(--radio);
@@ -2188,12 +2302,36 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     font-weight:600;
 }
 
-.opcion-seccion{
+/* E-50: cada sección convocada y cada cargo es una pastilla de 40 px que se marca entera */
+.opcion-seccion,
+.campo label.opcion-cargo{
     display:inline-flex;
     align-items:center;
-    gap:5px;
+    gap:var(--espacio-1-5);
+    min-height:40px;
     margin:0;
-    font-weight:400;
+    padding:0 var(--espacio-3-5);
+    border-radius:var(--radio-pastilla);
+    background:var(--color_fondo);
+    font-weight:700;
+    cursor:pointer;
+}
+
+.opcion-seccion:has(input:checked),
+.opcion-cargo:has(input:checked){
+    background:color-mix(in srgb, var(--color_corporativo) 12%, var(--color_superficie));
+    box-shadow:inset 0 0 0 2px var(--color-texto-corporativo);
+}
+
+.opcion-seccion:has(input:disabled){
+    opacity:.6;
+    cursor:default;
+}
+
+.opcion-seccion input,
+.opcion-cargo input{
+    margin:0;
+    accent-color:var(--color_corporativo);
 }
 
 
@@ -2249,13 +2387,14 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     text-transform:uppercase;
 }
 
+/* E-50: botón redondo de 40 px con borde de 2 px (calendario y asistencias del dashboard) */
 .boton-navegacion-calendario{
-    min-width:42px;
-    padding:var(--espacio-1-5) var(--espacio-3);
+    width:40px;
+    height:40px;
+    padding:0;
     color:var(--color-texto-corporativo);
     background:var(--color_superficie);
-    border:1px solid var(--color_borde);
-    font-size:var(--letra-6xl);
+    border:2px solid var(--color-borde-campo);
     line-height:1;
 }
 
@@ -2268,9 +2407,12 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 .cal-dia-semana{
     padding:var(--espacio-2-5);
     color:var(--color-texto-suave);
-    font-size:var(--letra-m);
-    font-weight:600;
+    /* E-50: en mayúsculas pequeñas y gruesas */
+    font-size:var(--letra-xs);
+    font-weight:800;
+    letter-spacing:.06em;
     text-align:center;
+    text-transform:uppercase;
 }
 
 /* E-23: una fila por semana con su propia rejilla de 7 columnas. Las casillas de los días
@@ -2286,13 +2428,18 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     min-height:110px;
 }
 
+/* E-50: casillas grises sin borde dentro de la tarjeta blanca del mes; las vacías no se ven */
 .cal-dia,
 .cal-dia-vacio{
     grid-row:1 / -1;
     padding:var(--espacio-2);
-    border:1px solid var(--color_borde);
+    border:1px solid transparent;
     border-radius:var(--radio);
-    background:var(--color_superficie);
+    background:var(--color_fondo);
+}
+
+.cal-dia-vacio{
+    background:transparent;
 }
 
 /* E-39: el día se vuelve a poder marcar (deshace la decisión de E-27). El marcado lleva
@@ -2318,7 +2465,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 .cal-numero{
     display:block;
     margin-bottom:var(--espacio-2);
-    font-weight:600;
+    font-weight:800;
 }
 
 
@@ -2332,6 +2479,8 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     background:var(--color_corporativo);
     font-family:inherit;
     font-size:var(--letra-s);
+    /* E-50 */
+    font-weight:700;
     text-align:left;
     text-overflow:ellipsis;
     white-space:nowrap;
@@ -2392,6 +2541,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     margin:0 var(--espacio-1);
     padding:0 var(--espacio-1-5);
     line-height:var(--alto-carril);
+    border-radius:var(--radio-s);
     background:var(--color-evento,var(--color_corporativo));
 }
 
@@ -2422,8 +2572,14 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     align-items:stretch;
 }
 
+/* E-50: el mes va en una tarjeta blanca, como el panel del día */
 .calendario-principal{
     min-width:0;
+    padding:var(--espacio-4) var(--espacio-5) var(--espacio-5);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio-tarjeta);
+    background:var(--color_superficie);
+    box-shadow:var(--sombra);
 }
 
 .detalle-calendario{
@@ -2455,15 +2611,17 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     color:var(--color-texto-suave);
 }
 
+/* E-50: cada evento del día en una fila redondeada con la franja de su tipo */
 .detalle-evento{
     display:flex;
     align-items:center;
     gap:var(--espacio-2-5);
     width:100%;
-    padding-top:var(--espacio-2-5);
-    border-top:1px solid var(--color_borde);
-    border-left:4px solid var(--color-evento,var(--color_corporativo));
-    padding-left:var(--espacio-2);
+    padding:var(--espacio-2) var(--espacio-2) var(--espacio-2) var(--espacio-3);
+    border:1px solid var(--color_borde);
+    border-left:5px solid var(--color-evento,var(--color_corporativo));
+    border-radius:var(--radio-campo);
+    font-weight:700;
 }
 
 .detalle-evento span{
@@ -2491,6 +2649,10 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     .cal-dia,
     .cal-dia-vacio{
         padding:var(--espacio-1);
+    }
+
+    .calendario-principal{
+        padding:var(--espacio-2);
     }
 
     .cal-evento{
@@ -3596,7 +3758,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 .lista-cargos{
     display:flex;
     flex-wrap:wrap;
-    gap:var(--espacio-1-5) var(--espacio-4-5);
+    gap:var(--espacio-2);
     margin:var(--espacio-1-5) 0;
 }
 
@@ -3857,13 +4019,21 @@ tr.fila-baja td{
     display:none;
 }
 
+/* E-50: flecha dibujada con dos bordes (antes, los caracteres ▸ ▾); gira al abrir */
 .separador-galeria::before{
-    content:"▸";
-    color:var(--color-texto-suave);
+    content:"";
+    flex:none;
+    width:7px;
+    height:7px;
+    margin:0 var(--espacio-1);
+    border-right:2px solid var(--color-texto-suave);
+    border-bottom:2px solid var(--color-texto-suave);
+    transform:rotate(-45deg);
+    transition:transform var(--duracion);
 }
 
 .grupo-galeria[open] > .separador-galeria::before{
-    content:"▾";
+    transform:rotate(45deg);
 }
 
 .separador-galeria::after{
@@ -4030,7 +4200,8 @@ tr.fila-baja td{
    se confunda con el fondo de la página. Con color-mix sobre la superficie funciona igual
    en modo claro y oscuro; las tarjetas, blancas, siguen destacando. */
 .columna-facturas{
-    --color-columna:var(--color_secundario);
+    /* E-50: gris fijo (--color_secundario lo elige el grupo y por defecto es negro) */
+    --color-columna:#6b7280;
     display:grid;
     /* Las filas se apilan arriba: con min-height y pocas filas, la rejilla las estiraba y los
        responsables se repartían por la columna y cambiaban de sitio al abrir uno. */
@@ -4039,9 +4210,9 @@ tr.fila-baja td{
     min-height:200px;
     padding:var(--espacio-3);
     border:1px solid var(--color_borde);
-    border-top:4px solid var(--color-columna);
-    border-radius:var(--radio);
-    background:color-mix(in srgb, var(--color-columna) 12%, var(--color_superficie));
+    border-top:6px solid var(--color-columna);
+    border-radius:var(--radio-tarjeta);
+    background:color-mix(in srgb, var(--color-columna) 9%, var(--color_superficie));
 }
 
 .columna-revisada{
@@ -4055,6 +4226,37 @@ tr.fila-baja td{
 .columna-facturas h3{
     margin:0 0 var(--espacio-1);
     font-size:var(--letra-xl);
+}
+
+/* E-50: «PENDIENTES (3)» con el número en pastilla y el importe a la derecha */
+.titulo-columna-facturas{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:var(--espacio-2);
+}
+
+.titulo-columna-facturas > span:first-child{
+    font-size:var(--letra-m);
+    font-weight:900;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+}
+
+.cuenta-columna{
+    min-width:24px;
+    padding:var(--espacio-0-5) var(--espacio-2);
+    border-radius:var(--radio-pastilla);
+    background:var(--color_superficie);
+    font-size:var(--letra-s);
+    font-weight:800;
+    text-align:center;
+}
+
+.importe-columna{
+    margin-left:auto;
+    font-size:var(--letra-base);
+    font-weight:800;
 }
 
 .columna-destino{
@@ -4085,13 +4287,21 @@ tr.fila-baja td{
     display:none;
 }
 
+/* E-50: flecha dibujada con dos bordes (antes, los caracteres ▸ ▾); gira al abrir */
 .separador-responsable::before{
-    content:"▸";
-    color:var(--color-texto-suave);
+    content:"";
+    flex:none;
+    width:7px;
+    height:7px;
+    margin:0 var(--espacio-1);
+    border-right:2px solid var(--color-texto-suave);
+    border-bottom:2px solid var(--color-texto-suave);
+    transform:rotate(-45deg);
+    transition:transform var(--duracion);
 }
 
 .grupo-responsable[open] > .separador-responsable::before{
-    content:"▾";
+    transform:rotate(45deg);
 }
 
 .separador-responsable::after{
@@ -4112,7 +4322,7 @@ tr.fila-baja td{
     gap:var(--espacio-2);
     padding:var(--espacio-2-5);
     border:1px solid var(--color_borde);
-    border-radius:var(--radio-m);
+    border-radius:var(--radio-campo);
     background:var(--color_superficie);
 }
 
@@ -4175,7 +4385,9 @@ tr.fila-baja td{
 }
 
 .importe-factura{
-    font-weight:600;
+    /* E-50 */
+    font-size:var(--letra-xl);
+    font-weight:900;
 }
 
 .acciones-estado{
@@ -4637,6 +4849,23 @@ tr.fila-baja td{
     color:var(--color_texto);
     background:var(--color_fondo);
     border:1px solid var(--color_borde);
+}
+
+/* E-50: botones mini con un icono (+ ✎ × del inventario, ↑ ↓ de Configuración) */
+.boton-mini:has(> .icono:only-child),
+.boton-quitar-movil{
+    display:inline-grid;
+    place-items:center;
+}
+
+.boton-mini .icono{
+    width:16px;
+    height:16px;
+}
+
+.separador-migas .icono{
+    width:14px;
+    height:14px;
 }
 
 .boton-mini-borrar{
@@ -5281,7 +5510,7 @@ tr.fila-baja td{
     }
 
     #contenedor-formulario{
-        padding:0 var(--espacio-4) var(--espacio-4);
+        --relleno-ventana:var(--espacio-4);
     }
 
     .acciones-formulario{
@@ -5441,6 +5670,17 @@ body.modo-movil main > section{
     padding:env(safe-area-inset-top) var(--espacio-2-5) 0;
     color:var(--color-sobre-color);
     background:linear-gradient(135deg, var(--color_corporativo), color-mix(in srgb, var(--color_corporativo), black 20%));
+}
+
+/* E-50: la pañoleta también bajo la barra del móvil, como en la cabecera del escritorio */
+.barra-movil::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:-6px;
+    height:6px;
+    background:var(--franjas-panoleta, repeating-linear-gradient(90deg, #d32f2f 0 24px, #bbdefb 24px 48px));
 }
 
 .izquierda-barra-movil{
@@ -5709,9 +5949,24 @@ html[data-modo-oscuro="true"] .pestana-movil.activa{
     min-height:88px;
     padding:var(--espacio-3);
     border:1px solid var(--color_borde);
+    /* E-50: franja de color a la izquierda, como las tarjetas del escritorio */
+    border-left:6px solid var(--color-tarjeta, var(--color_corporativo));
+    border-radius:var(--radio-campo);
     color:var(--color_texto);
     font:inherit;
     text-align:left;
+}
+
+.tarjeta-inicio-movil:nth-child(4n+1){
+    --color-tarjeta:#f2c94c;
+}
+
+.tarjeta-inicio-movil:nth-child(4n+2){
+    --color-tarjeta:#1d4ed8;
+}
+
+.tarjeta-inicio-movil:nth-child(4n+3){
+    --color-tarjeta:#15803d;
 }
 
 button.tarjeta-inicio-movil{
@@ -5720,12 +5975,15 @@ button.tarjeta-inicio-movil{
 
 .etiqueta-tarjeta-movil{
     color:var(--color-texto-suave);
-    font-size:var(--letra-s);
-    font-weight:600;
+    font-size:var(--letra-xs);
+    font-weight:800;
+    letter-spacing:.05em;
+    text-transform:uppercase;
 }
 
 .valor-tarjeta-movil{
     font-size:var(--letra-xl);
+    font-weight:900;
     overflow-wrap:anywhere;
 }
 
@@ -5796,33 +6054,35 @@ body.modo-movil .modal-asistencia .modal-dialogo{
 }
 
 /* Botones de opciones (Lista/Mes, secciones): uno marcado con aria-pressed */
+/* E-50: selector en pastilla: carril gris y la opción elegida en blanco con texto del grupo */
 .opciones-movil{
     display:grid;
     grid-auto-flow:column;
     grid-auto-columns:minmax(max-content,1fr);
     gap:var(--espacio-1);
     padding:var(--espacio-1);
-    border:1px solid var(--color_borde);
-    border-radius:var(--radio);
-    background:var(--color_superficie);
+    border:0;
+    border-radius:var(--radio-pastilla);
+    background:color-mix(in srgb, var(--color_texto) 10%, var(--color_superficie));
 }
 
 .opcion-movil{
     min-height:var(--altura-tactil-minima);
     padding:var(--espacio-1-5) var(--espacio-3);
     border:none;
-    border-radius:7px;
-    color:var(--color_texto);
+    border-radius:var(--radio-pastilla);
+    color:var(--color-texto-suave);
     background:transparent;
     font:inherit;
     font-size:var(--letra-base);
+    font-weight:800;
     cursor:pointer;
 }
 
 .opcion-movil[aria-pressed="true"]{
-    color:var(--color-sobre-color);
-    background:var(--color_corporativo);
-    font-weight:600;
+    color:var(--color-texto-corporativo);
+    background:var(--color_superficie);
+    box-shadow:0 1px 4px rgba(0,0,0,.15);
 }
 
 /* Botón de una sección: punto de su color y, elegido, fondo suave de su color con borde */
@@ -6223,13 +6483,14 @@ html[data-modo-oscuro="true"] .cifra-no strong{
     flex:none;
     justify-self:start;
     width:max-content;
-    padding:var(--espacio-0-5) var(--espacio-2);
-    border:1px solid var(--color-seccion);
+    padding:var(--espacio-0-5) var(--espacio-2-5);
+    border:0;
     border-radius:var(--radio-pastilla);
-    color:var(--color_texto);
-    background:color-mix(in srgb, var(--color-seccion) 22%, var(--color_superficie));
+    /* E-50: color sólido de la sección (movil.js da el color del texto) */
+    color:var(--color-texto-seccion, var(--color-sobre-color));
+    background:var(--color-seccion);
     font-size:var(--letra-s);
-    font-weight:600;
+    font-weight:800;
 }
 
 .cabecera-ficha-movil{

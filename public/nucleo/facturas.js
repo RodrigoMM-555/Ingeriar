@@ -149,13 +149,20 @@ class IngeriarFacturas {
         elemento.setAttribute("aria-label", ronda
             ? idioma.texto("facturas.con_ronda", {titulo: nombreColumna, ronda})
             : nombreColumna);
+        // E-50: nombre de la columna en mayúsculas, el número de facturas en una pastilla y el
+        // importe total debajo.
         const titulo = document.createElement("h3");
+        titulo.className = "titulo-columna-facturas";
         const total = facturas.reduce((suma, factura) => suma + Number(factura.precio), 0);
-        titulo.textContent = idioma.texto("facturas.titulo_columna", {
-            columna: nombreColumna,
-            n: facturas.length,
-            importe: this.formatearImporte(total)
-        });
+        const nombre = document.createElement("span");
+        nombre.textContent = nombreColumna;
+        const cuenta = document.createElement("span");
+        cuenta.className = "cuenta-columna";
+        cuenta.textContent = facturas.length;
+        const importe = document.createElement("span");
+        importe.className = "importe-columna";
+        importe.textContent = this.formatearImporte(total);
+        titulo.append(nombre, cuenta, importe);
         elemento.appendChild(titulo);
 
         // Arrastrar entre columnas: solo con permiso para cambiar estados.

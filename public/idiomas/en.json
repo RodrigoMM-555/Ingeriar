@@ -538,7 +538,6 @@
             "uno": "{n} invoice",
             "otros": "{n} invoices"
         },
-        "titulo_columna": "{columna} ({n}) · {importe}",
         "ninguna": "No invoices.",
         "ver_factura": "View the invoice {concepto}",
         "sin_imagen": "No image",

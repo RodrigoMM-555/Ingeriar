@@ -585,12 +585,26 @@ class IngeriarDashboard {
         zona.appendChild(titulo);
         const calendario = document.createElement("div");
         calendario.className = "mini-calendario";
+        // E-50: cada evento como una fila de agenda: el día en grande a la izquierda (con el
+        // día de la semana y el mes) y el nombre con una franja del color de su tipo.
         eventos.forEach((evento) => {
-            const dia = document.createElement("div");
-            dia.innerHTML = "<b></b><span></span>";
-            dia.querySelector("b").textContent = this.formatearFecha(evento.fecha);
-            dia.querySelector("span").textContent = evento.nombre;
-            calendario.appendChild(dia);
+            const fila = document.createElement("div");
+            fila.className = "fila-agenda " + this.utilidades.claseTipoEvento(evento.tipo);
+            const dia = document.createElement("time");
+            dia.className = "dia-agenda";
+            dia.dateTime = evento.fecha;
+            const semana = document.createElement("span");
+            semana.textContent = idioma.fecha(evento.fecha, {weekday: "short"});
+            const numero = document.createElement("b");
+            numero.textContent = idioma.fecha(evento.fecha, {day: "numeric"});
+            const mes = document.createElement("span");
+            mes.textContent = idioma.fecha(evento.fecha, {month: "short"});
+            dia.append(semana, numero, mes);
+            const nombre = document.createElement("strong");
+            nombre.className = "nombre-agenda";
+            nombre.textContent = evento.nombre;
+            fila.append(dia, nombre);
+            calendario.appendChild(fila);
         });
         if (!eventos.length) {
             calendario.textContent = idioma.texto("dashboard.sin_eventos_trimestre");

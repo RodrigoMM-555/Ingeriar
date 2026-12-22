@@ -326,9 +326,9 @@ class IngeriarInventario {
             const acciones = document.createElement("span");
             acciones.className = "acciones-ubicacion";
             acciones.append(
-                this.boton("+", "boton-mini", () => this.formularioUbicacion(null, ubicacion.id), idioma.texto("inventario.anadir_dentro", {nombre: ubicacion.nombre})),
-                this.boton("✎", "boton-mini", () => this.formularioUbicacion(ubicacion, ubicacion.padre), idioma.texto("inventario.renombrar_mover", {nombre: ubicacion.nombre})),
-                this.boton("×", "boton-mini boton-mini-borrar", () => this.borrarUbicacion(ubicacion), idioma.texto("inventario.borrar_nombre", {nombre: ubicacion.nombre}))
+                this.botonIcono("anadir", "boton-mini", () => this.formularioUbicacion(null, ubicacion.id), idioma.texto("inventario.anadir_dentro", {nombre: ubicacion.nombre})),
+                this.botonIcono("editar", "boton-mini", () => this.formularioUbicacion(ubicacion, ubicacion.padre), idioma.texto("inventario.renombrar_mover", {nombre: ubicacion.nombre})),
+                this.botonIcono("cerrar", "boton-mini boton-mini-borrar", () => this.borrarUbicacion(ubicacion), idioma.texto("inventario.borrar_nombre", {nombre: ubicacion.nombre}))
             );
             cabecera.appendChild(acciones);
             // Soltar sobre la caja de origen (o dentro de la caja que se arrastra) no hace
@@ -639,9 +639,9 @@ class IngeriarInventario {
             const acciones = document.createElement("span");
             acciones.className = "acciones-ubicacion";
             acciones.append(
-                this.boton("+", "boton-mini", () => this.formularioUbicacion(null, ubicacion.id), idioma.texto("inventario.anadir_dentro", {nombre: ubicacion.nombre})),
-                this.boton("✎", "boton-mini", () => this.formularioUbicacion(ubicacion, ubicacion.padre), idioma.texto("inventario.renombrar_mover", {nombre: ubicacion.nombre})),
-                this.boton("×", "boton-mini boton-mini-borrar", () => this.borrarUbicacion(ubicacion), idioma.texto("inventario.borrar_nombre", {nombre: ubicacion.nombre}))
+                this.botonIcono("anadir", "boton-mini", () => this.formularioUbicacion(null, ubicacion.id), idioma.texto("inventario.anadir_dentro", {nombre: ubicacion.nombre})),
+                this.botonIcono("editar", "boton-mini", () => this.formularioUbicacion(ubicacion, ubicacion.padre), idioma.texto("inventario.renombrar_mover", {nombre: ubicacion.nombre})),
+                this.botonIcono("cerrar", "boton-mini boton-mini-borrar", () => this.borrarUbicacion(ubicacion), idioma.texto("inventario.borrar_nombre", {nombre: ubicacion.nombre}))
             );
             fila.append(nombre, acciones);
             elemento.appendChild(fila);
@@ -803,7 +803,7 @@ class IngeriarInventario {
             numero.step = 1;
             numero.value = cantidad;
             numero.setAttribute("aria-label", idioma.texto("inventario.cantidad"));
-            fila.append(selector, numero, this.boton("×", "boton-mini boton-mini-borrar", () => fila.remove(), idioma.texto("inventario.quitar_ubicacion")));
+            fila.append(selector, numero, this.botonIcono("cerrar", "boton-mini boton-mini-borrar", () => fila.remove(), idioma.texto("inventario.quitar_ubicacion")));
             filas.appendChild(fila);
         };
         (material?.existencias || []).forEach((existencia) => anadirFila(existencia.ubicacion, existencia.cantidad));
@@ -1147,7 +1147,7 @@ class IngeriarInventario {
         const etiqueta = document.createElement("label");
         etiqueta.className = "etiqueta-necesarios";
         etiqueta.append(idioma.texto("inventario.necesarios") + " ", this.campoNumero(valor, idioma.texto("inventario.necesarios_de", {nombre}), alCambiar));
-        fila.append(texto, etiqueta, this.boton("×", "boton-mini boton-mini-borrar", () => {
+        fila.append(texto, etiqueta, this.botonIcono("cerrar", "boton-mini boton-mini-borrar", () => {
             alQuitar();
             this.cambiosSinGuardar = true;
             this.render();
@@ -1332,6 +1332,11 @@ class IngeriarInventario {
     }
 
     // ---------- Piezas de interfaz ----------
+
+    // E-50: botón de un solo icono (nucleo/iconos.js); la etiqueta es su nombre accesible.
+    botonIcono(icono, clase, accion, etiqueta) {
+        return iconos.ponerEn(this.boton("", clase, accion, etiqueta), icono);
+    }
 
     boton(texto, clase, accion, etiqueta) {
         const boton = document.createElement("button");

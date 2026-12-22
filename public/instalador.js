@@ -37,6 +37,14 @@ function boton(texto, clase, accion) {
     return crear("button", {type: "button", className: "boton " + clase, textContent: texto, onclick: accion});
 }
 
+// E-50: botón × (icono de nucleo/iconos.js) para quitar una fila; antes no tenía nombre accesible.
+function botonQuitar(etiqueta, accion) {
+    const quitar = iconos.ponerEn(boton("", "boton-mini boton-mini-borrar", accion), "cerrar");
+    quitar.setAttribute("aria-label", etiqueta);
+    quitar.title = etiqueta;
+    return quitar;
+}
+
 function peticion(accion, opciones = {}) {
     return fetch("api/instalar.php?accion=" + accion, opciones).then((respuesta) =>
         respuesta.json().then((datos) => {
@@ -323,7 +331,7 @@ function filaColumna(tabla, columna, posicion) {
             columna.sin_signo = v;
         }, idioma.texto("instalador.sin_signo"))
         : "");
-    celda(boton("×", "boton-mini boton-mini-borrar", () => {
+    celda(botonQuitar(idioma.texto("instalador.quitar_columna"), () => {
         tabla.columnas.splice(posicion, 1);
         tabla.clave_primaria = tabla.clave_primaria.filter((c) => c !== columna.nombre);
         pintar();
@@ -360,7 +368,7 @@ function filaForanea(tabla, foranea, posicion) {
         selector(ACCIONES_FK, foranea.al_actualizar, (v) => {
             foranea.al_actualizar = v;
         }, idioma.texto("instalador.al_actualizar")),
-        boton("×", "boton-mini boton-mini-borrar", () => {
+        botonQuitar(idioma.texto("instalador.quitar_foranea"), () => {
             tabla.foraneas.splice(posicion, 1);
             pintar();
         }));

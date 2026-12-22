@@ -538,7 +538,6 @@
             "uno": "{n} factura",
             "otros": "{n} facturas"
         },
-        "titulo_columna": "{columna} ({n}) · {importe}",
         "ninguna": "Ninguna factura.",
         "ver_factura": "Ver la factura {concepto}",
         "sin_imagen": "Sin imagen",
@@ -1217,6 +1216,8 @@
         "imagen": "Imagen y vídeo"
     },
     "instalador": {
+        "quitar_columna": "Quitar la columna",
+        "quitar_foranea": "Quitar la clave foránea",
         "titulo": "Instalador de Ingeriar",
         "comprobando": "Comprobando el estado de la instalación…",
         "pasos_aria": "Pasos de la instalación",

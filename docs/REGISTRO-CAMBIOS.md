@@ -15,6 +15,54 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-50 parte 2 · Pantallas
+- Rama / commit: `feat/E-50-pantallas`.
+- Qué se ha hecho:
+  - Tablas: barra de filtros blanca; filas blancas con una franja de 6 px del color de la sección y el nombre en una
+    pastilla de su color (decisión del usuario; antes, la fila entera teñida); icono de ordenar; botón «Datos» con
+    una flecha que gira.
+  - Dashboard: fichas de pendientes del tutor blancas con la franja de la sección; calendario del trimestre como
+    agenda (día grande y franja del color del tipo); flechas redondas.
+  - Calendario: el mes en una tarjeta blanca, casillas grises sin borde, días de la semana en mayúsculas, eventos con
+    esquinas de 6 px y panel del día en filas con la franja del tipo.
+  - Facturas: columnas con franja de 6 px y fondo suave de su estado, nombre en mayúsculas, número en pastilla e
+    importe a la derecha; importe de cada factura en peso 900.
+  - Ventanas: título en una banda del color del grupo con la pañoleta debajo y la × en un círculo translúcido;
+    etiquetas en peso 800; cargos y secciones convocadas en pastillas; «Cancelar» blanco con borde oscuro (decisiones
+    del usuario).
+  - Móvil: pañoleta bajo la barra, tarjetas del inicio con franja de color, selector «Mes / Próximos» en pastilla y
+    etiquetas de sección de color sólido.
+  - Iconos en lugar de ↕, ▸ ▾ (también los desplegables de facturas y galería, ahora con CSS), ↑ ↓ de Configuración,
+    + ✎ × del inventario, × del inventario del móvil y del instalador, y › de las migas de la galería.
+- Archivos creados o modificados:
+  - `public/estilo.css`.
+  - `public/nucleo/`: `iconos.js` (ordenar, subir, bajar, añadir, editar), `tabla.js` (pastilla, icono de orden, botón
+    «Datos»), `configuracion.js` (variables de sección y `textoSobre()`, ↑ ↓), `dashboard.js` (agenda del tutor),
+    `calendario.js` y `asistencia-evento.js` (pastilla de sección), `facturas.js` (título de columna), `galeria.js`
+    (migas), `inventario.js` (`botonIcono()`).
+  - `public/movil/movil.js` (etiqueta de sección) y `public/movil/inventario.js` (×).
+  - `public/instalador.js` y `public/instalador.html`: botón × con icono y nombre accesible (antes no tenía).
+  - `server/api/superapi.php`: el calendario del trimestre envía también el tipo de cada evento.
+  - Idiomas: `instalador.quitar_columna` y `instalador.quitar_foranea` (solo en `es.json`, como el resto del
+    instalador); se quita `facturas.titulo_columna`, que ya no se usa (en los tres idiomas).
+  - Versiones en los HTML y en `public/sw.js`; documentación en `noteas.md`, `docs/PLAN-PRUEBAS.md` (MAN-163 a
+    MAN-166) y `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - El color de la sección pasa a variables (`--color-seccion`, `--color-texto-seccion`) en lugar de un fondo: la misma
+    clase sirve para la franja de la fila, la pastilla y las fichas del tutor. El color del texto de la pastilla se
+    calcula con la luminancia de WCAG: blanco si llega a 4,5:1, si no, casi negro (Manada y Colonia).
+  - La franja de la fila es un `box-shadow` por dentro de la primera celda: con `border-collapse:separate` un borde
+    en la fila no se dibuja.
+  - El borde de «Cancelar» es un `box-shadow` por dentro: así mide lo mismo que los otros botones.
+  - Las columnas de facturas «Pendientes» usaban `--color_secundario`, que es negro si el grupo no elige otro; ahora,
+    gris fijo.
+  - La exportación no cambia: el calendario tiene sus propios estilos y las tablas exportan el texto de las celdas.
+- Requisitos que cubre (RF/RNF): RNF-06 y RNF-02; módulo de Desarrollo de interfaces.
+- Cómo probarlo (pasos): MAN-163 a MAN-166. Auditoría de las 72 vistas: 8 avisos de contraste menos (las fichas
+  pastel del tutor) y ninguno nuevo; `pruebas.php` 300 de 300.
+- Impacto en la memoria (apartados que habría que revisar): diseño de la interfaz y capturas de las pantallas.
+- Pendiente o problemas: parte 3 (animaciones con «reducir movimiento»).
+
 ## 2026-12-22 · E-50 parte 1 · Base visual «Ahora + Scout»
 - Rama / commit: `feat/E-50-base-visual`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

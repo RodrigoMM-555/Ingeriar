@@ -209,6 +209,7 @@ class IngeriarAsistenciaEvento {
                     const celda = fila.insertCell();
                     celda.textContent = valor;
                     if (indice === 2) {
+                        IngeriarTablaComun.pastillaSeccion(celda, valor);
                         // Al ordenar, las secciones van en el orden del catálogo.
                         celda.dataset.orden = IngeriarTablaComun.ordenSeccion(educando.seccion);
                     }
