@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-50 · Pendientes del tutor como filas de agenda
-- Rama / commit: `feat/E-50-pendientes-tutor`, pendiente de fusionar.
+- Rama / commit: `feat/E-50-pendientes-tutor`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho: los «Pendientes de este mes» del dashboard del tutor eran una tarjeta por evento con el título sin
   negrita, un «· responde antes…» con un punto suelto y una ficha blanca por educando con una pastilla gris. Ahora
   son filas de agenda, como el «Calendario del trimestre» de debajo:
@@ -43,7 +43,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: `pruebas.php` no se ha repetido (en el servidor solo se añade un campo a la respuesta).
 
 ## 2026-12-22 · E-54 · Los tutores no exportan
-- Rama / commit: `feat/E-54-exportar-sin-tutores`, pendiente de fusionar.
+- Rama / commit: `feat/E-54-exportar-sin-tutores`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho: permiso nuevo `informes.exportar` para el administrador, el monitor y comité. El tutor no lo tiene,
   así que no ve los controles de exportar en ninguna pantalla (dashboard, calendario, asistencia de un evento,
   facturas, inventario y tablas). El permiso se puede cambiar en Configuración → «Cargos y permisos».

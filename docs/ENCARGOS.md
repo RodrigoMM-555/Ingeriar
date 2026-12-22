@@ -1319,7 +1319,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - En la misma rama: al estirar una ventana más allá del principio se veía dos veces la cabecera. Ahora la ventana no
   rebota y el fondo que asoma es rojo liso. Los botones de un icono (documentación, descargar, ver, subir, revisar)
   pasan a tener el aspecto de los botones mini del inventario: redondos, de 36 px y con fondo gris.
-- Estado: fusionado en `main` el 2026-12-22 (las tres partes, los ajustes y los arreglos). Pendientes del tutor como filas de agenda: rama `feat/E-50-pendientes-tutor`, pendiente de fusionar.
+- Estado: fusionado en `main` el 2026-12-22 (las tres partes, los ajustes y los arreglos). Pendientes del tutor como filas de agenda: rama `feat/E-50-pendientes-tutor`, fusionada en `main` el 2026-12-22.
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
@@ -1417,7 +1417,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Las tablas genéricas siguen pidiendo además `configuracion.gestionar` (solo el administrador), como antes.
 - Pruebas: EXP-01 y EXP-02 (automáticas); COM-03 y COM-04 cambian (comité tiene un permiso más que el tutor);
   MAN-175 y MAN-176.
-- Estado: hecho en la rama `feat/E-54-exportar-sin-tutores`, pendiente de fusionar.
+- Estado: fusionado (rama `feat/E-54-exportar-sin-tutores`, fusionada en `main` el 2026-12-22).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
