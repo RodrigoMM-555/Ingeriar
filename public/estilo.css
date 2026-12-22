@@ -80,6 +80,12 @@
     /* Texto secundario (antes --texto-suave-movil, solo del móvil): en modo oscuro se aclara, porque
        --color_secundario lo elige el grupo y puede no leerse sobre fondo oscuro. */
     --color-texto-suave: var(--color_secundario);
+    /* E-27: colores usados como texto sobre la superficie. En modo claro son los de siempre; en
+       modo oscuro se aclaran, porque los oscuros no se leen (el granate daba un contraste de 1,5). */
+    --color-texto-corporativo: var(--color_corporativo);
+    --color-texto-peligro: var(--color-peligro);
+    --color-texto-exito: var(--color-exito);
+    --color-texto-info: var(--color-info);
 
     /* Duraciones de las transiciones */
     --duracion-rapida: .15s;
@@ -132,7 +138,7 @@
 
 .factura-dashboard small{
     grid-column:1 / -1;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .importe-factura-dashboard{
@@ -142,7 +148,7 @@
 
 .resto-facturas{
     margin:var(--espacio-0-5) 0 0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
 }
 
@@ -201,7 +207,7 @@
 }
 
 .fecha-evento-pendiente{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
 }
 
@@ -280,18 +286,18 @@ button.pendiente-tutor:hover{
 }
 
 .dashboard-info-tarjeta strong{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
 }
 
 .dashboard-info-tarjeta b{
-    color:var(--color_corporativo);
+    color:var(--color-texto-corporativo);
     font-size:var(--letra-4xl);
 }
 
 .dashboard-info-tarjeta span{
     overflow-wrap:anywhere;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-s);
 }
 
@@ -318,7 +324,7 @@ button.pendiente-tutor:hover{
 }
 
 .mini-calendario span{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
     text-align:left;
 }
@@ -570,7 +576,7 @@ header div{
 }
 
 .error-login{
-    color:var(--color_peligro);
+    color:var(--color-texto-peligro);
 }
 
 .panel-asistencias{
@@ -634,7 +640,7 @@ header div{
     height: 25px;
 
     background-color: var(--color_fondo);
-    color: var(--color_corporativo);
+    color: var(--color-texto-corporativo);
     font-size: var(--letra-base);
     font-weight: bold;
 
@@ -867,7 +873,7 @@ section h2{
 }
 
 .campo-lista-simple small{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-s);
 }
 
@@ -929,7 +935,7 @@ section h2{
     padding:0 var(--espacio-3);
     border:0;
     background:none;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-s);
     font-weight:600;
 }
@@ -1033,7 +1039,7 @@ a.boton{
 
 .ayuda-catalogo{
     margin:var(--espacio-2-5) 0 0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
 }
 
@@ -1079,8 +1085,14 @@ html[data-modo-oscuro="true"]{
     /* E-27: el anillo de foco necesita contraste con el fondo oscuro */
     --color-foco:#93c5fd;
     /* E-49: --color_secundario lo puede cambiar el grupo y, si es oscuro, no se lee en modo
-       oscuro (pasa también en escritorio, anotado en el E-25). Hoy solo lo usa el móvil. */
+       oscuro. E-27: configuracion.js lo fija en línea en <html> (negro si no se elige), así que
+       este bloque no lo puede cambiar: todos los textos secundarios usan --color-texto-suave. */
     --color-texto-suave:#cbd5e1;
+    /* E-27: el color del grupo, mezclado con blanco, se lee sobre el fondo oscuro (5,4 con el granate) */
+    --color-texto-corporativo:color-mix(in srgb,var(--color_corporativo),white 55%);
+    --color-texto-peligro:#f87171;
+    --color-texto-exito:#4ade80;
+    --color-texto-info:#93c5fd;
     color-scheme:dark;
 }
 
@@ -1301,7 +1313,7 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
 
 .nombre-vista-previa{
     margin:var(--espacio-1) 0 var(--espacio-3);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-base);
 }
 
@@ -1544,7 +1556,7 @@ table tbody tr td *{
 }
 
 .dato-evento-etiqueta{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-s);
     font-weight:600;
     text-transform:uppercase;
@@ -1612,7 +1624,7 @@ table tbody tr td *{
 
 .documento-enlace{
     overflow:hidden;
-    color:var(--color_corporativo);
+    color:var(--color-texto-corporativo);
     font-weight:400;
     text-decoration:underline;
     text-overflow:ellipsis;
@@ -1796,7 +1808,7 @@ th.columna-acciones{
 /* E-24: edad junto a la fecha de nacimiento, más pequeña y atenuada */
 .edad-educando{
     font-size:0.85em;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     white-space:nowrap;
 }
 
@@ -1817,7 +1829,7 @@ tr.fila-detalle td{
     grid-row:1;
     font-size:var(--letra-s);
     font-weight:600;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .datos-detalle dd{
@@ -1832,7 +1844,7 @@ tr.fila-detalle td{
     margin:0 0 var(--espacio-1-5);
     font-size:var(--letra-s);
     font-weight:600;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .detalle-relacionados p{
@@ -1857,7 +1869,7 @@ tr.fila-detalle td{
 
 .lista-relacionados dd{
     margin:0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 /* E-32: en educandos, email y teléfono de cada familia en dos columnas más. */
@@ -1927,7 +1939,7 @@ tr.fila-detalle td{
     height:var(--altura-icono);
     border:0;
     border-radius:50%;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     background:transparent;
     font-size:var(--letra-7xl);
     line-height:1;
@@ -2026,14 +2038,14 @@ body.modal-abierto{
 .campo > label:has(> :is(input, select, textarea):required) > .texto-etiqueta::after,
 fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     content:" *" / "";
-    color:var(--color-peligro);
+    color:var(--color-texto-peligro);
 }
 
 .aviso-obligatorios{
     grid-column:1 / -1;
     margin:0 0 var(--espacio-3-5);
     font-size:var(--letra-m);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .titulo-configuracion{
@@ -2096,7 +2108,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
     text-align:center;
 
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 
     background:white;
 
@@ -2123,7 +2135,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 .boton-navegacion-calendario{
     min-width:42px;
     padding:var(--espacio-1-5) var(--espacio-3);
-    color:var(--color_corporativo);
+    color:var(--color-texto-corporativo);
     background:var(--color_superficie);
     border:1px solid var(--color_borde);
     font-size:var(--letra-6xl);
@@ -2138,7 +2150,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .cal-dia-semana{
     padding:var(--espacio-2-5);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
     font-weight:600;
     text-align:center;
@@ -2226,22 +2238,22 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .cal-evento-excursion,
 .detalle-evento.cal-evento-excursion{
-    --color-evento: #059669;
+    --color-evento: #047857;
 }
 
 .cal-evento-campamento,
 .detalle-evento.cal-evento-campamento{
-    --color-evento: var(--color-aviso-oscuro);
+    --color-evento: #b45309;
 }
 
 .cal-evento-taller,
 .detalle-evento.cal-evento-taller{
-    --color-evento: #0891b2;
+    --color-evento: #0e7490;
 }
 
 .cal-evento-convivencia,
 .detalle-evento.cal-evento-convivencia{
-    --color-evento: #65a30d;
+    --color-evento: #4d7c0f;
 }
 
 .cal-evento-actividad,
@@ -2323,7 +2335,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .detalle-calendario-vacio{
     margin:0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .detalle-evento{
@@ -2419,7 +2431,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .tabla-asistencia-evento .estado-asistencia-pendiente{
     font-style:italic;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 /* E-21: celda de un documento del evento (circular o autorización de ausencia), la misma en la
@@ -2431,18 +2443,18 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .celda-documento-evento .circular-falta{
     font-weight:600;
-    color:var(--color-peligro);
+    color:var(--color-texto-peligro);
 }
 
 /* E-22 (parte 2): estados de la revisión */
 .celda-documento-evento .circular-pendiente{
     font-style:italic;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .celda-documento-evento .circular-revisado{
     font-weight:600;
-    color:var(--color_exito);
+    color:var(--color-texto-exito);
 }
 
 .celda-documento-evento .circular-corregir{
@@ -2480,7 +2492,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .aviso-descarga{
     font-size:var(--letra-m);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 
@@ -2502,7 +2514,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .cabecera-dashboard p{
     margin:0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 
@@ -2538,7 +2550,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .tabla-grafica-agrupada thead th{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-s);
     font-weight:600;
     white-space:normal;
@@ -2589,7 +2601,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .ayuda-grafica{
     margin:0 0 var(--espacio-2);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
 }
 
@@ -2654,7 +2666,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .resumen-tramos .tramo-vacio{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .tramo-seccion-sabado h5{
@@ -2793,7 +2805,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 /* E-38: fichas sin educando, debajo de la ronda con la que se borran */
 .fichas-sin-educando{
     padding-left:26px;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-base);
 }
 
@@ -2822,7 +2834,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .version-politica{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-base);
 }
 
@@ -2877,7 +2889,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .enlace-politica{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
     text-align:center;
 }
@@ -2969,7 +2981,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 /* E-41: bloque del álbum en Configuración */
 .estado-album{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 /* ==================== CAMBIO DE CONTRASEÑA (E-52) ==================== */
@@ -3002,7 +3014,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 /* Longitud mínima, debajo de los tres campos (en la pantalla y en «Mis preferencias») */
 .ayuda-contrasena{
     margin:0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
 }
 
@@ -3040,7 +3052,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     flex-wrap:wrap;
     gap:var(--espacio-1) var(--espacio-4);
     margin-bottom:var(--espacio-3);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
 }
 
@@ -3071,7 +3083,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .detalle-inscripcion{
     margin:var(--espacio-0-5) 0 0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-s);
 }
 
@@ -3153,16 +3165,16 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .celda-permiso.permiso-si{
-    color:var(--color_exito);
+    color:var(--color-texto-exito);
 }
 
 .celda-permiso.permiso-no{
-    color:var(--color_peligro);
+    color:var(--color-texto-peligro);
 }
 
 .celda-permiso.permiso-sin-datos{
     font-weight:400;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .boton-icono{
@@ -3198,11 +3210,11 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .icono-documentacion{
-    color:var(--color-info);
+    color:var(--color-texto-info);
 }
 
 .icono-correcto{
-    color:var(--color_exito);
+    color:var(--color-texto-exito);
 }
 
 .icono-corregir{
@@ -3260,7 +3272,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .estado-falta,
 .estado-corregir{
-    color:var(--color_peligro);
+    color:var(--color-texto-peligro);
 }
 
 .estado-pendiente{
@@ -3268,7 +3280,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .estado-revisado{
-    color:var(--color_exito);
+    color:var(--color-texto-exito);
 }
 
 /* Botón que abre el selector de archivos: el input queda oculto pero accesible */
@@ -3302,7 +3314,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 .subtitulo-plantillas{
     margin:var(--espacio-4) 0 0;
     padding-bottom:var(--espacio-1-5);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-base);
     text-transform:uppercase;
     letter-spacing:0.04em;
@@ -3419,7 +3431,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .tabla-roles th[scope="row"] small{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-family:monospace;
     font-size:var(--letra-s);
 }
@@ -3500,7 +3512,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 /* Educandos dados de baja (E-06) */
 tr.fila-baja td{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-style:italic;
 }
 
@@ -3617,7 +3629,7 @@ tr.fila-baja td{
 }
 
 .carpeta-galeria span:last-child{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-base);
 }
 
@@ -3662,7 +3674,7 @@ tr.fila-baja td{
     overflow:hidden;
     border:1px solid var(--color_borde);
     border-radius:var(--radio-m);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     background:var(--color_fondo);
     font:inherit;
     font-size:var(--letra-m);
@@ -3723,7 +3735,7 @@ tr.fila-baja td{
 
 .separador-galeria::before{
     content:"▸";
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .grupo-galeria[open] > .separador-galeria::before{
@@ -3738,7 +3750,7 @@ tr.fila-baja td{
 
 .separador-galeria small{
     order:1;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-weight:400;
     white-space:nowrap;
 }
@@ -3781,7 +3793,7 @@ tr.fila-baja td{
 }
 
 .campos-galeria small{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 /* Los campos que no tocan según el destino (ronda anterior, evento o carpeta) se ocultan */
@@ -3951,7 +3963,7 @@ tr.fila-baja td{
 
 .separador-responsable::before{
     content:"▸";
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .grupo-responsable[open] > .separador-responsable::before{
@@ -3966,7 +3978,7 @@ tr.fila-baja td{
 
 .separador-responsable small{
     order:1;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-weight:400;
     white-space:nowrap;
 }
@@ -4010,7 +4022,7 @@ tr.fila-baja td{
     height:72px;
     overflow:hidden;
     border-radius:var(--radio-s);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     background:var(--color_fondo);
     font-size:var(--letra-xs);
     text-align:center;
@@ -4035,7 +4047,7 @@ tr.fila-baja td{
 }
 
 .datos-factura small{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .importe-factura{
@@ -4073,7 +4085,7 @@ tr.fila-baja td{
    (40 px de relleno) y el botón se estiraba hasta su altura. */
 .aviso-factura{
     margin:0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .detalle-factura dl{
@@ -4084,7 +4096,7 @@ tr.fila-baja td{
 }
 
 .detalle-factura dt{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .detalle-factura dd{
@@ -4195,7 +4207,7 @@ tr.fila-baja td{
 
 .caja-vacia{
     margin:0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-s);
     font-style:italic;
 }
@@ -4297,7 +4309,7 @@ tr.fila-baja td{
 .nombre-necesidad small,
 .fila-comprar small,
 .lista-tomas small{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-weight:400;
 }
 
@@ -4347,7 +4359,7 @@ tr.fila-baja td{
 }
 
 .casilla-recogida.marcada .texto-casilla{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     text-decoration:line-through;
 }
 
@@ -4419,7 +4431,7 @@ tr.fila-baja td{
 .ayuda-inventario,
 .nota-material{
     margin:0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
 }
 
@@ -4504,7 +4516,7 @@ tr.fila-baja td{
 }
 
 .boton-mini-borrar{
-    color:var(--color_peligro);
+    color:var(--color-texto-peligro);
 }
 
 .tabla-inventario{
@@ -4560,7 +4572,7 @@ tr.fila-baja td{
 }
 
 .tarjeta-lista small{
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
 }
 
 .acciones-lista{
@@ -4637,12 +4649,12 @@ tr.fila-baja td{
 
 .resumen-linea{
     margin:0;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-m);
 }
 
 .aviso-stock{
-    color:var(--color_peligro);
+    color:var(--color-texto-peligro);
 }
 
 @media (max-width:900px){
@@ -4677,7 +4689,7 @@ tr.fila-baja td{
 .lista-dependencias .nota-dependencias{
     margin-top:var(--espacio-1-5);
     list-style:none;
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     font-size:var(--letra-base);
 }
 
@@ -4694,7 +4706,7 @@ tr.fila-baja td{
 .pasos-instalador li{
     padding:var(--espacio-1-5) var(--espacio-3);
     border-radius:var(--radio-pastilla);
-    color:var(--color_secundario);
+    color:var(--color-texto-suave);
     background:var(--color_superficie);
     border:1px solid var(--color_borde);
     counter-increment:paso;
@@ -4923,7 +4935,7 @@ tr.fila-baja td{
 
 /* Lugar del evento en el móvil: abre el mapa */
 .enlace-mapa-movil{
-    color:var(--color_corporativo);
+    color:var(--color-texto-corporativo);
     text-decoration:underline;
     text-underline-offset:2px;
 }
