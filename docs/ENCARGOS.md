@@ -1106,7 +1106,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - los educandos de baja van en un desplegable cerrado al final de la lista, como en la web;
   - la Agenda empieza en «Mes», y la lista pasa a ser la segunda opción con el nombre «Próximos». Esto cambia la decisión
     anterior de empezar en lista. La lista se mantiene para ver lo que viene aunque caiga en el mes siguiente.
-- Estado: hecho (rama `feat/E-48-movil-capas`, sin fusionar). Falta la prueba en un móvil real (MAN-105 a MAN-114).
+- Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-48-movil-capas`). Falta la prueba en un móvil real (MAN-105 a
+  MAN-114).
 
 ## E-49 · Escala de diseño común en `estilo.css`
 - Requisitos: RNF-05 (mantenimiento) y RNF-06. Pedido por el usuario el 2026-12-22. Prepara el rework visual (E-50): un
