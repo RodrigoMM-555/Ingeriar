@@ -86,6 +86,9 @@
     --color-texto-peligro: var(--color-peligro);
     --color-texto-exito: var(--color-exito);
     --color-texto-info: var(--color-info);
+    /* E-27: borde de los campos de texto y desplegables. --color_borde (el de las cajas) no llega
+       al 3:1 que necesita el contorno de un control para verse; este sí, sobre blanco y sobre el fondo. */
+    --color-borde-campo: #848b96;
 
     /* Duraciones de las transiciones */
     --duracion-rapida: .15s;
@@ -571,7 +574,7 @@ header div{
 
 .formulario-login input{
     padding:var(--espacio-2-5);
-    border:1px solid var(--color_borde);
+    border:1px solid var(--color-borde-campo);
     border-radius:var(--radio-s);
 }
 
@@ -1093,6 +1096,7 @@ html[data-modo-oscuro="true"]{
     --color-texto-peligro:#f87171;
     --color-texto-exito:#4ade80;
     --color-texto-info:#93c5fd;
+    --color-borde-campo:#8b95a5;
     color-scheme:dark;
 }
 
@@ -1123,7 +1127,7 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
 .formulario-login input{
     font-family:inherit;
     color:var(--color_texto);
-    border:1px solid var(--color_borde);
+    border:1px solid var(--color-borde-campo);
     border-radius:7px;
     background:var(--color_superficie);
     font-size:var(--letra-base);
@@ -1145,15 +1149,11 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
 .formulario select:focus,
 .formulario textarea:focus,
 .formulario-login input:focus{
-    border-color:var(--color_corporativo);
+    /* E-27: el anillo usa el color del foco, como el resto de controles. El granate, con el
+       halo al 20 %, casi no se veía y en modo oscuro nada (contraste 1,5). */
+    border-color:var(--color-foco);
     outline:none;
-    box-shadow:
-        0 0 0 3px
-        color-mix(
-            in srgb,
-            var(--color_corporativo),
-            transparent 80%
-        );
+    box-shadow:0 0 0 2px var(--color-foco);
 }
 
 .vista-tabla .cabecera-tabla,
@@ -1200,7 +1200,7 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
 .buscador-tabla{
     min-width:220px;
     padding:9px var(--espacio-3);
-    border:1px solid var(--color_borde);
+    border:1px solid var(--color-borde-campo);
     border-radius:7px;
     background:var(--color_superficie);
     color:var(--color_texto);
@@ -1211,14 +1211,8 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
 
 
 .buscador-tabla:focus{
-    border-color:var(--color_corporativo);
-    box-shadow:
-        0 0 0 3px
-        color-mix(
-            in srgb,
-            var(--color_corporativo),
-            transparent 80%
-        );
+    border-color:var(--color-foco);
+    box-shadow:0 0 0 2px var(--color-foco);
 }
 
 .cabecera-tabla{
@@ -1400,6 +1394,13 @@ table th{
    IngeriarTablaComun.hacerOrdenable, en las tablas generales y en la vista de asistencia) */
 th.th-ordenable{
     cursor:pointer;
+}
+
+/* E-27: con el teclado se llega a la cabecera. Va sobre el color del grupo: el azul del foco no
+   se veía y la tabla recortaba el anillo, así que es blanco y por dentro de la celda. */
+th.th-ordenable:focus-visible{
+    outline:2px solid var(--color-sobre-color);
+    outline-offset:-4px;
 }
 
 
@@ -1762,7 +1763,11 @@ button:not(:disabled),
 summary,
 select:not(:disabled),
 label:has(> input[type="checkbox"]:not(:disabled)),
-label:has(> input[type="radio"]:not(:disabled)){
+label:has(> input[type="radio"]:not(:disabled)),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="file"]:not(:disabled),
+input[type="color"]:not(:disabled){
     cursor:pointer;
 }
 
@@ -4010,7 +4015,7 @@ tr.fila-baja td{
 }
 
 .abrir-factura:focus-visible{
-    outline:3px solid var(--color_corporativo);
+    outline:3px solid var(--color-foco);
     outline-offset:2px;
 }
 
@@ -6027,7 +6032,7 @@ html[data-modo-oscuro="true"] .cifra-no strong{
     min-height:var(--altura-tactil);
     margin-bottom:var(--espacio-3);
     padding:var(--espacio-2) var(--espacio-3);
-    border:1px solid var(--color_borde);
+    border:1px solid var(--color-borde-campo);
     border-radius:var(--radio);
     color:var(--color_texto);
     background:var(--color_superficie);
@@ -6530,7 +6535,7 @@ html[data-modo-oscuro="true"] .permisos-movil .permiso-no{
     min-width:0;
     min-height:var(--altura-tactil);
     padding:var(--espacio-2) var(--espacio-2-5);
-    border:1px solid var(--color_borde);
+    border:1px solid var(--color-borde-campo);
     border-radius:var(--radio);
     color:var(--color_texto);
     background:var(--color_superficie);
