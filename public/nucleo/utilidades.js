@@ -239,8 +239,11 @@ class IngeriarUtilidades {
 
     // E-19: fetch solo falla sin respuesta (sin conexión o servidor caído): en lugar del mensaje
     // del navegador («Failed to fetch»), uno propio.
-    pedir(url, opciones) {
-        return fetch(url, opciones).catch(() => {
+    // E-36: con el idioma de la página, para que el servidor conteste en el mismo.
+    pedir(url, opciones = {}) {
+        const cabeceras = new Headers(opciones.headers || {});
+        cabeceras.set("X-Ingeriar-Idioma", idioma.codigo);
+        return fetch(url, {...opciones, headers: cabeceras}).catch(() => {
             const error = new Error(idioma.texto("pwa.sin_conexion_peticion"));
             error.sinConexion = true;
             throw error;

@@ -137,6 +137,8 @@ class IngeriarConfiguracion {
             titulo.textContent = idioma.texto("configuracion.titulo");
             seccion.appendChild(titulo);
             seccion.appendChild(this.crearApartadoPreferencias(configuracion));
+            // E-36 (parte 2): el idioma de la cuenta, también para los tutores.
+            seccion.appendChild(this.crearApartadoIdioma(configuracion));
             // E-19: qué avisos recibe y las notificaciones de este dispositivo.
             if (this.avisos) {
                 seccion.appendChild(this.avisos.crearApartadoPreferencias(this));
@@ -149,7 +151,7 @@ class IngeriarConfiguracion {
             // [apartado, [[campo, tipo], …]]: los textos son configuracion.apartado_<apartado>
             // y configuracion.campo_<campo> en el fichero de idioma.
             const apartados = [
-                ["identidad", [["nombre_grupo", "text"], ["logo_archivo", "file"]]],
+                ["identidad", [["nombre_grupo", "text"], ["logo_archivo", "file"], ["idioma", "select"]]],
                 ["apariencia", [
                     ["color", "color"], ["color_secundario", "color"],
                     ["modo_oscuro", "checkbox"], ["colores_panoleta", "colores"]
@@ -287,6 +289,68 @@ class IngeriarConfiguracion {
         return caja;
     }
 
+    // E-36 (parte 2): idioma de la propia cuenta. La primera opción es «el del grupo» (sin
+    // elegir ninguno). Se guarda en el servidor, así vale en todos los dispositivos, y la página
+    // se vuelve a cargar con los textos nuevos sin cerrar la sesión.
+    crearApartadoIdioma(configuracion) {
+        const caja = this.crearCaja(idioma.texto("configuracion.apartado_idioma"));
+        const disponibles = configuracion.idiomas_disponibles || {};
+        const grupo = configuracion.idioma || "es";
+        const explicacion = document.createElement("p");
+        explicacion.textContent = idioma.texto("configuracion.idioma_explicacion");
+        const campo = document.createElement("div");
+        campo.className = "campo";
+        const etiqueta = document.createElement("label");
+        etiqueta.htmlFor = "preferencias-idioma";
+        etiqueta.textContent = idioma.texto("configuracion.campo_idioma_usuario");
+        const selector = document.createElement("select");
+        selector.id = "preferencias-idioma";
+        const opciones = [["", idioma.texto("configuracion.idioma_del_grupo", {
+            idioma: disponibles[grupo] || grupo
+        })], ...Object.entries(disponibles)];
+        opciones.forEach(([valor, nombre]) => {
+            const opcion = document.createElement("option");
+            opcion.value = valor;
+            opcion.textContent = nombre;
+            selector.appendChild(opcion);
+        });
+        const elegido = typeof usuarioActual !== "undefined" ? usuarioActual?.idioma : null;
+        selector.value = elegido && elegido in disponibles ? elegido : "";
+        campo.append(etiqueta, selector);
+        caja.append(explicacion, campo);
+        caja.appendChild(this.utilidades.crearAccionesGuardar(caja, () => {
+            const nuevo = selector.value || null;
+            return this.utilidades.enviarJson("api/cuenta.php?accion=guardar_idioma", {idioma: nuevo})
+                .then(() => {
+                    idioma.recordar(nuevo);
+                    // Sin esto, el aviso de cambios sin guardar pararía la recarga.
+                    delete caja.dataset.cambios;
+                    IngeriarConfiguracion.abrirAlCargar();
+                    window.location.reload();
+                });
+        }));
+        return caja;
+    }
+
+    // Tras cambiar el idioma, la página se recarga y vuelve a Configuración (codigo.js).
+    static abrirAlCargar() {
+        try {
+            sessionStorage.setItem("ingeriar-abrir", "configuracion");
+        } catch {
+            // Sin almacenamiento: se abre el inicio, como al entrar.
+        }
+    }
+
+    static debeAbrirse() {
+        try {
+            const abrir = sessionStorage.getItem("ingeriar-abrir") === "configuracion";
+            sessionStorage.removeItem("ingeriar-abrir");
+            return abrir;
+        } catch {
+            return false;
+        }
+    }
+
     crearCaja(texto) {
         const caja = document.createElement("div");
         caja.className = "caja-configuracion vista-superficie";
@@ -321,10 +385,13 @@ class IngeriarConfiguracion {
             }
             if (tipo === "select") {
                 entrada = document.createElement("select");
+                // E-36: el idioma del grupo, entre los ficheros que hay.
                 const opciones = clave === "formato_nombre"
                     ? ["nombre_apellidos", "apellidos_nombre"]
                         .map((valor) => [valor, idioma.texto("configuracion." + valor)])
-                    : [];
+                    : clave === "idioma"
+                        ? Object.entries(configuracion.idiomas_disponibles || {})
+                        : [];
                 opciones.forEach(([valor, textoOpcion]) => {
                     const opcion = document.createElement("option");
                     opcion.value = valor;

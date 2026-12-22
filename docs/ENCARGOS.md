@@ -866,6 +866,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     queda añadir el idioma a ese apartado.)
   - La elección se guarda en la cuenta del usuario (columna nueva en `usuarios`, con su migración). Cada usuario cambia solo
     la suya: el servidor toma el usuario de la sesión, nunca de la petición.
+    (2026-12-22, decisión del usuario: en una tabla aparte, `usuarios_preferencias`, en lugar de una columna en `usuarios`.)
   - El administrador elige además el idioma por defecto del grupo, para quien no haya elegido ninguno. La pantalla de
     acceso usa el último idioma usado en ese navegador o, si no hay, el del grupo.
 - Regla desde la parte 1: ningún encargo añade textos escritos en el código; van a `es.json`. Al cerrarla se propone añadir esta
@@ -881,7 +882,29 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   salen en el idioma elegido; un tutor entra en Configuración, ve solo «Mis preferencias» y recibe un 403 si intenta
   guardar la configuración del grupo; una prueba comprueba que los tres ficheros tienen las mismas claves y variables; las vistas
   no se descolocan con los textos más largos, tampoco en móvil (E-25).
-- Estado: parte 1 hecha (rama `feat/E-36-idiomas-parte1`, actualizado el 2026-12-16); parte 2 pendiente.
+- Glosario aprobado por el usuario (2026-12-22):
+
+  | Castellano | Valenciano | Inglés |
+  |---|---|---|
+  | educando | educand | youth member |
+  | ronda | ronda | scout year |
+  | sección | secció | section |
+  | circular | circular | consent letter |
+  | tutor | tutor/a | parent or guardian |
+  | monitor/scouter | monitor/scouter | leader |
+  | autorización de ausencia | autorització d'absència | absence authorisation |
+  | tesorería | tresoreria | treasurer |
+
+- Decisiones de la parte 2 (2026-12-22):
+  - La política de privacidad se redacta y se publica en el idioma por defecto del grupo: es un texto legal con versión, y
+    todos aceptan el mismo.
+  - El instalador sigue en castellano, también `errores.instalador.*` y `errores.modelo.*`, que no están en `va.json` ni en
+    `en.json` (se usa el castellano al faltar la clave).
+  - La lista de idiomas sale de los ficheros que hay en `public/idiomas/`. El inglés se pide en clase y el usuario lo quitará al
+    poner la aplicación en marcha: basta con borrar `en.json`; quien lo tuviera elegido pasa al idioma del grupo.
+  - Los avisos push salen en el idioma de cada usuario.
+- Estado: parte 1 hecha (rama `feat/E-36-idiomas-parte1`, 2026-12-16); parte 2 hecha (rama `feat/E-36-idiomas-parte2`,
+  2026-12-22), pendiente de revisión y fusión.
 
 ## E-37 · Política de privacidad y su aceptación
 - Requisitos: RNF-03, RF-01, RF-04, RF-07. Pedido por el usuario el 2026-12-14. Apartados de la memoria afectados: 2.6 (RNF-03) y

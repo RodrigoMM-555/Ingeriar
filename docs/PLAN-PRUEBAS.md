@@ -289,6 +289,15 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | PSH-04 | Un dispositivo suscrito con otra cuenta pasa a la nueva; anular solo quita la del propio usuario | RNF-03 | Superada | 2026-12-22 |
 | PSH-05 | Rutas push sin sesión → 401; suscribir por GET → 405; anular un dispositivo que no es suyo no falla ni lo borra | RNF-03 | Superada | 2026-12-22 |
 | PSH-06 | Con la librería y las claves en el servidor, suscribirse por la API guarda la suscripción y una mala → 400; sin ellas → 503 | RF-03 | Superada | 2026-12-22 |
+| PSH-07 | Cada aviso push sale en el idioma de su usuario | RF-03, RNF-06 | Superada | 2026-12-22 |
+| IDI-01 | `es.json` es JSON válido y tiene el código regional | RNF-06 | Superada | 2026-12-16 |
+| IDI-02 | Toda clave de texto usada en el código existe en `es.json` | RNF-06 | Superada | 2026-12-16 |
+| IDI-03 | `texto()` en el servidor devuelve el texto o, si falta, la propia clave | RNF-06 | Superada | 2026-12-16 |
+| IDI-04 | `va.json` y `en.json` tienen las mismas claves, variables y plurales que `es.json` (el instalador va aparte) | RNF-06 | Superada | 2026-12-22 |
+| IDI-05 | El usuario elige su idioma: los errores del servidor salen en él; uno que no existe → 400; `null` vuelve al del grupo | RNF-06, RF-07 | Superada | 2026-12-22 |
+| IDI-06 | Sin sesión vale la cabecera `X-Ingeriar-Idioma` si ese idioma existe (`../es` no); `api/idiomas.php` es pública y solo GET | RNF-03, RNF-06 | Superada | 2026-12-22 |
+| IDI-07 | Cada usuario cambia solo su idioma: un id en la petición no sirve para cambiar el de otro | RNF-03 | Superada | 2026-12-22 |
+| IDI-08 | Idioma del grupo: el tutor → 403; uno que no existe → 400; con `va`, quien no ha elegido lo recibe y la política se redacta en él | RF-07, RNF-03 | Superada | 2026-12-22 |
 
 Resultado: 259 de 259 superadas el 2026-12-22 con AVI-01 a AVI-08 (aplicación instalable y avisos, E-19), contra una base de
 pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-avisos.sql` aplicada dos veces. La primera
@@ -296,6 +305,15 @@ ejecución dio 258 de 259: AVI-05 encontró que `mb_strlen()` no existe sin `mbs
 se cambió por `iconv_strlen()`. El *service worker*, la cola sin conexión, el aviso de conexión, compartir, el mapa y la
 pantalla de avisos se probaron además en Chromium sin interfaz por el protocolo de depuración, apagando el servidor
 para simular la falta de conexión.
+
+Resultado: 271 de 271 superadas el 2026-12-22 con IDI-04 a IDI-08 y PSH-07 (idiomas, E-36 parte 2), contra una base de
+pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-idioma-usuarios.sql` aplicada dos veces. IDI-05
+falló la primera vez por la propia prueba (`?? 'x'` con un valor `null`). Al terminar no queda ninguna fila en
+`usuarios_preferencias` y `config.php` vuelve al castellano. Instalador: 8 de 8 (INI-05 con la tabla nueva en
+`modelo.json`). Credenciales y dependencias: 8 de 8. Además se probó en Chromium sin interfaz, por el protocolo de
+depuración, en 1280 y 390 px: cambio a valenciano y a inglés desde Configuración (escritorio y móvil), errores del servidor
+en el idioma elegido, pantalla de acceso en el último idioma usado y ninguna vista desbordada (dashboard, calendario,
+galería, facturas, inventario, educandos y las pantallas del móvil).
 
 Resultado: 265 de 265 superadas el 2026-12-22 con PSH-01 a PSH-06 (avisos push, E-53), con la migración
 `2026-12-avisos-push.sql` aplicada dos veces y el servidor de pruebas con claves VAPID de usar y tirar. El envío real a
@@ -591,3 +609,8 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-132 | Cualquiera | Android instalada, con el servidor preparado para push (`docs/DEPENDENCIAS.md` §2.10): «Mis preferencias» → «Activar notificaciones en este dispositivo»; **cerrar la aplicación** (quitarla de las recientes); en el ordenador, `php server/push/enviar-avisos.php --probar=<su correo>` | «Mis preferencias» dice que llegan también con la aplicación cerrada; el script escribe «Dispositivo N: ok»; en el móvil sale la notificación de prueba con la pañoleta; al pulsarla se abre la aplicación | RF-03, RNF-06 | Pendiente | |
 | MAN-133 | Tutor y monitor | Tutor con las notificaciones activadas y la aplicación cerrada; el monitor marca una circular suya «a corregir»; esperar al cron (o ejecutar `enviar-avisos.php` sin `--probar`) | Llega una sola notificación que nombra el documento y no al educando; al volver a ejecutar el script no llega otra | RF-03, RNF-03 | Pendiente | |
 | MAN-134 | Cualquiera | Con las notificaciones activadas en el móvil, «Salir»; ejecutar `enviar-avisos.php --probar=<su correo>` | El script dice que ese usuario no tiene ningún dispositivo suscrito; en el móvil no llega nada | RNF-03 | Pendiente | |
+| MAN-135 | Tutor | Configuración → «Idioma» → Valencià → Guardar | La aplicación se recarga en valenciano y vuelve a Configuración; al entrar desde otro navegador o desde el móvil también sale en valenciano | RNF-06 | Pendiente | |
+| MAN-136 | Cualquiera | Con el valenciano elegido, «Salir» | La pantalla de acceso sigue en valenciano; con una contraseña mal, el error sale en valenciano | RNF-06 | Pendiente | |
+| MAN-137 | Administrador | Configuración → identidad del grupo → «Idioma por defecto» → Valencià; un usuario sin idioma elegido entra en un navegador nuevo | Ve la pantalla de acceso y la aplicación en valenciano; la política de privacidad se redacta en valenciano | RF-07, RNF-06 | Pendiente | |
+| MAN-138 | Cualquiera | Móvil (E-25): Más → Configuración → idioma inglés; recorrer Inicio, Agenda, Educandos y Más | Todo sale en inglés y nada se sale de la pantalla con los textos más largos | RNF-06, RNF-02 | Pendiente | |
+| MAN-139 | Revisor | Leer `va.json` y `en.json`, sobre todo los términos scouts del glosario de E-36 | Los textos son correctos y usan el glosario aprobado | RNF-06 | Pendiente | |

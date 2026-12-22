@@ -334,7 +334,7 @@ class Avisos
             }
             $avisos[] = $this->aviso('factura_pagada', 'factura_pagada:' . $fila['id'], [
                 'concepto' => $concepto,
-                'importe' => number_format((float) $fila['precio'], 2, ',', '.') . ' €',
+                'importe' => importeTexto((float) $fila['precio']),
             ], null, null, 'facturas');
         }
         return $avisos;

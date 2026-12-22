@@ -521,7 +521,8 @@ function listaDependencias(dependencias) {
 // ---------- Inicio ----------
 
 // Primero los textos (si el fichero no carga, se ven las claves) y después el estado.
-idioma.cargar().catch(() => {}).then(() => peticion("estado")).then((estado) => {
+// E-36: el instalador no se traduce: siempre en castellano.
+idioma.cargar("es").catch(() => {}).then(() => peticion("estado")).then((estado) => {
     instalador.estado = estado;
     instalador.semillas = estado.semillas.map((semilla) => semilla.codigo);
     const texto = document.querySelector("#estado-instalador");

@@ -41,25 +41,34 @@ class PoliticaPrivacidad
     public static function datosQueFaltan(array $configuracion): array
     {
         $nombre = trim((string) ($configuracion['nombre_grupo'] ?? ''));
-        $datos = ['nombre_grupo' => $nombre === texto('configuracion.nombre_grupo') ? '' : $nombre]
+        $datos = ['nombre_grupo' => $nombre === textoCastellano('configuracion.nombre_grupo') ? '' : $nombre]
             + self::datos($configuracion);
         return array_keys(array_filter($datos, fn(string $valor): bool => $valor === ''));
     }
 
     // Texto del borrador: [['titulo' => …, 'texto' => …], …]. En el texto, cada línea es un
     // párrafo y las que empiezan por «- » son elementos de una lista.
+    // E-36: siempre en el idioma del grupo, sea cual sea el de quien la revisa: lo publicado es
+    // un solo texto, el que acepta cada persona. Si el grupo cambia de idioma, el borrador
+    // cambia y hay que volver a publicarla.
     public static function borrador(array $configuracion): array
     {
-        $anos = max(1, (int) ($configuracion['plazo_conservacion_anos'] ?? 5));
-        $variables = self::datos($configuracion) + [
-            'nombre_grupo' => trim((string) ($configuracion['nombre_grupo'] ?? '')),
-            'plazo' => texto('privacidad.anos', ['n' => $anos]),
-            'plazo_registro' => texto('privacidad.anos', ['n' => ANOS_REGISTRO_ACCESOS]),
-        ];
-        return array_map(fn(string $apartado): array => [
-            'titulo' => texto("privacidad.politica.{$apartado}.titulo", $variables),
-            'texto' => texto("privacidad.politica.{$apartado}.texto", $variables),
-        ], self::APARTADOS);
+        $anterior = $GLOBALS['ingeriarIdiomaFijado'] ?? null;
+        establecerIdioma(idiomaGrupo());
+        try {
+            $anos = max(1, (int) ($configuracion['plazo_conservacion_anos'] ?? 5));
+            $variables = self::datos($configuracion) + [
+                'nombre_grupo' => trim((string) ($configuracion['nombre_grupo'] ?? '')),
+                'plazo' => texto('privacidad.anos', ['n' => $anos]),
+                'plazo_registro' => texto('privacidad.anos', ['n' => ANOS_REGISTRO_ACCESOS]),
+            ];
+            return array_map(fn(string $apartado): array => [
+                'titulo' => texto("privacidad.politica.{$apartado}.titulo", $variables),
+                'texto' => texto("privacidad.politica.{$apartado}.texto", $variables),
+            ], self::APARTADOS);
+        } finally {
+            establecerIdioma($anterior);
+        }
     }
 
     // Identifica un borrador: al publicar se comprueba que es el mismo que se ha revisado.

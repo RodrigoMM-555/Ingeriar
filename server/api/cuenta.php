@@ -8,11 +8,13 @@
 //   push_estado         GET   si el servidor envía avisos push y su clave pública VAPID (E-53)
 //   push_suscribir      POST  suscripción del navegador: {endpoint, keys: {p256dh, auth}}
 //   push_anular         POST  {endpoint}: este dispositivo deja de recibirlos
+//   idioma              GET   idioma elegido (null = el del grupo), el del grupo y los que hay (E-36)
+//   guardar_idioma      POST  {idioma: "va"} o {idioma: null} para volver al del grupo
 //
 // El usuario sale siempre de la sesión, nunca de la petición: nadie cambia la contraseña de
 // otro por aquí (eso es la tabla de usuarios, con usuarios.gestionar). Estas rutas se pueden
 // usar con la contraseña provisional y con la política de privacidad sin aceptar, salvo las
-// de los avisos.
+// de los avisos. El idioma también: así se puede leer la política en el propio idioma.
 
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/comun.php';
@@ -116,6 +118,32 @@ try {
                 responder(['error' => texto($error)], 400);
             }
             responder(['ok' => true]);
+
+        // E-36: idioma de la cuenta. Solo el propio: el id sale de la sesión.
+        case 'idioma':
+            responder([
+                'idioma' => $usuario['idioma'] ?? null,
+                'grupo' => idiomaGrupo(),
+                'disponibles' => idiomasDisponibles(),
+            ]);
+
+        case 'guardar_idioma':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
+            }
+            $datos = json_decode((string) file_get_contents('php://input'), true);
+            $elegido = is_array($datos) ? ($datos['idioma'] ?? null) : null;
+            if ($elegido !== null && !idiomaValido($elegido)) {
+                responder(['error' => texto('errores.cuenta.idioma_no_valido')], 400);
+            }
+            $guardar = $db->prepare(
+                'INSERT INTO usuarios_preferencias (id_usuario, idioma) VALUES (?, ?)
+                 ON DUPLICATE KEY UPDATE idioma = ?'
+            );
+            $guardar->execute([(int) $usuario['id'], $elegido, $elegido]);
+            // La respuesta ya sale en el idioma nuevo.
+            $_SESSION['usuario']['idioma'] = $elegido;
+            responder(['ok' => true, 'idioma' => $elegido]);
 
         default:
             responder(['error' => texto('errores.comun.accion_no_valida')], 400);

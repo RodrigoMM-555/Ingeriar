@@ -1159,50 +1159,6 @@
             ]
         },
         {
-            "nombre": "usuarios_contrasena",
-            "columnas": [
-                {
-                    "nombre": "id_usuario",
-                    "tipo": "INT",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": true,
-                    "defecto": null
-                },
-                {
-                    "nombre": "provisional",
-                    "tipo": "BOOLEAN",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": false
-                },
-                {
-                    "nombre": "cambiada_en",
-                    "tipo": "DATETIME",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": "CURRENT_TIMESTAMP"
-                }
-            ],
-            "clave_primaria": [
-                "id_usuario"
-            ],
-            "unicos": [],
-            "indices": [],
-            "foraneas": [
-                {
-                    "columna": "id_usuario",
-                    "tabla": "usuarios",
-                    "referencia": "id",
-                    "al_borrar": "CASCADE",
-                    "al_actualizar": "CASCADE",
-                    "nombre": null
-                }
-            ]
-        },
-        {
             "nombre": "politicas_privacidad",
             "columnas": [
                 {
@@ -1750,6 +1706,96 @@
             "foraneas": []
         },
         {
+            "nombre": "usuarios_avisos",
+            "columnas": [
+                {
+                    "nombre": "id_usuario",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "tipo",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 40
+                },
+                {
+                    "nombre": "activo",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": true
+                }
+            ],
+            "clave_primaria": [
+                "id_usuario",
+                "tipo"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_usuario",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
+            "nombre": "usuarios_contrasena",
+            "columnas": [
+                {
+                    "nombre": "id_usuario",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "provisional",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": false
+                },
+                {
+                    "nombre": "cambiada_en",
+                    "tipo": "DATETIME",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "CURRENT_TIMESTAMP"
+                }
+            ],
+            "clave_primaria": [
+                "id_usuario"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_usuario",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
             "nombre": "usuarios_educandos",
             "columnas": [
                 {
@@ -1866,7 +1912,7 @@
             ]
         },
         {
-            "nombre": "usuarios_avisos",
+            "nombre": "avisos_enviados",
             "columnas": [
                 {
                     "nombre": "id_usuario",
@@ -1877,26 +1923,26 @@
                     "defecto": null
                 },
                 {
-                    "nombre": "tipo",
+                    "nombre": "id_aviso",
                     "tipo": "VARCHAR",
                     "nulo": false,
                     "auto": false,
                     "sin_signo": false,
                     "defecto": null,
-                    "longitud": 40
+                    "longitud": 150
                 },
                 {
-                    "nombre": "activo",
-                    "tipo": "BOOLEAN",
+                    "nombre": "enviado_en",
+                    "tipo": "DATETIME",
                     "nulo": false,
                     "auto": false,
                     "sin_signo": false,
-                    "defecto": true
+                    "defecto": "CURRENT_TIMESTAMP"
                 }
             ],
             "clave_primaria": [
                 "id_usuario",
-                "tipo"
+                "id_aviso"
             ],
             "unicos": [],
             "indices": [],
@@ -1996,7 +2042,7 @@
             ]
         },
         {
-            "nombre": "avisos_enviados",
+            "nombre": "usuarios_preferencias",
             "columnas": [
                 {
                     "nombre": "id_usuario",
@@ -2007,26 +2053,17 @@
                     "defecto": null
                 },
                 {
-                    "nombre": "id_aviso",
+                    "nombre": "idioma",
                     "tipo": "VARCHAR",
-                    "nulo": false,
+                    "nulo": true,
                     "auto": false,
                     "sin_signo": false,
                     "defecto": null,
-                    "longitud": 150
-                },
-                {
-                    "nombre": "enviado_en",
-                    "tipo": "DATETIME",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": "CURRENT_TIMESTAMP"
+                    "longitud": 10
                 }
             ],
             "clave_primaria": [
-                "id_usuario",
-                "id_aviso"
+                "id_usuario"
             ],
             "unicos": [],
             "indices": [],

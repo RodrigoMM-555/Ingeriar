@@ -22,6 +22,9 @@ require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../instalacion/ModeloDatos.php';
 require_once __DIR__ . '/../instalacion/Dependencias.php';
 
+// E-36: el instalador no se traduce (decisión del usuario): siempre en castellano.
+establecerIdioma('es');
+
 // El nombre de cada semilla está en el fichero de idioma: instalador.semilla_<código> (E-36).
 const SEMILLAS = [
     'catalogos' => ['archivo' => 'catalogos.sql', 'tabla' => 'categorias_factura'],

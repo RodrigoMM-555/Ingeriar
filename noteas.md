@@ -148,6 +148,7 @@ Ingeriar/
 │   ├── contrasena.html, .js      Cambio obligatorio de la contraseña provisional (E-52)
 │   ├── instalador.html, instalador.js   Instalador en cuatro pasos (E-11)
 │   ├── codigo.js                 Arranque: crea los objetos de cada vista y el menú
+│   ├── idiomas/                  es.json, va.json, en.json (E-36): un fichero por idioma; los idiomas son los ficheros que hay
 │   ├── sw.js                     Service worker de la aplicación instalable y de los avisos push (E-19, E-53)
 │   ├── estilo.css                Todos los estilos, por secciones
 │   ├── api/*.php                 Puntos de entrada: require de server/api/<mismo>.php
@@ -436,6 +437,7 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | `usuarios_avisos` | E-19: tipos de aviso que el usuario ha desactivado (`id_usuario`, `tipo`, `activo`). Sin fila = activado. Los avisos no se guardan: los calcula `Avisos.php` en el momento. |
 | `suscripciones_push` | E-53: dispositivos suscritos a los avisos push: `id_usuario`, `endpoint` (URL del servicio de push), `huella` (SHA-256 del *endpoint*, única: un dispositivo es de una sola cuenta), claves `p256dh` y `auth`, `creada_en`. Se borra al desactivar las notificaciones, al salir, al borrar la cuenta (CASCADE) o cuando el servicio la da por caducada. |
 | `avisos_enviados` | E-53: ids de aviso ya enviados por push a cada usuario (PK `id_usuario`, `id_aviso`), para no repetirlos. Se borran los de más de 90 días. |
+| `usuarios_preferencias` | E-36: `idioma` elegido por el usuario (NULL o sin fila = el del grupo). Aparte de `usuarios`, como `usuarios_contrasena`, para que no salga en su formulario ni en las exportaciones. |
 | `usuarios_contrasena` | E-52: `provisional` (la puso el administrador; hay que cambiarla al entrar) y `cambiada_en` (cierra las sesiones anteriores). Aparte de `usuarios` para que no salga en su formulario ni en las exportaciones. Sin fila = contraseña definitiva. |
 | `tipos_evento`, `secciones`, `categorias_factura` | Catálogos con `codigo` estable, nombre visible, `activo` y `orden`. Las secciones tienen edades y `color`; los tipos de evento, `color`, `hora_inicio`, `hora_fin`, `apertura_dias` y `cierre_horas` (E-18). Retirar = `activo = 0`, para conservar el histórico. |
 
@@ -450,7 +452,7 @@ lo dependiente por si la base se creó con el instalador antiguo sin claves for�
 `direccion`, `municipio`, `provincia`, `telefono`, `correo`, `coordinador`),
 `formato_nombre`, `mostrar_educandos_sin_seccion`, `tamano_maximo_archivos_mb`,
 `formatos_entrega`, `plazo_conservacion_anos`, `contrasena_longitud_minima`,
-`sesion_inactividad_minutos` y `orden_menu`.
+`sesion_inactividad_minutos`, `orden_menu` e `idioma` (E-36: idioma por defecto del grupo).
 
 ## 11. Almacenamiento de archivos (`storage/`)
 
@@ -538,6 +540,11 @@ E-53: `push_estado` (si el servidor envía avisos push y su clave pública VAPID
 `push_suscribir` (POST JSON con la suscripción del navegador: `endpoint`, `keys.p256dh`,
 `keys.auth`; 503 si el servidor no está preparado, 400 si no es de un servicio de push
 conocido) y `push_anular` (POST JSON `endpoint`; solo borra la del propio usuario).
+E-36: `idioma` (el elegido, el del grupo y los disponibles) y `guardar_idioma` (POST JSON
+`idioma`: un código de los disponibles o `null` para usar el del grupo; 400 si no existe).
+
+**`idiomas.php`** (E-36, sin sesión, solo GET): `grupo` (idioma por defecto) y `disponibles`, para la
+pantalla de acceso.
 
 **`pwa.php?accion=`** (E-19, sin sesión): `manifiesto` (manifiesto web con el nombre y el
 color del grupo) e `icono&tam=` (PNG de 180, 192 o 512 px, `IconoAplicacion`).
@@ -593,8 +600,10 @@ tabla); las reglas de negocio están en estas clases.
 - `server/data/secciones.php`: `rondaActual(fecha)`, `seccionDeEducando`,
   `seccionDeEducandoConCatalogo`, `nombreCarpetaEducando`.
 - `server/data/almacenamiento.php`: ver §11.
-- `server/idioma/idioma.php` (E-36): `texto($clave, $variables)` con los mismos ficheros y reglas que el cliente;
-  `idiomaActual()` devuelve `es` hasta la parte 2.
+- `server/idioma/idioma.php` (E-36): `texto($clave, $variables)` con los mismos ficheros y reglas que el cliente.
+  `idiomaActual()` elige, por este orden: el fijado con `establecerIdioma()` (política, instalador, avisos push), el del
+  usuario de la sesión, la cabecera `X-Ingeriar-Idioma` (pantalla de acceso), el del grupo y `es`. También
+  `idiomasDisponibles()` (los ficheros de `public/idiomas/`), `idiomaGrupo()`, `importeTexto()` y `textoCastellano()`.
 
 ## 14. Cliente: módulos JavaScript
 
@@ -621,7 +630,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `avisos.js` · `IngeriarAvisos` | E-19: «Avisos» en el menú con su contador, pantalla con la lista, notificaciones del dispositivo y su apartado en «Mis preferencias». E-53: suscripción a los avisos push al activarlas (`suscribirPush`), baja al desactivarlas o al salir (`cerrarSesion`). |
 | `cambio-contrasena.js` · `IngeriarCambioContrasena` | E-52: los tres campos del cambio de la contraseña propia y su envío a `api/cuenta.php`; lo usan `contrasena.html` y «Mis preferencias». |
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. E-35: `generar(formato)` prepara la salida una sola vez y `mostrarVistaPrevia` la enseña en un `<dialog>` (documento en un `iframe`, tablas para CSV, texto para JSON); al confirmar se descarga esa misma salida o se imprime desde el mismo `iframe`. `imprimirInforme` imprime directo (listas de material). |
-| `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. |
+| `idioma.js` · `IngeriarIdioma` | Textos de `public/idiomas/<idioma>.json` (E-36): `texto(clave, variables)` con plurales, `textoOpcional`, `fecha`, `fechaHora`, `numero`, `importe` (con `Intl`) y `aplicar()` para los `data-texto` del HTML. Se carga antes que el resto. Parte 2: empieza por el último idioma usado en el navegador (`localStorage`) o el del grupo; tras entrar manda el de la cuenta; pone `<html lang>`. `utilidades.pedir` envía `X-Ingeriar-Idioma`. |
 | `datos/*.js` · `IngeriarDatos…` (E-48) | Capa de datos: `eventos.js` (eventos del calendario, días, próximos, plazo para responder, respuestas y documentos del tutor), `asistencia.js` (asistencia de un evento, resumen, revisión, ZIP), `documentos.js` (fichas de inscripción), `galeria.js` (listado, álbumes, subir y borrar), `inicio.js` (dashboard) y `educandos.js` (lista, filtro, permisos y avisos de la ficha) e `inventario.js` (E-51: árbol de ubicaciones, búsqueda, existencias, reparto de las listas, qué coger por ubicación y qué comprar). Sin HTML; las vistas las reciben en su constructor. |
 | `../movil/movil.js` · `IngeriarMovil` (E-48) | Armazón móvil: barra superior (Atrás o logo, título con el nombre del grupo y la cuenta con su desplegable, que es el bloque de sesión del escritorio), pestañas inferiores, pantallas en el historial (`history.pushState`, también capas como el visor), Más (solo las vistas del cargo) y piezas comunes (filas, botones de opción con color de sección, etiquetas de sección, fechas). |
 | `../movil/inventario.js` · `IngeriarMovilInventario` (E-51) | Inventario desde «Más»: ubicaciones por niveles (una pantalla por nivel), buscador con dónde está cada cosa, ficha del material con «Mover», y listas de material agrupadas por ubicación para recogerlas, con un editor sencillo y borradores sin guardar. Los formularios son los del escritorio. |
@@ -796,7 +805,8 @@ con el resumen por estado; el CSV y el JSON llevan una fila por factura con su r
 ### 15.7 Configuración
 
 Desde E-52 la ven todos: primero va **«Mis preferencias»** (lo de la propia cuenta: por
-ahora, cambiar la contraseña; E-36 parte 2 añadirá el idioma) y el resto de apartados solo
+ahora, cambiar la contraseña), después **«Idioma»** (E-36: el de la cuenta o «El del grupo»; al guardar se recarga y
+vuelve a Configuración) y el resto de apartados solo
 aparece con `configuracion.gestionar`, que el servidor vuelve a exigir al guardar.
 
 Cada apartado es una caja con su propio botón «Guardar» abajo a la derecha (E-18); al
@@ -929,7 +939,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
 `2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38),
-`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53) y, cuando todo funcione,
+`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -1038,6 +1048,13 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-36 parte 2: valenciano, inglés y selector)
+
+- `va.json` y `en.json` completos (menos el instalador), con el glosario scout aprobado. Cada usuario elige su idioma en
+  Configuración → «Idioma» (tabla `usuarios_preferencias`, migración `2026-12-idioma-usuarios.sql`) y el administrador el
+  del grupo. Los errores del servidor, los avisos push y la pantalla de acceso salen en ese idioma; la política de
+  privacidad, en el del grupo. Quitar un idioma es borrar su fichero. Pruebas IDI-04 a IDI-08 y PSH-07.
 
 ### 2026-12-22 (E-53 avisos push)
 

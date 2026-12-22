@@ -23,7 +23,8 @@ document.querySelector("#formulario-login").addEventListener("submit", (evento) 
 
     fetch("api/login.php", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        // E-36: el error de acceso, en el idioma de la pantalla.
+        headers: {"Content-Type": "application/json", "X-Ingeriar-Idioma": idioma.codigo},
         body: JSON.stringify({
             email: formulario.get("email"),
             contrasena: formulario.get("contrasena")

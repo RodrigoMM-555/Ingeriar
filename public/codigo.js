@@ -394,13 +394,23 @@ function cargarEntidades(promesaConfiguracion) {
                 tablaActual = datos[0];
                 if (movil) {
                     movil.iniciar(usuarioActual);
+                    abrirConfiguracionSiToca();
                     return;
                 }
                 enlaceDashboard.classList.add("activo");
                 vistaActual = "dashboard";
-                dashboard.render();
+                // Cuando el inicio ya está pintado, para que no tape a Configuración.
+                dashboard.render().then(abrirConfiguracionSiToca, abrirConfiguracionSiToca);
             }
         });
+}
+
+// E-36: después de cambiar el idioma, la página se recarga y vuelve a Configuración.
+function abrirConfiguracionSiToca() {
+    if (IngeriarConfiguracion.debeAbrirse()) {
+        (document.querySelector(".opcion-configuracion-movil")
+            || document.querySelector(".opcion-configuracion"))?.click();
+    }
 }
 
 function crearRedimensionable(elemento) {
@@ -438,6 +448,18 @@ function iniciarAplicacion() {
     idioma.cargar()
         .catch(() => {})
         .then(() => utilidades.obtenerJson("api/superapi.php?ruta=usuario_actual"))
+        // E-36 (parte 2): el idioma elegido en la cuenta manda, también en otro dispositivo. Si
+        // no ha elegido ninguno, se queda el de la página (el último de este navegador o el del grupo).
+        .then((datos) => {
+            const elegido = datos.usuario?.idioma;
+            if (!elegido) {
+                return datos;
+            }
+            idioma.recordar(elegido);
+            return elegido === idioma.codigo
+                ? datos
+                : idioma.cargar(elegido).catch(() => {}).then(() => datos);
+        })
         .then((datos) => {
             usuarioActual = datos.usuario;
             calendario.establecerUsuario(usuarioActual);
