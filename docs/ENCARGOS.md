@@ -1095,7 +1095,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Datos vencidos (decisión del usuario): se ofrece borrar al comité sin cargos adicionales igual que a un tutor; al que
     lleva tesorería u otro cargo, no.
   - El formulario de usuario desactiva los cargos adicionales al marcar «Tutor», solo para avisar; lo exige el servidor.
-- Estado: hecho (rama `feat/E-42-cargo-comite`, 2026-12-22), pendiente de revisión y fusión.
+- Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-42-cargo-comite`). Migración `2026-12-cargo-comite.sql`
+  aplicada en la base local.
 
 ## E-43 · Datos de ejemplo por casos de uso
 - Requisitos: RNF de pruebas (datos ficticios para comprobar la aplicación). Pedido por el usuario el 2026-12-17, para

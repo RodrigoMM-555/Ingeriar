@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-42 · Cargo básico «comité»
-- Rama / commit: `feat/E-42-cargo-comite`, pendiente de revisión y fusión.
+- Rama / commit: `feat/E-42-cargo-comite`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Cuarto cargo básico, «Comité» (`comite`), para las familias del comité del grupo. Tiene los mismos permisos que el
     tutor y puede sumar cargos adicionales (por ejemplo, tesorería).
