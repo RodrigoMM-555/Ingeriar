@@ -15,6 +15,35 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-50 · Ajustes tras la revisión del usuario
+- Rama / commit: `feat/E-50-ajustes`.
+- Qué se ha hecho:
+  - Formulario de eventos: cada sección convocada marcada se resalta con su color (fondo suave y borde); «Todas las
+    secciones» sigue con el del grupo.
+  - Tablas por sección (educandos y asistencias): la fila entera vuelve a llevar un fondo suave de su sección, además
+    de la franja y la pastilla de la parte 2.
+  - «Datos» mide lo mismo que «Editar» (36 px; antes 40 por el borde de 2 px).
+  - Los botones con borde (Datos, Cancelar, flechas redondas del calendario y del dashboard, botones mini + ✎ × ↑ ↓)
+    invierten texto y fondo al pasar el ratón, sin oscurecerse.
+  - Ventanas: barra de desplazamiento fina, gris y sin fondo; detrás, la banda roja y la pañoleta del título llegan
+    hasta el borde derecho (antes la barra blanca parecía un borde distinto).
+- Archivos creados o modificados: `public/estilo.css`, `public/nucleo/formulario.js` (clase `color-seccion-<código>`),
+  `public/nucleo/configuracion.js` (el color de la sección también para esa clase); versiones en `public/index.html`,
+  los demás HTML y `public/sw.js`; documentación en `noteas.md`, `docs/PLAN-PRUEBAS.md` (MAN-171 a MAN-174) y
+  `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - El tinte va en las celdas y mezclado con `--color_superficie`: en modo oscuro sale un tinte oscuro y el texto claro
+    se lee; la auditoría de contraste no da avisos nuevos.
+  - El borde de «Datos» y de las flechas es una sombra por dentro, como el de «Cancelar»: no suma alto.
+  - La inversión solo se aplica con `@media (hover:hover)`: en una pantalla táctil el color se quedaría puesto
+    después de tocar. Se comprobó forzando `:hover` con las herramientas de Chrome (Chrome sin interfaz no tiene ratón).
+  - La banda detrás de la barra se pinta en el fondo de la ventana con el alto fijo del título
+    (`--alto-titulo-ventana`, 66 px). En el móvil las barras se superponen y no ocupan sitio.
+- Requisitos que cubre (RF/RNF): RNF-06.
+- Cómo probarlo (pasos): MAN-171 a MAN-174. Auditoría de 72 vistas igual que antes; `pruebas.php` 300 de 300.
+- Impacto en la memoria (apartados que habría que revisar): diseño de la interfaz (colores de las secciones y botones).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-22 · E-50 parte 3 · Animaciones
 - Rama / commit: `feat/E-50-animaciones`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

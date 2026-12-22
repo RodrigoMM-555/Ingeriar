@@ -983,10 +983,13 @@ Criterios acordados con el usuario:
   los mismos colores. Campos con borde de 2 px y `--radio-campo` (12 px); `.vista-superficie` con
   `--radio-tarjeta` (14 px). Pañoleta en franjas rectas (90°) de 24 px, sin separación, en la cabecera
   y arriba de cada ventana.
-- **Pantallas (E-50 parte 2)**: una sección no pinta la fila entera: `configuracion.js` da a
-  `.fila-seccion-<código>` las variables `--color-seccion` y `--color-texto-seccion` (blanco u oscuro
+- **Pantallas (E-50 parte 2)**: `configuracion.js` da a `.fila-seccion-<código>` (y a
+  `.color-seccion-<código>`, para las opciones del formulario de eventos) las variables `--color-seccion` y `--color-texto-seccion` (blanco u oscuro
   según el contraste, `IngeriarConfiguracion.textoSobre()`), y la fila lleva una franja de 6 px y el
-  nombre en `.pastilla-seccion` (`IngeriarTablaComun.pastillaSeccion()`). El título de las ventanas
+  nombre en `.pastilla-seccion` (`IngeriarTablaComun.pastillaSeccion()`); tras la revisión del usuario, las celdas llevan
+  además un fondo suave de la sección mezclado con la superficie. Los botones con borde (Datos,
+  Cancelar, flechas redondas, mini) invierten sus colores al pasar el ratón (variable `--tinta`,
+  solo con `hover:hover`), y su borde es una sombra por dentro para medir lo mismo que los demás. El título de las ventanas
   (`#modal-formulario-titulo`) va en una banda del color del grupo con la pañoleta debajo; el relleno
   de la ventana es `--relleno-ventana`. «Cancelar» (`.boton-cancelar`) es blanco con un borde de 2 px
   hecho con `box-shadow` por dentro. Opciones que se marcan (cargos, secciones convocadas, selectores
@@ -1158,6 +1161,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-50: ajustes tras la revisión)
+
+- Secciones del formulario de eventos con su color, filas por sección teñidas otra vez, «Datos»
+  de la misma altura que «Editar», botones con borde que invierten sus colores con el ratón y
+  barra de desplazamiento fina en las ventanas.
 
 ### 2026-12-22 (E-50 parte 3: animaciones)
 

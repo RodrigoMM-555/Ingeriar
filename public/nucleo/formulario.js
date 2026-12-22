@@ -477,7 +477,9 @@ class IngeriarFormulario {
             }));
         [...secciones, ...convocadasNoActivas].forEach((seccion) => {
             const opcion = document.createElement("label");
-            opcion.className = "opcion-seccion";
+            // E-50: marcada, se resalta con el color de su sección (configuracion.js da el color
+            // a la clase color-seccion-<código>)
+            opcion.className = "opcion-seccion color-seccion-" + seccion.codigo;
             const control = document.createElement("input");
             control.type = "checkbox";
             control.name = "convocatorias";
