@@ -134,7 +134,7 @@ expresiones regulares UTF-8 y las imágenes de ejemplo se dibujan en PHP puro).
 Ingeriar/
 ├── CLAUDE.md                     Reglas del proyecto (stack, seguridad, forma de trabajar)
 ├── noteas.md                     Este documento
-├── docs/                         ENCARGOS.md, REGISTRO-CAMBIOS.md, PLAN-PRUEBAS.md
+├── docs/                         ENCARGOS.md, REGISTRO-CAMBIOS.md, PLAN-PRUEBAS.md, DEPENDENCIAS.md
 ├── public/                       ÚNICA carpeta accesible desde Apache (DocumentRoot)
 │   ├── .htaccess                 Sin listados; deniega .env, .ini, .log, .sql, .db, .bak
 │   ├── index.html                Aplicación (carga todos los scripts con ?v=<versión>)
@@ -167,7 +167,8 @@ Ingeriar/
 │   │   ├── semillas/             catalogos.sql, roles-permisos.sql, documentos-base.sql
 │   │   └── migraciones/          Scripts para bases antiguas (SQL y PHP)
 │   ├── instalacion/ModeloDatos.php   Valida el modelo y genera el SQL del instalador
-│   ├── herramientas/generar-modelo.php
+│   ├── instalacion/Dependencias.php  Extensiones, programas y permisos que necesita (E-30)
+│   ├── herramientas/generar-modelo.php, comprobar-servidor.php (E-30)
 │   ├── copias/                   copia.php (cron), restaurar.php, comun-copias.php
 │   ├── servicios/salida.php      Exportación JSON de todas las tablas (sin contraseñas)
 │   └── pruebas/                  Pruebas automáticas y scripts de datos de ejemplo (§19)
@@ -176,6 +177,10 @@ Ingeriar/
 ```
 
 ## 6. Apache, despliegue y configuración del servidor
+
+**Puesta en marcha en un servidor nuevo**: `docs/DEPENDENCIAS.md` (E-30). Tiene los paquetes de Ubuntu, el usuario de
+MySQL, Apache, los permisos, las credenciales, el cron y una lista de comprobación. Lo comprueba todo
+`sudo -u www-data php server/herramientas/comprobar-servidor.php`, y el instalador avisa de lo que falte.
 
 **DocumentRoot**: debe ser `public/`. Si por comodidad se publica la carpeta del proyecto
 entera (como en la instalación local `http://localhost/Ingeriar/public`), los `.htaccess`
@@ -872,6 +877,8 @@ Criterios acordados con el usuario:
 
 ## 17. Instalación y migraciones
 
+Los paquetes que hay que instalar y la lista de comprobación del primer arranque están en `docs/DEPENDENCIAS.md` (E-30).
+
 1. Crear la base `ingeriar` y el usuario `ingeriar_app` con permisos sobre ella.
 2. Configurar Apache (§6): DocumentRoot, `AllowOverride All` y variables de entorno.
 3. Crear las tablas con el instalador (`instalador.html`) o con `schema.sql`.
@@ -1004,9 +1011,16 @@ crean a 5, 9 y 17 días vista.
   E-32 → E-26 → E-25 → E-19 (PWA). E-30 (dependencias del servidor) en cuanto se pueda. E-27
   (accesibilidad), E-29 (comisiones) y E-31 (conexión con la aplicación de reuniones), sin fecha.
   E-32 (revisión de quién puede ver, editar, borrar y responder cada cosa) va después de E-22.
-  Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
+  Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-30 dependencias del servidor)
+
+- `docs/DEPENDENCIAS.md`, sacado del código: qué instalar en Ubuntu, Apache, permisos, credenciales, cron y una lista
+  de comprobación. `Dependencias.php` lo comprueba desde PHP: el instalador avisa de todo lo que falte (antes solo de
+  `php-zip`) y no deja instalar sin lo obligatorio; `comprobar-servidor.php` hace la comprobación desde la terminal.
+  Pruebas INI-08, DEP-01 y DEP-02.
 
 ### 2026-12-22 (E-52 cambio de contraseña)
 

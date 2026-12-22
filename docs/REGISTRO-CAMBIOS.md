@@ -15,6 +15,49 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-30 · Dependencias y requisitos del servidor
+- Rama / commit: `feat/E-30-dependencias` (sin fusionar).
+- Qué se ha hecho:
+  - Documento nuevo `docs/DEPENDENCIAS.md`, con todo lo que hay que instalar y configurar en un Ubuntu limpio y una lista
+    de comprobación del primer arranque. La lista sale del código, no de memoria.
+  - El instalador avisa de todo lo que falte en el servidor (antes solo de `php-zip`) y no deja instalar si falta algo
+    obligatorio.
+  - Un script de terminal comprueba lo mismo y además la conexión con MySQL.
+- Archivos creados o modificados:
+  - Nuevos:
+    - `docs/DEPENDENCIAS.md`;
+    - `server/instalacion/Dependencias.php`: extensiones con su paquete, programas externos y carpetas que tienen que
+      ser escribibles;
+    - `server/herramientas/comprobar-servidor.php`.
+  - `server/api/instalar.php`: `estado` devuelve `dependencias` solo a quien puede instalar; sin `pdo_mysql` avisa sin
+    consultar la base; `exigirAcceso()` no deja instalar si falta algo obligatorio.
+  - `public/instalador.js`: la lista de lo que falta, en la pantalla de inicio del instalador.
+  - `public/estilo.css`: `.lista-dependencias`. `public/idiomas/es.json`: textos `instalador.dependencia*` y
+    `errores.instalador.dependencias`; se retira `instalador.falta_zip`.
+  - Versiones de los scripts y estilos en los HTML.
+  - `server/pruebas/pruebas-credenciales.php` (DEP-01 y DEP-02) y `server/pruebas/pruebas-instalador.php` (INI-08, e
+    INI-07 ampliada).
+  - `noteas.md` (§5, §6, §17, §20 y diario), `docs/PLAN-PRUEBAS.md` y `docs/ENCARGOS.md` (E-30, y en E-19 la confirmación
+    del profesor de que la PWA sirve para los RA1 y RA2).
+- Decisiones técnicas y motivo:
+  - Las extensiones que trae `php-common` también se comprueban: se pueden desactivar en `php.ini`. Con `php -n`, que
+    carga PHP sin extensiones, faltan `fileinfo`, `iconv`, `ctype` y `phar` además de `pdo_mysql`.
+  - Los programas se buscan en el PATH igual que los encuentra `proc_open()`, sin ejecutar nada.
+  - Los detalles del servidor solo se dan a quien puede instalar: con la aplicación en uso y sin sesión de
+    administrador, `dependencias` vale `null`.
+  - En el documento se recomienda `credenciales.php` antes que `SetEnv`: el cron de las copias no ve las variables de
+    Apache.
+- Requisitos que cubre: RNF-05 (mantenimiento y despliegue), RNF-01 (disponibilidad) y RNF-04 (copias).
+- Cómo probarlo:
+  1. `php server/pruebas/pruebas-credenciales.php`: 8 de 8.
+  2. `sudo -u www-data php server/herramientas/comprobar-servidor.php` en la instalación local.
+  3. Abrir `instalador.html`: sin avisos si no falta nada.
+  4. Pruebas del instalador: 8 de 8.
+- Impacto en la memoria: implantación y despliegue (requisitos del servidor y pasos de instalación) y plan de pruebas.
+  Para el apartado de Programación multimedia: la PWA (E-19) queda confirmada para los RA1 y RA2.
+- Pendiente o problemas: `pruebas.php` no se ha vuelto a pasar entero, porque el cambio solo toca el instalador. No se
+  ha probado en un Ubuntu limpio de verdad: solo en este equipo y con `php -n`.
+
 ## 2026-12-22 · E-52 · Cambio de contraseña por el propio usuario
 - Rama / commit: `feat/E-52-cambio-contrasena`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

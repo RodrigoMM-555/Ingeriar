@@ -372,15 +372,20 @@ de cada archivo de storage/ entre el origen y la restauración).
 | INI-04 | Instalar subiendo schema.sql crea el esquema completo | RNF-05 | Superada | 2026-11-17 |
 | INI-05 | Instalar con el asistente deja el mismo esquema y datos que schema.sql (aceptación) | RNF-05 | Superada | 2026-11-17 |
 | INI-06 | El primer administrador entra con su cargo y sus permisos | RF-01 | Superada | 2026-11-17 |
-| INI-07 | Con la aplicación en uso, el instalador responde 403 sin sesión | RNF-03 | Superada | 2026-11-17 |
+| INI-07 | Con la aplicación en uso, el instalador responde 403 sin sesión (desde E-30, tampoco dice qué dependencias faltan) | RNF-03 | Superada | 2026-11-17 |
+| INI-08 | El estado dice qué dependencias del servidor faltan, con su paquete (E-30) | RNF-05 | Superada | 2026-12-22 |
 
-Resultado: 7 de 7 superadas el 2026-12-09, con un servidor de PHP propio apuntando a una base vacía; al terminar la
+Resultado: 8 de 8 superadas el 2026-12-22 con INI-08 (E-30). Comprobado además a mano con `php -n -S` (PHP sin
+extensiones): el estado lista `pdo_mysql`, `fileinfo`, `iconv`, `ctype`, `phar` y `zip`, no deja instalar, y la acción
+`instalar` responde 500 con el aviso de dependencias.
+
+Resultado anterior: 7 de 7 superadas el 2026-12-09, con un servidor de PHP propio apuntando a una base vacía; al terminar la
 base quedó vacía otra vez.
 
 Resultado anterior: 7 de 7 superadas el 2026-11-18 (con el modelo de E-18). El token de instalación (`INGERIAR_TOKEN_INSTALACION`) se comprobó a mano:
 sin token o con uno incorrecto, 403; con el correcto, 200.
 
-### Credenciales del servidor (`server/pruebas/pruebas-credenciales.php`, E-10)
+### Credenciales y dependencias del servidor (`server/pruebas/pruebas-credenciales.php`, E-10 y E-30)
 
 No necesita base de datos: copia los ficheros que intervienen en una carpeta temporal y ejecuta cada caso sin las
 variables `INGERIAR_*` de la terminal, así nunca lee ni escribe un `credenciales.php` de verdad.
@@ -393,8 +398,10 @@ variables `INGERIAR_*` de la terminal, así nunca lee ni escribe un `credenciale
 | CRE-04 | La variable de entorno manda sobre `credenciales.php` y lo que falta usa el valor por defecto | RNF-05 | Superada | 2026-12-22 |
 | CRE-05 | La plantilla `credenciales.ejemplo.php` se puede copiar tal cual y trae todas las claves de la base | RNF-05 | Superada | 2026-12-22 |
 | CRE-06 | Ninguna contraseña de MySQL escrita en el código del servidor | RNF-03 | Superada | 2026-12-22 |
+| DEP-01 | Cada extensión de PHP que usa el código está en `Dependencias::EXTENSIONES` | RNF-05 | Superada | 2026-12-22 |
+| DEP-02 | Cada programa externo que lanza el código está en `Dependencias::PROGRAMAS` | RNF-05 | Superada | 2026-12-22 |
 
-Resultado: 6 de 6 superadas el 2026-12-22.
+Resultado: 8 de 8 superadas el 2026-12-22 (con DEP-01 y DEP-02, E-30).
 
 ### Comprobaciones complementarias (2026-12-09)
 

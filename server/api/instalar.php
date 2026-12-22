@@ -20,6 +20,7 @@ require_once __DIR__ . '/comun.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../instalacion/ModeloDatos.php';
+require_once __DIR__ . '/../instalacion/Dependencias.php';
 
 // El nombre de cada semilla está en el fichero de idioma: instalador.semilla_<código> (E-36).
 const SEMILLAS = [
@@ -83,6 +84,10 @@ function tokenRequerido(): string
 // Corta con 403 si no se puede instalar ahora.
 function exigirAcceso(string $token): void
 {
+    // E-30: sin las dependencias obligatorias la aplicación no funcionaría después.
+    if (Dependencias::faltaAlgoObligatorio()) {
+        responder(['error' => texto('errores.instalador.dependencias')], 500);
+    }
     if (instalacionEnUso() && !puedeReinstalar()) {
         responder(['error' => texto('errores.instalador.ya_instalada')], 403);
     }
@@ -197,17 +202,27 @@ $datos = $esJson ? (json_decode(file_get_contents('php://input'), true) ?? []) :
 try {
     switch ($accion) {
         case 'estado':
+            $semillas = array_map(fn($codigo) => ['codigo' => $codigo, 'nombre' => nombreSemilla($codigo)],
+                array_keys(SEMILLAS));
+            // E-30: dependencias del servidor que faltan (Dependencias.php). Sin pdo_mysql no se
+            // puede ni mirar la base: se avisa y no se deja instalar.
+            if (!extension_loaded('pdo_mysql')) {
+                responder([
+                    'base' => nombreBase(), 'en_uso' => false, 'puede_instalar' => false,
+                    'token_requerido' => tokenRequerido() !== '', 'dependencias' => Dependencias::faltan(),
+                    'semillas' => $semillas,
+                ]);
+            }
             $enUso = instalacionEnUso();
+            $puedeInstalar = !$enUso || puedeReinstalar();
             responder([
                 'base' => nombreBase(),
                 'en_uso' => $enUso,
-                'puede_instalar' => !$enUso || puedeReinstalar(),
+                'puede_instalar' => $puedeInstalar,
                 'token_requerido' => tokenRequerido() !== '',
-                // E-22: extensiones opcionales que faltan (la aplicación funciona sin ellas,
-                // pero alguna función avisa de que no está disponible).
-                'extensiones_faltan' => class_exists('ZipArchive') ? [] : ['zip'],
-                'semillas' => array_map(fn($codigo) => ['codigo' => $codigo, 'nombre' => nombreSemilla($codigo)],
-                    array_keys(SEMILLAS)),
+                // Solo a quien puede instalar: el resto no necesita saber qué le falta al servidor.
+                'dependencias' => $puedeInstalar ? Dependencias::faltan() : null,
+                'semillas' => $semillas,
             ]);
 
         case 'modelo':
