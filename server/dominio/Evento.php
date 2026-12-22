@@ -115,15 +115,4 @@ class Evento extends Modelo
     {
         return new DateTimeImmutable($this->fechaFin) < new DateTimeImmutable();
     }
-
-    // Nombres de los archivos de sus fotos en la galería (para borrarlos con el evento).
-    public function archivosGaleria(PDO $db): array
-    {
-        if (!$db->query("SHOW TABLES LIKE 'galeria_fotos'")->fetchColumn()) {
-            return [];
-        }
-        $stmt = $db->prepare('SELECT archivo FROM galeria_fotos WHERE id_evento = ?');
-        $stmt->execute([$this->id]);
-        return $stmt->fetchAll(PDO::FETCH_COLUMN);
-    }
 }

@@ -84,7 +84,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 |---|---|---|---|---|
 | Ver | `super` `tabla` | `educandos.ver_todos` | A, M | Salen al final de la misma tabla. El tutor deja de verlos. |
 | Ver sus fichas, circulares y ausencias | `documentos`, `archivo` | `documentos.ver_todos` (o `documentos.revisar` para las fichas) | A, M | El tutor pierde el acceso: `Educando::esTutorDe` solo cuenta los activos (se deja así, decisión del usuario). |
-| Ver las fotos de cuando estaban activos | `galeria` | `galeria.ver` | A, M, T | El tutor sigue viendo los eventos anteriores a la baja. |
+| Ver las fotos de cuando estaban activos | `galeria` | `galeria.ver` | A, M, T | Desde E-41 todos ven toda la galería; la baja no cambia nada. |
 | Editar o reactivar (vaciar `fecha_baja`) | `super` `editar` | `educandos.gestionar` | A, M | Sin regla propia: el monitor puede reactivarlos. |
 | Entregar documentos o ausencias | `documentos` `subir`, `archivo` | — | Nadie | Se rechaza si el educando no está activo. |
 | Borrar uno desde la tabla | `super` `borrar` | — | Nadie | E-38: 400, también para el administrador. |
@@ -142,9 +142,11 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 
 | Acción | Dónde | Permiso | Cargos | Reglas |
 |---|---|---|---|---|
-| Ver y descargar fotos | `galeria` `listar`, `ver` | `galeria.ver` | A, M, T | Con `educandos.ver_todos`, todas. Si no, solo las de eventos que convocaban la sección de sus educandos en la fecha del evento. |
-| Subir fotos | `galeria` `subir` | `galeria.subir` | A, M | Como máximo 20 por subida; tipo real con `finfo`. |
-| Borrar fotos | `galeria` `borrar` | `galeria.subir` | A, M | Cualquier foto, no solo las suyas. También se borran al borrar el evento. |
+| Ver y descargar fotos | `galeria` `listar`, `ver`, `opciones`, `eventos` | `galeria.ver` | A, M, T | E-41 (decisión del usuario): todas las fotos de todas las rondas. Antes un tutor solo veía las de los eventos que convocaban la sección de sus educandos. |
+| Subir fotos | `galeria` `subir` | `galeria.subir` | A, M | Como máximo 20 por petición (el cliente sube en tandas); tipo real con `finfo`. Ronda, tipo, evento y carpeta se comprueban en el servidor (`leerDestino`): el evento tiene que ser de esa ronda y ese tipo. |
+| Mover fotos | `galeria` `mover` | `galeria.subir` | A, M | Hasta 500 a la vez; el archivo cambia de carpeta en el disco. |
+| Crear, renombrar, mover y borrar carpetas del Drive | `galeria` `crear_carpeta`, `renombrar_carpeta`, `mover_carpeta`, `borrar_carpeta` | `galeria.subir` | A, M | Nombre único en su sitio (409); no dentro de sí misma (400); solo se borra vacía (409). |
+| Borrar fotos | `galeria` `borrar` | `galeria.subir` | A, M | Cualquier foto, no solo las suyas. Desde E-41 no se borran al borrar el evento: se quedan «sin evento concreto». |
 
 ## 10. Facturas
 
@@ -173,7 +175,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Guardar la configuración y el logo | `super` `configuracion` POST | `configuracion.gestionar` | A | — |
 | Ver los catálogos activos | `super` `catalogos` GET | Sesión | Todos | Los inactivos, ver §5. |
 | Guardar los catálogos | `super` `catalogos` POST | `configuracion.gestionar` | A | — |
-| Leer, crear, editar y borrar cualquier tabla que no esté en `PERMISOS_TABLAS` | `super` `tabla`, `crear`, `editar`, `borrar` | `configuracion.gestionar` | A | Tablas: `roles`, `permisos`, `roles_permisos`, `usuarios_roles`, `secciones`, `tipos_evento`, `categorias_factura`, `eventos_secciones`, `documentos_base`, `documentos_educando`, `educandos_permisos`, `ausencias_evento` y `galeria_fotos`. No salen en el menú, pero la API las acepta (observación 1). |
+| Leer, crear, editar y borrar cualquier tabla que no esté en `PERMISOS_TABLAS` | `super` `tabla`, `crear`, `editar`, `borrar` | `configuracion.gestionar` | A | Tablas: `roles`, `permisos`, `roles_permisos`, `usuarios_roles`, `secciones`, `tipos_evento`, `categorias_factura`, `eventos_secciones`, `documentos_base`, `documentos_educando`, `educandos_permisos`, `ausencias_evento`, `galeria_fotos` y `galeria_carpetas`. No salen en el menú, pero la API las acepta (observación 1). |
 | Reinstalar (instalación con usuarios) | `instalar` | `configuracion.gestionar` | A | Y el token `INGERIAR_TOKEN_INSTALACION` si está definido. Sin usuarios, el instalador no pide sesión. |
 
 ## 13. Copias de seguridad y exportación

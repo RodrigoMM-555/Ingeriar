@@ -1563,6 +1563,7 @@ switch ($ruta) {
                    'secciones',
                    'categorias_factura',
                    'galeria_fotos',
+                   'galeria_carpetas',
                    'roles',
                    'permisos',
                    'usuarios_roles',
@@ -2064,11 +2065,8 @@ switch ($ruta) {
                 ->execute([date('Y-m-d'), $educando->id]);
             responder(['ok' => true]);
         }
-        // Al borrar un evento, sus fotos se borran en cascada en la base de datos;
-        // se guardan antes los nombres para borrar también los archivos.
-        $fotosEvento = $tabla === 'eventos'
-            ? (Evento::buscar($db, (int) $id)?->archivosGaleria($db) ?? [])
-            : [];
+        // E-41: al borrar un evento, sus fotos se conservan (la clave foránea pone id_evento a
+        // NULL): quedan como «sin evento concreto» de su tipo y su ronda, y sus archivos no se tocan.
         $sql = 'DELETE FROM `' . str_replace('`', '``', $tabla) . '` WHERE `' . $pk . '` = ?';
         $db->beginTransaction();
         if ($tabla === 'usuarios') {
@@ -2081,9 +2079,6 @@ switch ($ruta) {
             responder(['error' => texto('errores.cargos.sin_gestor_borrar')], 400);
         }
         $db->commit();
-        foreach ($fotosEvento as $archivo) {
-            borrarDeAlmacen('galeria', $archivo);
-        }
         responder(['ok' => true]);
 
     default:

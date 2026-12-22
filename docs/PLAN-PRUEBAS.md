@@ -69,14 +69,23 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | GAL-01 | Tutor no puede subir fotos → 403 | RF-04, RNF-03 | Superada | 2026-11-16 |
 | GAL-02 | Archivo que no es imagen → 415 | RF-04, RNF-03 | Superada | 2026-11-16 |
 | GAL-03 | Scouter sube fotos válidas | RF-04 | Superada | 2026-11-16 |
-| GAL-04 | El tutor ve el evento de su sección y no el de otra | RF-04, RNF-03 | Superada | 2026-11-16 |
+| GAL-04 | El tutor ve las fotos de todos los eventos (E-41) | RF-04, RNF-03 | Superada | 2026-12-22 |
 | GAL-05 | El tutor abre una foto de su sección | RF-04 | Superada | 2026-11-16 |
-| GAL-06 | El tutor no abre una foto de otra sección → 403 | RF-04, RNF-03 | Superada | 2026-11-16 |
+| GAL-06 | El tutor abre también una foto de otra sección (E-41) | RF-04 | Superada | 2026-12-22 |
 | GAL-07 | Ver una foto sin sesión → 401 | RNF-03 | Superada | 2026-11-16 |
 | GAL-08 | Tutor no puede borrar fotos → 403 | RF-04, RNF-03 | Superada | 2026-11-16 |
 | GAL-09 | Scouter borra una foto y su archivo | RF-04 | Superada | 2026-11-16 |
 | GAL-10 | Una foto se guarda en la carpeta de la ronda y del evento | RF-04 | Superada | 2026-11-18 |
 | GAL-11 | Al cambiar la fecha de un evento a otra ronda, sus fotos se mueven | RF-04 | Superada | 2026-11-18 |
+| GAL-12 | Fotos de una ronda y un tipo sin evento concreto (en `<ronda>/sin-evento-<tipo>/`) | RF-04 | Superada | 2026-12-22 |
+| GAL-13 | Drive: la ruta de cada foto crea sus subcarpetas | RF-04 | Superada | 2026-12-22 |
+| GAL-14 | Ronda, tipo, destino, carpeta o evento que no casan → 400 | RF-04, RNF-03 | Superada | 2026-12-22 |
+| GAL-15 | Mover fotos a otro destino mueve también el archivo | RF-04 | Superada | 2026-12-22 |
+| GAL-16 | Carpetas del Drive: crear, repetida (409), dentro de sí (400), renombrar y borrar | RF-04 | Superada | 2026-12-22 |
+| GAL-17 | Carpeta con fotos no se borra (409); el tutor no gestiona la galería → 403 | RF-04, RNF-03 | Superada | 2026-12-22 |
+| GAL-18 | Cambiar el tipo de un evento cambia el de sus fotos | RF-04 | Superada | 2026-12-22 |
+| GAL-19 | Al borrar un evento sus fotos se quedan, sin evento concreto | RF-04 | Superada | 2026-12-22 |
+| GAL-20 | El listado agrupa por ronda, tipo y evento, y trae el Drive | RF-04 | Superada | 2026-12-22 |
 
 | BAJ-01 | El tutor no ve a su educando dado de baja | RF-02, RNF-03 | Superada | 2026-11-17 |
 | BAJ-02 | El tutor confirma la asistencia de un educando activo | RF-03 | Superada | 2026-11-17 |
@@ -319,6 +328,15 @@ y del administrador, Configuración y acceso), en claro y en oscuro.
 - Antes y después: 0 diferencias y las 62 capturas iguales píxel a píxel. Dos pasadas antes del cambio también daban 0
   diferencias, así que la comparación es estable.
 - Al cambiar `--espacio-2` y `--letra-m` solo durante la prueba, cambiaron las 38 vistas de escritorio y las 28 del móvil.
+
+Resultado: 285 de 285 superadas el 2026-12-22 con GAL-12 a GAL-20 (galería por rondas, E-41 parte 1; GAL-04 y GAL-06
+cambian porque el tutor ahora ve toda la galería), a la primera, contra una base de pruebas recién creada con
+`schema.sql` y `demo.sql`. La migración `2026-12-galeria-rondas.sql` se probó sobre el esquema anterior con dos fotos
+de eventos: rellena la ronda y el tipo, se puede aplicar dos veces, deja las tablas como `schema.sql` y, al borrar un
+evento, su foto se queda sin evento. Instalador: 8 de 8. Credenciales: 8 de 8. Copias: 8 de 8. En Chromium (escritorio
+a 1280 px y móvil a 360 px): subir con el formulario a un tipo sin evento, aviso sin fotos, Drive con una carpeta
+entera, franjas por evento, seleccionar y mover al Drive, nueva carpeta, visor, el tutor en el móvil y la subida desde
+el móvil, sin desbordes ni errores en la consola.
 
 Resultado: 276 de 276 superadas el 2026-12-22 con COM-01 a COM-05 (cargo comité, E-42), a la primera, contra una base
 de pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-cargo-comite.sql` aplicada dos veces. La
@@ -637,3 +655,9 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-139 | Revisor | Leer `va.json` y `en.json`, sobre todo los términos scouts del glosario de E-36 | Los textos son correctos y usan el glosario aprobado | RNF-06 | Pendiente | |
 | MAN-140 | Administrador | Usuarios → nuevo: marcar «Tutor» y después «Comité» | Con «Tutor», «Tesorería» se desmarca, no se puede marcar y sale la nota; con «Comité» se puede marcar y el usuario se guarda con los dos cargos | RF-01 | Pendiente | |
 | MAN-141 | Comité con tesorería | Entrar con el usuario 7 de los datos de ejemplo | Ve a sus educandos y sus pendientes como un tutor, y además las facturas de todos | RF-01, RF-05 | Pendiente | |
+| MAN-142 | Monitor | Galería → «Subir fotos»: ronda actual, «Sábado», «Sin evento concreto», varias fotos | Se suben con barra de avance y salen en Sábado, en la franja «Sin evento concreto» | RF-04 | Pendiente | |
+| MAN-143 | Monitor | Galería → «Subir fotos»: «Otra ronda anterior…» con 2010, «Drive», «O una carpeta entera» con subcarpetas y algún archivo que no sea imagen | Avisa de los archivos saltados; sale la ronda 2010-2011 con el Drive y las mismas subcarpetas | RF-04 | Pendiente | |
+| MAN-144 | Monitor | En un tipo, «Seleccionar», elegir varias fotos y «Mover las elegidas» a un evento; desde el visor, «Mover» una sola | Las fotos pasan a la franja del evento elegido | RF-04 | Pendiente | |
+| MAN-145 | Monitor | Drive → «+ Nueva carpeta», renombrarla, moverla dentro de otra, intentar moverla dentro de sí misma y borrarla con fotos y vacía | Cada paso funciona; dentro de sí misma y con fotos sale el error | RF-04 | Pendiente | |
+| MAN-146 | Tutor | Galería en el escritorio y en el móvil | Ve todas las rondas, tipos y el Drive, sin botones de subir ni mover | RF-04, RNF-02 | Pendiente | |
+| MAN-147 | Administrador | Borrar un evento con fotos | Sus fotos siguen en su tipo, en «Sin evento concreto» | RF-04 | Pendiente | |

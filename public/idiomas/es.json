@@ -461,7 +461,6 @@
         "ubicacion": "Ubicación en la galería",
         "todas_rondas": "Todas las rondas",
         "vacia_editor": "Todavía no hay fotos. Usa «Subir fotos» para añadir las primeras.",
-        "vacia_tutor": "Todavía no hay fotos de las secciones de tus educandos.",
         "ver_foto": "Ver {nombre}",
         "visor": "Visor de fotos",
         "descargar": "Descargar",
@@ -473,10 +472,52 @@
         "titulo_subir": "Subir fotos",
         "evento": "Evento",
         "fotos_formatos": "Fotos (JPEG, PNG o WebP)",
-        "ayuda_subir": "La galería se ordena sola por ronda y tipo de evento.",
+        "ayuda_subir": "Elige la ronda, el tipo de evento y, si lo sabes, el evento. Puedes elegir varias fotos a la vez.",
         "subir": "Subir",
         "subiendo": "Subiendo…",
-        "ronda": "Ronda {inicio}-{fin}"
+        "ronda": "Ronda {inicio}-{fin}",
+        "vacia": "Todavía no hay fotos en la galería.",
+        "drive": "Drive",
+        "sin_evento": "Sin evento concreto",
+        "raiz_drive": "Raíz del Drive",
+        "campo_ronda": "Ronda",
+        "otra_ronda": "Otra ronda anterior…",
+        "campo_ano_ronda": "Año en que empezó la ronda",
+        "campo_destino": "Tipo de evento o Drive",
+        "campo_carpeta": "Carpeta",
+        "carpetas": {
+            "uno": "{n} carpeta",
+            "otros": "{n} carpetas"
+        },
+        "nueva_carpeta": "+ Nueva carpeta",
+        "renombrar_carpeta": "Renombrar carpeta",
+        "mover_carpeta": "Mover carpeta",
+        "borrar_carpeta": "Borrar carpeta",
+        "seleccionar": "Seleccionar",
+        "seleccion": "Fotos seleccionadas",
+        "elegidas": {
+            "uno": "{n} foto elegida",
+            "otros": "{n} fotos elegidas"
+        },
+        "elegir_todas": "Elegir todas",
+        "mover_elegidas": "Mover las elegidas",
+        "elegir_foto": "Elegir {nombre}",
+        "mover": "Mover",
+        "titulo_mover": {
+            "uno": "Mover {n} foto",
+            "otros": "Mover {n} fotos"
+        },
+        "carpeta_entera": "O una carpeta entera",
+        "ayuda_carpeta_entera": "Se suben sus fotos y se crean dentro del Drive las mismas subcarpetas.",
+        "elige_fotos": "Elige al menos una foto o una carpeta.",
+        "subidas_de": "Subidas {n} de {total}…",
+        "saltados": {
+            "uno": "Se ha saltado {n} archivo que no es una imagen JPEG, PNG o WebP.",
+            "otros": "Se han saltado {n} archivos que no son imágenes JPEG, PNG o WebP."
+        },
+        "subida_parada": "Se han subido {n} de {total} fotos y la subida se ha parado.",
+        "nombre_carpeta": "Nombre de la carpeta",
+        "confirmar_borrar_carpeta": "¿Borrar la carpeta «{nombre}»?"
     },
     "facturas": {
         "columna_pendiente": "Pendientes",
@@ -963,7 +1004,6 @@
         },
         "galeria": {
             "no_existe": "No existe la foto",
-            "sin_permisos": "No tienes permisos para ver esta foto",
             "sin_archivo": "No se encuentra el archivo de la foto",
             "no_imagen": "El archivo guardado no es una imagen válida",
             "evento_no_valido": "Selecciona un evento válido",
@@ -975,7 +1015,17 @@
             "foto_no_guardada": {
                 "uno": "No se pudo guardar «{nombre}». Se ha guardado {n} foto.",
                 "otros": "No se pudo guardar «{nombre}». Se han guardado {n} fotos."
-            }
+            },
+            "ronda_no_valida": "Elige una ronda válida",
+            "tipo_no_valido": "Elige un tipo de evento válido",
+            "destino_no_valido": "Elige dónde van las fotos",
+            "carpeta_no_valida": "Elige una carpeta válida",
+            "carpeta_nombre": "El nombre de la carpeta debe tener entre 1 y {n} caracteres",
+            "carpeta_repetida": "Ya hay una carpeta «{nombre}» en ese sitio",
+            "carpeta_no_vacia": "Solo se puede borrar una carpeta vacía",
+            "carpeta_dentro_de_si": "Una carpeta no puede ir dentro de sí misma",
+            "ninguna_elegida": "No se ha elegido ninguna foto",
+            "maximo_mover": "Se pueden mover como máximo {n} fotos a la vez"
         },
         "documentos": {
             "indica_correccion": "Indica qué hay que corregir",

@@ -461,7 +461,6 @@
         "ubicacion": "Location in the gallery",
         "todas_rondas": "All scout years",
         "vacia_editor": "There are no photos yet. Use “Upload photos” to add the first ones.",
-        "vacia_tutor": "There are no photos of your youth members' sections yet.",
         "ver_foto": "View {nombre}",
         "visor": "Photo viewer",
         "descargar": "Download",
@@ -473,10 +472,52 @@
         "titulo_subir": "Upload photos",
         "evento": "Event",
         "fotos_formatos": "Photos (JPEG, PNG or WebP)",
-        "ayuda_subir": "The gallery sorts itself by scout year and event type.",
+        "ayuda_subir": "Choose the scout year, the event type and, if you know it, the event. You can choose several photos at once.",
         "subir": "Upload",
         "subiendo": "Uploading…",
-        "ronda": "Scout year {inicio}-{fin}"
+        "ronda": "Scout year {inicio}-{fin}",
+        "vacia": "There are no photos in the gallery yet.",
+        "drive": "Drive",
+        "sin_evento": "No specific event",
+        "raiz_drive": "Drive root",
+        "campo_ronda": "Scout year",
+        "otra_ronda": "Another earlier scout year…",
+        "campo_ano_ronda": "Year the scout year started",
+        "campo_destino": "Event type or Drive",
+        "campo_carpeta": "Folder",
+        "carpetas": {
+            "uno": "{n} folder",
+            "otros": "{n} folders"
+        },
+        "nueva_carpeta": "+ New folder",
+        "renombrar_carpeta": "Rename folder",
+        "mover_carpeta": "Move folder",
+        "borrar_carpeta": "Delete folder",
+        "seleccionar": "Select",
+        "seleccion": "Selected photos",
+        "elegidas": {
+            "uno": "{n} photo chosen",
+            "otros": "{n} photos chosen"
+        },
+        "elegir_todas": "Choose all",
+        "mover_elegidas": "Move chosen",
+        "elegir_foto": "Choose {nombre}",
+        "mover": "Move",
+        "titulo_mover": {
+            "uno": "Move {n} photo",
+            "otros": "Move {n} photos"
+        },
+        "carpeta_entera": "Or a whole folder",
+        "ayuda_carpeta_entera": "Its photos are uploaded and the same subfolders are created inside the Drive.",
+        "elige_fotos": "Choose at least one photo or a folder.",
+        "subidas_de": "Uploaded {n} of {total}…",
+        "saltados": {
+            "uno": "Skipped {n} file that is not a JPEG, PNG or WebP image.",
+            "otros": "Skipped {n} files that are not JPEG, PNG or WebP images."
+        },
+        "subida_parada": "{n} of {total} photos were uploaded and the upload stopped.",
+        "nombre_carpeta": "Folder name",
+        "confirmar_borrar_carpeta": "Delete the folder «{nombre}»?"
     },
     "facturas": {
         "columna_pendiente": "Pending",
@@ -963,7 +1004,6 @@
         },
         "galeria": {
             "no_existe": "The photo does not exist",
-            "sin_permisos": "You do not have permission to view this photo",
             "sin_archivo": "The photo file cannot be found",
             "no_imagen": "The stored file is not a valid image",
             "evento_no_valido": "Select a valid event",
@@ -975,7 +1015,17 @@
             "foto_no_guardada": {
                 "uno": "“{nombre}” could not be saved. {n} photo has been saved.",
                 "otros": "“{nombre}” could not be saved. {n} photos have been saved."
-            }
+            },
+            "ronda_no_valida": "Choose a valid scout year",
+            "tipo_no_valido": "Choose a valid event type",
+            "destino_no_valido": "Choose where the photos go",
+            "carpeta_no_valida": "Choose a valid folder",
+            "carpeta_nombre": "The folder name must be between 1 and {n} characters long",
+            "carpeta_repetida": "There is already a folder «{nombre}» there",
+            "carpeta_no_vacia": "Only an empty folder can be deleted",
+            "carpeta_dentro_de_si": "A folder cannot go inside itself",
+            "ninguna_elegida": "No photo has been chosen",
+            "maximo_mover": "At most {n} photos can be moved at once"
         },
         "documentos": {
             "indica_correccion": "Say what needs correcting",

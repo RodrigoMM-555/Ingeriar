@@ -3558,6 +3558,11 @@ tr.fila-baja td{
     gap:var(--espacio-3);
 }
 
+/* E-41: en una carpeta del Drive, las fotos van debajo de sus subcarpetas */
+.rejilla-carpetas + .rejilla-fotos{
+    margin-top:var(--espacio-5);
+}
+
 .miniatura-foto{
     display:flex;
     align-items:center;
@@ -3584,6 +3589,125 @@ tr.fila-baja td{
 .miniatura-foto:focus-visible{
     outline:3px solid var(--color_corporativo);
     outline-offset:2px;
+}
+
+/* E-41: botones de la cabecera (subir, carpetas del Drive, seleccionar) */
+.botones-galeria{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    gap:var(--espacio-2);
+}
+
+/* E-41: la tarjeta del Drive de una ronda se distingue de las de tipos de evento */
+.carpeta-drive{
+    border-style:dashed;
+}
+
+.carpeta-drive .icono-carpeta,
+.carpeta-drive .icono-carpeta::before{
+    background:var(--color_secundario);
+}
+
+/* E-41: franjas de un tipo de evento, una por evento (como los responsables de facturas) */
+.grupo-galeria{
+    display:grid;
+    gap:var(--espacio-2-5);
+    margin-bottom:var(--espacio-4);
+}
+
+.separador-galeria{
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-2);
+    margin-top:var(--espacio-1-5);
+    font-weight:700;
+    font-size:var(--letra-base);
+    list-style:none;
+    cursor:pointer;
+}
+
+.separador-galeria::-webkit-details-marker{
+    display:none;
+}
+
+.separador-galeria::before{
+    content:"▸";
+    color:var(--color_secundario);
+}
+
+.grupo-galeria[open] > .separador-galeria::before{
+    content:"▾";
+}
+
+.separador-galeria::after{
+    content:"";
+    flex:1;
+    border-top:2px solid var(--color_borde);
+}
+
+.separador-galeria small{
+    order:1;
+    color:var(--color_secundario);
+    font-weight:400;
+    white-space:nowrap;
+}
+
+/* E-41: selección de fotos para moverlas */
+.barra-seleccion-galeria{
+    position:sticky;
+    top:0;
+    z-index:5;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:var(--espacio-2);
+    margin-bottom:var(--espacio-4);
+    padding:var(--espacio-2-5) var(--espacio-3-5);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    background:var(--color_superficie);
+    box-shadow:var(--sombra-elevada);
+}
+
+.barra-seleccion-galeria span{
+    flex:1 1 auto;
+    font-weight:700;
+}
+
+.miniatura-foto.miniatura-elegida{
+    outline:4px solid var(--color_corporativo);
+    outline-offset:-4px;
+}
+
+.miniatura-elegida img{
+    opacity:.75;
+}
+
+/* E-41: campos de la ventana de subir o mover fotos y barra de avance */
+.campos-galeria{
+    display:grid;
+    gap:var(--espacio-3);
+}
+
+.campos-galeria small{
+    color:var(--color_secundario);
+}
+
+/* Los campos que no tocan según el destino (ronda anterior, evento o carpeta) se ocultan */
+.campos-galeria [hidden],
+.formulario-movil .campo[hidden]{
+    display:none;
+}
+
+.progreso-galeria{
+    display:grid;
+    gap:var(--espacio-1);
+}
+
+.progreso-galeria progress,
+.progreso-movil{
+    width:100%;
 }
 
 .visor-galeria{
@@ -6006,6 +6130,30 @@ html[data-modo-oscuro="true"] .permisos-movil .permiso-no{
 .foto-movil:focus-visible{
     outline:3px solid var(--color-foco);
     outline-offset:2px;
+}
+
+/* E-41: franja de un evento en las fotos de un tipo */
+.separador-galeria-movil{
+    display:grid;
+    gap:var(--espacio-0-5);
+    margin:var(--espacio-5) 0 0;
+    padding-bottom:var(--espacio-1-5);
+    border-bottom:2px solid var(--color_borde);
+    font-size:var(--letra-base);
+    font-weight:700;
+}
+
+.separador-galeria-movil span{
+    overflow-wrap:anywhere;
+}
+
+.separador-galeria-movil small{
+    color:var(--color-texto-suave);
+    font-weight:400;
+}
+
+.separador-galeria-movil + .rejilla-fotos-movil{
+    margin-top:var(--espacio-2);
 }
 
 /* Visor a pantalla completa: barra arriba, la foto en medio y las acciones abajo */
