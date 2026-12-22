@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-50 parte 3 · Animaciones
-- Rama / commit: `feat/E-50-animaciones`.
+- Rama / commit: `feat/E-50-animaciones`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - Al pulsar, botones, pestañas, filas, tarjetas y días del calendario se hunden un poco.
   - Ventanas y menú del usuario aparecen con un fundido; al cerrar se quitan al momento.

@@ -1308,7 +1308,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   en cascada, barras y gráfica que crecen, esqueletos en el dashboard y en el inicio, educandos, galería e inventario
   del móvil, y un bloque común para «reducir movimiento» (también se quitan al imprimir). Comprobado con Chrome en los
   dos modos.
-- Estado: partes 1 y 2 fusionadas en `main` el 2026-12-22; parte 3 hecha, en revisión.
+- Estado: fusionado en `main` el 2026-12-22 (las tres partes).
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
