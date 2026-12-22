@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-52 (corrección) · El autorrelleno de la contraseña no cuenta como cambio
+- Rama / commit: directamente en `main`, a petición del usuario.
+- Qué se ha hecho: al salir de Configuración ya no pide confirmar «cambios sin guardar» cuando solo el navegador ha
+  rellenado «Contraseña actual» con la contraseña guardada.
+- Archivos creados o modificados: `public/nucleo/cambio-contrasena.js`, `public/index.html` y `public/contrasena.html`
+  (versión del script), `public/sw.js` (versión de la caché), `docs/ENCARGOS.md`, `noteas.md`.
+- Decisiones técnicas y motivo: el autorrelleno lanza los mismos eventos `input` y `change` que escribir, así que no se
+  pueden distinguir. El campo «Contraseña actual» se marca con `data-sin-cambios`, igual que el alta de un cargo: el
+  aviso sale solo si se escribe en «Contraseña nueva» o «Repite la contraseña nueva». Si solo se escribe la actual, no se
+  pierde nada al salir. El servidor sigue comprobando la contraseña actual igual que antes.
+- Requisitos que cubre (RF/RNF): RNF-06 (usabilidad).
+- Cómo probarlo (pasos): con la contraseña guardada en el navegador, entrar en Configuración y salir sin tocar nada: no
+  pregunta. Escribir algo en «Contraseña nueva» y salir: pregunta. Se probó en Chromium sin interfaz simulando el
+  autorrelleno (antes marcaba la caja; ahora no).
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-22 · E-36 (parte 2) · Valenciano, inglés y selector de idioma
 - Rama / commit: `feat/E-36-idiomas-parte2`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:

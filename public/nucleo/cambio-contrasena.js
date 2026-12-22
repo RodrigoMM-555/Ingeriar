@@ -33,7 +33,11 @@ class IngeriarCambioContrasena {
             entrada.name = clave;
             entrada.required = true;
             entrada.autocomplete = autocompletar;
-            if (clave !== "actual") {
+            if (clave === "actual") {
+                // El navegador rellena solo la contraseña guardada en este campo y eso lanza
+                // «input» y «change»: no cuenta como cambio sin guardar en Configuración.
+                grupo.dataset.sinCambios = "";
+            } else {
                 entrada.minLength = longitudMinima;
                 entrada.setAttribute("aria-describedby", ayuda.id);
             }

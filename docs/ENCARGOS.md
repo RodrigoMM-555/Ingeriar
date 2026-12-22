@@ -1287,6 +1287,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   propia exige la actual correcta; nadie puede cambiar la de otro sin `usuarios.gestionar`; pruebas automáticas nuevas.
 - Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-52-cambio-contrasena`). Migración `2026-12-cambio-contrasena.sql`,
   ya aplicada en la base local. Falta la prueba manual (MAN-119 a MAN-122) y publicar la versión nueva de la política.
+  Corrección del 2026-12-22 (en `main`, a petición del usuario): la contraseña que rellena el navegador en «Contraseña
+  actual» ya no cuenta como cambio sin guardar al salir de Configuración.
 
 ## E-53 · Avisos push
 - Requisitos: RF-03 (eventos y asistencia), RNF-06 (usabilidad). Resultados de aprendizaje: Programación multimedia y

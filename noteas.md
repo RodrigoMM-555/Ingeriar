@@ -1049,6 +1049,12 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-22 (E-52 corrección: autorrelleno de la contraseña)
+
+- Al salir de Configuración pedía confirmar cambios sin guardar aunque no se hubiera tocado nada: el navegador rellena
+  «Contraseña actual» con la guardada y eso lanza `input` y `change`. Ese campo lleva ahora `data-sin-cambios`; el aviso
+  sale solo si se escribe la contraseña nueva.
+
 ### 2026-12-22 (E-36 parte 2: valenciano, inglés y selector)
 
 - `va.json` y `en.json` completos (menos el instalador), con el glosario scout aprobado. Cada usuario elige su idioma en
