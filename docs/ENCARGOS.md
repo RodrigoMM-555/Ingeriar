@@ -1224,8 +1224,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: un usuario recién creado entra, solo puede ir a la pantalla de cambio y, si llama a otra API, recibe 403;
   tras cambiarla usa la aplicación con normalidad; si el administrador le pone otra, se le vuelve a pedir; cambiar la
   propia exige la actual correcta; nadie puede cambiar la de otro sin `usuarios.gestionar`; pruebas automáticas nuevas.
-- Estado: hecho (rama `feat/E-52-cambio-contrasena`, sin fusionar). Migración `2026-12-cambio-contrasena.sql`, ya aplicada en
-  la base local (pedido del usuario). Falta la prueba manual (MAN-119 a MAN-122).
+- Estado: fusionado en `main` el 2026-12-22 (rama `feat/E-52-cambio-contrasena`). Migración `2026-12-cambio-contrasena.sql`,
+  ya aplicada en la base local. Falta la prueba manual (MAN-119 a MAN-122) y publicar la versión nueva de la política.
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

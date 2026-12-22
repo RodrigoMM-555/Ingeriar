@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-22 · E-52 · Cambio de contraseña por el propio usuario
-- Rama / commit: `feat/E-52-cambio-contrasena` (sin fusionar).
+- Rama / commit: `feat/E-52-cambio-contrasena`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho:
   - La contraseña que pone el administrador al crear una cuenta o al cambiarla es provisional. Al entrar, el usuario va a
     una pantalla de cambio y el servidor no le deja hacer nada más hasta que la cambia.
