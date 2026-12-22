@@ -15,6 +15,39 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-22 · E-48 · Bajas plegadas y la Agenda empieza en el mes
+- Rama / commit: `feat/E-48-movil-capas` (sin fusionar). Sin cambios en el servidor.
+- Qué se ha hecho:
+  - En Educandos del móvil, los educandos de baja van en un desplegable cerrado al final, «Educandos dados de baja (N)»,
+    como la tabla plegable de la web. El contador de arriba cuenta solo los activos.
+  - La Agenda del móvil se abre en «Mes». La lista pasa a ser la segunda opción y se llama «Próximos».
+- Archivos creados o modificados: `public/movil/educandos.js`, `public/movil/agenda.js`, `public/estilo.css` (subsección
+  Educandos de la interfaz móvil), `public/idiomas/es.json` (`movil.proximos` sustituye a `movil.lista`) y
+  `public/index.html`.
+- Decisiones técnicas y motivo:
+  - El desplegable es un `<details>`, como en la web, así que se abre con el teclado sin código propio. Recuerda si estaba
+    abierto al volver de una ficha.
+  - El buscador y los botones de sección filtran también las bajas. Si lo buscado solo está entre las bajas, el
+    desplegable se abre; si no hay ninguna que coincida, no sale.
+  - Se mantiene «Próximos» porque enseña lo que viene aunque sea del mes siguiente, algo que el mes no muestra.
+    La vista elegida se recuerda mientras la página siga abierta.
+- Requisitos que cubre (RF/RNF): RF-02, RF-03 y RNF-02.
+- Cómo probarlo (pasos):
+  - MAN-112 y MAN-113, actualizados.
+  - Recorrido en Chromium a 360 y 390 px, en claro y en oscuro, con el administrador, el monitor, el monitor con
+    tesorería, el tutor 4 y el tutor 6 (con dos hijos de baja). Comprueba:
+    - entre los 31 educandos, los 2 de baja salen plegados al final;
+    - al buscar uno de baja se abre el desplegable;
+    - una sección sin bajas oculta el desplegable;
+    - Enter abre y cierra el desplegable;
+    - la Agenda se abre en «Mes» y recuerda «Próximos»;
+    - no hay desbordes ni errores, y todo lo pulsable mide al menos 40 px.
+  - El tutor 6 no ve a sus hijos de baja porque el servidor no se los envía, igual que en la web.
+  - Escritorio igual que en `main`.
+  - Pruebas automáticas: 233 de 233, 7 de 7 y 8 de 8.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (capturas de Educandos y de la Agenda en el móvil).
+- Pendiente o problemas: se añaden E-49 (escala de diseño común) y E-50 (mejora visual y animaciones al final).
+
 ## 2026-12-22 · E-48 · Mejoras de la interfaz móvil tras probarla en el teléfono
 - Rama / commit: `feat/E-48-movil-capas` (sin fusionar), commit `3390c4f`. Sin cambios en el servidor.
 - Qué se ha hecho: tras la prueba en un móvil real, el usuario pidió cinco cambios:

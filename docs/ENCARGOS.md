@@ -1102,7 +1102,46 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - colores de sección y orden por edad en Educandos;
   - la cuenta como desplegable arriba a la derecha, y en «Más» solo las vistas del cargo;
   - iconos de las pestañas alineados.
+- Segunda tanda, también del 2026-12-22:
+  - los educandos de baja van en un desplegable cerrado al final de la lista, como en la web;
+  - la Agenda empieza en «Mes», y la lista pasa a ser la segunda opción con el nombre «Próximos». Esto cambia la decisión
+    anterior de empezar en lista. La lista se mantiene para ver lo que viene aunque caiga en el mes siguiente.
 - Estado: hecho (rama `feat/E-48-movil-capas`, sin fusionar). Falta la prueba en un móvil real (MAN-105 a MAN-114).
+
+## E-49 · Escala de diseño común en `estilo.css`
+- Requisitos: RNF-05 (mantenimiento) y RNF-06. Pedido por el usuario el 2026-12-22. Prepara el rework visual (E-50): un
+  cambio en un sitio tiene que aplicarse a la web y al móvil a la vez.
+- Situación de partida: la web y el móvil comparten los colores de `:root`, el modo oscuro, `--radio`, `--sombra` y las
+  clases de botones, tarjetas, formularios y ventanas. En cambio, los tamaños de letra, los espacios, la mayoría de los
+  radios y algunos colores están escritos a mano en cada regla: en torno a 115 tamaños de letra y otros tantos colores
+  fijos entre las dos partes. El móvil tiene además su propia variable de texto secundario (`--texto-suave-movil`).
+- Trabajo:
+  - definir en `:root` una escala con nombres: tamaños de letra, espacios, radios, sombras, alturas de botón y de fila,
+    colores de estado y duraciones de transición;
+  - sustituir los valores escritos a mano por esa escala, en la web y en el móvil;
+  - hacer común la variable del móvil y explicar la escala en `noteas.md`.
+- Aceptación: no cambia nada visible. Las capturas de escritorio a 1280 px y del móvil a 360 px, en claro y en oscuro,
+  salen iguales que antes. Cambiar un valor de la escala se nota en las dos versiones.
+- Estado: pendiente. Va antes de E-50.
+
+## E-50 · Mejora visual completa y animaciones
+- Requisitos: RNF-06 y el módulo de Desarrollo de interfaces. Pedido por el usuario el 2026-12-22. Se hace al final,
+  cuando las funcionalidades estén terminadas, y se apoya en la escala de E-49.
+- Rework estético de toda la aplicación, en la web y en el móvil:
+  - revisar la tipografía, los colores, los espacios, las tarjetas, las tablas, los estados vacíos y el modo oscuro;
+  - iconos coherentes en lugar de los caracteres actuales;
+  - animaciones que den fluidez y dinamismo, por ejemplo:
+    - pantallas del móvil que entran y salen deslizando;
+    - ventanas y menús que aparecen con un fundido;
+    - respuesta al pulsar los botones;
+    - barras y gráficas que crecen al cargar;
+    - esqueletos mientras llegan los datos.
+- Límites: solo CSS (`transition`, `@keyframes`) y JavaScript propio, sin librerías. Con `prefers-reduced-motion` las
+  animaciones se quitan o se reducen. Las animaciones no deben retrasar el uso: duraciones cortas y nunca bloquean un
+  toque.
+- Aceptación: plan visual con capturas de antes y después, aprobado por el usuario antes de programarlo; mismas
+  comprobaciones de 360 px, 40 px pulsables, teclado y modo oscuro que en E-25 y E-48.
+- Estado: pendiente (al final, después de las funcionalidades).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

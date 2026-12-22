@@ -13,6 +13,8 @@ class IngeriarMovilEducandos {
         this.abrirDocumentacionCompleta = abrirDocumentacionCompleta;
         this.seccion = null;
         this.texto = "";
+        // El desplegable de bajas empieza cerrado y se recuerda al volver de una ficha.
+        this.bajasAbiertas = false;
     }
 
     nombreCompleto(educando) {
@@ -45,11 +47,30 @@ class IngeriarMovilEducandos {
         const sinCoincidencias = this.movil.crear("p", "sin-datos", idioma.texto("tabla.sin_coincidencias"));
         const cuenta = this.movil.crear("p", "detalle-fila-movil cuenta-movil");
         cuenta.setAttribute("aria-live", "polite");
+        // Como en la web: los dados de baja van aparte, en un desplegable cerrado al final.
+        // El buscador y las secciones filtran las dos partes.
+        const bajas = this.movil.crear("details", "bajas-movil");
+        bajas.open = this.bajasAbiertas;
+        bajas.addEventListener("toggle", () => {
+            this.bajasAbiertas = bajas.open;
+        });
+        const resumenBajas = document.createElement("summary");
+        const listaBajas = this.movil.crear("div", "lista-movil");
+        bajas.append(resumenBajas, listaBajas);
         const filtrar = () => {
             const visibles = IngeriarDatosEducandos.filtrar(educandos, {seccion: this.seccion, texto: this.texto});
-            lista.replaceChildren(...visibles.map((educando) => this.filaEducando(educando)));
+            const activos = visibles.filter((educando) => !educando.fecha_baja);
+            const deBaja = visibles.filter((educando) => educando.fecha_baja);
+            lista.replaceChildren(...activos.map((educando) => this.filaEducando(educando)));
+            listaBajas.replaceChildren(...deBaja.map((educando) => this.filaEducando(educando)));
+            resumenBajas.textContent = idioma.texto("tabla.educandos_baja_contador", {n: deBaja.length});
+            bajas.hidden = deBaja.length === 0;
+            // Si lo buscado solo está entre las bajas, se abre para que no parezca que no hay nada.
+            if (!activos.length && deBaja.length) {
+                bajas.open = true;
+            }
             sinCoincidencias.hidden = visibles.length > 0;
-            cuenta.textContent = idioma.texto("movil.educandos_visibles", {n: visibles.length});
+            cuenta.textContent = idioma.texto("movil.educandos_visibles", {n: activos.length});
         };
         // Pocos educandos (un tutor): sin buscador ni secciones.
         if (educandos.length > 5) {
@@ -75,7 +96,7 @@ class IngeriarMovilEducandos {
             });
             zona.append(buscador, cuenta);
         }
-        zona.append(lista, sinCoincidencias);
+        zona.append(lista, sinCoincidencias, bajas);
         filtrar();
     }
 

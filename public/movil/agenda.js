@@ -11,8 +11,10 @@ class IngeriarMovilAgenda {
         this.datosAsistencia = datosAsistencia;
         // {crear(fecha), editar(evento)}: abre el formulario de eventos de siempre (codigo.js).
         this.formularioEventos = formularioEventos;
-        // La Agenda empieza en lista; la cuadrícula del mes es la otra opción.
-        this.modo = "lista";
+        // La Agenda empieza en el mes (todos sus eventos debajo); «Próximos» es la otra opción,
+        // para ver lo que viene aunque caiga en el mes siguiente. La elección se recuerda
+        // mientras la página siga abierta.
+        this.modo = "mes";
         this.mes = new Date();
         this.mes.setDate(1);
         // Día marcado en el mes (null: ninguno, se ven todos los eventos del mes).
@@ -49,8 +51,8 @@ class IngeriarMovilAgenda {
     pintarAgenda(zona) {
         const cabecera = this.movil.crear("div", "cabecera-agenda-movil");
         cabecera.appendChild(this.movil.opciones([
-            ["lista", idioma.texto("movil.lista")],
-            ["mes", idioma.texto("movil.mes")]
+            ["mes", idioma.texto("movil.mes")],
+            ["proximos", idioma.texto("movil.proximos")]
         ], this.modo, (modo) => {
             this.modo = modo;
             pintarContenido();

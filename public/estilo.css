@@ -5582,6 +5582,28 @@ html[data-modo-oscuro="true"] .cifra-no strong{
     opacity:.7;
 }
 
+/* Bajas en un desplegable al final, como la tabla plegable de la web */
+.bajas-movil{
+    margin-top:16px;
+}
+
+.bajas-movil > summary{
+    /* Elemento de lista, para que conserve el triángulo de abrir y cerrar */
+    display:list-item;
+    min-height:48px;
+    padding:13px 16px;
+    line-height:22px;
+    font-weight:600;
+    background:var(--color_superficie);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    cursor:pointer;
+}
+
+.bajas-movil[open] > summary{
+    margin-bottom:8px;
+}
+
 .cabecera-ficha-movil{
     margin-bottom:12px;
 }

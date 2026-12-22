@@ -559,7 +559,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `datos/*.js` · `IngeriarDatos…` (E-48) | Capa de datos: `eventos.js` (eventos del calendario, días, próximos, plazo para responder, respuestas y documentos del tutor), `asistencia.js` (asistencia de un evento, resumen, revisión, ZIP), `documentos.js` (fichas de inscripción), `galeria.js` (listado, álbumes, subir y borrar), `inicio.js` (dashboard) y `educandos.js` (lista, filtro, permisos y avisos de la ficha). Sin HTML; las vistas las reciben en su constructor. |
 | `../movil/movil.js` · `IngeriarMovil` (E-48) | Armazón móvil: barra superior (Atrás o logo, título con el nombre del grupo y la cuenta con su desplegable, que es el bloque de sesión del escritorio), pestañas inferiores, pantallas en el historial (`history.pushState`, también capas como el visor), Más (solo las vistas del cargo) y piezas comunes (filas, botones de opción con color de sección, etiquetas de sección, fechas). |
 | `../movil/inicio.js` · `IngeriarMovilInicio` (E-48) | Inicio con los datos del dashboard: pendientes del tutor, próximas actividades, asistencia de los próximos eventos por sección, facturas de tesorería y próximos eventos. |
-| `../movil/agenda.js`, `educandos.js`, `galeria.js` (E-48) | Pantallas móviles: Agenda (lista o mes), evento, Responder y Asistencia; lista y ficha de educandos; álbumes, fotos, visor con deslizamiento y subida. |
+| `../movil/agenda.js`, `educandos.js`, `galeria.js` (E-48) | Pantallas móviles: Agenda (mes o próximos), evento, Responder y Asistencia; lista y ficha de educandos (bajas en un desplegable); álbumes, fotos, visor con deslizamiento y subida. |
 | `documento-preview-worker.js` | Web Worker que descarga una imagen, la reduce a 320×240 con `OffscreenCanvas` y devuelve un JPEG; cada mensaje lleva un `id` y la respuesta lo devuelve. |
 
 **Miniaturas en segundo plano** (`IngeriarUtilidades`): `iniciarTrabajadores()` crea una
@@ -949,6 +949,11 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. Por confirmar con el profesor: que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-22 (E-48 bajas plegadas y agenda en mes)
+
+- En el móvil, los educandos de baja van en un desplegable al final y la Agenda empieza en «Mes». La lista pasa a
+  llamarse «Próximos». Se añaden los encargos E-49 (escala de diseño común) y E-50 (mejora visual y animaciones).
 
 ### 2026-12-22 (E-48 mejoras tras la prueba en el móvil)
 
