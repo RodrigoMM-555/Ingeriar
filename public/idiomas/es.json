@@ -1295,5 +1295,103 @@
                 "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada. No hay cookies de publicidad, de análisis ni de terceros."
             }
         }
+    },
+    "movil": {
+        "navegacion": "Secciones de la aplicación",
+        "atras": "Atrás",
+        "inicio": "Inicio",
+        "agenda": "Agenda",
+        "educandos": "Educandos",
+        "mis_educandos": "Mis educandos",
+        "galeria": "Galería",
+        "mas": "Más",
+        "saludo": "Hola, {nombre}",
+        "cargando": "Cargando…",
+        "pendientes": "Pendientes",
+        "proximos_eventos": "Próximos eventos",
+        "sin_proximos": "No hay eventos próximos.",
+        "version_escritorio": "Versión de escritorio",
+        "version_movil": "Versión móvil",
+        "mes": "Mes",
+        "proximos": "Próximos",
+        "hoy": "Hoy, {dia}",
+        "mes_anterior": "Mes anterior",
+        "mes_siguiente": "Mes siguiente",
+        "dia_con_eventos": {
+            "uno": "{dia}: 1 evento",
+            "otros": "{dia}: {n} eventos"
+        },
+        "responder": "Responder",
+        "cuando": "Cuándo",
+        "circular_si": "Hay que entregar la circular firmada",
+        "circular_no": "No hace falta circular",
+        "sin_educandos_evento": "Ninguno de tus educandos está convocado a este evento.",
+        "asistencia_de": "Asistencia de {nombre}",
+        "asiste": "Asiste",
+        "no_asiste": "No asiste",
+        "descargar": "Descargar",
+        "ver": "Ver",
+        "entregar": "Entregar o hacer foto",
+        "sustituir": "Sustituir",
+        "subiendo": "Subiendo…",
+        "buscar_educando": "Buscar educando",
+        "todas": "Todas",
+        "resumen_asisten": "asisten",
+        "resumen_no": "no asisten",
+        "resumen_pendiente": "sin responder",
+        "resumen_sin_circular": "sin circular",
+        "correcta": "Correcta",
+        "corregir": "Corregir",
+        "sin_educandos": "No hay educandos.",
+        "educandos_visibles": {
+            "uno": "1 educando",
+            "otros": "{n} educandos"
+        },
+        "edad": {
+            "uno": "1 año",
+            "otros": "{n} años"
+        },
+        "de_baja": "De baja",
+        "educando_no_encontrado": "Este educando ya no está en la lista.",
+        "permisos": "Permisos",
+        "tutores": "Tutores",
+        "documentacion": "Documentación de inscripción",
+        "documentacion_completa": "Ver toda la documentación y circulares",
+        "llamar": "Llamar",
+        "llamar_a": "Llamar a {nombre}",
+        "correo": "Correo",
+        "correo_a": "Escribir a {nombre}",
+        "plantilla": "En blanco",
+        "aviso_baja": "De baja desde el {fecha}.",
+        "aviso_no_autoriza": "No autoriza: {permiso}.",
+        "aviso_faltan_documentos": {
+            "uno": "Falta 1 documento obligatorio.",
+            "otros": "Faltan {n} documentos obligatorios."
+        },
+        "aviso_corregir_documentos": {
+            "uno": "Hay 1 documento por corregir.",
+            "otros": "Hay {n} documentos por corregir."
+        },
+        "album_vacio": "Este álbum ya no tiene fotos.",
+        "foto_de": "{actual} de {total}",
+        "descargar_foto": "Descargar {nombre}",
+        "fotos_elegidas": {
+            "uno": "1 foto elegida",
+            "otros": "{n} fotos elegidas"
+        },
+        "faltan_dias": {
+            "uno": "Falta 1 día",
+            "otros": "Faltan {n} días"
+        },
+        "cumpleanos": "Cumpleaños de la semana",
+        "asisten_de": "{si} de {total} asisten",
+        "no_asisten_n": "{n} no",
+        "sin_responder_n": "{n} sin responder",
+        "sin_circular_n": "{n} sin circular",
+        "eventos_mes": {
+            "uno": "1 evento este mes. Toca un día para ver solo los suyos.",
+            "otros": "{n} eventos este mes. Toca un día para ver solo los suyos."
+        },
+        "ayuda_desmarcar": "Toca otra vez el día para ver todo el mes."
     }
 }

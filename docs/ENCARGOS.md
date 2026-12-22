@@ -1077,6 +1077,72 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   pueda probar otros valores.
 - Estado: fusionado (rama `feat/E-47-menu-y-graficas`)
 
+## E-48 · Interfaz móvil propia con el cliente separado en capas
+- Requisitos: RNF-02, RNF-06, RF-03, RF-02, RF-04. Pedido por el usuario el 2026-12-22, después de E-25 (opción B: separar
+  en el cliente la lógica de la presentación y hacer una presentación móvil propia). Apartados de la memoria afectados: 2.6
+  (de «adaptación a móvil» a interfaz móvil propia), 2.5 y el módulo de Desarrollo de interfaces (cliente en capas).
+- Capa de datos del cliente (`public/nucleo/datos/`): pide a la API, filtra y calcula, sin HTML. El escritorio la usa y se
+  ve igual. Presentación móvil (`public/movil/`): armazón con barra inferior, pantallas con «Atrás» (también el botón del
+  móvil, con `history.pushState`) y una clase por pantalla. El servidor no cambia.
+- Pantallas según permisos, no según el nombre del cargo: con `asistencia.responder_propios` (tutor y el futuro comité de
+  E-42) Inicio con pendientes, Agenda, evento, Responder, Mis educandos y Galería; con `asistencia.ver_todas` (monitor)
+  Inicio, Agenda, evento, Asistencia del evento, Educandos con ficha (tutores con «Llamar» y «Correo») y Galería con subida.
+  El resto se abre desde «Más» con la adaptación de E-25.
+- Decisiones del usuario (2026-12-22): la versión móvil arranca sola al cargar con 700 px o menos y en «Más» se puede
+  pedir la de escritorio (y al revés), guardado en el navegador; la Agenda empieza en lista, con la cuadrícula del mes
+  como opción.
+- Fases, un commit cada una: 1) capa de datos y escritorio sobre ella (capturas iguales a `main`); 2) armazón, Inicio y
+  Más; 3) Agenda, evento, Responder y Asistencia; 4) Educandos y ficha; 5) Galería.
+- Aceptación: a 360 y 390 px, ninguna pantalla móvil desplaza la página de lado, todo lo pulsable mide 40 px, el botón
+  Atrás del móvil vuelve a la pantalla anterior, se usa con teclado y en modo oscuro; el escritorio no cambia; un tutor
+  solo ve lo suyo (lo filtra el servidor); prueba en un móvil real.
+- Mejoras pedidas por el usuario el 2026-12-22, tras probarlo en el móvil:
+  - Inicio con los datos del dashboard;
+  - en el mes, todos los eventos, y los de un día al marcarlo (se desmarca tocándolo otra vez);
+  - colores de sección y orden por edad en Educandos;
+  - la cuenta como desplegable arriba a la derecha, y en «Más» solo las vistas del cargo;
+  - iconos de las pestañas alineados.
+- Segunda tanda, también del 2026-12-22:
+  - los educandos de baja van en un desplegable cerrado al final de la lista, como en la web;
+  - la Agenda empieza en «Mes», y la lista pasa a ser la segunda opción con el nombre «Próximos». Esto cambia la decisión
+    anterior de empezar en lista. La lista se mantiene para ver lo que viene aunque caiga en el mes siguiente.
+- Estado: hecho (rama `feat/E-48-movil-capas`, sin fusionar). Falta la prueba en un móvil real (MAN-105 a MAN-114).
+
+## E-49 · Escala de diseño común en `estilo.css`
+- Requisitos: RNF-05 (mantenimiento) y RNF-06. Pedido por el usuario el 2026-12-22. Prepara el rework visual (E-50): un
+  cambio en un sitio tiene que aplicarse a la web y al móvil a la vez.
+- Situación de partida: la web y el móvil comparten los colores de `:root`, el modo oscuro, `--radio`, `--sombra` y las
+  clases de botones, tarjetas, formularios y ventanas. En cambio, los tamaños de letra, los espacios, la mayoría de los
+  radios y algunos colores están escritos a mano en cada regla: en torno a 115 tamaños de letra y otros tantos colores
+  fijos entre las dos partes. El móvil tiene además su propia variable de texto secundario (`--texto-suave-movil`).
+- Trabajo:
+  - definir en `:root` una escala con nombres: tamaños de letra, espacios, radios, sombras, alturas de botón y de fila,
+    colores de estado y duraciones de transición;
+  - sustituir los valores escritos a mano por esa escala, en la web y en el móvil;
+  - hacer común la variable del móvil y explicar la escala en `noteas.md`.
+- Aceptación: no cambia nada visible. Las capturas de escritorio a 1280 px y del móvil a 360 px, en claro y en oscuro,
+  salen iguales que antes. Cambiar un valor de la escala se nota en las dos versiones.
+- Estado: pendiente. Va antes de E-50.
+
+## E-50 · Mejora visual completa y animaciones
+- Requisitos: RNF-06 y el módulo de Desarrollo de interfaces. Pedido por el usuario el 2026-12-22. Se hace al final,
+  cuando las funcionalidades estén terminadas, y se apoya en la escala de E-49.
+- Rework estético de toda la aplicación, en la web y en el móvil:
+  - revisar la tipografía, los colores, los espacios, las tarjetas, las tablas, los estados vacíos y el modo oscuro;
+  - iconos coherentes en lugar de los caracteres actuales;
+  - animaciones que den fluidez y dinamismo, por ejemplo:
+    - pantallas del móvil que entran y salen deslizando;
+    - ventanas y menús que aparecen con un fundido;
+    - respuesta al pulsar los botones;
+    - barras y gráficas que crecen al cargar;
+    - esqueletos mientras llegan los datos.
+- Límites: solo CSS (`transition`, `@keyframes`) y JavaScript propio, sin librerías. Con `prefers-reduced-motion` las
+  animaciones se quitan o se reducen. Las animaciones no deben retrasar el uso: duraciones cortas y nunca bloquean un
+  toque.
+- Aceptación: plan visual con capturas de antes y después, aprobado por el usuario antes de programarlo; mismas
+  comprobaciones de 360 px, 40 px pulsables, teclado y modo oscuro que en E-25 y E-48.
+- Estado: pendiente (al final, después de las funcionalidades).
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el

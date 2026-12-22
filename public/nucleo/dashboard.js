@@ -1,9 +1,11 @@
 class IngeriarDashboard {
-    constructor({contenedor = "section", utilidades, graficas, exportacion, alAbrirPendiente = null}) {
+    constructor({contenedor = "section", utilidades, graficas, exportacion, alAbrirPendiente = null, datos = null}) {
         this.contenedor = typeof contenedor === "string"
             ? document.querySelector(contenedor)
             : contenedor;
         this.utilidades = utilidades;
+        // E-48: capa de datos del inicio (IngeriarDatosInicio).
+        this.datos = datos || new IngeriarDatosInicio({utilidades});
         this.graficas = graficas;
         this.exportacion = exportacion;
         // Abre la ventana de asistencia de un evento (la pone codigo.js con el calendario).
@@ -75,7 +77,7 @@ class IngeriarDashboard {
     }
 
     cargarDatos() {
-        return this.utilidades.obtenerJson("api/superapi.php?ruta=dashboard");
+        return this.datos.cargar();
     }
 
     renderCabecera(rol) {

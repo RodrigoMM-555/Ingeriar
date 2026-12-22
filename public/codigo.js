@@ -7,13 +7,24 @@ const entidadesOcultas = ["usuarios_educandos", "educandos_asistencias", "evento
 const formulario = new IngeriarFormulario({
     utilidades,
     alGuardar: function () {
+        // E-48: formulario abierto desde una pantalla de la interfaz móvil.
+        if (vistaActual === "movil") {
+            return movil.repintar();
+        }
         return vistaActual === "calendario"
             ? calendario.cargar("eventos")
             : tabla.cargar(tablaActual);
     }
 });
 const exportacion = new IngeriarExportacion({contenedor: "section"});
-const documentos = new IngeriarDocumentos({utilidades});
+// E-48: capa de datos del cliente (public/nucleo/datos/). Las vistas de escritorio y las del
+// móvil la comparten: piden a la API y calculan aquí, y solo dibujan en su clase.
+const datosEventos = new IngeriarDatosEventos({utilidades});
+const datosAsistencia = new IngeriarDatosAsistencia({utilidades});
+const datosDocumentos = new IngeriarDatosDocumentos({utilidades});
+const datosGaleria = new IngeriarDatosGaleria({utilidades});
+const datosInicio = new IngeriarDatosInicio({utilidades});
+const documentos = new IngeriarDocumentos({utilidades, datos: datosDocumentos});
 const tabla = new IngeriarTabla({
     utilidades,
     formulario,
@@ -29,12 +40,13 @@ const dashboard = new IngeriarDashboard({
     utilidades,
     graficas,
     exportacion,
+    datos: datosInicio,
     // E-27: un pendiente del tutor abre la ventana de asistencia de su evento sobre el
     // dashboard; al cerrarla, el dashboard se recarga para quitar lo ya resuelto.
     alAbrirPendiente: function (eventoId) {
-        return utilidades.obtenerJson("api/superapi.php?ruta=tabla&tabla=eventos")
-            .then((datos) => {
-                const evento = (datos.registros || []).find((registro) => String(registro.id) === String(eventoId));
+        return datosEventos.cargar()
+            .then(() => {
+                const evento = datosEventos.buscar(eventoId);
                 if (!evento) {
                     throw new Error(idioma.texto("dashboard.evento_no_encontrado"));
                 }
@@ -52,6 +64,7 @@ const calendario = new IngeriarCalendario({
     utilidades,
     formulario,
     documentos,
+    datos: datosEventos,
     contenedor: "section"
 });
 // E-22 (parte 1): vista de asistencia de un evento, desde el botón «Asistencia» del calendario.
@@ -61,6 +74,7 @@ const asistenciaEvento = new IngeriarAsistenciaEvento({
     calendario,
     documentos,
     exportacion,
+    datos: datosAsistencia,
     contenedor: "main > section",
     alVolver: function () {
         vistaActual = "calendario";
@@ -73,8 +87,58 @@ calendario.alVerAsistencia = function (evento) {
 };
 const galeria = new IngeriarGaleria({
     utilidades,
+    datosGaleria,
+    datosEventos,
     contenedor: "main > section"
 });
+// E-48: interfaz móvil propia (public/movil/movil.js). Solo se crea si toca usarla; arranca
+// en cargarEntidades(), cuando el menú de escritorio (que reutiliza) ya está hecho.
+const movil = IngeriarMovil.elegida()
+    ? new IngeriarMovil({utilidades, contenedor: "main > section"})
+    : null;
+if (movil) {
+    // Agenda, evento, Responder (tutor) y Asistencia (monitor). Crear y editar eventos usa
+    // el formulario de siempre (a pantalla completa en el móvil); al guardar se repinta la
+    // pantalla móvil (vistaActual «movil», ver alGuardar del formulario).
+    // Inicio: próximos eventos y lo del dashboard de cada uno.
+    movil.inicio = new IngeriarMovilInicio({movil, utilidades, datosInicio, datosEventos});
+    movil.agenda = new IngeriarMovilAgenda({
+        movil,
+        utilidades,
+        datosEventos,
+        datosAsistencia,
+        formularioEventos: {
+            crear: function (fecha) {
+                tablaActual = "eventos";
+                vistaActual = "movil";
+                formulario.mostrar(null, "id", {fecha});
+            },
+            editar: function (evento) {
+                tablaActual = "eventos";
+                vistaActual = "movil";
+                formulario.mostrar(evento, "id");
+            }
+        }
+    });
+    // Lista y ficha de los educandos. La ventana de documentación completa es la de
+    // escritorio (revisión con permisos, E-20, y circulares de las actividades).
+    movil.educandos = new IngeriarMovilEducandos({
+        movil,
+        utilidades,
+        datosEducandos: new IngeriarDatosEducandos({utilidades}),
+        datosDocumentos,
+        abrirDocumentacionCompleta: function (educando, alCerrar) {
+            return tabla.mostrarDocumentosEducando(educando, {alCerrar})
+                .catch((error) => alert(error.message));
+        }
+    });
+    // Álbumes, fotos, visor y subida.
+    movil.galeria = new IngeriarMovilGaleria({movil, utilidades, datosGaleria, datosEventos});
+    // Mismo aviso que el menú de escritorio al salir de Configuración con cambios.
+    movil.puedeSalir = function () {
+        return !configuracion.hayCambiosSinGuardar() || confirm(idioma.texto("menu.salir_sin_guardar"));
+    };
+}
 const facturas = new IngeriarFacturas({
     utilidades,
     contenedor: "main > section"
@@ -308,6 +372,10 @@ function cargarEntidades(promesaConfiguracion) {
                 crearEnlaceFacturas();
                 ordenarMenu(datosConfiguracion?.orden_menu);
                 tablaActual = datos[0];
+                if (movil) {
+                    movil.iniciar(usuarioActual);
+                    return;
+                }
                 enlaceDashboard.classList.add("activo");
                 vistaActual = "dashboard";
                 dashboard.render();
@@ -371,6 +439,7 @@ function iniciarAplicacion() {
             if (utilidades.tienePermiso("configuracion.gestionar")) {
                 configuracion.crearBoton();
             }
+            prepararCambioInterfaz();
         })
         .catch(() => {
             // Si ya se va a otra página (sesión caducada o política sin aceptar), no se cambia.
@@ -426,6 +495,29 @@ function prepararMenuUsuario() {
             cerrar(false);
         }
     });
+}
+
+// E-48: desde el escritorio se puede volver a la interfaz móvil si la pantalla es estrecha o
+// si antes se eligió el escritorio en el móvil.
+function prepararCambioInterfaz() {
+    if (movil) {
+        return;
+    }
+    let guardada = null;
+    try {
+        guardada = localStorage.getItem(IngeriarMovil.CLAVE_INTERFAZ);
+    } catch (error) {
+        guardada = null;
+    }
+    if (guardada !== "escritorio" && !window.matchMedia("(max-width:700px)").matches) {
+        return;
+    }
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "opcion-version-movil";
+    boton.textContent = idioma.texto("movil.version_movil");
+    boton.addEventListener("click", () => IngeriarMovil.cambiar("movil"));
+    document.querySelector("#cerrar-sesion").before(boton);
 }
 
 prepararMenuUsuario();

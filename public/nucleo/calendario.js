@@ -1,5 +1,5 @@
 class IngeriarCalendario {
-    constructor({contenedor = "section", utilidades, formulario, documentos}) {
+    constructor({contenedor = "section", utilidades, formulario, documentos, datos}) {
         this.contenedor = typeof contenedor === "string"
             ? document.querySelector(contenedor)
             : contenedor;
@@ -8,7 +8,8 @@ class IngeriarCalendario {
         // E-21: iconos y celdas de los documentos del evento, los mismos que ve el monitor.
         this.documentos = documentos;
         this.usuario = null;
-        this.eventos = [];
+        // E-48: capa de datos de los eventos (IngeriarDatosEventos): carga, filtros y respuestas.
+        this.datos = datos || new IngeriarDatosEventos({utilidades});
         this.tabla = "eventos";
         this.fechaActual = new Date();
         // E-39: día marcado en el calendario (YYYY-MM-DD) o null si no hay ninguno.
@@ -30,21 +31,11 @@ class IngeriarCalendario {
 
     cargar(tabla = "eventos") {
         this.tabla = tabla;
-        return this.utilidades.obtenerJson(
-            "api/superapi.php?ruta=tabla&tabla=" +
-            encodeURIComponent(tabla)
-        ).then((datos) => {
-            this.eventos = datos.registros || [];
-            this.render();
-        });
+        return this.datos.cargar().then(() => this.render());
     }
 
     formatearFecha(fecha) {
-        return [
-            fecha.getFullYear(),
-            String(fecha.getMonth() + 1).padStart(2, "0"),
-            String(fecha.getDate()).padStart(2, "0")
-        ].join("-");
+        return IngeriarDatosEventos.formatearFecha(fecha);
     }
 
     // E-23: reparte los eventos del mes en carriles (filas dentro de cada semana). Se hace una
@@ -95,8 +86,7 @@ class IngeriarCalendario {
 
     // E-39: eventos que pasan por un día (también los de varios días).
     obtenerEventosDia(fecha) {
-        return this.obtenerEventosMes().filter((evento) =>
-            evento.fecha_inicio.substring(0, 10) <= fecha && evento.fecha_fin.substring(0, 10) >= fecha);
+        return this.datos.delDia(fecha);
     }
 
     // E-39: pulsar un día lo marca; pulsar el mismo otra vez quita la marca.
@@ -113,20 +103,12 @@ class IngeriarCalendario {
     }
 
     obtenerEventosMes(fechaMes = this.fechaActual) {
-        const año = fechaMes.getFullYear();
-        const mes = fechaMes.getMonth();
-        return this.obtenerEventosEntre(new Date(año, mes, 1), new Date(año, mes + 1, 0));
+        return this.datos.delMes(fechaMes);
     }
 
     // E-46: eventos que pasan por algún día entre dos fechas (incluidas), cada uno una vez.
     obtenerEventosEntre(desde, hasta) {
-        const inicio = this.formatearFecha(desde);
-        const fin = this.formatearFecha(hasta);
-        return this.eventos.filter((evento) => {
-            const fechaInicio = evento.fecha_inicio?.substring(0, 10);
-            const fechaFin = evento.fecha_fin?.substring(0, 10);
-            return fechaInicio && fechaFin && fechaInicio <= fin && fechaFin >= inicio;
-        }).sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
+        return this.datos.entre(desde, hasta);
     }
 
     // Clase del color del tipo (los colores vienen del catálogo, E-18).
@@ -425,10 +407,6 @@ class IngeriarCalendario {
         return Boolean(this.alVerAsistencia) && this.utilidades.tienePermiso("asistencia.ver_todas");
     }
 
-    eventoPasado(evento) {
-        return evento.fecha_fin && new Date(evento.fecha_fin.replace(" ", "T")) < new Date();
-    }
-
     prepararFormulario() {
         tablaActual = this.tabla;
         vistaActual = "calendario";
@@ -481,9 +459,7 @@ class IngeriarCalendario {
     }
 
     mostrarAsistencias(evento) {
-        return this.utilidades.obtenerJson(
-            "api/superapi.php?ruta=asistencia_tutor&evento=" + evento.id
-        ).then((asistencias) => {
+        return this.datos.asistenciaTutor(evento.id).then((asistencias) => {
             this.formulario.modal.hidden = false;
             document.body.classList.add("modal-abierto");
             this.formulario.contenedor.replaceChildren();
@@ -514,26 +490,20 @@ class IngeriarCalendario {
             tabla.appendChild(cuerpo);
             contenedorTabla.appendChild(tabla);
             this.formulario.contenedor.appendChild(contenedorTabla);
-            // E-18: se puede responder dentro del plazo del evento (lo calcula el servidor).
-            const plazo = asistencias[0];
-            const eventoPasado = plazo ? !plazo.respuestas_abiertas : this.eventoPasado(evento);
-            const formatear = (valor) => this.formatearFechaEvento(valor);
+            // E-18: se puede responder dentro del plazo del evento (lo calcula el servidor; la
+            // capa de datos decide qué aviso toca, E-48).
+            const plazo = IngeriarDatosEventos.plazo(asistencias, evento);
+            const eventoPasado = !plazo.abierto;
             // Motivo que se muestra en el icono de subir cuando ya no se puede entregar.
             let motivoCerrado = null;
-            if (eventoPasado) {
+            if (plazo.aviso) {
                 const aviso = document.createElement("p");
-                aviso.textContent = plazo && plazo.respuestas_desde && new Date(plazo.respuestas_desde.replace(" ", "T")) > new Date()
-                    ? idioma.texto("asistencia.se_abren", {fecha: formatear(plazo.respuestas_desde)})
-                    : plazo
-                        ? idioma.texto("asistencia.plazo_terminado", {fecha: formatear(plazo.respuestas_hasta)})
-                        : idioma.texto("asistencia.evento_terminado");
-                aviso.className = "aviso-asistencia";
-                motivoCerrado = aviso.textContent;
-                this.formulario.contenedor.insertBefore(aviso, contenedorTabla);
-            } else if (plazo && plazo.respuestas_hasta) {
-                const aviso = document.createElement("p");
-                aviso.textContent = idioma.texto("asistencia.responder_hasta", {fecha: formatear(plazo.respuestas_hasta)});
-                aviso.className = "aviso-asistencia aviso-plazo";
+                aviso.textContent = idioma.texto("asistencia." + plazo.aviso,
+                    {fecha: plazo.fecha ? this.formatearFechaEvento(plazo.fecha) : ""});
+                aviso.className = plazo.abierto ? "aviso-asistencia aviso-plazo" : "aviso-asistencia";
+                if (!plazo.abierto) {
+                    motivoCerrado = aviso.textContent;
+                }
                 this.formulario.contenedor.insertBefore(aviso, contenedorTabla);
             }
 
@@ -576,14 +546,7 @@ class IngeriarCalendario {
                         }
                         estadoTexto.textContent = idioma.texto(valor === "si"
                             ? "asistencia.confirmada" : "asistencia.no_asiste");
-                        this.utilidades.enviarJson(
-                            "api/superapi.php?ruta=asistencia_tutor",
-                            {
-                                evento: evento.id,
-                                educando: asistencia.educando_id,
-                                estado: valor
-                            }
-                        ).catch((error) => {
+                        this.datos.responder(evento.id, asistencia.educando_id, valor).catch((error) => {
                             estadoTexto.textContent = error.message;
                         });
                         actualizarEntrega();
@@ -619,44 +582,24 @@ class IngeriarCalendario {
             return;
         }
         const esCircular = tipo === "circular";
-        const estado = esCircular
-            ? (asistencia.archivo_entrega ? asistencia.estado_circular || "pendiente" : "falta")
-            : asistencia.estado_ausencia;
-        const entregada = esCircular ? Boolean(asistencia.archivo_entrega) : Boolean(asistencia.estado_ausencia);
-        const consulta = "&evento=" + evento.id + "&educando=" + asistencia.educando_id;
+        // E-48: estado y direcciones salen de la capa de datos.
+        const {estado, entregada, urlPlantilla, urlEntregada} =
+            IngeriarDatosEventos.documentoTutor(tipo, evento, asistencia);
         // E-28: la circular y la autorización de ausencia salen rellenas con los datos del
         // evento, del educando y del tutor.
         const plantilla = this.documentos.enlaceIcono("descargar",
-            idioma.texto("asistencia.descargar_rellena_" + tipo),
-            "api/archivo.php?tipo=" + (esCircular ? "circular" : "plantilla_ausencia") + consulta);
+            idioma.texto("asistencia.descargar_rellena_" + tipo), urlPlantilla);
         plantilla.target = "_blank";
         let ver = null;
         if (entregada) {
-            ver = this.documentos.enlaceIcono("ver", idioma.texto("asistencia.ver_entregada_" + tipo),
-                "api/archivo.php?tipo=" + (esCircular ? "entrega" : "ausencia") + consulta);
+            ver = this.documentos.enlaceIcono("ver", idioma.texto("asistencia.ver_entregada_" + tipo), urlEntregada);
             ver.target = "_blank";
             ver.rel = "noopener";
         }
         const subir = this.documentos.crearBotonSubirArchivo(
             idioma.texto("asistencia." + (entregada ? "sustituir_" : "entregar_") + tipo, {nombre: asistencia.nombre}),
-            (archivo) => {
-                const datos = new FormData();
-                datos.append("archivo", archivo);
-                return this.utilidades.enviarArchivo(
-                    "api/archivo.php?tipo=" + (esCircular ? "entrega" : "ausencia") + consulta, datos
-                ).then(() => {
-                    // Lo nuevo vuelve a estar pendiente de revisar (E-22).
-                    if (esCircular) {
-                        asistencia.archivo_entrega = true;
-                        asistencia.estado_circular = "pendiente";
-                        asistencia.observaciones_circular = null;
-                    } else {
-                        asistencia.estado_ausencia = "pendiente";
-                        asistencia.observaciones_ausencia = null;
-                    }
-                    repintar();
-                });
-            },
+            // Lo nuevo vuelve a estar pendiente de revisar (E-22): lo actualiza la capa de datos.
+            (archivo) => this.datos.entregarDocumento(tipo, evento, asistencia, archivo).then(repintar),
             motivoCerrado
         );
         this.documentos.pintarDocumentoEvento(celda, {

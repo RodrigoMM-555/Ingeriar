@@ -4,8 +4,10 @@
 // - En Configuración: gestión de los documentos base y sus plantillas.
 // El servidor (api/documentos.php) comprueba siempre los permisos.
 class IngeriarDocumentos {
-    constructor({utilidades}) {
+    constructor({utilidades, datos = null}) {
         this.utilidades = utilidades;
+        // E-48: capa de datos de la documentación (IngeriarDatosDocumentos).
+        this.datos = datos || new IngeriarDatosDocumentos({utilidades});
     }
 
     // Bloque para el modal de documentación de un educando.
@@ -18,9 +20,7 @@ class IngeriarDocumentos {
         contenido.textContent = idioma.texto("comun.cargando");
         bloque.appendChild(contenido);
 
-        const cargar = () => this.utilidades.obtenerJson(
-            "api/documentos.php?accion=educando&id=" + encodeURIComponent(educando.id)
-        ).then((datos) => {
+        const cargar = () => this.datos.deEducando(educando.id).then((datos) => {
             const obligatorios = datos.documentos.filter((documento) => documento.obligatorio);
             const entregados = obligatorios.filter((documento) => documento.entrega).length;
             if (alResumir) {
@@ -211,11 +211,7 @@ class IngeriarDocumentos {
         return this.crearBotonSubirArchivo(
             idioma.texto(documento.entrega ? "documentos.sustituir" : "documentos.subir", {nombre: documento.nombre}),
             (archivo) => {
-                const datos = new FormData();
-                datos.append("id_educando", educando.id);
-                datos.append("codigo", documento.codigo);
-                datos.append("archivo", archivo);
-                return this.utilidades.enviarFormulario("api/documentos.php?accion=subir", datos).then(recargar);
+                return this.datos.subir(educando.id, documento.codigo, archivo).then(recargar);
             }
         );
     }
@@ -303,8 +299,7 @@ class IngeriarDocumentos {
                 datos.append("id", documento.entrega.id);
                 datos.append("estado", estadoNuevo);
                 datos.append("observaciones", observaciones);
-                return this.utilidades.enviarFormulario("api/documentos.php?accion=revisar", datos)
-                    .then(recargar);
+                return this.datos.revisar(datos).then(recargar);
             }
         });
     }
@@ -407,7 +402,7 @@ class IngeriarDocumentos {
                 datos.append("permisos[" + permiso.codigo + "]", marcado.value);
             });
             guardar.disabled = true;
-            this.utilidades.enviarFormulario("api/documentos.php?accion=revisar", datos)
+            this.datos.revisar(datos)
                 .then(alGuardar)
                 .catch((error) => {
                     guardar.disabled = false;

@@ -3,8 +3,11 @@
 // Los permisos los decide el servidor (api/galeria.php); aquí solo se ocultan
 // los botones que el usuario no puede usar.
 class IngeriarGaleria {
-    constructor({utilidades, contenedor}) {
+    constructor({utilidades, contenedor, datosGaleria = null, datosEventos = null}) {
         this.utilidades = utilidades;
+        // E-48: capas de datos de la galería y de los eventos («this.datos» es lo listado).
+        this.datosGaleria = datosGaleria || new IngeriarDatosGaleria({utilidades});
+        this.datosEventos = datosEventos || new IngeriarDatosEventos({utilidades});
         this.contenedor = contenedor;
         this.datos = {puede_editar: false, rondas: []};
         this.ruta = {ronda: null, tipo: null, evento: null};
@@ -12,7 +15,7 @@ class IngeriarGaleria {
     }
 
     cargar() {
-        return this.utilidades.obtenerJson("api/galeria.php?accion=listar")
+        return this.datosGaleria.listar()
             .then((datos) => {
                 this.datos = datos;
                 this.corregirRuta();
@@ -308,7 +311,7 @@ class IngeriarGaleria {
         }
         const datos = new FormData();
         datos.append("id", foto.id);
-        this.utilidades.enviarFormulario("api/galeria.php?accion=borrar", datos)
+        this.datosGaleria.borrar(datos)
             .then(() => {
                 this.cerrarVisor();
                 return this.cargar();
@@ -317,8 +320,8 @@ class IngeriarGaleria {
     }
 
     mostrarFormularioSubida() {
-        return this.utilidades.obtenerJson("api/superapi.php?ruta=tabla&tabla=eventos")
-            .then((datos) => {
+        return this.datosEventos.cargar()
+            .then((registros) => {
                 const modal = document.querySelector("#modal-formulario");
                 const contenedor = document.querySelector("#contenedor-formulario");
                 contenedor.replaceChildren();
@@ -337,7 +340,7 @@ class IngeriarGaleria {
                 selector.id = "galeria-evento";
                 selector.name = "evento";
                 selector.required = true;
-                const eventos = (datos.registros || []).slice().sort((a, b) =>
+                const eventos = registros.slice().sort((a, b) =>
                     String(b.fecha_inicio).localeCompare(String(a.fecha_inicio))
                 );
                 eventos.forEach((evento) => {
@@ -387,10 +390,7 @@ class IngeriarGaleria {
                     envio.preventDefault();
                     guardar.disabled = true;
                     guardar.textContent = idioma.texto("galeria.subiendo");
-                    this.utilidades.enviarFormulario(
-                        "api/galeria.php?accion=subir",
-                        new FormData(formulario)
-                    ).then(() => {
+                    this.datosGaleria.subir(new FormData(formulario)).then(() => {
                         this.cerrarModal();
                         return this.cargar();
                     }).catch((error) => {

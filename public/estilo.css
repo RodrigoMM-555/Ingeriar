@@ -4725,6 +4725,1103 @@ tr.fila-baja td{
     }
 }
 
+/* ==================== INTERFAZ MÓVIL (E-48) ==================== */
+/* Armazón de public/movil/movil.js. Solo se aplica con body.modo-movil: el escritorio no
+   cambia. La cabecera y los menús de escritorio se ocultan (movil.js reutiliza sus enlaces);
+   el contenido se desplaza dentro de la sección, entre la barra superior y las pestañas. */
+
+/* Texto secundario. --color_secundario lo puede cambiar el grupo y, si es oscuro, no se lee
+   en modo oscuro (pasa también en escritorio, anotado en el E-25): aquí se usa uno claro. */
+body.modo-movil{
+    --texto-suave-movil:var(--color_secundario);
+}
+
+html[data-modo-oscuro="true"] body.modo-movil{
+    --texto-suave-movil:#cbd5e1;
+}
+
+body.modo-movil > header,
+body.modo-movil #modulos,
+body.modo-movil #entidades,
+body.modo-movil .separador-redimensionable{
+    display:none;
+}
+
+body.modo-movil main{
+    flex:1;
+    flex-direction:column;
+    min-height:0;
+}
+
+body.modo-movil main > section{
+    flex:1;
+    min-height:0;
+    padding:16px;
+    overflow:auto;
+    overscroll-behavior:contain;
+}
+
+/* Barra superior: Atrás (o el logo del grupo), el título con el nombre del grupo debajo y
+   la cuenta. Misma rejilla siempre: el título queda centrado aunque no haya Atrás. */
+.barra-movil{
+    position:relative;
+    z-index:70;
+    flex:0 0 auto;
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr) 44px;
+    align-items:center;
+    gap:8px;
+    min-height:60px;
+    padding:env(safe-area-inset-top) 10px 0;
+    color:white;
+    background:linear-gradient(135deg, var(--color_corporativo), color-mix(in srgb, var(--color_corporativo), black 20%));
+}
+
+.izquierda-barra-movil{
+    display:grid;
+    place-items:center;
+    width:44px;
+    height:44px;
+}
+
+.boton-atras-movil{
+    width:44px;
+    height:44px;
+    padding:0;
+    border:none;
+    border-radius:50%;
+    color:inherit;
+    background:transparent;
+    font-size:30px;
+    line-height:1;
+    cursor:pointer;
+}
+
+.boton-atras-movil[hidden],
+.logo-movil[hidden]{
+    display:none;
+}
+
+.logo-movil{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    object-fit:contain;
+    background:white;
+}
+
+.boton-atras-movil:focus-visible,
+.pestana-movil:focus-visible,
+.fila-movil:focus-visible{
+    outline:3px solid var(--color-foco);
+    outline-offset:-3px;
+}
+
+.boton-atras-movil:focus-visible,
+.boton-cuenta-movil:focus-visible{
+    outline:3px solid white;
+    outline-offset:2px;
+}
+
+.textos-barra-movil{
+    display:grid;
+    justify-items:center;
+    min-width:0;
+    text-align:center;
+}
+
+.titulo-movil{
+    max-width:100%;
+    margin:0;
+    overflow:hidden;
+    font-size:18px;
+    font-weight:600;
+    line-height:1.25;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.grupo-movil{
+    max-width:100%;
+    overflow:hidden;
+    font-size:12px;
+    opacity:.85;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+/* Cuenta: el bloque de sesión de escritorio, con solo el botón (la inicial del usuario) */
+.barra-movil .sesion-actual{
+    display:flex;
+    justify-self:end;
+}
+
+.barra-movil .perfil-usuario,
+.barra-movil .menu-usuario .opcion-configuracion{
+    display:none;
+}
+
+.boton-menu-usuario.boton-cuenta-movil{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    font-size:17px;
+    font-weight:700;
+}
+
+.barra-movil .menu-usuario{
+    min-width:240px;
+    max-width:calc(100vw - 20px);
+    color:var(--color_texto);
+}
+
+.barra-movil .menu-usuario a,
+.barra-movil .menu-usuario button{
+    display:flex;
+    align-items:center;
+    min-height:44px;
+    text-align:left;
+}
+
+.perfil-menu-movil{
+    display:grid;
+    gap:2px;
+    margin-bottom:4px;
+    padding:8px 12px 10px;
+    border-bottom:1px solid var(--color_borde);
+}
+
+/* Pestañas inferiores: tantas columnas iguales como pestañas tenga el usuario */
+.pestanas-movil{
+    flex:0 0 auto;
+    display:grid;
+    grid-template-columns:repeat(var(--pestanas, 5), minmax(0,1fr));
+    padding-bottom:env(safe-area-inset-bottom);
+    border-top:1px solid var(--color_borde);
+    background:var(--color_superficie);
+}
+
+.pestana-movil{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    /* Desde arriba: todos los iconos a la misma altura aunque un texto ocupe dos líneas */
+    justify-content:flex-start;
+    gap:3px;
+    min-width:0;
+    min-height:58px;
+    padding:8px 2px 6px;
+    border:none;
+    color:var(--texto-suave-movil);
+    background:none;
+    font:inherit;
+    font-size:12px;
+    cursor:pointer;
+}
+
+.pestana-movil > span:last-child{
+    /* «Mis educandos» no cabe en una línea a 360 px: pasa a dos, centrado */
+    max-width:100%;
+    font-size:11px;
+    line-height:1.15;
+    text-align:center;
+    overflow-wrap:anywhere;
+}
+
+.icono-pestana{
+    /* Caja fija para que el emoji quede centrado igual en todas las pestañas */
+    display:grid;
+    place-items:center;
+    height:24px;
+    font-size:20px;
+    line-height:1;
+}
+
+.pestana-movil.activa{
+    color:var(--color_corporativo);
+    font-weight:600;
+    box-shadow:inset 0 3px 0 var(--color_corporativo);
+}
+
+html[data-modo-oscuro="true"] .pestana-movil.activa{
+    color:var(--color_texto);
+}
+
+/* Pantallas */
+.saludo-movil{
+    margin:0 0 12px;
+    font-size:20px;
+    font-weight:600;
+}
+
+.bloque-movil{
+    margin-bottom:16px;
+}
+
+.bloque-movil:empty{
+    display:none;
+}
+
+.titulo-bloque-movil{
+    margin:16px 0 8px;
+    color:var(--texto-suave-movil);
+    font-size:15px;
+    font-weight:600;
+}
+
+/* Fila pulsable: textos a la izquierda y flecha a la derecha, la misma rejilla en todas */
+.fila-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    min-height:56px;
+    margin:0 0 8px;
+    padding:10px 14px;
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    color:var(--color_texto);
+    background:var(--color_superficie);
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+
+.textos-fila-movil{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    min-width:0;
+}
+
+.textos-fila-movil strong{
+    overflow-wrap:anywhere;
+}
+
+.detalle-fila-movil{
+    color:var(--texto-suave-movil);
+    font-size:13px;
+}
+
+.flecha-fila-movil{
+    color:var(--texto-suave-movil);
+    font-size:22px;
+    line-height:1;
+}
+
+/* Eventos con el color de su tipo (las mismas variables que el calendario) y pendientes del
+   tutor con el color del grupo */
+.fila-evento-movil{
+    border-left:6px solid var(--color-evento, var(--color_corporativo));
+}
+
+.fila-pendiente-movil{
+    border-left:6px solid var(--color-aviso);
+}
+
+.boton-ancho-movil{
+    width:100%;
+    min-height:48px;
+    margin-top:8px;
+}
+
+/* --- Inicio (public/movil/inicio.js) --- */
+
+/* Tarjetas del resumen de dos en dos, todas del mismo ancho */
+.resumen-inicio-movil{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:8px;
+}
+
+.tarjeta-inicio-movil{
+    display:grid;
+    align-content:start;
+    gap:4px;
+    min-width:0;
+    min-height:88px;
+    padding:12px;
+    border:1px solid var(--color_borde);
+    color:var(--color_texto);
+    font:inherit;
+    text-align:left;
+}
+
+button.tarjeta-inicio-movil{
+    cursor:pointer;
+}
+
+.etiqueta-tarjeta-movil{
+    color:var(--texto-suave-movil);
+    font-size:12px;
+    font-weight:600;
+}
+
+.valor-tarjeta-movil{
+    font-size:16px;
+    overflow-wrap:anywhere;
+}
+
+.tarjeta-asistencia-inicio{
+    width:100%;
+    border:1px solid var(--color_borde);
+    color:var(--color_texto);
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+
+.tarjeta-inicio-movil:focus-visible,
+.tarjeta-asistencia-inicio:focus-visible{
+    outline:3px solid var(--color-foco);
+    outline-offset:-3px;
+}
+
+/* Una barra por sección: nombre, barra con el color de la sección y cifra, en la misma rejilla */
+.barras-asistencia-inicio{
+    display:grid;
+    gap:6px;
+}
+
+.barra-seccion-inicio{
+    display:grid;
+    grid-template-columns:72px minmax(0,1fr) 44px;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+}
+
+.nombre-barra-inicio{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.pista-barra-inicio{
+    height:10px;
+    overflow:hidden;
+    border-radius:5px;
+    background:var(--color_borde);
+}
+
+.relleno-barra-inicio{
+    display:block;
+    height:100%;
+    border-radius:5px;
+    background:var(--color-seccion);
+}
+
+.cifra-barra-inicio{
+    font-weight:600;
+    text-align:right;
+}
+
+/* --- Agenda, evento, Responder y Asistencia (public/movil/agenda.js) --- */
+
+/* El formulario de eventos (y cualquier ventana) ocupa toda la pantalla */
+body.modo-movil .modal-dialogo,
+body.modo-movil .modal-asistencia .modal-dialogo{
+    width:100%;
+    height:100dvh;
+    max-height:none;
+    margin:0;
+    border-radius:0;
+}
+
+/* Botones de opciones (Lista/Mes, secciones): uno marcado con aria-pressed */
+.opciones-movil{
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(max-content,1fr);
+    gap:4px;
+    padding:4px;
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    background:var(--color_superficie);
+}
+
+.opcion-movil{
+    min-height:40px;
+    padding:6px 12px;
+    border:none;
+    border-radius:7px;
+    color:var(--color_texto);
+    background:transparent;
+    font:inherit;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.opcion-movil[aria-pressed="true"]{
+    color:white;
+    background:var(--color_corporativo);
+    font-weight:600;
+}
+
+/* Botón de una sección: punto de su color y, elegido, fondo suave de su color con borde */
+.opcion-con-color::before{
+    content:"";
+    display:inline-block;
+    width:9px;
+    height:9px;
+    margin-right:6px;
+    border-radius:50%;
+    background:var(--color-seccion);
+}
+
+.opcion-con-color[aria-pressed="true"]{
+    color:var(--color_texto);
+    background:color-mix(in srgb, var(--color-seccion) 28%, var(--color_superficie));
+    box-shadow:inset 0 0 0 2px var(--color-seccion);
+}
+
+.opcion-movil:focus-visible,
+.dia-movil:focus-visible{
+    outline:3px solid var(--color-foco);
+    outline-offset:-3px;
+}
+
+/* Las secciones pueden no caber en una fila: rejilla de columnas iguales, así las filas
+   quedan alineadas (sin desplazamiento lateral) */
+.opciones-secciones-movil{
+    grid-auto-flow:row;
+    grid-template-columns:repeat(auto-fill, minmax(96px,1fr));
+    margin-bottom:12px;
+}
+
+.cabecera-agenda-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+}
+
+.cabecera-agenda-movil .boton{
+    min-height:48px;
+}
+
+.ayuda-mes-movil{
+    margin:12px 0 0;
+}
+
+/* Días de la lista con mayúscula inicial («Sábado, 26 de diciembre») */
+.contenido-agenda-movil .titulo-bloque-movil::first-letter{
+    text-transform:uppercase;
+}
+
+/* Mes en cuadrícula */
+.cabecera-mes-movil{
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr) 44px;
+    align-items:center;
+    gap:8px;
+    margin:12px 0 8px;
+}
+
+.boton-mes-movil{
+    width:44px;
+    min-height:44px;
+    padding:0;
+    font-size:22px;
+}
+
+.nombre-mes-movil{
+    margin:0;
+    font-size:18px;
+    text-align:center;
+}
+
+.nombre-mes-movil::first-letter{
+    text-transform:uppercase;
+}
+
+.rejilla-mes-movil{
+    display:grid;
+    grid-template-columns:repeat(7, minmax(0,1fr));
+    gap:4px;
+}
+
+.dia-semana-movil{
+    padding:4px 0;
+    color:var(--texto-suave-movil);
+    font-size:12px;
+    font-weight:600;
+    text-align:center;
+    text-transform:uppercase;
+}
+
+.dia-movil{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    min-width:0;
+    min-height:44px;
+    padding:4px 0;
+    border:1px solid var(--color_borde);
+    border-radius:8px;
+    color:var(--color_texto);
+    background:var(--color_superficie);
+    font:inherit;
+    cursor:pointer;
+}
+
+.dia-hoy-movil{
+    border:2px solid var(--color_corporativo);
+}
+
+.dia-movil[aria-pressed="true"]{
+    color:white;
+    background:var(--color_corporativo);
+}
+
+.numero-dia-movil{
+    font-size:15px;
+    font-weight:600;
+}
+
+.puntos-dia-movil{
+    display:flex;
+    gap:3px;
+    min-height:7px;
+}
+
+.punto-evento-movil{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--color-evento, var(--color_corporativo));
+}
+
+.dia-movil[aria-pressed="true"] .punto-evento-movil{
+    box-shadow:0 0 0 1.5px white;
+}
+
+/* Evento */
+.cabecera-evento-movil{
+    margin-bottom:12px;
+    padding-left:12px;
+    border-left:6px solid var(--color-evento, var(--color_corporativo));
+}
+
+.tipo-evento-movil{
+    color:var(--texto-suave-movil);
+    font-size:13px;
+}
+
+.nombre-evento-movil{
+    margin:2px 0 4px;
+    font-size:20px;
+    overflow-wrap:anywhere;
+}
+
+.acciones-evento-movil{
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(0,1fr);
+    gap:8px;
+    margin-bottom:12px;
+}
+
+.acciones-evento-movil .boton,
+.botones-documento-movil .boton{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:48px;
+    text-align:center;
+    text-decoration:none;
+}
+
+.datos-evento-movil{
+    margin:0;
+    padding:14px;
+}
+
+.datos-evento-movil dt{
+    color:var(--texto-suave-movil);
+    font-size:13px;
+}
+
+.datos-evento-movil dd{
+    margin:2px 0 12px;
+    font-weight:600;
+    overflow-wrap:anywhere;
+}
+
+.datos-evento-movil dd:last-child{
+    margin-bottom:0;
+}
+
+/* Tarjetas de educando (Responder y Asistencia) */
+.tarjeta-movil{
+    display:grid;
+    gap:10px;
+    margin-bottom:10px;
+    padding:14px;
+}
+
+.cabecera-tarjeta-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:8px;
+}
+
+.cabecera-tarjeta-movil strong{
+    overflow-wrap:anywhere;
+}
+
+.respuesta-movil{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:8px;
+}
+
+.boton.boton-respuesta-movil{
+    min-height:48px;
+    border:2px solid var(--color_borde);
+    color:var(--color_texto);
+    background:var(--color_superficie);
+    font-size:15px;
+}
+
+.boton.respuesta-si[aria-pressed="true"]{
+    border-color:var(--color-exito);
+    color:white;
+    background:var(--color-exito);
+}
+
+.boton.respuesta-no[aria-pressed="true"]{
+    border-color:var(--color-peligro);
+    color:white;
+    background:var(--color-peligro);
+}
+
+body.modo-movil .boton:disabled,
+body.modo-movil .boton.desactivado{
+    opacity:.55;
+    cursor:not-allowed;
+}
+
+.estado-respuesta-movil{
+    margin:0;
+    color:var(--texto-suave-movil);
+    font-size:13px;
+}
+
+.documento-movil{
+    display:grid;
+    gap:8px;
+    padding-top:10px;
+    border-top:1px solid var(--color_borde);
+}
+
+.cabecera-documento-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:8px;
+}
+
+.documento-movil .observaciones-circular{
+    margin:0;
+}
+
+.botones-documento-movil{
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(0,1fr);
+    gap:8px;
+}
+
+/* Subir: el campo de archivo cubre el botón (se pulsa y se enfoca con el teclado) */
+.boton-subir-movil{
+    position:relative;
+    overflow:hidden;
+}
+
+.entrada-archivo-movil{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    opacity:0;
+    cursor:pointer;
+}
+
+.boton-subir-movil:focus-within{
+    outline:3px solid var(--color-foco);
+    outline-offset:2px;
+}
+
+.boton-subir-movil.cargando{
+    opacity:.7;
+}
+
+/* Asistencia del monitor */
+.resumen-asistencia-movil{
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(0,1fr);
+    gap:8px;
+    margin-bottom:12px;
+}
+
+.cifra-movil{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:8px 4px;
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    background:var(--color_superficie);
+    font-size:12px;
+    text-align:center;
+}
+
+.cifra-movil strong{
+    font-size:20px;
+}
+
+.cifra-si strong{
+    color:var(--color-exito);
+}
+
+.cifra-no strong{
+    color:var(--color-peligro);
+}
+
+html[data-modo-oscuro="true"] .cifra-si strong{
+    color:#4ade80;
+}
+
+html[data-modo-oscuro="true"] .cifra-no strong{
+    color:#f87171;
+}
+
+.buscador-movil{
+    box-sizing:border-box;
+    width:100%;
+    min-height:44px;
+    margin-bottom:12px;
+    padding:8px 12px;
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    color:var(--color_texto);
+    background:var(--color_superficie);
+    font:inherit;
+}
+
+.etiqueta-asistencia-movil{
+    padding:4px 10px;
+    border-radius:999px;
+    color:white;
+    background:#6b7280;
+    font-size:13px;
+    font-weight:600;
+}
+
+.etiqueta-asistencia-movil.estado-si{
+    background:var(--color-exito);
+}
+
+.etiqueta-asistencia-movil.estado-no{
+    background:var(--color-peligro);
+}
+
+/* --- Educandos y ficha (public/movil/educandos.js) --- */
+
+.cuenta-movil{
+    margin:0 0 8px;
+}
+
+/* Color de la sección: franja a la izquierda y etiqueta con un fondo suave de su color (el
+   texto sigue siendo el normal, así se lee con colores claros como el amarillo y en modo
+   oscuro) */
+.fila-educando-movil{
+    border-left:6px solid var(--color-seccion, var(--color_borde));
+}
+
+.detalle-educando-movil{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+}
+
+.etiqueta-seccion-movil{
+    flex:none;
+    justify-self:start;
+    width:max-content;
+    padding:2px 8px;
+    border:1px solid var(--color-seccion);
+    border-radius:999px;
+    color:var(--color_texto);
+    background:color-mix(in srgb, var(--color-seccion) 22%, var(--color_superficie));
+    font-size:12px;
+    font-weight:600;
+}
+
+.cabecera-ficha-movil{
+    display:grid;
+    gap:6px;
+    padding-left:12px;
+    border-left:6px solid var(--color-seccion, var(--color_borde));
+}
+
+.cabecera-ficha-movil .nombre-evento-movil,
+.cabecera-ficha-movil .detalle-fila-movil{
+    margin:0;
+}
+
+.fila-baja-movil{
+    opacity:.7;
+}
+
+/* Bajas en un desplegable al final, como la tabla plegable de la web */
+.bajas-movil{
+    margin-top:16px;
+}
+
+.bajas-movil > summary{
+    /* Elemento de lista, para que conserve el triángulo de abrir y cerrar */
+    display:list-item;
+    min-height:48px;
+    padding:13px 16px;
+    line-height:22px;
+    font-weight:600;
+    background:var(--color_superficie);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    cursor:pointer;
+}
+
+.bajas-movil[open] > summary{
+    margin-bottom:8px;
+}
+
+.cabecera-ficha-movil{
+    margin-bottom:12px;
+}
+
+.avisos-movil{
+    display:grid;
+    gap:6px;
+}
+
+.avisos-movil:empty{
+    display:none;
+}
+
+.aviso-movil{
+    margin:0;
+    padding:10px 12px;
+    border-left:5px solid var(--color-aviso);
+    border-radius:var(--radio);
+    color:var(--color-texto-aviso);
+    background:#fef3c7;
+    font-weight:600;
+}
+
+/* Permisos en dos columnas: nombre y valor, la misma rejilla en todas las filas */
+.permisos-movil{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:8px 12px;
+    margin:0;
+    padding:14px;
+}
+
+.permisos-movil dt{
+    overflow-wrap:anywhere;
+}
+
+.permisos-movil dd{
+    margin:0;
+    font-weight:600;
+    text-align:right;
+}
+
+.permisos-movil .permiso-si{
+    color:var(--color-exito);
+}
+
+.permisos-movil .permiso-no{
+    color:var(--color-peligro);
+}
+
+.permisos-movil .permiso-sin-datos{
+    color:var(--texto-suave-movil);
+}
+
+html[data-modo-oscuro="true"] .permisos-movil .permiso-si{
+    color:#4ade80;
+}
+
+html[data-modo-oscuro="true"] .permisos-movil .permiso-no{
+    color:#f87171;
+}
+
+/* --- Galería (public/movil/galeria.js) --- */
+
+/* Álbum: portada, textos y flecha, la misma rejilla en todos */
+.fila-movil.album-movil{
+    grid-template-columns:64px minmax(0,1fr) auto;
+    padding:8px 14px 8px 8px;
+}
+
+.portada-album-movil{
+    display:block;
+    width:64px;
+    height:64px;
+    overflow:hidden;
+    border-radius:8px;
+    background:var(--color_borde);
+}
+
+.portada-album-movil img,
+.foto-movil img{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.rejilla-fotos-movil{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:4px;
+    margin-top:12px;
+}
+
+.foto-movil{
+    aspect-ratio:1;
+    min-width:0;
+    padding:0;
+    overflow:hidden;
+    border:none;
+    border-radius:4px;
+    color:var(--texto-suave-movil);
+    background:var(--color_borde);
+    font-size:11px;
+    cursor:pointer;
+}
+
+.foto-movil:focus-visible{
+    outline:3px solid var(--color-foco);
+    outline-offset:2px;
+}
+
+/* Visor a pantalla completa: barra arriba, la foto en medio y las acciones abajo */
+.visor-movil{
+    position:fixed;
+    inset:0;
+    z-index:1100;
+    display:grid;
+    grid-template-rows:auto minmax(0,1fr) auto;
+    color:white;
+    background:#000;
+}
+
+.barra-visor-movil,
+.pie-visor-movil{
+    display:grid;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+}
+
+.barra-visor-movil{
+    grid-template-columns:minmax(0,1fr) 44px;
+    padding-top:calc(8px + env(safe-area-inset-top));
+}
+
+.pie-visor-movil{
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(0,1fr);
+    padding-bottom:calc(8px + env(safe-area-inset-bottom));
+}
+
+.pie-visor-movil .boton{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:48px;
+    text-decoration:none;
+}
+
+.marco-visor-movil{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:0;
+    /* El dedo desliza la foto; el navegador no hace zoom ni se desplaza en horizontal */
+    touch-action:pan-y pinch-zoom;
+    user-select:none;
+}
+
+.imagen-visor-movil{
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+}
+
+.boton-visor-movil{
+    width:44px;
+    height:44px;
+    padding:0;
+    border:none;
+    border-radius:50%;
+    color:white;
+    background:rgba(255,255,255,.15);
+    font-size:26px;
+    line-height:1;
+    cursor:pointer;
+}
+
+.boton-visor-movil:focus-visible{
+    outline:3px solid white;
+    outline-offset:2px;
+}
+
+.paso-visor-movil{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+}
+
+.paso-anterior{
+    left:8px;
+}
+
+.paso-siguiente{
+    right:8px;
+}
+
+/* Subir fotos */
+.formulario-movil{
+    display:grid;
+    gap:14px;
+    padding:14px;
+}
+
+.formulario-movil .campo{
+    display:grid;
+    gap:6px;
+}
+
+.formulario-movil select,
+.formulario-movil input[type="file"]{
+    box-sizing:border-box;
+    width:100%;
+    min-height:44px;
+}
+
 /* E-27: impresión. Los navegadores no imprimen los fondos por defecto: sin esto, la
    cabecera de las tablas (texto blanco sobre granate) salía en blanco sobre blanco. Se
    imprime solo el contenido de la vista, en negro sobre blanco, sin sombras ni fondos,
