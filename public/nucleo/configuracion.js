@@ -463,13 +463,23 @@ class IngeriarConfiguracion {
     }
 
     // Orden del menú lateral: las entradas actuales del menú, con flechas para moverlas.
+    // E-29 (parte 2): cada entrada lleva además su comisión (desplegable). Solo pueden tener
+    // comisión las que no ve el tutor (entradas_menu_tutor, del servidor, que también lo exige).
     crearApartadoMenu(ordenGuardado) {
         const caja = this.crearCaja(idioma.texto("configuracion.menu"));
         const ayuda = document.createElement("p");
         ayuda.textContent = idioma.texto("configuracion.menu_ayuda");
+        const ayudaComisiones = document.createElement("p");
+        ayudaComisiones.className = "ayuda-catalogo";
+        ayudaComisiones.textContent = idioma.texto("configuracion.menu_comisiones_ayuda");
         const lista = document.createElement("ol");
         lista.className = "lista-orden-menu";
-        const pintar = (claves) => {
+        const configuracion = this.configuracionActual || {};
+        const comisiones = configuracion.comisiones_disponibles || [];
+        const delTutor = new Set(configuracion.entradas_menu_tutor || []);
+        // Comisión elegida de cada entrada: se guarda aquí para no perderla al volver a pintar.
+        const asignadas = new Map(Object.entries(configuracion.comisiones_menu || {}));
+        const pintar = (claves, enfocar = null) => {
             const enlaces = new Map(Array.from(document.querySelectorAll("#entidades > a[data-clave]"))
                 .map((enlace) => [enlace.dataset.clave, enlace.textContent]));
             const orden = [...claves.filter((clave) => enlaces.has(clave)),
@@ -481,16 +491,33 @@ class IngeriarConfiguracion {
                 fila.dataset.clave = clave;
                 const nombre = document.createElement("span");
                 nombre.textContent = enlaces.get(clave);
+                const comision = document.createElement("select");
+                comision.className = "comision-menu";
+                comision.setAttribute("aria-label", idioma.texto("configuracion.comision_entrada", {nombre: nombre.textContent}));
+                comision.append(new Option(idioma.texto("configuracion.sin_comision"), ""));
+                comisiones.forEach((opcion) => comision.append(new Option(
+                    opcion.activo ? opcion.nombre : idioma.texto("configuracion.comision_inactiva", {nombre: opcion.nombre}),
+                    opcion.codigo
+                )));
+                comision.value = asignadas.get(clave) || "";
+                if (delTutor.has(clave)) {
+                    comision.value = "";
+                    comision.disabled = true;
+                    comision.title = idioma.texto("configuracion.comision_menu_tutor");
+                }
+                comision.onchange = () => {
+                    comision.value ? asignadas.set(clave, comision.value) : asignadas.delete(clave);
+                };
                 const mover = (desplazamiento) => {
                     const claves = Array.from(lista.children).map((elemento) => elemento.dataset.clave);
                     const destino = indice + desplazamiento;
                     [claves[indice], claves[destino]] = [claves[destino], claves[indice]];
-                    pintar(claves);
+                    pintar(claves, {clave, desplazamiento});
                     lista.dispatchEvent(new Event("change", {bubbles: true}));
                 };
                 const subir = document.createElement("button");
                 subir.type = "button";
-                subir.className = "boton boton-mini";
+                subir.className = "boton boton-mini boton-subir";
                 iconos.ponerEn(subir, "subir");
                 subir.title = idioma.texto("configuracion.subir", {nombre: nombre.textContent});
                 subir.setAttribute("aria-label", subir.title);
@@ -498,15 +525,23 @@ class IngeriarConfiguracion {
                 subir.onclick = () => mover(-1);
                 const bajar = document.createElement("button");
                 bajar.type = "button";
-                bajar.className = "boton boton-mini";
+                bajar.className = "boton boton-mini boton-bajar";
                 iconos.ponerEn(bajar, "bajar");
                 bajar.title = idioma.texto("configuracion.bajar", {nombre: nombre.textContent});
                 bajar.setAttribute("aria-label", bajar.title);
                 bajar.disabled = indice === orden.length - 1;
                 bajar.onclick = () => mover(1);
-                fila.append(nombre, subir, bajar);
+                fila.append(nombre, comision, subir, bajar);
                 lista.appendChild(fila);
             });
+            // Al volver a pintar, el foco sigue en la flecha pulsada de la entrada movida (o en la
+            // otra, si esa ya no se puede pulsar), para poder seguir moviéndola con el teclado.
+            if (enfocar) {
+                const fila = lista.querySelector(`[data-clave="${enfocar.clave}"]`);
+                const pulsada = fila?.querySelector(enfocar.desplazamiento < 0 ? ".boton-subir" : ".boton-bajar");
+                const otra = fila?.querySelector(enfocar.desplazamiento < 0 ? ".boton-bajar" : ".boton-subir");
+                (pulsada && !pulsada.disabled ? pulsada : otra)?.focus();
+            }
         };
         pintar(Array.isArray(ordenGuardado) && ordenGuardado.length
             ? ordenGuardado
@@ -519,11 +554,14 @@ class IngeriarConfiguracion {
             pintar(IngeriarConfiguracion.ORDEN_MENU_PREDETERMINADO);
             lista.dispatchEvent(new Event("change", {bubbles: true}));
         };
-        caja.append(ayuda, lista, restablecer);
+        caja.append(ayuda, ayudaComisiones, lista, restablecer);
         caja.appendChild(this.utilidades.crearAccionesGuardar(caja, () => {
             const datos = new FormData();
             datos.append("configuracion", JSON.stringify({
-                orden_menu: Array.from(lista.children).map((fila) => fila.dataset.clave)
+                orden_menu: Array.from(lista.children).map((fila) => fila.dataset.clave),
+                comisiones_menu: Object.fromEntries(Array.from(lista.children)
+                    .map((fila) => [fila.dataset.clave, fila.querySelector(".comision-menu").value])
+                    .filter(([, codigo]) => codigo))
             }));
             return this.utilidades.enviarFormulario("api/superapi.php?ruta=configuracion", datos)
                 .then(() => this.cargar())

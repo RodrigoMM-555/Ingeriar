@@ -737,6 +737,9 @@
         "quitar": "Llevar",
         "menu": "Menú de navegació",
         "menu_ayuda": "Ordre de les entrades del menú lateral per a tots els usuaris (cadascú només veu les que permet el seu càrrec).",
+        "menu_comisiones_ayuda": "Les entrades amb comissió ixen en el menú en un bloc amb el nom de la comissió, després de les altres i en este mateix orde. Només poden tindre comissió les que no veu el tutor/a.",
+        "comision_entrada": "Comissió de {nombre}",
+        "comision_menu_tutor": "Els tutors veuen esta entrada: no pot tindre comissió",
         "subir": "Pujar {nombre}",
         "bajar": "Baixar {nombre}",
         "orden_defecto": "Ordre per defecte",
@@ -994,7 +997,9 @@
             "logo_carpeta": "No s'ha pogut preparar l'emmagatzematge del logotip",
             "logo_no_guardado": "No s'ha pogut guardar el logotip",
             "no_guardada": "No s'ha pogut guardar la configuració",
-            "idioma_no_valido": "Eixe idioma no està disponible"
+            "idioma_no_valido": "Eixe idioma no està disponible",
+            "comision_menu_no_existe": "La comissió triada per al menú no existeix",
+            "comision_menu_tutor": "«{entrada}» la veuen els tutors: no pot anar en una comissió"
         },
         "conservacion": {
             "nada_seleccionado": "No hi ha res vençut seleccionat",

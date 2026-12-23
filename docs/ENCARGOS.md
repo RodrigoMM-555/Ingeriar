@@ -783,9 +783,20 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 
 ### Parte 2 · Agrupar por comisiones las entidades y el menú
 - Cada entidad (facturas, inventario, etc.) se asigna a una comisión y el menú lateral se agrupa y se ordena por
-  comisiones (se apoya en el orden configurable del menú ya existente). Sin permisos nuevos.
-- Dato que falta: qué entidad va en cada comisión (lo dice el usuario).
-- Estado: pendiente (sin empezar).
+  comisiones (se apoya en el orden configurable del menú ya existente). Sin permisos nuevos: cada persona sigue
+  viendo solo las entradas que le permiten sus cargos.
+- Decisiones del usuario (2026-12-24):
+  - Facturas va en Tesorería e Inventario en Intendencia. El resto (dashboard, calendario, galería, educandos,
+    usuarios y registro de accesos) sin comisión.
+  - Las agrupaciones por comisión son solo para entidades que únicamente pueden ver los monitores o comité, no los
+    tutores.
+- Hecho el 2026-12-24 en la rama `feat/E-29-comisiones-menu`:
+  - clave `comisiones_menu` de la configuración (entrada → comisión; sin guardar, Facturas en Tesorería e Inventario
+    en Intendencia), editable en Configuración → «Menú de navegación»;
+  - el servidor rechaza poner comisión a una entrada que ve el tutor y devuelve a todos `grupos_menu`;
+  - el menú lateral y «Más» en el móvil muestran cada comisión como un bloque con título, después de las demás entradas;
+  - pruebas CMN-01 a CMN-04.
+- Estado: hecho, pendiente de revisión y fusión (rama `feat/E-29-comisiones-menu`).
 
 ## E-30 · Dependencias y requisitos del servidor
 - Requisitos: RNF-05, RNF-01, RNF-04. Pedido por el usuario el 2026-12-09. Prioridad media: no depende de otros encargos.

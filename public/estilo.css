@@ -909,6 +909,18 @@ nav a.activo{
         0 2px 8px rgba(0,0,0,0.12);
 }
 
+/* E-29 (parte 2): título de cada bloque de comisión del menú lateral (Tesorería, Intendencia) */
+.titulo-grupo-menu{
+    margin:var(--espacio-2-5) 0 0;
+    padding:0 var(--espacio-3);
+    color:var(--color-sobre-color);
+    font-size:var(--letra-s);
+    font-weight:800;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    opacity:.85;
+}
+
 
 /* ==================== CONTENIDO Y VISTAS ==================== */
 
@@ -1143,22 +1155,28 @@ a.boton{
 .lista-orden-menu{
     display:grid;
     gap:var(--espacio-1-5);
-    max-width:420px;
+    max-width:600px;
     margin:0 0 var(--espacio-3);
     padding:0;
     list-style:none;
 }
 
-/* Misma rejilla en todas las filas: nombre y las dos flechas en su columna */
+/* Misma rejilla en todas las filas: nombre, comisión (E-29) y las dos flechas en su columna */
 .fila-orden-menu{
     display:grid;
-    grid-template-columns:minmax(0,1fr) 36px 36px;
+    grid-template-columns:minmax(0,1fr) minmax(150px,200px) 36px 36px;
     align-items:center;
     gap:var(--espacio-1-5);
     padding:var(--espacio-1-5) var(--espacio-2-5);
     border:1px solid var(--color_borde);
     border-radius:var(--radio);
     background:var(--color_fondo);
+}
+
+.fila-orden-menu .comision-menu{
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
 }
 
 .fila-orden-menu .boton-mini:disabled{
@@ -5793,6 +5811,26 @@ tr.fila-baja td{
         scroll-snap-align:start;
     }
 
+    /* En el menú horizontal no hay sitio para los títulos de comisión: van en «Más» del móvil */
+    .titulo-grupo-menu{
+        display:none;
+    }
+
+    /* Orden del menú: la comisión pasa debajo del nombre y las flechas se quedan a la derecha */
+    .fila-orden-menu{
+        grid-template-columns:minmax(0,1fr) 40px 40px;
+    }
+
+    .fila-orden-menu .comision-menu{
+        grid-column:1;
+        grid-row:2;
+    }
+
+    .fila-orden-menu .boton-subir,
+    .fila-orden-menu .boton-bajar{
+        grid-row:1 / span 2;
+    }
+
     /* Quedan vistas a la derecha (codigo.js pone «hay-mas»): el borde se desvanece */
     #entidades.hay-mas{
         -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 56px), transparent);
@@ -6057,6 +6095,16 @@ body.modo-movil main > section{
     opacity:.85;
     text-overflow:ellipsis;
     white-space:nowrap;
+}
+
+/* E-29 (parte 2): título de cada bloque de comisión en «Más» */
+.titulo-grupo-mas{
+    margin:var(--espacio-4) 0 var(--espacio-2);
+    color:var(--color-texto-suave);
+    font-size:var(--letra-s);
+    font-weight:800;
+    letter-spacing:.06em;
+    text-transform:uppercase;
 }
 
 /* Cuenta: el bloque de sesión de escritorio, con solo el botón (la inicial del usuario) */

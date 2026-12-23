@@ -537,14 +537,24 @@ class IngeriarMovil {
     }
 
     // Más: solo las vistas que dependen del cargo (la cuenta está arriba a la derecha).
+    // E-29 (parte 2): como en el menú de escritorio, primero las que no tienen comisión y después
+    // un bloque por comisión con su título (el menú ya está ordenado así: ordenarMenu).
     pintarMas(zona) {
-        const lista = this.crear("div", "lista-movil");
+        let lista = null;
+        let comision;
         this.otrasVistas().forEach((enlace) => {
+            if (lista === null || enlace.dataset.comision !== comision) {
+                comision = enlace.dataset.comision;
+                if (comision) {
+                    zona.appendChild(this.crear("h2", "titulo-grupo-mas", enlace.dataset.nombreComision));
+                }
+                lista = this.crear("div", "lista-movil");
+                zona.appendChild(lista);
+            }
             const propia = this.vistasPropias[enlace.dataset.clave];
             lista.appendChild(this.fila(enlace.textContent, null, propia
                 ? () => this.abrir({titulo: enlace.textContent, pintar: propia})
                 : () => this.abrirVista(enlace)));
         });
-        zona.appendChild(lista);
     }
 }

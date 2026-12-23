@@ -282,8 +282,10 @@ número en las tres páginas; si no, el navegador puede mezclar archivos nuevos 
    `ordenarMenu()` los coloca según `orden_menu` de la configuración o, si no hay, según
    `IngeriarConfiguracion.ORDEN_MENU_PREDETERMINADO` (`public/nucleo/configuracion.js`):
    Dashboard, Calendario, Galería, Educandos, Usuarios, Inventario, Facturas y Registro de
-   accesos. Lo que no esté en la lista sale al final. El botón ⚙ de Configuración aparece
-   con `configuracion.gestionar`.
+   accesos. Lo que no esté en la lista sale al final. E-29: las entradas con comisión
+   (`grupos_menu`, que da el servidor a partir de `comisiones_menu`) salen después, en un
+   bloque por comisión con su título (`.titulo-grupo-menu`), y «Más» en el móvil las separa
+   igual. El botón ⚙ de Configuración aparece con `configuracion.gestionar`.
 5. Se muestra el dashboard o, si toca la versión móvil (`IngeriarMovil.elegida()`: 700 px o
    menos, o lo elegido y guardado en `localStorage`), `movil.iniciar()` monta el armazón móvil
    (oculta la cabecera y los menús de escritorio, cuyos enlaces reutiliza) y abre Inicio.
@@ -483,7 +485,8 @@ lo dependiente por si la base se creó con el instalador antiguo sin claves for�
 `direccion`, `municipio`, `provincia`, `telefono`, `correo`, `coordinador`),
 `formato_nombre`, `mostrar_educandos_sin_seccion`, `tamano_maximo_archivos_mb`,
 `formatos_entrega`, `plazo_conservacion_anos`, `contrasena_longitud_minima`,
-`sesion_inactividad_minutos`, `orden_menu` e `idioma` (E-36: idioma por defecto del grupo).
+`sesion_inactividad_minutos`, `orden_menu`, `comisiones_menu` (E-29: entrada del menú → comisión; si no está,
+Facturas en Tesorería e Inventario en Intendencia) e `idioma` (E-36: idioma por defecto del grupo).
 
 ## 11. Almacenamiento de archivos (`storage/`)
 
@@ -887,7 +890,9 @@ servidor conserva el resto). Apartados:
   vuelve al acceso con un aviso).
 - Conservación de datos (plazo en años).
 - **Menú de navegación**: orden de las entradas del menú lateral con flechas ↑ ↓ y «Orden
-  por defecto» (`orden_menu`; el servidor solo acepta claves en minúsculas y guion bajo).
+  por defecto» (`orden_menu`; el servidor solo acepta claves en minúsculas y guion bajo). E-29: cada
+  entrada lleva un selector de comisión (`comisiones_menu`); está bloqueado en las que ve el tutor, y el
+  servidor también las rechaza.
 - **Listas de la aplicación**: tipos de evento (código, nombre, **color**, **hora de
   inicio y fin propuestas**, **días antes en que se abren las respuestas** y **horas
   antes en que se cierran**), secciones (código, nombre, **color**, edades) y categorías
@@ -1111,7 +1116,7 @@ servidor, siempre cifrada y con la clave guardada aparte.
 
 ```bash
 INGERIAR_DB_HOST=... INGERIAR_DB_PORT=... INGERIAR_DB_PASSWORD=... \
-  php server/pruebas/pruebas.php <url> --confirmar        # 313 pruebas por HTTP
+  php server/pruebas/pruebas.php <url> --confirmar        # 317 pruebas por HTTP
 php server/pruebas/pruebas-copias.php --base-vacia=<base> --confirmar
 INGERIAR_DB_NAME=<base vacía> php server/pruebas/pruebas-instalador.php <url> --confirmar
 php server/pruebas/pruebas-credenciales.php             # E-10, sin base de datos
@@ -1185,6 +1190,13 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-24 (E-29 parte 2: menú agrupado por comisión)
+
+- Clave `comisiones_menu` en la configuración (por defecto Facturas → Tesorería e Inventario → Intendencia). El menú
+  lateral y «Más» en el móvil muestran un bloque por comisión activa, con título, después de las demás entradas. Solo
+  pueden tener comisión las entradas que no ve el tutor (lo comprueba el servidor). Editor en «Menú de navegación».
+  Pruebas CMN-01 a CMN-04.
 
 ### 2026-12-23 (E-29 parte 1: comisiones y cargos de cada comisión)
 
