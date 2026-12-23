@@ -796,7 +796,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - el servidor rechaza poner comisión a una entrada que ve el tutor y devuelve a todos `grupos_menu`;
   - el menú lateral y «Más» en el móvil muestran cada comisión como un bloque con título, después de las demás entradas;
   - pruebas CMN-01 a CMN-04.
-- Estado: hecho, pendiente de revisión y fusión (rama `feat/E-29-comisiones-menu`).
+- Estado: fusionado en `main` el 2026-12-24 (rama `feat/E-29-comisiones-menu`).
 
 ## E-30 · Dependencias y requisitos del servidor
 - Requisitos: RNF-05, RNF-01, RNF-04. Pedido por el usuario el 2026-12-09. Prioridad media: no depende de otros encargos.

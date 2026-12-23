@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-24 · E-29 · Menú agrupado por comisión (parte 2)
-- Rama / commit: `feat/E-29-comisiones-menu`, sin fusionar.
+- Rama / commit: `feat/E-29-comisiones-menu`, fusionada en `main` el 2026-12-24.
 - Qué se ha hecho: las entradas del menú lateral se pueden asignar a una comisión. Las que tienen comisión salen al
   final, en un bloque con el nombre de la comisión; en el móvil, igual en «Más». Por defecto, Facturas va en Tesorería
   e Inventario en Intendencia, y el resto sin comisión. Solo pueden tener comisión las entradas que no ve el tutor.
