@@ -48,16 +48,15 @@ class Usuario extends Modelo
     }
 
     // E-32: ids de los usuarios que pueden ser responsables (monitores y administración). Es lo
-    // único que reciben de la lista de usuarios quienes no la gestionan.
+    // único que reciben de la lista de usuarios quienes no la gestionan. E-29: con los permisos
+    // de las comisiones (SQL_PERMISOS_USUARIOS, permisos.php).
     public static function posiblesResponsables(PDO $db): array
     {
         $marcas = implode(',', array_fill(0, count(self::PERMISOS_RESPONSABLE), '?'));
         $stmt = $db->prepare(
-            "SELECT DISTINCT ur.id_usuario
-             FROM usuarios_roles ur
-             JOIN roles r ON r.codigo = ur.codigo_rol AND r.activo = 1
-             JOIN roles_permisos rp ON rp.codigo_rol = r.codigo
-             WHERE rp.codigo_permiso IN ({$marcas})"
+            'SELECT DISTINCT pu.id_usuario
+             FROM (' . SQL_PERMISOS_USUARIOS . ") pu
+             WHERE pu.codigo_permiso IN ({$marcas})"
         );
         $stmt->execute(self::PERMISOS_RESPONSABLE);
         return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));

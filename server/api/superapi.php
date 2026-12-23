@@ -1485,10 +1485,11 @@ switch ($ruta) {
     case 'roles':
         // E-13: cargos y permisos. GET: lista (también para el formulario de usuarios).
         // POST: crear o editar un cargo y sus permisos (roles.gestionar).
+        // E-29: el GET trae también las comisiones y sus permisos, y cada cargo su comisión.
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             exigirPermiso('roles.gestionar', 'usuarios.gestionar');
             $roles = $db->query(
-                'SELECT codigo, nombre, basico, activo, orden FROM roles ORDER BY basico DESC, orden, nombre'
+                'SELECT codigo, nombre, basico, activo, orden, comision FROM roles ORDER BY basico DESC, orden, nombre'
             )->fetchAll();
             $permisosPorRol = [];
             foreach ($db->query('SELECT codigo_rol, codigo_permiso FROM roles_permisos') as $fila) {
@@ -1497,11 +1498,24 @@ switch ($ruta) {
             foreach ($roles as &$rol) {
                 $rol['basico'] = (bool) $rol['basico'];
                 $rol['activo'] = (bool) $rol['activo'];
+                $rol['orden'] = (int) $rol['orden'];
                 $rol['permisos'] = $permisosPorRol[$rol['codigo']] ?? [];
             }
             unset($rol);
+            $comisiones = $db->query('SELECT codigo, nombre, activo, orden FROM comisiones ORDER BY orden, nombre')->fetchAll();
+            $permisosPorComision = [];
+            foreach ($db->query('SELECT codigo_comision, codigo_permiso FROM comisiones_permisos') as $fila) {
+                $permisosPorComision[$fila['codigo_comision']][] = $fila['codigo_permiso'];
+            }
+            foreach ($comisiones as &$comision) {
+                $comision['activo'] = (bool) $comision['activo'];
+                $comision['orden'] = (int) $comision['orden'];
+                $comision['permisos'] = $permisosPorComision[$comision['codigo']] ?? [];
+            }
+            unset($comision);
             responder([
                 'roles' => $roles,
+                'comisiones' => $comisiones,
                 'permisos' => $db->query('SELECT codigo, descripcion FROM permisos ORDER BY codigo')->fetchAll(),
             ]);
         }
@@ -1518,19 +1532,35 @@ switch ($ruta) {
         if (preg_match('/^[a-z][a-z0-9_]{1,49}$/', $codigo) !== 1) {
             responder(['error' => texto('errores.cargos.codigo_no_valido')], 400);
         }
-        if ($nombre === '') {
+        if ($nombre === '' || mb_strlen($nombre) > 100) {
             responder(['error' => texto('errores.cargos.sin_nombre')], 400);
         }
-        $actualStmt = $db->prepare('SELECT basico FROM roles WHERE codigo = ?');
+        $actualStmt = $db->prepare('SELECT basico, comision FROM roles WHERE codigo = ?');
         $actualStmt->execute([$codigo]);
-        $basicoActual = $actualStmt->fetchColumn();
+        $actual = $actualStmt->fetch();
+        $basicoActual = $actual === false ? false : $actual['basico'];
         $esBasico = $basicoActual !== false && (bool) $basicoActual;
+        // E-29: comisión del cargo (vacía = sin comisión). Si no se envía, se conserva la que tenga.
+        $comisionRol = array_key_exists('comision', (array) $datos)
+            ? trim((string) ($datos['comision'] ?? ''))
+            : (string) ($actual['comision'] ?? '');
+        $comisionRol = $comisionRol === '' ? null : $comisionRol;
         if ($codigo === 'administrador') {
             // Evitar el bloqueo: el administrador conserva siempre sus permisos y no se desactiva.
             responder(['error' => texto('errores.cargos.administrador_fijo')], 400);
         }
         if ($esBasico && !$activo) {
             responder(['error' => texto('errores.cargos.basicos_activos')], 400);
+        }
+        if ($comisionRol !== null) {
+            if ($esBasico) {
+                responder(['error' => texto('errores.cargos.basico_sin_comision')], 400);
+            }
+            $existeComision = $db->prepare('SELECT 1 FROM comisiones WHERE codigo = ?');
+            $existeComision->execute([$comisionRol]);
+            if (!$existeComision->fetchColumn()) {
+                responder(['error' => texto('errores.cargos.comision_no_existe')], 400);
+            }
         }
         if ($permisosRol) {
             $marcas = implode(',', array_fill(0, count($permisosRol), '?'));
@@ -1544,17 +1574,65 @@ switch ($ruta) {
         $db->beginTransaction();
         if ($basicoActual === false) {
             // Los cargos nuevos son siempre adicionales: los básicos son fijos.
-            $db->prepare('INSERT INTO roles (codigo, nombre, basico, activo, orden) VALUES (?, ?, 0, ?, ?)')
-                ->execute([$codigo, $nombre, $activo ? 1 : 0, $orden]);
+            $db->prepare('INSERT INTO roles (codigo, nombre, basico, activo, orden, comision) VALUES (?, ?, 0, ?, ?, ?)')
+                ->execute([$codigo, $nombre, $activo ? 1 : 0, $orden, $comisionRol]);
         } else {
-            $db->prepare('UPDATE roles SET nombre = ?, activo = ?, orden = ? WHERE codigo = ?')
-                ->execute([$nombre, $activo ? 1 : 0, $orden, $codigo]);
+            $db->prepare('UPDATE roles SET nombre = ?, activo = ?, orden = ?, comision = ? WHERE codigo = ?')
+                ->execute([$nombre, $activo ? 1 : 0, $orden, $comisionRol, $codigo]);
         }
         $db->prepare('DELETE FROM roles_permisos WHERE codigo_rol = ?')->execute([$codigo]);
         $insertarPermiso = $db->prepare('INSERT INTO roles_permisos (codigo_rol, codigo_permiso) VALUES (?, ?)');
         foreach ($permisosRol as $permiso) {
             $insertarPermiso->execute([$codigo, $permiso]);
         }
+        if (usuariosQueGestionanRoles($db) === 0) {
+            $db->rollBack();
+            responder(['error' => texto('errores.cargos.sin_gestor')], 400);
+        }
+        $db->commit();
+        responder(['ok' => true]);
+
+    case 'comisiones':
+        // E-29: crear o editar una comisión y los permisos que da a todos sus cargos
+        // (roles.gestionar, porque da permisos). La lista llega con GET ruta=roles. Las
+        // comisiones no se borran: se desactivan, y una desactivada deja de dar permisos.
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
+        }
+        exigirPermiso('roles.gestionar');
+        $datos = (array) json_decode(file_get_contents('php://input'), true);
+        $codigo = trim((string) ($datos['codigo'] ?? ''));
+        $nombre = trim((string) ($datos['nombre'] ?? ''));
+        $activo = filter_var($datos['activo'] ?? true, FILTER_VALIDATE_BOOLEAN);
+        $orden = max(0, min(65535, (int) ($datos['orden'] ?? 100)));
+        $permisosComision = array_values(array_unique(array_map('strval', (array) ($datos['permisos'] ?? []))));
+        if (preg_match('/^[a-z][a-z0-9_]{1,49}$/', $codigo) !== 1) {
+            responder(['error' => texto('errores.comisiones.codigo_no_valido')], 400);
+        }
+        if ($nombre === '' || mb_strlen($nombre) > 100) {
+            responder(['error' => texto('errores.comisiones.sin_nombre')], 400);
+        }
+        if ($permisosComision) {
+            $marcas = implode(',', array_fill(0, count($permisosComision), '?'));
+            $existentes = $db->prepare("SELECT COUNT(*) FROM permisos WHERE codigo IN ({$marcas})");
+            $existentes->execute($permisosComision);
+            if ((int) $existentes->fetchColumn() !== count($permisosComision)) {
+                responder(['error' => texto('errores.cargos.permiso_no_existe')], 400);
+            }
+        }
+        $db->beginTransaction();
+        $db->prepare(
+            'INSERT INTO comisiones (codigo, nombre, activo, orden) VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), activo = VALUES(activo), orden = VALUES(orden)'
+        )->execute([$codigo, $nombre, $activo ? 1 : 0, $orden]);
+        $db->prepare('DELETE FROM comisiones_permisos WHERE codigo_comision = ?')->execute([$codigo]);
+        $insertarPermiso = $db->prepare(
+            'INSERT INTO comisiones_permisos (codigo_comision, codigo_permiso) VALUES (?, ?)'
+        );
+        foreach ($permisosComision as $permiso) {
+            $insertarPermiso->execute([$codigo, $permiso]);
+        }
+        // Quitarle un permiso o desactivarla tampoco puede dejar a nadie con roles.gestionar.
         if (usuariosQueGestionanRoles($db) === 0) {
             $db->rollBack();
             responder(['error' => texto('errores.cargos.sin_gestor')], 400);
@@ -1583,6 +1661,8 @@ switch ($ruta) {
                    'permisos',
                    'usuarios_roles',
                    'roles_permisos',
+                   'comisiones',
+                   'comisiones_permisos',
                    'documentos_base',
                    'documentos_educando',
                    'educandos_permisos',

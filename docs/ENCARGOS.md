@@ -9,8 +9,8 @@ del usuario). E-35 va antes que E-26 (decisión del usuario). E-37 (privacidad) 
 después de E-32, que deja la tabla de quién ve cada dato (decisión del usuario). E-24 va primero porque
 aporta los datos (DNI, provincia, domicilio, relación) que necesita E-28; E-25 antes que E-19 porque la PWA se apoya en
 la adaptación a móvil. E-30 se hace en cuanto se pueda, porque no depende de nadie. E-32 (revisión de permisos) va
-después de E-22: no es urgente, pero tampoco de prioridad baja (decisión del usuario). E-27, E-29 y E-31 son de prioridad
-baja y sin fecha. E-10 se hizo el 2026-12-22 (con fichero local de credenciales); después va E-52 (contraseñas de los usuarios).
+después de E-22: no es urgente, pero tampoco de prioridad baja (decisión del usuario). E-27 y E-31 son de prioridad
+baja y sin fecha; de E-29 se empieza la parte 1 el 2026-12-23 (decisión del usuario). E-10 se hizo el 2026-12-22 (con fichero local de credenciales); después va E-52 (contraseñas de los usuarios).
 E-53 (avisos push) va justo después de E-19, que deja calculados los avisos (decisión del usuario, 2026-12-22).
 
 Orden anterior (2026-11-17, ya completado salvo E-10): E-10 → E-13 → E-05 → E-02 → E-04 → E-12 → E-11. E-13 iba antes que
@@ -692,16 +692,99 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
     firma es la del día en que se descarga.
 - Estado: fusionado (rama `feat/E-28-circulares-prerrellenadas`)
 
-## E-29 · Comisiones (propuesta, sin empezar)
-- Requisitos: RF-01, RF-07, RNF-06. Propuesto por el usuario. Prioridad baja. **No empezar** hasta que el usuario diga qué
-  entidad va en cada comisión.
-- Comisiones (intendencia, secretaría, animación pedagógica, tesorería, editables en Configuración) como **agrupación**,
-  no como permisos: cada cargo pertenece a una sola comisión; la comisión de una persona se deduce de sus cargos; cada
-  entidad (facturas, inventario, etc.) se asigna a una comisión; el menú lateral se agrupa y se ordena por comisiones
-  (se apoya en el orden configurable del menú ya existente).
+## E-29 · Comisiones
+- Requisitos: RF-01, RF-05, RF-07, RNF-03, RNF-05, RNF-06. Propuesto por el usuario. Se parte en dos (decisión del
+  usuario, 2026-12-23).
+- Relación con E-31: la futura app de reuniones (Fogata) leerá de aquí las comisiones y los cargos.
+
+### Parte 1 · Comisiones y cargos de cada comisión
+- Motivo: los cargos del grupo se reparten en comisiones. Casi ninguno tiene utilidad dentro de Ingeriar, así que no
+  dan permisos. La excepción es tesorería: cualquiera con un cargo de esa comisión gestiona las facturas.
+- **Cambio sobre lo que decía E-29 (decisión del usuario, 2026-12-23):** las comisiones eran solo una agrupación, sin
+  permisos. Ahora una comisión puede dar permisos a todos sus cargos. Tampoco hace falta esperar a saber qué entidad va
+  en cada comisión: eso queda para la parte 2.
+- Comisiones y cargos. Todos son cargos adicionales (`basico = FALSE`); los códigos son una propuesta, los nombres
+  visibles son estos. No se crean ni Jefatura ni Gestión.
+
+  | Comisión | Cargos (código) |
+  |---|---|
+  | Secretaría (`secretaria`) | Lista de espera (`lista_espera`), Actas (`actas`), RRI (`rri`), Documentación y CUDU (`documentacion_cudu`), Comunicación y Drive (`comunicacion_drive`), Correos (`correos`) |
+  | Tesorería (`tesoreria`) | Dinero en el banco (`dinero_banco`), Cuotas (`cuotas`), Dinero en efectivo (`dinero_efectivo`), Subvenciones (`subvenciones`), Merchandising (`merchandising`) |
+  | Animación pedagógica (`animacion_pedagogica`) | Creequip (`creequip`), Entorno Seguro (`entorno_seguro`), Actividades pedagógicas (`actividades_pedagogicas`), Participación infantil (`participacion_infantil`), Formación interna (`formacion_interna`), Acción social (`accion_social`), Biblioteca (`biblioteca`) |
+  | Intendencia (`intendencia`) | Gestión de material y compras (`material_compras`), Guías verdes (`guias_verdes`) |
+
+- Datos:
+  - Tabla `comisiones` (`codigo`, `nombre`, `activo`, `orden`), como los demás catálogos.
+  - Columna `comision` en `roles`: opcional, con clave foránea. Un cargo pertenece como mucho a una comisión. Los
+    cargos básicos no tienen.
+  - Tabla `comisiones_permisos` (`codigo_comision`, `codigo_permiso`), como `roles_permisos`.
+  - Tesorería recibe los tres permisos que hoy tiene el cargo `tesoreria`: `facturas.ver_todas`,
+    `facturas.cambiar_estado` y `facturas.gestionar_todas`. Las otras tres comisiones no tienen permisos.
+- Permisos:
+  - Los permisos de una persona son la unión de los de sus cargos activos y los de las comisiones activas de esos cargos.
+  - Un cargo de una comisión puede tener además permisos propios. Hoy ninguno los tiene, pero Fogata necesitará uno
+    solo para Actas.
+  - Hoy la consulta de permisos está repetida en cinco sitios: `server/auth/permisos.php` (`cargarPermisosUsuario`,
+    `usuarioTienePermiso` y `usuariosQueGestionanRoles`), `server/dominio/Usuario.php` y `server/api/facturas.php`.
+    Todos tienen que contar los permisos de la comisión. Mejor si la unión se escribe una sola vez. No se usa una vista
+    de MySQL: el instalador solo admite `CREATE TABLE`, `INSERT` y `ALTER TABLE … ADD` en un `schema.sql` subido.
+  - Las rutas siguen preguntando por permisos, nunca por el nombre del cargo o de la comisión.
+  - Sigue valiendo lo de E-42: un tutor no puede tener ninguno de estos cargos; monitor y comité, sí.
+  - `usuariosQueGestionanRoles` tampoco puede quedar en cero al cambiar los permisos de una comisión, al desactivarla
+    o al cambiar un cargo de comisión.
+  - `usuario_actual` devuelve también la comisión de cada cargo.
+- El cargo Tesorería desaparece:
+  - Migración nueva, repetible, en el estilo de las que ya hay: (1) crea las comisiones, la columna y los cargos;
+    (2) copia a la comisión Tesorería los permisos que tenga el cargo `tesoreria` en ese momento, por si se cambiaron
+    en Configuración; (3) da los cinco cargos de tesorería a quien tenga hoy `tesoreria`, para que nadie pierda el
+    acceso a las facturas (después el administrador quita los que no correspondan); (4) borra el cargo `tesoreria`.
+  - Una segunda ejecución no puede devolver cargos que el administrador haya quitado.
+  - Los demás cargos adicionales que ya existan se quedan sin comisión y con sus permisos.
+  - Una factura conserva quién y cuándo cambió su estado.
+  - Cambian también `schema.sql`, `semillas/roles-permisos.sql`, `modelo.json`, `demo.sql` y los datos de ejemplo
+    (usuarios 3 y 7 y Marta Rodríguez), que pasan a tener un cargo de la comisión.
+- Interfaz:
+  - Configuración: crear, renombrar, ordenar y desactivar comisiones, y elegir la comisión de cada cargo adicional. No
+    se borran, solo se desactivan. Desactivar una comisión no borra sus cargos, pero deja de dar permisos.
+  - Tabla de permisos: con veinte cargos más no cabe una columna por cargo. Columnas para los cargos básicos, para las
+    comisiones y solo para los cargos adicionales que no tengan comisión o que tengan permisos propios. Ningún permiso
+    puede quedar oculto.
+  - Formulario de usuario: los cargos adicionales, agrupados por comisión.
+  - Cabecera: el cargo básico y sus comisiones, sin repetir («Monitor · Tesorería»). Con varios cargos, la lista
+    completa no cabría en el móvil. La tabla de usuarios muestra los cargos.
+  - Textos nuevos en los tres idiomas. Revisar los que nombran el cargo Tesorería, como la nota del tutor en el
+    formulario y la semilla del instalador.
+  - `comisiones` y `comisiones_permisos` no salen como entidades en el menú.
+- Fuera de la parte 1: agrupar el menú o las entidades por comisiones (parte 2) y la API para Fogata y sus permisos (E-31).
+- Aceptación:
+  - Un monitor con solo «Cuotas» ve, edita y cambia de estado todas las facturas, igual que hoy con Tesorería. También
+    recibe el aviso de facturas por revisar y ve el bloque del dashboard.
+  - Un comité con «Merchandising» gestiona las facturas, pero no puede crear una a su nombre, como hoy.
+  - Dar a un monitor un cargo de Secretaría, Animación pedagógica o Intendencia no cambia lo que puede ver ni hacer.
+  - Un tutor con cualquiera de estos cargos da 400.
+  - Quitar el cargo, o desactivar la comisión Tesorería, quita el acceso en la siguiente petición.
+  - Tras la migración, quien tenía `tesoreria` conserva el acceso y el cargo antiguo ya no existe. Ejecutarla dos veces
+    deja lo mismo.
+  - La migración desde el esquema anterior y una instalación nueva dejan la misma estructura.
+  - Pruebas automáticas para cada regla. Las que hoy usan `tesoreria` pasan a un cargo de la comisión, sin perder lo
+    que comprueban (ojo con las que vuelven a lanzar la migración de E-42, que crean un tutor con ese cargo).
+  - Interfaz comprobada a 360 px y en escritorio, en claro y en oscuro, y con teclado.
+- Hecho el 2026-12-23 en la rama `feat/E-29-comisiones`:
+  - migración `2026-12-comisiones.sql`;
+  - la unión de permisos, escrita una sola vez en `SQL_PERMISOS_USUARIOS` (`server/auth/permisos.php`);
+  - ruta `comisiones` (POST, `roles.gestionar`);
+  - pruebas CMS-01 a CMS-11 e INI-09; las que usaban `tesoreria` pasan a «Cuotas» y «Merchandising».
+- Decisiones (2026-12-23):
+  - las comisiones se gestionan con `roles.gestionar`, dentro de «Cargos y permisos»;
+  - en la cabecera, un cargo sin comisión, o con la comisión desactivada, sale con su nombre;
+  - una comisión desactivada no da permisos ni sale en la cabecera, pero sus cargos se pueden seguir asignando.
+- Estado: hecho (rama `feat/E-29-comisiones`, sin fusionar).
+
+### Parte 2 · Agrupar por comisiones las entidades y el menú
+- Cada entidad (facturas, inventario, etc.) se asigna a una comisión y el menú lateral se agrupa y se ordena por
+  comisiones (se apoya en el orden configurable del menú ya existente). Sin permisos nuevos.
 - Dato que falta: qué entidad va en cada comisión (lo dice el usuario).
-- Relación con E-31: los cargos y las comisiones también existirán en la segunda aplicación (reuniones).
-- Estado: propuesto (no iniciado)
+- Estado: pendiente (sin empezar).
 
 ## E-30 · Dependencias y requisitos del servidor
 - Requisitos: RNF-05, RNF-01, RNF-04. Pedido por el usuario el 2026-12-09. Prioridad media: no depende de otros encargos.

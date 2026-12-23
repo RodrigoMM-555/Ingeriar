@@ -160,10 +160,8 @@ switch ($accion) {
             $responsables = $db->query(
                 "SELECT DISTINCT u.id, CONCAT(u.nombre, ' ', u.apellidos) AS nombre
                  FROM usuarios u
-                 JOIN usuarios_roles ur ON ur.id_usuario = u.id
-                 JOIN roles r ON r.codigo = ur.codigo_rol AND r.activo = 1
-                 JOIN roles_permisos rp ON rp.codigo_rol = r.codigo
-                 WHERE rp.codigo_permiso = 'facturas.subir_propias'
+                 JOIN (" . SQL_PERMISOS_USUARIOS . ") pu ON pu.id_usuario = u.id
+                 WHERE pu.codigo_permiso = 'facturas.subir_propias'
                  ORDER BY nombre"
             )->fetchAll();
         }
