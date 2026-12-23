@@ -159,6 +159,10 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CMS-09 | `usuario_actual` trae la comisión de cada cargo | RF-01 | Superada | 2026-12-23 |
 | CMS-10 | Un cargo de una comisión puede tener además permisos propios | RF-01 | Superada | 2026-12-23 |
 | CMS-11 | La migración: quien tenía «tesoreria» conserva el acceso y el cargo desaparece; repetirla no devuelve lo quitado; la factura conserva quién y cuándo cambió su estado | RF-01, RNF-05 | Superada | 2026-12-23 |
+| CMN-01 | Sin guardar nada, Facturas sale en Tesorería e Inventario en Intendencia; quien gestiona la configuración recibe la asignación, las comisiones y las entradas que ve el tutor | RF-01, RF-07 | Superada | 2026-12-24 |
+| CMN-02 | El tutor recibe los grupos del menú, pero no la asignación ni las comisiones, y no puede guardarla (403) | RF-01, RNF-03 | Superada | 2026-12-24 |
+| CMN-03 | Una entrada que ve el tutor, una comisión que no existe, una clave rara o algo que no es una lista → 400, y la asignación no cambia | RF-07, RNF-03 | Superada | 2026-12-24 |
+| CMN-04 | Guardar la asignación: los vacíos quedan sin comisión; una comisión desactivada no forma grupo en el menú | RF-07 | Superada | 2026-12-24 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
@@ -356,6 +360,15 @@ y del administrador, Configuración y acceso), en claro y en oscuro.
 - Antes y después: 0 diferencias y las 62 capturas iguales píxel a píxel. Dos pasadas antes del cambio también daban 0
   diferencias, así que la comparación es estable.
 - Al cambiar `--espacio-2` y `--letra-m` solo durante la prueba, cambiaron las 38 vistas de escritorio y las 28 del móvil.
+
+Resultado: 317 de 317 superadas el 2026-12-24 con CMN-01 a CMN-04 (menú agrupado por comisión, E-29 parte 2), contra una
+base de pruebas recién creada con `schema.sql` y `demo.sql`. La primera pasada dio 316: CMN-01 contaba cuatro comisiones y
+las pruebas CMS crean una más; se cambió para comprobar que están las cuatro de la semilla. En Chromium sin interfaz, a
+1280 px y a 360 px, en claro y en oscuro: el menú lateral del administrador termina con «Tesorería · Facturas» e
+«Intendencia · Inventario»; el monitor con «Cuotas» ve los dos bloques; el tutor no ve ningún título. El editor del
+menú muestra la comisión de cada entrada, con el selector bloqueado en las que ve el tutor (en el móvil, debajo del
+nombre); con el teclado, Intro en «Bajar» mueve la fila y el foco sigue en la flecha. «Más» en el móvil separa los
+bloques con el nombre de la comisión.
 
 Resultado: 313 de 313 superadas el 2026-12-23 con CMS-01 a CMS-11 (comisiones, E-29 parte 1), contra una base de
 pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-comisiones.sql` aplicada dos veces encima con
@@ -753,4 +766,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-178 | Administrador | Configuración → «Cargos y permisos»: desactivar la comisión Tesorería y guardar; entrar como un monitor con «Cuotas» | No ve las facturas de los demás ni el bloque de tesorería; la cabecera dice «Monitor · Cuotas». Al activarla vuelve todo | RF-01, RF-05 | Pendiente | |
 | MAN-179 | Administrador | Editar un usuario y marcar «Tutor»; luego «Monitor» y un cargo de Secretaría | Con «Tutor» se desactivan los cargos de todas las comisiones; con «Monitor» se guarda y no cambia lo que ve | RF-01 | Pendiente | |
 | MAN-180 | Administrador | «Cargos y permisos» en el móvil: ordenar las comisiones con las flechas, mostrar la columna de un cargo y guardar | Las filas no se salen de la pantalla, la tabla se desplaza en horizontal y el orden se guarda | RNF-06 | Pendiente | |
+| MAN-181 | Administrador | Configuración → «Menú de navegación»: poner Usuarios en Secretaría y guardar; entrar como un monitor y como un tutor | El administrador ve el bloque «Secretaría» con Usuarios; el monitor sin permiso de usuarios no ve ese bloque; el tutor no ve ningún título | RF-01, RF-07 | Pendiente | |
+| MAN-182 | Monitor | En el móvil, abrir «Más» | Las entradas sin comisión salen primero y después un bloque por comisión con su nombre | RNF-06 | Pendiente | |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

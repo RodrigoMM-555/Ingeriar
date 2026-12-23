@@ -737,6 +737,9 @@
         "quitar": "Quitar",
         "menu": "Menú de navegación",
         "menu_ayuda": "Orden de las entradas del menú lateral para todos los usuarios (cada uno solo ve las que permite su cargo).",
+        "menu_comisiones_ayuda": "Las entradas con comisión salen en el menú en un bloque con el nombre de la comisión, después de las demás y en este mismo orden. Solo pueden tener comisión las que no ve el tutor.",
+        "comision_entrada": "Comisión de {nombre}",
+        "comision_menu_tutor": "Los tutores ven esta entrada: no puede tener comisión",
         "subir": "Subir {nombre}",
         "bajar": "Bajar {nombre}",
         "orden_defecto": "Orden por defecto",
@@ -994,7 +997,9 @@
             "logo_carpeta": "No se pudo preparar el almacenamiento del logo",
             "logo_no_guardado": "No se pudo guardar el logo",
             "no_guardada": "No se pudo guardar la configuración",
-            "idioma_no_valido": "Ese idioma no está disponible"
+            "idioma_no_valido": "Ese idioma no está disponible",
+            "comision_menu_no_existe": "La comisión elegida para el menú no existe",
+            "comision_menu_tutor": "«{entrada}» la ven los tutores: no puede ir en una comisión"
         },
         "conservacion": {
             "nada_seleccionado": "No hay nada vencido seleccionado",

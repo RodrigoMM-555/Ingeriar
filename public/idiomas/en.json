@@ -737,6 +737,9 @@
         "quitar": "Remove",
         "menu": "Navigation menu",
         "menu_ayuda": "Order of the side menu entries for all users (each person only sees the ones their role allows).",
+        "menu_comisiones_ayuda": "Entries with a committee appear in the menu in a block with the committee's name, after the others and in this same order. Only entries that parents or guardians cannot see can have a committee.",
+        "comision_entrada": "Committee of {nombre}",
+        "comision_menu_tutor": "Parents and guardians see this entry: it cannot have a committee",
         "subir": "Move {nombre} up",
         "bajar": "Move {nombre} down",
         "orden_defecto": "Default order",
@@ -994,7 +997,9 @@
             "logo_carpeta": "The logo storage could not be prepared",
             "logo_no_guardado": "The logo could not be saved",
             "no_guardada": "The settings could not be saved",
-            "idioma_no_valido": "That language is not available"
+            "idioma_no_valido": "That language is not available",
+            "comision_menu_no_existe": "The committee chosen for the menu does not exist",
+            "comision_menu_tutor": "Parents and guardians see «{entrada}»: it cannot go in a committee"
         },
         "conservacion": {
             "nada_seleccionado": "No expired data is selected",

@@ -15,6 +15,44 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-24 · E-29 · Menú agrupado por comisión (parte 2)
+- Rama / commit: `feat/E-29-comisiones-menu`, sin fusionar.
+- Qué se ha hecho: las entradas del menú lateral se pueden asignar a una comisión. Las que tienen comisión salen al
+  final, en un bloque con el nombre de la comisión; en el móvil, igual en «Más». Por defecto, Facturas va en Tesorería
+  e Inventario en Intendencia, y el resto sin comisión. Solo pueden tener comisión las entradas que no ve el tutor.
+- Archivos creados o modificados:
+  - Servidor: `server/api/superapi.php`.
+  - Cliente: `public/codigo.js`, `public/movil/movil.js`, `public/nucleo/configuracion.js`, `public/estilo.css`,
+    `public/idiomas/es.json`, `va.json` y `en.json`; versiones en los HTML.
+  - Pruebas: `server/pruebas/pruebas.php`.
+  - Documentación: `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - La asignación es una clave más de `config.php` (`comisiones_menu`) y no una columna de `comisiones`, porque las
+    entradas del menú no son filas de la base (hay vistas fijas como Facturas) y así no hace falta migración. Si la
+    clave no está, se usa el valor por defecto de la decisión del usuario.
+  - El servidor devuelve a todos `grupos_menu` (solo comisiones activas, en su orden). Cada usuario sigue viendo solo
+    las entradas que le permiten sus cargos: no hay permisos nuevos, y un bloque sin entradas visibles no sale.
+  - «Solo para lo que no ve el tutor» se comprueba con los permisos del cargo `tutor`: las vistas, con el permiso de
+    cada una; las tablas, con el permiso de menú de la tabla. El editor bloquea el selector y el servidor responde 400.
+  - Una comisión desactivada no forma bloque: sus entradas vuelven a la lista normal.
+  - Con 700 px o menos los títulos de la barra lateral se ocultan, porque allí manda la
+    versión móvil con «Más».
+- Requisitos que cubre (RF/RNF): RF-01, RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos):
+  1. Entrar como administrador: el menú lateral termina con «Tesorería · Facturas» e «Intendencia · Inventario».
+  2. Configuración → «Menú de navegación»: Dashboard, Calendario, Galería y Educandos tienen el selector bloqueado.
+     Poner Usuarios en Secretaría y guardar: aparece el bloque «Secretaría».
+  3. Entrar como tutor: no sale ningún título de comisión.
+  4. En el móvil, «Más» separa los bloques con el nombre de la comisión.
+  5. Pruebas automáticas: `pruebas.php` (317 de 317).
+- Impacto en la memoria (apartados que habría que revisar):
+  - Configuración (menú de navegación con comisión por entrada);
+  - interfaz (menú lateral agrupado y «Más» en el móvil);
+  - RF-01 y RF-07;
+  - plan de pruebas.
+- Pendiente o problemas:
+  - Ninguno. No hay migración: la clave nueva tiene valor por defecto.
+
 ## 2026-12-23 · E-29 · Comisiones y cargos de cada comisión (parte 1)
 - Rama / commit: `feat/E-29-comisiones`, fusionada en `main` el 2026-12-23.
 - Qué se ha hecho: los cargos adicionales se reparten en cuatro comisiones (Secretaría, Tesorería, Animación pedagógica

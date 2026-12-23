@@ -359,6 +359,46 @@ function permisosTabla(string $tabla, string $operacion): array
         ?? ($operacion === 'borrado' ? $definicion['escritura'] : $definicion['lectura']);
 }
 
+// E-29 (parte 2): comisión de cada entrada del menú si el grupo no ha guardado otra
+// (decisión del usuario, 2026-12-24). El resto, sin comisión.
+const COMISIONES_MENU_POR_DEFECTO = ['facturas' => 'tesoreria', 'inventario' => 'intendencia'];
+
+// E-29 (parte 2): permisos que dan acceso a las vistas del menú que no son tablas (los mismos
+// que mira codigo.js al crear sus enlaces). null = las ve todo el mundo.
+const PERMISOS_VISTAS_MENU = [
+    'dashboard' => null,
+    'calendario' => null,
+    'galeria' => null,
+    'inventario' => ['inventario.gestionar'],
+    'facturas' => ['facturas.subir_propias', 'facturas.ver_todas'],
+];
+
+// E-29 (parte 2): ¿ve el cargo «tutor» esta entrada del menú? Solo las que no ve se pueden
+// agrupar en una comisión (decisión del usuario: las comisiones son cosa de monitores y comité).
+// El tutor no puede tener cargos adicionales (E-42), así que bastan los permisos de su cargo.
+function entradaMenuVisibleParaTutor(PDO $db, string $clave): bool
+{
+    static $permisosTutor = null;
+    if ($permisosTutor === null) {
+        $permisosTutor = $db->query(
+            "SELECT rp.codigo_permiso FROM roles_permisos rp
+             JOIN roles r ON r.codigo = rp.codigo_rol AND r.activo = 1
+             WHERE rp.codigo_rol = 'tutor'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+    }
+    $permisos = array_key_exists($clave, PERMISOS_VISTAS_MENU)
+        ? PERMISOS_VISTAS_MENU[$clave]
+        : permisosTabla($clave, 'menu');
+    return $permisos === null || array_intersect($permisos, $permisosTutor) !== [];
+}
+
+// E-29 (parte 2): comisión de cada entrada del menú (la guardada o, si no hay, la de por defecto).
+function comisionesMenu(array $configuracion): array
+{
+    $guardadas = $configuracion['comisiones_menu'] ?? null;
+    return is_array($guardadas) ? $guardadas : COMISIONES_MENU_POR_DEFECTO;
+}
+
 function exigirPermisoTabla(array $usuario, string $tabla, string $operacion): void
 {
     if (!tieneAlgunPermiso(permisosTabla($tabla, $operacion))) {
@@ -949,6 +989,41 @@ switch ($ruta) {
                 && tablaExiste($db, 'categorias_factura')) {
                 $configuracion['catalogos'] = catalogos($db);
             }
+            // E-29 (parte 2): grupos del menú por comisión, solo con las comisiones activas y en
+            // su orden. Cada usuario ve después solo las entradas que le permiten sus cargos.
+            if (is_array($configuracion) && tablaExiste($db, 'comisiones')) {
+                $asignadas = comisionesMenu($configuracion);
+                $comisiones = $db->query('SELECT codigo, nombre, activo FROM comisiones ORDER BY orden, nombre')->fetchAll();
+                $configuracion['grupos_menu'] = [];
+                foreach ($comisiones as $comision) {
+                    $entradas = array_keys(array_filter($asignadas, fn($codigo) => $codigo === $comision['codigo']));
+                    if ($comision['activo'] && $entradas) {
+                        $configuracion['grupos_menu'][] = [
+                            'codigo' => $comision['codigo'],
+                            'nombre' => $comision['nombre'],
+                            'entradas' => $entradas,
+                        ];
+                    }
+                }
+                // Para el editor del orden del menú: la asignación entera, todas las comisiones y
+                // las entradas que ve el tutor (esas no pueden tener comisión).
+                if (tienePermiso('configuracion.gestionar')) {
+                    $configuracion['comisiones_menu'] = (object) $asignadas;
+                    $configuracion['comisiones_disponibles'] = array_map(fn($comision) => [
+                        'codigo' => $comision['codigo'],
+                        'nombre' => $comision['nombre'],
+                        'activo' => (bool) $comision['activo'],
+                    ], $comisiones);
+                    $tablas = $db->query('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()')
+                        ->fetchAll(PDO::FETCH_COLUMN);
+                    $configuracion['entradas_menu_tutor'] = array_values(array_filter(
+                        array_unique([...array_keys(PERMISOS_VISTAS_MENU), ...$tablas]),
+                        fn($clave) => entradaMenuVisibleParaTutor($db, $clave)
+                    ));
+                } else {
+                    unset($configuracion['comisiones_menu']);
+                }
+            }
             responder(is_array($configuracion)
                 ? $configuracion
                 : ['error' => texto('errores.configuracion.no_valida')]);
@@ -1005,6 +1080,41 @@ switch ($ruta) {
                     fn(string $clave): bool => preg_match('/^[a-z][a-z0-9_]{0,49}$/', $clave) === 1
                 )));
                 $configuracion['orden_menu'] = array_slice($orden, 0, 50);
+            }
+            // E-29 (parte 2): comisión de cada entrada del menú ({clave: código}; vacío = sin
+            // comisión). Solo las entradas que no ve el tutor y solo comisiones que existen.
+            if (array_key_exists('comisiones_menu', $recibida)) {
+                if (!is_array($recibida['comisiones_menu'])) {
+                    responder(['error' => texto('errores.configuracion.no_valida')], 400);
+                }
+                $existentes = $db->query('SELECT codigo FROM comisiones')->fetchAll(PDO::FETCH_COLUMN);
+                $asignadas = [];
+                foreach ($recibida['comisiones_menu'] as $clave => $codigo) {
+                    $clave = (string) $clave;
+                    if ($codigo !== null && !is_string($codigo)) {
+                        responder(['error' => texto('errores.configuracion.no_valida')], 400);
+                    }
+                    $codigo = trim($codigo ?? '');
+                    if ($codigo === '') {
+                        continue;
+                    }
+                    if (preg_match('/^[a-z][a-z0-9_]{0,49}$/', $clave) !== 1) {
+                        responder(['error' => texto('errores.configuracion.no_valida')], 400);
+                    }
+                    if (!in_array($codigo, $existentes, true)) {
+                        responder(['error' => texto('errores.configuracion.comision_menu_no_existe')], 400);
+                    }
+                    if (entradaMenuVisibleParaTutor($db, $clave)) {
+                        // Nombre visible: el de la vista (menu.*) o el de la tabla (tablas.*).
+                        $nombre = array_key_exists($clave, PERMISOS_VISTAS_MENU)
+                            ? texto('menu.' . $clave) : texto('tablas.' . $clave);
+                        responder(['error' => texto('errores.configuracion.comision_menu_tutor', [
+                            'entrada' => str_contains($nombre, '.') ? $clave : $nombre,
+                        ])], 400);
+                    }
+                    $asignadas[$clave] = $codigo;
+                }
+                $configuracion['comisiones_menu'] = (object) array_slice($asignadas, 0, 50, true);
             }
             // E-34: colores de la pañoleta, de 1 a 8, cada uno #rrggbb. Se rechaza la lista
             // entera si alguno no es válido (se aplican como variable CSS en la cabecera).

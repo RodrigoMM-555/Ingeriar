@@ -185,7 +185,7 @@ window.addEventListener("beforeunload", (evento) => {
 });
 
 window.addEventListener("configuracion-actualizada", () => {
-    ordenarMenu(configuracion.configuracionActual?.orden_menu);
+    ordenarMenu(configuracion.configuracionActual?.orden_menu, configuracion.configuracionActual?.grupos_menu);
     if (vistaActual === "tabla" && tablaActual) {
         tabla.cargar(tablaActual);
     } else if (vistaActual === "calendario") {
@@ -343,18 +343,47 @@ function cargarModulos() {
 // Ordena el menú lateral según la lista guardada en Configuración («Menú de navegación»)
 // o, si no hay, según IngeriarConfiguracion.ORDEN_MENU_PREDETERMINADO. Lo que no esté en la
 // lista (una pantalla o tabla nueva) va al final, en el orden en que se creó.
-function ordenarMenu(orden) {
+// E-29 (parte 2): primero las entradas sin comisión y después un bloque por comisión, con su título y en el orden de las
+// comisiones (grupos_menu, del servidor). Dentro de cada bloque se respeta el orden guardado.
+// Los títulos son elementos sueltos entre los enlaces, no los envuelven: así «#entidades > a»
+// sigue dando todos los enlaces (el «Más» del móvil y el editor del orden lo usan). Un bloque
+// solo sale si el usuario ve alguna de sus entradas.
+function ordenarMenu(orden, grupos = []) {
     const lista = Array.isArray(orden) && orden.length
         ? orden
         : IngeriarConfiguracion.ORDEN_MENU_PREDETERMINADO;
     const menu = document.querySelector("#entidades");
+    menu.querySelectorAll(":scope > .titulo-grupo-menu").forEach((titulo) => titulo.remove());
     const enlaces = Array.from(menu.querySelectorAll(":scope > a"));
     const posicion = (enlace) => {
         const indice = lista.indexOf(enlace.dataset.clave);
         return indice === -1 ? lista.length + enlaces.indexOf(enlace) : indice;
     };
-    enlaces.sort((a, b) => posicion(a) - posicion(b))
-        .forEach((enlace) => menu.appendChild(enlace));
+    const grupoDe = new Map();
+    (Array.isArray(grupos) ? grupos : []).forEach((grupo, indice) =>
+        (grupo.entradas || []).forEach((clave) => grupoDe.set(clave, {...grupo, indice})));
+    enlaces.sort((a, b) => posicion(a) - posicion(b));
+    const sueltos = enlaces.filter((enlace) => !grupoDe.has(enlace.dataset.clave));
+    sueltos.forEach((enlace) => {
+        delete enlace.dataset.comision;
+        delete enlace.dataset.nombreComision;
+        menu.appendChild(enlace);
+    });
+    (Array.isArray(grupos) ? grupos : []).forEach((grupo) => {
+        const delGrupo = enlaces.filter((enlace) => grupoDe.get(enlace.dataset.clave)?.codigo === grupo.codigo);
+        if (delGrupo.length === 0) {
+            return;
+        }
+        const titulo = document.createElement("p");
+        titulo.className = "titulo-grupo-menu";
+        titulo.textContent = grupo.nombre;
+        menu.appendChild(titulo);
+        delGrupo.forEach((enlace) => {
+            enlace.dataset.comision = grupo.codigo;
+            enlace.dataset.nombreComision = grupo.nombre;
+            menu.appendChild(enlace);
+        });
+    });
     // E-50: cada enlace lleva delante su icono en una insignia redonda (una sola vez, aunque
     // el menú se vuelva a ordenar). El SVG no tiene texto: textContent sigue siendo el nombre.
     enlaces.filter((enlace) => !enlace.querySelector(".insignia-menu"))
@@ -403,7 +432,7 @@ function cargarEntidades(promesaConfiguracion) {
                 crearEnlaceGaleria();
                 crearEnlaceInventario();
                 crearEnlaceFacturas();
-                ordenarMenu(datosConfiguracion?.orden_menu);
+                ordenarMenu(datosConfiguracion?.orden_menu, datosConfiguracion?.grupos_menu);
                 tablaActual = datos[0];
                 if (movil) {
                     movil.iniciar(usuarioActual);

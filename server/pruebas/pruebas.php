@@ -1850,6 +1850,51 @@ try {
             && $ve ?: json_encode([$cargos, $existe, $permisos, $otro, $fila, $ve]);
     });
 
+    echo "\nMenú agrupado por comisión (E-29, parte 2)\n";
+    $rutaConfig = '/api/superapi.php?ruta=configuracion';
+    prueba('CMN-01', 'Sin guardar nada: Facturas en Tesorería e Inventario en Intendencia; el editor recibe comisiones y entradas del tutor', function () use ($admin, $rutaConfig) {
+        $json = $admin->get($rutaConfig)['json'];
+        $grupos = array_column($json['grupos_menu'] ?? [], 'entradas', 'codigo');
+        $tutor = $json['entradas_menu_tutor'] ?? [];
+        return ($json['comisiones_menu'] ?? null) === ['facturas' => 'tesoreria', 'inventario' => 'intendencia']
+            && $grupos === ['tesoreria' => ['facturas'], 'intendencia' => ['inventario']]
+            && !array_diff(['secretaria', 'tesoreria', 'animacion_pedagogica', 'intendencia'], array_column($json['comisiones_disponibles'] ?? [], 'codigo'))
+            && in_array('galeria', $tutor, true) && in_array('dashboard', $tutor, true)
+            && !in_array('facturas', $tutor, true) && !in_array('inventario', $tutor, true)
+            ?: json_encode([$json['comisiones_menu'] ?? null, $grupos, $json['comisiones_disponibles'] ?? null, $tutor], JSON_UNESCAPED_UNICODE);
+    });
+    prueba('CMN-02', 'El tutor recibe los grupos, pero no la asignación ni las comisiones; no puede guardarla (403)', function () use ($tutor, $rutaConfig) {
+        $json = $tutor->get($rutaConfig)['json'];
+        $codigo = $tutor->json($rutaConfig, ['comisiones_menu' => ['facturas' => 'secretaria']])['codigo'];
+        return isset($json['grupos_menu']) && !array_key_exists('comisiones_menu', $json)
+            && !array_key_exists('comisiones_disponibles', $json) && !array_key_exists('entradas_menu_tutor', $json)
+            && $codigo === 403 ?: json_encode([array_keys($json), $codigo]);
+    });
+    prueba('CMN-03', 'Una entrada que ve el tutor, una comisión que no existe, una clave rara o algo que no es una lista → 400', function () use ($admin, $rutaConfig) {
+        $codigos = array_map(fn($valor) => $admin->json($rutaConfig, ['comisiones_menu' => $valor])['codigo'], [
+            ['galeria' => 'secretaria'],
+            ['facturas' => 'no_existe'],
+            ['../x' => 'secretaria'],
+            'tesoreria',
+        ]);
+        $sigue = $admin->get($rutaConfig)['json']['comisiones_menu'] ?? null;
+        return $codigos === [400, 400, 400, 400]
+            && $sigue === ['facturas' => 'tesoreria', 'inventario' => 'intendencia']
+            ?: json_encode([$codigos, $sigue]);
+    });
+    prueba('CMN-04', 'Guardar: los vacíos quedan sin comisión; una comisión desactivada no forma grupo', function () use ($admin, $db, $rutaConfig) {
+        $guardar = $admin->json($rutaConfig, ['comisiones_menu' => ['facturas' => 'secretaria', 'inventario' => '']])['codigo'];
+        $json = $admin->get($rutaConfig)['json'];
+        $db->exec("UPDATE comisiones SET activo = FALSE WHERE codigo = 'secretaria'");
+        $inactiva = $admin->get($rutaConfig)['json']['grupos_menu'] ?? null;
+        $db->exec("UPDATE comisiones SET activo = TRUE WHERE codigo = 'secretaria'");
+        $volver = $admin->json($rutaConfig, ['comisiones_menu' => ['facturas' => 'tesoreria', 'inventario' => 'intendencia']])['codigo'];
+        return $guardar === 200 && ($json['comisiones_menu'] ?? null) === ['facturas' => 'secretaria']
+            && array_column($json['grupos_menu'] ?? [], 'entradas', 'codigo') === ['secretaria' => ['facturas']]
+            && $inactiva === [] && $volver === 200
+            ?: json_encode([$guardar, $json['comisiones_menu'] ?? null, $json['grupos_menu'] ?? null, $inactiva, $volver], JSON_UNESCAPED_UNICODE);
+    });
+
     echo "\nFacturas en tablero (E-05)\n";
     $facturaNueva = (int) $db->query("SELECT id FROM facturas WHERE concepto = 'Factura nueva de prueba'")->fetchColumn();
     prueba('FAC-01', 'Crear una factura sin imagen → 400', fn() => esperar($apiFacturas($scouter, 'crear', $camposFactura('Sin imagen')), 400));
