@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-23 · E-29 · Comisiones y cargos de cada comisión (parte 1)
-- Rama / commit: `feat/E-29-comisiones` (sin fusionar).
+- Rama / commit: `feat/E-29-comisiones`, fusionada en `main` el 2026-12-23.
 - Qué se ha hecho: los cargos adicionales se reparten en cuatro comisiones (Secretaría, Tesorería, Animación pedagógica
   e Intendencia), con veinte cargos. Una comisión puede dar permisos a todos sus cargos: Tesorería da los tres de
   facturas, que antes tenía el cargo `tesoreria`, y ese cargo desaparece. Quien lo tenía recibe los cinco cargos de la

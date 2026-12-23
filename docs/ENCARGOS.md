@@ -778,7 +778,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - las comisiones se gestionan con `roles.gestionar`, dentro de «Cargos y permisos»;
   - en la cabecera, un cargo sin comisión, o con la comisión desactivada, sale con su nombre;
   - una comisión desactivada no da permisos ni sale en la cabecera, pero sus cargos se pueden seguir asignando.
-- Estado: hecho (rama `feat/E-29-comisiones`, sin fusionar).
+- Estado: fusionado en `main` el 2026-12-23 (rama `feat/E-29-comisiones`). Migración `2026-12-comisiones.sql`
+  aplicada en la base local.
 
 ### Parte 2 · Agrupar por comisiones las entidades y el menú
 - Cada entidad (facturas, inventario, etc.) se asigna a una comisión y el menú lateral se agrupa y se ordena por
