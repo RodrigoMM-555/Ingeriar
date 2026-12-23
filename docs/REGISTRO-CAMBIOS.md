@@ -15,6 +15,66 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-23 · E-29 · Comisiones y cargos de cada comisión (parte 1)
+- Rama / commit: `feat/E-29-comisiones` (sin fusionar).
+- Qué se ha hecho: los cargos adicionales se reparten en cuatro comisiones (Secretaría, Tesorería, Animación pedagógica
+  e Intendencia), con veinte cargos. Una comisión puede dar permisos a todos sus cargos: Tesorería da los tres de
+  facturas, que antes tenía el cargo `tesoreria`, y ese cargo desaparece. Quien lo tenía recibe los cinco cargos de la
+  comisión. Configuración permite crear, renombrar, ordenar y desactivar comisiones y elegir la comisión de cada cargo.
+  El formulario de usuario agrupa los cargos por comisión y la cabecera muestra el cargo básico y sus comisiones.
+- Archivos creados o modificados:
+  - Creados: `server/data/migraciones/2026-12-comisiones.sql`, `server/pruebas/migracion-sql.php`.
+  - Datos: `server/data/schema.sql`, `server/data/semillas/roles-permisos.sql`, `server/data/modelo.json`,
+    `server/data/demo.sql`.
+  - Servidor: `server/auth/permisos.php`, `server/dominio/Usuario.php`, `server/api/facturas.php`,
+    `server/api/superapi.php`.
+  - Cliente: `public/nucleo/configuracion.js`, `public/nucleo/formulario.js`, `public/nucleo/utilidades.js`,
+    `public/estilo.css`, `public/idiomas/es.json`, `va.json` y `en.json`; versiones en los HTML.
+  - Pruebas y ejemplo: `server/pruebas/pruebas.php`, `pruebas-instalador.php`, `reiniciar-ejemplo.php`,
+    `datos-ejemplo.php`.
+  - Documentación: `noteas.md`, `docs/PERMISOS.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - La unión «permisos de los cargos + permisos de sus comisiones» está escrita una sola vez, en la constante
+    `SQL_PERMISOS_USUARIOS`. Los cinco sitios que la necesitaban la usan como tabla derivada. No es una vista de
+    MySQL porque el instalador no las admite en un `schema.sql` subido.
+  - Las comisiones se gestionan con `roles.gestionar` y no con `configuracion.gestionar`, porque dan permisos. Están
+    en «Cargos y permisos», no en los catálogos.
+  - La tabla de permisos tiene una columna por cargo básico, por comisión y por cargo adicional sin comisión o con
+    permisos propios. «Mostrar la columna de un cargo» añade la de cualquier otro, para que ningún permiso quede
+    oculto.
+  - Las altas de cargo y de comisión son inmediatas (como ya lo era la de cargo). El resto va con el Guardar del
+    bloque: primero las comisiones y después los cargos.
+  - La cabecera muestra el nombre de la comisión en vez del de cada cargo, sin repetir. Un cargo sin comisión, o con
+    la comisión desactivada, sale con su nombre, para que no desaparezca.
+  - La migración añade la columna con un procedimiento, como `2026-12-revision-permisos.sql` (MySQL 8.4 no tiene
+    `ADD COLUMN IF NOT EXISTS`). La clave foránea va sin nombre, como en `schema.sql`, para que las dos bases queden
+    iguales (lo comprueba INI-09).
+  - Datos de ejemplo: el usuario 2 de `demo.sql`, el 3 de `reiniciar-ejemplo.php` y Marta Rodríguez llevan «Cuotas»;
+    el 7 (comité), «Merchandising».
+- Requisitos que cubre (RF/RNF): RF-01, RF-05, RF-07, RNF-03, RNF-05, RNF-06.
+- Cómo probarlo (pasos):
+  1. Ejecutar la migración con el cliente `mysql`:
+     `mysql -u <usuario> -p ingeriar < server/data/migraciones/2026-12-comisiones.sql`.
+  2. Entrar como un monitor que tuviera Tesorería: sigue viendo todas las facturas y la cabecera dice
+     «Monitor · Tesorería».
+  3. Como administrador, abrir Configuración → «Cargos y permisos»:
+     - desactivar la comisión Tesorería y guardar: ese monitor deja de ver las facturas de los demás;
+     - volver a activarla.
+  4. Editar un usuario: los cargos adicionales salen agrupados por comisión. Con «Tutor», no se pueden marcar.
+  5. Pruebas automáticas: `pruebas.php` (313 de 313) y `pruebas-instalador.php` (9 de 9).
+- Impacto en la memoria (apartados que habría que revisar):
+  - modelo de datos (tablas `comisiones` y `comisiones_permisos`, columna `roles.comision`);
+  - cargos y permisos (unión con las comisiones; el cargo Tesorería pasa a ser una comisión);
+  - RF-01 (los cargos se agrupan en comisiones);
+  - Configuración;
+  - plan de pruebas;
+  - migraciones.
+- Pendiente o problemas:
+  - Parte 2: agrupar por comisiones las entidades y el menú. Falta saber qué entidad va en cada comisión.
+  - La API para Fogata es E-31.
+  - Si se volviera a lanzar `2026-11-roles.sql` después de esta migración, recrearía el cargo `tesoreria` vacío.
+  - Pruebas manuales MAN-178 a MAN-180 pendientes.
+
 ## 2026-12-22 · E-50 · Pendientes del tutor a todo el ancho
 - Rama / commit: `feat/E-50-pendientes-ancho`, fusionada en `main` el 2026-12-22.
 - Qué se ha hecho: los botones de los educandos ya no se quedan pegados a la derecha. Cada fila reparte su ancho

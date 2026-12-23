@@ -3930,6 +3930,141 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     margin:var(--espacio-1-5) 0;
 }
 
+/* E-29: los cargos adicionales del formulario de usuario, agrupados por comisión */
+.grupos-cargos{
+    display:grid;
+    gap:var(--espacio-2-5);
+    margin:var(--espacio-1-5) 0;
+}
+
+.titulo-grupo-cargos{
+    display:block;
+    color:var(--color-texto-suave);
+    font-size:var(--letra-s);
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+}
+
+.grupo-cargos .lista-cargos{
+    margin-top:var(--espacio-1);
+}
+
+/* E-29: «Cargos y permisos» en tres partes: comisiones, cargos adicionales y tabla */
+.partes-roles{
+    display:grid;
+    gap:var(--espacio-5);
+    min-width:0;
+}
+
+.parte-roles{
+    min-width:0;
+}
+
+.parte-roles > h4{
+    margin:0 0 var(--espacio-1);
+}
+
+.parte-roles > .ayuda-catalogo{
+    margin:0 0 var(--espacio-2-5);
+}
+
+.lista-comisiones,
+.lista-cargos-adicionales{
+    display:grid;
+    gap:var(--espacio-1-5);
+    margin:0;
+    padding:0;
+    list-style:none;
+}
+
+/* Misma rejilla en todas las filas: código, nombre, activa y las dos flechas */
+.fila-comision,
+.fila-cargo-adicional{
+    display:grid;
+    grid-template-columns:minmax(110px,1fr) minmax(160px,2fr) 100px 36px 36px;
+    align-items:center;
+    gap:var(--espacio-2-5);
+    padding:var(--espacio-1-5) var(--espacio-3);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    background:var(--color_fondo);
+}
+
+/* Código, nombre, comisión y activo */
+.fila-cargo-adicional{
+    grid-template-columns:minmax(110px,1fr) minmax(160px,2fr) minmax(160px,2fr) 100px;
+}
+
+.fila-comision code,
+.fila-cargo-adicional code{
+    overflow:hidden;
+    color:var(--color-texto-suave);
+    font-size:var(--letra-s);
+    text-overflow:ellipsis;
+}
+
+.fila-comision input[type="text"],
+.fila-cargo-adicional input[type="text"],
+.fila-cargo-adicional select{
+    width:100%;
+    box-sizing:border-box;
+}
+
+.fila-comision label,
+.fila-cargo-adicional label{
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-1-5);
+    white-space:nowrap;
+}
+
+.fila-comision .boton-mini:disabled{
+    opacity:0.35;
+    cursor:default;
+}
+
+.tabla-roles .nombre-columna-cargo{
+    display:block;
+    font-weight:700;
+}
+
+.mostrar-columna-cargo{
+    display:flex;
+    flex-wrap:wrap;
+    gap:var(--espacio-2);
+    margin-top:var(--espacio-3);
+}
+
+.mostrar-columna-cargo select{
+    max-width:100%;
+}
+
+@media (max-width:700px){
+    /* En el móvil, el código ocupa su propia línea y el resto se reparte debajo */
+    .fila-comision{
+        grid-template-columns:minmax(0,1fr) 40px 40px;
+    }
+
+    .fila-comision input[type="text"]{
+        grid-column:1 / -1;
+    }
+
+    .fila-cargo-adicional{
+        grid-template-columns:minmax(0,1fr) auto;
+    }
+
+    .fila-comision code,
+    .fila-cargo-adicional code{
+        grid-column:1 / -1;
+    }
+
+    .fila-cargo-adicional input[type="text"],
+    .fila-cargo-adicional select{
+        grid-column:1 / -1;
+    }
+}
+
 /* E-24: educandos relacionados de un usuario, una fila por educando con su relación.
    Misma rejilla en todas las filas: educando, relación y botón alineados. */
 .campo-educandos{

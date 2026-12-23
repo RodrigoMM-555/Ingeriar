@@ -27,6 +27,7 @@ require_once __DIR__ . '/../auth/album.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
+require_once __DIR__ . '/migracion-sql.php';
 require_once __DIR__ . '/../dominio/CircularEvento.php';
 require_once __DIR__ . '/../idioma/idioma.php';
 
@@ -412,6 +413,10 @@ function limpiarDatosPrueba(PDO $db): void
     }
     $db->prepare('DELETE FROM usuarios WHERE email LIKE ?')->execute(['%' . DOMINIO_PRUEBAS]);
     $db->prepare("DELETE FROM roles WHERE codigo LIKE 'prueba\\_%'")->execute();
+    // E-29: comisiones creadas por las pruebas.
+    if ($db->query("SHOW TABLES LIKE 'comisiones'")->fetchColumn()) {
+        $db->prepare("DELETE FROM comisiones WHERE codigo LIKE 'prueba\\_%'")->execute();
+    }
     $db->prepare("DELETE FROM tipos_evento WHERE codigo LIKE 'prueba\\_%'")->execute();
     borrarCarpeta(__DIR__ . '/../../storage/documentos/' . CARPETA_PRUEBAS);
     borrarCarpeta(__DIR__ . '/../../storage/documentos/permanente/' . CARPETA_PRUEBAS);
@@ -540,8 +545,9 @@ try {
     // E-13: cargos combinados.
     $scouterId = (int) $db->query("SELECT id FROM usuarios WHERE email = 'scouter" . DOMINIO_PRUEBAS . "'")->fetchColumn();
     $monitor2Id = crearUsuario($db, 'monitor2', 'scouter', '699000007');
-    crearUsuario($db, 'tesorero', ['scouter', 'tesoreria'], '699000008');
-    crearUsuario($db, 'comitetesorero', ['comite', 'tesoreria'], '699000009');
+    // E-29: los cargos de la comisión de tesorería dan los permisos que daba el cargo «tesoreria».
+    crearUsuario($db, 'tesorero', ['scouter', 'cuotas'], '699000008');
+    crearUsuario($db, 'comitetesorero', ['comite', 'merchandising'], '699000009');
     $facturaScouter = crearFactura($db, $scouterId, 'Factura del scouter de prueba');
     $facturaMonitor2 = crearFactura($db, $monitor2Id, 'Factura del monitor 2 de prueba');
 
@@ -1509,7 +1515,7 @@ try {
             && $factura['estado'] === 'pendiente' && $factura['imagen_factura'] !== null
             ?: json_encode($factura ?: $respuesta['texto']);
     });
-    prueba('ROL-07', 'Unión de permisos: comité con tesorería ve todas las facturas pero no sube fotos', function () use ($idsFacturas, $comiteTesorero, $facturaMonitor2, $subir, $eventoTropa, $imagen) {
+    prueba('ROL-07', 'Unión de permisos: comité con «Merchandising» (tesorería) ve todas las facturas pero no sube fotos', function () use ($idsFacturas, $comiteTesorero, $facturaMonitor2, $subir, $eventoTropa, $imagen) {
         $ve = in_array($facturaMonitor2, $idsFacturas($comiteTesorero), true);
         $fotos = $subir($comiteTesorero, $eventoTropa, $imagen, 'x.png')['codigo'];
         return $ve && $fotos === 403 ?: "ve facturas: " . var_export($ve, true) . ", subir fotos: {$fotos}";
@@ -1522,21 +1528,21 @@ try {
         ]),
     ]);
     prueba('ROL-08', 'Un usuario no puede tener dos cargos básicos → 400', fn() => esperar($altaUsuario(['scouter', 'tutor'], 'dosbasicos'), 400));
-    prueba('ROL-09', 'Un usuario sin cargo básico → 400', fn() => esperar($altaUsuario(['tesoreria'], 'sinbasico'), 400));
+    prueba('ROL-09', 'Un usuario sin cargo básico → 400', fn() => esperar($altaUsuario(['cuotas'], 'sinbasico'), 400));
     prueba('ROL-10', 'Alta con cargo básico y adicional guarda los dos', function () use ($altaUsuario, $db) {
-        $respuesta = $altaUsuario(['scouter', 'tesoreria'], 'doscargos');
+        $respuesta = $altaUsuario(['scouter', 'cuotas'], 'doscargos');
         $roles = $db->query("SELECT ur.codigo_rol FROM usuarios_roles ur JOIN usuarios u ON u.id = ur.id_usuario
                              WHERE u.email = 'doscargos" . DOMINIO_PRUEBAS . "' ORDER BY ur.codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
-        return esperar($respuesta, 200) === true && $roles === ['scouter', 'tesoreria'] ?: implode(',', $roles) . ' ' . $respuesta['texto'];
+        return esperar($respuesta, 200) === true && $roles === ['cuotas', 'scouter'] ?: implode(',', $roles) . ' ' . $respuesta['texto'];
     });
     // E-42: cargo básico «comité».
     prueba('COM-01', 'Un tutor con un cargo adicional → 400, al crearlo y al editarlo', function () use ($altaUsuario, $admin, $db, $tutorId) {
-        $alta = $altaUsuario(['tutor', 'tesoreria'], 'tutorcontesoreria');
+        $alta = $altaUsuario(['tutor', 'cuotas'], 'tutorcontesoreria');
         $editar = $admin->post('/api/superapi.php?ruta=editar', [
             'tabla' => 'usuarios', 'id' => (string) $tutorId,
             'datos' => json_encode([
                 'nombre' => 'tutor', 'apellidos' => 'Prueba', 'email' => 'tutor' . DOMINIO_PRUEBAS,
-                'telefono' => '699000003', 'contraseña' => '', 'roles' => ['tutor', 'tesoreria'],
+                'telefono' => '699000003', 'contraseña' => '', 'roles' => ['tutor', 'cuotas'],
             ]),
         ]);
         $roles = $db->query('SELECT codigo_rol FROM usuarios_roles WHERE id_usuario = ' . $tutorId)->fetchAll(PDO::FETCH_COLUMN);
@@ -1544,11 +1550,11 @@ try {
             && ($alta['json']['error'] ?? '') === texto('errores.cargos.tutor_sin_adicionales')
             ?: "alta {$alta['codigo']}, editar {$editar['codigo']}, cargos " . implode(',', $roles) . ' ' . $alta['texto'];
     });
-    prueba('COM-02', 'Alta de un usuario de comité con tesorería guarda los dos cargos', function () use ($altaUsuario, $db) {
-        $respuesta = $altaUsuario(['comite', 'tesoreria'], 'comitealta');
+    prueba('COM-02', 'Alta de un usuario de comité con «Merchandising» guarda los dos cargos', function () use ($altaUsuario, $db) {
+        $respuesta = $altaUsuario(['comite', 'merchandising'], 'comitealta');
         $roles = $db->query("SELECT ur.codigo_rol FROM usuarios_roles ur JOIN usuarios u ON u.id = ur.id_usuario
                              WHERE u.email = 'comitealta" . DOMINIO_PRUEBAS . "' ORDER BY ur.codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
-        return esperar($respuesta, 200) === true && $roles === ['comite', 'tesoreria'] ?: implode(',', $roles) . ' ' . $respuesta['texto'];
+        return esperar($respuesta, 200) === true && $roles === ['comite', 'merchandising'] ?: implode(',', $roles) . ' ' . $respuesta['texto'];
     });
     // E-54: comité tiene los permisos del tutor y, además, el de exportar.
     prueba('COM-03', 'Comité sin cargos adicionales tiene los permisos de un tutor más el de exportar, y no ve las facturas', function () use ($base, $db, $tutor, $idsFacturas, $facturaMonitor2) {
@@ -1566,7 +1572,8 @@ try {
             ?: 'comité: ' . implode(',', $delComite) . '; tutor: ' . implode(',', $delTutor) . '; ve facturas: ' . var_export($facturas, true);
     });
     prueba('COM-04', 'La migración pasa a comité a los tutores con cargo adicional, y se puede repetir', function () use ($db, $raiz) {
-        $conTesoreria = crearUsuario($db, 'migraciontesorero', ['tutor', 'tesoreria'], '699000021');
+        // E-29: el cargo adicional es uno de la comisión de tesorería (el cargo «tesoreria» ya no existe).
+        $conTesoreria = crearUsuario($db, 'migraciontesorero', ['tutor', 'cuotas'], '699000021');
         $soloTutor = crearUsuario($db, 'migraciontutor', 'tutor', '699000022');
         $sql = preg_replace('/^\s*--.*$/m', '', file_get_contents($raiz . '/server/data/migraciones/2026-12-cargo-comite.sql'));
         foreach ([1, 2] as $vuelta) {
@@ -1580,7 +1587,7 @@ try {
         // E-54: el permiso de exportar es lo único que el comité tiene de más.
         $permisosTutor[] = 'informes.exportar';
         sort($permisosTutor);
-        return $cargos($conTesoreria) === ['comite', 'tesoreria'] && $cargos($soloTutor) === ['tutor'] && $permisosComite === $permisosTutor
+        return $cargos($conTesoreria) === ['comite', 'cuotas'] && $cargos($soloTutor) === ['tutor'] && $permisosComite === $permisosTutor
             ?: 'con tesorería: ' . implode(',', $cargos($conTesoreria)) . '; solo tutor: ' . implode(',', $cargos($soloTutor))
                 . '; permisos comité: ' . implode(',', $permisosComite);
     });
@@ -1595,7 +1602,7 @@ try {
         return $resultado === ['admin' => true, 'monitor' => true, 'comité' => true, 'tutor' => false]
             ?: json_encode($resultado, JSON_UNESCAPED_UNICODE);
     });
-    prueba('EXP-02', 'La migración del permiso de exportar se puede repetir y no se lo da al tutor ni a tesorería', function () use ($db, $raiz) {
+    prueba('EXP-02', 'La migración del permiso de exportar se puede repetir y no se lo da al tutor ni a los cargos adicionales', function () use ($db, $raiz) {
         $sql = preg_replace('/^\s*--.*$/m', '', file_get_contents($raiz . '/server/data/migraciones/2026-12-permiso-exportar.sql'));
         foreach ([1, 2] as $vuelta) {
             foreach (array_filter(array_map('trim', explode(';', $sql))) as $sentencia) {
@@ -1605,9 +1612,9 @@ try {
         $cargos = $db->query("SELECT codigo_rol FROM roles_permisos WHERE codigo_permiso = 'informes.exportar' ORDER BY codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
         return $cargos === ['administrador', 'comite', 'scouter'] ?: implode(',', $cargos);
     });
-    prueba('COM-05', 'Datos vencidos: se ofrece borrar al comité sin cargos adicionales, no al que lleva tesorería', function () use ($admin, $db) {
+    prueba('COM-05', 'Datos vencidos: se ofrece borrar al comité sin cargos adicionales, no al que lleva «Merchandising»', function () use ($admin, $db) {
         $comiteSolo = crearUsuario($db, 'comitevencido', 'comite', '699000023');
-        $comiteTesorero = crearUsuario($db, 'comitevencidotesorero', ['comite', 'tesoreria'], '699000024');
+        $comiteTesorero = crearUsuario($db, 'comitevencidotesorero', ['comite', 'merchandising'], '699000024');
         $vencido = date('Y-m-d', strtotime('-10 years'));
         $educandos = [crearEducando($db, '99999980K', $vencido, $comiteSolo), crearEducando($db, '99999981K', $vencido, $comiteTesorero)];
         try {
@@ -1671,9 +1678,176 @@ try {
     prueba('ROL-19', 'Un monitor no edita la tabla de asistencias → 403', fn() => esperar($scouter->post('/api/superapi.php?ruta=crear', [
         'tabla' => 'educandos_asistencias', 'datos' => json_encode(['id_educando' => $educandoId, 'id_evento' => $eventoTropa, 'estado' => 'si']),
     ]), 403));
-    prueba('ROL-20', 'La cabecera recibe los nombres de los cargos', function () use ($tesorero) {
-        $roles = array_column($tesorero->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['roles'] ?? [], 'nombre');
-        return $roles === ['Monitor', 'Tesorería'] ?: implode(', ', $roles);
+    prueba('ROL-20', 'La cabecera recibe los nombres de los cargos y sus comisiones', function () use ($tesorero) {
+        $roles = $tesorero->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['roles'] ?? [];
+        $nombres = array_map(fn($rol) => $rol['comision']['nombre'] ?? $rol['nombre'], $roles);
+        return $nombres === ['Monitor', 'Tesorería'] ?: implode(', ', $nombres);
+    });
+
+    echo "\nComisiones (E-29)\n";
+    $permisosDe = fn(ClienteHttp $cliente) => (function (array $lista) { sort($lista); return $lista; })(
+        $cliente->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['permisos'] ?? []);
+    $permisosTesoreria = ['facturas.cambiar_estado', 'facturas.gestionar_todas', 'facturas.ver_todas'];
+    $guardarComision = fn(ClienteHttp $cliente, string $codigo, string $nombre, bool $activo, array $permisos, int $orden = 20) =>
+        $cliente->json('/api/superapi.php?ruta=comisiones', [
+            'codigo' => $codigo, 'nombre' => $nombre, 'activo' => $activo, 'orden' => $orden, 'permisos' => $permisos,
+        ]);
+    prueba('CMS-01', 'Un monitor con solo «Cuotas» ve, edita y cambia de estado todas las facturas, con su aviso y su bloque del dashboard', function () use ($tesorero, $db, $monitor2Id, $apiFacturas, $camposFactura, $estadoFactura, $idsFacturas) {
+        $factura = crearFactura($db, $monitor2Id, 'Prueba E-29 cuotas');
+        $ve = in_array($factura, $idsFacturas($tesorero), true);
+        $editar = $apiFacturas($tesorero, 'editar', $camposFactura('Prueba E-29 editada por cuotas', ['id' => (string) $factura]))['codigo'];
+        $estado = $apiFacturas($tesorero, 'estado', ['id' => (string) $factura, 'estado' => 'revisada'])['codigo'];
+        $dashboard = $tesorero->get('/api/superapi.php?ruta=dashboard')['json'] ?? [];
+        $nueva = crearFactura($db, $monitor2Id, 'Prueba E-29 por revisar');
+        $avisos = array_column($tesorero->get('/api/superapi.php?ruta=avisos')['json']['avisos'] ?? [], 'id');
+        $fila = $estadoFactura($factura);
+        return $ve && $editar === 200 && $estado === 200 && $fila['estado'] === 'revisada'
+            && $fila['concepto'] === 'Prueba E-29 editada por cuotas' && isset($dashboard['tesoreria'])
+            && in_array("facturas_revisar:{$nueva}", $avisos, true)
+            ?: json_encode([$ve, $editar, $estado, $fila, isset($dashboard['tesoreria']), $avisos]);
+    });
+    prueba('CMS-02', 'Un comité con «Merchandising» edita la factura de otro, pero no crea una a su nombre (400)', function () use ($comiteTesorero, $db, $monitor2Id, $apiFacturas, $camposFactura, $conImagen) {
+        $factura = crearFactura($db, $monitor2Id, 'Prueba E-29 merchandising');
+        $editar = $apiFacturas($comiteTesorero, 'editar', $camposFactura('Prueba E-29 editada por merchandising', ['id' => (string) $factura]))['codigo'];
+        $propia = $apiFacturas($comiteTesorero, 'crear', $conImagen($camposFactura('Prueba E-29 a su nombre')))['codigo'];
+        return $editar === 200 && $propia === 400 ?: "editar {$editar}, crear a su nombre {$propia}";
+    });
+    prueba('CMS-03', 'Un cargo de Secretaría, Animación pedagógica o Intendencia no cambia lo que ve un monitor', function () use ($base, $db, $scouter, $permisosDe, $idsFacturas, $facturaMonitor2) {
+        crearUsuario($db, 'monitorcomisiones', ['scouter', 'actas', 'creequip', 'guias_verdes'], '699000030');
+        $cliente = new ClienteHttp($base);
+        $cliente->iniciarSesion('monitorcomisiones' . DOMINIO_PRUEBAS);
+        $conCargos = $permisosDe($cliente);
+        $sinCargos = $permisosDe($scouter);
+        $ajena = in_array($facturaMonitor2, $idsFacturas($cliente), true);
+        return $conCargos && $conCargos === $sinCargos && !$ajena
+            ?: 'con cargos: ' . implode(',', $conCargos) . '; monitor: ' . implode(',', $sinCargos) . '; ve ajenas: ' . var_export($ajena, true);
+    });
+    prueba('CMS-04', 'Un tutor con un cargo de cualquier comisión → 400', function () use ($altaUsuario) {
+        $codigos = array_map(fn($cargo) => $altaUsuario(['tutor', $cargo], 'tutor' . $cargo)['codigo'],
+            ['actas', 'cuotas', 'creequip', 'material_compras']);
+        return $codigos === [400, 400, 400, 400] ?: implode(',', $codigos);
+    });
+    prueba('CMS-05', 'Quitar el cargo de la comisión quita el acceso a las facturas en la siguiente petición', function () use ($base, $db, $permisosDe, $permisosTesoreria) {
+        $id = crearUsuario($db, 'cuotastemporal', ['scouter', 'cuotas'], '699000031');
+        $cliente = new ClienteHttp($base);
+        $cliente->iniciarSesion('cuotastemporal' . DOMINIO_PRUEBAS);
+        $antes = array_values(array_intersect($permisosTesoreria, $permisosDe($cliente)));
+        $db->prepare("DELETE FROM usuarios_roles WHERE id_usuario = ? AND codigo_rol = 'cuotas'")->execute([$id]);
+        $despues = array_values(array_intersect($permisosTesoreria, $permisosDe($cliente)));
+        $listado = $cliente->get('/api/facturas.php?accion=listar')['json']['permisos'] ?? [];
+        return $antes === $permisosTesoreria && $despues === [] && ($listado['ver_todas'] ?? true) === false
+            ?: json_encode([$antes, $despues, $listado]);
+    });
+    prueba('CMS-06', 'Desactivar la comisión Tesorería quita el acceso y la comisión de la cabecera; activarla lo devuelve', function () use ($admin, $tesorero, $permisosDe, $permisosTesoreria, $guardarComision) {
+        try {
+            $desactivar = $guardarComision($admin, 'tesoreria', 'Tesorería', false, $permisosTesoreria)['codigo'];
+            $sin = array_values(array_intersect($permisosTesoreria, $permisosDe($tesorero)));
+            $cuotas = array_column($tesorero->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['roles'] ?? [], 'comision', 'codigo');
+            $listado = $tesorero->get('/api/facturas.php?accion=listar')['json']['permisos'] ?? [];
+        } finally {
+            $activar = $guardarComision($admin, 'tesoreria', 'Tesorería', true, $permisosTesoreria)['codigo'];
+        }
+        $con = array_values(array_intersect($permisosTesoreria, $permisosDe($tesorero)));
+        return $desactivar === 200 && $sin === [] && array_key_exists('cuotas', $cuotas) && $cuotas['cuotas'] === null
+            && ($listado['ver_todas'] ?? true) === false && $activar === 200 && $con === $permisosTesoreria
+            ?: json_encode([$desactivar, $sin, $cuotas, $listado, $activar, $con]);
+    });
+    prueba('CMS-07', 'Si solo una comisión da roles.gestionar: no se puede desactivar, quitarle el permiso ni sacar el cargo de ella (400)', function () use ($admin, $base, $db, $guardarComision) {
+        $crear = $guardarComision($admin, 'prueba_gestion', 'Prueba gestión', true, ['roles.gestionar'], 90)['codigo'];
+        $cargo = $admin->json('/api/superapi.php?ruta=roles', ['codigo' => 'prueba_gestor', 'nombre' => 'Prueba gestor',
+            'comision' => 'prueba_gestion', 'permisos' => []])['codigo'];
+        crearUsuario($db, 'gestorcomision', ['scouter', 'prueba_gestor'], '699000032');
+        $gestor = new ClienteHttp($base);
+        $gestor->iniciarSesion('gestorcomision' . DOMINIO_PRUEBAS);
+        // Solo durante la prueba: el administrador sin roles.gestionar, para que la comisión sea
+        // la única que lo da.
+        $db->exec("DELETE FROM roles_permisos WHERE codigo_rol = 'administrador' AND codigo_permiso = 'roles.gestionar'");
+        try {
+            // Control: un cambio que no quita el permiso sí se acepta (cuenta el de la comisión).
+            $renombrar = $guardarComision($gestor, 'prueba_gestion', 'Prueba gestión', true, ['roles.gestionar'], 95)['codigo'];
+            $desactivar = $guardarComision($gestor, 'prueba_gestion', 'Prueba gestión', false, ['roles.gestionar'], 90)['codigo'];
+            $quitar = $guardarComision($gestor, 'prueba_gestion', 'Prueba gestión', true, [], 90)['codigo'];
+            $sacar = $gestor->json('/api/superapi.php?ruta=roles', ['codigo' => 'prueba_gestor', 'nombre' => 'Prueba gestor',
+                'comision' => null, 'permisos' => []])['codigo'];
+            $sigue = $db->query("SELECT r.comision, c.activo FROM roles r JOIN comisiones c ON c.codigo = r.comision
+                                 WHERE r.codigo = 'prueba_gestor'")->fetch();
+            $permisos = $db->query("SELECT codigo_permiso FROM comisiones_permisos WHERE codigo_comision = 'prueba_gestion'")->fetchAll(PDO::FETCH_COLUMN);
+        } finally {
+            $db->exec("INSERT IGNORE INTO roles_permisos (codigo_rol, codigo_permiso) VALUES ('administrador', 'roles.gestionar')");
+        }
+        return $crear === 200 && $cargo === 200 && $renombrar === 200 && [$desactivar, $quitar, $sacar] === [400, 400, 400]
+            && ($sigue['comision'] ?? '') === 'prueba_gestion' && (int) $sigue['activo'] === 1 && $permisos === ['roles.gestionar']
+            ?: json_encode([$crear, $cargo, $renombrar, $desactivar, $quitar, $sacar, $sigue, $permisos]);
+    });
+    prueba('CMS-08', 'Un cargo básico no puede tener comisión y la comisión tiene que existir (400)', function () use ($admin, $db) {
+        $permisosMonitor = $db->query("SELECT codigo_permiso FROM roles_permisos WHERE codigo_rol = 'scouter'")->fetchAll(PDO::FETCH_COLUMN);
+        $basico = $admin->json('/api/superapi.php?ruta=roles', ['codigo' => 'scouter', 'nombre' => 'Monitor',
+            'comision' => 'tesoreria', 'orden' => 20, 'permisos' => $permisosMonitor])['codigo'];
+        $noExiste = $admin->json('/api/superapi.php?ruta=roles', ['codigo' => 'prueba_sin_comision', 'nombre' => 'Prueba',
+            'comision' => 'no_existe', 'permisos' => []])['codigo'];
+        $comision = $db->query("SELECT comision FROM roles WHERE codigo = 'scouter'")->fetchColumn();
+        return $basico === 400 && $noExiste === 400 && $comision === null ?: json_encode([$basico, $noExiste, $comision]);
+    });
+    prueba('CMS-09', 'usuario_actual trae la comisión de cada cargo', function () use ($tesorero) {
+        $roles = $tesorero->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['roles'] ?? [];
+        $esperados = [
+            ['codigo' => 'scouter', 'nombre' => 'Monitor', 'basico' => true, 'comision' => null],
+            ['codigo' => 'cuotas', 'nombre' => 'Cuotas', 'basico' => false, 'comision' => ['codigo' => 'tesoreria', 'nombre' => 'Tesorería']],
+        ];
+        return $roles === $esperados ?: json_encode($roles, JSON_UNESCAPED_UNICODE);
+    });
+    prueba('CMS-10', 'Un cargo de una comisión puede tener además permisos propios', function () use ($admin, $base, $db, $permisosDe) {
+        $crear = $admin->json('/api/superapi.php?ruta=roles', ['codigo' => 'prueba_propio', 'nombre' => 'Prueba propio',
+            'comision' => 'secretaria', 'permisos' => ['galeria.subir']])['codigo'];
+        crearUsuario($db, 'comitepropio', ['comite', 'prueba_propio'], '699000033');
+        $cliente = new ClienteHttp($base);
+        $cliente->iniciarSesion('comitepropio' . DOMINIO_PRUEBAS);
+        $roles = array_column($admin->get('/api/superapi.php?ruta=roles')['json']['roles'] ?? [], null, 'codigo');
+        return $crear === 200 && in_array('galeria.subir', $permisosDe($cliente), true)
+            && ($roles['prueba_propio']['comision'] ?? '') === 'secretaria'
+            ?: json_encode([$crear, $permisosDe($cliente), $roles['prueba_propio'] ?? null]);
+    });
+    prueba('CMS-11', 'La migración: quien tenía «tesoreria» conserva el acceso y el cargo desaparece; repetirla no devuelve lo quitado', function () use ($db, $raiz, $base, $idsFacturas, $facturaMonitor2) {
+        // Se recrea en la base de pruebas lo que había antes de E-29: el cargo «tesoreria» con sus
+        // permisos (uno de más, para ver que se copian los que tenga) y la comisión sin ellos.
+        $antes = $db->query("SELECT codigo_permiso FROM comisiones_permisos WHERE codigo_comision = 'tesoreria'")->fetchAll(PDO::FETCH_COLUMN);
+        $db->exec("DELETE FROM comisiones_permisos WHERE codigo_comision = 'tesoreria'");
+        $db->exec("INSERT INTO roles (codigo, nombre, basico, activo, orden) VALUES ('tesoreria', 'Tesorería', FALSE, TRUE, 40)");
+        $db->exec("INSERT INTO roles_permisos (codigo_rol, codigo_permiso) VALUES ('tesoreria', 'facturas.ver_todas'),
+                   ('tesoreria', 'facturas.cambiar_estado'), ('tesoreria', 'facturas.gestionar_todas'), ('tesoreria', 'informes.exportar')");
+        $db->exec("INSERT INTO roles (codigo, nombre, basico, activo, orden) VALUES ('prueba_otro', 'Prueba otro', FALSE, TRUE, 50)");
+        $db->exec("INSERT INTO roles_permisos (codigo_rol, codigo_permiso) VALUES ('prueba_otro', 'galeria.subir')");
+        $id = crearUsuario($db, 'migraciontesoreria', ['scouter', 'tesoreria'], '699000034');
+        $factura = crearFactura($db, $id, 'Prueba E-29 migración');
+        $db->prepare("UPDATE facturas SET estado = 'revisada', estado_cambiado_por = ?, estado_cambiado_en = '2026-12-01 10:00:00' WHERE id = ?")
+            ->execute([$id, $factura]);
+        try {
+            ejecutarMigracionSql($db, $raiz . '/server/data/migraciones/2026-12-comisiones.sql');
+            // El administrador quita uno de los cinco cargos: la segunda vez no vuelve.
+            $db->prepare("DELETE FROM usuarios_roles WHERE id_usuario = ? AND codigo_rol = 'subvenciones'")->execute([$id]);
+            ejecutarMigracionSql($db, $raiz . '/server/data/migraciones/2026-12-comisiones.sql');
+            $cargos = $db->query("SELECT codigo_rol FROM usuarios_roles WHERE id_usuario = {$id} ORDER BY codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
+            $existe = (bool) $db->query("SELECT 1 FROM roles WHERE codigo = 'tesoreria'")->fetchColumn();
+            $permisos = $db->query("SELECT codigo_permiso FROM comisiones_permisos WHERE codigo_comision = 'tesoreria' ORDER BY codigo_permiso")->fetchAll(PDO::FETCH_COLUMN);
+            $otro = $db->query("SELECT r.comision, GROUP_CONCAT(rp.codigo_permiso) AS permisos FROM roles r
+                                LEFT JOIN roles_permisos rp ON rp.codigo_rol = r.codigo WHERE r.codigo = 'prueba_otro' GROUP BY r.comision")->fetch();
+            $fila = $db->query("SELECT estado, estado_cambiado_por, estado_cambiado_en FROM facturas WHERE id = {$factura}")->fetch();
+            $cliente = new ClienteHttp($base);
+            $cliente->iniciarSesion('migraciontesoreria' . DOMINIO_PRUEBAS);
+            $ve = in_array($facturaMonitor2, $idsFacturas($cliente), true);
+        } finally {
+            $db->exec("DELETE FROM comisiones_permisos WHERE codigo_comision = 'tesoreria'");
+            $restaurar = $db->prepare("INSERT INTO comisiones_permisos (codigo_comision, codigo_permiso) VALUES ('tesoreria', ?)");
+            foreach ($antes as $permiso) {
+                $restaurar->execute([$permiso]);
+            }
+            $db->exec("DELETE FROM roles WHERE codigo = 'tesoreria'");
+        }
+        return $cargos === ['cuotas', 'dinero_banco', 'dinero_efectivo', 'merchandising', 'scouter'] && !$existe
+            && $permisos === ['facturas.cambiar_estado', 'facturas.gestionar_todas', 'facturas.ver_todas', 'informes.exportar']
+            && $otro['comision'] === null && $otro['permisos'] === 'galeria.subir'
+            && $fila['estado'] === 'revisada' && (int) $fila['estado_cambiado_por'] === $id && $fila['estado_cambiado_en'] === '2026-12-01 10:00:00'
+            && $ve ?: json_encode([$cargos, $existe, $permisos, $otro, $fila, $ve]);
     });
 
     echo "\nFacturas en tablero (E-05)\n";

@@ -80,8 +80,9 @@ INSERT INTO usuarios_roles (id_usuario, codigo_rol) VALUES
     (29, 'scouter'),
     (30, 'tutor');
 
--- Cargo adicional de ejemplo: el usuario 2 es monitor y lleva la tesorería.
-INSERT INTO usuarios_roles (id_usuario, codigo_rol) VALUES (2, 'tesoreria');
+-- Cargo adicional de ejemplo: el usuario 2 es monitor y lleva las cuotas (comisión de
+-- tesorería, E-29), así que gestiona las facturas.
+INSERT INTO usuarios_roles (id_usuario, codigo_rol) VALUES (2, 'cuotas');
 
 -- 100 educandos con DNI y fechas de nacimiento únicas.
 INSERT INTO educandos (nombre, apellidos, DNI, naz)

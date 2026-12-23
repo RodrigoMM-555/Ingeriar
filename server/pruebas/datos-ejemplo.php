@@ -6,7 +6,7 @@
 // (administrador, monitores y familias). Así los datos pasan las mismas validaciones y
 // permisos, los archivos los escribe el servidor web con su usuario y van a sus carpetas
 // de storage/. Crea:
-//   - monitores (uno también de tesorería) y familias (tutores) con sus educandos,
+//   - monitores (uno con «Cuotas», de la comisión de tesorería) y familias (tutores) con sus educandos,
 //     repartidos por todas las secciones; dos educandos dados de baja (uno ya vencido);
 //   - eventos de la ronda anterior y de la actual: sábados, acampadas, excursiones,
 //     festival, reunión de familias, con sus secciones convocadas y circular;
@@ -72,7 +72,7 @@ $telefono = 611000000 + mt_rand(0, 9999) * 10;
 
 echo "Monitores\n";
 $monitores = [
-    ['Marta', 'Rodríguez Sanz', ['scouter', 'tesoreria']],
+    ['Marta', 'Rodríguez Sanz', ['scouter', 'cuotas']],
     ['Javier', 'López Martín', ['scouter']],
     ['Lucía', 'Fernández Gil', ['scouter']],
     ['Pablo', 'Navarro Ruiz', ['scouter']],
@@ -89,7 +89,7 @@ foreach ($monitores as [$nombre, $apellidos, $roles]) {
         'telefono' => (string) ($telefono += 7), 'contraseña' => CONTRASENA_EJEMPLO, 'roles' => $roles,
     ])]);
     $clientesMonitores[] = (new Cliente($base))->entrar($correo, CONTRASENA_EJEMPLO);
-    echo "  {$nombre} {$apellidos} ({$correo})" . (in_array('tesoreria', $roles, true) ? ' · tesorería' : '') . "\n";
+    echo "  {$nombre} {$apellidos} ({$correo})" . (in_array('cuotas', $roles, true) ? ' · cuotas (tesorería)' : '') . "\n";
 }
 $tesoreria = $clientesMonitores[0];
 $idsUsuarios = array_column($tabla('usuarios'), 'id', 'email');
@@ -463,4 +463,4 @@ passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/inventari
 array_map('unlink', glob($carpetaTemporal . '/*'));
 rmdir($carpetaTemporal);
 echo "\nHecho. Todas las cuentas de ejemplo entran con la contraseña " . CONTRASENA_EJEMPLO . ".\n"
-    . "Tesorería: marta.rodriguez" . DOMINIO_MONITORES . " · Familia de ejemplo: ana.garcia" . DOMINIO_FAMILIAS . "\n";
+    . "Tesorería (Cuotas): marta.rodriguez" . DOMINIO_MONITORES . " · Familia de ejemplo: ana.garcia" . DOMINIO_FAMILIAS . "\n";

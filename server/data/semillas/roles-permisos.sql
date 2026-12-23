@@ -3,14 +3,42 @@
 -- Cargos básicos (basico = TRUE): todo usuario tiene exactamente uno.
 -- Cargos adicionales (basico = FALSE): se suman al básico y solo añaden permisos nuevos.
 
-INSERT IGNORE INTO roles (codigo, nombre, basico, activo, orden) VALUES
-    ('administrador', 'Administrador', TRUE, TRUE, 10),
-    ('scouter', 'Monitor', TRUE, TRUE, 20),
-    ('tutor', 'Tutor', TRUE, TRUE, 30),
+-- E-29: comisiones del grupo. Agrupan cargos adicionales y pueden dar permisos a todos ellos.
+INSERT IGNORE INTO comisiones (codigo, nombre, activo, orden) VALUES
+    ('secretaria', 'Secretaría', TRUE, 10),
+    ('tesoreria', 'Tesorería', TRUE, 20),
+    ('animacion_pedagogica', 'Animación pedagógica', TRUE, 30),
+    ('intendencia', 'Intendencia', TRUE, 40);
+
+INSERT IGNORE INTO roles (codigo, nombre, basico, activo, orden, comision) VALUES
+    ('administrador', 'Administrador', TRUE, TRUE, 10, NULL),
+    ('scouter', 'Monitor', TRUE, TRUE, 20, NULL),
+    ('tutor', 'Tutor', TRUE, TRUE, 30, NULL),
     -- E-42: familias del comité del grupo. Mismos permisos que un tutor; a diferencia del tutor,
-    -- puede sumar cargos adicionales (por ejemplo, tesorería).
-    ('comite', 'Comité', TRUE, TRUE, 35),
-    ('tesoreria', 'Tesorería', FALSE, TRUE, 40);
+    -- puede sumar cargos adicionales (por ejemplo, los de tesorería).
+    ('comite', 'Comité', TRUE, TRUE, 35, NULL),
+    -- E-29: cargos adicionales de cada comisión. No dan permisos propios: los de tesorería
+    -- los da la comisión (comisiones_permisos) a todos sus cargos.
+    ('lista_espera', 'Lista de espera', FALSE, TRUE, 100, 'secretaria'),
+    ('actas', 'Actas', FALSE, TRUE, 110, 'secretaria'),
+    ('rri', 'RRI', FALSE, TRUE, 120, 'secretaria'),
+    ('documentacion_cudu', 'Documentación y CUDU', FALSE, TRUE, 130, 'secretaria'),
+    ('comunicacion_drive', 'Comunicación y Drive', FALSE, TRUE, 140, 'secretaria'),
+    ('correos', 'Correos', FALSE, TRUE, 150, 'secretaria'),
+    ('dinero_banco', 'Dinero en el banco', FALSE, TRUE, 200, 'tesoreria'),
+    ('cuotas', 'Cuotas', FALSE, TRUE, 210, 'tesoreria'),
+    ('dinero_efectivo', 'Dinero en efectivo', FALSE, TRUE, 220, 'tesoreria'),
+    ('subvenciones', 'Subvenciones', FALSE, TRUE, 230, 'tesoreria'),
+    ('merchandising', 'Merchandising', FALSE, TRUE, 240, 'tesoreria'),
+    ('creequip', 'Creequip', FALSE, TRUE, 300, 'animacion_pedagogica'),
+    ('entorno_seguro', 'Entorno Seguro', FALSE, TRUE, 310, 'animacion_pedagogica'),
+    ('actividades_pedagogicas', 'Actividades pedagógicas', FALSE, TRUE, 320, 'animacion_pedagogica'),
+    ('participacion_infantil', 'Participación infantil', FALSE, TRUE, 330, 'animacion_pedagogica'),
+    ('formacion_interna', 'Formación interna', FALSE, TRUE, 340, 'animacion_pedagogica'),
+    ('accion_social', 'Acción social', FALSE, TRUE, 350, 'animacion_pedagogica'),
+    ('biblioteca', 'Biblioteca', FALSE, TRUE, 360, 'animacion_pedagogica'),
+    ('material_compras', 'Gestión de material y compras', FALSE, TRUE, 400, 'intendencia'),
+    ('guias_verdes', 'Guías verdes', FALSE, TRUE, 410, 'intendencia');
 
 INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
     ('usuarios.ver', 'Ver la lista de usuarios (para elegir responsables)'),
@@ -71,8 +99,11 @@ INSERT IGNORE INTO roles_permisos (codigo_rol, codigo_permiso) VALUES
     ('comite', 'asistencia.responder_propios'),
     ('comite', 'galeria.ver'),
     ('comite', 'documentos.subir_propios'),
-    ('comite', 'informes.exportar'),
+    ('comite', 'informes.exportar');
+
+-- E-29: la comisión Tesorería ve, edita y cambia el estado de todas las facturas (E-32).
+-- Lo tiene cualquiera con un cargo de la comisión. Las demás comisiones no dan permisos.
+INSERT IGNORE INTO comisiones_permisos (codigo_comision, codigo_permiso) VALUES
     ('tesoreria', 'facturas.ver_todas'),
     ('tesoreria', 'facturas.cambiar_estado'),
-    -- E-32: tesorería ve, edita y cambia el estado de todas las facturas.
     ('tesoreria', 'facturas.gestionar_todas');

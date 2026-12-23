@@ -596,7 +596,7 @@ class IngeriarFormulario {
     }
 
     // Cargos del usuario (E-13): exactamente un cargo básico (opción única) y
-    // cualquier número de cargos adicionales (casillas).
+    // cualquier número de cargos adicionales (casillas), agrupados por comisión (E-29).
     crearControlRoles(registro) {
         return this.utilidades.obtenerJson("api/superapi.php?ruta=roles")
             .then((datos) => {
@@ -630,22 +630,49 @@ class IngeriarFormulario {
                 aviso.textContent = idioma.texto("formulario.aviso_cudu");
                 grupo.appendChild(aviso);
 
+                // E-29: los cargos adicionales, agrupados por comisión (en el orden de las
+                // comisiones). Los que no tienen comisión, o la tienen desactivada, van al final.
                 const adicionales = activos.filter((rol) => !rol.basico);
                 if (adicionales.length > 0) {
                     const titulo = document.createElement("small");
                     titulo.textContent = idioma.texto("formulario.cargos_adicionales");
-                    const lista = document.createElement("div");
-                    lista.className = "lista-cargos";
-                    adicionales.forEach((rol) => lista.appendChild(crearOpcion(rol, "checkbox")));
+                    const zona = document.createElement("div");
+                    zona.className = "grupos-cargos";
+                    const comisiones = (datos.comisiones || []).filter((comision) => comision.activo);
+                    const grupos = [
+                        ...comisiones.map((comision) => [
+                            comision.nombre,
+                            adicionales.filter((rol) => rol.comision === comision.codigo)
+                        ]),
+                        [
+                            idioma.texto("formulario.otros_cargos"),
+                            adicionales.filter((rol) => !comisiones.some((comision) => comision.codigo === rol.comision))
+                        ]
+                    ].filter(([, cargos]) => cargos.length > 0);
+                    grupos.forEach(([nombre, cargos]) => {
+                        const bloque = document.createElement("div");
+                        bloque.className = "grupo-cargos";
+                        bloque.setAttribute("role", "group");
+                        const encabezado = document.createElement("span");
+                        encabezado.className = "titulo-grupo-cargos";
+                        encabezado.id = "grupo-cargos-" + Math.random().toString(36).slice(2);
+                        encabezado.textContent = nombre;
+                        bloque.setAttribute("aria-labelledby", encabezado.id);
+                        const lista = document.createElement("div");
+                        lista.className = "lista-cargos";
+                        cargos.forEach((rol) => lista.appendChild(crearOpcion(rol, "checkbox")));
+                        bloque.append(encabezado, lista);
+                        zona.appendChild(bloque);
+                    });
                     // E-42: el tutor no puede tener cargos adicionales (lo exige el servidor);
                     // aquí solo se avisa antes de guardar.
                     const nota = document.createElement("small");
                     nota.className = "nota-cargos-tutor";
                     nota.textContent = idioma.texto("formulario.tutor_sin_adicionales");
-                    grupo.append(titulo, lista, nota);
+                    grupo.append(titulo, zona, nota);
                     const ajustarAdicionales = () => {
                         const esTutor = grupo.querySelector("input[name='cargo_basico']:checked")?.value === "tutor";
-                        lista.querySelectorAll("input[type='checkbox']").forEach((casilla) => {
+                        zona.querySelectorAll("input[type='checkbox']").forEach((casilla) => {
                             if (esTutor) {
                                 casilla.checked = false;
                             }

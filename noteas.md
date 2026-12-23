@@ -36,7 +36,7 @@ cada cambio en `docs/REGISTRO-CAMBIOS.md`; las pruebas, en `docs/PLAN-PRUEBAS.md
 Aplicación web de gestión interna del Grupo Scout Seeonee (proyecto intermodular de DAM,
 2.º curso). Sustituye hojas de cálculo y papeles sueltos por una sola herramienta:
 
-- usuarios con cargos (administración, monitores, familias, tesorería) y permisos;
+- usuarios con cargos (administración, monitores, familias y los cargos de las comisiones) y permisos;
 - educandos (los niños y jóvenes), sus familias y su sección por edad;
 - calendario de eventos, asistencias y circulares de autorización;
 - documentación de inscripción (fichas) con su revisión;
@@ -362,15 +362,28 @@ Control de acceso basado en roles (E-13):
 
 ```text
 usuarios ─< usuarios_roles >─ roles ─< roles_permisos >─ permisos
+                                 │                          │
+                                 └─ comisiones ─< comisiones_permisos (E-29)
 ```
 
 - **Cargo básico** (`roles.basico = 1`): administrador, monitor (`scouter`), tutor o comité
   (`comite`, E-42). Todo usuario tiene exactamente uno (`validarRolesUsuario`). Comité son las
   familias del comité del grupo: empieza con los mismos permisos que el tutor y, a diferencia de
   él, puede sumar cargos adicionales. **Un tutor no puede tener cargos adicionales** (400).
-- **Cargos adicionales**: tesorería y los que cree el administrador. Se suman al básico.
-- **Permisos de un usuario** = unión de los permisos de sus cargos activos
-  (`cargarPermisosUsuario`). `tienePermiso()`, `tieneAlgunPermiso()` y `exigirPermiso()`
+- **Cargos adicionales**: los veinte de las comisiones (E-29) y los que cree el administrador.
+  Se suman al básico.
+- **Comisiones** (E-29): secretaría, tesorería, animación pedagógica e intendencia. Cada cargo
+  adicional pertenece como mucho a una (`roles.comision`); los básicos, a ninguna (400). Una
+  comisión puede dar permisos a todos sus cargos (`comisiones_permisos`): hoy solo Tesorería, con
+  los tres de facturas, que antes tenía el cargo `tesoreria` (ya no existe). Un cargo de comisión
+  puede tener además permisos propios. Las comisiones no se borran: desactivada, deja de dar
+  permisos, pero sus cargos siguen.
+- **Permisos de un usuario** = unión de los permisos de sus cargos activos y de las comisiones
+  activas de esos cargos (`cargarPermisosUsuario`). E-29: esa unión está escrita una sola vez,
+  en la constante `SQL_PERMISOS_USUARIOS` de `permisos.php`, y la usan como tabla derivada
+  `cargarPermisosUsuario`, `usuarioTienePermiso`, `usuariosQueGestionanRoles`,
+  `Usuario::posiblesResponsables` y los responsables de `facturas.php` (no es una vista de MySQL
+  porque el instalador no las admite en un `schema.sql` subido). `tienePermiso()`, `tieneAlgunPermiso()` y `exigirPermiso()`
   son las únicas comprobaciones; lo que depende de «ser tutor de» se comprueba además con
   `usuarios_educandos` (`Educando::esTutorDe`, solo educandos activos). E-32: para **ver** lo
   de sus educandos se exige siempre `educandos.ver_propios`; para entregar, las fichas piden
@@ -381,9 +394,10 @@ usuarios ─< usuarios_roles >─ roles ─< roles_permisos >─ permisos
   `configuracion.gestionar`.
 - **Para no bloquearse**: los permisos del administrador no se editan, los cargos básicos
   no se desactivan y se rechaza cualquier cambio que deje a nadie con `roles.gestionar`
-  (`usuariosQueGestionanRoles`).
+  (`usuariosQueGestionanRoles`), también al cambiar los permisos de una comisión, desactivarla o
+  cambiar un cargo de comisión (E-29).
 
-| Permiso | Para qué sirve | Admin | Monitor | Tutor y comité | Tesorería |
+| Permiso | Para qué sirve | Admin | Monitor | Tutor y comité | Comisión Tesorería |
 |---|---|:-:|:-:|:-:|:-:|
 | `usuarios.ver` | Ver los posibles responsables, sin contacto (E-32) | ✓ | ✓ | | |
 | `usuarios.gestionar` | Crear, editar y borrar usuarios y asignar cargos | ✓ | | | |
@@ -410,8 +424,10 @@ usuarios ─< usuarios_roles >─ roles ─< roles_permisos >─ permisos
 | `registro.ver` | Consultar el registro de accesos | ✓ | | | |
 
 El administrador tiene todos menos los «propios» (que describen una relación, no una
-capacidad). Los cargos y su tabla de permisos se editan en Configuración → «Cargos y
-permisos».
+capacidad). Los cargos, las comisiones y su tabla de permisos se editan en Configuración →
+«Cargos y permisos». `usuario_actual` trae la comisión de cada cargo (`null` si no tiene o está
+desactivada); la cabecera muestra el cargo básico y sus comisiones sin repetir («Monitor ·
+Tesorería»).
 
 ## 10. Base de datos
 
@@ -421,6 +437,7 @@ Base `ingeriar`, motor InnoDB, `utf8mb4`. Esquema completo en `server/data/schem
 usuarios ─< usuarios_educandos >─ educandos ─< educandos_asistencias >─ eventos ─< eventos_secciones
    │                                  │                                     │
    ├─< usuarios_roles >─ roles ─< roles_permisos >─ permisos              └─< galeria_fotos >─ galeria_carpetas
+   │                       └─ comisiones ─< comisiones_permisos >─ permisos (E-29)
    ├─< facturas (responsable_id, estado_cambiado_por)
    ├─< documentos_educando (subido_por, revisado_por) >─ educandos
    ├─< educandos_permisos (actualizado_por) >─ educandos, documentos_base
@@ -431,7 +448,8 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | Tabla | Contenido y columnas clave |
 |---|---|
 | `usuarios` | Cuentas: nombre, apellidos, `email` y `telefono` únicos, `contraseña` (hash). Opcionales (E-24): `DNI` (único), `direccion`, `codigo_postal` (5 cifras), `municipio`, `provincia`; solo los recibe quien tiene `usuarios.gestionar`. |
-| `roles`, `permisos`, `usuarios_roles`, `roles_permisos` | Cargos (`basico`, `activo`, `orden`), permisos y sus asignaciones. |
+| `roles`, `permisos`, `usuarios_roles`, `roles_permisos` | Cargos (`basico`, `activo`, `orden` y, desde E-29, `comision` opcional con clave foránea `SET NULL`), permisos y sus asignaciones. |
+| `comisiones`, `comisiones_permisos` | E-29: comisiones (`codigo`, `nombre`, `activo`, `orden`) y los permisos que dan a todos sus cargos. No salen en el menú. |
 | `educandos` | nombre, apellidos, `DNI` (único), `naz` (nacimiento, obligatoria desde E-24), `fecha_baja`. La lista añade `seccion` y `edad` (años cumplidos hoy, `edadEnFecha()`). |
 | `usuarios_educandos` | Vínculo tutor–educando (un educando puede tener varios tutores) y `relacion` opcional (`madre`, `padre`, `tutor_legal`) para la circular (E-28). |
 | `eventos` | nombre, `fecha_inicio`, `fecha_fin`, `id_responsable`, lugar, municipio, provincia (E-24), comunidad, `tipo` (código de `tipos_evento`), `circular`, y su plazo de respuesta propio `apertura_dias` / `cierre_horas` (NULL = el de su tipo). |
@@ -874,7 +892,10 @@ servidor conserva el resto). Apartados:
   inicio y fin propuestas**, **días antes en que se abren las respuestas** y **horas
   antes en que se cierran**), secciones (código, nombre, **color**, edades) y categorías
   de factura. Las filas tienen una fila de títulos con la misma rejilla.
-- Cargos y permisos (un Guardar para todos los cargos), Documentos base y plantillas (un
+- Cargos y permisos (un Guardar para todos los cargos; E-29: en tres partes: comisiones con flechas para
+  ordenarlas, cargos adicionales con su comisión, y la tabla de permisos con una columna por cargo básico, por
+  comisión y por cargo adicional sin comisión o con permisos propios; «Mostrar la columna de un cargo» añade la de
+  cualquier otro), Documentos base y plantillas (un
   Guardar que envía las filas cambiadas), copias de seguridad, exportación JSON, datos
   vencidos, rondas vencidas e **Instalación** (enlace al instalador).
 
@@ -1052,7 +1073,10 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
 `2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38),
-`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42), `2026-12-galeria-rondas.sql` (E-41), `2026-12-album-galeria.sql` (E-41) y, cuando todo funcione,
+`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42), `2026-12-galeria-rondas.sql` (E-41), `2026-12-album-galeria.sql` (E-41),
+`2026-12-comisiones.sql` (E-29; lleva un procedimiento con `DELIMITER`: se ejecuta con el cliente `mysql`, no
+pegándola en phpMyAdmin sentencia a sentencia; volver a lanzar `2026-11-roles.sql` después recrearía el cargo
+`tesoreria` vacío) y, cuando todo funcione,
 `2026-11-roles-retirar-columna.sql`. Los archivos subidos antes de E-16 y E-17 se mueven
 con el usuario de Apache (sin `--confirmar` solo informan; se pueden repetir):
 
@@ -1087,7 +1111,7 @@ servidor, siempre cifrada y con la clave guardada aparte.
 
 ```bash
 INGERIAR_DB_HOST=... INGERIAR_DB_PORT=... INGERIAR_DB_PASSWORD=... \
-  php server/pruebas/pruebas.php <url> --confirmar        # 251 pruebas por HTTP
+  php server/pruebas/pruebas.php <url> --confirmar        # 313 pruebas por HTTP
 php server/pruebas/pruebas-copias.php --base-vacia=<base> --confirmar
 INGERIAR_DB_NAME=<base vacía> php server/pruebas/pruebas-instalador.php <url> --confirmar
 php server/pruebas/pruebas-credenciales.php             # E-10, sin base de datos
@@ -1106,7 +1130,7 @@ aplicación, así los archivos los escribe Apache y van a sus carpetas):
 
 | Script | Qué crea |
 |---|---|
-| `datos-ejemplo.php <url> <correo-admin> <contraseña> --confirmar` | Todo: 8 monitores (Marta Rodríguez también de tesorería), 19 familias con 26 educandos en todas las secciones (uno dado de baja hace meses y otro hace 6 años, que aparece en «Datos vencidos»), eventos de la ronda anterior y de la actual con sus secciones y circulares, respuestas de asistencia (algunas pendientes), circulares entregadas, fichas entregadas y revisadas (algunas «a corregir»), fotos en la galería, 20 facturas con tique en los tres estados y el inventario. Si ya están cargados, no hace nada. |
+| `datos-ejemplo.php <url> <correo-admin> <contraseña> --confirmar` | Todo: 8 monitores (Marta Rodríguez también con «Cuotas», de la comisión de tesorería), 19 familias con 26 educandos en todas las secciones (uno dado de baja hace meses y otro hace 6 años, que aparece en «Datos vencidos»), eventos de la ronda anterior y de la actual con sus secciones y circulares, respuestas de asistencia (algunas pendientes), circulares entregadas, fichas entregadas y revisadas (algunas «a corregir»), fotos en la galería, 20 facturas con tique en los tres estados y el inventario. Si ya están cargados, no hace nada. |
 | `reiniciar-ejemplo.php <url> --confirmar` (E-43) | **Borra** todos los datos (usuarios, educandos, eventos, respuestas, documentos, fotos, facturas y registro de accesos; no los roles, permisos ni la configuración) y los archivos subidos de `storage/` (no la biblioteca ni el logo), y carga datos ficticios pensados por casos de uso (abajo). Se lanza como Apache para poder borrar `storage/`: `sudo -u www-data php server/pruebas/reiniciar-ejemplo.php <url> --confirmar`. Si no puede borrar algún archivo, sale sin tocar nada. Usa la base que diga `database.php`. |
 | `inventario-ejemplo.php <url> <correo> <contraseña> --confirmar` | 18 ubicaciones, 33 materiales y 5 listas (una plantilla). No duplica. |
 | `fotos-ejemplo.php --confirmar` | Fotos para eventos sin fotos y tiques para facturas sin imagen (escribe directamente en `storage/`). |
@@ -1116,7 +1140,7 @@ la contraseña provisional (E-52): `Cliente::entrar()` (`comun-ejemplo.php`) les
 marca en la base de datos al entrar, así se usan sin cambiarla.
 
 Las cuentas de `datos-ejemplo.php` entran con la contraseña `Seeonee-2026`:
-`marta.rodriguez@monitores.ingeriar.test` (monitora y tesorería), otros monitores
+`marta.rodriguez@monitores.ingeriar.test` (monitora con «Cuotas»), otros monitores
 `<nombre>.<apellido>@monitores.ingeriar.test` y familias
 `<nombre>.<apellido>@familias.ingeriar.test` (por ejemplo `ana.garcia@…`, con Hugo en
 Colonia y Lola en Manada). Las imágenes y PDF se generan en PHP puro
@@ -1131,11 +1155,11 @@ Las cuentas de `reiniciar-ejemplo.php` son `usuarioN@ingeriar.test` con la contr
 |---|---|
 | 1 | Administrador. |
 | 2 | Monitor (con facturas en los tres estados). |
-| 3 | Monitor con tesorería (cambia los estados de las facturas). |
+| 3 | Monitor con «Cuotas», de la comisión de tesorería (cambia los estados de las facturas). |
 | 4 | Tutor con hijos en Colonia, Manada, Tropa y Posta: un evento sin contestar (Manada), una circular «a corregir» (Tropa), documentación sin entregar (Posta), una ficha «a corregir», fichas sin revisar y un permiso de imagen denegado. |
 | 5 | Tutor con una hija de 18 años (Rutas): todo contestado, entregado y revisado. |
 | 6 | Tutor con dos hijos dados de baja (uno hace 6 años, en «Datos vencidos»). |
-| 7 | Comité con tesorería (E-42; un hijo que no va a la acampada). |
+| 7 | Comité con «Merchandising», de la comisión de tesorería (E-42; un hijo que no va a la acampada). |
 | 8 | Monitor con facturas, para probar a borrarlo (sus facturas se quedan con «(usuario borrado)»). |
 | 9-14 / 15-30 | Monitores y familias de relleno con respuestas al azar. |
 
@@ -1161,6 +1185,16 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-23 (E-29 parte 1: comisiones y cargos de cada comisión)
+
+- Tablas `comisiones` y `comisiones_permisos` y columna `roles.comision`. Cuatro comisiones con veinte cargos
+  adicionales; la comisión Tesorería da los tres permisos de facturas y el cargo `tesoreria` desaparece
+  (migración `2026-12-comisiones.sql`, repetible). La unión de permisos está una sola vez en
+  `SQL_PERMISOS_USUARIOS`. Ruta nueva `comisiones` (POST, `roles.gestionar`). Configuración → «Cargos y permisos»
+  en tres partes (comisiones, cargos adicionales, tabla con columnas solo para lo que hace falta). Formulario de
+  usuario agrupado por comisión; cabecera con el cargo básico y sus comisiones. Pruebas CMS-01 a CMS-11 e INI-09;
+  `migracion-sql.php` ejecuta en las pruebas una migración con `DELIMITER`.
 
 ### 2026-12-22 (E-50: pendientes del tutor a todo el ancho)
 

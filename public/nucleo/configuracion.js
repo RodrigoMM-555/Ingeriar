@@ -569,8 +569,9 @@ class IngeriarConfiguracion {
         return caja;
     }
 
-    // Cargos y permisos (E-13): una columna por cargo y una fila por permiso.
-    // Un solo botón Guardar para todos (E-18). El administrador no se puede modificar.
+    // Cargos y permisos (E-13). Un solo botón Guardar para todo (E-18). El administrador no se
+    // puede modificar. E-29: tres partes: las comisiones, los cargos adicionales (cada uno con
+    // su comisión) y la tabla de permisos.
     crearBloqueRoles() {
         const bloque = document.createElement("div");
         bloque.className = "caja-configuracion vista-superficie";
@@ -580,136 +581,394 @@ class IngeriarConfiguracion {
         const ayuda = document.createElement("p");
         ayuda.textContent = idioma.texto("configuracion.roles_ayuda");
         const contenido = document.createElement("div");
-        contenido.className = "contenedor-tabla-roles";
+        contenido.className = "partes-roles";
         contenido.textContent = idioma.texto("comun.cargando");
         bloque.append(titulo, ayuda, contenido);
 
-        const alta = document.createElement("div");
+        let partes = null;
         const cargar = () => this.utilidades.obtenerJson("api/superapi.php?ruta=roles")
             .then((datos) => {
-                contenido.replaceChildren(this.crearTablaRoles(datos));
-                alta.replaceChildren(this.crearFormularioCargo(cargar));
+                const comisiones = this.crearListaComisiones(datos.comisiones || [], cargar);
+                const cargos = this.crearListaCargos(
+                    datos.roles.filter((rol) => !rol.basico), datos.comisiones || [], cargar
+                );
+                const tabla = this.crearTablaRoles(datos);
+                partes = {datos, comisiones, cargos, tabla};
+                contenido.replaceChildren(comisiones.caja, cargos.caja, tabla.caja);
             })
             .catch((error) => {
                 contenido.textContent = error.message;
             });
         cargar();
-        // Un solo Guardar para todos los cargos (el administrador no se modifica).
-        bloque.append(alta, this.utilidades.crearAccionesGuardar(bloque, () => {
-            const tabla = contenido.querySelector(".tabla-roles");
-            const columnas = (tabla?.columnasCargos || [])
-                .filter((columna) => columna.rol.codigo !== "administrador");
-            return columnas.reduce((cadena, columna) => cadena.then(() => this.utilidades.enviarJson(
-                "api/superapi.php?ruta=roles",
-                {
-                    codigo: columna.rol.codigo,
-                    nombre: columna.nombre.value,
-                    activo: columna.casillaActivo.checked,
-                    orden: columna.rol.orden,
-                    permisos: columna.casillas
-                        .filter((casilla) => casilla.checked)
-                        .map((casilla) => casilla.value)
-                }
+        // Primero las comisiones y después los cargos: el servidor comprueba en cada paso que
+        // alguien siga pudiendo gestionar los cargos.
+        bloque.append(this.utilidades.crearAccionesGuardar(bloque, () => {
+            if (!partes) {
+                return Promise.resolve();
+            }
+            const envios = [
+                ...partes.comisiones.leer().map((comision) => ["comisiones", {
+                    ...comision,
+                    permisos: partes.tabla.permisos("comision:" + comision.codigo)
+                }]),
+                ...partes.datos.roles
+                    .filter((rol) => rol.basico && rol.codigo !== "administrador")
+                    .map((rol) => ["roles", {
+                        codigo: rol.codigo,
+                        nombre: partes.tabla.nombreBasico(rol.codigo),
+                        activo: true,
+                        orden: rol.orden,
+                        permisos: partes.tabla.permisos("rol:" + rol.codigo)
+                    }]),
+                ...partes.cargos.leer().map((cargo) => ["roles", {
+                    ...cargo,
+                    permisos: partes.tabla.permisos("rol:" + cargo.codigo)
+                }])
+            ];
+            return envios.reduce((cadena, [ruta, datos]) => cadena.then(() => this.utilidades.enviarJson(
+                "api/superapi.php?ruta=" + ruta, datos
             )), Promise.resolve()).then(cargar);
         }));
         return bloque;
     }
 
+    // E-29: comisiones, una fila por comisión (nombre, activa y flechas para ordenarlas), con la
+    // misma rejilla en todas. No se borran: se desactivan. Debajo, el alta de una comisión.
+    crearListaComisiones(comisiones, recargar) {
+        const caja = document.createElement("section");
+        caja.className = "parte-roles";
+        const titulo = document.createElement("h4");
+        titulo.textContent = idioma.texto("configuracion.comisiones");
+        const ayuda = document.createElement("p");
+        ayuda.className = "ayuda-catalogo";
+        ayuda.textContent = idioma.texto("configuracion.comisiones_ayuda");
+        const lista = document.createElement("ol");
+        lista.className = "lista-comisiones";
+        const ajustarFlechas = () => {
+            const filas = Array.from(lista.children);
+            filas.forEach((fila, indice) => {
+                fila.querySelector(".boton-subir").disabled = indice === 0;
+                fila.querySelector(".boton-bajar").disabled = indice === filas.length - 1;
+            });
+        };
+        comisiones.forEach((comision) => {
+            const fila = document.createElement("li");
+            fila.className = "fila-comision";
+            fila.dataset.codigo = comision.codigo;
+            const codigo = document.createElement("code");
+            codigo.textContent = comision.codigo;
+            const nombre = document.createElement("input");
+            nombre.type = "text";
+            nombre.value = comision.nombre;
+            nombre.required = true;
+            nombre.maxLength = 100;
+            nombre.dataset.campo = "nombre";
+            nombre.setAttribute("aria-label", idioma.texto("configuracion.nombre_comision", {codigo: comision.codigo}));
+            const activo = document.createElement("label");
+            const casilla = document.createElement("input");
+            casilla.type = "checkbox";
+            casilla.checked = comision.activo;
+            casilla.dataset.campo = "activo";
+            activo.append(casilla, " " + idioma.texto("configuracion.activa"));
+            const mover = (desplazamiento) => {
+                const destino = desplazamiento < 0 ? fila.previousElementSibling : fila.nextElementSibling;
+                if (!destino) {
+                    return;
+                }
+                lista.insertBefore(fila, desplazamiento < 0 ? destino : destino.nextElementSibling);
+                ajustarFlechas();
+                // El foco se queda en la flecha pulsada, si sigue activa; si no, en la otra.
+                const boton = fila.querySelector(desplazamiento < 0 ? ".boton-subir" : ".boton-bajar");
+                (boton.disabled ? fila.querySelector(desplazamiento < 0 ? ".boton-bajar" : ".boton-subir") : boton).focus();
+                lista.dispatchEvent(new Event("change", {bubbles: true}));
+            };
+            const flecha = (icono, clase, clave, desplazamiento) => {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "boton boton-mini " + clase;
+                iconos.ponerEn(boton, icono);
+                boton.title = idioma.texto(clave, {nombre: comision.nombre});
+                boton.setAttribute("aria-label", boton.title);
+                boton.onclick = () => mover(desplazamiento);
+                return boton;
+            };
+            fila.append(codigo, nombre, activo,
+                flecha("subir", "boton-subir", "configuracion.subir", -1),
+                flecha("bajar", "boton-bajar", "configuracion.bajar", 1));
+            fila.comision = comision;
+            lista.appendChild(fila);
+        });
+        ajustarFlechas();
+        caja.append(titulo, ayuda, lista, this.crearFormularioAlta({
+            ruta: "comisiones",
+            claveCodigo: "configuracion.codigo_comision",
+            clavePlaceholder: "configuracion.codigo_comision_placeholder",
+            claveNombre: "configuracion.nombre_comision_nueva",
+            clavePlaceholderNombre: "configuracion.nombre_comision_placeholder",
+            claveBoton: "configuracion.nueva_comision",
+            orden: (comisiones.length + 1) * 10
+        }, recargar));
+        return {
+            caja,
+            leer: () => Array.from(lista.children).map((fila, indice) => ({
+                codigo: fila.dataset.codigo,
+                nombre: fila.querySelector("[data-campo='nombre']").value.trim(),
+                activo: fila.querySelector("[data-campo='activo']").checked,
+                orden: (indice + 1) * 10
+            }))
+        };
+    }
+
+    // E-29: cargos adicionales, una fila por cargo: nombre, comisión y activo. Debajo, el alta
+    // de un cargo adicional (los básicos son fijos).
+    crearListaCargos(cargos, comisiones, recargar) {
+        const caja = document.createElement("section");
+        caja.className = "parte-roles";
+        const titulo = document.createElement("h4");
+        titulo.textContent = idioma.texto("configuracion.cargos_adicionales");
+        const ayuda = document.createElement("p");
+        ayuda.className = "ayuda-catalogo";
+        ayuda.textContent = idioma.texto("configuracion.cargos_adicionales_ayuda");
+        const lista = document.createElement("ul");
+        lista.className = "lista-cargos-adicionales";
+        cargos.forEach((cargo) => {
+            const fila = document.createElement("li");
+            fila.className = "fila-cargo-adicional";
+            fila.dataset.codigo = cargo.codigo;
+            const codigo = document.createElement("code");
+            codigo.textContent = cargo.codigo;
+            const nombre = document.createElement("input");
+            nombre.type = "text";
+            nombre.value = cargo.nombre;
+            nombre.required = true;
+            nombre.maxLength = 100;
+            nombre.dataset.campo = "nombre";
+            nombre.setAttribute("aria-label", idioma.texto("configuracion.nombre_cargo", {codigo: cargo.codigo}));
+            const comision = document.createElement("select");
+            comision.dataset.campo = "comision";
+            comision.setAttribute("aria-label", idioma.texto("configuracion.comision_de", {cargo: cargo.nombre}));
+            comision.append(new Option(idioma.texto("configuracion.sin_comision"), ""));
+            comisiones.forEach((opcion) => comision.append(new Option(
+                opcion.activo ? opcion.nombre : idioma.texto("configuracion.comision_inactiva", {nombre: opcion.nombre}),
+                opcion.codigo
+            )));
+            comision.value = cargo.comision || "";
+            const activo = document.createElement("label");
+            const casilla = document.createElement("input");
+            casilla.type = "checkbox";
+            casilla.checked = cargo.activo;
+            casilla.dataset.campo = "activo";
+            activo.append(casilla, " " + idioma.texto("configuracion.activo"));
+            fila.append(codigo, nombre, comision, activo);
+            fila.cargo = cargo;
+            lista.appendChild(fila);
+        });
+        caja.append(titulo, ayuda, lista, this.crearFormularioAlta({
+            ruta: "roles",
+            claveCodigo: "configuracion.codigo_cargo",
+            clavePlaceholder: "configuracion.codigo_cargo_placeholder",
+            claveNombre: "configuracion.nombre_cargo_nuevo",
+            clavePlaceholderNombre: "configuracion.nombre_cargo_placeholder",
+            claveBoton: "configuracion.nuevo_cargo",
+            orden: 100
+        }, recargar));
+        return {
+            caja,
+            leer: () => Array.from(lista.children).map((fila) => ({
+                codigo: fila.dataset.codigo,
+                nombre: fila.querySelector("[data-campo='nombre']").value.trim(),
+                activo: fila.querySelector("[data-campo='activo']").checked,
+                orden: fila.cargo.orden,
+                comision: fila.querySelector("[data-campo='comision']").value || null
+            }))
+        };
+    }
+
+    // Tabla de permisos (E-13): una fila por permiso. E-29: con veinte cargos no cabe una columna
+    // por cargo. Hay columna para cada cargo básico, cada comisión y cada cargo adicional sin
+    // comisión o con permisos propios. Los demás se añaden con «Mostrar la columna de un cargo»,
+    // así ningún permiso queda oculto y se le pueden dar permisos propios a un cargo de comisión.
     crearTablaRoles(datos) {
-        const tabla = document.createElement("table");
-        tabla.className = "tabla-roles";
-        const cabecera = document.createElement("tr");
-        const vacia = document.createElement("th");
-        vacia.textContent = idioma.texto("configuracion.permiso");
-        vacia.scope = "col";
-        cabecera.appendChild(vacia);
-        const columnas = datos.roles.map((rol) => {
-            const celda = document.createElement("th");
-            celda.scope = "col";
+        const caja = document.createElement("section");
+        caja.className = "parte-roles";
+        const titulo = document.createElement("h4");
+        titulo.textContent = idioma.texto("configuracion.tabla_permisos");
+        const ayuda = document.createElement("p");
+        ayuda.className = "ayuda-catalogo";
+        ayuda.textContent = idioma.texto("configuracion.tabla_permisos_ayuda");
+        const contenedor = document.createElement("div");
+        contenedor.className = "contenedor-tabla-roles";
+        const selector = document.createElement("div");
+        selector.className = "mostrar-columna-cargo";
+        // Mostrar una columna no es un cambio que haya que guardar.
+        selector.dataset.sinCambios = "1";
+        caja.append(titulo, ayuda, contenedor, selector);
+
+        const comisiones = datos.comisiones || [];
+        // Permisos marcados de cada columna («rol:código» o «comision:código»). Se guardan aquí
+        // para no perderlos al volver a pintar la tabla cuando se muestra otra columna.
+        const marcas = new Map();
+        datos.roles.forEach((rol) => marcas.set("rol:" + rol.codigo, new Set(rol.permisos)));
+        comisiones.forEach((comision) => marcas.set("comision:" + comision.codigo, new Set(comision.permisos)));
+        const nombresBasicos = new Map();
+        datos.roles.filter((rol) => rol.basico).forEach((rol) => {
             const nombre = document.createElement("input");
             nombre.type = "text";
             nombre.value = rol.nombre;
+            nombre.maxLength = 100;
             nombre.disabled = rol.codigo === "administrador";
             nombre.setAttribute("aria-label", idioma.texto("configuracion.nombre_cargo", {codigo: rol.codigo}));
-            const tipo = document.createElement("small");
-            tipo.textContent = idioma.texto(rol.basico ? "configuracion.basico" : "configuracion.adicional");
-            const activo = document.createElement("label");
-            const casillaActivo = document.createElement("input");
-            casillaActivo.type = "checkbox";
-            casillaActivo.checked = rol.activo;
-            casillaActivo.disabled = rol.basico;
-            activo.append(casillaActivo, " " + idioma.texto("configuracion.activo"));
-            celda.append(nombre, tipo, activo);
-            cabecera.appendChild(celda);
-            return {rol, nombre, casillaActivo, casillas: []};
+            nombresBasicos.set(rol.codigo, nombre);
         });
-        tabla.appendChild(cabecera);
+        const visibles = new Set(datos.roles
+            .filter((rol) => !rol.basico && (!rol.comision || rol.permisos.length > 0))
+            .map((rol) => rol.codigo));
+        const nombreComision = (codigo) => comisiones.find((comision) => comision.codigo === codigo)?.nombre || codigo;
 
-        datos.permisos.forEach((permiso) => {
-            const fila = document.createElement("tr");
-            const descripcion = document.createElement("th");
-            descripcion.scope = "row";
-            descripcion.textContent = permiso.descripcion;
-            const codigo = document.createElement("small");
-            codigo.textContent = permiso.codigo;
-            descripcion.append(document.createElement("br"), codigo);
-            fila.appendChild(descripcion);
+        const pintar = (enfocar = null) => {
+            const columnas = [
+                ...datos.roles.filter((rol) => rol.basico).map((rol) => ({
+                    clave: "rol:" + rol.codigo,
+                    nombre: rol.nombre,
+                    control: nombresBasicos.get(rol.codigo),
+                    tipo: idioma.texto("configuracion.basico"),
+                    fija: rol.codigo === "administrador"
+                })),
+                ...comisiones.map((comision) => ({
+                    clave: "comision:" + comision.codigo,
+                    nombre: comision.nombre,
+                    tipo: idioma.texto(comision.activo ? "configuracion.comision" : "configuracion.comision_desactivada")
+                })),
+                ...datos.roles.filter((rol) => !rol.basico && visibles.has(rol.codigo)).map((rol) => ({
+                    clave: "rol:" + rol.codigo,
+                    nombre: rol.nombre,
+                    tipo: rol.comision
+                        ? idioma.texto("configuracion.cargo_de", {comision: nombreComision(rol.comision)})
+                        : idioma.texto("configuracion.adicional")
+                }))
+            ];
+            const tabla = document.createElement("table");
+            tabla.className = "tabla-roles";
+            const cabecera = document.createElement("tr");
+            const vacia = document.createElement("th");
+            vacia.textContent = idioma.texto("configuracion.permiso");
+            vacia.scope = "col";
+            cabecera.appendChild(vacia);
             columnas.forEach((columna) => {
-                const celda = document.createElement("td");
-                const casilla = document.createElement("input");
-                casilla.type = "checkbox";
-                casilla.value = permiso.codigo;
-                casilla.checked = columna.rol.permisos.includes(permiso.codigo);
-                casilla.disabled = columna.rol.codigo === "administrador";
-                casilla.setAttribute(
-                    "aria-label",
-                    idioma.texto("configuracion.permiso_para", {
-                        permiso: permiso.descripcion,
-                        cargo: columna.rol.nombre
-                    })
-                );
-                columna.casillas.push(casilla);
-                // E-27: la etiqueta ocupa la celda, así se pulsa en toda ella y no solo en la
-                // casilla (en el móvil, 40 × 40). El nombre accesible sigue en aria-label.
-                const zona = document.createElement("label");
-                zona.className = "zona-casilla";
-                zona.appendChild(casilla);
-                celda.appendChild(zona);
-                fila.appendChild(celda);
+                const celda = document.createElement("th");
+                celda.scope = "col";
+                if (columna.control) {
+                    celda.appendChild(columna.control);
+                } else {
+                    const nombre = document.createElement("span");
+                    nombre.className = "nombre-columna-cargo";
+                    nombre.textContent = columna.nombre;
+                    celda.appendChild(nombre);
+                }
+                const tipo = document.createElement("small");
+                tipo.textContent = columna.tipo;
+                celda.appendChild(tipo);
+                cabecera.appendChild(celda);
             });
-            tabla.appendChild(fila);
-        });
+            tabla.appendChild(cabecera);
+            datos.permisos.forEach((permiso) => {
+                const fila = document.createElement("tr");
+                const descripcion = document.createElement("th");
+                descripcion.scope = "row";
+                descripcion.textContent = permiso.descripcion;
+                const codigo = document.createElement("small");
+                codigo.textContent = permiso.codigo;
+                descripcion.append(document.createElement("br"), codigo);
+                fila.appendChild(descripcion);
+                columnas.forEach((columna) => {
+                    const celda = document.createElement("td");
+                    const casilla = document.createElement("input");
+                    casilla.type = "checkbox";
+                    casilla.value = permiso.codigo;
+                    casilla.checked = marcas.get(columna.clave).has(permiso.codigo);
+                    casilla.disabled = Boolean(columna.fija);
+                    casilla.setAttribute("aria-label", idioma.texto("configuracion.permiso_para", {
+                        permiso: permiso.descripcion,
+                        cargo: columna.nombre
+                    }));
+                    casilla.onchange = () => {
+                        const conjunto = marcas.get(columna.clave);
+                        casilla.checked ? conjunto.add(permiso.codigo) : conjunto.delete(permiso.codigo);
+                    };
+                    // E-27: la etiqueta ocupa la celda, así se pulsa en toda ella y no solo en la
+                    // casilla (en el móvil, 40 × 40). El nombre accesible sigue en aria-label.
+                    const zona = document.createElement("label");
+                    zona.className = "zona-casilla";
+                    zona.appendChild(casilla);
+                    celda.appendChild(zona);
+                    fila.appendChild(celda);
+                });
+                tabla.appendChild(fila);
+            });
+            contenedor.replaceChildren(tabla);
 
-        tabla.columnasCargos = columnas;
-        return tabla;
+            // Cargos de comisión sin columna: se pueden mostrar para darles permisos propios.
+            const ocultos = datos.roles.filter((rol) => !rol.basico && !visibles.has(rol.codigo));
+            selector.replaceChildren();
+            if (ocultos.length > 0) {
+                const lista = document.createElement("select");
+                lista.setAttribute("aria-label", idioma.texto("configuracion.mostrar_columna"));
+                ocultos.forEach((rol) => lista.append(new Option(
+                    idioma.texto("configuracion.cargo_y_comision", {cargo: rol.nombre, comision: nombreComision(rol.comision)}),
+                    rol.codigo
+                )));
+                const mostrar = document.createElement("button");
+                mostrar.type = "button";
+                mostrar.className = "boton boton-cancelar";
+                mostrar.textContent = idioma.texto("configuracion.mostrar_columna");
+                mostrar.onclick = () => {
+                    visibles.add(lista.value);
+                    pintar(lista.value);
+                };
+                selector.append(lista, mostrar);
+            }
+            // Tras mostrar una columna, el foco va a su primera casilla.
+            if (enfocar) {
+                const indice = columnas.findIndex((columna) => columna.clave === "rol:" + enfocar);
+                tabla.rows[1]?.cells[indice + 1]?.querySelector("input")?.focus();
+            }
+        };
+        pintar();
+        return {
+            caja,
+            permisos: (clave) => Array.from(marcas.get(clave) || []),
+            nombreBasico: (codigo) => nombresBasicos.get(codigo).value.trim()
+        };
     }
 
-    // Alta de un cargo adicional nuevo (los básicos son fijos).
-    crearFormularioCargo(recargar) {
+    // Alta inmediata de un cargo adicional o de una comisión (código y nombre). Crear es una
+    // acción propia: no cuenta como cambio sin guardar.
+    crearFormularioAlta(opciones, recargar) {
         const formulario = document.createElement("form");
         formulario.className = "formulario-cargo";
-        // Crear un cargo es una acción propia: no cuenta como cambio sin guardar.
         formulario.dataset.sinCambios = "1";
         const codigo = document.createElement("input");
-        codigo.placeholder = idioma.texto("configuracion.codigo_cargo_placeholder");
+        codigo.placeholder = idioma.texto(opciones.clavePlaceholder);
         codigo.pattern = "[a-z][a-z0-9_]{1,49}";
         codigo.required = true;
-        codigo.setAttribute("aria-label", idioma.texto("configuracion.codigo_cargo"));
+        codigo.setAttribute("aria-label", idioma.texto(opciones.claveCodigo));
         const nombre = document.createElement("input");
-        nombre.placeholder = idioma.texto("configuracion.nombre_cargo_placeholder");
+        nombre.placeholder = idioma.texto(opciones.clavePlaceholderNombre);
         nombre.required = true;
-        nombre.setAttribute("aria-label", idioma.texto("configuracion.nombre_cargo_nuevo"));
+        nombre.maxLength = 100;
+        nombre.setAttribute("aria-label", idioma.texto(opciones.claveNombre));
         const crear = document.createElement("button");
         crear.type = "submit";
         crear.className = "boton";
-        crear.textContent = idioma.texto("configuracion.nuevo_cargo");
+        crear.textContent = idioma.texto(opciones.claveBoton);
         formulario.append(codigo, nombre, crear);
         formulario.onsubmit = (envio) => {
             envio.preventDefault();
-            this.utilidades.enviarJson("api/superapi.php?ruta=roles", {
+            this.utilidades.enviarJson("api/superapi.php?ruta=" + opciones.ruta, {
                 codigo: codigo.value.trim(),
                 nombre: nombre.value.trim(),
                 activo: true,
+                orden: opciones.orden,
                 permisos: []
             }).then(recargar).catch((error) => alert(error.message));
         };

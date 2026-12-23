@@ -16,6 +16,7 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/../instalacion/ModeloDatos.php';
+require_once __DIR__ . '/migracion-sql.php';
 
 $base = rtrim((string) ($argv[1] ?? ''), '/');
 if ($base === '' || !in_array('--confirmar', $argv, true)) {
@@ -78,7 +79,8 @@ function fotoBase(PDO $db): array
     }
     unset($tabla);
     $datos = [];
-    foreach (['tipos_evento', 'secciones', 'categorias_factura', 'roles', 'permisos', 'roles_permisos', 'documentos_base'] as $tabla) {
+    foreach (['tipos_evento', 'secciones', 'categorias_factura', 'comisiones', 'roles', 'permisos', 'roles_permisos',
+                 'comisiones_permisos', 'documentos_base'] as $tabla) {
         $filas = $db->query('SELECT * FROM `' . $tabla . '`')->fetchAll(PDO::FETCH_ASSOC);
         sort($filas);
         $datos[$tabla] = $filas;
@@ -177,6 +179,45 @@ try {
         return ($estado['en_uso'] ?? false) && !($estado['puede_instalar'] ?? true) && $instalar === 403
             && array_key_exists('dependencias', $estado) && $estado['dependencias'] === null
             ?: json_encode($estado) . " instalar {$instalar}";
+    });
+    // E-29: una base con el esquema anterior (el cargo «tesoreria», sin comisiones) y la
+    // migración 2026-12-comisiones.sql dejan lo mismo que una instalación nueva.
+    prueba('INI-09', 'Migrar a las comisiones desde el esquema anterior deja la misma estructura y datos que instalar de cero (E-29)', function () use ($base, $schema, $db) {
+        vaciarBase($db);
+        $respuesta = http($base . '/api/instalar.php?accion=instalar_sql', null,
+            ['archivo' => new CURLFile($schema, 'text/plain', 'schema.sql')]);
+        if ($respuesta['codigo'] !== 200) {
+            return $respuesta['texto'];
+        }
+        $nueva = fotoBase($db);
+        // Vuelta al esquema anterior a E-29.
+        $clave = $db->query("SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+                             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'roles'
+                               AND COLUMN_NAME = 'comision' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchColumn();
+        $db->exec('ALTER TABLE roles DROP FOREIGN KEY `' . $clave . '`');
+        $db->exec("DELETE FROM roles WHERE comision IS NOT NULL");
+        $db->exec('ALTER TABLE roles DROP COLUMN comision');
+        $db->exec('DROP TABLE comisiones_permisos');
+        $db->exec('DROP TABLE comisiones');
+        $db->exec("INSERT INTO roles (codigo, nombre, basico, activo, orden) VALUES ('tesoreria', 'Tesorería', FALSE, TRUE, 40)");
+        $db->exec("INSERT INTO roles_permisos (codigo_rol, codigo_permiso) VALUES ('tesoreria', 'facturas.ver_todas'),
+                   ('tesoreria', 'facturas.cambiar_estado'), ('tesoreria', 'facturas.gestionar_todas')");
+        ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-comisiones.sql');
+        $migrada = fotoBase($db);
+        foreach ($nueva['estructura'] as $nombre => $tabla) {
+            if ($tabla !== ($migrada['estructura'][$nombre] ?? null)) {
+                return "la tabla «{$nombre}» es distinta";
+            }
+        }
+        if (count($nueva['estructura']) !== count($migrada['estructura'])) {
+            return 'distinto número de tablas';
+        }
+        foreach ($nueva['datos'] as $tabla => $filas) {
+            if ($filas !== $migrada['datos'][$tabla]) {
+                return "los datos de «{$tabla}» son distintos";
+            }
+        }
+        return true;
     });
 } finally {
     vaciarBase($db);

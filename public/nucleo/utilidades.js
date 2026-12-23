@@ -140,7 +140,6 @@ class IngeriarUtilidades {
         contenedor.replaceChildren(imagen);
     }
 
-    // Nombres de los cargos del usuario actual, por ejemplo «Monitor · Tesorería».
     // E-36: nombres visibles de lo que viene de la base de datos. Si hay traducción en el
     // fichero de idioma se usa; si no (una tabla o columna nueva), el nombre capitalizado.
     nombreTabla(tabla) {
@@ -151,8 +150,12 @@ class IngeriarUtilidades {
         return idioma.textoOpcional("campos." + campo, this.capitalizar(campo));
     }
 
+    // E-29: el cargo básico y las comisiones de sus cargos, sin repetir («Monitor · Tesorería»);
+    // con varios cargos la lista completa no cabría en el móvil. Un cargo sin comisión (o con
+    // la comisión desactivada) sale con su nombre, para que no desaparezca.
     nombreCargos(usuario) {
-        return (usuario?.roles || []).map((rol) => rol.nombre).join(" · ");
+        const nombres = (usuario?.roles || []).map((rol) => rol.comision?.nombre || rol.nombre);
+        return [...new Set(nombres)].join(" · ");
     }
 
     // E-50: esqueleto mientras llegan los datos: la silueta gris de lo que va a salir, con un

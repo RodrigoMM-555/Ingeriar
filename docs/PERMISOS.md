@@ -4,11 +4,15 @@ Tabla sacada del código el 2026-12-17 (rama `feat/E-32-revision-permisos`, sobr
 documentación, y actualizada con los cambios del paso 3 (marcados «E-32»). Recoge lo que comprueba el **servidor**;
 la interfaz solo oculta botones y no cuenta.
 
-- Cargos: **A** administrador · **M** monitor (`scouter`) · **T** tutor · **Ts** tesorería (cargo adicional, se suma
-  al básico). E-42: **comité** (`comite`) es un cargo básico con los mismos permisos que el tutor (desde E-54, más `informes.exportar`): donde pone T vale
+- Cargos: **A** administrador · **M** monitor (`scouter`) · **T** tutor · **Ts** comisión Tesorería (E-29: cualquiera
+  de sus cinco cargos adicionales, «Dinero en el banco», «Cuotas», «Dinero en efectivo», «Subvenciones» y
+  «Merchandising»; se suma al básico; antes era el cargo `tesoreria`, que ya no existe). E-42: **comité** (`comite`) es un cargo básico con los mismos permisos que el tutor (desde E-54, más `informes.exportar`): donde pone T vale
   también para comité. A diferencia del tutor, comité puede sumar cargos adicionales. «Sesión» = cualquier usuario con la sesión iniciada.
 - Los permisos de cada cargo salen de `server/data/semillas/roles-permisos.sql` (y `schema.sql`). Se pueden cambiar
   desde Configuración → «Cargos y permisos», salvo los del administrador.
+- E-29: los permisos de un usuario son los de sus cargos activos más los de las comisiones activas de esos cargos
+  (`comisiones_permisos`). Hoy solo da permisos la comisión Tesorería; Secretaría, Animación pedagógica e Intendencia,
+  ninguno. Ningún cargo de comisión tiene permisos propios.
 - «Reglas» son las condiciones que no son permisos: «solo sus educandos», plazos, estados…
 - Puntos de entrada: `superapi.php?ruta=` (abreviado `super`), `documentos.php`, `archivo.php`, `facturas.php`,
   `galeria.php`, `album.php` (E-41), `inventario.php`, `copias.php`, `servicios/salida.php` e `instalar.php`.
@@ -16,7 +20,7 @@ la interfaz solo oculta botones y no cuenta.
 
 ## 0. Permisos por cargo (hoy)
 
-| Permiso | A | M | T | Ts |
+| Permiso | A | M | T | Ts (comisión) |
 |---|:-:|:-:|:-:|:-:|
 | `usuarios.ver` | ✓ | ✓ | | |
 | `usuarios.gestionar` | ✓ | | | |
@@ -56,7 +60,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver la lista de posibles responsables | `super` `tabla`, `columnas` | `usuarios.ver` | M | E-32: solo los usuarios con `eventos.gestionar` o `facturas.subir_propias` (no las familias), y sin DNI, domicilio, email ni teléfono. Sirve para elegir el responsable de un evento. |
 | Ver la opción «Usuarios» del menú | `super` `entidades` | `usuarios.gestionar` | A | El monitor recibe la lista, pero no tiene la opción en el menú. |
 | Ver los educandos vinculados de cada usuario | `super` `tabla` (fila «▸ Datos»), `educandos_usuario` | `usuarios.gestionar` | A | Incluye los dados de baja, marcados. |
-| Crear y editar (incluidos cargos y educandos vinculados) | `super` `crear`, `editar` | `usuarios.gestionar` | A | Exactamente un cargo básico; un tutor sin cargos adicionales (E-42, 400: para eso está comité); contraseña obligatoria al crear y con la longitud mínima; DNI y código postal válidos y DNI no repetido; se rechaza si nadie quedaría con `roles.gestionar`. |
+| Crear y editar (incluidos cargos y educandos vinculados) | `super` `crear`, `editar` | `usuarios.gestionar` | A | Exactamente un cargo básico; un tutor sin cargos adicionales (E-42, 400: para eso está comité); E-29: tampoco un cargo de una comisión; contraseña obligatoria al crear y con la longitud mínima; DNI y código postal válidos y DNI no repetido; se rechaza si nadie quedaría con `roles.gestionar`. |
 | Borrar | `super` `borrar` | `usuarios.gestionar` | A | Se rechaza si nadie quedaría con `roles.gestionar`. E-32: sus facturas se conservan, en su estado, con su nombre («Juan Pérez (usuario borrado)»). |
 
 ## 2. Cargos y permisos
@@ -64,7 +68,10 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Acción | Dónde | Permiso | Cargos | Reglas |
 |---|---|---|---|---|
 | Ver cargos y permisos | `super` `roles` GET | `roles.gestionar` o `usuarios.gestionar` | A | — |
-| Crear o editar un cargo y sus permisos | `super` `roles` POST | `roles.gestionar` | A | Los cargos nuevos son siempre adicionales; el administrador no se edita; los básicos no se desactivan; nadie se puede quedar sin `roles.gestionar`. |
+| Crear o editar un cargo y sus permisos | `super` `roles` POST | `roles.gestionar` | A | Los cargos nuevos son siempre adicionales; el administrador no se edita; los básicos no se desactivan; nadie se puede quedar sin `roles.gestionar`. E-29: un cargo adicional puede tener una comisión (que tiene que existir); un básico, no (400). |
+| Ver las comisiones y sus permisos (E-29) | `super` `roles` GET | `roles.gestionar` o `usuarios.gestionar` | A | Llegan con los cargos. |
+| Crear, renombrar, ordenar, activar o desactivar una comisión y fijar sus permisos (E-29) | `super` `comisiones` POST | `roles.gestionar` | A | Una comisión desactivada no da permisos, pero sus cargos siguen. Nadie se puede quedar sin `roles.gestionar` (400), tampoco al cambiar un cargo de comisión. |
+| Borrar una comisión | — | No hay ruta | — | Solo se desactiva. |
 | Borrar un cargo | — | No hay ruta | — | Solo se desactiva. (Ver observación 1.) |
 
 ## 3. Educandos activos
@@ -180,7 +187,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Guardar la configuración y el logo | `super` `configuracion` POST | `configuracion.gestionar` | A | — |
 | Ver los catálogos activos | `super` `catalogos` GET | Sesión | Todos | Los inactivos, ver §5. |
 | Guardar los catálogos | `super` `catalogos` POST | `configuracion.gestionar` | A | — |
-| Leer, crear, editar y borrar cualquier tabla que no esté en `PERMISOS_TABLAS` | `super` `tabla`, `crear`, `editar`, `borrar` | `configuracion.gestionar` | A | Tablas: `roles`, `permisos`, `roles_permisos`, `usuarios_roles`, `secciones`, `tipos_evento`, `categorias_factura`, `eventos_secciones`, `documentos_base`, `documentos_educando`, `educandos_permisos`, `ausencias_evento`, `galeria_fotos` y `galeria_carpetas`. No salen en el menú, pero la API las acepta (observación 1). |
+| Leer, crear, editar y borrar cualquier tabla que no esté en `PERMISOS_TABLAS` | `super` `tabla`, `crear`, `editar`, `borrar` | `configuracion.gestionar` | A | Tablas: `roles`, `permisos`, `roles_permisos`, `usuarios_roles`, `comisiones`, `comisiones_permisos` (E-29), `secciones`, `tipos_evento`, `categorias_factura`, `eventos_secciones`, `documentos_base`, `documentos_educando`, `educandos_permisos`, `ausencias_evento`, `galeria_fotos` y `galeria_carpetas`. No salen en el menú, pero la API las acepta (observación 1). |
 | Reinstalar (instalación con usuarios) | `instalar` | `configuracion.gestionar` | A | Y el token `INGERIAR_TOKEN_INSTALACION` si está definido. Sin usuarios, el instalador no pide sesión. |
 
 ## 13. Copias de seguridad y exportación

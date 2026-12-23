@@ -122,22 +122,22 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | RON-06 | Con la ronda vencida se borran sus facturas (aunque estén pendientes) y sus imágenes, y no las de otras rondas | RF-04, RF-05 | Superada | 2026-12-09 |
 
 | ROL-01 | Un monitor solo ve sus facturas | RF-05, RNF-03 | Superada | 2026-11-17 |
-| ROL-02 | Un monitor con tesorería ve todas las facturas | RF-01, RF-05 | Superada | 2026-11-17 |
+| ROL-02 | Un monitor con tesorería (E-29: con «Cuotas», de la comisión) ve todas las facturas | RF-01, RF-05 | Superada | 2026-11-17 |
 | ROL-03 | Un monitor no puede editar la factura de otro → 403 | RF-05, RNF-03 | Superada | 2026-11-17 |
 | ROL-04 | Un monitor edita su factura pendiente pero no cambia estados (403) | RF-05, RNF-03 | Superada | 2026-11-17 |
 | ROL-05 | Tesorería cambia el estado de una factura ajena y queda registrado quién | RF-05 | Superada | 2026-11-17 |
 | ROL-06 | La factura nueva de un monitor es suya y queda pendiente | RF-05 | Superada | 2026-11-17 |
-| ROL-07 | Unión de permisos: comité con tesorería (E-42; antes, tutor) ve todas las facturas pero no sube fotos | RF-01 | Superada | 2026-11-17 |
+| ROL-07 | Unión de permisos: comité con tesorería (E-42; antes, tutor; E-29: con «Merchandising») ve todas las facturas pero no sube fotos | RF-01 | Superada | 2026-11-17 |
 | ROL-08 | Un usuario no puede tener dos cargos básicos → 400 | RF-01 | Superada | 2026-11-17 |
 | ROL-09 | Un usuario sin cargo básico → 400 | RF-01 | Superada | 2026-11-17 |
 | ROL-10 | Alta con cargo básico y adicional guarda los dos | RF-01 | Superada | 2026-11-17 |
 | COM-01 | Un tutor con un cargo adicional → 400, al crearlo y al editarlo (E-42) | RF-01, RNF-03 | Superada | 2026-12-22 |
-| COM-02 | Alta de un usuario de comité con tesorería guarda los dos cargos | RF-01 | Superada | 2026-12-22 |
+| COM-02 | Alta de un usuario de comité con un cargo adicional (E-29: «Merchandising») guarda los dos cargos | RF-01 | Superada | 2026-12-22 |
 | COM-03 | Comité sin cargos adicionales tiene los permisos de un tutor más el de exportar (E-54), y no ve las facturas | RF-01, RNF-03 | Superada | 2026-12-22 |
 | COM-04 | La migración pasa a comité a los tutores con cargo adicional, y se puede repetir | RF-01 | Superada | 2026-12-22 |
-| COM-05 | Datos vencidos: se ofrece borrar al comité sin cargos adicionales, no al que lleva tesorería | RNF-03 | Superada | 2026-12-22 |
+| COM-05 | Datos vencidos: se ofrece borrar al comité sin cargos adicionales, no al que lleva uno (E-29: «Merchandising») | RNF-03 | Superada | 2026-12-22 |
 | EXP-01 | Tienen el permiso de exportar el administrador, el monitor y comité; el tutor no (E-54) | RF-07, RF-01 | Superada | 2026-12-22 |
-| EXP-02 | La migración del permiso de exportar se puede repetir y no se lo da al tutor ni a tesorería (E-54) | RF-07 | Superada | 2026-12-22 |
+| EXP-02 | La migración del permiso de exportar se puede repetir y no se lo da al tutor ni a los cargos adicionales (E-54) | RF-07 | Superada | 2026-12-22 |
 | ROL-11 | Un monitor no puede ver ni editar los cargos → 403 | RF-01, RNF-03 | Superada | 2026-11-17 |
 | ROL-12 | Los permisos del administrador no se pueden cambiar → 400 | RNF-03 | Superada | 2026-11-17 |
 | ROL-13 | Un cargo básico no se puede desactivar → 400 | RNF-03 | Superada | 2026-11-17 |
@@ -147,13 +147,24 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ROL-17 | Un monitor da de alta y edita educandos | RF-02 | Superada | 2026-11-17 |
 | ROL-18 | Nadie borra un educando de baja por la API: tutor 403; monitor y administrador 400 (E-38) | RF-02, RNF-03 | Superada | 2026-12-21 |
 | ROL-19 | Un monitor no edita la tabla de asistencias → 403 | RF-03, RNF-03 | Superada | 2026-11-17 |
-| ROL-20 | La cabecera recibe los nombres de los cargos | RF-01 | Superada | 2026-11-17 |
+| ROL-20 | La cabecera recibe los nombres de los cargos (E-29: y sus comisiones, «Monitor · Tesorería») | RF-01 | Superada | 2026-11-17 |
+| CMS-01 | Un monitor con solo «Cuotas» ve, edita y cambia de estado todas las facturas, con su aviso y su bloque del dashboard (E-29) | RF-01, RF-05 | Superada | 2026-12-23 |
+| CMS-02 | Un comité con «Merchandising» edita la factura de otro, pero no crea una a su nombre (400) | RF-05 | Superada | 2026-12-23 |
+| CMS-03 | Un cargo de Secretaría, Animación pedagógica o Intendencia no cambia lo que ve un monitor | RF-01, RNF-03 | Superada | 2026-12-23 |
+| CMS-04 | Un tutor con un cargo de cualquier comisión → 400 | RF-01, RNF-03 | Superada | 2026-12-23 |
+| CMS-05 | Quitar el cargo de la comisión quita el acceso a las facturas en la siguiente petición | RF-01, RNF-03 | Superada | 2026-12-23 |
+| CMS-06 | Desactivar la comisión Tesorería quita el acceso y la comisión de la cabecera; activarla lo devuelve | RF-01, RNF-03 | Superada | 2026-12-23 |
+| CMS-07 | Si solo una comisión da `roles.gestionar`: no se puede desactivar, quitarle el permiso ni sacar el cargo de ella (400) | RNF-03 | Superada | 2026-12-23 |
+| CMS-08 | Un cargo básico no puede tener comisión y la comisión tiene que existir (400) | RF-01 | Superada | 2026-12-23 |
+| CMS-09 | `usuario_actual` trae la comisión de cada cargo | RF-01 | Superada | 2026-12-23 |
+| CMS-10 | Un cargo de una comisión puede tener además permisos propios | RF-01 | Superada | 2026-12-23 |
+| CMS-11 | La migración: quien tenía «tesoreria» conserva el acceso y el cargo desaparece; repetirla no devuelve lo quitado; la factura conserva quién y cuándo cambió su estado | RF-01, RNF-05 | Superada | 2026-12-23 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
 | FAC-03 | Datos incompletos → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-04 | El monitor solo lista las suyas y no puede cambiar estados | RF-05, RNF-03 | Superada | 2026-11-17 |
-| FAC-05 | El monitor ve la imagen de su factura; sin sesión 401; tesorería la ve | RF-05, RNF-03 | Superada | 2026-11-17 |
+| FAC-05 | El monitor ve la imagen de su factura; sin sesión 401; tesorería (E-29: «Cuotas») la ve | RF-05, RNF-03 | Superada | 2026-11-17 |
 | FAC-06 | Otro monitor no ve la imagen de una factura ajena → 403 | RNF-03 | Superada | 2026-11-17 |
 | FAC-07 | El monitor no edita su factura cuando ya está revisada → 403 | RF-05 | Superada | 2026-11-17 |
 | FAC-08 | Una factura pagada no la edita ni la borra nadie, ni el administrador (409) | RF-05 | Superada | 2026-11-17 |
@@ -346,6 +357,19 @@ y del administrador, Configuración y acceso), en claro y en oscuro.
   diferencias, así que la comparación es estable.
 - Al cambiar `--espacio-2` y `--letra-m` solo durante la prueba, cambiaron las 38 vistas de escritorio y las 28 del móvil.
 
+Resultado: 313 de 313 superadas el 2026-12-23 con CMS-01 a CMS-11 (comisiones, E-29 parte 1), contra una base de
+pruebas recién creada con `schema.sql` y `demo.sql` y la migración `2026-12-comisiones.sql` aplicada dos veces encima con
+el cliente `mysql`. Las pruebas que usaban el cargo `tesoreria` pasan a «Cuotas» (monitor) y «Merchandising» (comité) y
+siguen comprobando lo mismo; COM-04 crea al tutor con «Cuotas». La migración se probó además sobre el esquema y la demo de
+`main` con el cliente `mysql`, dos veces: el usuario 2 conserva el acceso con los cinco cargos de tesorería y el cargo
+antiguo desaparece. Instalador: 9 de 9. Credenciales: 8 de 8. En Chromium sin interfaz (protocolo de depuración), a
+1280 px y a 360 px, en claro y en oscuro: «Cargos y permisos» en sus tres partes sin desbordes (en el móvil, el código y
+el nombre en su propia línea); con el teclado, Intro en «Bajar» mueve la comisión y el foco se queda en la flecha;
+«Mostrar la columna de un cargo» añade la de Actas y lleva el foco a su primera casilla; Guardar deja el orden nuevo de
+las comisiones, el permiso propio de Actas y Correos sin comisión. El formulario de usuario agrupa los cargos por
+comisión (y «Otros cargos») y con «Tutor» desactiva todos. La cabecera del usuario 2 dice «Monitor · Tesorería», en el
+escritorio y en el móvil, y la tabla de usuarios, «Monitor · Cuotas».
+
 Resultado: 302 de 302 superadas el 2026-12-22 con EXP-01 y EXP-02 (permiso de exportar, E-54; COM-03 y COM-04 cambian
 porque comité tiene un permiso más que el tutor), a la primera, contra una base de pruebas recién creada con
 `schema.sql` y `demo.sql`. En Chromium a 1280 px: el tutor no tiene controles de exportar en el dashboard, el
@@ -491,8 +515,12 @@ de cada archivo de storage/ entre el origen y la restauración).
 | INI-06 | El primer administrador entra con su cargo y sus permisos | RF-01 | Superada | 2026-11-17 |
 | INI-07 | Con la aplicación en uso, el instalador responde 403 sin sesión (desde E-30, tampoco dice qué dependencias faltan) | RNF-03 | Superada | 2026-11-17 |
 | INI-08 | El estado dice qué dependencias del servidor faltan, con su paquete (E-30) | RNF-05 | Superada | 2026-12-22 |
+| INI-09 | Migrar a las comisiones desde el esquema anterior deja la misma estructura y datos que instalar de cero (E-29) | RNF-05 | Superada | 2026-12-23 |
 
-Resultado: 8 de 8 superadas el 2026-12-22 con INI-08 (E-30). Comprobado además a mano con `php -n -S` (PHP sin
+Resultado: 9 de 9 superadas el 2026-12-23 con INI-09 (E-29; INI-05 compara también `comisiones` y
+`comisiones_permisos`).
+
+Resultado anterior: 8 de 8 superadas el 2026-12-22 con INI-08 (E-30). Comprobado además a mano con `php -n -S` (PHP sin
 extensiones): el estado lista `pdo_mysql`, `fileinfo`, `iconv`, `ctype`, `phar` y `zip`, no deja instalar, y la acción
 `instalar` responde 500 con el aviso de dependencias.
 
@@ -722,4 +750,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-175 | Tutor | Recorrer el dashboard y el calendario en el escritorio y en el móvil | No hay selector de formato ni botón «Exportar» en ninguna pantalla | RF-07 | Pendiente | |
 | MAN-176 | Administrador | En Configuración → «Cargos y permisos», dar `informes.exportar` al tutor y volver a entrar como tutor | Aparecen los controles de exportar; al quitarlo desaparecen | RF-07, RF-01 | Pendiente | |
 | MAN-177 | Tutor con pendientes | Dashboard en el escritorio, en claro y en oscuro, y a menos de 760 px | Una fila por evento con el día, el plazo (en rojo si cierra en menos de dos días) y un botón por educando con el color de su sección; pulsarlo abre la asistencia del evento | RNF-06 | Pendiente | |
+| MAN-178 | Administrador | Configuración → «Cargos y permisos»: desactivar la comisión Tesorería y guardar; entrar como un monitor con «Cuotas» | No ve las facturas de los demás ni el bloque de tesorería; la cabecera dice «Monitor · Cuotas». Al activarla vuelve todo | RF-01, RF-05 | Pendiente | |
+| MAN-179 | Administrador | Editar un usuario y marcar «Tutor»; luego «Monitor» y un cargo de Secretaría | Con «Tutor» se desactivan los cargos de todas las comisiones; con «Monitor» se guarda y no cambia lo que ve | RF-01 | Pendiente | |
+| MAN-180 | Administrador | «Cargos y permisos» en el móvil: ordenar las comisiones con las flechas, mostrar la columna de un cargo y guardar | Las filas no se salen de la pantalla, la tabla se desplaza en horizontal y el orden se guarda | RNF-06 | Pendiente | |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

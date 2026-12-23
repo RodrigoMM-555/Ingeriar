@@ -228,6 +228,98 @@
             "foraneas": []
         },
         {
+            "nombre": "comisiones",
+            "columnas": [
+                {
+                    "nombre": "codigo",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 50
+                },
+                {
+                    "nombre": "nombre",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 100
+                },
+                {
+                    "nombre": "activo",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": true
+                },
+                {
+                    "nombre": "orden",
+                    "tipo": "SMALLINT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": "0"
+                }
+            ],
+            "clave_primaria": [
+                "codigo"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": []
+        },
+        {
+            "nombre": "comisiones_permisos",
+            "columnas": [
+                {
+                    "nombre": "codigo_comision",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 50
+                },
+                {
+                    "nombre": "codigo_permiso",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 60
+                }
+            ],
+            "clave_primaria": [
+                "codigo_comision",
+                "codigo_permiso"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "codigo_comision",
+                    "tabla": "comisiones",
+                    "referencia": "codigo",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "codigo_permiso",
+                    "tabla": "permisos",
+                    "referencia": "codigo",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
             "nombre": "documentos_base",
             "columnas": [
                 {
@@ -1642,6 +1734,15 @@
                     "auto": false,
                     "sin_signo": true,
                     "defecto": "0"
+                },
+                {
+                    "nombre": "comision",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 50
                 }
             ],
             "clave_primaria": [
@@ -1649,7 +1750,16 @@
             ],
             "unicos": [],
             "indices": [],
-            "foraneas": []
+            "foraneas": [
+                {
+                    "columna": "comision",
+                    "tabla": "comisiones",
+                    "referencia": "codigo",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
         },
         {
             "nombre": "roles_permisos",
