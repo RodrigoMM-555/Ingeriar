@@ -943,13 +943,11 @@ switch ($ruta) {
 
     case 'configuracion_logo':
     case 'configuracion':
-        $rutaConfiguracion = __DIR__ . '/../data/config.php';
+        // E-55: lo guardado está en storage/configuracion/config.json y los valores de fábrica en
+        // server/data/config.php (server/data/configuracion.php).
         if ($_SERVER['REQUEST_METHOD'] === 'GET'
             && $ruta === 'configuracion_logo') {
-            $configuracion = json_decode(
-                file_get_contents($rutaConfiguracion),
-                true
-            );
+            $configuracion = leerConfiguracion();
             $archivo = $configuracion['logo_archivo'] ?? '';
             $rutaLogo = __DIR__ . '/../../storage/configuracion/' . basename($archivo);
             if (!$archivo || !is_file($rutaLogo)) {
@@ -961,7 +959,7 @@ switch ($ruta) {
             exit;
         }
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            $configuracion = json_decode(file_get_contents($rutaConfiguracion), true);
+            $configuracion = leerConfiguracion();
             if (is_array($configuracion)
                 && !isset($configuracion['nombres_tipos_evento'])) {
                 $configuracion['nombres_tipos_evento'] = [
@@ -1036,8 +1034,8 @@ switch ($ruta) {
             if (!is_array($recibida)) {
                 responder(['error' => texto('errores.configuracion.no_valida')]);
             }
-            $actual = json_decode(file_get_contents($rutaConfiguracion), true);
-            $configuracion = is_array($actual) ? $actual : [];
+            $actual = leerConfiguracion();
+            $configuracion = $actual;
             $camposTexto = [
                 'nombre_grupo', 'color', 'color_secundario', 'cif',
                 'direccion', 'municipio', 'provincia', 'telefono', 'correo',
@@ -1188,10 +1186,14 @@ switch ($ruta) {
                 }
                 $configuracion['logo_archivo'] = $nombre;
             }
-            if (file_put_contents(
-                $rutaConfiguracion,
-                json_encode($configuracion, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
-            ) === false) {
+            // E-55: solo se guardan las claves que han cambiado, sobre lo guardado en ese momento:
+            // si otra persona guarda otro apartado a la vez, no se pierde lo suyo.
+            $cambios = array_filter(
+                $configuracion,
+                fn($valor, $clave) => !array_key_exists($clave, $actual) || $actual[$clave] !== $valor,
+                ARRAY_FILTER_USE_BOTH
+            );
+            if (!guardarConfiguracion($cambios)) {
                 responder(['error' => texto('errores.configuracion.no_guardada')]);
             }
             responder(['ok' => true]);
@@ -1202,11 +1204,7 @@ switch ($ruta) {
         // E-06: educandos dados de baja cuyo plazo de conservación ha vencido.
         // GET lista lo que se borraría; POST lo borra (archivos y registro).
         exigirPermiso('conservacion.gestionar');
-        $configuracion = json_decode(
-            (string) file_get_contents(__DIR__ . '/../data/config.php'),
-            true
-        );
-        $plazo = max(1, (int) ($configuracion['plazo_conservacion_anos'] ?? 5));
+        $plazo = max(1, (int) (leerConfiguracion()['plazo_conservacion_anos'] ?? 5));
         $limite = (new DateTimeImmutable('today'))->modify("-{$plazo} years")->format('Y-m-d');
         $vencidos = [];
         foreach (Educando::vencidos($db, $limite) as $educando) {
@@ -1344,11 +1342,7 @@ switch ($ruta) {
         // estado, y sus imágenes de storage/facturas/<ronda>/ (decisión del usuario).
         // GET lista lo que se borraría; POST lo borra.
         exigirPermiso('conservacion.gestionar');
-        $configuracion = json_decode(
-            (string) file_get_contents(__DIR__ . '/../data/config.php'),
-            true
-        );
-        $plazo = max(1, (int) ($configuracion['plazo_conservacion_anos'] ?? 5));
+        $plazo = max(1, (int) (leerConfiguracion()['plazo_conservacion_anos'] ?? 5));
         $baseDocumentos = __DIR__ . '/../../storage/documentos';
         $baseFacturas = baseAlmacen('facturas');
         $hoy = new DateTimeImmutable('today');

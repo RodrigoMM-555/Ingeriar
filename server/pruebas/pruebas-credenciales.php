@@ -16,7 +16,9 @@ if (PHP_SAPI !== 'cli') {
 
 $raiz = realpath(__DIR__ . '/../..');
 $copia = sys_get_temp_dir() . '/ingeriar-credenciales-' . bin2hex(random_bytes(4));
+// E-55: idioma.php carga la configuración del grupo (configuracion.php y los valores de fábrica).
 foreach (['server/data/variables.php', 'server/data/database.php', 'server/idioma/idioma.php',
+        'server/data/configuracion.php', 'server/data/config.php',
         'server/data/credenciales.ejemplo.php', 'public/idiomas/es.json'] as $fichero) {
     if (!is_dir(dirname("{$copia}/{$fichero}"))) {
         mkdir(dirname("{$copia}/{$fichero}"), 0700, true);

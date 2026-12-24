@@ -15,6 +15,65 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-24 · E-55 · La configuración del grupo, fuera del código
+- Rama / commit: `feat/E-55-configuracion-persistente`, sin fusionar.
+- Qué se ha hecho: lo que se guarda en Configuración va a `storage/configuracion/config.json`, fuera del código y del
+  repositorio, y entra en las copias de seguridad. `server/data/config.php` queda como valores de fábrica: la
+  aplicación no lo escribe ni necesita permiso sobre él. Lectura y guardado están en un solo sitio, y un script pasa la
+  configuración de una instalación anterior a `storage/`.
+- Archivos creados o modificados:
+  - Creados: `server/data/configuracion.php`, `server/herramientas/migrar-configuracion.php`.
+  - Servidor (usan `leerConfiguracion()`): `server/api/superapi.php` (logo, lectura, guardado y los dos plazos de
+    conservación), `server/api/comun.php`, `server/api/pwa.php`, `server/api/privacidad.php`,
+    `server/idioma/idioma.php`, `server/auth/contrasenas.php`, `server/auth/permisos.php`, `server/auth/album.php`,
+    `server/dominio/CircularEvento.php`; comentario de `server/api/album.php`.
+  - Dependencias: `server/instalacion/Dependencias.php` (sin `server/data/config.php` en `ESCRITURA`).
+  - Pruebas: `server/pruebas/pruebas.php` (CFG-01 a CFG-07; las copias de la configuración pasan a `config.json`),
+    `server/pruebas/pruebas-copias.php` (CPS-09), `server/pruebas/pruebas-credenciales.php` (ficheros de la carpeta
+    temporal).
+  - Documentación: `docs/DEPENDENCIAS.md` (§2.6 y §4.1), `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - `leerConfiguracion()` devuelve lo guardado más, para cada clave que falte, el valor de fábrica. Se lee cada vez (es
+    un fichero pequeño): guardarla en memoria hacía que un proceso largo, como el cron o las pruebas, no viera lo
+    guardado después.
+  - `guardarConfiguracion()` escribe solo las claves que cambian, sobre lo guardado en ese momento, con bloqueo
+    exclusivo (`flock`), fichero temporal y `rename`. Así dos administradores que guardan apartados distintos a la vez
+    no se pisan (antes se reescribía el archivo entero con lo leído al empezar), y un valor de fábrica nuevo llega a quien
+    nunca lo cambió.
+  - Leer no bloquea: como el guardado renombra, se lee siempre un fichero entero, el viejo o el nuevo.
+  - No se reutiliza la clase `AlmacenJson` aunque la técnica es la misma: sus errores llaman a `texto()`, que lee el
+    idioma del grupo de la configuración, y con el bloqueo puesto el proceso se esperaba a sí mismo (lo encontró
+    CFG-05). En `configuracion.php` nada llama a `texto()`; quien guarda responde con su propio mensaje.
+  - Si `config.json` está dañado, se usan los valores de fábrica para que la aplicación y el acceso funcionen, y
+    guardar falla sin sobrescribirlo, para no perder lo que haya.
+  - La migración es un script que se puede repetir: si ya hay algo guardado en `storage/` no lo toca (salvo con
+    `--sobrescribir`). Copia el `config.php` antiguo entero, porque en una instalación anterior el archivo modificado y el
+    de fábrica están en la misma ruta y no se pueden comparar.
+  - `pruebas-copias.php` escribe en `storage/` por primera vez: si no hay `config.json`, crea uno de prueba para CPS-09 y
+    lo borra al terminar.
+- Requisitos que cubre (RF/RNF): RNF-03, RNF-04, RNF-05.
+- Cómo probarlo (pasos):
+  1. Guardar cualquier apartado de Configuración y el logo: `git status` sigue limpio y aparece
+     `storage/configuracion/config.json`.
+  2. Sustituir todo el código por un clon nuevo, conservando `storage/` y la base: la configuración y el logo siguen.
+  3. Hacer una copia con `copia.php` y restaurarla en una base y una carpeta vacías: `storage/configuracion/config.json`
+     está restaurado.
+  4. Borrar `config.json`: la aplicación, el acceso y el instalador funcionan con los valores de fábrica.
+  5. Instalación anterior: `docs/DEPENDENCIAS.md` §4.1.
+  6. Pruebas automáticas: `pruebas.php` (324 de 324), `pruebas-copias.php` (9 de 9), `pruebas-instalador.php` (9 de 9) y
+     `pruebas-credenciales.php` (8 de 8).
+- Impacto en la memoria (apartados que habría que revisar):
+  - arquitectura y estructura de carpetas (`server/data/configuracion.php`, `config.json` en `storage/`);
+  - Configuración (dónde se guarda);
+  - copias de seguridad (ahora incluyen la configuración);
+  - despliegue y dependencias (permisos, actualización de una instalación anterior, preparación para Docker);
+  - plan de pruebas.
+- Pendiente o problemas:
+  - La instalación local (`/var/www/html/Ingeriar`) tiene su configuración en `server/data/config.php`: hay que lanzar
+    `migrar-configuracion.php` allí antes de copiar este código.
+  - Si se fusiona antes que `feat/E-29-mbstring` (sin fusionar), al fusionar la otra rama habrá que juntar los recuentos
+    de pruebas de `PLAN-PRUEBAS.md` y `noteas.md`.
+
 ## 2026-12-24 · E-29 · Menú agrupado por comisión (parte 2)
 - Rama / commit: `feat/E-29-comisiones-menu`, fusionada en `main` el 2026-12-24.
 - Qué se ha hecho: las entradas del menú lateral se pueden asignar a una comisión. Las que tienen comisión salen al

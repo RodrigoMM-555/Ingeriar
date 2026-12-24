@@ -61,6 +61,13 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | PAN-01 | La configuración trae colores de la pañoleta (dos por defecto si no hay) | RF-07 | Superada | 2026-12-09 |
 | PAN-02 | El administrador guarda tres colores y se devuelven en minúsculas | RF-07 | Superada | 2026-12-09 |
 | PAN-03 | Lista vacía, más de 8 colores o un color mal escrito → 400 (y no se guarda) | RF-07, RNF-03 | Superada | 2026-12-09 |
+| CFG-01 | Guardar en Configuración no cambia `server/data/config.php` y lo guardado va a `storage/configuracion/config.json` (E-55) | RNF-03, RNF-05 | Superada | 2026-12-24 |
+| CFG-02 | Sin nada guardado: la configuración trae los valores de fábrica, se puede entrar y el manifiesto de la PWA responde | RNF-05 | Superada | 2026-12-24 |
+| CFG-03 | A lo guardado le falta una clave: se toma de los valores de fábrica | RNF-05 | Superada | 2026-12-24 |
+| CFG-04 | Guardar un apartado solo escribe lo que cambia: lo demás sigue saliendo de fábrica y lo que guardó otro se conserva | RF-07, RNF-04 | Superada | 2026-12-24 |
+| CFG-05 | Si lo guardado está dañado: se usan los valores de fábrica y guardar no lo sobrescribe (y la petición no se queda esperando) | RNF-04 | Superada | 2026-12-24 |
+| CFG-06 | Migración: `migrar-configuracion.php` copia el `config.php` antiguo a `storage/`; repetida no cambia nada; con `--sobrescribir` sí; sin origen, error | RNF-04, RNF-05 | Superada | 2026-12-24 |
+| CFG-07 | El instalador y la comprobación del servidor ya no piden escribir en `server/data/config.php` | RNF-05 | Superada | 2026-12-24 |
 | SAL-01 | Copia de seguridad sin sesión → 401 | RNF-03, RNF-04 | Superada | 2026-11-16 |
 | SAL-02 | Copia de seguridad como scouter → 403 | RNF-03, RNF-04 | Superada | 2026-11-16 |
 | SAL-03 | El administrador descarga la copia sin contraseñas | RNF-04 | Superada | 2026-11-16 |
@@ -361,6 +368,23 @@ y del administrador, Configuración y acceso), en claro y en oscuro.
   diferencias, así que la comparación es estable.
 - Al cambiar `--espacio-2` y `--letra-m` solo durante la prueba, cambiaron las 38 vistas de escritorio y las 28 del móvil.
 
+Resultado: 324 de 324 superadas el 2026-12-24 con CFG-01 a CFG-07 (configuración del grupo fuera del código, E-55),
+contra una base de pruebas recién creada con `schema.sql` y `demo.sql`. Las pruebas guardan y restauran
+`storage/configuracion/config.json` (o lo borran si no existía) en lugar de `config.php`. La primera pasada dio 322:
+- IDI-08 falló porque la configuración se guardaba en memoria toda la ejecución, y un proceso largo (las pruebas, el
+  cron) no veía lo guardado después; ahora se lee cada vez;
+- CFG-05 se quedó esperando: con el fichero dañado, el error de `AlmacenJson` llamaba a `texto()`, que lee el idioma
+  del grupo y esperaba el bloqueo que tenía el propio proceso. Ahora `configuracion.php` no usa `AlmacenJson` ni
+  `texto()`, y leer no bloquea (el guardado renombra, así que se lee el fichero entero, viejo o nuevo).
+
+Instalador: 9 de 9, sin configuración guardada. Copias: 9 de 9 (con CPS-09). Credenciales: 8 de 8. Aceptación a mano,
+en una copia de la rama en el scratchpad con la base de pruebas: guardar nombre, color, CIF y logo deja `git status`
+limpio; sustituir todo el código por un clon nuevo, conservando solo `storage/` y la base, mantiene la configuración y el
+logo (idéntico byte a byte) y el manifiesto de la PWA lleva el nombre guardado. Actualización desde `main`: con el código
+de `main` se guarda la configuración (se escribe `config.php`); se copia el código nuevo sin `config.php`, se lanza
+`migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
+lo guardado.
+
 Resultado: 317 de 317 superadas el 2026-12-24 con CMN-01 a CMN-04 (menú agrupado por comisión, E-29 parte 2), contra una
 base de pruebas recién creada con `schema.sql` y `demo.sql`. La primera pasada dio 316: CMN-01 contaba cuatro comisiones y
 las pruebas CMS crean una más; se cambió para comprobar que están las cuatro de la semilla. En Chromium sin interfaz, a
@@ -510,6 +534,9 @@ Resultado anterior: 69 de 69 superadas el 2026-11-17 en tres bases: con el esque
 | CPS-06 | Con una clave incorrecta no se restaura nada | RNF-03 | Superada | 2026-11-17 |
 | CPS-07 | Restaurar la copia cifrada en una base vacía reproduce datos y archivos | RNF-04 | Superada | 2026-11-17 |
 | CPS-08 | No se restaura sobre una base con datos sin --sobrescribir | RNF-04 | Superada | 2026-11-17 |
+| CPS-09 | La copia restaurada trae la configuración del grupo (`storage/configuracion/config.json`, E-55). Si no hay, la prueba crea una y la borra al terminar | RNF-04 | Superada | 2026-12-24 |
+
+Resultado: 9 de 9 superadas el 2026-12-24 (con CPS-09, E-55).
 
 Resultado: 8 de 8 superadas el 2026-12-09 (origen: la base de pruebas con `demo.sql`; restauración en otra base vacía).
 
@@ -768,4 +795,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-180 | Administrador | «Cargos y permisos» en el móvil: ordenar las comisiones con las flechas, mostrar la columna de un cargo y guardar | Las filas no se salen de la pantalla, la tabla se desplaza en horizontal y el orden se guarda | RNF-06 | Pendiente | |
 | MAN-181 | Administrador | Configuración → «Menú de navegación»: poner Usuarios en Secretaría y guardar; entrar como un monitor y como un tutor | El administrador ve el bloque «Secretaría» con Usuarios; el monitor sin permiso de usuarios no ve ese bloque; el tutor no ve ningún título | RF-01, RF-07 | Pendiente | |
 | MAN-182 | Monitor | En el móvil, abrir «Más» | Las entradas sin comisión salen primero y después un bloque por comisión con su nombre | RNF-06 | Pendiente | |
+| MAN-183 | Administrador del servidor | En una instalación anterior a E-55, seguir `docs/DEPENDENCIAS.md` §4.1 (guardar el `config.php` antiguo, actualizar, `migrar-configuracion.php`, dejar `config.php` de fábrica) | El nombre, los colores, el logo y los plazos siguen igual; `git status` limpio | RNF-04, RNF-05 | Pendiente | |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

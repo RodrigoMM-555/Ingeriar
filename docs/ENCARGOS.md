@@ -1514,6 +1514,53 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   MAN-175 y MAN-176.
 - Estado: fusionado (rama `feat/E-54-exportar-sin-tutores`, fusionada en `main` el 2026-12-22).
 
+## E-55 · La configuración del grupo, fuera del código
+- Requisitos: RNF-03, RNF-04, RNF-05. Pedido por el usuario el 2026-12-24. Es corto y va antes de poner Ingeriar en
+  marcha con Docker.
+- Motivo: lo que se guarda en Configuración (nombre, colores, logo, plazos, contraseñas) se escribe en
+  `server/data/config.php`, que está dentro del código y versionado en un repositorio público. Tiene tres problemas:
+  - en un contenedor, cada actualización del código volvería a poner los valores de fábrica;
+  - la copia de seguridad (`server/copias/copia.php`) guarda la base de datos y `storage/`, pero **no este archivo**: al
+    restaurar se pierde la configuración;
+  - los datos del grupo (CIF, dirección, teléfono) pueden acabar en un commit por descuido.
+- Qué hay que hacer:
+  - La configuración guardada pasa a `storage/configuracion/config.json`, que ya está en `.gitignore` y entra en las
+    copias.
+  - `server/data/config.php` se queda como valores de fábrica. La aplicación ya no lo modifica ni necesita permiso de
+    escritura sobre él.
+  - Leer y guardar se escribe una sola vez. Hoy leen el archivo por su cuenta `comun.php`, `superapi.php`, `pwa.php`,
+    `privacidad.php`, `idioma.php`, `contrasenas.php`, `permisos.php`, `album.php` y `CircularEvento.php` (buscar por si
+    falta alguno).
+  - Si no existe el archivo guardado, se usan los valores de fábrica. Si le falta una clave, se toma de ellos.
+  - El guardado es atómico: archivo temporal y `rename`, como en `AlmacenJson`.
+  - En una instalación que ya funciona no se pierde nada: documentar cómo pasar su `config.php` modificado a `storage/`
+    antes de actualizar el código, o hacerlo con un script de migración que se pueda repetir.
+  - Actualizar `Dependencias.php` (carpetas con escritura), las pruebas que tocan `config.php` y `docs/DEPENDENCIAS.md`.
+- Aceptación:
+  - Guardar en Configuración no cambia ningún archivo versionado: `git status` queda limpio.
+  - La configuración y el logo siguen ahí después de sustituir todo el código y conservar solo `storage/` y la base de
+    datos.
+  - Una copia hecha con `copia.php` y restaurada en una base y una carpeta vacías recupera también la configuración.
+  - Sin archivo guardado, la aplicación, el login y el instalador funcionan con los valores de fábrica.
+  - Las pruebas que ya hay siguen pasando.
+- Hecho el 2026-12-24 en la rama `feat/E-55-configuracion-persistente`:
+  - `server/data/configuracion.php`: `leerConfiguracion()` (lo guardado y, para lo que falte, los valores de fábrica) y
+    `guardarConfiguracion()` (solo las claves que cambian, sobre lo guardado en ese momento, con `flock`, temporal y
+    `rename`). Las trece lecturas sueltas (en nueve archivos) y el guardado de `superapi.php` la usan.
+  - `server/data/config.php` sale de `Dependencias::ESCRITURA`.
+  - `server/herramientas/migrar-configuracion.php` (repetible; `--desde`, `--storage`, `--sobrescribir`) y los pasos en
+    `docs/DEPENDENCIAS.md` §4.1.
+  - Pruebas CFG-01 a CFG-07 y CPS-09; las que guardaban `config.php` guardan ahora `config.json`.
+- Decisiones (2026-12-24):
+  - Se escriben solo las claves que cambian: así dos administradores que guardan apartados distintos a la vez no se
+    pisan (E-18), y un valor de fábrica nuevo llega a quien no lo había cambiado.
+  - No se reutiliza la clase `AlmacenJson`: sus errores llaman a `texto()`, que lee la configuración, y con el bloqueo
+    puesto el proceso se esperaba a sí mismo. Misma técnica, en `configuracion.php`.
+  - Si lo guardado está dañado se usan los valores de fábrica (la aplicación y el acceso siguen funcionando) y guardar
+    falla sin sobrescribirlo.
+- Estado: hecho, pendiente de revisión y fusión (rama `feat/E-55-configuracion-persistente`). La instalación local
+  necesita lanzar `migrar-configuracion.php` antes de recibir este código.
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el

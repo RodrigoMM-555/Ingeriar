@@ -11,8 +11,8 @@
 //   guardar        POST  {activo, contrasena}: abre o cierra el álbum y, si llega, cambia la
 //                        contraseña. Cerrarlo o cambiarla deja fuera a las visitas que había
 //
-// La contraseña se guarda con password_hash en la base de datos (galeria_album), nunca en
-// config.php, que está en el repositorio. Qué puede hacer una visita: server/auth/album.php.
+// La contraseña se guarda con password_hash en la base de datos (galeria_album), nunca en la
+// configuración del grupo, que es un JSON en storage/ (E-55). Qué puede hacer una visita: server/auth/album.php.
 
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/comun.php';
