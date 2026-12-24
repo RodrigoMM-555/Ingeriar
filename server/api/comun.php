@@ -15,6 +15,16 @@ function responder($datos, int $estado = 200): never
     exit;
 }
 
+// Nombre no vacío, en UTF-8 válido y de $maximo caracteres como mucho (cargos y comisiones,
+// E-29). Cuenta caracteres, no bytes, con iconv y no con mbstring: mbstring es opcional
+// (server/instalacion/Dependencias.php) y sin ella mb_strlen() daba un error 500. iconv_strlen()
+// con bytes que no son UTF-8 devuelve false y da un aviso, por eso se comprueba antes.
+function nombreValido(string $nombre, int $maximo = 100): bool
+{
+    return $nombre !== '' && preg_match('//u', $nombre) === 1
+        && iconv_strlen($nombre, 'UTF-8') <= $maximo;
+}
+
 // Tamaño máximo de un archivo subido, en bytes, según la configuración del grupo.
 function tamanoMaximoArchivos(): int
 {

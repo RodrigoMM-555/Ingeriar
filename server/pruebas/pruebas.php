@@ -1850,6 +1850,19 @@ try {
             && $ve ?: json_encode([$cargos, $existe, $permisos, $otro, $fila, $ve]);
     });
 
+    prueba('CMS-12', 'El nombre de un cargo y el de una comisión se cuentan en caracteres: 100 «ñ» se guardan y 101 → 400', function () use ($admin, $db, $guardarComision) {
+        $cien = str_repeat('ñ', 100);
+        $cargo = fn(string $nombre) => $admin->json('/api/superapi.php?ruta=roles', ['codigo' => 'prueba_nombre_largo',
+            'nombre' => $nombre, 'permisos' => []])['codigo'];
+        $codigos = [$cargo($cien), $cargo($cien . 'ñ'),
+            $guardarComision($admin, 'prueba_nombre_largo', $cien, true, [], 90)['codigo'],
+            $guardarComision($admin, 'prueba_nombre_largo', $cien . 'ñ', true, [], 90)['codigo']];
+        $nombres = [$db->query("SELECT nombre FROM roles WHERE codigo = 'prueba_nombre_largo'")->fetchColumn(),
+            $db->query("SELECT nombre FROM comisiones WHERE codigo = 'prueba_nombre_largo'")->fetchColumn()];
+        return $codigos === [200, 400, 200, 400] && $nombres === [$cien, $cien]
+            ?: json_encode([$codigos, array_map(fn($nombre) => is_string($nombre) ? iconv_strlen($nombre, 'UTF-8') : $nombre, $nombres)]);
+    });
+
     echo "\nMenú agrupado por comisión (E-29, parte 2)\n";
     $rutaConfig = '/api/superapi.php?ruta=configuracion';
     prueba('CMN-01', 'Sin guardar nada: Facturas en Tesorería e Inventario en Intendencia; el editor recibe comisiones y entradas del tutor', function () use ($admin, $rutaConfig) {

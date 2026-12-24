@@ -15,6 +15,38 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-24 · E-29 · Nombres de cargos y comisiones sin mbstring (arreglo)
+- Rama / commit: `feat/E-29-mbstring`, sin fusionar.
+- Qué se ha hecho: `superapi.php` usaba `mb_strlen()` para limitar a 100 caracteres el nombre de un cargo y el de una
+  comisión (rutas `roles` y `comisiones`). `mbstring` es opcional (`Dependencias.php`, `docs/DEPENDENCIAS.md`), así que
+  en un servidor sin `php-mbstring` guardar un cargo o una comisión daba un error 500. Ahora se cuenta con `iconv`.
+- Archivos creados o modificados:
+  - Servidor: `server/api/comun.php` (función `nombreValido()`), `server/api/superapi.php`.
+  - Pruebas: `server/pruebas/pruebas-credenciales.php` (DEP-03), `server/pruebas/pruebas.php` (CMS-12).
+  - Documentación: `noteas.md`, `docs/PLAN-PRUEBAS.md`.
+- Decisiones técnicas y motivo:
+  - `nombreValido(string $nombre, int $maximo = 100)` va en `comun.php`, que ya cargan todas las API. Comprueba que no
+    esté vacío, que sea UTF-8 válido (`preg_match('//u')`, como `esUtf8Valido()` del instalador) y que
+    `iconv_strlen(…, 'UTF-8')` no pase del máximo. La comprobación de UTF-8 va antes porque `iconv_strlen` con bytes no
+    válidos devuelve `false` y da un aviso. Por HTTP no llega un nombre así (el cuerpo es JSON y `json_decode` lo
+    rechaza), pero la función no depende de eso.
+  - DEP-01 sigue igual: comprueba que cada extensión usada esté en la lista. La regla nueva («el código propio no usa
+    `mbstring`») es otra prueba, DEP-03. Mira los tokens de PHP y no el texto, para que un comentario que nombre
+    `mb_strlen()` no cuente. También ejecuta `nombreValido()` en un PHP sin las extensiones del `php.ini` y solo con
+    `iconv`.
+  - `docs/DEPENDENCIAS.md` ya decía que el código propio no necesita `mbstring`: no cambia.
+- Requisitos que cubre (RF/RNF): RF-01, RNF-05.
+- Cómo probarlo (pasos):
+  1. En un servidor sin `php-mbstring`, Configuración → «Cargos y permisos»: crear o renombrar un cargo y una comisión y
+     guardar. Antes daba un error; ahora se guarda.
+  2. Un nombre de 101 caracteres sigue dando el aviso de nombre no válido.
+  3. Pruebas automáticas: `pruebas.php` (318 de 318) y `pruebas-credenciales.php` (9 de 9).
+- Impacto en la memoria (apartados que habría que revisar):
+  - dependencias del servidor (el código propio no usa `mbstring`, y ahora hay una prueba que lo vigila);
+  - plan de pruebas.
+- Pendiente o problemas:
+  - Ninguno.
+
 ## 2026-12-24 · E-29 · Menú agrupado por comisión (parte 2)
 - Rama / commit: `feat/E-29-comisiones-menu`, fusionada en `main` el 2026-12-24.
 - Qué se ha hecho: las entradas del menú lateral se pueden asignar a una comisión. Las que tienen comisión salen al
