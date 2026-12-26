@@ -26,12 +26,11 @@ RUN a2enmod -q remoteip headers \
     && install -d -o www-data -g www-data -m 700 /var/lib/ingeriar-sesiones
 WORKDIR /var/www/ingeriar
 # El código es de root: la aplicación no puede modificarlo. Solo escribe en storage/ y copias/.
-COPY public public
-COPY server server
+COPY --chmod=u=rwX,go=rX public public
+COPY --chmod=u=rwX,go=rX server server
 COPY --from=librerias /librerias/vendor vendor
-COPY docker/arranque.sh docker/tareas.sh /usr/local/bin/
-RUN chmod 755 /usr/local/bin/arranque.sh /usr/local/bin/tareas.sh \
-    && chmod -R a+rX public server vendor && mkdir -p storage copias
+COPY --chmod=755 docker/arranque.sh docker/tareas.sh /usr/local/bin/
+RUN mkdir -p storage copias
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --start-interval=2s \
     CMD curl -fsS -o /dev/null http://127.0.0.1/api/idiomas.php || exit 1

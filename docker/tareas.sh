@@ -13,6 +13,7 @@ esperar() { sleep "$1" & wait $!; }
 
 ultimo_intento=""
 while true; do
+    touch /tmp/tareas-viva
     hoy=$(date +%F)
     if [ $((10#$(date +%H))) -ge "$hora_copia" ] && [ "$ultimo_intento" != "$hoy" ] \
         && ! compgen -G "copias/ingeriar-copia-$hoy-*" >/dev/null; then
