@@ -1451,6 +1451,13 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   educando sin cambiar su DNI sigue funcionando.
 - Estado: hecho, pendiente de revisar y fusionar (rama `feat/E-59-dni-repetido`, que sale de la de E-58).
 
+## E-60 · El álbum de fotos, más visible en la pantalla de acceso
+- Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-12-26: el enlace al álbum (E-41) era pequeño y gris, y la gente
+  sin cuenta podía no verlo. Cambia la decisión de E-41 de ponerlo al lado de la política de privacidad.
+- Aceptación: con el álbum abierto, un botón debajo de «Entrar» y de su mismo ancho, que mide 40 px o más en el móvil; con
+  el álbum cerrado no sale.
+- Estado: hecho, pendiente de revisar y fusionar (rama `feat/E-60-album-en-acceso`, que sale de la de E-59).
+
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
   memoria afectados: 2.5 (RF-01), 2.6 (RNF-03) y el apartado de seguridad.

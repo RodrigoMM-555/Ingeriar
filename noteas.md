@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-26 (E-60: el álbum, más visible en el acceso)
+
+- En `login.html`, «Ver el álbum de fotos» pasa de enlace a botón debajo de «Entrar» (`.boton-album-acceso`). Sigue
+  saliendo solo con el álbum abierto.
+
 ### 2026-12-26 (E-59: DNI repetido en educandos)
 
 - `superapi.php` (`crear` y `editar`) comprueba que el DNI no sea de otro educando y responde 400 con un aviso; antes

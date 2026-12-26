@@ -15,6 +15,18 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-26 · E-60 · El álbum de fotos, más visible en la pantalla de acceso
+- Rama / commit: `feat/E-60-album-en-acceso` (sale de `feat/E-59-dni-repetido`), sin fusionar.
+- Qué se ha hecho: «Ver el álbum de fotos» es un botón debajo de «Entrar», en escritorio y en móvil. La política de
+  privacidad se queda sola en el pie.
+- Archivos creados o modificados: `public/login.html`, `public/estilo.css`; versiones en los HTML. Documentación:
+  `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: botón secundario (`boton-cancelar`), para que «Entrar» siga siendo el principal.
+- Requisitos que cubre (RF/RNF): RNF-02, RNF-06.
+- Cómo probarlo (pasos): abrir la pantalla de acceso con el álbum abierto y con el álbum cerrado (MAN-188).
+- Impacto en la memoria (apartados que habría que revisar): capturas de la pantalla de acceso.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-26 · E-59 · Aviso claro al repetir el DNI de un educando
 - Rama / commit: `feat/E-59-dni-repetido` (sale de `feat/E-58-crear-educandos-movil`), sin fusionar.
 - Qué se ha hecho: al crear o editar un educando con el DNI de otro sale «Ya existe un educando con ese DNI. Puede estar
