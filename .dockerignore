@@ -1,0 +1,14 @@
+# E-56: la imagen solo recibe lo de esta lista. Nada de claves, datos ni historial.
+*
+!public
+!server
+!composer.json
+!composer.lock
+!docker/apache.conf
+!docker/php.ini
+!docker/arranque.sh
+!docker/tareas.sh
+server/data/credenciales.php
+server/pruebas
+**/.env
+**/*.log
