@@ -1434,6 +1434,16 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Estado: fusionado en `main` el 2026-12-26 (rama `feat/E-57-inicio-movil`). Falta la prueba en un
   móvil real (MAN-184).
 
+## E-58 · Crear y editar educandos desde el móvil
+- Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-12-26: en la versión móvil no se podían crear educandos, y
+  monitores y administradores deben poder hacerlo.
+- Plan confirmado por el usuario: botón «Nuevo educando» encima de la lista y «Editar» en la ficha, con el formulario del
+  escritorio (que al editar incluye «Dar de baja»). El servidor no cambia: ya lo permite con `educandos.gestionar`.
+- Aceptación: monitor y administrador crean, editan y dan de baja desde el móvil; el tutor no ve los botones y el servidor
+  se lo rechaza; «Atrás» solo cierra el formulario; a 360 y 390 px nada se sale y los botones miden 40 px o más.
+- Estado: hecho, pendiente de revisar y fusionar (rama `feat/E-58-crear-educandos-movil`). Falta la prueba en un móvil
+  real (MAN-187).
+
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
   memoria afectados: 2.5 (RF-01), 2.6 (RNF-03) y el apartado de seguridad.

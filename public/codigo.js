@@ -136,6 +136,19 @@ if (movil) {
         abrirDocumentacionCompleta: function (educando, alCerrar) {
             return tabla.mostrarDocumentosEducando(educando, {alCerrar})
                 .catch((error) => alert(error.message));
+        },
+        // E-58: el formulario de siempre, como el de eventos.
+        formularioEducandos: {
+            crear: function () {
+                tablaActual = "educandos";
+                vistaActual = "movil";
+                formulario.mostrar(null, "id").catch((error) => alert(error.message));
+            },
+            editar: function (educando) {
+                tablaActual = "educandos";
+                vistaActual = "movil";
+                formulario.mostrar(educando, "id").catch((error) => alert(error.message));
+            }
         }
     });
     // Álbumes, fotos, visor y subida.
