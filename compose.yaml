@@ -1,0 +1,123 @@
+# Ingeriar en producción (E-56). No se lanza a mano: los scripts de docker/ ponen las variables.
+# Guía: docs/DESPLIEGUE.md. Las claves están en claves.env, fuera del repositorio.
+name: ${INGERIAR_PROYECTO:-ingeriar}
+
+x-comun: &comun
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+x-aplicacion: &aplicacion
+  <<: *comun
+  image: ingeriar:${INGERIAR_VERSION:?usa los scripts de docker/}
+  environment: &entorno
+    TZ: Europe/Madrid
+    INGERIAR_DB_HOST: mysql
+    INGERIAR_DB_NAME: ingeriar
+    INGERIAR_DB_USER: ingeriar_app
+    INGERIAR_DB_PASSWORD: ${INGERIAR_DB_PASSWORD:?falta en claves.env}
+    INGERIAR_COPIAS_CLAVE: ${INGERIAR_COPIAS_CLAVE:?falta en claves.env}
+    INGERIAR_COPIAS_RETENER: ${INGERIAR_COPIAS_RETENER:-14}
+    INGERIAR_HORA_COPIA: ${INGERIAR_HORA_COPIA:-3}
+    INGERIAR_TOKEN_INSTALACION: ${INGERIAR_TOKEN_INSTALACION:?falta en claves.env}
+    INGERIAR_VAPID_PUBLICA: ${INGERIAR_VAPID_PUBLICA:-}
+    INGERIAR_VAPID_PRIVADA: ${INGERIAR_VAPID_PRIVADA:-}
+    INGERIAR_VAPID_CONTACTO: ${INGERIAR_VAPID_CONTACTO:-}
+    INGERIAR_IP_TUNEL: ${INGERIAR_RED:-172.30.56}.2
+  volumes:
+    - ${INGERIAR_DATOS:?}/storage:/var/www/ingeriar/storage
+    - ${INGERIAR_DATOS:?}/copias:/var/www/ingeriar/copias
+  networks: [datos, tunel]
+  mem_limit: 768m
+
+services:
+  mysql:
+    <<: *comun
+    image: mysql:8.4.13
+    # Poca memoria: 128 MB para datos y sin las estadísticas internas (unos 200 MB menos).
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+      - --max-connections=40
+      - --mysqlx=OFF
+      # Sin registro binario: solo sirve para replicar, y en un disco lento frena cada escritura.
+      - --disable-log-bin
+    environment:
+      TZ: Europe/Madrid
+      MYSQL_DATABASE: ingeriar
+      MYSQL_USER: ingeriar_app
+      MYSQL_PASSWORD: ${INGERIAR_DB_PASSWORD:?falta en claves.env}
+      MYSQL_ROOT_PASSWORD: ${INGERIAR_DB_ROOT_PASSWORD:?falta en claves.env}
+    volumes:
+      - ${INGERIAR_DATOS:?}/mysql:/var/lib/mysql
+    # Sin puertos publicados y en una red sin salida a internet.
+    networks: [datos]
+    mem_limit: 768m
+    stop_grace_period: 1m
+    healthcheck:
+      # Por TCP: durante la primera instalación MySQL solo atiende por socket.
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -u$$MYSQL_USER -e 'SELECT 1' $$MYSQL_DATABASE"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+      start_interval: 2s
+
+  ingeriar:
+    <<: *aplicacion
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    # Solo desde el propio servidor. Desde internet se entra por el túnel.
+    ports: ["127.0.0.1:${INGERIAR_PUERTO:-8080}:80"]
+    depends_on:
+      mysql: {condition: service_healthy}
+
+  tareas:
+    <<: *aplicacion
+    user: www-data
+    entrypoint: ["tareas.sh"]
+    # tareas.sh toca este archivo en cada vuelta (cada 15 minutos).
+    healthcheck:
+      test: ["CMD-SHELL", "find /tmp/tareas-viva -mmin -35 | grep -q ."]
+      interval: 60s
+      start_period: 30s
+      start_interval: 2s
+    depends_on:
+      ingeriar: {condition: service_healthy}
+
+  # Solo arranca con docker/tunel.sh, después de instalar y crear el administrador.
+  cloudflared:
+    <<: *comun
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunel]
+    command: tunnel --no-autoupdate --metrics 127.0.0.1:2000 run
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 60s
+      start_period: 30s
+      start_interval: 2s
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    networks:
+      tunel:
+        ipv4_address: ${INGERIAR_RED:-172.30.56}.2
+    mem_limit: 128m
+    depends_on:
+      ingeriar: {condition: service_healthy}
+
+networks:
+  datos:
+    internal: true
+  # Fogata se unirá a esta red para enviar /api/reuniones/ a http://ingeriar (E-31).
+  # La .2 es solo del túnel: las demás IP se reparten a partir de la .128.
+  tunel:
+    ipam:
+      config:
+        - subnet: ${INGERIAR_RED:-172.30.56}.0/24
+          ip_range: ${INGERIAR_RED:-172.30.56}.128/25
+          gateway: ${INGERIAR_RED:-172.30.56}.1

@@ -15,6 +15,33 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-26 · E-56 · Puesta en marcha con Docker y Cloudflare Tunnel
+- Rama / commit: `feat/E-56-docker`, pendiente de fusionar.
+- Qué se ha hecho: Ingeriar se instala en el servidor del grupo con contenedores (aplicación, MySQL, tareas y túnel). Los
+  datos y las claves quedan fuera del código. Hay scripts para preparar, conectar el túnel, actualizar, volver atrás,
+  restaurar y pasar las copias a un disco.
+- Archivos creados o modificados: `compose.yaml`, `.dockerignore`, `docker/`, `docs/DESPLIEGUE.md`. Documentación:
+  `docs/DEPENDENCIAS.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`, `noteas.md`. No cambia nada en `server/` ni `public/`.
+- Decisiones técnicas y motivo:
+  - Imagen sobre Ubuntu 26.04 y no la oficial de PHP: trae PHP 8.5, con el que se prueba la aplicación, y el `mysqldump` de
+    MySQL 8.4; el de Debian es el de MariaDB.
+  - La IP y el HTTPS que manda Cloudflare solo se creen si la petición llega de la IP fija del contenedor del túnel. El
+    resto de contenedores recibe IP de otro rango. `sesion.php` no cambia.
+  - Las tareas las lanza un bucle y no `cron`, que no recibe las variables del contenedor. Si el servidor estaba apagado a
+    la hora de la copia, se hace al encenderlo.
+  - Las migraciones pendientes salen de comparar el repositorio con una lista guardada en el servidor, en el orden en que se
+    añadieron: el nombre solo lleva el mes.
+  - MySQL sin registro binario y con 128 MB de caché: el servidor tiene 3,2 GB de memoria y un disco mecánico.
+  - El túnel no arranca si no hay ningún usuario creado, para que el instalador no quede abierto.
+- Requisitos que cubre (RF/RNF): RNF-01, RNF-03, RNF-04, RNF-05.
+- Cómo probarlo (pasos): `docs/DESPLIEGUE.md`; pruebas CNT-01 a CNT-10.
+- Impacto en la memoria (apartados que habría que revisar): despliegue, arquitectura, copias de seguridad, seguridad (IP
+  real, red interna, claves) y plan de pruebas.
+- Pendiente o problemas:
+  - El túnel no se ha probado con Cloudflare: falta el dominio (MAN-185). Tampoco el disco externo de verdad (MAN-186).
+  - `server/pruebas/datos-ejemplo.php` se para al revisar las fichas («Indica si la familia concede el permiso
+    «WhatsApp»»): no manda los permisos que ahora pide la API. No es de este encargo; no se ha tocado.
+
 ## 2026-12-26 · E-57 · Inicio del móvil con áreas más separadas
 - Rama / commit: `feat/E-57-inicio-movil`, fusionada en `main` el 2026-12-26.
 - Qué se ha hecho: en el inicio del móvil cada área (pendientes, próximas actividades, asistencias, facturas y próximos

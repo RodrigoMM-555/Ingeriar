@@ -8,6 +8,9 @@ Qué hay que instalar y configurar para poner Ingeriar en marcha en un servidor 
 
 **Regla:** el encargo que añada una dependencia nueva la anota en `Dependencias.php` y en este documento.
 
+**Con Docker** (el servidor del grupo, E-56) todo esto va dentro de la imagen: seguir `docs/DESPLIEGUE.md`. Una dependencia
+nueva hay que añadirla también en `docker/Dockerfile`.
+
 ## 1. Qué necesita
 
 | Pieza | Versión o paquete de Ubuntu | Para qué | ¿Obligatoria? |

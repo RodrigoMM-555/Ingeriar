@@ -369,6 +369,21 @@ y del administrador, Configuración y acceso), en claro y en oscuro.
   diferencias, así que la comparación es estable.
 - Al cambiar `--espacio-2` y `--letra-m` solo durante la prueba, cambiaron las 38 vistas de escritorio y las 28 del móvil.
 
+Contenedores (E-56, 2026-12-26), en el servidor del grupo, con datos ficticios y sin abrirlo a internet:
+
+| ID | Prueba | Requisito | Resultado | Fecha |
+|---|---|---|---|---|
+| CNT-01 | `comprobar-servidor.php` como `www-data`: ningún FALTA ni AVISO después de instalar | RNF-05 | Superada | 2026-12-26 |
+| CNT-02 | Borrar los contenedores y volver a crearlos: mismos eventos, respuestas, foto, color y nombre del grupo | RNF-04 | Superada | 2026-12-26 |
+| CNT-03 | `CF-Connecting-IP` inventada desde el servidor o desde otro contenedor no cambia la IP registrada; desde la IP del túnel, sí | RNF-03 | Superada | 2026-12-26 |
+| CNT-04 | La cookie lleva `Secure` solo si el HTTPS lo indica el túnel | RNF-03 | Superada | 2026-12-26 |
+| CNT-05 | `server/`, `storage/` y `copias/` → 404; la imagen no lleva claves, datos ni `.git`; el código no se puede modificar | RNF-03 | Superada | 2026-12-26 |
+| CNT-06 | MySQL sin puertos publicados ni salida a internet; PHP y MySQL con la hora de Madrid | RNF-03 | Superada | 2026-12-26 |
+| CNT-07 | Copia automática cifrada y restauración en otra instalación vacía: mismos datos y archivos. Con otra clave, no cambia nada | RNF-04 | Superada | 2026-12-26 |
+| CNT-08 | Actualizar con dos migraciones de prueba (SQL y PHP) y volver atrás: sin pérdida de datos y sin restos | RNF-04 | Superada | 2026-12-26 |
+| CNT-09 | El túnel no arranca sin token ni sin usuarios; el instalador sin token → 403 | RNF-03 | Superada | 2026-12-26 |
+| CNT-10 | Pruebas automáticas dentro de los contenedores, con una base aparte: 325 de 325, instalador 9 de 9, copias 9 de 9, credenciales 9 de 9 | RNF-05 | Superada | 2026-12-26 |
+
 Resultado: 325 de 325 superadas el 2026-12-26 al fusionar en `main` E-29 (arreglo de `mbstring`) y E-55, contra una base de
 pruebas recién creada con `schema.sql` y `demo.sql`. Instalador: 9 de 9. Copias: 9 de 9. Credenciales y dependencias: 9 de 9.
 PSH-07 falla si el servidor de pruebas no tiene las tres variables `INGERIAR_VAPID_*`: hay que definirlas también.
@@ -812,4 +827,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-182 | Monitor | En el móvil, abrir «Más» | Las entradas sin comisión salen primero y después un bloque por comisión con su nombre | RNF-06 | Pendiente | |
 | MAN-183 | Administrador del servidor | En una instalación anterior a E-55, seguir `docs/DEPENDENCIAS.md` §4.1 (guardar el `config.php` antiguo, actualizar, `migrar-configuracion.php`, dejar `config.php` de fábrica) | El nombre, los colores, el logo y los plazos siguen igual; `git status` limpio | RNF-04, RNF-05 | Pendiente | |
 | MAN-184 | Monitor y tutor | En el móvil, abrir Inicio, en claro y en oscuro | Cada área sale en su panel, separada de las demás; el saludo, centrado; no falta ningún dato y las filas y tarjetas se abren al pulsarlas | RNF-02, RNF-06 | Pendiente | |
+| MAN-185 | Cualquiera | Con el túnel conectado, entrar desde el móvil con datos, sin la wifi de casa | Se entra por HTTPS, la cookie lleva `Secure`, la aplicación se instala y el registro de accesos muestra la IP del móvil | RNF-03 | Pendiente | |
+| MAN-186 | Administrador del servidor | Pasar las copias a un disco externo cifrado con `docker/copiar-a-disco.sh` y restaurar una desde el disco | Están las copias de Ingeriar y la del Drive, y la restaurada funciona | RNF-04 | Pendiente | |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |
