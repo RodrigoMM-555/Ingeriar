@@ -15,6 +15,24 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-26 · E-57 · Inicio del móvil con áreas más separadas
+- Rama / commit: `feat/E-57-inicio-movil`, pendiente de fusionar.
+- Qué se ha hecho: en el inicio del móvil cada área (pendientes, próximas actividades, asistencias, facturas y próximos
+  eventos) va en su propio panel, con un título más grande, un icono y una línea debajo. Las filas y tarjetas de dentro
+  pasan a fondo gris, sin borde ni sombra. El saludo va centrado y más grande. No se quita información.
+- Archivos creados o modificados: `public/movil/inicio.js`, `public/estilo.css`; versiones en los HTML. Documentación:
+  `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - Los estilos cuelgan de `.panel-inicio-movil`, porque las filas y los títulos se comparten con otras pantallas del móvil.
+  - En modo claro el texto secundario se oscurece un poco dentro de los paneles: sobre el gris, el de siempre se queda en
+    4,4:1. En modo oscuro se mantiene el suyo.
+- Requisitos que cubre (RF/RNF): RNF-02, RNF-06.
+- Cómo probarlo (pasos): abrir Inicio en el móvil como monitor y como tutor, en claro y en oscuro (MAN-183).
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (interfaz móvil) y sus capturas del inicio.
+- Pendiente o problemas:
+  - La pantalla es más larga que antes: alrededor de un 15 % para el monitor y un 19 % para el tutor.
+  - Las pruebas automáticas del servidor no se han pasado: no cambia nada en `server/`.
+
 ## 2026-12-24 · E-29 · Menú agrupado por comisión (parte 2)
 - Rama / commit: `feat/E-29-comisiones-menu`, fusionada en `main` el 2026-12-24.
 - Qué se ha hecho: las entradas del menú lateral se pueden asignar a una comisión. Las que tienen comisión salen al

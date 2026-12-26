@@ -6206,9 +6206,12 @@ html[data-modo-oscuro="true"] .pestana-movil.activa{
 
 /* Pantallas */
 .saludo-movil{
-    margin:0 0 var(--espacio-3);
-    font-size:var(--letra-4xl);
-    font-weight:600;
+    margin:var(--espacio-2) 0 var(--espacio-5);
+    font-size:var(--letra-8xl);
+    font-weight:800;
+    line-height:1.2;
+    text-align:center;
+    overflow-wrap:anywhere;
 }
 
 .bloque-movil{
@@ -6390,6 +6393,56 @@ button.tarjeta-inicio-movil{
 .cifra-barra-inicio{
     font-weight:600;
     text-align:right;
+}
+
+/* E-57: cada área del inicio es un panel con su título. Dentro, las filas y las tarjetas van en
+   gris, sin borde ni sombra: la caja que separa es el panel. Se conservan las franjas de color. */
+.panel-inicio-movil{
+    margin-bottom:var(--espacio-6);
+    padding:var(--espacio-3-5) var(--espacio-3);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio-tarjeta);
+    background:var(--color_superficie);
+    box-shadow:var(--sombra);
+}
+
+/* Sobre el gris de las filas, el gris de siempre del texto secundario se queda en 4,4:1. En modo
+   oscuro ya se aclara y no hace falta. */
+html:not([data-modo-oscuro="true"]) .panel-inicio-movil{
+    --color-texto-suave:color-mix(in srgb, var(--color_secundario) 80%, var(--color_texto));
+}
+
+.titulo-panel-inicio{
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-2);
+    margin:0 0 var(--espacio-3);
+    padding-bottom:var(--espacio-2-5);
+    border-bottom:1px solid var(--color_borde);
+    color:var(--color_texto);
+    font-size:var(--letra-3xl);
+    font-weight:800;
+}
+
+.titulo-panel-inicio .icono{
+    flex:none;
+    color:var(--color-texto-corporativo);
+}
+
+.panel-inicio-movil .fila-movil,
+.panel-inicio-movil .tarjeta-inicio-movil,
+.panel-inicio-movil .tarjeta-asistencia-inicio{
+    border-width:0 0 0 6px;
+    background:var(--color_fondo);
+    box-shadow:none;
+}
+
+.panel-inicio-movil .tarjeta-asistencia-inicio{
+    border-left-width:0;
+}
+
+.panel-inicio-movil > :last-child{
+    margin-bottom:0;
 }
 
 /* --- Agenda, evento, Responder y Asistencia (public/movil/agenda.js) --- */

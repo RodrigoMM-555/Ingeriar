@@ -1416,6 +1416,17 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   pasan a tener el aspecto de los botones mini del inventario: redondos, de 36 px y con fondo gris.
 - Estado: fusionado en `main` el 2026-12-22 (las tres partes, los ajustes y los arreglos). Pendientes del tutor como filas de agenda: rama `feat/E-50-pendientes-tutor`, fusionada en `main` el 2026-12-22. Pendientes a todo el ancho: rama `feat/E-50-pendientes-ancho`, fusionada en `main` el 2026-12-22.
 
+## E-57 · Inicio del móvil con áreas más separadas
+- Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-12-26: el inicio del móvil se ve muy cargado. No se quita
+  información; se marcan más las separaciones entre áreas.
+- Plan confirmado por el usuario: cada área en su propio panel, a 24 px del siguiente; títulos más grandes, con icono y
+  línea debajo; filas y tarjetas de dentro en gris, sin borde ni sombra, con sus franjas de color. Después pidió el saludo
+  centrado y más grande.
+- Aceptación: mismos textos que antes; a 360 y 390 px nada se sale de la pantalla y lo pulsable mide 40 px o más; contraste
+  de 4,5:1 en claro y oscuro; el escritorio y las demás pantallas del móvil no cambian.
+- Estado: hecho en la rama `feat/E-57-inicio-movil` (2026-12-26), pendiente de revisar y fusionar. Falta la prueba en un
+  móvil real (MAN-183).
+
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
   memoria afectados: 2.5 (RF-01), 2.6 (RNF-03) y el apartado de seguridad.

@@ -1191,6 +1191,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-26 (E-57: inicio del móvil con áreas más separadas)
+
+- Cada área del inicio del móvil va en un panel (`.panel-inicio-movil`) con título, icono y línea; las filas y tarjetas de
+  dentro, en gris y sin borde. Saludo centrado y más grande. Mismos datos que antes.
+
 ### 2026-12-24 (E-29 parte 2: menú agrupado por comisión)
 
 - Clave `comisiones_menu` en la configuración (por defecto Facturas → Tesorería e Inventario → Intendencia). El menú
