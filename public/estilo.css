@@ -3340,7 +3340,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     text-align:center;
 }
 
-/* Enlaces de la pantalla de acceso (álbum y política) uno al lado del otro; si no caben, debajo */
+/* Enlaces del pie de la pantalla de acceso, centrados */
 .enlaces-login{
     display:flex;
     flex-wrap:wrap;
@@ -3348,8 +3348,13 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     gap:var(--espacio-1) var(--espacio-3);
 }
 
-/* En el móvil el enlace lleva display propio, que taparía el hidden del enlace al álbum */
-.enlaces-login [hidden]{
+/* E-60: botón del álbum en la pantalla de acceso, del ancho de «Entrar» */
+.boton-album-acceso{
+    text-align:center;
+}
+
+/* a.boton lleva display propio, que taparía el hidden con el álbum cerrado */
+.boton-album-acceso[hidden]{
     display:none;
 }
 
