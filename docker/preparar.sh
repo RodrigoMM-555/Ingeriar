@@ -50,7 +50,9 @@ cat <<FIN
 Listo. Ahora, en este orden (docs/DESPLIEGUE.md):
   1. Guarda una copia de $CLAVES fuera del servidor. Sin INGERIAR_COPIAS_CLAVE
      las copias de seguridad no se pueden abrir.
-  2. Pasa el instalador en http://127.0.0.1:$(grep -oP '^INGERIAR_PUERTO=\K.*' "$CLAVES" || echo 8080)/instalador.html
+  2. Escribe en ese archivo INGERIAR_VAPID_CONTACTO=mailto:<correo del grupo> (sin él no hay avisos push)
+     y lanza docker/orden.sh up -d
+  3. Pasa el instalador en http://127.0.0.1:$(grep -oP '^INGERIAR_PUERTO=\K.*' "$CLAVES" || echo 8080)/instalador.html
      con el token INGERIAR_TOKEN_INSTALACION, y crea el administrador.
-  3. Solo después, conecta el túnel con docker/tunel.sh
+  4. Solo después, conecta el túnel con docker/tunel.sh
 FIN

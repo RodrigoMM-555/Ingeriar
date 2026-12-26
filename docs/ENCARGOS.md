@@ -853,6 +853,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Compartir solo lo mínimo: nada de datos de menores salvo lo imprescindible, sin contraseñas, y cada acceso queda en
     `registro_accesos` (RNF-03).
   - Relación con E-29 (comisiones y cargos).
+  - Con el montaje de E-56, Fogata tendrá su propio nombre en el mismo túnel y su contenedor se unirá a la red
+    `ingeriar_tunel`: enviará solo `/api/reuniones/` a `http://ingeriar`. El navegador ve un único origen, sin CORS.
 - Aceptación (si algún día se hace): a definir con el usuario.
 - Estado: propuesto (no iniciado, prioridad bajísima)
 
@@ -1648,7 +1650,12 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Se hace una copia y se restaura en una base y una carpeta vacías, con sus archivos y su configuración.
   - Se ensaya una actualización con una migración de prueba, sin perder datos.
   - Las pruebas automáticas pasan contra una base de pruebas en contenedores, nunca contra la de producción.
-- Estado: plan confirmado el 2026-12-26, en curso (rama `feat/E-56-docker`).
+- Hecho el 2026-12-26 en la rama `feat/E-56-docker`: `compose.yaml`, `docker/` y `docs/DESPLIEGUE.md`. Probado en el
+  servidor con datos ficticios y sin abrirlo a internet. Hay un cuarto contenedor, `tareas`, con la misma imagen, para la
+  copia diaria y los avisos.
+- Falta, con la instalación de verdad: el dominio y el túnel, la prueba desde el móvil sin la wifi de casa (MAN-185) y el
+  disco externo (MAN-186).
+- Estado: hecho, pendiente de revisión y fusión (rama `feat/E-56-docker`).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a

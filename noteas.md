@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-26 (E-56: Docker y Cloudflare Tunnel)
+
+- `compose.yaml` y `docker/`: contenedores de la aplicación, MySQL, tareas periódicas y túnel, con los datos y las claves
+  fuera del código. Scripts para preparar, actualizar, volver atrás y restaurar. Guía en `docs/DESPLIEGUE.md`.
+
 ### 2026-12-26 (E-57: inicio del móvil con áreas más separadas)
 
 - Cada área del inicio del móvil va en un panel (`.panel-inicio-movil`) con título, icono y línea; las filas y tarjetas de

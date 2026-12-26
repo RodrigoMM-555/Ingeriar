@@ -22,3 +22,5 @@ copias/*
 server/data/credenciales.php
 # Librerías de Composer (E-53): se instalan con «composer install», no se versionan.
 vendor/
+# Claves del servidor (E-56): van fuera del repositorio; por si alguien las deja aquí.
+claves.env

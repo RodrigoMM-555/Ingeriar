@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tareas periódicas de Ingeriar (E-56), como www-data. No usa cron porque cron no recibe las
 # variables de entorno del contenedor, que es donde están las claves.
-#   - Avisos push: cada 15 minutos (si hay claves VAPID).
+#   - Avisos push: cada 15 minutos (si hay claves VAPID y correo de contacto).
 #   - Copia de seguridad: una al día a partir de INGERIAR_HORA_COPIA. Si el servidor estaba
 #     apagado a esa hora, se hace al encenderlo.
 set -uo pipefail
@@ -23,7 +23,7 @@ while true; do
             php server/copias/copia.php || echo "ERROR: ha fallado la copia de seguridad de $hoy" >&2
         fi
     fi
-    if [ -n "${INGERIAR_VAPID_PRIVADA:-}" ]; then
+    if [ -n "${INGERIAR_VAPID_PRIVADA:-}" ] && [ -n "${INGERIAR_VAPID_CONTACTO:-}" ]; then
         php server/push/enviar-avisos.php || echo "ERROR: ha fallado el envío de avisos" >&2
     fi
     esperar $((900 - $(date +%s) % 900))
