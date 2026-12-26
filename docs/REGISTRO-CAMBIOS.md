@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-26 · E-60 · El álbum de fotos, más visible en la pantalla de acceso
-- Rama / commit: `feat/E-60-album-en-acceso` (sale de `feat/E-59-dni-repetido`), sin fusionar.
+- Rama / commit: `feat/E-60-album-en-acceso`, fusionada en `main` el 2026-12-26.
 - Qué se ha hecho: «Ver el álbum de fotos» es un botón debajo de «Entrar», en escritorio y en móvil. La política de
   privacidad se queda sola en el pie.
 - Archivos creados o modificados: `public/login.html`, `public/estilo.css`; versiones en los HTML. Documentación:
@@ -28,7 +28,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: ninguno.
 
 ## 2026-12-26 · E-59 · Aviso claro al repetir el DNI de un educando
-- Rama / commit: `feat/E-59-dni-repetido` (sale de `feat/E-58-crear-educandos-movil`), sin fusionar.
+- Rama / commit: `feat/E-59-dni-repetido`, fusionada en `main` el 2026-12-26.
 - Qué se ha hecho: al crear o editar un educando con el DNI de otro sale «Ya existe un educando con ese DNI. Puede estar
   entre los dados de baja», en escritorio y en móvil. Antes, un error 500 con un mensaje técnico.
 - Archivos creados o modificados: `server/api/superapi.php`, `public/idiomas/es.json`, `en.json`, `va.json`,
@@ -41,7 +41,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: ninguno.
 
 ## 2026-12-26 · E-58 · Crear y editar educandos desde el móvil
-- Rama / commit: `feat/E-58-crear-educandos-movil`, sin fusionar.
+- Rama / commit: `feat/E-58-crear-educandos-movil`, fusionada en `main` el 2026-12-26.
 - Qué se ha hecho: en la interfaz móvil, monitores y administradores tienen «Nuevo educando» encima de la lista y «Editar»
   en la ficha, que incluye «Dar de baja». El tutor no ve los botones.
 - Archivos creados o modificados: `public/movil/educandos.js`, `public/movil/movil.js`, `public/codigo.js`,
