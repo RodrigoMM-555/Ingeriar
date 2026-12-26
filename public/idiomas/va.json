@@ -1016,6 +1016,7 @@
             "contrasena_obligatoria": "La contrasenya és obligatòria",
             "dni_no_valido": "El DNI ha de tindre 8 números i una lletra (o un NIE: X, Y o Z, 7 números i una lletra)",
             "dni_repetido": "Ja hi ha un altre usuari amb eixe DNI",
+            "dni_educando_repetido": "Ja existix un educand amb eixe DNI. Pot estar entre els donats de baixa",
             "codigo_postal": "El codi postal ha de tindre 5 números"
         },
         "facturas": {

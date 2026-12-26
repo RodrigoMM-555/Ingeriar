@@ -2434,6 +2434,23 @@ try {
         }
         return esperar($respuesta, 400) === true && $base === true ?: $respuesta['codigo'] . ' / ' . $base;
     });
+    prueba('EDA-04', 'Dos educandos no comparten DNI, ni al crear ni al editar → 400 con aviso; guardar el suyo → 200', function () use ($admin, $db) {
+        $datos = ['nombre' => 'Dni', 'apellidos' => 'Repetido', 'DNI' => '99999991Z', 'naz' => '2016-05-05'];
+        $crear = fn(array $cambios) => $admin->post('/api/superapi.php?ruta=crear', ['tabla' => 'educandos',
+            'datos' => json_encode([...$datos, ...$cambios])]);
+        $primero = $crear([]);
+        $repetido = $crear(['DNI' => '99999991z']);
+        $segundo = $crear(['DNI' => '99999990Z']);
+        $id = (string) $db->query("SELECT id FROM educandos WHERE DNI = '99999990Z'")->fetchColumn();
+        $editar = fn(string $dni) => $admin->post('/api/superapi.php?ruta=editar', ['tabla' => 'educandos', 'id' => $id,
+            'primaryKey' => 'id', 'datos' => json_encode([...$datos, 'DNI' => $dni])]);
+        $ajeno = $editar('99999991Z');
+        $propio = $editar('99999990Z');
+        $db->exec("DELETE FROM educandos WHERE DNI IN ('99999991Z', '99999990Z')");
+        $codigos = array_column([$primero, $repetido, $segundo, $ajeno, $propio], 'codigo');
+        return $codigos === [200, 400, 200, 400, 200] && !empty($repetido['json']['error']) && !empty($ajeno['json']['error'])
+            ?: implode(', ', $codigos);
+    });
     prueba('DOM-01', 'Un usuario se guarda sin DNI ni domicilio (son opcionales)', function () use ($crearUsuarioApi, $filaUsuario) {
         $respuesta = $crearUsuarioApi('sindomicilio', '699000011', ['direccion' => '', 'codigo_postal' => null]);
         $fila = $filaUsuario('sindomicilio');
