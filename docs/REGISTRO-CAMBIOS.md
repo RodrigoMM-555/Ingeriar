@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-26 · E-56 · Puesta en marcha con Docker y Cloudflare Tunnel
-- Rama / commit: `feat/E-56-docker`, pendiente de fusionar.
+- Rama / commit: `feat/E-56-docker`, fusionada en `main` el 2026-12-26.
 - Qué se ha hecho: Ingeriar se instala en el servidor del grupo con contenedores (aplicación, MySQL, tareas y túnel). Los
   datos y las claves quedan fuera del código. Hay scripts para preparar, conectar el túnel, actualizar, volver atrás,
   restaurar y pasar las copias a un disco.

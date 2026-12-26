@@ -1655,7 +1655,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   copia diaria y los avisos.
 - Falta, con la instalación de verdad: el dominio y el túnel, la prueba desde el móvil sin la wifi de casa (MAN-185) y el
   disco externo (MAN-186).
-- Estado: hecho, pendiente de revisión y fusión (rama `feat/E-56-docker`).
+- Estado: fusionado en `main` el 2026-12-26 (rama `feat/E-56-docker`).
 
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
