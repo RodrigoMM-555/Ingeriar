@@ -1116,7 +1116,7 @@ servidor, siempre cifrada y con la clave guardada aparte.
 
 ```bash
 INGERIAR_DB_HOST=... INGERIAR_DB_PORT=... INGERIAR_DB_PASSWORD=... \
-  php server/pruebas/pruebas.php <url> --confirmar        # 317 pruebas por HTTP
+  php server/pruebas/pruebas.php <url> --confirmar        # 318 pruebas por HTTP
 php server/pruebas/pruebas-copias.php --base-vacia=<base> --confirmar
 INGERIAR_DB_NAME=<base vacía> php server/pruebas/pruebas-instalador.php <url> --confirmar
 php server/pruebas/pruebas-credenciales.php             # E-10, sin base de datos
@@ -1195,6 +1195,12 @@ crean a 5, 9 y 17 días vista.
 
 - Cada área del inicio del móvil va en un panel (`.panel-inicio-movil`) con título, icono y línea; las filas y tarjetas de
   dentro, en gris y sin borde. Saludo centrado y más grande. Mismos datos que antes.
+
+### 2026-12-24 (E-29: nombres de cargos y comisiones sin mbstring)
+
+- `superapi.php` usaba `mb_strlen()` para limitar a 100 caracteres el nombre de un cargo y el de una comisión; sin
+  `php-mbstring` (opcional) daba un error 500. Ahora usa `nombreValido()` de `server/api/comun.php` (`iconv_strlen` y
+  UTF-8 válido con `preg_match('//u')`). Pruebas DEP-03 (sin funciones `mb_` en el código propio) y CMS-12.
 
 ### 2026-12-24 (E-29 parte 2: menú agrupado por comisión)
 

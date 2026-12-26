@@ -1642,7 +1642,7 @@ switch ($ruta) {
         if (preg_match('/^[a-z][a-z0-9_]{1,49}$/', $codigo) !== 1) {
             responder(['error' => texto('errores.cargos.codigo_no_valido')], 400);
         }
-        if ($nombre === '' || mb_strlen($nombre) > 100) {
+        if (!nombreValido($nombre)) {
             responder(['error' => texto('errores.cargos.sin_nombre')], 400);
         }
         $actualStmt = $db->prepare('SELECT basico, comision FROM roles WHERE codigo = ?');
@@ -1719,7 +1719,7 @@ switch ($ruta) {
         if (preg_match('/^[a-z][a-z0-9_]{1,49}$/', $codigo) !== 1) {
             responder(['error' => texto('errores.comisiones.codigo_no_valido')], 400);
         }
-        if ($nombre === '' || mb_strlen($nombre) > 100) {
+        if (!nombreValido($nombre)) {
             responder(['error' => texto('errores.comisiones.sin_nombre')], 400);
         }
         if ($permisosComision) {

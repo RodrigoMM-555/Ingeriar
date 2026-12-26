@@ -146,6 +146,40 @@ try {
         $faltan = array_diff(array_unique($lanzados), array_keys(Dependencias::PROGRAMAS));
         return $lanzados !== [] && $faltan === [] ?: 'lanzados: ' . implode(', ', $lanzados) . '; sin listar: ' . implode(', ', $faltan);
     });
+
+    // E-29: mbstring es opcional (solo la usa la librería de los avisos push), pero superapi.php
+    // usaba mb_strlen() y sin ella guardar un cargo o una comisión daba un 500. DEP-01 no lo veía
+    // porque mbstring sí está en la lista. Se miran los tokens de PHP y no el texto, para que un
+    // comentario que nombre mb_strlen() no cuente.
+    prueba('DEP-03', 'El código propio no llama a funciones mb_, y nombreValido() cuenta caracteres sin mbstring y rechaza lo que no es UTF-8', function () use ($raiz) {
+        $usos = [];
+        foreach (['server', 'public'] as $carpeta) {
+            $ficheros = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$raiz}/{$carpeta}", FilesystemIterator::SKIP_DOTS));
+            foreach ($ficheros as $fichero) {
+                $ruta = $fichero->getPathname();
+                if ($fichero->getExtension() !== 'php' || str_contains($ruta, '/server/pruebas/')) {
+                    continue;
+                }
+                $tokens = array_values(array_filter(token_get_all(file_get_contents($ruta)),
+                    fn($token) => !is_array($token) || !in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)));
+                foreach ($tokens as $indice => $token) {
+                    if (is_array($token) && $token[0] === T_STRING && str_starts_with(strtolower($token[1]), 'mb_')
+                        && ($tokens[$indice + 1] ?? null) === '(') {
+                        $usos[] = substr($ruta, strlen($raiz) + 1) . ':' . $token[2] . ' ' . $token[1];
+                    }
+                }
+            }
+        }
+        // Un PHP sin las extensiones del php.ini y solo con iconv (obligatoria): como un servidor sin php-mbstring.
+        $orden = [PHP_BINARY, '-n', '-d', 'extension=iconv', '-r', 'require $argv[1]; echo json_encode([function_exists("mb_strlen"),
+            nombreValido(str_repeat("ñ", 100)), nombreValido(str_repeat("ñ", 101)), nombreValido(""), nombreValido("\xC3\x28"),
+            nombreValido("Tesorería", 9), nombreValido("Tesorería", 8)]);', "{$raiz}/server/api/comun.php"];
+        $proceso = proc_open($orden, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $tuberias);
+        $salida = stream_get_contents($tuberias[1]) . stream_get_contents($tuberias[2]);
+        proc_close($proceso);
+        return $usos === [] && trim($salida) === '[false,true,false,false,false,true,false]'
+            ?: json_encode(['usos' => $usos, 'nombreValido' => trim($salida)], JSON_UNESCAPED_UNICODE);
+    });
 } finally {
     $ficheros = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($copia, FilesystemIterator::SKIP_DOTS),
         RecursiveIteratorIterator::CHILD_FIRST);

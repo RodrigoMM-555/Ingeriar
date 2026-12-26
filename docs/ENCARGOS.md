@@ -798,6 +798,11 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - pruebas CMN-01 a CMN-04.
 - Estado: fusionado en `main` el 2026-12-24 (rama `feat/E-29-comisiones-menu`).
 
+### Arreglo · Nombres sin mbstring
+- `superapi.php` usaba `mb_strlen()` para el nombre de los cargos y las comisiones; sin `php-mbstring` (opcional)
+  guardarlos daba un error 500. Ahora usa `nombreValido()` (`iconv_strlen` y UTF-8 válido). Pruebas DEP-03 y CMS-12.
+- Estado: hecho, pendiente de revisión y fusión (rama `feat/E-29-mbstring`).
+
 ## E-30 · Dependencias y requisitos del servidor
 - Requisitos: RNF-05, RNF-01, RNF-04. Pedido por el usuario el 2026-12-09. Prioridad media: no depende de otros encargos.
 - Crear `docs/DEPENDENCIAS.md` (y enlazarlo desde `noteas.md` §6 y §17) con todo lo que hay que instalar y configurar para

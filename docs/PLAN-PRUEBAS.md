@@ -159,6 +159,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CMS-09 | `usuario_actual` trae la comisión de cada cargo | RF-01 | Superada | 2026-12-23 |
 | CMS-10 | Un cargo de una comisión puede tener además permisos propios | RF-01 | Superada | 2026-12-23 |
 | CMS-11 | La migración: quien tenía «tesoreria» conserva el acceso y el cargo desaparece; repetirla no devuelve lo quitado; la factura conserva quién y cuándo cambió su estado | RF-01, RNF-05 | Superada | 2026-12-23 |
+| CMS-12 | El nombre de un cargo y el de una comisión se cuentan en caracteres: 100 «ñ» se guardan y 101 → 400 | RF-01, RNF-05 | Superada | 2026-12-24 |
 | CMN-01 | Sin guardar nada, Facturas sale en Tesorería e Inventario en Intendencia; quien gestiona la configuración recibe la asignación, las comisiones y las entradas que ve el tutor | RF-01, RF-07 | Superada | 2026-12-24 |
 | CMN-02 | El tutor recibe los grupos del menú, pero no la asignación ni las comisiones, y no puede guardarla (403) | RF-01, RNF-03 | Superada | 2026-12-24 |
 | CMN-03 | Una entrada que ve el tutor, una comisión que no existe, una clave rara o algo que no es una lista → 400, y la asignación no cambia | RF-07, RNF-03 | Superada | 2026-12-24 |
@@ -361,6 +362,12 @@ y del administrador, Configuración y acceso), en claro y en oscuro.
   diferencias, así que la comparación es estable.
 - Al cambiar `--espacio-2` y `--letra-m` solo durante la prueba, cambiaron las 38 vistas de escritorio y las 28 del móvil.
 
+Resultado: 318 de 318 superadas el 2026-12-24 con CMS-12 (nombres contados sin `mbstring`, arreglo de E-29), contra una
+base de pruebas recién creada con `schema.sql` y `demo.sql`. Credenciales y dependencias: 9 de 9. Además, con un `php -S`
+sin `mbstring` (`php -n` y solo `pdo`, `mysqlnd`, `pdo_mysql`, `iconv`, `fileinfo`, `ctype` y `phar`, sin OPcache): con el
+código de `main`, guardar un cargo y una comisión daba «Call to undefined function mb_strlen()» (error 500); con el arreglo,
+200 en los dos.
+
 Resultado: 317 de 317 superadas el 2026-12-24 con CMN-01 a CMN-04 (menú agrupado por comisión, E-29 parte 2), contra una
 base de pruebas recién creada con `schema.sql` y `demo.sql`. La primera pasada dio 316: CMN-01 contaba cuatro comisiones y
 las pruebas CMS crean una más; se cambió para comprobar que están las cuatro de la semilla. En Chromium sin interfaz, a
@@ -558,6 +565,10 @@ variables `INGERIAR_*` de la terminal, así nunca lee ni escribe un `credenciale
 | CRE-06 | Ninguna contraseña de MySQL escrita en el código del servidor | RNF-03 | Superada | 2026-12-22 |
 | DEP-01 | Cada extensión de PHP que usa el código está en `Dependencias::EXTENSIONES` | RNF-05 | Superada | 2026-12-22 |
 | DEP-02 | Cada programa externo que lanza el código está en `Dependencias::PROGRAMAS` | RNF-05 | Superada | 2026-12-22 |
+| DEP-03 | El código propio no llama a funciones `mb_` (mira los tokens de PHP, no los comentarios), y `nombreValido()`, en un PHP sin `mbstring` y solo con `iconv`, cuenta caracteres y rechaza lo vacío y lo que no es UTF-8 | RNF-05 | Superada | 2026-12-24 |
+
+Resultado: 9 de 9 superadas el 2026-12-24 (con DEP-03, arreglo de `mbstring` de E-29). Con el `superapi.php` de `main`,
+DEP-03 falla y señala las dos llamadas a `mb_strlen`.
 
 Resultado: 8 de 8 superadas el 2026-12-22 (con DEP-01 y DEP-02, E-30).
 
