@@ -15,10 +15,10 @@ class IngeriarMovilInicio {
         const nombre = this.movil.usuario?.nombre || "";
         zona.appendChild(this.movil.crear("p", "saludo-movil", idioma.texto("movil.saludo", {nombre})));
         // Cada bloque tiene su hueco desde el principio: así el orden no depende de qué
-        // petición llega antes.
+        // petición llega antes. E-57: cada hueco es un panel; vacío no se ve.
         const bloques = {};
         ["pendientes", "resumen", "asistencias", "tesoreria", "proximos"].forEach((clave) => {
-            bloques[clave] = this.movil.crear("div", "bloque-movil");
+            bloques[clave] = this.movil.crear("div", "bloque-movil panel-inicio-movil");
             zona.appendChild(bloques[clave]);
         });
         // E-50: esqueleto de las tarjetas mientras llegan los datos
@@ -48,6 +48,14 @@ class IngeriarMovilInicio {
             .catch((error) => this.movil.mensaje(bloques.proximos, error.message, "aviso-error"));
     }
 
+    // E-57: título de un panel, con el icono de su área y una línea debajo.
+    tituloPanel(texto, icono) {
+        const titulo = this.movil.titulo(texto);
+        titulo.classList.add("titulo-panel-inicio");
+        titulo.prepend(iconos.crear(icono));
+        return titulo;
+    }
+
     abrirEvento(id) {
         if (this.movil.agenda) {
             this.movil.agenda.abrirEvento(id);
@@ -58,7 +66,7 @@ class IngeriarMovilInicio {
 
     // Pendientes del tutor: una fila por educando y evento, con lo que falta; abre Responder.
     pintarPendientes(zona, pendientes) {
-        zona.appendChild(this.movil.titulo(idioma.texto("movil.pendientes")));
+        zona.appendChild(this.tituloPanel(idioma.texto("movil.pendientes"), "registro"));
         if (!pendientes.length) {
             this.movil.mensaje(zona, idioma.texto("dashboard.sin_pendientes"));
             return;
@@ -81,7 +89,7 @@ class IngeriarMovilInicio {
     // Próximo sábado, próxima acampada (cuánto falta), próximo evento de otro tipo y
     // cumpleaños de la semana (el tutor no los recibe), en tarjetas de dos en dos.
     pintarResumen(zona, resumen) {
-        zona.appendChild(this.movil.titulo(idioma.texto("dashboard.proximas_actividades")));
+        zona.appendChild(this.tituloPanel(idioma.texto("dashboard.proximas_actividades"), "reloj"));
         const rejilla = this.movil.crear("div", "resumen-inicio-movil");
         const fecha = (dato) => this.movil.fechaEvento(dato);
         const faltan = (dato) => {
@@ -136,7 +144,7 @@ class IngeriarMovilInicio {
     // Asistencia de los próximos eventos (monitores): cifras y una barra por sección con el
     // color de la sección. Al pulsar se abre la Asistencia del evento.
     pintarAsistencias(zona, eventos) {
-        zona.appendChild(this.movil.titulo(idioma.texto("dashboard.asistencias_proximos")));
+        zona.appendChild(this.tituloPanel(idioma.texto("dashboard.asistencias_proximos"), "educandos"));
         if (!eventos.length) {
             this.movil.mensaje(zona, idioma.texto("dashboard.sin_eventos_proximos"));
             return;
@@ -189,7 +197,7 @@ class IngeriarMovilInicio {
 
     // Tesorería: facturas por revisar y por pagar, con su importe; abre la vista de Facturas.
     pintarTesoreria(zona, tesoreria) {
-        zona.appendChild(this.movil.titulo(idioma.texto("menu.facturas")));
+        zona.appendChild(this.tituloPanel(idioma.texto("menu.facturas"), "facturas"));
         const rejilla = this.movil.crear("div", "resumen-inicio-movil");
         const enlace = this.movil.enlaceVista("facturas");
         [
@@ -204,7 +212,7 @@ class IngeriarMovilInicio {
     }
 
     pintarProximos(zona, eventos) {
-        zona.appendChild(this.movil.titulo(idioma.texto("movil.proximos_eventos")));
+        zona.appendChild(this.tituloPanel(idioma.texto("movil.proximos_eventos"), "calendario"));
         if (!eventos.length) {
             this.movil.mensaje(zona, idioma.texto("movil.sin_proximos"));
         }
