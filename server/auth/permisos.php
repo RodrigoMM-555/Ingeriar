@@ -13,6 +13,7 @@
 // inmediato, sin esperar a que cierre la sesión.
 
 require_once __DIR__ . '/sesion.php';
+require_once __DIR__ . '/../data/configuracion.php';
 require_once __DIR__ . '/../dominio/PoliticaPrivacidad.php';
 require_once __DIR__ . '/../dominio/ContrasenaUsuario.php';
 
@@ -115,8 +116,7 @@ function exigirUsuario(PDO $db, bool $exigirPolitica = true, bool $exigirContras
 {
     $sesion = exigirAutenticacion();
     // E-18: cierre de sesión tras X minutos sin actividad (0 = sin límite).
-    $configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true);
-    $minutos = max(0, (int) ($configuracion['sesion_inactividad_minutos'] ?? 0));
+    $minutos = max(0, (int) (leerConfiguracion()['sesion_inactividad_minutos'] ?? 0));
     $ultima = (int) ($_SESSION['ultima_actividad'] ?? time());
     if ($minutos > 0 && time() - $ultima > $minutos * 60) {
         $_SESSION = [];

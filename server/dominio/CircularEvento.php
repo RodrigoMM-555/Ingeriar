@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/CircularPdf.php';
+require_once __DIR__ . '/../data/configuracion.php';
 
 // Circular de un evento prerrellenada para un educando (E-28): reúne los datos del evento, del
 // educando y de su tutor y los coloca en los campos de la plantilla según su archivo de
@@ -43,7 +44,7 @@ class CircularEvento
         // horaria configurada (UTC) y a medianoche saldría el día anterior.
         $hoy = new DateTime((string) $db->query('SELECT CURDATE()')->fetchColumn());
 
-        $configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true) ?: [];
+        $configuracion = leerConfiguracion();
 
         return [
             'evento.nombre' => (string) ($evento['nombre'] ?? ''),

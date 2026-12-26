@@ -138,15 +138,18 @@ varias fotos a la vez. La aplicación limita además el tamaño con «Tamaño m�
 
 ### 2.6 Permisos de las carpetas
 
-Apache (`www-data`) escribe en `storage/` y sus subcarpetas, en `copias/` (el cron) y en `server/data/config.php`
-(al guardar la Configuración):
+Apache (`www-data`) escribe en `storage/` y sus subcarpetas y en `copias/` (el cron). Desde E-55 la configuración del
+grupo se guarda en `storage/configuracion/config.json`: `server/data/config.php` son los valores de fábrica, la
+aplicación no lo modifica y no necesita permiso de escritura.
 
 ```bash
 cd /var/www/ingeriar
 sudo chown -R root:www-data .
 sudo chmod -R g+rwX storage copias
-sudo chmod g+w server/data/config.php
 ```
+
+`storage/` es lo único, junto con la base de datos y `copias/`, que hay que conservar al actualizar o al sustituir el
+código (en un contenedor, un volumen). Ahí están los archivos subidos, el inventario y la configuración del grupo.
 
 ### 2.7 Comprobar el servidor
 
@@ -244,3 +247,26 @@ INGERIAR_DB_NAME=<base vacía> php server/pruebas/pruebas-instalador.php <url> -
 Al actualizar el código de una instalación que ya funciona hay que aplicar las migraciones nuevas
 (`server/data/migraciones/`, en el orden de `noteas.md` §17). Si `composer.lock` ha cambiado, ejecutar también
 `composer install --no-dev --optimize-autoloader`. Después, repetir la comprobación del paso 2.7.
+
+### 4.1 Actualizar una instalación anterior a E-55 (configuración del grupo)
+
+Antes de E-55, lo que se guardaba en Configuración se escribía en `server/data/config.php`. Desde E-55 se guarda en
+`storage/configuracion/config.json`, y `config.php` son los valores de fábrica. Si no se pasa, la aplicación mostraría
+los valores de fábrica (nada se borra: el `config.php` antiguo sigue ahí hasta que se sustituya).
+
+1. Si el código se actualiza con `git pull`, git no deja pisar el `config.php` modificado: guárdalo antes fuera del
+   código, por ejemplo `cp server/data/config.php /root/config-antiguo.php`, y deja el de fábrica con
+   `git checkout server/data/config.php`. Si el código se copia sin tocar `config.php` (rsync con `--exclude`), no hace
+   falta.
+2. Actualiza el código.
+3. Pasa la configuración a `storage/`, como el usuario de Apache:
+
+   ```bash
+   sudo -u www-data php server/herramientas/migrar-configuracion.php                       # si config.php sigue siendo el antiguo
+   sudo -u www-data php server/herramientas/migrar-configuracion.php --desde=/root/config-antiguo.php
+   ```
+
+   Se puede repetir: si ya hay una configuración guardada en `storage/` no la toca (con `--sobrescribir` sí).
+4. Comprueba en la aplicación el nombre, los colores y el logo. Después deja `config.php` de fábrica
+   (`git checkout server/data/config.php`) y quita el permiso de escritura que tenía:
+   `sudo chmod g-w server/data/config.php`.

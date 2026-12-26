@@ -37,10 +37,12 @@ class Dependencias
         'mysql' => 'mysql-client',             // restaurar una copia (restaurar.php)
     ];
 
-    // Carpetas y ficheros en los que escribe la aplicación (como el usuario de Apache).
+    // Carpetas en las que escribe la aplicación (como el usuario de Apache). E-55: la
+    // configuración del grupo se guarda en storage/configuracion/config.json; server/data/config.php
+    // son los valores de fábrica y la aplicación ya no lo modifica.
     public const ESCRITURA = [
         'storage/galeria', 'storage/facturas', 'storage/configuracion', 'storage/inventario',
-        'storage/documentos', 'storage/documentos/biblioteca', 'server/data/config.php',
+        'storage/documentos', 'storage/documentos/biblioteca',
     ];
 
     // Lo que falta: ['php' => versión si es antigua o null, 'php_minima', 'extensiones' =>
