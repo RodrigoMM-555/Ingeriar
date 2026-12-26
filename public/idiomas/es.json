@@ -1016,6 +1016,7 @@
             "contrasena_obligatoria": "La contraseña es obligatoria",
             "dni_no_valido": "El DNI debe tener 8 números y una letra (o un NIE: X, Y o Z, 7 números y una letra)",
             "dni_repetido": "Ya hay otro usuario con ese DNI",
+            "dni_educando_repetido": "Ya existe un educando con ese DNI. Puede estar entre los dados de baja",
             "codigo_postal": "El código postal debe tener 5 números"
         },
         "facturas": {

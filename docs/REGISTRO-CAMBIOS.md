@@ -15,6 +15,19 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-26 · E-59 · Aviso claro al repetir el DNI de un educando
+- Rama / commit: `feat/E-59-dni-repetido` (sale de `feat/E-58-crear-educandos-movil`), sin fusionar.
+- Qué se ha hecho: al crear o editar un educando con el DNI de otro sale «Ya existe un educando con ese DNI. Puede estar
+  entre los dados de baja», en escritorio y en móvil. Antes, un error 500 con un mensaje técnico.
+- Archivos creados o modificados: `server/api/superapi.php`, `public/idiomas/es.json`, `en.json`, `va.json`,
+  `server/pruebas/pruebas.php`. Documentación: `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/PERMISOS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo: la misma comprobación que ya tenían los usuarios (E-24). La clave única de la base se
+  mantiene. No se comprueba el formato del DNI de los educandos, como hasta ahora.
+- Requisitos que cubre (RF/RNF): RF-02.
+- Cómo probarlo (pasos): crear dos educandos con el mismo DNI. Prueba automática EDA-04.
+- Impacto en la memoria (apartados que habría que revisar): validaciones del servidor y plan de pruebas.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-26 · E-58 · Crear y editar educandos desde el móvil
 - Rama / commit: `feat/E-58-crear-educandos-movil`, sin fusionar.
 - Qué se ha hecho: en la interfaz móvil, monitores y administradores tienen «Nuevo educando» encima de la lista y «Editar»
@@ -32,7 +45,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Impacto en la memoria (apartados que habría que revisar): 2.6 (interfaz móvil) y sus capturas de Educandos.
 - Pendiente o problemas:
   - Con un DNI que ya existe, el servidor da un error 500 y sale un mensaje que no se entiende. Ya pasaba (la ruta
-    `crear` es la misma que en el escritorio); no se ha tocado.
+    `crear` es la misma que en el escritorio). Se arregla en E-59.
 
 ## 2026-12-26 · E-56 · Puesta en marcha con Docker y Cloudflare Tunnel
 - Rama / commit: `feat/E-56-docker`, fusionada en `main` el 2026-12-26.

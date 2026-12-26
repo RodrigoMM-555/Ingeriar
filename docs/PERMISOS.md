@@ -82,7 +82,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver los suyos | `super` `tabla` | `educandos.ver_propios` | T | Solo los vinculados en `usuarios_educandos` y activos; sin usuarios relacionados. |
 | Ver los permisos del educando (E-20) | `super` `tabla` | El de ver | A, M, T | Los mismos educandos que ya ve. |
 | Ver los cumpleaños de la semana | `super` `dashboard` | `educandos.ver_todos` | A, M | Al tutor no se le envían. |
-| Crear y editar (incluido dar de baja con `fecha_baja`) | `super` `crear`, `editar` | `educandos.gestionar` | A, M | La fecha de nacimiento es obligatoria. El tutor no puede editar los datos de sus educandos. |
+| Crear y editar (incluido dar de baja con `fecha_baja`) | `super` `crear`, `editar` | `educandos.gestionar` | A, M | La fecha de nacimiento es obligatoria y el DNI no se repite (E-59). El tutor no puede editar los datos de sus educandos. |
 | Fijar los permisos del educando (E-20) | `documentos` `revisar` | `documentos.revisar` | A, M | Solo al marcar correcta la ficha que los recoge. |
 | Dar de baja con el botón | `super` `borrar` | `educandos.gestionar` | A, M | E-38: la ruta no borra, pone la fecha de baja de hoy y conserva todos los datos. |
 | Borrar | — | No hay ruta | Nadie | E-38: solo se borran los vencidos, desde Configuración (§4). |

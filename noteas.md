@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-26 (E-59: DNI repetido en educandos)
+
+- `superapi.php` (`crear` y `editar`) comprueba que el DNI no sea de otro educando y responde 400 con un aviso; antes
+  fallaba la clave única con un error 500. Prueba EDA-04.
+
 ### 2026-12-26 (E-58: crear y editar educandos desde el móvil)
 
 - Educandos en el móvil: «Nuevo educando» en la lista y «Editar» en la ficha (con «Dar de baja»), solo con

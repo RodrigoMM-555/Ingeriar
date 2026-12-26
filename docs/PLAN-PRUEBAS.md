@@ -231,6 +231,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | EDA-01 | La edad cambia justo el día del cumpleaños (y el 29 de febrero, el 1 de marzo) | RF-02 | Superada | 2026-12-09 |
 | EDA-02 | La lista de educandos trae la edad de hoy junto a la fecha de nacimiento | RF-02 | Superada | 2026-12-09 |
 | EDA-03 | Un educando sin fecha de nacimiento no se guarda (400) y la base lo impide | RF-02 | Superada | 2026-12-09 |
+| EDA-04 | Dos educandos no comparten DNI, ni al crear ni al editar → 400 con aviso; guardar el suyo → 200 | RF-02 | Superada | 2026-12-26 |
 | DOM-01 | Un usuario se guarda sin DNI ni domicilio (son opcionales) | RF-01 | Superada | 2026-12-09 |
 | DOM-02 | Se guardan el domicilio y el DNI (en mayúsculas) | RF-01 | Superada | 2026-12-09 |
 | DOM-03 | Código postal o DNI mal escritos → 400 | RF-01, RNF-03 | Superada | 2026-12-09 |

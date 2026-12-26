@@ -1444,6 +1444,13 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Estado: hecho, pendiente de revisar y fusionar (rama `feat/E-58-crear-educandos-movil`). Falta la prueba en un móvil
   real (MAN-187).
 
+## E-59 · Aviso claro al repetir el DNI de un educando
+- Requisitos: RF-02. Pedido por el usuario el 2026-12-26, tras verlo en las pruebas de E-58: con un DNI que ya existe el
+  servidor daba un error 500 y salía un mensaje técnico.
+- Aceptación: al crear o editar un educando con el DNI de otro, 400 con un aviso en el idioma del usuario; guardar un
+  educando sin cambiar su DNI sigue funcionando.
+- Estado: hecho, pendiente de revisar y fusionar (rama `feat/E-59-dni-repetido`, que sale de la de E-58).
+
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
   memoria afectados: 2.5 (RF-01), 2.6 (RNF-03) y el apartado de seguridad.

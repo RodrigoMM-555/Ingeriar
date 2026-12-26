@@ -2108,6 +2108,15 @@ switch ($ruta) {
             && trim((string) ($datosValidos['naz'] ?? '')) === '') {
             responder(['error' => texto('errores.tablas.nacimiento_obligatorio')], 400);
         }
+        // E-59: sin esto, el DNI repetido lo rechaza la base (UNIQUE) y sale un error 500.
+        if ($tabla === 'educandos' && array_key_exists('DNI', $datosValidos)) {
+            $datosValidos['DNI'] = trim((string) $datosValidos['DNI']);
+            $dniStmt = $db->prepare('SELECT 1 FROM educandos WHERE DNI = ? AND id <> ?');
+            $dniStmt->execute([$datosValidos['DNI'], $ruta === 'editar' ? (int) ($_POST['id'] ?? 0) : 0]);
+            if ($dniStmt->fetchColumn()) {
+                responder(['error' => texto('errores.tablas.dni_educando_repetido')], 400);
+            }
+        }
         if ($tabla === 'usuarios') {
             // La contraseña se guarda siempre con password_hash. Al editar, si llega
             // vacía se conserva la actual; al crear es obligatoria.

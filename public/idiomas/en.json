@@ -1016,6 +1016,7 @@
             "contrasena_obligatoria": "The password is required",
             "dni_no_valido": "The ID number must have 8 digits and a letter (or an NIE: X, Y or Z, 7 digits and a letter)",
             "dni_repetido": "There is already another user with that ID number",
+            "dni_educando_repetido": "There is already a youth member with that ID number. They may be among the inactive ones",
             "codigo_postal": "The postcode must have 5 digits"
         },
         "facturas": {
