@@ -15,6 +15,25 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-26 · E-58 · Crear y editar educandos desde el móvil
+- Rama / commit: `feat/E-58-crear-educandos-movil`, sin fusionar.
+- Qué se ha hecho: en la interfaz móvil, monitores y administradores tienen «Nuevo educando» encima de la lista y «Editar»
+  en la ficha, que incluye «Dar de baja». El tutor no ve los botones.
+- Archivos creados o modificados: `public/movil/educandos.js`, `public/movil/movil.js`, `public/codigo.js`,
+  `public/estilo.css`; versiones en los HTML. Documentación: `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - Se usa el formulario del escritorio, como ya hacen los eventos: mismos campos y validaciones, sin duplicar código.
+  - Los botones dependen del permiso `educandos.gestionar`, no del cargo. El servidor lo comprueba al guardar, como antes.
+  - Al crear un educando se quitan el buscador y la sección elegida, para que el nuevo se vea en la lista.
+  - `actualizarTitulo()` en `movil.js`: al cambiar el nombre cambia también el título de la barra superior.
+- Requisitos que cubre (RF/RNF): RNF-02, RNF-06.
+- Cómo probarlo (pasos): en el móvil, como monitor, crear un educando, editarlo y darlo de baja; como tutor, comprobar que
+  no salen los botones (MAN-187).
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (interfaz móvil) y sus capturas de Educandos.
+- Pendiente o problemas:
+  - Con un DNI que ya existe, el servidor da un error 500 y sale un mensaje que no se entiende. Ya pasaba (la ruta
+    `crear` es la misma que en el escritorio); no se ha tocado.
+
 ## 2026-12-26 · E-56 · Puesta en marcha con Docker y Cloudflare Tunnel
 - Rama / commit: `feat/E-56-docker`, fusionada en `main` el 2026-12-26.
 - Qué se ha hecho: Ingeriar se instala en el servidor del grupo con contenedores (aplicación, MySQL, tareas y túnel). Los

@@ -6913,6 +6913,11 @@ html[data-modo-oscuro="true"] .cifra-no strong{
     opacity:.7;
 }
 
+/* E-58: «Nuevo educando», encima de los filtros */
+.boton-nuevo-educando-movil{
+    margin:0 0 var(--espacio-3);
+}
+
 /* Bajas en un desplegable al final, como la tabla plegable de la web */
 .bajas-movil{
     margin-top:var(--espacio-4);

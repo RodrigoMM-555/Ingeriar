@@ -3,7 +3,7 @@
 // inscripción. El tutor ve «Mis educandos»: el servidor solo le envía los suyos. Pide y
 // calcula con la capa de datos (IngeriarDatosEducandos e IngeriarDatosDocumentos).
 class IngeriarMovilEducandos {
-    constructor({movil, utilidades, datosEducandos, datosDocumentos, abrirDocumentacionCompleta}) {
+    constructor({movil, utilidades, datosEducandos, datosDocumentos, abrirDocumentacionCompleta, formularioEducandos}) {
         this.movil = movil;
         this.utilidades = utilidades;
         this.datos = datosEducandos;
@@ -11,6 +11,10 @@ class IngeriarMovilEducandos {
         // Abre la ventana de documentación de escritorio (pantalla completa en el móvil): la
         // revisión con permisos (E-20) y las circulares de las actividades.
         this.abrirDocumentacionCompleta = abrirDocumentacionCompleta;
+        // E-58: {crear(), editar(educando)}: abre el formulario de educandos de siempre (codigo.js).
+        this.formularioEducandos = formularioEducandos;
+        // Educandos que había al pulsar «Nuevo educando», para reconocer el que se crea.
+        this.idsAntesDeCrear = null;
         this.seccion = null;
         this.texto = "";
         // El desplegable de bajas empieza cerrado y se recuerda al volver de una ficha.
@@ -21,21 +25,44 @@ class IngeriarMovilEducandos {
         return educando.nombre + " " + educando.apellidos;
     }
 
+    // E-58: solo decide si se ven los botones; el servidor comprueba el permiso al guardar.
+    puedeGestionar() {
+        return this.utilidades.puedeEnTabla("educandos", "escritura");
+    }
+
     // ---------- Lista ----------
 
     pintarLista(zona) {
+        if (this.puedeGestionar()) {
+            zona.appendChild(this.movil.boton(idioma.texto("formulario.nuevo_educandos"),
+                "boton-crear boton-ancho-movil boton-nuevo-educando-movil", () => {
+                    this.idsAntesDeCrear = new Set(this.datos.educandos.map((educando) => String(educando.id)));
+                    this.formularioEducandos.crear();
+                }));
+        }
         const cuerpo = this.movil.crear("div", "cuerpo-educandos-movil");
         zona.appendChild(cuerpo);
         this.movil.esqueleto(cuerpo);
         this.datos.cargar()
             .then((educandos) => {
                 cuerpo.replaceChildren();
+                this.mostrarCreado(educandos);
                 this.pintarFiltros(cuerpo, IngeriarDatosEducandos.ordenar(educandos));
             })
             .catch((error) => {
                 cuerpo.replaceChildren();
                 this.movil.mensaje(cuerpo, error.message, "aviso-error");
             });
+    }
+
+    // Tras crear un educando se quitan el buscador y la sección, para que no quede escondido.
+    mostrarCreado(educandos) {
+        const antes = this.idsAntesDeCrear;
+        this.idsAntesDeCrear = null;
+        if (antes && educandos.some((educando) => !antes.has(String(educando.id)))) {
+            this.seccion = null;
+            this.texto = "";
+        }
     }
 
     pintarFiltros(zona, educandos) {
@@ -124,7 +151,7 @@ class IngeriarMovilEducandos {
     abrirFicha(id) {
         const educando = this.datos.buscar(id);
         this.movil.abrir({
-            titulo: educando ? educando.nombre : idioma.texto("movil.educandos"),
+            titulo: () => (this.datos.buscar(id) || educando)?.nombre || idioma.texto("movil.educandos"),
             // Se vuelve a pedir al pintar: al volver con Atrás se ve lo último.
             pintar: (zona) => this.datos.cargar()
                 .then(() => {
@@ -133,6 +160,8 @@ class IngeriarMovilEducandos {
                         this.movil.mensaje(zona, idioma.texto("movil.educando_no_encontrado"), "aviso-error");
                         return;
                     }
+                    // Si se acaba de cambiar el nombre, también en la barra superior.
+                    this.movil.actualizarTitulo();
                     this.pintarFicha(zona, actual);
                 })
                 .catch((error) => this.movil.mensaje(zona, error.message, "aviso-error"))
@@ -151,6 +180,16 @@ class IngeriarMovilEducandos {
             ].filter(Boolean).join(" · "))
         );
         zona.appendChild(cabecera);
+
+        // E-58: el formulario incluye «Dar de baja» (E-39).
+        if (this.puedeGestionar()) {
+            const acciones = this.movil.crear("div", "acciones-evento-movil");
+            const editar = this.movil.boton(idioma.texto("comun.editar"), "boton-editar",
+                () => this.formularioEducandos.editar(educando));
+            editar.setAttribute("aria-label", idioma.texto("formulario.editar_educandos"));
+            acciones.appendChild(editar);
+            zona.appendChild(acciones);
+        }
 
         // Avisos: los que se saben ya y, cuando llegan los documentos, lo que falta.
         const avisos = this.movil.crear("div", "avisos-movil");

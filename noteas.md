@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-26 (E-58: crear y editar educandos desde el móvil)
+
+- Educandos en el móvil: «Nuevo educando» en la lista y «Editar» en la ficha (con «Dar de baja»), solo con
+  `educandos.gestionar`. Usan `IngeriarFormulario`, como los eventos. El servidor no cambia.
+
 ### 2026-12-26 (E-56: Docker y Cloudflare Tunnel)
 
 - `compose.yaml` y `docker/`: contenedores de la aplicación, MySQL, tareas periódicas y túnel, con los datos y las claves

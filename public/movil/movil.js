@@ -344,6 +344,11 @@ class IngeriarMovil {
         }
     }
 
+    actualizarTitulo() {
+        const {titulo} = this.pantallaActual();
+        this.barra.titulo.textContent = typeof titulo === "function" ? titulo() : titulo;
+    }
+
     pintar(numero) {
         const pantalla = this.pantallas.get(numero);
         // E-50: hacia dónde se va, para la animación de entrada: al volver atrás (un número de
@@ -357,7 +362,7 @@ class IngeriarMovil {
         }
         this.actual = numero;
         // El título puede ser una función: así cambia si se renombra lo que se ve.
-        this.barra.titulo.textContent = typeof pantalla.titulo === "function" ? pantalla.titulo() : pantalla.titulo;
+        this.actualizarTitulo();
         this.barra.atras.hidden = pantalla.raiz;
         this.pestanas.forEach((pestana) => {
             const activa = pestana.clave === pantalla.pestana;
