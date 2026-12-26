@@ -1514,6 +1514,75 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   MAN-175 y MAN-176.
 - Estado: fusionado (rama `feat/E-54-exportar-sin-tutores`, fusionada en `main` el 2026-12-22).
 
+## E-56 · Puesta en marcha con Docker y Cloudflare Tunnel
+- Requisitos: RNF-01, RNF-03, RNF-04, RNF-05. Pedido por el usuario el 2026-12-24. Va después de la corrección de
+  `mbstring` (rama `feat/E-29-mbstring`) y de E-55.
+- Motivo: Ingeriar se aloja en el servidor físico del grupo, que está en casa del usuario, con un dominio propio (decisión
+  del usuario, 2026-12-23). En ese servidor habrá más aplicaciones. Una será Fogata, la app de reuniones, que usará la API
+  de Ingeriar (E-31). El objetivo es que añadir después Fogata, o actualizar Ingeriar, no obligue a rehacer el montaje ni
+  haga perder datos.
+- Direcciones:
+  - Cada aplicación tiene su propio nombre, por ejemplo `ingeriar.<dominio>` y `fogata.<dominio>`. Ingeriar va en la raíz
+    del suyo, con `DocumentRoot` en `public/`.
+  - **Reserva para Fogata; ahora no se monta.** Su nombre servirá sus archivos y, además, enviará solo `/api/reuniones/`
+    al contenedor de Ingeriar. Así el navegador ve un único origen: no hacen falta accesos cruzados (CORS) ni una cookie
+    compartida. Basta con que la red de Docker y el túnel permitan añadirlo. Anotarlo en E-31.
+  - El dominio no se escribe en el código.
+- Contenedores:
+  - Tres servicios: Ingeriar (Apache con PHP), MySQL 8.4 y `cloudflared`. Versiones fijadas, nunca `latest`, y reinicio
+    automático.
+  - PHP 8.2 o posterior con todas las extensiones de `docs/DEPENDENCIAS.md`, también las opcionales (`zip`, `curl`,
+    `mbstring`, `gmp`), `pdftoppm` y `vendor/` instalado con `composer.lock`.
+  - `mysqldump` y `mysql` compatibles con MySQL 8.4. La imagen oficial de PHP se basa en Debian, cuyo cliente es el de
+    MariaDB: comprobar una copia **y su restauración**, no solo que el programa exista.
+  - MySQL no publica ningún puerto fuera de Docker. Ingeriar, como mucho, en `127.0.0.1`. No se abren puertos en el
+    router.
+  - La aplicación se conecta con `ingeriar_app`, nunca con `root`, y solo tiene permisos sobre su base.
+  - Misma zona horaria, `Europe/Madrid`, en PHP (`date.timezone`) y en MySQL. El código compara fechas con `NOW()`.
+- Lo que tiene que sobrevivir: al borrar y volver a crear los contenedores se conservan, en volúmenes o carpetas del
+  servidor, los datos de MySQL, `storage/` entera (archivos subidos, inventario y configuración) y `copias/`. `www-data`
+  puede escribir en `storage/` y `copias/`. El código va dentro de la imagen y no se modifica en marcha.
+- Detrás de Cloudflare:
+  - **IP real.** `REMOTE_ADDR` tiene que ser la de la persona: `mod_remoteip` con `CF-Connecting-IP`, y solo si la
+    petición viene de la red del túnel. Sin esto, el bloqueo del álbum y el registro de accesos ven a todos con la misma IP.
+  - **HTTPS.** Cloudflare termina el HTTPS y Apache recibe HTTP. PHP tiene que ver `$_SERVER['HTTPS']` cuando el proxy lo
+    indica (`X-Forwarded-Proto`), o la cookie de sesión sale sin `Secure`. Se resuelve en Apache, sin tocar `sesion.php`.
+  - **Tamaño.** Cloudflare admite hasta 100 MB por petición en los planes Free y Pro. Ajustar `upload_max_filesize`,
+    `post_max_size` y `max_file_uploads` por debajo y de forma coherente con «Tamaño máximo de archivos».
+- Claves:
+  - Contraseñas de MySQL nuevas (la de desarrollo está en el historial público), `INGERIAR_COPIAS_CLAVE`,
+    `INGERIAR_TOKEN_INSTALACION`, claves VAPID y token del túnel. Van en un archivo del servidor fuera del repositorio. En
+    git, solo una plantilla sin valores.
+  - `.dockerignore` deja fuera `credenciales.php`, el archivo de claves, `storage/`, `copias/` y `.git`: ninguna clave ni
+    dato real queda dentro de la imagen.
+  - **El instalador no puede quedar abierto en internet.** Se instala y se crea el administrador antes de conectar el
+    túnel, y además con `INGERIAR_TOKEN_INSTALACION`.
+- Tareas periódicas:
+  - La copia diaria y los avisos push cada 15 minutos (`docs/DEPENDENCIAS.md`, 2.9 y 2.10) se ejecutan como `www-data` y
+    con las mismas claves. Ojo: `cron` dentro de un contenedor no recibe las variables de entorno.
+  - Las copias van cifradas y se llevan también fuera de casa del usuario. Proponer cómo. La clave se guarda aparte.
+- Guía: un documento corto, `docs/DESPLIEGUE.md`, con las órdenes para el primer arranque, los pasos en Cloudflare,
+  actualizar (copia, imagen nueva, migraciones pendientes en orden y comprobación), volver atrás y restaurar una copia en
+  un servidor vacío.
+- Fuera de este encargo:
+  - Montar Fogata y hacer la API de E-31.
+  - Meter datos reales. Antes, la política de privacidad tiene que nombrar a Cloudflare, por donde pasa el tráfico
+    descifrado. El texto lo decide el usuario.
+- Aceptación:
+  - `comprobar-servidor.php`, dentro del contenedor y como `www-data`, no da ningún FALTA ni AVISO.
+  - Se crea un evento, se sube una foto y se cambia el color del grupo. Se borran los contenedores, sin los volúmenes, y
+    se vuelven a crear: sigue todo.
+  - Desde el móvil con datos, sin la wifi de casa: se entra por HTTPS, la cookie lleva `Secure`, la aplicación se
+    instala y el registro de accesos muestra la IP del móvil.
+  - Una cabecera `CF-Connecting-IP` inventada desde otro contenedor o desde el propio servidor no cambia la IP
+    registrada, salvo que venga del túnel.
+  - `/server/data/config.php` y `/storage/` no se pueden abrir desde internet.
+  - Una hora creada en la aplicación coincide con la hora local.
+  - Se hace una copia y se restaura en una base y una carpeta vacías, con sus archivos y su configuración.
+  - Se ensaya una actualización con una migración de prueba, sin perder datos.
+  - Las pruebas automáticas pasan contra una base de pruebas en contenedores, nunca contra la de producción.
+- Estado: pendiente de confirmar el plan (rama `feat/E-56-docker`).
+
 ## Anotaciones sobre encargos anteriores (2026-11-23)
 - **E-13 (nota):** un educando mayor de edad que quiera gestionar sus propios documentos tiene una cuenta de tutor vinculada a
   su propia ficha (`usuarios_educandos`, que ya permite varios tutores). No hay cambios de código. El grupo decide si el
