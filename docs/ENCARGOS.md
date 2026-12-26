@@ -1424,7 +1424,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   centrado y más grande.
 - Aceptación: mismos textos que antes; a 360 y 390 px nada se sale de la pantalla y lo pulsable mide 40 px o más; contraste
   de 4,5:1 en claro y oscuro; el escritorio y las demás pantallas del móvil no cambian.
-- Estado: hecho en la rama `feat/E-57-inicio-movil` (2026-12-26), pendiente de revisar y fusionar. Falta la prueba en un
+- Estado: fusionado en `main` el 2026-12-26 (rama `feat/E-57-inicio-movil`). Falta la prueba en un
   móvil real (MAN-183).
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)

@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-26 · E-57 · Inicio del móvil con áreas más separadas
-- Rama / commit: `feat/E-57-inicio-movil`, pendiente de fusionar.
+- Rama / commit: `feat/E-57-inicio-movil`, fusionada en `main` el 2026-12-26.
 - Qué se ha hecho: en el inicio del móvil cada área (pendientes, próximas actividades, asistencias, facturas y próximos
   eventos) va en su propio panel, con un título más grande, un icono y una línea debajo. Las filas y tarjetas de dentro
   pasan a fondo gris, sin borde ni sombra. El saludo va centrado y más grande. No se quita información.
