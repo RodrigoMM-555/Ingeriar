@@ -7,7 +7,9 @@
 //   php server/pruebas/pruebas-copias.php --base-vacia=<base de datos vacía> --confirmar
 //
 // La base vacía debe existir y el usuario de la aplicación debe poder escribir en ella.
-// Las copias se generan en una carpeta temporal; nada se escribe en copias/ ni en storage/.
+// Las copias se generan en una carpeta temporal; nada se escribe en copias/ ni en storage/, salvo
+// una excepción (E-55): si no hay configuración guardada (storage/configuracion/config.json), se
+// crea una de prueba para comprobar que entra en la copia, y se borra al terminar.
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -102,6 +104,9 @@ mkdir($destino, 0700);
 $entorno = ['INGERIAR_COPIAS_DESTINO' => $destino, 'INGERIAR_COPIAS_RETENER' => '10', 'INGERIAR_COPIAS_CLAVE' => ''];
 $baseOrigen = variableEntorno('INGERIAR_DB_NAME', 'ingeriar');
 $storageOrigen = realpath(__DIR__ . '/../../storage');
+$configuracionOrigen = $storageOrigen . '/configuracion/config.json';
+$configuracionDePrueba = !is_file($configuracionOrigen)
+    && file_put_contents($configuracionOrigen, json_encode(['nombre_grupo' => 'Grupo de la prueba de copias'])) !== false;
 
 echo "Pruebas de copias de seguridad (origen «{$baseOrigen}», restauración en «{$baseVacia}»)\n\n";
 try {
@@ -200,6 +205,12 @@ try {
             ['INGERIAR_COPIAS_CLAVE' => 'clave-de-prueba'] + $entorno);
         return $codigo === 1 && str_contains($salida, 'no está vacía') ?: "código {$codigo}: {$salida}";
     });
+
+    prueba('CPS-09', 'La copia restaurada trae la configuración del grupo (storage/configuracion/config.json, E-55)', function () use ($storageRestaurado, $configuracionOrigen) {
+        $restaurada = $storageRestaurado . '/configuracion/config.json';
+        return is_file($restaurada) && md5_file($restaurada) === md5_file($configuracionOrigen)
+            ?: 'restaurada: ' . (is_file($restaurada) ? (string) file_get_contents($restaurada) : 'no existe');
+    });
 } finally {
     // Se deja la base de restauración vacía otra vez.
     try {
@@ -216,6 +227,9 @@ try {
     }
     borrarCarpeta($destino);
     borrarCarpeta($storageRestaurado);
+    if ($configuracionDePrueba) {
+        unlink($configuracionOrigen);
+    }
 }
 
 $superadas = count(array_filter($resultados));

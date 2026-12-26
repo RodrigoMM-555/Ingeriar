@@ -7,10 +7,10 @@
 // Solo usan datos públicos de la configuración: el nombre del grupo y sus colores.
 
 require_once __DIR__ . '/../idioma/idioma.php';
+require_once __DIR__ . '/../data/configuracion.php';
 require_once __DIR__ . '/../dominio/IconoAplicacion.php';
 
-$configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true);
-$configuracion = is_array($configuracion) ? $configuracion : [];
+$configuracion = leerConfiguracion();
 
 switch ($_GET['accion'] ?? '') {
     case 'manifiesto':

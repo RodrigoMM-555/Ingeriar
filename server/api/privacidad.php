@@ -11,6 +11,7 @@
 
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/comun.php';
+require_once __DIR__ . '/../data/configuracion.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../auth/registro.php';
 require_once __DIR__ . '/../dominio/PoliticaPrivacidad.php';
@@ -26,8 +27,7 @@ function exigirPost(): array
 
 function configuracionGrupo(): array
 {
-    $configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true);
-    return is_array($configuracion) ? $configuracion : [];
+    return leerConfiguracion();
 }
 
 try {

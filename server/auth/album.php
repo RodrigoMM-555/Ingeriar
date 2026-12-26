@@ -10,6 +10,7 @@
 // al cambiar su contraseña: cada cambio sube «version» y la visita guarda con cuál entró.
 
 require_once __DIR__ . '/sesion.php';
+require_once __DIR__ . '/../data/configuracion.php';
 
 // Contraseñas mal escritas desde una misma IP antes de bloquearla, y durante cuánto tiempo
 // (decisión del usuario: 5 intentos cada 15 minutos).
@@ -40,8 +41,7 @@ function estadoAlbum(PDO $db): array
 // Minutos sin actividad tras los que se cierra una sesión (E-18; 0 = sin límite).
 function minutosInactividad(): int
 {
-    $configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true);
-    return max(0, (int) ($configuracion['sesion_inactividad_minutos'] ?? 0));
+    return max(0, (int) (leerConfiguracion()['sesion_inactividad_minutos'] ?? 0));
 }
 
 // ¿Hay una visita del álbum válida en esta sesión? Si ya no vale, se quita.

@@ -10,6 +10,9 @@
 //   «1 → uno, el resto → otros» basta para castellano, valenciano e inglés.
 // - Si falta la clave en el idioma, se usa el castellano; si tampoco está, la propia clave.
 
+// E-55: la configuración del grupo (idioma por defecto) se lee con leerConfiguracion().
+require_once __DIR__ . '/../data/configuracion.php';
+
 const IDIOMA_POR_DEFECTO = 'es';
 
 // Texto en castellano, sea cual sea el idioma de la petición. Para reconocer valores que se
@@ -55,8 +58,7 @@ function idiomaValido(mixed $codigo): bool
 // Idioma por defecto del grupo (Configuración), para quien no ha elegido ninguno.
 function idiomaGrupo(): string
 {
-    $configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true);
-    $codigo = $configuracion['idioma'] ?? null;
+    $codigo = leerConfiguracion()['idioma'] ?? null;
     return idiomaValido($codigo) ? $codigo : IDIOMA_POR_DEFECTO;
 }
 

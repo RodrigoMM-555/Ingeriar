@@ -167,7 +167,8 @@ Ingeriar/
 │   │   ├── database.php          obtenerConexion() con los datos de variables.php
 │   │   ├── variables.php         variableEntorno(): entorno, SetEnv o credenciales.php (E-10)
 │   │   ├── credenciales.ejemplo.php  plantilla de credenciales.php (local, en .gitignore)
-│   │   ├── config.php            Configuración del grupo (JSON, aunque termine en .php)
+│   │   ├── config.php            Valores de fábrica de la configuración del grupo (JSON; E-55)
+│   │   ├── configuracion.php     leerConfiguracion() y guardarConfiguracion() (E-55)
 │   │   ├── secciones.php         Ronda, sección por edad, nombre de carpeta del educando
 │   │   ├── almacenamiento.php    Rutas de galería y facturas en storage/ (E-17)
 │   │   ├── schema.sql            Esquema completo + datos iniciales
@@ -250,9 +251,11 @@ rsync -a --exclude='.git' --exclude='/storage/' --exclude='/copias/' \
 La instalación local tiene su propio `server/data/credenciales.php` con la contraseña de
 MySQL: no se copia ni se sobrescribe.
 
-`server/data/config.php` lo escribe la aplicación al guardar la configuración: Apache
-necesita permiso de escritura sobre ese archivo
-(`sudo chgrp www-data server/data/config.php && sudo chmod g+w server/data/config.php`).
+E-55: la configuración del grupo se guarda en `storage/configuracion/config.json` (fuera del código, en
+`.gitignore` y dentro de las copias). `server/data/config.php` son los valores de fábrica: la aplicación no lo
+escribe. Una instalación anterior pasa su `config.php` modificado con
+`server/herramientas/migrar-configuracion.php` (`docs/DEPENDENCIAS.md` §4.1). Mientras la instalación local no lo
+haya hecho, el rsync sigue excluyendo `config.php`.
 
 **Caché del navegador**: `index.html`, `login.html` e `instalador.html` cargan scripts y
 `estilo.css` con `?v=<fecha+letra>`. Al cambiar cualquier JS o CSS hay que subir ese
@@ -479,7 +482,10 @@ Las claves foráneas usan `ON DELETE CASCADE` donde lo dependiente no tiene sent
 (responsable de un evento, quién revisó). `Educando::borrarConDependencias()` borra a mano
 lo dependiente por si la base se creó con el instalador antiguo sin claves foráneas.
 
-**Configuración del grupo** (`server/data/config.php`, JSON): `nombre_grupo`,
+**Configuración del grupo** (E-55: lo guardado en `storage/configuracion/config.json` y, para cada clave que falte,
+el valor de fábrica de `server/data/config.php`; se lee con `leerConfiguracion()` y se guarda con
+`guardarConfiguracion()`, de `server/data/configuracion.php`, que solo escribe las claves que cambian, con bloqueo,
+fichero temporal y `rename`): `nombre_grupo`,
 `logo_archivo`, `color`, `color_secundario`, `colores_panoleta` (E-34: de 1 a 8 colores
 `#rrggbb`), `modo_oscuro`, datos de contacto (`cif`,
 `direccion`, `municipio`, `provincia`, `telefono`, `correo`, `coordinador`),
@@ -493,7 +499,7 @@ Facturas en Tesorería e Inventario en Intendencia) e `idioma` (E-36: idioma por
 ```text
 storage/
 ├── .htaccess                         Require all denied
-├── configuracion/                    Logo del grupo
+├── configuracion/                    Logo del grupo, iconos de la PWA y config.json (configuración guardada, E-55)
 ├── documentos/
 │   ├── biblioteca/                   Plantillas en blanco de documentos_base (nombre aleatorio)
 │   ├── permanente/<id>-<educando>/   Fichas de inscripción (E-16): no dependen de la ronda
@@ -1116,7 +1122,9 @@ servidor, siempre cifrada y con la clave guardada aparte.
 
 ```bash
 INGERIAR_DB_HOST=... INGERIAR_DB_PORT=... INGERIAR_DB_PASSWORD=... \
-  php server/pruebas/pruebas.php <url> --confirmar        # 317 pruebas por HTTP
+  php server/pruebas/pruebas.php <url> --confirmar        # 318 pruebas por HTTP
+
+  php server/pruebas/pruebas.php <url> --confirmar        # 324 pruebas por HTTP
 php server/pruebas/pruebas-copias.php --base-vacia=<base> --confirmar
 INGERIAR_DB_NAME=<base vacía> php server/pruebas/pruebas-instalador.php <url> --confirmar
 php server/pruebas/pruebas-credenciales.php             # E-10, sin base de datos
@@ -1190,6 +1198,24 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-26 (E-57: inicio del móvil con áreas más separadas)
+
+- Cada área del inicio del móvil va en un panel (`.panel-inicio-movil`) con título, icono y línea; las filas y tarjetas de
+  dentro, en gris y sin borde. Saludo centrado y más grande. Mismos datos que antes.
+
+### 2026-12-24 (E-29: nombres de cargos y comisiones sin mbstring)
+
+- `superapi.php` usaba `mb_strlen()` para limitar a 100 caracteres el nombre de un cargo y el de una comisión; sin
+  `php-mbstring` (opcional) daba un error 500. Ahora usa `nombreValido()` de `server/api/comun.php` (`iconv_strlen` y
+  UTF-8 válido con `preg_match('//u')`). Pruebas DEP-03 (sin funciones `mb_` en el código propio) y CMS-12.
+
+### 2026-12-24 (E-55: la configuración del grupo, fuera del código)
+
+- Lo guardado en Configuración va a `storage/configuracion/config.json` (fuera del repositorio y dentro de las copias);
+  `server/data/config.php` queda como valores de fábrica y la aplicación no lo escribe. Lectura y guardado en
+  `server/data/configuracion.php` (solo las claves que cambian, con bloqueo, temporal y `rename`). Script
+  `server/herramientas/migrar-configuracion.php` para instalaciones anteriores. Pruebas CFG-01 a CFG-07 y CPS-09.
 
 ### 2026-12-24 (E-29 parte 2: menú agrupado por comisión)
 

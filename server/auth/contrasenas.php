@@ -5,14 +5,14 @@
 
 // E-36: texto() para los mensajes de error (el instalador no carga comun.php).
 require_once __DIR__ . '/../idioma/idioma.php';
+require_once __DIR__ . '/../data/configuracion.php';
 
 // Longitud mínima por defecto; el administrador la cambia en Configuración (E-18).
 const CONTRASENA_LONGITUD_MINIMA = 8;
 
 function longitudMinimaContrasena(): int
 {
-    $configuracion = json_decode((string) @file_get_contents(__DIR__ . '/../data/config.php'), true);
-    $valor = (int) ($configuracion['contrasena_longitud_minima'] ?? CONTRASENA_LONGITUD_MINIMA);
+    $valor = (int) (leerConfiguracion()['contrasena_longitud_minima'] ?? CONTRASENA_LONGITUD_MINIMA);
     return max(6, min(64, $valor));
 }
 

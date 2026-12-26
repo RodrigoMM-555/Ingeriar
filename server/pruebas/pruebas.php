@@ -28,6 +28,7 @@ require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
 require_once __DIR__ . '/migracion-sql.php';
+require_once __DIR__ . '/../instalacion/Dependencias.php';
 require_once __DIR__ . '/../dominio/CircularEvento.php';
 require_once __DIR__ . '/../idioma/idioma.php';
 
@@ -527,8 +528,19 @@ foreach (['inventario', 'listas'] as $documentoJson) {
     $copiaInventario[$ruta] = is_file($ruta) ? file_get_contents($ruta) : null;
 }
 // E-37: las pruebas de la política rellenan datos del grupo; la configuración se deja como estaba.
-$rutaConfiguracion = __DIR__ . '/../data/config.php';
-$copiaConfiguracion = file_get_contents($rutaConfiguracion);
+// E-55: lo guardado está en storage/configuracion/config.json (null = no había nada guardado).
+$rutaConfiguracion = CARPETA_CONFIGURACION . '/config.json';
+$copiaConfiguracion = is_file($rutaConfiguracion) ? file_get_contents($rutaConfiguracion) : null;
+// Deja la configuración guardada como estaba en $copia (null: sin fichero guardado).
+$restaurarConfiguracion = function (?string $copia) use ($rutaConfiguracion): void {
+    if ($copia === null) {
+        if (is_file($rutaConfiguracion)) {
+            unlink($rutaConfiguracion);
+        }
+    } else {
+        file_put_contents($rutaConfiguracion, $copia);
+    }
+};
 $imagen = tempnam(sys_get_temp_dir(), 'ingeriar-png-');
 $falsa = tempnam(sys_get_temp_dir(), 'ingeriar-falsa-');
 crearPng($imagen);
@@ -793,8 +805,7 @@ try {
 
     echo "\nColores de la pañoleta (E-34)\n";
     // Las pruebas guardan la configuración real: se copia antes y se deja como estaba.
-    $rutaConfiguracionPruebas = __DIR__ . '/../data/config.php';
-    $configuracionAntes = file_get_contents($rutaConfiguracionPruebas);
+    $configuracionAntes = is_file($rutaConfiguracion) ? file_get_contents($rutaConfiguracion) : null;
     try {
         $guardarPanoleta = fn($colores) => $admin->post('/api/superapi.php?ruta=configuracion', [
             'configuracion' => json_encode(['colores_panoleta' => $colores]),
@@ -820,7 +831,88 @@ try {
                 ?: json_encode([$codigos, $colores]);
         });
     } finally {
-        file_put_contents($rutaConfiguracionPruebas, $configuracionAntes);
+        $restaurarConfiguracion($configuracionAntes);
+    }
+
+    echo "\nConfiguración del grupo fuera del código (E-55)\n";
+    $configuracionAntes = is_file($rutaConfiguracion) ? file_get_contents($rutaConfiguracion) : null;
+    $fabrica = configuracionFabrica();
+    $guardada = fn() => is_file($rutaConfiguracion) ? json_decode((string) file_get_contents($rutaConfiguracion), true) : null;
+    $rutaConfig = '/api/superapi.php?ruta=configuracion';
+    try {
+        prueba('CFG-01', 'Guardar en Configuración no cambia server/data/config.php y lo guardado va a storage/configuracion/config.json', function () use ($admin, $raiz, $guardada, $rutaConfig, $restaurarConfiguracion) {
+            $restaurarConfiguracion(null);
+            $huella = sha1_file($raiz . '/server/data/config.php');
+            $codigo = $admin->post($rutaConfig, ['configuracion' => json_encode(['nombre_grupo' => 'Grupo E-55'])])['codigo'];
+            $nombre = $admin->get($rutaConfig)['json']['nombre_grupo'] ?? null;
+            return $codigo === 200 && $nombre === 'Grupo E-55' && ($guardada()['nombre_grupo'] ?? null) === 'Grupo E-55'
+                && sha1_file($raiz . '/server/data/config.php') === $huella
+                ?: json_encode([$codigo, $nombre, $guardada(), sha1_file($raiz . '/server/data/config.php') === $huella], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CFG-02', 'Sin nada guardado: la configuración trae los valores de fábrica y se puede entrar', function () use ($admin, $base, $fabrica, $rutaConfig, $restaurarConfiguracion) {
+            $restaurarConfiguracion(null);
+            $json = $admin->get($rutaConfig)['json'];
+            $cliente = new ClienteHttp($base);
+            $login = $cliente->iniciarSesion('scouter' . DOMINIO_PRUEBAS);
+            $pwa = $cliente->get('/api/pwa.php?accion=manifiesto')['codigo'];
+            return ($json['nombre_grupo'] ?? null) === $fabrica['nombre_grupo'] && ($json['color'] ?? null) === $fabrica['color']
+                && $login === 200 && $pwa === 200
+                ?: json_encode([$json['nombre_grupo'] ?? null, $login, $pwa], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CFG-03', 'A lo guardado le falta una clave: se toma de los valores de fábrica', function () use ($admin, $fabrica, $rutaConfig, $restaurarConfiguracion) {
+            $restaurarConfiguracion(json_encode(['nombre_grupo' => 'Solo el nombre']));
+            $json = $admin->get($rutaConfig)['json'];
+            return ($json['nombre_grupo'] ?? null) === 'Solo el nombre' && ($json['color'] ?? null) === $fabrica['color']
+                && ($json['plazo_conservacion_anos'] ?? null) === $fabrica['plazo_conservacion_anos']
+                ?: json_encode([$json['nombre_grupo'] ?? null, $json['color'] ?? null, $json['plazo_conservacion_anos'] ?? null], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CFG-04', 'Guardar un apartado solo escribe lo que cambia: lo demás sigue saliendo de fábrica y lo que guardó otro se conserva', function () use ($admin, $guardada, $rutaConfig, $restaurarConfiguracion) {
+            $restaurarConfiguracion(json_encode(['color' => '#112233']));
+            $codigo = $admin->post($rutaConfig, ['configuracion' => json_encode(['plazo_conservacion_anos' => 7])])['codigo'];
+            // Otra persona guarda otro apartado mientras tanto (misma función que usa la API).
+            guardarConfiguracion(['nombre_grupo' => 'Guardado por otro']);
+            $despues = $guardada();
+            ksort($despues);
+            return $codigo === 200
+                && $despues === ['color' => '#112233', 'nombre_grupo' => 'Guardado por otro', 'plazo_conservacion_anos' => 7]
+                ?: json_encode([$codigo, $despues], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CFG-05', 'Si lo guardado está dañado: se usan los valores de fábrica y guardar no lo sobrescribe', function () use ($admin, $fabrica, $rutaConfiguracion, $rutaConfig, $restaurarConfiguracion) {
+            $restaurarConfiguracion('{"nombre_grupo": "a medias');
+            $nombre = $admin->get($rutaConfig)['json']['nombre_grupo'] ?? null;
+            $guardar = $admin->post($rutaConfig, ['configuracion' => json_encode(['nombre_grupo' => 'Encima'])])['json'] ?? [];
+            $contenido = file_get_contents($rutaConfiguracion);
+            return $nombre === $fabrica['nombre_grupo'] && isset($guardar['error']) && $contenido === '{"nombre_grupo": "a medias'
+                ?: json_encode([$nombre, $guardar, $contenido], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CFG-06', 'Migración: copia el config.php antiguo a storage/; repetida no cambia nada; con --sobrescribir sí', function () use ($raiz) {
+            $temporal = sys_get_temp_dir() . '/ingeriar-migrar-' . bin2hex(random_bytes(4));
+            mkdir($temporal . '/storage', 0700, true);
+            file_put_contents($temporal . '/antiguo.php', json_encode(['nombre_grupo' => 'Grupo antiguo', 'cif' => 'G00000000']));
+            $lanzar = function (array $argumentos) use ($raiz): int {
+                exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($raiz . '/server/herramientas/migrar-configuracion.php')
+                    . ' ' . implode(' ', array_map('escapeshellarg', $argumentos)) . ' 2>&1', $salida, $codigo);
+                return $codigo;
+            };
+            $leer = fn() => json_decode((string) @file_get_contents($temporal . '/storage/configuracion/config.json'), true);
+            try {
+                $primera = [$lanzar(["--desde={$temporal}/antiguo.php", "--storage={$temporal}/storage"]), $leer()];
+                file_put_contents($temporal . '/antiguo.php', json_encode(['nombre_grupo' => 'Cambiado']));
+                $repetida = [$lanzar(["--desde={$temporal}/antiguo.php", "--storage={$temporal}/storage"]), $leer()];
+                $sobrescribir = [$lanzar(["--desde={$temporal}/antiguo.php", "--storage={$temporal}/storage", '--sobrescribir']), $leer()];
+                $noExiste = $lanzar(["--desde={$temporal}/no-existe.php", "--storage={$temporal}/storage"]);
+            } finally {
+                exec('rm -rf ' . escapeshellarg($temporal));
+            }
+            $antiguo = ['nombre_grupo' => 'Grupo antiguo', 'cif' => 'G00000000'];
+            return $primera === [0, $antiguo] && $repetida === [0, $antiguo]
+                && $sobrescribir === [0, ['nombre_grupo' => 'Cambiado']] && $noExiste === 1
+                ?: json_encode([$primera, $repetida, $sobrescribir, $noExiste], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CFG-07', 'El instalador y la comprobación del servidor ya no piden escribir en server/data/config.php', fn() =>
+            !in_array('server/data/config.php', Dependencias::ESCRITURA, true) && in_array('storage/configuracion', Dependencias::ESCRITURA, true));
+    } finally {
+        $restaurarConfiguracion($configuracionAntes);
     }
 
     echo "\nCopia de seguridad (salida.php)\n";
@@ -1848,6 +1940,19 @@ try {
             && $otro['comision'] === null && $otro['permisos'] === 'galeria.subir'
             && $fila['estado'] === 'revisada' && (int) $fila['estado_cambiado_por'] === $id && $fila['estado_cambiado_en'] === '2026-12-01 10:00:00'
             && $ve ?: json_encode([$cargos, $existe, $permisos, $otro, $fila, $ve]);
+    });
+
+    prueba('CMS-12', 'El nombre de un cargo y el de una comisión se cuentan en caracteres: 100 «ñ» se guardan y 101 → 400', function () use ($admin, $db, $guardarComision) {
+        $cien = str_repeat('ñ', 100);
+        $cargo = fn(string $nombre) => $admin->json('/api/superapi.php?ruta=roles', ['codigo' => 'prueba_nombre_largo',
+            'nombre' => $nombre, 'permisos' => []])['codigo'];
+        $codigos = [$cargo($cien), $cargo($cien . 'ñ'),
+            $guardarComision($admin, 'prueba_nombre_largo', $cien, true, [], 90)['codigo'],
+            $guardarComision($admin, 'prueba_nombre_largo', $cien . 'ñ', true, [], 90)['codigo']];
+        $nombres = [$db->query("SELECT nombre FROM roles WHERE codigo = 'prueba_nombre_largo'")->fetchColumn(),
+            $db->query("SELECT nombre FROM comisiones WHERE codigo = 'prueba_nombre_largo'")->fetchColumn()];
+        return $codigos === [200, 400, 200, 400] && $nombres === [$cien, $cien]
+            ?: json_encode([$codigos, array_map(fn($nombre) => is_string($nombre) ? iconv_strlen($nombre, 'UTF-8') : $nombre, $nombres)]);
     });
 
     echo "\nMenú agrupado por comisión (E-29, parte 2)\n";
@@ -3485,7 +3590,7 @@ try {
             ?: json_encode([$titulos, $esperado, texto('idioma.local')], JSON_UNESCAPED_UNICODE);
     });
 } finally {
-    file_put_contents($rutaConfiguracion, $copiaConfiguracion);
+    $restaurarConfiguracion($copiaConfiguracion);
     // Inventario: se dejan los ficheros como estaban antes de las pruebas.
     foreach ($copiaInventario as $ruta => $contenido) {
         if ($contenido === null) {

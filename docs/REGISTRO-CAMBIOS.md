@@ -15,6 +15,113 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-26 · E-57 · Inicio del móvil con áreas más separadas
+- Rama / commit: `feat/E-57-inicio-movil`, fusionada en `main` el 2026-12-26.
+- Qué se ha hecho: en el inicio del móvil cada área (pendientes, próximas actividades, asistencias, facturas y próximos
+  eventos) va en su propio panel, con un título más grande, un icono y una línea debajo. Las filas y tarjetas de dentro
+  pasan a fondo gris, sin borde ni sombra. El saludo va centrado y más grande. No se quita información.
+- Archivos creados o modificados: `public/movil/inicio.js`, `public/estilo.css`; versiones en los HTML. Documentación:
+  `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - Los estilos cuelgan de `.panel-inicio-movil`, porque las filas y los títulos se comparten con otras pantallas del móvil.
+  - En modo claro el texto secundario se oscurece un poco dentro de los paneles: sobre el gris, el de siempre se queda en
+    4,4:1. En modo oscuro se mantiene el suyo.
+- Requisitos que cubre (RF/RNF): RNF-02, RNF-06.
+- Cómo probarlo (pasos): abrir Inicio en el móvil como monitor y como tutor, en claro y en oscuro (MAN-184).
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (interfaz móvil) y sus capturas del inicio.
+- Pendiente o problemas:
+  - La pantalla es más larga que antes: alrededor de un 15 % para el monitor y un 19 % para el tutor.
+  - Las pruebas automáticas del servidor no se han pasado: no cambia nada en `server/`.
+
+## 2026-12-24 · E-29 · Nombres de cargos y comisiones sin mbstring (arreglo)
+- Rama / commit: `feat/E-29-mbstring`, fusionada en `main` el 2026-12-26.
+- Qué se ha hecho: `superapi.php` usaba `mb_strlen()` para limitar a 100 caracteres el nombre de un cargo y el de una
+  comisión (rutas `roles` y `comisiones`). `mbstring` es opcional (`Dependencias.php`, `docs/DEPENDENCIAS.md`), así que
+  en un servidor sin `php-mbstring` guardar un cargo o una comisión daba un error 500. Ahora se cuenta con `iconv`.
+- Archivos creados o modificados:
+  - Servidor: `server/api/comun.php` (función `nombreValido()`), `server/api/superapi.php`.
+  - Pruebas: `server/pruebas/pruebas-credenciales.php` (DEP-03), `server/pruebas/pruebas.php` (CMS-12).
+  - Documentación: `noteas.md`, `docs/PLAN-PRUEBAS.md`.
+- Decisiones técnicas y motivo:
+  - `nombreValido(string $nombre, int $maximo = 100)` va en `comun.php`, que ya cargan todas las API. Comprueba que no
+    esté vacío, que sea UTF-8 válido (`preg_match('//u')`, como `esUtf8Valido()` del instalador) y que
+    `iconv_strlen(…, 'UTF-8')` no pase del máximo. La comprobación de UTF-8 va antes porque `iconv_strlen` con bytes no
+    válidos devuelve `false` y da un aviso. Por HTTP no llega un nombre así (el cuerpo es JSON y `json_decode` lo
+    rechaza), pero la función no depende de eso.
+  - DEP-01 sigue igual: comprueba que cada extensión usada esté en la lista. La regla nueva («el código propio no usa
+    `mbstring`») es otra prueba, DEP-03. Mira los tokens de PHP y no el texto, para que un comentario que nombre
+    `mb_strlen()` no cuente. También ejecuta `nombreValido()` en un PHP sin las extensiones del `php.ini` y solo con
+    `iconv`.
+  - `docs/DEPENDENCIAS.md` ya decía que el código propio no necesita `mbstring`: no cambia.
+- Requisitos que cubre (RF/RNF): RF-01, RNF-05.
+- Cómo probarlo (pasos):
+  1. En un servidor sin `php-mbstring`, Configuración → «Cargos y permisos»: crear o renombrar un cargo y una comisión y
+     guardar. Antes daba un error; ahora se guarda.
+  2. Un nombre de 101 caracteres sigue dando el aviso de nombre no válido.
+  3. Pruebas automáticas: `pruebas.php` (318 de 318) y `pruebas-credenciales.php` (9 de 9).
+- Impacto en la memoria (apartados que habría que revisar):
+  - dependencias del servidor (el código propio no usa `mbstring`, y ahora hay una prueba que lo vigila);
+  - plan de pruebas.
+- Pendiente o problemas:
+  - Ninguno.
+
+## 2026-12-24 · E-55 · La configuración del grupo, fuera del código
+- Rama / commit: `feat/E-55-configuracion-persistente`, fusionada en `main` el 2026-12-26.
+- Qué se ha hecho: lo que se guarda en Configuración va a `storage/configuracion/config.json`, fuera del código y del
+  repositorio, y entra en las copias de seguridad. `server/data/config.php` queda como valores de fábrica: la
+  aplicación no lo escribe ni necesita permiso sobre él. Lectura y guardado están en un solo sitio, y un script pasa la
+  configuración de una instalación anterior a `storage/`.
+- Archivos creados o modificados:
+  - Creados: `server/data/configuracion.php`, `server/herramientas/migrar-configuracion.php`.
+  - Servidor (usan `leerConfiguracion()`): `server/api/superapi.php` (logo, lectura, guardado y los dos plazos de
+    conservación), `server/api/comun.php`, `server/api/pwa.php`, `server/api/privacidad.php`,
+    `server/idioma/idioma.php`, `server/auth/contrasenas.php`, `server/auth/permisos.php`, `server/auth/album.php`,
+    `server/dominio/CircularEvento.php`; comentario de `server/api/album.php`.
+  - Dependencias: `server/instalacion/Dependencias.php` (sin `server/data/config.php` en `ESCRITURA`).
+  - Pruebas: `server/pruebas/pruebas.php` (CFG-01 a CFG-07; las copias de la configuración pasan a `config.json`),
+    `server/pruebas/pruebas-copias.php` (CPS-09), `server/pruebas/pruebas-credenciales.php` (ficheros de la carpeta
+    temporal).
+  - Documentación: `docs/DEPENDENCIAS.md` (§2.6 y §4.1), `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - `leerConfiguracion()` devuelve lo guardado más, para cada clave que falte, el valor de fábrica. Se lee cada vez (es
+    un fichero pequeño): guardarla en memoria hacía que un proceso largo, como el cron o las pruebas, no viera lo
+    guardado después.
+  - `guardarConfiguracion()` escribe solo las claves que cambian, sobre lo guardado en ese momento, con bloqueo
+    exclusivo (`flock`), fichero temporal y `rename`. Así dos administradores que guardan apartados distintos a la vez
+    no se pisan (antes se reescribía el archivo entero con lo leído al empezar), y un valor de fábrica nuevo llega a quien
+    nunca lo cambió.
+  - Leer no bloquea: como el guardado renombra, se lee siempre un fichero entero, el viejo o el nuevo.
+  - No se reutiliza la clase `AlmacenJson` aunque la técnica es la misma: sus errores llaman a `texto()`, que lee el
+    idioma del grupo de la configuración, y con el bloqueo puesto el proceso se esperaba a sí mismo (lo encontró
+    CFG-05). En `configuracion.php` nada llama a `texto()`; quien guarda responde con su propio mensaje.
+  - Si `config.json` está dañado, se usan los valores de fábrica para que la aplicación y el acceso funcionen, y
+    guardar falla sin sobrescribirlo, para no perder lo que haya.
+  - La migración es un script que se puede repetir: si ya hay algo guardado en `storage/` no lo toca (salvo con
+    `--sobrescribir`). Copia el `config.php` antiguo entero, porque en una instalación anterior el archivo modificado y el
+    de fábrica están en la misma ruta y no se pueden comparar.
+  - `pruebas-copias.php` escribe en `storage/` por primera vez: si no hay `config.json`, crea uno de prueba para CPS-09 y
+    lo borra al terminar.
+- Requisitos que cubre (RF/RNF): RNF-03, RNF-04, RNF-05.
+- Cómo probarlo (pasos):
+  1. Guardar cualquier apartado de Configuración y el logo: `git status` sigue limpio y aparece
+     `storage/configuracion/config.json`.
+  2. Sustituir todo el código por un clon nuevo, conservando `storage/` y la base: la configuración y el logo siguen.
+  3. Hacer una copia con `copia.php` y restaurarla en una base y una carpeta vacías: `storage/configuracion/config.json`
+     está restaurado.
+  4. Borrar `config.json`: la aplicación, el acceso y el instalador funcionan con los valores de fábrica.
+  5. Instalación anterior: `docs/DEPENDENCIAS.md` §4.1.
+  6. Pruebas automáticas: `pruebas.php` (324 de 324), `pruebas-copias.php` (9 de 9), `pruebas-instalador.php` (9 de 9) y
+     `pruebas-credenciales.php` (8 de 8).
+- Impacto en la memoria (apartados que habría que revisar):
+  - arquitectura y estructura de carpetas (`server/data/configuracion.php`, `config.json` en `storage/`);
+  - Configuración (dónde se guarda);
+  - copias de seguridad (ahora incluyen la configuración);
+  - despliegue y dependencias (permisos, actualización de una instalación anterior, preparación para Docker);
+  - plan de pruebas.
+- Pendiente o problemas:
+  - La instalación local (`/var/www/html/Ingeriar`) tiene su configuración en `server/data/config.php`: hay que lanzar
+    `migrar-configuracion.php` allí antes de copiar este código.
+
 ## 2026-12-24 · E-29 · Menú agrupado por comisión (parte 2)
 - Rama / commit: `feat/E-29-comisiones-menu`, fusionada en `main` el 2026-12-24.
 - Qué se ha hecho: las entradas del menú lateral se pueden asignar a una comisión. Las que tienen comisión salen al
