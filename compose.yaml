@@ -44,6 +44,8 @@ services:
       - --performance-schema=OFF
       - --max-connections=40
       - --mysqlx=OFF
+      # Sin registro binario: solo sirve para replicar, y en un disco lento frena cada escritura.
+      - --disable-log-bin
     environment:
       TZ: Europe/Madrid
       MYSQL_DATABASE: ingeriar
