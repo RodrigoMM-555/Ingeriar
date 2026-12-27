@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, primera ronda (encargo abierto)
-- Rama / commit: `feat/E-75-interfaz-reuniones`, sin fusionar. Parte de la de E-67.
+- Rama / commit: `feat/E-75-interfaz-reuniones`, fusionada en `main` el 2026-12-27. Parte de la de E-67.
 - Qué se ha hecho: la reunión enseña todos sus puntos seguidos, con un índice estrecho a la izquierda (título y quién lo ha puesto).
   La ficha de la reunión ocupa menos. El administrador puede borrar reuniones pasadas.
 - Archivos creados o modificados:
@@ -36,7 +36,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: las copias de seguridad hechas antes de borrar una reunión la siguen teniendo.
 
 ## 2026-12-27 · E-67 · Reuniones: revisar, PDF y archivos de Puntos y Actas
-- Rama / commit: `feat/E-67-reuniones-actas`, sin fusionar.
+- Rama / commit: `feat/E-67-reuniones-actas`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: al terminar una reunión, quien revisa las actas la corrige y la archiva. Entonces se crean dos PDF, el completo y el
   del comité. Puntos y Actas enseñan las reuniones por rondas, con buscador.
 - Archivos creados o modificados:

@@ -1543,7 +1543,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - El acta lleva fecha, lugar, encargado, asistencia, tareas revisadas y, por apartados, cada punto con sus respuestas, acta, conclusión y tareas.
 - Pantallas Puntos y Actas por ronda y fecha, con búsqueda. Los PDF solo se sirven tras comprobar el permiso.
 - Aceptación: el título de un punto pedagógico no aparece en el PDF del comité ni en sus metadatos; pedir la otra versión da 404; un acta de varias páginas se corta bien y conserva las tildes.
-- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-67-reuniones-actas`). Migración
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-67-reuniones-actas`). Migración
   `2026-12-reuniones-actas.sql`. El usuario elige crear el PDF en el servidor con una librería: FPDF.
 
 ## E-68 · Reuniones: privacidad y conservación
@@ -1606,7 +1606,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - el administrador puede borrar reuniones pasadas, con sus puntos y sus actas.
 - Aceptación: con todos los puntos a la vista no se pierde lo que se está escribiendo aunque otra persona añada o mueva uno; borrar
   una reunión no deja ningún PDF; un punto que ha pasado por dos reuniones se conserva en la otra.
-- Estado: en curso. Primera ronda hecha el 2026-12-27 (rama `feat/E-75-interfaz-reuniones`). Migración
+- Estado: en curso. Primera ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-interfaz-reuniones`). Migración
   `2026-12-permiso-borrar-reuniones.sql`.
 
 ## E-74 · Moverse entre reuniones
