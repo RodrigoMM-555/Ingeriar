@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-85 · Alta con ficha en el móvil
-- Rama / commit: `feat/E-85-alta-con-ficha-movil` (sin fusionar).
+- Rama / commit: `feat/E-85-alta-con-ficha-movil`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: el alta con ficha de E-84, también desde la pantalla Educandos del móvil y con la cámara.
 - Archivos creados o modificados: `nucleo/alta-ficha.js`, `movil/educandos.js`, `movil/movil.js`, `codigo.js`, `index.html`, `estilo.css`,
   `server/api/documentos.php`, `server/dominio/AltaConFicha.php` (`paginas()`), idiomas y pruebas.
