@@ -15,6 +15,18 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · Mantenimiento · `pki-framework` 1.6.5
+- Rama / commit: `fix/actualizar-pki-framework`, sin fusionar.
+- Qué se ha hecho: `spomky-labs/pki-framework`, de los avisos push, pasa de la 1.6.4 a la 1.6.5, que corrige un fallo de gravedad media
+  (una cadena de certificados preparada para ello podía ocupar el servidor varios segundos).
+- Archivos creados o modificados: `composer.lock`.
+- Decisiones técnicas y motivo: se pone la versión que corrige el fallo y no la 1.7.0, que trae más cambios. La 1.6.5 necesita
+  `symfony/polyfill-intl-normalizer`, que Composer instala con ella.
+- Requisitos que cubre (RF/RNF): RNF-03.
+- Cómo probarlo (pasos): `composer audit` no avisa de nada; PSH-01 a PSH-07.
+- Impacto en la memoria (apartados que habría que revisar): ninguno.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-69 · Reuniones: encuestas y archivos adjuntos
 - Rama / commit: `feat/E-69-encuestas-adjuntos`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: archivos, fotos y enlaces en los puntos, y encuestas durante la reunión, con nombres o anónimas. Todo sale en el acta.
