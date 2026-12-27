@@ -87,7 +87,15 @@
         "donde_sale": "Dónde sale",
         "en_todas": "En todas las reuniones",
         "solo_en": "Solo en la del {fecha}",
-        "abrir": "Ver la reunión"
+        "abrir": "Ver la reunión",
+        "respuestas": "Respuestas",
+        "sin_respuestas": "Nadie más ha respondido",
+        "tu_respuesta": "Tu respuesta",
+        "quitar_respuesta": "Quitar",
+        "iras": "¿Irás?",
+        "van": "Van ({n}): {nombres}",
+        "no_van": "No van ({n}): {nombres}",
+        "n_respuestas": {"uno": "{n} respuesta", "otros": "{n} respuestas"}
     },
     "menu": {
         "dashboard": "Dashboard",
@@ -975,6 +983,8 @@
             "apartado_no_existe": "Ese apartado ya no existe",
             "apartado_de_otra": "Ese apartado es de otra reunión",
             "apartados_cambiados": "Otra persona ha cambiado los apartados. Vuelve a abrir la ventana",
+            "respuesta": "La respuesta puede tener hasta 2000 caracteres",
+            "asistencia": "Indica si irás o no",
             "comision": "Esa comisión no existe"
         },
         "comun": {

@@ -353,6 +353,8 @@ const PERMISOS_TABLAS = [
     'reuniones_apartados' => ['lectura' => [], 'escritura' => []],
     'reuniones_puntos' => ['lectura' => [], 'escritura' => []],
     'reuniones_pasos' => ['lectura' => [], 'escritura' => []],
+    'reuniones_respuestas' => ['lectura' => [], 'escritura' => []],
+    'reuniones_asistencia' => ['lectura' => [], 'escritura' => []],
 ];
 
 function permisosTabla(string $tabla, string $operacion): array

@@ -1,6 +1,6 @@
 <?php
 
-// Reglas de las reuniones (E-62, E-63). El SQL está en RepositorioReuniones. Los archivos de
+// Reglas de las reuniones (E-62 a E-64). El SQL está en RepositorioReuniones. Los archivos de
 // Puntos y Actas están vacíos hasta E-67.
 
 require_once __DIR__ . '/../data/configuracion.php';
@@ -10,6 +10,7 @@ require_once __DIR__ . '/RepositorioReuniones.php';
 class ServicioReuniones
 {
     private const MAXIMO_EXPLICACION = 5000;
+    private const MAXIMO_RESPUESTA = 2000;
 
     public function __construct(private RepositorioReuniones $repositorio, private array $usuario)
     {
@@ -48,20 +49,42 @@ class ServicioReuniones
         }
         $idReunion = $reunion['id'] ?? null;
         $ver = $this->verPedagogicos();
+        $puntos = $idReunion === null ? [] : $this->repositorio->puntosDeReunion((int) $idReunion, $ver);
+        $espera = $this->repositorio->puntosEnEspera($ver);
+        $respuestas = [];
+        foreach ($this->repositorio->respuestas(array_column([...$puntos, ...$espera], 'id'), $ver) as $respuesta) {
+            $respuestas[$respuesta['id_punto']][] = [
+                'nombre' => $respuesta['nombre'],
+                'texto' => $respuesta['texto'],
+                'propia' => $this->esPropio($respuesta['id_usuario']),
+            ];
+        }
+        $preparar = fn(array $punto) => $this->prepararPunto($punto, $respuestas[$punto['id']] ?? []);
         return [
             'reunion' => $reunion,
             'otras' => array_values(array_filter($abiertas, fn($otra) => $otra['id'] !== $idReunion)),
-            'puntos' => $idReunion === null ? []
-                : array_map($this->prepararPunto(...), $this->repositorio->puntosDeReunion((int) $idReunion, $ver)),
-            'espera' => array_map($this->prepararPunto(...), $this->repositorio->puntosEnEspera($ver)),
+            'asistencia' => $idReunion === null ? [] : array_map(fn($aviso) => [
+                'nombre' => $aviso['nombre'],
+                'ira' => (bool) $aviso['ira'],
+                'propio' => $this->esPropio($aviso['id_usuario']),
+            ], $this->repositorio->asistencia((int) $idReunion)),
+            'puntos' => array_map($preparar, $puntos),
+            'espera' => array_map($preparar, $espera),
             'apartados' => $this->repositorio->apartados($idReunion === null ? null : (int) $idReunion),
             'comisiones' => $this->puede('reuniones.gestionar') ? $this->repositorio->comisiones() : [],
         ];
     }
 
-    private function prepararPunto(array $punto): array
+    private function esPropio(?int $idUsuario): bool
+    {
+        return $idUsuario !== null && $idUsuario === (int) $this->usuario['id'];
+    }
+
+    private function prepararPunto(array $punto, array $respuestas): array
     {
         $punto['puede_editar'] = $this->puedeEditar($punto);
+        $punto['puede_responder'] = self::sinEmpezar($punto);
+        $punto['respuestas'] = $respuestas;
         $punto['pedagogico'] = (bool) $punto['pedagogico'];
         unset($punto['id_autor'], $punto['estado_reunion']);
         return $punto;
@@ -70,8 +93,14 @@ class ServicioReuniones
     // Su autor o quien gestiona las reuniones, mientras la reunión no haya empezado.
     private function puedeEditar(array $punto): bool
     {
-        return in_array($punto['estado_reunion'], [null, 'abierta'], true)
+        return self::sinEmpezar($punto)
             && ($this->puede('reuniones.gestionar') || (int) $punto['id_autor'] === (int) $this->usuario['id']);
+    }
+
+    // En espera o en una reunión que no ha empezado.
+    private static function sinEmpezar(array $punto): bool
+    {
+        return in_array($punto['estado_reunion'], [null, 'abierta'], true);
     }
 
     public function calendario(): array
@@ -251,6 +280,44 @@ class ServicioReuniones
             throw new ErrorReunion('punto_no_editable', 403);
         }
         return $punto;
+    }
+
+    // ---------- Respuestas y asistencia ----------
+
+    // Una respuesta por persona y punto, mientras la reunión no haya empezado. Vacía, se quita.
+    public function responderPunto(int $id, mixed $texto): void
+    {
+        $this->repositorio->enTransaccion(function () use ($id, $texto): void {
+            // Primero, si puede ver el punto: uno pedagógico responde igual que uno que no existe.
+            $this->repositorio->bloquearPunto($id);
+            $punto = $this->repositorio->punto($id, $this->verPedagogicos())
+                ?? throw new ErrorReunion('punto_no_existe', 404);
+            // Con la reunión bloqueada no puede empezar mientras se guarda.
+            if ($punto['reunion'] !== null) {
+                $this->reunionAbierta((int) $punto['reunion']);
+            }
+            $respuesta = $this->textoOpcional($texto, self::MAXIMO_RESPUESTA, 'respuesta');
+            if ($respuesta === null) {
+                $this->repositorio->borrarRespuesta($id, (int) $this->usuario['id']);
+            } else {
+                $this->repositorio->guardarRespuesta($id, (int) $this->usuario['id'], $this->nombreUsuario(), $respuesta);
+            }
+        });
+    }
+
+    public function avisarAsistencia(int $id, mixed $ira): void
+    {
+        if ($ira !== null && !is_bool($ira)) {
+            throw new ErrorReunion('asistencia');
+        }
+        $this->repositorio->enTransaccion(function () use ($id, $ira): void {
+            $this->reunionAbierta($id);
+            if ($ira === null) {
+                $this->repositorio->borrarAsistencia($id, (int) $this->usuario['id']);
+            } else {
+                $this->repositorio->guardarAsistencia($id, (int) $this->usuario['id'], $this->nombreUsuario(), $ira);
+            }
+        });
     }
 
     // ---------- Validación ----------

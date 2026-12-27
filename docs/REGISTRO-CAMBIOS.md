@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-64 · Reuniones: respuestas antes de la reunión
+- Rama / commit: `feat/E-64-reuniones-respuestas`, sin fusionar.
+- Qué se ha hecho: cada persona responde a los puntos antes de la reunión y avisa de si irá.
+- Archivos creados o modificados: `server/data/migraciones/2026-12-reuniones-respuestas.sql` (nuevo), `schema.sql`,
+  `modelo.json`, `server/reuniones/*.php`, `server/api/superapi.php`, `public/nucleo/reuniones.js`, `datos/reuniones.js`,
+  `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Clave única por punto y usuario: responder otra vez cambia la respuesta; vacía, la quita.
+  - Primero se comprueba si se puede ver el punto y después el resto: uno pedagógico responde igual que uno que no existe.
+  - La reunión se bloquea en la transacción, para que no empiece mientras se guarda.
+  - Se guarda el nombre: si se borra la cuenta, la respuesta se conserva.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): aplicar la migración, activar Reuniones y seguir MAN-192.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos (dos tablas) y permisos.
+- Pendiente o problemas: empezar la reunión llega con E-65; el cierre de las respuestas se ha probado cambiando el estado en la base.
+
 ## 2026-12-27 · E-63 · Reuniones: crear reuniones, apartados y puntos en espera
 - Rama / commit: `feat/E-63-reuniones-puntos`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: crear, editar y anular reuniones; apuntar puntos con o sin reunión, también pedagógicos; apartados

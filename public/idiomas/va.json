@@ -87,7 +87,15 @@
         "donde_sale": "On ix",
         "en_todas": "En totes les reunions",
         "solo_en": "Només en la del {fecha}",
-        "abrir": "Vore la reunió"
+        "abrir": "Vore la reunió",
+        "respuestas": "Respostes",
+        "sin_respuestas": "Ningú més ha respost",
+        "tu_respuesta": "La teua resposta",
+        "quitar_respuesta": "Llevar",
+        "iras": "Aniràs?",
+        "van": "Van ({n}): {nombres}",
+        "no_van": "No van ({n}): {nombres}",
+        "n_respuestas": {"uno": "{n} resposta", "otros": "{n} respostes"}
     },
     "menu": {
         "dashboard": "Tauler",
@@ -975,6 +983,8 @@
             "apartado_no_existe": "Eixe apartat ja no existix",
             "apartado_de_otra": "Eixe apartat és d'una altra reunió",
             "apartados_cambiados": "Una altra persona ha canviat els apartats. Torna a obrir la finestra",
+            "respuesta": "La resposta pot tindre fins a 2000 caràcters",
+            "asistencia": "Indica si aniràs o no",
             "comision": "Eixa comissió no existix"
         },
         "comun": {

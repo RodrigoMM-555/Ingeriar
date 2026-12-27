@@ -14,6 +14,7 @@ class IngeriarDatosReuniones {
     vaciar() {
         this.reunion = null;
         this.otras = [];
+        this.asistencia = [];
         this.puntos = [];
         this.espera = [];
         this.apartados = [];

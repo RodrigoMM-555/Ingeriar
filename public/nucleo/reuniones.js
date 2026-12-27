@@ -1,4 +1,4 @@
-// E-62, E-63: pantallas de Reuniones. Las piezas (cabecera, lista de puntos, detalle y
+// E-62 a E-64: pantallas de Reuniones. Las piezas (cabecera, lista de puntos, detalle y
 // formularios) las usa también el móvil (movil/reuniones.js), que las coloca en sus pantallas.
 // Los botones solo salen si se puede; el servidor lo vuelve a comprobar.
 class IngeriarReuniones {
@@ -110,6 +110,7 @@ class IngeriarReuniones {
                 );
                 ficha.appendChild(botones);
             }
+            ficha.appendChild(this.crearAsistencia(reunion));
         } else {
             ficha.appendChild(this.crear("p", "texto-sin-reunion", idioma.texto("reuniones.vacio_reunion")));
         }
@@ -164,7 +165,8 @@ class IngeriarReuniones {
                 fila.type = "button";
                 fila.dataset.punto = punto.id;
                 fila.appendChild(this.crear("strong", "", punto.titulo));
-                const pie = this.crear("span", "pie-punto", punto.autor);
+                const pie = this.crear("span", "pie-punto", punto.autor + (punto.respuestas.length
+                    ? " · " + idioma.texto("reuniones.n_respuestas", {n: punto.respuestas.length}) : ""));
                 if (punto.pedagogico) {
                     pie.append(" ", this.etiquetaPedagogico());
                 }
@@ -200,7 +202,91 @@ class IngeriarReuniones {
             );
             ficha.appendChild(botones);
         }
+        ficha.appendChild(this.crearRespuestas(punto));
         return ficha;
+    }
+
+    // E-64: «¿Irás?» y quién ha avisado. Pulsar otra vez lo elegido lo quita.
+    crearAsistencia(reunion) {
+        const {asistencia} = this.datos;
+        const bloque = this.crear("div", "asistencia-reunion");
+        if (this.datos.abierta()) {
+            const propia = asistencia.find((aviso) => aviso.propio)?.ira;
+            const botones = this.crear("div", "botones-reunion");
+            botones.appendChild(this.crear("span", "", idioma.texto("reuniones.iras")));
+            [[true, "comun.si"], [false, "comun.no"]].forEach(([ira, texto]) => {
+                const boton = this.boton(idioma.texto(texto), "boton-cancelar boton-asistencia-reunion", () => {
+                    boton.disabled = true;
+                    this.datos.enviar("avisar_asistencia", {id: reunion.id, ira: propia === ira ? null : ira})
+                        .then(() => this.alCambiar())
+                        .catch((error) => {
+                            boton.disabled = false;
+                            alert(error.message);
+                        });
+                });
+                boton.setAttribute("aria-pressed", String(propia === ira));
+                botones.appendChild(boton);
+            });
+            bloque.appendChild(botones);
+        }
+        [[true, "reuniones.van"], [false, "reuniones.no_van"]].forEach(([ira, texto]) => {
+            const nombres = asistencia.filter((aviso) => aviso.ira === ira).map((aviso) => aviso.nombre);
+            if (nombres.length) {
+                bloque.appendChild(this.crear("p", "pie-punto", idioma.texto(texto, {n: nombres.length, nombres: nombres.join(", ")})));
+            }
+        });
+        return bloque;
+    }
+
+    // E-64: las respuestas de los demás y la propia, que se cambia hasta que empieza la reunión.
+    crearRespuestas(punto) {
+        const bloque = this.crear("div", "respuestas-punto");
+        bloque.appendChild(this.crear("h4", "nombre-apartado", idioma.texto("reuniones.respuestas")));
+        const ajenas = punto.respuestas.filter((respuesta) => !punto.puede_responder || !respuesta.propia);
+        ajenas.forEach((respuesta) => {
+            const fila = this.crear("div", "respuesta-punto");
+            fila.append(this.crear("strong", "", respuesta.nombre), this.crear("p", "explicacion-punto", respuesta.texto));
+            bloque.appendChild(fila);
+        });
+        if (!ajenas.length) {
+            bloque.appendChild(this.crear("p", "sin-puntos", idioma.texto("reuniones.sin_respuestas")));
+        }
+        if (punto.puede_responder) {
+            const formulario = this.crear("form", "formulario-respuesta");
+            const propia = punto.respuestas.find((respuesta) => respuesta.propia)?.texto || "";
+            const etiqueta = this.crear("label", "nombre-apartado", idioma.texto("reuniones.tu_respuesta"));
+            const texto = this.entrada("textarea", {rows: 3, maxLength: 2000, value: propia, id: "respuesta-propia"});
+            etiqueta.htmlFor = texto.id;
+            const guardar = this.crear("button", "boton boton-crear", idioma.texto("comun.guardar"));
+            guardar.type = "submit";
+            const botones = this.crear("div", "botones-reunion");
+            const enviar = (valor) => {
+                guardar.disabled = true;
+                this.datos.enviar("responder_punto", {id: punto.id, texto: valor})
+                    .then(() => this.alCambiar())
+                    .catch((error) => {
+                        guardar.disabled = false;
+                        alert(error.message);
+                    });
+            };
+            botones.appendChild(guardar);
+            if (propia) {
+                botones.appendChild(this.boton(idioma.texto("reuniones.quitar_respuesta"), "boton-cancelar", () => enviar("")));
+            }
+            // Sin cambios no hay nada que guardar.
+            const actualizar = () => {
+                guardar.disabled = texto.value.trim() === propia;
+            };
+            texto.oninput = actualizar;
+            actualizar();
+            formulario.append(etiqueta, texto, botones);
+            formulario.onsubmit = (evento) => {
+                evento.preventDefault();
+                enviar(texto.value);
+            };
+            bloque.appendChild(formulario);
+        }
+        return bloque;
     }
 
     // ---------- Acciones ----------
