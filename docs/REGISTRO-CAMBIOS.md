@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-89 · Sección Documentación
-- Rama / commit: `feat/E-89-documentacion` (sin fusionar).
+- Rama / commit: `feat/E-89-documentacion`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: la documentación de los educandos en carpetas (sección → educando), para verla y descargarla.
 - Archivos creados o modificados: `nucleo/documentacion.js` (nuevo), `ZipDocumentacion.php`, `api/archivo.php` (`zip_fichas`),
   `api/documentos.php` (`carpetas`), `api/superapi.php`, `descarga-documentacion.js`, `datos/documentos.js`, `datos/asistencia.js`,

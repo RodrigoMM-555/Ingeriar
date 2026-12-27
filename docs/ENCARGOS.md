@@ -1611,7 +1611,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - «Descargar fichas (ZIP)»: las fichas elegidas de una sección o de todas. «Descargar su carpeta (ZIP)»: todo lo de un educando.
   Con la contraseña opcional y la lista de lo que falta de E-88.
 - Aceptación: tutor, 403; solo educandos activos; cada ficha vista y cada ZIP quedan en el registro.
-- Estado: hecho (rama `feat/E-89-documentacion`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-89-documentacion`). Sin migración.
 
 ## E-88 · Documentación de un evento en un ZIP
 - Requisitos: RF-04, RNF-03. Pedido por el usuario el 2026-12-27. **Sustituye** el ZIP de circulares de E-22 (parte 2).
