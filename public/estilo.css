@@ -9110,3 +9110,43 @@ body.modo-movil .vista.deslizando{
 .leyenda-botones{
     margin:0;
 }
+
+/* E-83: el ojo de las contraseñas, dentro del campo y a la derecha */
+.campo-contrasena{
+    position:relative;
+    display:block;
+    width:100%;
+}
+
+.campo-contrasena > input{
+    width:100%;
+    padding-right:calc(var(--altura-tactil-minima) + var(--espacio-1));
+}
+
+/* Edge pone el suyo: saldrían dos. */
+.campo-contrasena > input::-ms-reveal{
+    display:none;
+}
+
+.boton-ver-contrasena{
+    position:absolute;
+    inset:0 0 0 auto;
+    display:grid;
+    place-items:center;
+    width:var(--altura-tactil-minima);
+    padding:0;
+    border:0;
+    border-radius:var(--radio);
+    color:var(--color-texto-suave);
+    background:none;
+    cursor:pointer;
+}
+
+.boton-ver-contrasena:hover{
+    color:var(--color_texto);
+}
+
+.boton-ver-contrasena .icono{
+    width:20px;
+    height:20px;
+}

@@ -117,7 +117,7 @@ function pasoBase() {
         token.oninput = () => {
             instalador.token = token.value;
         };
-        caja.append(crear("label", {className: "campo"}, idioma.texto("instalador.token"), token));
+        caja.append(crear("label", {className: "campo"}, idioma.texto("instalador.token"), verContrasena.poner(token)));
     }
     const opciones = crear("fieldset", {className: "campo"}, crear("legend", {textContent: idioma.texto("instalador.como_tablas")}));
     [["asistente", idioma.texto("instalador.modo_asistente")],
@@ -427,7 +427,8 @@ function pasoDatos() {
             campo.oninput = () => {
                 instalador.administrador[clave] = campo.value;
             };
-            administrador.append(crear("label", {className: "campo"}, texto, campo));
+            administrador.append(crear("label", {className: "campo"}, texto,
+                tipo === "password" ? verContrasena.poner(campo) : campo));
         });
     caja.append(administrador, navegacion(() => irA(2), () => irA(4)));
     return caja;

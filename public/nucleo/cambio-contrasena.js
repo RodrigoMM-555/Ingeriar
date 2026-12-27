@@ -42,7 +42,7 @@ class IngeriarCambioContrasena {
                 entrada.setAttribute("aria-describedby", ayuda.id);
             }
             etiqueta.htmlFor = entrada.id;
-            grupo.append(etiqueta, entrada);
+            grupo.append(etiqueta, verContrasena.poner(entrada));
             this.campos[clave] = entrada;
             contenedor.appendChild(grupo);
         });
@@ -51,6 +51,7 @@ class IngeriarCambioContrasena {
 
     // Envía el cambio. Las dos nuevas se comparan también aquí para avisar sin esperar al servidor.
     enviar() {
+        verContrasena.ocultarTodas();
         const datos = Object.fromEntries(
             Object.entries(this.campos).map(([clave, entrada]) => [clave, entrada.value])
         );

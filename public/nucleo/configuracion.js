@@ -1599,7 +1599,7 @@ class IngeriarConfiguracion {
         contrasena.autocomplete = "new-password";
         const ayudaContrasena = document.createElement("small");
         ayudaContrasena.textContent = idioma.texto("configuracion.album_ayuda_contrasena");
-        campoContrasena.append(etiquetaContrasena, contrasena, ayudaContrasena);
+        campoContrasena.append(etiquetaContrasena, verContrasena.poner(contrasena), ayudaContrasena);
 
         bloque.append(ayuda, estado, campoActivo, campoContrasena);
         const cargar = () => this.utilidades.obtenerJson("api/album.php?accion=configuracion").then((datos) => {
@@ -1614,11 +1614,13 @@ class IngeriarConfiguracion {
             estado.textContent = error.message;
         });
         cargar();
-        bloque.appendChild(this.utilidades.crearAccionesGuardar(bloque, () =>
-            this.utilidades.enviarJson("api/album.php?accion=guardar", {
+        bloque.appendChild(this.utilidades.crearAccionesGuardar(bloque, () => {
+            verContrasena.ocultarTodas();
+            return this.utilidades.enviarJson("api/album.php?accion=guardar", {
                 activo: activo.checked,
                 contrasena: contrasena.value
-            }).then(cargar)));
+            }).then(cargar);
+        }));
         return bloque;
     }
 

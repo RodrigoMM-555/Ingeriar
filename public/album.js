@@ -69,6 +69,7 @@ document.querySelector("#salir-album").addEventListener("click", () => {
         });
 });
 
+verContrasena.poner(document.querySelector("#contrasena-album"));
 idioma.cargar().catch(() => {})
     .then(() => utilidades.obtenerJson("api/album.php?accion=estado"))
     .then((estado) => {

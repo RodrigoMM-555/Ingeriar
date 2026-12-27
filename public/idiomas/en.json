@@ -1612,6 +1612,8 @@
         }
     },
     "contrasena": {
+        "mostrar": "Show the password",
+        "ocultar": "Hide the password",
         "titulo_pagina": "Ingeriar | Change password",
         "titulo": "Change password",
         "explicacion_provisional": "Your password was set by the group's administration. Before continuing, choose a new one that only you know.",

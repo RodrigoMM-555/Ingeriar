@@ -1602,6 +1602,12 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-83 · Ver la contraseña al escribirla
+- Requisitos: RNF-06. Pedido por el usuario el 2026-12-27.
+- Un ojo dentro de cada campo de contraseña: acceso, cambio de contraseña, usuarios, álbum e instalador.
+- Aceptación: empieza oculta y se oculta al enviar; no borra, no envía ni quita el foco; se usa con el teclado y dice qué hace.
+- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-83-ver-contrasena`). Sin cambios en el servidor ni en la base de datos.
+
 ## E-82 · Tema claro u oscuro para cada persona
 - Requisitos: RNF-06. Pedido por el usuario el 2026-12-27. Mismo sitio que el idioma (E-36).
 - En «Mi cuenta», cada persona elige el del grupo, claro, oscuro o como el dispositivo. Vale en todos sus dispositivos.
