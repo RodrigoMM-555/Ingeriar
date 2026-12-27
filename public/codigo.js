@@ -426,7 +426,7 @@ function actualizarEnlacesReuniones() {
         enlace.href = "#";
         enlace.textContent = idioma.texto("menu." + pantalla);
         enlace.dataset.clave = pantalla;
-        // No sale en el editor del menú: su bloque y su orden son fijos.
+        // Solo para poder quitarlo y rehacerlo aquí.
         enlace.dataset.fija = "1";
         enlace.onclick = function (evento) {
             evento.preventDefault();
@@ -472,8 +472,8 @@ function cargarModulos() {
 // Ordena el menú lateral según la lista guardada en Configuración («Menú de navegación»)
 // o, si no hay, según IngeriarConfiguracion.ORDEN_MENU_PREDETERMINADO. Lo que no esté en la
 // lista (una pantalla o tabla nueva) va al final, en el orden en que se creó.
-// E-29 (parte 2): primero las entradas sin comisión y después un bloque por comisión, con su título y en el orden de las
-// comisiones (grupos_menu, del servidor). Dentro de cada bloque se respeta el orden guardado.
+// E-29 (parte 2): primero las entradas sin comisión y después un bloque por comisión, con su título y en el orden que
+// manda el servidor (grupos_menu; E-91). Dentro de cada bloque se respeta el orden guardado.
 // Los títulos son elementos sueltos entre los enlaces, no los envuelven: así «#entidades > a»
 // sigue dando todos los enlaces (el «Más» del móvil y el editor del orden lo usan). Un bloque
 // solo sale si el usuario ve alguna de sus entradas.

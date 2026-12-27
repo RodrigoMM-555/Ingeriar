@@ -435,6 +435,23 @@ function comisionesMenu(array $configuracion): array
     );
 }
 
+// E-91: orden de los bloques del menú: el guardado en Configuración y, sin él, las comisiones en su
+// orden, Reuniones y Aplicación. Un bloque que no esté en lo guardado (una comisión nueva) se pone
+// detrás del que lo precede en ese orden. $comisiones: códigos de todas, en su orden.
+function ordenGruposMenu(array $configuracion, array $comisiones): array
+{
+    $naturales = [...$comisiones, GRUPO_MENU_REUNIONES, GRUPO_MENU_APLICACION];
+    $guardados = $configuracion['orden_grupos_menu'] ?? [];
+    $orden = array_values(array_intersect(is_array($guardados) ? $guardados : [], $naturales));
+    foreach ($naturales as $indice => $codigo) {
+        if (!in_array($codigo, $orden, true)) {
+            $anterior = $indice > 0 ? array_search($naturales[$indice - 1], $orden, true) : false;
+            array_splice($orden, $anterior === false ? 0 : $anterior + 1, 0, [$codigo]);
+        }
+    }
+    return $orden;
+}
+
 function exigirPermisoTabla(array $usuario, string $tabla, string $operacion): void
 {
     if (!tieneAlgunPermiso(permisosTabla($tabla, $operacion))) {
@@ -1058,7 +1075,7 @@ switch ($ruta) {
                     unset($configuracion['comisiones_menu']);
                 }
             }
-            // E-62: con el interruptor encendido y permiso, el bloque «Reuniones» va al final.
+            // E-62: con el interruptor encendido y permiso, el bloque «Reuniones».
             // El cliente solo crea sus enlaces si recibe este grupo.
             if (is_array($configuracion) && ServicioReuniones::activas() && tienePermiso('reuniones.participar')) {
                 $configuracion['grupos_menu'][] = [
@@ -1075,6 +1092,17 @@ switch ($ruta) {
                     'nombre' => texto('menu.aplicacion'),
                     'entradas' => ENTRADAS_MENU_APLICACION,
                 ];
+            }
+            // E-91: los bloques, en el orden elegido. El editor recibe el orden entero, también con
+            // los bloques que ahora no salen.
+            if (is_array($configuracion) && isset($configuracion['grupos_menu'], $comisiones)) {
+                $ordenGrupos = ordenGruposMenu($configuracion, array_column($comisiones, 'codigo'));
+                usort($configuracion['grupos_menu'], fn($a, $b) =>
+                    array_search($a['codigo'], $ordenGrupos, true) <=> array_search($b['codigo'], $ordenGrupos, true));
+                unset($configuracion['orden_grupos_menu']);
+                if (tienePermiso('configuracion.gestionar')) {
+                    $configuracion['orden_grupos_menu'] = $ordenGrupos;
+                }
             }
             responder(is_array($configuracion)
                 ? $configuracion
@@ -1153,6 +1181,18 @@ switch ($ruta) {
                     fn(string $clave): bool => preg_match('/^[a-z][a-z0-9_]{0,49}$/', $clave) === 1
                 )));
                 $configuracion['orden_menu'] = array_slice($orden, 0, 50);
+            }
+            // E-91: orden de los bloques del menú (códigos de comisión, Reuniones y Aplicación). Vacío =
+            // el de las comisiones. Lo que no existe se descarta.
+            if (array_key_exists('orden_grupos_menu', $recibida)) {
+                if (!is_array($recibida['orden_grupos_menu'])) {
+                    responder(['error' => texto('errores.configuracion.no_valida')], 400);
+                }
+                $configuracion['orden_grupos_menu'] = array_values(array_unique(array_intersect(
+                    array_filter($recibida['orden_grupos_menu'], 'is_string'),
+                    [...$db->query('SELECT codigo FROM comisiones')->fetchAll(PDO::FETCH_COLUMN),
+                        GRUPO_MENU_REUNIONES, GRUPO_MENU_APLICACION]
+                )));
             }
             // E-29 (parte 2): comisión de cada entrada del menú ({clave: código}; vacío = sin
             // comisión). Solo las entradas que no ve el tutor y solo comisiones que existen.

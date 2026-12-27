@@ -1355,6 +1355,21 @@ a.boton{
     list-style:none;
 }
 
+/* E-91: el editor tiene los bloques del menú, cada uno con su título y sus flechas */
+.cabecera-bloque-menu{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 36px 36px;
+    align-items:center;
+    gap:var(--espacio-1-5);
+    max-width:600px;
+    padding:var(--espacio-1-5) var(--espacio-2-5);
+}
+
+.cabecera-bloque-menu .boton-mini:disabled{
+    opacity:0.35;
+    cursor:default;
+}
+
 /* Misma rejilla en todas las filas: nombre, comisión (E-29) y las dos flechas en su columna */
 .fila-orden-menu{
     display:grid;
@@ -6304,6 +6319,10 @@ tr.fila-baja td{
 
     /* Orden del menú: la comisión pasa debajo del nombre y las flechas se quedan a la derecha */
     .fila-orden-menu{
+        grid-template-columns:minmax(0,1fr) 40px 40px;
+    }
+
+    .cabecera-bloque-menu{
         grid-template-columns:minmax(0,1fr) 40px 40px;
     }
 

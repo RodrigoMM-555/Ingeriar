@@ -932,7 +932,8 @@
         "marcado_por": "por {nombre}"
     },
     "configuracion": {
-        "comision_menu_aplicacion": "Usuarios y el registro de accesos van siempre en el bloque «Aplicación»",
+        "comision_menu_fija": "Va siempre en el bloque «{bloque}»",
+        "bloque_menu": "el bloque {nombre}",
         "n_reuniones": {
             "uno": "{n} reunión",
             "otros": "{n} reuniones"
@@ -993,8 +994,8 @@
         "color_panoleta": "Color de la pañoleta",
         "quitar": "Quitar",
         "menu": "Menú de navegación",
-        "menu_ayuda": "Orden de las entradas del menú lateral para todos los usuarios (cada uno solo ve las que permite su cargo).",
-        "menu_comisiones_ayuda": "Las entradas con comisión salen en el menú en un bloque con el nombre de la comisión, después de las demás y en este mismo orden. Solo pueden tener comisión las que no ve el tutor.",
+        "menu_ayuda": "Así se ve el menú lateral, para todos los usuarios (cada uno solo ve lo que permite su cargo). Las flechas mueven cada entrada dentro de su bloque, y las del título, el bloque entero.",
+        "menu_comisiones_ayuda": "Al elegir una comisión, la entrada pasa a su bloque. Solo pueden tener comisión las que no ve el tutor. Si mueves los bloques, el orden de las comisiones en el resto de la aplicación no cambia.",
         "comision_entrada": "Comisión de {nombre}",
         "comision_menu_tutor": "Los tutores ven esta entrada: no puede tener comisión",
         "subir": "Subir {nombre}",

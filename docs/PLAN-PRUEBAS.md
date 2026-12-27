@@ -171,6 +171,8 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CMN-02 | El tutor recibe los grupos del menú, pero no la asignación ni las comisiones, y no puede guardarla (403) | RF-01, RNF-03 | Superada | 2026-12-24 |
 | CMN-03 | Una entrada que ve el tutor, una comisión que no existe, una clave rara o algo que no es una lista → 400, y la asignación no cambia | RF-07, RNF-03 | Superada | 2026-12-24 |
 | CMN-04 | Guardar la asignación: los vacíos quedan sin comisión; una comisión desactivada no forma grupo en el menú | RF-07 | Superada | 2026-12-24 |
+| CMN-05 | Orden de los bloques del menú (E-91): se guarda, lo reciben todos, lo que no existe se descarta y vacío vuelve al de las comisiones | RF-07, RNF-03 | Superada | 2026-12-28 |
+| CMN-06 | Una comisión que no estaba en el orden guardado sale detrás de la que la precede | RF-07 | Superada | 2026-12-28 |
 | REU-01 | Apagado: ninguna ruta de reuniones responde (403), tampoco al administrador, y no hay bloque en el menú | RF-07, RNF-03 | Superada | 2026-12-27 |
 | REU-02 | Solo quien gestiona la configuración puede encenderlo (los demás, 403) | RF-07, RNF-03 | Superada | 2026-12-27 |
 | REU-03 | Encendido: administrador, monitor y comité tienen el bloque y las tres pantallas; una acción no declarada → 403 | RF-01, RNF-03 | Superada | 2026-12-27 |
@@ -1035,4 +1037,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-231 | Monitor y administrador | Mirar el bloque «Aplicación» del menú y entrar en Usuarios | El monitor solo ve familias y comité, sin botones de editar; el administrador, a todos y el registro | Pendiente |  |
 | MAN-232 | Monitor | En la asistencia de un evento con entregas, descargar la documentación con contraseña y abrirla en Windows con 7-Zip | Pide la contraseña; hay una carpeta por educando y «Falta por entregar.txt» | Superada | 2026-12-28 |
 | MAN-233 | Monitor | En el móvil, «Más» → Documentación → sección → educando: ver una ficha, descargarla y volver con Atrás | Cada carpeta es una pantalla y Atrás sube un nivel | Superada | 2026-12-28 |
+| MAN-234 | Administrador | En Configuración → Menú de navegación, mover una entrada, un bloque y guardar; mirar el menú y el «Más» del móvil | Los dos salen con el orden elegido | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |
