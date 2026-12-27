@@ -142,6 +142,7 @@
         "entran_en_espera": "Els punts en espera entraran en esta reunió.",
         "confirmar_anular": "Anul·lar la reunió del {fecha}? Els seus punts tornen a l'espera.",
         "confirmar_borrar_punto": "Esborrar el punt «{titulo}»?",
+        "apartados": "Apartats",
         "apartados_reunion": "Apartats d'esta reunió",
         "apartados_ayuda": "El que canvies ací només afecta esta reunió. Els punts d'un apartat llevat ixen en «Sense apartat».",
         "apartados_base": "Apartats de les reunions",

@@ -7952,8 +7952,8 @@ html[data-modo-oscuro="true"] .esqueleto{
     min-height:36px;
 }
 
-/* En una tableta no caben en la misma línea: los botones, debajo */
-@media (min-width:601px) and (max-width:900px){
+/* En una tableta o una ventana estrecha no caben en la misma línea: los botones, debajo */
+@media (min-width:601px) and (max-width:1100px){
     .datos-reunion{
         min-height:145px;
     }
@@ -8048,6 +8048,11 @@ body.modo-movil .vista.deslizando{
         display:flex;
         flex-direction:column;
         min-height:255px;
+    }
+
+    /* Con más de dos botones hay dos líneas */
+    .datos-reunion:has(.pie-reunion > :nth-child(3)){
+        min-height:303px;
     }
 
     .datos-reunion > .asistencia-reunion{

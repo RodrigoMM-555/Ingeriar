@@ -142,6 +142,7 @@
         "entran_en_espera": "The items on hold will be added to this meeting.",
         "confirmar_anular": "Cancel the meeting on {fecha}? Its items go back on hold.",
         "confirmar_borrar_punto": "Delete the item «{titulo}»?",
+        "apartados": "Sections",
         "apartados_reunion": "Sections of this meeting",
         "apartados_ayuda": "What you change here only affects this meeting. Items in a removed section appear under “No section”.",
         "apartados_base": "Meeting sections",

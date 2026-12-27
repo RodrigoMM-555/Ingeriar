@@ -142,6 +142,7 @@
         "entran_en_espera": "Los puntos en espera entrarán en esta reunión.",
         "confirmar_anular": "¿Anular la reunión del {fecha}? Sus puntos vuelven a la espera.",
         "confirmar_borrar_punto": "¿Borrar el punto «{titulo}»?",
+        "apartados": "Apartados",
         "apartados_reunion": "Apartados de esta reunión",
         "apartados_ayuda": "Lo que cambies aquí solo afecta a esta reunión. Los puntos de un apartado quitado salen en «Sin apartado».",
         "apartados_base": "Apartados de las reuniones",
