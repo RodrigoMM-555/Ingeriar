@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, segunda ronda (encargo abierto)
-- Rama / commit: `feat/E-75-ronda-2`, sin fusionar.
+- Rama / commit: `feat/E-75-ronda-2`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: en el índice y en cada punto, azul si es para todos y morado si es pedagógico, con una leyenda. En las tareas,
   «Para quién» enseña todos los cargos del grupo por comisiones y, aparte, las personas.
 - Archivos creados o modificados: `server/reuniones/RepositorioReuniones.php`, `public/nucleo/{reuniones,tareas-reunion}.js`,
