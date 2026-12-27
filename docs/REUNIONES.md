@@ -32,6 +32,7 @@ Lo marcado con **(P)** es una propuesta de Claude que el usuario no ha confirmad
 | `reuniones.ver_pedagogicos` | Ver y escribir puntos pedagógicos | ✓ | ✓ | | |
 | `reuniones.gestionar` | Crear reuniones, editar apartados y ser encargado | ✓ | ✓ | | |
 | `reuniones.revisar_actas` | Revisar y archivar el acta | ✓ | | | ✓ |
+| `reuniones.borrar` | Borrar reuniones pasadas con sus puntos, tareas y actas (E-75) | ✓ | | | |
 
 - El tutor no tiene ninguno: ni ve el bloque ni pasa del servidor.
 - Archivar exige además `reuniones.ver_pedagogicos`, porque el acta de monitores lo contiene todo.
@@ -57,7 +58,8 @@ móvil sale en «Más» (P).
   el calendario, eligiendo «Reunión de kraal» como tipo de evento.
 - Al crear una reunión entran solos los puntos en espera. Se puede tener más de una creada: «Reunión» enseña la más próxima (P).
 - Con las flechas de los lados, o con el dedo, se pasa a las reuniones pasadas y futuras (E-74).
-- En el ordenador, la lista de puntos a la izquierda y el punto abierto a la derecha. En el móvil, la lista y, al tocar, el punto.
+- Todos los puntos seguidos, uno debajo de otro, con un índice estrecho a la izquierda: título y quién lo ha puesto. En el móvil el
+  índice va encima, plegado (E-75).
 
 ### 4.2 Puntos y 4.3 Actas
 

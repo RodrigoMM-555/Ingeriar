@@ -16,7 +16,8 @@ class IngeriarDatosReuniones {
         this.recarga = null;
         // Quién está respondiendo: punto → identificador → nombre.
         this.responden = new Map();
-        this.alResponder = () => {};
+        // Quién lo pinta en cada punto que se ve: clave de la ficha → función.
+        this.pintoresRespuesta = new Map();
         this.directo = new IngeriarDirecto({
             utilidades,
             alRecibir: (mensaje) => this.recibir(mensaje),
@@ -241,6 +242,10 @@ class IngeriarDatosReuniones {
         this.alResponder();
     }
 
+    alResponder() {
+        this.pintoresRespuesta.forEach((pintar) => pintar());
+    }
+
     // Que los demás vean que se está respondiendo. Se quita solo si se deja de escribir.
     estoyRespondiendo(punto, si) {
         clearTimeout(this.finRespuesta);
@@ -248,6 +253,10 @@ class IngeriarDatosReuniones {
             this.finRespuesta = setTimeout(() => this.estoyRespondiendo(punto, false), 10000);
         }
         if (this.respondiendo !== (si ? punto : null)) {
+            // Al pasar a responder otro punto, el de antes se suelta.
+            if (si && this.respondiendo) {
+                this.directo.enviar({t: "responde", punto: this.respondiendo, si: false});
+            }
             this.respondiendo = si ? punto : null;
             this.directo.enviar({t: "responde", punto, si});
         }
@@ -275,9 +284,9 @@ class IngeriarDatosReuniones {
         return this.textos.get(clave);
     }
 
-    // Los textos del punto que se está viendo: son los que se siguen en directo.
-    seguirTextos(punto) {
-        const textos = ["acta", "conclusion"].map((campo) => this.textoDe(punto, campo));
+    // Los textos de los puntos que se están viendo: son los que se siguen en directo.
+    seguirTextos(puntos) {
+        const textos = puntos.flatMap((punto) => ["acta", "conclusion"].map((campo) => this.textoDe(punto, campo)));
         this.abiertos?.filter((texto) => !textos.includes(texto) && texto.enDirecto).forEach((texto) =>
             texto.guardar().then(() => {
                 // Si se ha vuelto a abrir mientras tanto, se queda.
@@ -291,7 +300,6 @@ class IngeriarDatosReuniones {
             textos.forEach((texto) => texto.abrir());
         }
     }
-
 
     // Si hay algo escrito que no se ha podido guardar, aunque ya no se pueda escribir.
     hayTextoPendiente(punto, campo) {

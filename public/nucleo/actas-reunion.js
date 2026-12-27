@@ -51,7 +51,7 @@ class IngeriarActasReunion {
             plegable.open = indice === 0 || Boolean(busqueda);
             const rejilla = piezas.crear("div", "rejilla-archivo");
             rejilla.append(...reuniones.map((reunion) => pantalla === "puntos"
-                ? this.tarjetaPuntos(reunion) : this.tarjetaActa(reunion, recargar)));
+                ? this.tarjetaPuntos(reunion, recargar) : this.tarjetaActa(reunion, recargar)));
             plegable.append(piezas.crear("summary", "", idioma.texto("galeria.ronda", {inicio: ronda, fin: ronda + 1})), rejilla);
             partes.push(plegable);
         });
@@ -78,15 +78,26 @@ class IngeriarActasReunion {
         return {tarjeta, botones};
     }
 
+    // E-75: borrar la reunión entera, quien tiene el permiso.
+    ponerBorrar(botones, reunion, recargar) {
+        if (this.piezas.utilidades.tienePermiso("reuniones.borrar")) {
+            botones.appendChild(this.piezas.boton(idioma.texto("reuniones.borrar_reunion"), "boton-borrar",
+                () => this.piezas.borrarReunion(reunion, recargar)));
+        }
+    }
+
     // ---------- Puntos ----------
 
-    tarjetaPuntos(reunion) {
+    tarjetaPuntos(reunion, recargar) {
         const {tarjeta, botones} = this.crearTarjeta(reunion, idioma.texto("reuniones.n_puntos", {n: reunion.puntos}));
         const ver = this.piezas.boton(idioma.texto("reuniones.ver_puntos"), "boton-cancelar", () =>
             this.datos.puntosArchivados(reunion.id).then((datos) => this.ventanaPuntos(datos))
                 .catch((error) => alert(error.message)));
         ver.disabled = !reunion.puntos;
         botones.appendChild(ver);
+        if (reunion.estado !== "en_curso") {
+            this.ponerBorrar(botones, reunion, recargar);
+        }
         return tarjeta;
     }
 
@@ -147,6 +158,7 @@ class IngeriarActasReunion {
         } else if (this.puedeCorregir()) {
             botones.appendChild(piezas.boton(idioma.texto("reuniones.corregir_acta"), "boton-cancelar", () => this.corregir(reunion, recargar)));
         }
+        this.ponerBorrar(botones, reunion, recargar);
         if (anteriores.length) {
             const plegable = piezas.crear("details", "versiones-acta");
             plegable.appendChild(piezas.crear("summary", "", idioma.texto("reuniones.versiones_anteriores", {n: anteriores.length})));

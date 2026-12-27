@@ -95,6 +95,34 @@ class RepositorioReuniones
         $this->ejecutar('DELETE FROM reuniones WHERE id = ?', [$id]);
     }
 
+    // E-75: borra una reunión terminada y devuelve sus PDF, para borrarlos después de confirmar. Se van sus
+    // puntos y las tareas creadas en ella. Un punto que ha pasado por otra reunión se queda en la otra.
+    public function borrarTerminada(int $id): array
+    {
+        $this->bloquearPuntos();
+        $archivos = $this->ejecutar('SELECT archivo_monitores, archivo_comite FROM reuniones_actas WHERE id_reunion = ?',
+            [$id])->fetchAll(PDO::FETCH_NUM);
+        $this->ejecutar('DELETE FROM reuniones_tareas WHERE id_origen = ?', [$id]);
+        foreach ($this->ejecutar('SELECT id_punto FROM reuniones_pasos WHERE id_reunion = ? AND movido = 0', [$id])
+            ->fetchAll(PDO::FETCH_COLUMN) as $punto) {
+            $otra = $this->ejecutar('SELECT ps.id_reunion FROM reuniones_pasos ps JOIN reuniones r ON r.id = ps.id_reunion
+                WHERE ps.id_punto = ? AND ps.id_reunion <> ? ORDER BY r.fecha DESC, r.id DESC LIMIT 1', [$punto, $id])->fetchColumn();
+            if ($otra === false) {
+                $this->ejecutar('DELETE FROM reuniones_puntos WHERE id = ?', [$punto]);
+            } else {
+                // Acabó aquí: si no, sin esta reunión parecería que sigue en espera.
+                $this->ejecutar('UPDATE reuniones_pasos SET movido = 0 WHERE id_punto = ? AND id_reunion = ?', [$punto, $otra]);
+            }
+        }
+        $this->borrarReunion($id);
+        return array_merge(...$archivos);
+    }
+
+    public function registrar(array $usuario, string $accion, string $detalle): void
+    {
+        registrarAcceso($this->db, $usuario, $accion, 'reunion', null, $detalle);
+    }
+
     // Todos los puntos en espera entran en la reunión. Primero se bloquean los puntos: si se crean
     // dos reuniones a la vez, la segunda ya ve lo que se ha llevado la primera.
     public function meterPuntosEnEspera(int $idReunion): void
@@ -440,7 +468,7 @@ class RepositorioReuniones
     public function reunionesEmpezadas(string $busqueda, bool $verPedagogicos): array
     {
         [$filtro, $parametros] = self::filtroBusqueda($busqueda, ['ps.inicio_titulo', 'ps.inicio_explicacion'], $verPedagogicos);
-        return $this->ejecutar("SELECT r.id, r.fecha, r.lugar, (SELECT COUNT(*) FROM reuniones_pasos ps
+        return $this->ejecutar("SELECT r.id, r.fecha, r.lugar, r.estado, (SELECT COUNT(*) FROM reuniones_pasos ps
                 JOIN reuniones_puntos p ON p.id = ps.id_punto
                 WHERE ps.id_reunion = r.id AND ps.inicio_titulo IS NOT NULL" . self::filtroPedagogico($verPedagogicos) . ") AS puntos
             FROM reuniones r WHERE r.estado <> 'abierta'" . $filtro . ' ORDER BY r.fecha DESC, r.id DESC', $parametros)->fetchAll();

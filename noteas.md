@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-75: interfaz de Reuniones, primera ronda)
+
+- Todos los puntos a la vista con un índice estrecho, y borrar reuniones pasadas (permiso `reuniones.borrar`). Migración
+  `2026-12-permiso-borrar-reuniones.sql`. El encargo sigue abierto.
+
 ### 2026-12-27 (E-67: actas en PDF y archivos de Puntos y Actas)
 
 - Revisar y archivar el acta, con un PDF completo y otro para el comité (`storage/reuniones/`, librería FPDF). Puntos y Actas por
