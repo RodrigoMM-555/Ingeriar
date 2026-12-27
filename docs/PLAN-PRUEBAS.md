@@ -336,6 +336,10 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ZIP-05 | Con «todos», también las fichas de quien no ha respondido | RF-04, RNF-03 | Superada | 2026-12-27 |
 | ZIP-06 | Con contraseña, todo el contenido va cifrado | RF-04, RNF-03 | Superada | 2026-12-27 |
 | ZIP-07 | No quedan copias temporales en el servidor | RF-04, RNF-03 | Superada | 2026-12-27 |
+| CAR-01 | El tutor no ve las carpetas ni descarga fichas (403); sin sesión 401 (E-89) | RF-04, RNF-03 | Superada | 2026-12-27 |
+| CAR-02 | Educandos activos por sección, con sus fichas obligatorias entregadas | RF-04, RNF-03 | Superada | 2026-12-27 |
+| CAR-03 | Todas las fichas de un tipo de una sección, con el nombre de cada educando | RF-04, RNF-03 | Superada | 2026-12-27 |
+| CAR-04 | La carpeta de un educando: solo lo suyo, cifrada si se pide | RF-04, RNF-03 | Superada | 2026-12-27 |
 | PED-01 | Sin documentos revisados, los cuatro permisos salen «sin datos» | RF-02 | Superada | 2026-12-10 |
 | PED-02 | La ficha dice qué permisos recoge, con su valor actual | RF-02, RF-04 | Superada | 2026-12-10 |
 | PED-03 | Marcar la ficha como correcta sin indicar todos los permisos → 400 | RF-02 | Superada | 2026-12-10 |
@@ -1030,4 +1034,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-230 | Monitor | En un móvil, Agenda → evento terminado → Asistencia → «Corregir asistencia»: marcar «Sí» y hacer una foto de la circular | Cambia la respuesta y la circular queda «Por revisar» | Pendiente |  |
 | MAN-231 | Monitor y administrador | Mirar el bloque «Aplicación» del menú y entrar en Usuarios | El monitor solo ve familias y comité, sin botones de editar; el administrador, a todos y el registro | Pendiente |  |
 | MAN-232 | Monitor | En la asistencia de un evento con entregas, descargar la documentación con contraseña y abrirla en Windows con 7-Zip | Pide la contraseña; hay una carpeta por educando y «Falta por entregar.txt» | Pendiente |  |
+| MAN-233 | Monitor | En el móvil, «Más» → Documentación → sección → educando: ver una ficha, descargarla y volver con Atrás | Cada carpeta es una pantalla y Atrás sube un nivel | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

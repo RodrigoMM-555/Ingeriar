@@ -6,6 +6,7 @@ require_once __DIR__ . '/../idioma/idioma.php';
 
 // ZIP con la documentación de los educandos de un evento (E-88), para llevarla a la actividad:
 // circular de participación, ficha de inscripción y ficha sanitaria, y una lista de lo que falta.
+// Desde E-89, también las fichas de una sección (o de todas) y la carpeta entera de un educando.
 // Con una contraseña, el contenido va cifrado con AES-256 (los nombres de los archivos, no).
 class ZipDocumentacion
 {
@@ -21,10 +22,7 @@ class ZipDocumentacion
     // Devuelve ['archivos' => [nombre => ruta], 'faltan' => [línea, …], 'educandos' => n].
     public static function reunir(PDO $db, array $evento, string $seccion, array $documentos, bool $todos): array
     {
-        $secciones = $db->query(
-            'SELECT codigo, nombre, edad_minima, edad_maxima FROM secciones WHERE activo = 1 ORDER BY orden, nombre'
-        )->fetchAll();
-        $nombresSeccion = array_column($secciones, 'nombre', 'codigo') + ['sin_seccion' => texto('asistencia.sin_seccion')];
+        $secciones = self::secciones($db);
         $convocadas = Evento::convocatoriasDeTodos($db)[(int) $evento['id']] ?? [];
         $stmt = $db->prepare(
             "SELECT e.id, e.nombre, e.apellidos, e.naz, COALESCE(a.estado, 'pendiente') AS asistencia,
@@ -36,10 +34,7 @@ class ZipDocumentacion
         );
         $stmt->execute([$evento['id']]);
         $educandos = $stmt->fetchAll();
-        $fichas = [];
-        foreach ($db->query('SELECT id_educando, codigo_documento, archivo, estado FROM documentos_educando') as $ficha) {
-            $fichas[(int) $ficha['id_educando']][$ficha['codigo_documento']] = $ficha;
-        }
+        $fichas = self::fichas($db);
 
         $enCarpeta = count($documentos) > 1;
         $archivos = [];
@@ -52,7 +47,7 @@ class ZipDocumentacion
             if ($seccion !== '' ? $suya !== $seccion : !Evento::convocaA($convocadas, [$suya])) {
                 continue;
             }
-            $nombre = self::limpiar($educando['apellidos'] . ', ' . $educando['nombre']) ?: 'educando-' . $educando['id'];
+            $nombre = self::nombreEducando($educando);
             if ($educando['asistencia'] === 'pendiente') {
                 $sinResponder[] = $nombre;
             }
@@ -60,7 +55,7 @@ class ZipDocumentacion
                 continue;
             }
             $incluidos++;
-            $carpeta = $seccion === '' ? (self::limpiar($nombresSeccion[$suya] ?? $suya) ?: $suya) . '/' : '';
+            $carpeta = $seccion === '' ? self::nombreSeccion($secciones, $suya) . '/' : '';
             $pendiente = [];
             foreach ($documentos as $documento) {
                 // La circular es solo de quien asiste a un evento que la lleva.
@@ -94,6 +89,110 @@ class ZipDocumentacion
             }
         }
         return ['archivos' => $archivos, 'faltan' => $faltan, 'sin_responder' => $sinResponder, 'educandos' => $incluidos];
+    }
+
+    // E-89: fichas de los educandos activos de una sección (vacía = todas, en carpetas por sección).
+    // codigos: [código => ['nombre' => …, 'obligatorio' => …]]. Con un solo tipo de ficha, los
+    // archivos van sueltos con el nombre del educando y se dice a quién le falta aunque sea opcional.
+    public static function reunirFichas(PDO $db, string $seccion, array $codigos): array
+    {
+        $secciones = self::secciones($db);
+        $fichas = self::fichas($db);
+        $varias = count($codigos) > 1;
+        $reunido = ['archivos' => [], 'faltan' => [], 'sin_responder' => [], 'educandos' => 0];
+        $educandos = $db->query(
+            'SELECT id, nombre, apellidos, naz FROM educandos WHERE fecha_baja IS NULL ORDER BY apellidos, nombre'
+        )->fetchAll();
+        foreach ($educandos as $educando) {
+            $suya = seccionDeEducandoConCatalogo($educando['naz'], $secciones) ?: 'sin_seccion';
+            if ($seccion !== '' && $suya !== $seccion) {
+                continue;
+            }
+            $nombre = ($seccion === '' ? self::nombreSeccion($secciones, $suya) . '/' : '') . self::nombreEducando($educando);
+            self::anadirFichas($reunido, $nombre, $codigos, $fichas[(int) $educando['id']] ?? [], (int) $educando['id'], $varias);
+            $reunido['educandos']++;
+        }
+        return $reunido;
+    }
+
+    // E-89: la carpeta de un educando: sus fichas y lo que ha entregado en cada actividad.
+    public static function reunirEducando(PDO $db, array $educando, array $codigos): array
+    {
+        $id = (int) $educando['id'];
+        $reunido = ['archivos' => [], 'faltan' => [], 'sin_responder' => [], 'educandos' => 1];
+        $nombre = self::nombreEducando($educando);
+        self::anadirFichas($reunido, $nombre, $codigos, self::fichas($db)[$id] ?? [], $id, true);
+        $stmt = $db->prepare(
+            "SELECT e.nombre, e.fecha_inicio, a.archivo_entrega AS archivo, 'circular' AS tipo
+             FROM educandos_asistencias a JOIN eventos e ON e.id = a.id_evento
+             WHERE a.id_educando = ? AND a.archivo_entrega IS NOT NULL
+             UNION ALL
+             SELECT e.nombre, e.fecha_inicio, a.archivo, 'ausencia'
+             FROM ausencias_evento a JOIN eventos e ON e.id = a.id_evento
+             WHERE a.id_educando = ?
+             ORDER BY fecha_inicio, tipo"
+        );
+        $stmt->execute([$id, $id]);
+        foreach ($stmt->fetchAll() as $entrega) {
+            $ruta = self::ruta($entrega['archivo']);
+            if ($ruta !== null) {
+                $destino = $nombre . '/' . texto('zip_documentacion.actividades') . '/' . substr($entrega['fecha_inicio'], 0, 10) . ' '
+                    . self::limpiar($entrega['nombre']) . ' - ' . texto('zip_documentacion.' . $entrega['tipo']);
+                $reunido['archivos'][self::libre($reunido['archivos'], $destino, pathinfo($ruta, PATHINFO_EXTENSION), $id)] = $ruta;
+            }
+        }
+        return $reunido;
+    }
+
+    private static function anadirFichas(array &$reunido, string $nombre, array $codigos, array $entregadas, int $id, bool $enCarpeta): void
+    {
+        $pendiente = [];
+        foreach ($codigos as $codigo => $documento) {
+            $titulo = self::limpiar($documento['nombre']) ?: $codigo;
+            $ruta = self::ruta($entregadas[$codigo]['archivo'] ?? null);
+            if ($ruta === null) {
+                if ($documento['obligatorio'] || count($codigos) === 1) {
+                    $pendiente[] = $titulo;
+                }
+                continue;
+            }
+            $destino = self::libre($reunido['archivos'], $nombre . ($enCarpeta ? '/' . $titulo : ''), pathinfo($ruta, PATHINFO_EXTENSION), $id);
+            $reunido['archivos'][$destino] = $ruta;
+            if ($entregadas[$codigo]['estado'] === 'corregir') {
+                $pendiente[] = texto('zip_documentacion.por_corregir', ['documento' => $titulo]);
+            }
+        }
+        if ($pendiente) {
+            $reunido['faltan'][] = $nombre . ': ' . implode(', ', $pendiente);
+        }
+    }
+
+    private static function secciones(PDO $db): array
+    {
+        return $db->query(
+            'SELECT codigo, nombre, edad_minima, edad_maxima FROM secciones WHERE activo = 1 ORDER BY orden, nombre'
+        )->fetchAll();
+    }
+
+    private static function nombreSeccion(array $secciones, string $codigo): string
+    {
+        $nombres = array_column($secciones, 'nombre', 'codigo') + ['sin_seccion' => texto('asistencia.sin_seccion')];
+        return self::limpiar($nombres[$codigo] ?? $codigo) ?: $codigo;
+    }
+
+    private static function nombreEducando(array $educando): string
+    {
+        return self::limpiar($educando['apellidos'] . ', ' . $educando['nombre']) ?: 'educando-' . $educando['id'];
+    }
+
+    // Fichas entregadas: [id del educando => [código => fila]].
+    private static function fichas(PDO $db): array
+    {
+        $fichas = [];
+        foreach ($db->query('SELECT id_educando, codigo_documento, archivo, estado FROM documentos_educando') as $ficha) {
+            $fichas[(int) $ficha['id_educando']][$ficha['codigo_documento']] = $ficha;
+        }
+        return $fichas;
     }
 
     // Crea el ZIP en un archivo temporal y devuelve su ruta, o null si no se puede. Lo borra quien llama.

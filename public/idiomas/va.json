@@ -266,6 +266,7 @@
         "no_se_guarda": "No s'ha pogut guardar. Es tornarà a intentar"
     },
     "menu": {
+        "documentacion": "Documentació",
         "aplicacion": "Aplicació",
         "minimizar": "Minimitza el menú",
         "ampliar": "Amplia el menú",
@@ -1547,7 +1548,20 @@
             "base_datos": "No s'ha pogut consultar l'àlbum"
         }
     },
+    "documentacion": {
+        "todas": "Totes les seccions",
+        "educandos": {
+            "uno": "{n} educand",
+            "otros": "{n} educands"
+        },
+        "fichas_entregadas": "{n} de {total} fitxes obligatòries",
+        "vacia": "No hi ha educands actius",
+        "descargar_fichas": "Descarregar fitxes (ZIP)",
+        "descargar_carpeta": "Descarregar la seua carpeta (ZIP)"
+    },
     "zip_documentacion": {
+        "actividades": "Activitats",
+        "ausencia": "Autorització d'absència",
         "boton": "Descarregar documentació (ZIP)",
         "titulo": "Descarregar documentació",
         "incluir": "Què incloure",

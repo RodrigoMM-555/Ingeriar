@@ -4208,6 +4208,53 @@ try {
                 ?: json_encode([$respuesta['codigo'], array_keys($sin), array_keys($mal), array_keys($bien), $registro], JSON_UNESCAPED_UNICODE);
         });
         prueba('ZIP-07', 'No quedan copias temporales en el servidor', fn() => glob(sys_get_temp_dir() . '/ingeriar-zip-[!p]*') === [] ?: 'quedan archivos');
+        // E-89: sección Documentación.
+        $pedirFichas = fn(ClienteHttp $cliente, array $datos = [], string $extra = '') => $cliente->post('/api/archivo.php?tipo=zip_fichas' . $extra,
+            $datos + ['seccion' => 'tropa', 'documentos' => 'ficha_sanitaria_menor']);
+        prueba('CAR-01', 'Sección Documentación: el tutor no ve las carpetas ni descarga fichas (403) y sin sesión 401', function () use ($pedirFichas, $tutor, $anonimo, $educandoId) {
+            $codigos = [$tutor->get('/api/documentos.php?accion=carpetas')['codigo'], $anonimo->get('/api/documentos.php?accion=carpetas')['codigo'],
+                $pedirFichas($tutor)['codigo'], $pedirFichas($tutor, [], '&educando=' . $educandoId)['codigo'], $pedirFichas($anonimo)['codigo']];
+            return $codigos === [403, 401, 403, 403, 401] ?: json_encode($codigos);
+        });
+        prueba('CAR-02', 'Las carpetas agrupan a los educandos activos por sección, con sus fichas obligatorias entregadas, sin rutas de archivos', function () use ($scouter, $db, $educandoId, $sinRespuestaId) {
+            $respuesta = $scouter->get('/api/documentos.php?accion=carpetas');
+            $total = 0;
+            $sitio = [];
+            foreach ($respuesta['json']['secciones'] ?? [] as $seccion) {
+                $total += count($seccion['educandos']);
+                foreach ($seccion['educandos'] as $educando) {
+                    $sitio[$educando['id']] = [$seccion['codigo'], $educando['entregadas']];
+                }
+            }
+            $activos = (int) $db->query('SELECT COUNT(*) FROM educandos WHERE fecha_baja IS NULL')->fetchColumn();
+            $suyas = (int) $db->query("SELECT COUNT(*) FROM documentos_educando d JOIN documentos_base b ON b.codigo = d.codigo_documento
+                WHERE d.id_educando = {$educandoId} AND b.tipo = 'inscripcion' AND b.activo = 1 AND b.obligatorio = 1")->fetchColumn();
+            return esperar($respuesta, 200) === true && $total === $activos && ($sitio[$educandoId] ?? null) === ['tropa', $suyas]
+                && ($sitio[$sinRespuestaId][0] ?? null) === 'tropa' && !str_contains($respuesta['texto'], 'archivo')
+                ?: json_encode([$respuesta['codigo'], $total, $activos, $sitio, $suyas]);
+        });
+        prueba('CAR-03', 'Todas las fichas sanitarias de una sección: archivos sueltos con el nombre; un documento desconocido → 400', function () use ($pedirFichas, $leerZip, $scouter, $db) {
+            $respuesta = $pedirFichas($scouter);
+            $nombres = array_keys($leerZip($respuesta));
+            $registro = (string) $db->query("SELECT detalle FROM registro_accesos WHERE recurso = 'documentacion' ORDER BY id DESC LIMIT 1")->fetchColumn();
+            return esperar($respuesta, 200) === true && in_array('Prueba, Educando.pdf', $nombres, true) && in_array('Prueba, Sinrespuesta.pdf', $nombres, true)
+                && in_array('Falta por entregar.txt', $nombres, true) && str_starts_with($registro, 'sección tropa: ficha_sanitaria_menor;')
+                && $pedirFichas($scouter, ['documentos' => 'circular'])['codigo'] === 400
+                && $pedirFichas($scouter, ['seccion' => 'colonia'])['codigo'] === 404
+                ?: json_encode([$respuesta['codigo'], $nombres, $registro], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CAR-04', 'La carpeta de un educando lleva sus fichas y sus actividades, y nada de otros; cifrada si se pide', function () use ($pedirFichas, $leerZip, $scouter, $db, $educandoId) {
+            $respuesta = $pedirFichas($scouter, ['contrasena' => 'clave-de-prueba'], '&educando=' . $educandoId);
+            $archivos = $leerZip($respuesta, 'clave-de-prueba');
+            $nombres = array_keys($archivos);
+            $ajenos = array_filter($nombres, fn($nombre) => !str_starts_with($nombre, 'Prueba, Educando/') && $nombre !== 'Falta por entregar.txt');
+            $circulares = array_filter($nombres, fn($nombre) => str_starts_with($nombre, 'Prueba, Educando/Actividades/') && str_contains($nombre, 'Circular de participación'));
+            $registro = $db->query("SELECT id_educando FROM registro_accesos WHERE recurso = 'documentacion' ORDER BY id DESC LIMIT 1")->fetchColumn();
+            return esperar($respuesta, 200) === true && !$ajenos && $circulares && in_array('%PDF', array_map(fn($contenido) => substr((string) $contenido, 0, 4), $archivos), true)
+                && array_filter($leerZip($respuesta), 'is_string') === [] && (int) $registro === $educandoId
+                && $pedirFichas($scouter, [], '&educando=99999999')['codigo'] === 404
+                ?: json_encode([$respuesta['codigo'], $nombres, $registro], JSON_UNESCAPED_UNICODE);
+        });
         // Se deja como estaba.
         $db->exec("DELETE FROM documentos_educando WHERE archivo = " . $db->quote($fichaZip));
         $db->exec("DELETE FROM educandos WHERE id = {$sinRespuestaId}");

@@ -16,6 +16,7 @@ require_once __DIR__ . '/../auth/registro.php';
 //                            monitor, si la familia la ha enviado por otro medio (también fuera de plazo)
 //   POST ausencia            E-21: el tutor sube la autorización de ausencia en plazo (E-32: los
 //                            monitores ya no la entregan en nombre de la familia)
+//   POST zip_fichas          E-89: fichas de una sección o la carpeta de un educando
 //   GET  circular            plantilla en blanco de la circular de participación; con
 //                            &educando=, rellena con sus datos, los del evento y los del tutor (E-28)
 //   GET  plantilla_ausencia  E-28: autorización de ausencia rellena para &educando= (en blanco
@@ -106,17 +107,58 @@ $tipo = $_GET['tipo'] ?? '';
 $eventoId = (int) ($_GET['evento'] ?? 0);
 $educandoId = (int) ($_GET['educando'] ?? 0);
 
-// E-88: documentación de los educandos de un evento en un ZIP, para llevarla a la actividad:
-// circular, ficha de inscripción y ficha sanitaria. Va por POST para que la contraseña no quede en
-// la dirección ni en los registros de Apache. Campos: seccion (vacía = todas), documentos
-// (separados por comas), todos (1 = también quien no asiste) y contrasena (opcional).
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'zip') {
+// Comprueba lo común a las descargas en ZIP y devuelve la contraseña pedida ('' = sin ella).
+function contrasenaZip(): string
+{
     if (!tienePermiso('documentos.ver_todos')) {
         salirCon(403, texto('errores.archivo.descargar_documentacion'));
     }
     if (!class_exists('ZipArchive')) {
         salirCon(501, texto('errores.archivo.sin_zip'));
     }
+    $contrasena = (string) ($_POST['contrasena'] ?? '');
+    if ($contrasena !== '' && mb_strlen($contrasena) < 8) {
+        salirCon(400, texto('errores.archivo.zip_contrasena'));
+    }
+    if ($contrasena !== '' && !ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256)) {
+        salirCon(501, texto('errores.archivo.zip_sin_cifrado'));
+    }
+    return $contrasena;
+}
+
+// Crea el ZIP con lo reunido por ZipDocumentacion, lo deja en el registro y lo envía.
+function enviarZip(PDO $db, array $usuario, array $reunido, string $contrasena, string $nombre, string $detalle, ?int $educandoId = null): never
+{
+    if (!$reunido['archivos']) {
+        salirCon(404, texto('errores.archivo.zip_vacio'));
+    }
+    $temporal = ZipDocumentacion::crear($reunido, $contrasena);
+    if ($temporal === null) {
+        salirCon(500, texto('errores.archivo.zip_no_preparado'));
+    }
+    // Lleva datos de salud: el temporal se borra aunque se corte la descarga.
+    register_shutdown_function(fn() => is_file($temporal) && unlink($temporal));
+    $final = '; ' . count($reunido['archivos']) . ' archivos de ' . $reunido['educandos'] . ' educandos, '
+        . ($contrasena !== '' ? 'con' : 'sin') . ' contraseña';
+    registrarAcceso($db, $usuario, 'descargar', 'documentacion', $educandoId,
+        mb_substr($detalle, 0, 250 - mb_strlen($final)) . $final);
+    $limpio = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $nombre) ?: 'documentacion')), '-');
+    header('Content-Type: application/zip');
+    header('Content-Length: ' . filesize($temporal));
+    header('Content-Disposition: attachment; filename="documentacion-' . $limpio . '.zip"');
+    header('Cache-Control: private, no-store');
+    header('X-Documentos-Educandos: ' . $reunido['educandos']);
+    header('X-Documentos-Faltan: ' . count($reunido['faltan']));
+    readfile($temporal);
+    exit;
+}
+
+// E-88: documentación de los educandos de un evento en un ZIP, para llevarla a la actividad:
+// circular, ficha de inscripción y ficha sanitaria. Va por POST para que la contraseña no quede en
+// la dirección ni en los registros de Apache. Campos: seccion (vacía = todas), documentos
+// (separados por comas), todos (1 = también quien no asiste) y contrasena (opcional).
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'zip') {
+    $contrasena = contrasenaZip();
     $eventoStmt = $db->prepare('SELECT id, nombre, circular FROM eventos WHERE id = ?');
     $eventoStmt->execute([$eventoId]);
     $evento = $eventoStmt->fetch();
@@ -130,38 +172,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'zip') {
     if (!$documentos) {
         salirCon(400, texto('errores.archivo.zip_sin_documentos'));
     }
-    $contrasena = (string) ($_POST['contrasena'] ?? '');
-    if ($contrasena !== '' && mb_strlen($contrasena) < 8) {
-        salirCon(400, texto('errores.archivo.zip_contrasena'));
+    $seccion = (string) ($_POST['seccion'] ?? '');
+    enviarZip($db, $usuario,
+        ZipDocumentacion::reunir($db, $evento, $seccion, $documentos, ($_POST['todos'] ?? '') === '1'),
+        $contrasena, $evento['nombre'] . ' ' . $seccion,
+        'evento ' . $eventoId . ', ' . ($seccion !== '' ? 'sección ' . mb_substr($seccion, 0, 50) : 'todas las secciones')
+            . ': ' . implode(', ', $documentos));
+}
+
+// E-89: desde la sección Documentación. Con &educando=, su carpeta entera (fichas y actividades);
+// sin él, las fichas pedidas en «documentos» (códigos de documentos_base) de una sección o de todas.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'zip_fichas') {
+    $contrasena = contrasenaZip();
+    $codigos = [];
+    foreach ($db->query("SELECT codigo, nombre, obligatorio FROM documentos_base
+        WHERE tipo = 'inscripcion' AND activo = 1 ORDER BY orden, nombre") as $documento) {
+        $codigos[$documento['codigo']] = ['nombre' => $documento['nombre'], 'obligatorio' => (bool) $documento['obligatorio']];
     }
-    if ($contrasena !== '' && !ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256)) {
-        salirCon(501, texto('errores.archivo.zip_sin_cifrado'));
+    if ($educandoId > 0) {
+        $stmt = $db->prepare('SELECT id, nombre, apellidos FROM educandos WHERE id = ? AND fecha_baja IS NULL');
+        $stmt->execute([$educandoId]);
+        $educando = $stmt->fetch() ?: salirCon(404, texto('errores.archivo.educando_no_encontrado'));
+        enviarZip($db, $usuario, ZipDocumentacion::reunirEducando($db, $educando, $codigos), $contrasena,
+            $educando['nombre'] . ' ' . $educando['apellidos'], 'carpeta de un educando', $educandoId);
+    }
+    $codigos = array_intersect_key($codigos, array_flip(explode(',', (string) ($_POST['documentos'] ?? ''))));
+    if (!$codigos) {
+        salirCon(400, texto('errores.archivo.zip_sin_documentos'));
     }
     $seccion = (string) ($_POST['seccion'] ?? '');
-    $reunido = ZipDocumentacion::reunir($db, $evento, $seccion, $documentos, ($_POST['todos'] ?? '') === '1');
-    if (!$reunido['archivos']) {
-        salirCon(404, texto('errores.archivo.zip_vacio'));
-    }
-    $temporal = ZipDocumentacion::crear($reunido, $contrasena);
-    if ($temporal === null) {
-        salirCon(500, texto('errores.archivo.zip_no_preparado'));
-    }
-    // Lleva datos de salud: el temporal se borra aunque se corte la descarga.
-    register_shutdown_function(fn() => is_file($temporal) && unlink($temporal));
-    registrarAcceso($db, $usuario, 'descargar', 'documentacion', null,
-        'evento ' . $eventoId . ', ' . ($seccion !== '' ? 'sección ' . mb_substr($seccion, 0, 50) : 'todas las secciones')
-        . ': ' . implode(', ', $documentos) . '; ' . count($reunido['archivos']) . ' archivos de '
-        . $reunido['educandos'] . ' educandos, ' . ($contrasena !== '' ? 'con' : 'sin') . ' contraseña');
-    $nombreZip = 'documentacion-' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $evento['nombre']) ?: 'evento')), '-')
-        . ($seccion !== '' ? '-' . preg_replace('/[^a-z0-9_]/', '', $seccion) : '') . '.zip';
-    header('Content-Type: application/zip');
-    header('Content-Length: ' . filesize($temporal));
-    header('Content-Disposition: attachment; filename="' . $nombreZip . '"');
-    header('Cache-Control: private, no-store');
-    header('X-Documentos-Educandos: ' . $reunido['educandos']);
-    header('X-Documentos-Faltan: ' . count($reunido['faltan']));
-    readfile($temporal);
-    exit;
+    enviarZip($db, $usuario, ZipDocumentacion::reunirFichas($db, $seccion, $codigos), $contrasena,
+        (count($codigos) === 1 ? reset($codigos)['nombre'] : 'fichas') . ' ' . $seccion,
+        ($seccion !== '' ? 'sección ' . mb_substr($seccion, 0, 50) : 'todas las secciones') . ': ' . implode(', ', array_keys($codigos)));
 }
 
 // E-21: autorización para ausentarse de la actividad. Opcional y solo si el educando

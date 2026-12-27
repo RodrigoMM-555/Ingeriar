@@ -48,30 +48,4 @@ class IngeriarDatosAsistencia {
                 "&educando=" + encodeURIComponent(idEducando), datos);
         });
     }
-
-    // E-88: ZIP con la documentación de los educandos. Devuelve {contenido, nombre, educandos, faltan}.
-    descargarZip(idEvento, {seccion, documentos, todos, contrasena}) {
-        const datos = new FormData();
-        datos.append("seccion", seccion);
-        datos.append("documentos", documentos.join(","));
-        datos.append("todos", todos ? "1" : "");
-        datos.append("contrasena", contrasena);
-        return this.utilidades.pedir("api/archivo.php?tipo=zip&evento=" + encodeURIComponent(idEvento), {
-            method: "POST",
-            body: datos
-        }).then((respuesta) => {
-            if (!respuesta.ok) {
-                return respuesta.text().then((mensaje) => {
-                    throw new Error(mensaje || idioma.texto("asistencia.error_zip"));
-                });
-            }
-            const archivo = (respuesta.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
-            return respuesta.blob().then((contenido) => ({
-                contenido,
-                nombre: archivo ? archivo[1] : "documentacion.zip",
-                educandos: Number(respuesta.headers.get("X-Documentos-Educandos") || 0),
-                faltan: Number(respuesta.headers.get("X-Documentos-Faltan") || 0)
-            }));
-        });
-    }
 }

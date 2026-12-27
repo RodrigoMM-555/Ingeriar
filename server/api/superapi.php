@@ -391,6 +391,8 @@ const PERMISOS_VISTAS_MENU = [
     'galeria' => null,
     'inventario' => ['inventario.gestionar'],
     'facturas' => ['facturas.subir_propias', 'facturas.ver_todas'],
+    // E-89
+    'documentacion' => ['documentos.ver_todos'],
 ];
 
 // E-62: bloque fijo «Reuniones» del menú. No es de ninguna comisión. Su código empieza por «_»,

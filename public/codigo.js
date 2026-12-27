@@ -117,7 +117,15 @@ const asistenciaEvento = new IngeriarAsistenciaEvento({
 const correccionAsistencia = new IngeriarCorreccionAsistencia({utilidades, formulario, datos: datosAsistencia});
 asistenciaEvento.correccion = correccionAsistencia;
 // E-88: documentación de los educandos de un evento, en un ZIP.
-asistenciaEvento.descargaDocumentacion = new IngeriarDescargaDocumentacion({utilidades, formulario, datos: datosAsistencia});
+asistenciaEvento.descargaDocumentacion = new IngeriarDescargaDocumentacion({utilidades, formulario, datos: datosDocumentos});
+// E-89: la documentación de los educandos en carpetas.
+const documentacion = new IngeriarDocumentacion({
+    utilidades,
+    contenedor: "main > section",
+    datos: datosDocumentos,
+    documentos,
+    descarga: asistenciaEvento.descargaDocumentacion
+});
 calendario.alVerAsistencia = function (evento) {
     vistaActual = "asistencia_evento";
     asistenciaEvento.mostrar(evento).catch((error) => alert(error.message));
@@ -196,6 +204,9 @@ if (movil) {
     movil.galeria = new IngeriarMovilGaleria({movil, utilidades, datosGaleria, datosEventos});
     // E-80: desde «Más», para quien tiene la pestaña de Reunión en su lugar.
     movil.vistasPropias.galeria = (zona) => movil.galeria.pintarAlbumes(zona);
+    // E-89: documentación por carpetas, desde «Más»; cada carpeta es una pantalla.
+    documentacion.abrirPantalla = (titulo, pintar) => movil.abrir({titulo, pintar});
+    movil.vistasPropias.documentacion = (zona) => documentacion.pintarMovil(zona);
     // E-51: inventario por niveles, desde «Más». Los formularios son los del escritorio en
     // una instancia propia que, al guardar, repinta la pantalla móvil en vez de la vista.
     const inventarioMovil = new IngeriarMovilInventario({
@@ -335,6 +346,26 @@ function crearEnlaceGaleria() {
         marcarEnlaceActivo(enlace);
         vistaActual = "galeria";
         utilidades.abrirPantalla(() => galeria.cargar()).catch((error) => {
+            document.querySelector("main > section").textContent = error.message;
+        });
+    };
+    document.querySelector("#entidades").appendChild(enlace);
+}
+
+// Documentación de los educandos en carpetas (E-89), para quien ve la de todos.
+function crearEnlaceDocumentacion() {
+    if (!utilidades.tienePermiso("documentos.ver_todos")) {
+        return;
+    }
+    let enlace = document.createElement("a");
+    enlace.href = "#";
+    enlace.textContent = idioma.texto("menu.documentacion");
+    enlace.dataset.clave = "documentacion";
+    enlace.onclick = function (evento) {
+        evento.preventDefault();
+        marcarEnlaceActivo(enlace);
+        vistaActual = "documentacion";
+        utilidades.abrirPantalla(() => documentacion.cargar()).catch((error) => {
             document.querySelector("main > section").textContent = error.message;
         });
     };
@@ -528,6 +559,7 @@ function cargarEntidades(promesaConfiguracion) {
                 const enlaceDashboard = crearEnlaceDashboard();
                 crearEnlaceCalendario();
                 crearEnlaceGaleria();
+                crearEnlaceDocumentacion();
                 crearEnlaceInventario();
                 crearEnlaceFacturas();
                 actualizarEnlacesReuniones();

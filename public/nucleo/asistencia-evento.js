@@ -347,7 +347,7 @@ class IngeriarAsistenciaEvento {
         boton.className = "boton boton-exportar";
         boton.textContent = idioma.texto("zip_documentacion.boton");
         boton.disabled = codigos.length === 0;
-        boton.onclick = () => this.descargaDocumentacion.abrir(evento, {
+        boton.onclick = () => this.descargaDocumentacion.abrirEvento(evento, {
             secciones: this.dashboard.ordenarSecciones(codigos).map((clave) => [clave, this.nombreSeccion(clave)]),
             seccion: codigo,
             alTerminar: (texto) => {

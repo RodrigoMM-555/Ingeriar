@@ -224,6 +224,43 @@ switch ($accion) {
         unset($documento);
         responder($documentos);
 
+    case 'carpetas':
+        // E-89: sección Documentación. Secciones con sus educandos activos y cuántas fichas
+        // obligatorias han entregado. Los archivos se piden al abrir cada educando.
+        exigirPermiso('documentos.ver_todos');
+        $fichas = $db->query(
+            "SELECT codigo, nombre, obligatorio FROM documentos_base
+             WHERE tipo = 'inscripcion' AND activo = 1 ORDER BY orden, nombre"
+        )->fetchAll();
+        $obligatorias = count(array_filter($fichas, fn($ficha) => (bool) $ficha['obligatorio']));
+        $entregadas = $db->query(
+            "SELECT d.id_educando, COUNT(*) FROM documentos_educando d
+             JOIN documentos_base b ON b.codigo = d.codigo_documento
+             WHERE b.tipo = 'inscripcion' AND b.activo = 1 AND b.obligatorio = 1
+             GROUP BY d.id_educando"
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
+        $catalogo = $db->query(
+            'SELECT codigo, nombre, edad_minima, edad_maxima FROM secciones WHERE activo = 1 ORDER BY orden, nombre'
+        )->fetchAll();
+        $carpetas = [];
+        foreach ([...array_column($catalogo, 'nombre', 'codigo'), 'sin_seccion' => texto('asistencia.sin_seccion')] as $codigo => $nombre) {
+            $carpetas[$codigo] = ['codigo' => (string) $codigo, 'nombre' => $nombre, 'educandos' => []];
+        }
+        foreach ($db->query('SELECT id, nombre, apellidos, naz FROM educandos WHERE fecha_baja IS NULL
+            ORDER BY apellidos, nombre') as $educando) {
+            $carpetas[seccionDeEducandoConCatalogo($educando['naz'], $catalogo) ?: 'sin_seccion']['educandos'][] = [
+                'id' => (int) $educando['id'],
+                'nombre' => $educando['nombre'],
+                'apellidos' => $educando['apellidos'],
+                'entregadas' => (int) ($entregadas[$educando['id']] ?? 0),
+            ];
+        }
+        responder([
+            'secciones' => array_values(array_filter($carpetas, fn($carpeta) => $carpeta['educandos'] !== [])),
+            'obligatorias' => $obligatorias,
+            'fichas' => array_map(fn($ficha) => ['codigo' => $ficha['codigo'], 'nombre' => $ficha['nombre']], $fichas),
+        ]);
+
     case 'plantilla':
         // Las plantillas están en blanco: cualquier usuario con sesión puede descargarlas.
         $documento = documentoBase($db, (string) ($_GET['codigo'] ?? ''));
