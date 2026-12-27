@@ -266,6 +266,7 @@
         "no_se_guarda": "No s'ha pogut guardar. Es tornarà a intentar"
     },
     "menu": {
+        "aplicacion": "Aplicació",
         "minimizar": "Minimitza el menú",
         "ampliar": "Amplia el menú",
         "dashboard": "Tauler",
@@ -587,6 +588,12 @@
         "sin_eventos_dia": "No hi ha esdeveniments este dia."
     },
     "asistencia": {
+        "corregir_titulo": "Corregir assistència",
+        "corregir_de": "Corregir l'assistència de {nombre}",
+        "corregir_ayuda": "Resposta de {nombre} a «{evento}». Usa-ho si la família t'ha avisat per correu o per telèfon; quedarà registrat que ho has canviat tu.",
+        "corregir_circular": "Circular que ha enviat la família (opcional)",
+        "corregir_sustituir": "Substituir la circular entregada (opcional)",
+        "foto_lista": "Foto preparada per a enviar",
         "titulo": "Assistència: {nombre}",
         "educando": "Educand",
         "nombre": "Nom",
@@ -932,6 +939,7 @@
         "marcado_por": "per {nombre}"
     },
     "configuracion": {
+        "comision_menu_aplicacion": "Usuaris i el registre d'accessos van sempre en el bloc «Aplicació»",
         "n_reuniones": {
             "uno": "{n} reunió",
             "otros": "{n} reunions"

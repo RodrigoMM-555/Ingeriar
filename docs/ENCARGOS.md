@@ -1602,6 +1602,18 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-87 · Más libertad para los monitores y bloque «Aplicación» en el menú
+- Requisitos: RF-01, RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-12-27. **Cambia E-32** en dos puntos: el monitor ve a las
+  familias en «Usuarios» y puede adjuntar una circular en su nombre.
+- Asistencia: en la vista de un evento (ordenador y móvil), el monitor corrige la respuesta de un educando, también fuera de plazo,
+  y adjunta la circular que la familia ha enviado por correo. Queda en el registro quién lo hizo. Permiso nuevo `asistencia.corregir`.
+- La autorización de ausencia y las fichas las sigue entregando solo la familia (E-32).
+- Usuarios: el monitor entra y ve solo a tutores y comité, con contacto y educandos, sin DNI ni domicilio. **Solo ver**: crear, editar
+  y borrar sigue siendo del administrador.
+- Menú: Usuarios y Registro de accesos van en un bloque fijo «Aplicación», el último. No pueden estar en una comisión.
+- Aceptación: tutor, 403 en todo; el monitor no ve a otros monitores en esa pantalla ni el registro; el tutor sigue teniendo plazo.
+- Estado: hecho (rama `feat/E-87-monitores`). Migración `2026-12-permisos-monitores.sql`.
+
 ## E-86 · Borrado definitivo de un educando por el administrador
 - Requisitos: RF-02, RF-04, RNF-03. Pedido por el usuario el 2026-12-27. **Cambia E-38** (nadie podía borrar a un educando de baja)
   y añade una excepción al plazo de E-06.

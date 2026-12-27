@@ -620,6 +620,9 @@ class IngeriarConfiguracion {
         const configuracion = this.configuracionActual || {};
         const comisiones = configuracion.comisiones_disponibles || [];
         const delTutor = new Set(configuracion.entradas_menu_tutor || []);
+        // E-87: Usuarios y el registro van siempre en el bloque «Aplicación».
+        const deAplicacion = new Set((configuracion.grupos_menu || [])
+            .find((grupo) => grupo.codigo === "_aplicacion")?.entradas || []);
         // Comisión elegida de cada entrada: se guarda aquí para no perderla al volver a pintar.
         const asignadas = new Map(Object.entries(configuracion.comisiones_menu || {}));
         const pintar = (claves, enfocar = null) => {
@@ -643,10 +646,11 @@ class IngeriarConfiguracion {
                     opcion.codigo
                 )));
                 comision.value = asignadas.get(clave) || "";
-                if (delTutor.has(clave)) {
+                if (delTutor.has(clave) || deAplicacion.has(clave)) {
                     comision.value = "";
                     comision.disabled = true;
-                    comision.title = idioma.texto("configuracion.comision_menu_tutor");
+                    comision.title = idioma.texto(deAplicacion.has(clave)
+                        ? "configuracion.comision_menu_aplicacion" : "configuracion.comision_menu_tutor");
                 }
                 comision.onchange = () => {
                     comision.value ? asignadas.set(clave, comision.value) : asignadas.delete(clave);

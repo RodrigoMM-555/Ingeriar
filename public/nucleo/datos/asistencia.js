@@ -35,6 +35,20 @@ class IngeriarDatosAsistencia {
         return this.utilidades.enviarFormulario("api/documentos.php?accion=" + encodeURIComponent(accion), datos);
     }
 
+    // E-87: corregir la respuesta en nombre de la familia y, si la hay, adjuntar su circular.
+    corregir(idEvento, idEducando, estado, circular = null) {
+        return this.utilidades.enviarJson("api/superapi.php?ruta=asistencia_corregir",
+            {evento: idEvento, educando: idEducando, estado}).then(() => {
+            if (!circular) {
+                return null;
+            }
+            const datos = new FormData();
+            datos.append("archivo", circular);
+            return this.utilidades.enviarArchivo("api/archivo.php?tipo=entrega&evento=" + encodeURIComponent(idEvento) +
+                "&educando=" + encodeURIComponent(idEducando), datos);
+        });
+    }
+
     // ZIP con las circulares entregadas: todas o solo las de una sección.
     static urlZip(idEvento, seccion = null) {
         return "api/archivo.php?tipo=zip&evento=" + encodeURIComponent(idEvento) +

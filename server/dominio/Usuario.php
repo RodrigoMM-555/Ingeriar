@@ -28,6 +28,9 @@ class Usuario extends Modelo
     public const DATOS_CONTACTO = ['email', 'telefono'];
     // E-32: permisos que hacen a alguien posible responsable (de un evento o de facturas).
     public const PERMISOS_RESPONSABLE = ['eventos.gestionar', 'facturas.subir_propias'];
+    // E-87: cargos básicos que ve un monitor en «Usuarios»: las familias y el comité, que también
+    // pueden ser familia.
+    public const CARGOS_FAMILIAS = ['tutor', 'comite'];
     // Relación con cada educando (usuarios_educandos.relacion), para la circular de E-28.
     public const RELACIONES = ['madre', 'padre', 'tutor_legal'];
 

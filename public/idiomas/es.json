@@ -266,6 +266,7 @@
         "no_se_guarda": "No se ha podido guardar. Se volverá a intentar"
     },
     "menu": {
+        "aplicacion": "Aplicación",
         "minimizar": "Minimizar menú",
         "ampliar": "Ampliar menú",
         "dashboard": "Dashboard",
@@ -587,6 +588,12 @@
         "sin_eventos_dia": "No hay eventos este día."
     },
     "asistencia": {
+        "corregir_titulo": "Corregir asistencia",
+        "corregir_de": "Corregir la asistencia de {nombre}",
+        "corregir_ayuda": "Respuesta de {nombre} a «{evento}». Úsalo si la familia te ha avisado por correo o por teléfono; quedará registrado que lo has cambiado tú.",
+        "corregir_circular": "Circular que ha enviado la familia (opcional)",
+        "corregir_sustituir": "Sustituir la circular entregada (opcional)",
+        "foto_lista": "Foto lista para enviar",
         "titulo": "Asistencia: {nombre}",
         "educando": "Educando",
         "nombre": "Nombre",
@@ -932,6 +939,7 @@
         "marcado_por": "por {nombre}"
     },
     "configuracion": {
+        "comision_menu_aplicacion": "Usuarios y el registro de accesos van siempre en el bloque «Aplicación»",
         "n_reuniones": {
             "uno": "{n} reunión",
             "otros": "{n} reuniones"

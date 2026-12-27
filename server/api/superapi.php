@@ -299,7 +299,8 @@ const PERMISOS_TABLAS = [
     'usuarios' => [
         'lectura' => ['usuarios.ver', 'usuarios.gestionar'],
         'escritura' => ['usuarios.gestionar'],
-        'menu' => ['usuarios.gestionar'],
+        // E-87: el monitor entra a ver a las familias y al comité (parámetro familias=1).
+        'menu' => ['usuarios.ver', 'usuarios.gestionar'],
     ],
     'usuarios_educandos' => [
         'lectura' => ['usuarios.gestionar'],
@@ -397,6 +398,11 @@ const PERMISOS_VISTAS_MENU = [
 const GRUPO_MENU_REUNIONES = '_reuniones';
 const ENTRADAS_MENU_REUNIONES = ['reunion', 'puntos', 'actas'];
 
+// E-87: bloque fijo «Aplicación», el último del menú: lo que es de la aplicación y no del día a
+// día del grupo. Sus entradas tampoco pueden estar en una comisión.
+const GRUPO_MENU_APLICACION = '_aplicacion';
+const ENTRADAS_MENU_APLICACION = ['usuarios', 'registro_accesos'];
+
 // E-29 (parte 2): ¿ve el cargo «tutor» esta entrada del menú? Solo las que no ve se pueden
 // agrupar en una comisión (decisión del usuario: las comisiones son cosa de monitores y comité).
 // El tutor no puede tener cargos adicionales (E-42), así que bastan los permisos de su cargo.
@@ -420,7 +426,11 @@ function entradaMenuVisibleParaTutor(PDO $db, string $clave): bool
 function comisionesMenu(array $configuracion): array
 {
     $guardadas = $configuracion['comisiones_menu'] ?? null;
-    return is_array($guardadas) ? $guardadas : COMISIONES_MENU_POR_DEFECTO;
+    // E-87: una asignación antigua de Usuarios o del registro a una comisión ya no cuenta.
+    return array_diff_key(
+        is_array($guardadas) ? $guardadas : COMISIONES_MENU_POR_DEFECTO,
+        array_flip(ENTRADAS_MENU_APLICACION)
+    );
 }
 
 function exigirPermisoTabla(array $usuario, string $tabla, string $operacion): void
@@ -1055,6 +1065,15 @@ switch ($ruta) {
                     'entradas' => ENTRADAS_MENU_REUNIONES,
                 ];
             }
+            // E-87: el bloque «Aplicación», para quien ve alguna de sus entradas.
+            if (is_array($configuracion) && array_filter(ENTRADAS_MENU_APLICACION,
+                fn($clave) => tieneAlgunPermiso(permisosTabla($clave, 'menu')))) {
+                $configuracion['grupos_menu'][] = [
+                    'codigo' => GRUPO_MENU_APLICACION,
+                    'nombre' => texto('menu.aplicacion'),
+                    'entradas' => ENTRADAS_MENU_APLICACION,
+                ];
+            }
             responder(is_array($configuracion)
                 ? $configuracion
                 : ['error' => texto('errores.configuracion.no_valida')]);
@@ -1150,9 +1169,9 @@ switch ($ruta) {
                     if ($codigo === '') {
                         continue;
                     }
-                    // E-62: las entradas de Reuniones tienen su propio bloque.
+                    // E-62 y E-87: las entradas de Reuniones y de Aplicación tienen su propio bloque.
                     if (preg_match('/^[a-z][a-z0-9_]{0,49}$/', $clave) !== 1
-                        || in_array($clave, ENTRADAS_MENU_REUNIONES, true)) {
+                        || in_array($clave, [...ENTRADAS_MENU_REUNIONES, ...ENTRADAS_MENU_APLICACION], true)) {
                         responder(['error' => texto('errores.configuracion.no_valida')], 400);
                     }
                     if (!in_array($codigo, $existentes, true)) {
@@ -1899,9 +1918,22 @@ switch ($ruta) {
             // ve la lista para elegir responsables y no los necesita.
             // E-32: tampoco el email ni el teléfono, y solo recibe a los posibles responsables
             // (quien puede llevar eventos o tener facturas), no a las familias.
+            // E-87: con familias=1 (la pantalla «Usuarios» del monitor) recibe en su lugar a los
+            // tutores y al comité, con su email y su teléfono. Solo para verlos.
             $gestionaUsuarios = tienePermiso('usuarios.gestionar');
-            $ocultas = $gestionaUsuarios ? [] : [...Usuario::DATOS_PERSONALES, ...Usuario::DATOS_CONTACTO];
-            if (!$gestionaUsuarios) {
+            $soloFamilias = !$gestionaUsuarios && ($_GET['familias'] ?? '') === '1';
+            $cargos = Usuario::cargosDeTodos($db);
+            $ocultas = match (true) {
+                $gestionaUsuarios => [],
+                $soloFamilias => Usuario::DATOS_PERSONALES,
+                default => [...Usuario::DATOS_PERSONALES, ...Usuario::DATOS_CONTACTO],
+            };
+            if ($soloFamilias) {
+                $registros = array_values(array_filter(
+                    $registros,
+                    fn($registro) => in_array($cargos[(int) $registro['id']]['basico'] ?? null, Usuario::CARGOS_FAMILIAS, true)
+                ));
+            } elseif (!$gestionaUsuarios) {
                 $responsables = array_flip(Usuario::posiblesResponsables($db));
                 $registros = array_values(array_filter(
                     $registros,
@@ -1913,12 +1945,11 @@ switch ($ruta) {
                 fn($columna) => $columna['tipo_formulario'] !== 'PASSWORD' && $columna['name'] !== 'rol'
                     && !in_array($columna['name'], $ocultas, true)
             ));
-            $cargos = Usuario::cargosDeTodos($db);
             // E-27: educandos relacionados con cada usuario y su relación, para la fila desplegable.
-            // Solo para quien gestiona usuarios, como el DNI y el domicilio. Se incluyen los
+            // Para quien gestiona usuarios y, desde E-87, en la lista de familias del monitor. Se incluyen los
             // dados de baja, marcados (decisión del usuario, 2026-12-09).
             $vinculados = null;
-            if (tienePermiso('usuarios.gestionar')) {
+            if ($gestionaUsuarios || $soloFamilias) {
                 $vinculados = [];
                 $stmt = $db->query(
                     'SELECT ue.id_usuario, e.nombre, e.apellidos, ue.relacion, e.fecha_baja
@@ -2069,9 +2100,44 @@ switch ($ruta) {
                 'ver_circulares' => tienePermiso('documentos.ver_todos'),
                 'revisar_circulares' => tienePermiso('documentos.revisar'),
                 // E-32: el monitor ya no entrega la autorización de ausencia por la familia.
+                // E-87: sí corrige la respuesta y adjunta la circular que llega por otro medio.
+                'corregir' => tienePermiso('asistencia.corregir'),
             ],
             'ausencia_disponible' => ausenciaDisponible($db),
         ] + estadoAsistenciaEvento($db, $evento, $convocatorias));
+
+    case 'asistencia_corregir':
+        // E-87: un monitor corrige la respuesta de un educando cuando la familia avisa por otro
+        // medio (correo, teléfono), también fuera de plazo. Queda en el registro de accesos.
+        exigirPermiso('asistencia.corregir');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
+        }
+        $datos = (array) json_decode(file_get_contents('php://input'), true);
+        $eventoId = (int) ($datos['evento'] ?? 0);
+        $educando = Educando::buscar($db, (int) ($datos['educando'] ?? 0));
+        $estado = $datos['estado'] ?? '';
+        $stmt = $db->prepare('SELECT 1 FROM eventos WHERE id = ?');
+        $stmt->execute([$eventoId]);
+        if (!$stmt->fetchColumn() || $educando === null || !$educando->estaActivo()
+            || !in_array($estado, ['pendiente', 'si', 'no'], true)
+            || !Evento::convocaA(Evento::convocatoriasDeTodos($db)[$eventoId] ?? [],
+                array_filter([seccionEducando($db, $educando->nacimiento)]))) {
+            responder(['error' => texto('errores.tutor.asistencia_no_valida')], 400);
+        }
+        $stmt = $db->prepare('SELECT estado FROM educandos_asistencias WHERE id_evento = ? AND id_educando = ?');
+        $stmt->execute([$eventoId, $educando->id]);
+        $anterior = $stmt->fetchColumn() ?: 'pendiente';
+        if ($anterior !== $estado) {
+            // La circular ya entregada no se toca: deja de verse si no asiste y vuelve si se corrige.
+            $db->prepare(
+                'INSERT INTO educandos_asistencias (id_educando, id_evento, estado) VALUES (?, ?, ?)
+                 ON DUPLICATE KEY UPDATE estado = VALUES(estado)'
+            )->execute([$educando->id, $eventoId, $estado]);
+            registrarAcceso($db, $usuario, 'corregir', 'asistencia', $educando->id,
+                "evento {$eventoId}: {$anterior} → {$estado}");
+        }
+        responder(['ok' => true]);
 
     case 'educandos_usuario':
         exigirPermiso('usuarios.gestionar');

@@ -3955,6 +3955,37 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     }
 }
 
+/* E-87: corregir una asistencia, en una columna */
+.modal-dialogo .formulario.corregir-asistencia{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--espacio-3);
+}
+
+.corregir-asistencia p{
+    margin:0;
+}
+
+.corregir-asistencia [hidden]{
+    display:none;
+}
+
+/* Tres respuestas en una fila; en la rejilla de los permisos solo caben dos. */
+.corregir-asistencia .fila-permiso{
+    display:flex;
+    flex-wrap:wrap;
+    gap:var(--espacio-2) var(--espacio-4);
+}
+
+.corregir-asistencia .fila-permiso legend{
+    float:none;
+    margin-bottom:var(--espacio-2);
+}
+
+.corregir-asistencia-fila{
+    vertical-align:middle;
+}
+
 /* E-86: borrado definitivo de un educando, en una columna */
 .modal-dialogo .formulario.borrar-educando{
     display:grid;
