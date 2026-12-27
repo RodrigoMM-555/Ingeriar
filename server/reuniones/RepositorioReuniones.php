@@ -2,8 +2,8 @@
 
 // SQL de las reuniones (E-63), siempre con consultas preparadas.
 //
-// Lo pedagógico se filtra aquí y solo aquí: todo método que lea puntos pasa por
-// consultarPuntos() y recibe $verPedagogicos (el permiso de quien pregunta).
+// Lo pedagógico se filtra aquí y solo aquí: todo método que lea puntos, o algo que cuelgue de
+// ellos, recibe $verPedagogicos (el permiso de quien pregunta) y usa filtroPedagogico().
 
 class RepositorioReuniones
 {
@@ -144,6 +144,12 @@ class RepositorioReuniones
 
     // ---------- Puntos ----------
 
+    // Condición sobre reuniones_puntos, con el alias p.
+    private static function filtroPedagogico(bool $verPedagogicos): string
+    {
+        return $verPedagogicos ? '' : ' AND p.pedagogico = 0';
+    }
+
     // Única consulta que lee puntos. $condicion es SQL fijo de esta clase, nunca un dato.
     private function consultarPuntos(string $condicion, array $parametros, bool $verPedagogicos): array
     {
@@ -154,7 +160,7 @@ class RepositorioReuniones
             LEFT JOIN reuniones_pasos ps ON ps.id_punto = p.id
             LEFT JOIN reuniones r ON r.id = ps.id_reunion
             LEFT JOIN reuniones_apartados a ON a.id = p.id_apartado
-            WHERE ' . $condicion . ($verPedagogicos ? '' : ' AND p.pedagogico = 0') . '
+            WHERE ' . $condicion . self::filtroPedagogico($verPedagogicos) . '
             ORDER BY COALESCE(ps.apartado_orden, a.orden) IS NULL, a.id_reunion IS NOT NULL,
                 COALESCE(ps.apartado_orden, a.orden), a.id, p.id', $parametros)->fetchAll();
     }
@@ -211,5 +217,51 @@ class RepositorioReuniones
         if ($despues !== null) {
             $this->ejecutar('INSERT INTO reuniones_pasos (id_punto, id_reunion) VALUES (?, ?)', [$id, $despues]);
         }
+    }
+
+    // ---------- Respuestas y asistencia (E-64) ----------
+
+    // Respuestas de los puntos indicados, en el orden en que se escribieron.
+    public function respuestas(array $idsPuntos, bool $verPedagogicos): array
+    {
+        if (!$idsPuntos) {
+            return [];
+        }
+        $marcas = implode(',', array_fill(0, count($idsPuntos), '?'));
+        return $this->ejecutar("SELECT re.id_punto, re.id_usuario, re.usuario_nombre AS nombre, re.texto
+            FROM reuniones_respuestas re
+            JOIN reuniones_puntos p ON p.id = re.id_punto
+            WHERE re.id_punto IN ({$marcas})" . self::filtroPedagogico($verPedagogicos) . '
+            ORDER BY re.id', array_values($idsPuntos))->fetchAll();
+    }
+
+    public function guardarRespuesta(int $idPunto, int $idUsuario, string $nombre, string $texto): void
+    {
+        $this->ejecutar('INSERT INTO reuniones_respuestas (id_punto, id_usuario, usuario_nombre, texto) VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE usuario_nombre = VALUES(usuario_nombre), texto = VALUES(texto)',
+            [$idPunto, $idUsuario, $nombre, $texto]);
+    }
+
+    public function borrarRespuesta(int $idPunto, int $idUsuario): void
+    {
+        $this->ejecutar('DELETE FROM reuniones_respuestas WHERE id_punto = ? AND id_usuario = ?', [$idPunto, $idUsuario]);
+    }
+
+    public function asistencia(int $idReunion): array
+    {
+        return $this->ejecutar('SELECT id_usuario, usuario_nombre AS nombre, ira FROM reuniones_asistencia
+            WHERE id_reunion = ? ORDER BY usuario_nombre, id', [$idReunion])->fetchAll();
+    }
+
+    public function guardarAsistencia(int $idReunion, int $idUsuario, string $nombre, bool $ira): void
+    {
+        $this->ejecutar('INSERT INTO reuniones_asistencia (id_reunion, id_usuario, usuario_nombre, ira) VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE usuario_nombre = VALUES(usuario_nombre), ira = VALUES(ira)',
+            [$idReunion, $idUsuario, $nombre, (int) $ira]);
+    }
+
+    public function borrarAsistencia(int $idReunion, int $idUsuario): void
+    {
+        $this->ejecutar('DELETE FROM reuniones_asistencia WHERE id_reunion = ? AND id_usuario = ?', [$idReunion, $idUsuario]);
     }
 }

@@ -87,7 +87,15 @@
         "donde_sale": "Where it appears",
         "en_todas": "In every meeting",
         "solo_en": "Only in the one on {fecha}",
-        "abrir": "See the meeting"
+        "abrir": "See the meeting",
+        "respuestas": "Replies",
+        "sin_respuestas": "No one else has replied",
+        "tu_respuesta": "Your reply",
+        "quitar_respuesta": "Remove",
+        "iras": "Are you going?",
+        "van": "Going ({n}): {nombres}",
+        "no_van": "Not going ({n}): {nombres}",
+        "n_respuestas": {"uno": "{n} reply", "otros": "{n} replies"}
     },
     "menu": {
         "dashboard": "Dashboard",
@@ -975,6 +983,8 @@
             "apartado_no_existe": "That section no longer exists",
             "apartado_de_otra": "That section belongs to another meeting",
             "apartados_cambiados": "Someone else has changed the sections. Open the window again",
+            "respuesta": "The reply can have up to 2000 characters",
+            "asistencia": "Say whether you are going or not",
             "comision": "That committee does not exist"
         },
         "comun": {

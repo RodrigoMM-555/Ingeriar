@@ -253,3 +253,5 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | Crear, editar, ordenar y borrar apartados (E-63) | `reuniones.php` `guardar_apartado`, `ordenar_apartados`, `borrar_apartado` | `reuniones.gestionar` | A, M | No altera las reuniones terminadas. |
 | Crear puntos (E-63) | `reuniones.php` `guardar_punto` | `reuniones.participar` | A, M, comité | Pedagógicos, solo con `reuniones.ver_pedagogicos` (403). |
 | Editar y borrar puntos (E-63) | `reuniones.php` `guardar_punto`, `borrar_punto` | `reuniones.participar` | A, M, comité | Su autor o quien tiene `reuniones.gestionar`, antes de que empiece la reunión. Uno pedagógico, sin su permiso, da 404. |
+| Responder a un punto (E-64) | `reuniones.php` `responder_punto` | `reuniones.participar` | A, M, comité | Solo la respuesta propia y antes de que empiece la reunión (409). Uno pedagógico, sin su permiso, da 404. |
+| Avisar de si se irá (E-64) | `reuniones.php` `avisar_asistencia` | `reuniones.participar` | A, M, comité | Solo el aviso propio y antes de que empiece. Lo ven todos los que participan. |

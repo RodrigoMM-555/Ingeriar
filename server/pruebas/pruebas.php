@@ -2157,6 +2157,7 @@ try {
             $ids = [];
             foreach ([null, $reunionId] as $destino) {
                 $ids[] = (int) $reu($scouter, 'guardar_punto', ['titulo' => $secreto, 'explicacion' => $secreto, 'pedagogico' => true, 'reunion' => $destino])['json']['id'];
+                $reu($scouter, 'responder_punto', ['id' => end($ids), 'texto' => $secreto]);
             }
             if (count(array_keys(array_column([...$ver($scouter)['puntos'], ...$ver($scouter)['espera']], 'titulo'), $secreto)) !== 2) {
                 return 'el monitor no los ve';
@@ -2192,11 +2193,68 @@ try {
                 && $scouter->get($rutaReuniones . 'reunion&id=' . $reunionId)['codigo'] === 404
                 ?: json_encode([$antes, $anular, $puntos, $espera], JSON_UNESCAPED_UNICODE);
         });
+        echo "\nReuniones: respuestas y asistencia (E-64)\n";
+        $reunionId = (int) ($reu($scouter, 'guardar_reunion', ['fecha' => $enDias(6)])['json']['id'] ?? 0);
+        $puntoId = (int) ($reu($scouter, 'guardar_punto', ['titulo' => $marca . 'con respuestas', 'reunion' => $reunionId])['json']['id'] ?? 0);
+        $respuestasDe = fn(ClienteHttp $cliente, int $id) => array_column(
+            [...$ver($cliente, $reunionId)['puntos'], ...$ver($cliente, $reunionId)['espera']], 'respuestas', 'id')[$id] ?? null;
+        prueba('RES-01', 'Una respuesta por persona, con su nombre: responder otra vez la cambia, vacía la quita y la ven todos', function () use ($reu, $scouter, $comite, $respuestasDe, $puntoId) {
+            $codigos = [$reu($scouter, 'responder_punto', ['id' => $puntoId, 'texto' => 'Del monitor'])['codigo'],
+                $reu($comite, 'responder_punto', ['id' => $puntoId, 'texto' => 'Primera'])['codigo'],
+                $reu($comite, 'responder_punto', ['id' => $puntoId, 'texto' => " Segunda\nlínea "])['codigo']];
+            $paraMonitor = $respuestasDe($scouter, $puntoId);
+            $paraComite = $respuestasDe($comite, $puntoId);
+            $codigos[] = $reu($comite, 'responder_punto', ['id' => $puntoId, 'texto' => '  '])['codigo'];
+            $quitada = $respuestasDe($comite, $puntoId);
+            return $codigos === [200, 200, 200, 200] && array_column($paraMonitor, 'texto') === ['Del monitor', "Segunda\nlínea"]
+                && array_column($paraMonitor, 'propia') === [true, false] && array_column($paraComite, 'propia') === [false, true]
+                && $paraMonitor[0]['nombre'] !== '' && !isset($paraMonitor[0]['id_usuario']) && count($quitada) === 1
+                ?: json_encode([$codigos, $paraMonitor, $paraComite, $quitada], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('RES-02', 'También se responde a un punto en espera, y la respuesta va con él al entrar en una reunión', function () use ($reu, $comite, $scouter, $respuestasDe, $marca, $reunionId) {
+            $id = (int) $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'espera con respuesta'])['json']['id'];
+            $codigo = $reu($comite, 'responder_punto', ['id' => $id, 'texto' => 'Desde la espera'])['codigo'];
+            $reu($scouter, 'guardar_punto', ['id' => $id, 'titulo' => $marca . 'espera con respuesta', 'reunion' => $reunionId]);
+            $textos = array_column($respuestasDe($scouter, $id) ?? [], 'texto');
+            return $codigo === 200 && $textos === ['Desde la espera'] ?: json_encode([$codigo, $textos]);
+        });
+        prueba('RES-03', 'Comité no responde a un punto pedagógico ni con su identificador (404); demasiado larga o que no es texto → 400', function () use ($reu, $comite, $scouter, $db, $marca, $reunionId, $puntoId) {
+            $id = (int) $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'pedagógico', 'pedagogico' => true, 'reunion' => $reunionId])['json']['id'];
+            $oculto = $reu($comite, 'responder_punto', ['id' => $id, 'texto' => 'x']);
+            $falso = $reu($comite, 'responder_punto', ['id' => 999999, 'texto' => 'x']);
+            $codigos = [$reu($comite, 'responder_punto', ['id' => $puntoId, 'texto' => str_repeat('a', 2001)])['codigo'],
+                $reu($comite, 'responder_punto', ['id' => $puntoId, 'texto' => ['x']])['codigo']];
+            $guardadas = (int) $db->query("SELECT COUNT(*) FROM reuniones_respuestas WHERE id_punto = {$id}")->fetchColumn();
+            return $oculto['codigo'] === 404 && $oculto['json'] === $falso['json'] && $codigos === [400, 400] && $guardadas === 0
+                ?: json_encode([$oculto, $falso, $codigos, $guardadas]);
+        });
+        prueba('RES-04', 'Avisar de si se irá: sí, no y quitarlo; lo ven todos con el nombre; el tutor no puede (403)', function () use ($reu, $ver, $scouter, $comite, $tutor, $reunionId) {
+            $avisar = fn($cliente, $ira) => $reu($cliente, 'avisar_asistencia', ['id' => $reunionId, 'ira' => $ira])['codigo'];
+            $codigos = [$avisar($scouter, true), $avisar($comite, true), $avisar($comite, false), $avisar($comite, 'sí'), $avisar($tutor, true)];
+            $lista = $ver($comite, $reunionId)['asistencia'];
+            usort($lista, fn($a, $b) => $a['propio'] <=> $b['propio']);
+            $avisar($comite, null);
+            $despues = $ver($comite, $reunionId)['asistencia'];
+            return $codigos === [200, 200, 200, 400, 403] && array_column($lista, 'ira') === [true, false]
+                && array_column($lista, 'propio') === [false, true] && $lista[0]['nombre'] !== '' && count($despues) === 1
+                ?: json_encode([$codigos, $lista, $despues], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('RES-05', 'Cuando la reunión empieza ya no se responde ni se avisa (409), y lo escrito se sigue viendo', function () use ($reu, $ver, $scouter, $db, $respuestasDe, $reunionId, $puntoId) {
+            $db->exec("UPDATE reuniones SET estado = 'en_curso' WHERE id = {$reunionId}");
+            $codigos = [$reu($scouter, 'responder_punto', ['id' => $puntoId, 'texto' => 'tarde'])['codigo'],
+                $reu($scouter, 'responder_punto', ['id' => $puntoId, 'texto' => ''])['codigo'],
+                $reu($scouter, 'avisar_asistencia', ['id' => $reunionId, 'ira' => false])['codigo']];
+            $textos = array_column($respuestasDe($scouter, $puntoId), 'texto');
+            $puede = array_column($ver($scouter, $reunionId)['puntos'], 'puede_responder', 'id')[$puntoId];
+            $db->exec("UPDATE reuniones SET estado = 'abierta' WHERE id = {$reunionId}");
+            return $codigos === [409, 409, 409] && $textos === ['Del monitor'] && $puede === false ?: json_encode([$codigos, $textos, $puede]);
+        });
+        $reu($scouter, 'anular_reunion', ['id' => $reunionId]);
         prueba('REP-10', 'Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos', function () use ($admin) {
             $codigos = array_map(fn($tabla) => $admin->get('/api/superapi.php?ruta=tabla&tabla=' . $tabla)['codigo'],
-                ['reuniones', 'reuniones_apartados', 'reuniones_puntos', 'reuniones_pasos']);
+                ['reuniones', 'reuniones_apartados', 'reuniones_puntos', 'reuniones_pasos', 'reuniones_respuestas', 'reuniones_asistencia']);
             $menu = $admin->get('/api/superapi.php?ruta=entidades')['json'];
-            return $codigos === [403, 403, 403, 403] && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
+            return $codigos === array_fill(0, 6, 403) && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
                 ?: json_encode([$codigos, $menu]);
         });
         prueba('REP-11', 'Al borrar a una persona, su punto se queda con su nombre', function () use ($base, $db, $reu, $ver, $scouter, $marca) {

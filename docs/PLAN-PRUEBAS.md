@@ -189,6 +189,11 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | REP-09 | Anular la reunión devuelve sus puntos a la espera, también los de un apartado propio, y se va del calendario | RF-07 | Superada | 2026-12-27 |
 | REP-10 | Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos | RF-01, RNF-03 | Superada | 2026-12-27 |
 | REP-11 | Al borrar a una persona, su punto se queda con su nombre | RF-07 | Superada | 2026-12-27 |
+| RES-01 | Una respuesta por persona, con su nombre: responder otra vez la cambia, vacía la quita y la ven todos | RF-07 | Superada | 2026-12-27 |
+| RES-02 | También se responde a un punto en espera, y la respuesta va con él al entrar en una reunión | RF-07 | Superada | 2026-12-27 |
+| RES-03 | Comité no responde a un punto pedagógico ni con su identificador (404); demasiado larga o que no es texto → 400 | RF-01, RNF-03 | Superada | 2026-12-27 |
+| RES-04 | Avisar de si se irá: sí, no y quitarlo; lo ven todos con el nombre; el tutor no puede (403) | RF-07 | Superada | 2026-12-27 |
+| RES-05 | Cuando la reunión empieza ya no se responde ni se avisa (409), y lo escrito se sigue viendo | RF-07 | Superada | 2026-12-27 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
@@ -429,6 +434,9 @@ logo (idéntico byte a byte) y el manifiesto de la PWA lleva el nombre guardado.
 de `main` se guarda la configuración (se escribe `config.php`); se copia el código nuevo sin `config.php`, se lanza
 `migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
 lo guardado.
+
+Resultado: 349 de 349 superadas el 2026-12-27 con RES-01 a RES-05 (E-64), contra una base anterior con la migración
+`2026-12-reuniones-respuestas.sql` aplicada dos veces. REP-08 incluye ya las respuestas pedagógicas. Instalador: 9 de 9.
 
 Resultado: 344 de 344 superadas el 2026-12-27 con REP-01 a REP-11 (E-63), contra una base anterior con la migración
 `2026-12-reuniones.sql` aplicada dos veces. Instalador: 9 de 9 (INI-09 compara también las tablas de reuniones).
@@ -860,4 +868,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-189 | Tutor y monitor | En un Android y en un iPhone, «Hacer foto» en una ficha, una circular, una autorización de ausencia y una factura | Se abre la cámara trasera, la foto se envía derecha y se ve al abrirla; en la galería no sale el botón | RNF-02, RNF-06 | Pendiente | |
 | MAN-190 | Administrador, monitor, comité y tutor | Configuración → Reuniones: activarlo; entrar con cada cargo en el ordenador y en el móvil; apagarlo | Activado: bloque «Reuniones» con Reunión, Puntos y Actas (en el móvil, en «Más»), menos para el tutor; apagado: desaparece | RF-01, RF-07, RNF-05 | Pendiente | |
 | MAN-191 | Monitor y comité | En el móvil y en el ordenador, con Reuniones activado: apuntar puntos sin reunión, crear la reunión, editarla, abrirla desde la agenda y anularla; un punto pedagógico visto como comité | Los puntos entran al crearla y vuelven a la espera al anularla; el comité no ve el pedagógico ni nada que lo indique | RF-07, RNF-03, RNF-06 | Pendiente | |
+| MAN-192 | Monitor y comité | En el móvil, responder a un punto, cambiar la respuesta y quitarla; pulsar «Sí» y «No» en «¿Irás?» y volver a pulsar lo elegido | La respuesta sale con el nombre a los demás; el aviso cambia y, al pulsarlo otra vez, se quita | RF-07, RNF-06 | Pendiente | |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

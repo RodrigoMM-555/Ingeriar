@@ -7995,3 +7995,45 @@ html[data-modo-oscuro="true"] .esqueleto{
         grid-template-columns:minmax(0,1fr);
     }
 }
+
+/* E-64: aviso de asistencia y respuestas a un punto */
+.asistencia-reunion{
+    display:grid;
+    gap:var(--espacio-2);
+    flex-basis:100%;
+    padding-top:var(--espacio-3);
+    border-top:1px solid var(--color_borde);
+    overflow-wrap:anywhere;
+}
+
+.boton-asistencia-reunion[aria-pressed="true"]{
+    border-color:var(--color_texto);
+    color:var(--color_superficie);
+    background:var(--color_texto);
+}
+
+.respuestas-punto,
+.formulario-respuesta{
+    display:grid;
+    gap:var(--espacio-2);
+}
+
+.respuestas-punto{
+    padding-top:var(--espacio-3);
+    border-top:1px solid var(--color_borde);
+}
+
+.respuesta-punto{
+    padding-left:var(--espacio-3);
+    border-left:3px solid var(--color_borde);
+}
+
+.formulario-respuesta{
+    margin-top:var(--espacio-2);
+}
+
+.formulario-respuesta textarea{
+    width:100%;
+    box-sizing:border-box;
+    resize:vertical;
+}

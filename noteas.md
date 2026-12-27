@@ -1199,6 +1199,12 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-64: respuestas y asistencia a las reuniones)
+
+- Tablas `reuniones_respuestas` (una por persona y punto) y `reuniones_asistencia` (migración
+  `2026-12-reuniones-respuestas.sql`). Las respuestas son del punto, así que van con él aunque cambie de reunión.
+- `filtroPedagogico()` de `RepositorioReuniones` vale para los puntos y para lo que cuelga de ellos.
+
 ### 2026-12-27 (E-63: reuniones, apartados y puntos)
 
 - Tablas `reuniones`, `reuniones_apartados`, `reuniones_puntos` y `reuniones_pasos` (migración `2026-12-reuniones.sql` y

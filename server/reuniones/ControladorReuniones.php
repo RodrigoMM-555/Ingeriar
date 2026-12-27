@@ -22,6 +22,8 @@ class ControladorReuniones
     //   guardar_punto      POST  {id?, titulo, explicacion, apartado, pedagogico, reunion};
     //                            reunion null = en espera
     //   borrar_punto       POST  {id}
+    //   responder_punto    POST  {id, texto}: la respuesta propia; vacía, se quita
+    //   avisar_asistencia  POST  {id, ira}: true, false o null (sin decir nada)
     public const ACCIONES = [
         'reunion' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'calendario' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
@@ -34,6 +36,8 @@ class ControladorReuniones
         'borrar_apartado' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'guardar_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'borrar_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'responder_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'avisar_asistencia' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
     ];
 
     public function __construct(private ServicioReuniones $servicio)
@@ -68,6 +72,10 @@ class ControladorReuniones
                 'borrar_apartado' => $this->hecho(fn() => $this->servicio->borrarApartado((int) self::id($datos, 'id'))),
                 'guardar_punto' => ['id' => $this->servicio->guardarPunto(self::id($datos, 'id'), $datos)],
                 'borrar_punto' => $this->hecho(fn() => $this->servicio->borrarPunto((int) self::id($datos, 'id'))),
+                'responder_punto' => $this->hecho(fn() => $this->servicio->responderPunto(
+                    (int) self::id($datos, 'id'), $datos['texto'] ?? null)),
+                'avisar_asistencia' => $this->hecho(fn() => $this->servicio->avisarAsistencia(
+                    (int) self::id($datos, 'id'), $datos['ira'] ?? null)),
             });
         } catch (ErrorReunion $error) {
             responder(['error' => $error->getMessage()], $error->getCode());
