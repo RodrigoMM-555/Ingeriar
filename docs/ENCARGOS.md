@@ -1613,7 +1613,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Se borran también sus archivos. En `registro_accesos` queda quién y cuándo, sin el nombre del educando.
 - Aceptación: monitor y tutor, 403; activo, 400; no se borra la cuenta de quien tiene otro educando u otro cargo; los vencidos y
   la ruta `borrar` siguen igual.
-- Estado: hecho (rama `feat/E-86-borrar-educandos`). Migración `2026-12-borrar-educandos.sql` (solo la descripción del permiso).
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-86-borrar-educandos`). Migración `2026-12-borrar-educandos.sql` (solo la descripción del permiso).
 
 ## E-85 · Alta con ficha en el móvil
 - Requisitos: RF-01, RF-02, RF-04, RNF-02, RNF-06. Pedido por el usuario el 2026-12-27. Amplía E-84.

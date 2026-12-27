@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-86 · Borrado definitivo de un educando por el administrador
-- Rama / commit: `feat/E-86-borrar-educandos` (sin fusionar).
+- Rama / commit: `feat/E-86-borrar-educandos`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: el administrador puede borrar para siempre a un educando dado de baja, sin esperar al plazo de conservación.
 - Archivos creados o modificados: `nucleo/borrar-educando.js` (nuevo), `nucleo/formulario.js`, `codigo.js`, `index.html`, `estilo.css`,
   `server/api/superapi.php` (ruta `eliminar_educando`), `server/dominio/Educando.php`, migración `2026-12-borrar-educandos.sql`, idiomas
