@@ -10,7 +10,7 @@ RUN apt-get update \
         python3 python3-websockets \
     && rm -rf /var/lib/apt/lists/*
 
-# Librería de los avisos push (E-53), con las versiones exactas de composer.lock.
+# Librerías de los avisos push (E-53) y de las actas en PDF (E-67), con las versiones exactas de composer.lock.
 FROM base AS librerias
 RUN apt-get update && apt-get install -y --no-install-recommends composer unzip
 WORKDIR /librerias

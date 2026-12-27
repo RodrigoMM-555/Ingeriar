@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-67: actas en PDF y archivos de Puntos y Actas)
+
+- Revisar y archivar el acta, con un PDF completo y otro para el comité (`storage/reuniones/`, librería FPDF). Puntos y Actas por
+  rondas y con buscador. Migración `2026-12-reuniones-actas.sql`.
+
 ### 2026-12-27 (E-66: tareas de las reuniones)
 
 - Tareas para personas o cargos, su revisión en la reunión que toque y «Mis tareas» en el inicio. Migración

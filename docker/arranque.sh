@@ -3,7 +3,7 @@
 set -euo pipefail
 cd /var/www/ingeriar
 for carpeta in storage storage/galeria storage/facturas storage/configuracion storage/inventario \
-    storage/documentos storage/documentos/biblioteca copias; do
+    storage/documentos storage/documentos/biblioteca storage/reuniones copias; do
     mkdir -p "$carpeta"
 done
 # Solo lo que no sea ya de www-data (por ejemplo, tras copiar archivos a mano).

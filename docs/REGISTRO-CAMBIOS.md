@@ -15,6 +15,36 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-67 · Reuniones: revisar, PDF y archivos de Puntos y Actas
+- Rama / commit: `feat/E-67-reuniones-actas`, sin fusionar.
+- Qué se ha hecho: al terminar una reunión, quien revisa las actas la corrige y la archiva. Entonces se crean dos PDF, el completo y el
+  del comité. Puntos y Actas enseñan las reuniones por rondas, con buscador.
+- Archivos creados o modificados:
+  - Nuevos: `server/reuniones/ActaPdf.php`, `public/nucleo/actas-reunion.js`, `server/data/migraciones/2026-12-reuniones-actas.sql`,
+    `storage/reuniones/`.
+  - Modificados: `composer.json` y `composer.lock`, `server/reuniones/*.php`, `server/data/almacenamiento.php`, `schema.sql`,
+    `modelo.json`, `server/api/superapi.php`, `server/instalacion/Dependencias.php`, `docker/{Dockerfile,arranque.sh}`,
+    `public/codigo.js`, `public/nucleo/reuniones.js`, `datos/reuniones.js`, `public/movil/reuniones.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - FPDF: un solo archivo, licencia libre y sin más dependencias. Declara `gd`, pero solo la usa con imágenes GIF o
+    WebP, que aquí no hay; `composer.json` la da por presente para no instalarla.
+  - El PDF del comité se hace leyendo los datos como si los pidiera el comité, no quitando cosas del completo. Los dos archivos se
+    llaman igual y, a quien no puede ver el completo, no se le dice que exista (404).
+  - Corregir un acta archivada la deja otra vez por revisar; al archivarla se crea otra versión y la anterior se conserva.
+  - Archivar exige revisar las actas y ver lo pedagógico: quien archiva da por buena el acta entera.
+  - El PDF va en el idioma del grupo, no en el de quien archiva.
+- Requisitos que cubre (RF/RNF): RF-04, RF-07, RNF-03.
+- Cómo probarlo (pasos): MAN-198.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos (una tabla), reuniones, almacenamiento y dependencias.
+- Pendiente o problemas:
+  - Los puntos se consultan en pantalla, sin PDF propio. Los añadidos con la reunión ya empezada salen en el acta, no en Puntos.
+  - Un punto que se marque como pedagógico después de archivar sigue en el PDF del comité ya creado: hay que corregir el acta, y la
+    versión anterior también se conserva.
+  - Los emoticonos no salen en el PDF.
+  - Cuánto tiempo se guardan las actas se decide en E-68.
+  - `composer audit` avisa de un fallo de gravedad media en `spomky-labs/pki-framework` 1.6.4, de los avisos push y anterior a este
+    encargo. Se arregla con la 1.6.5.
+
 ## 2026-12-27 · E-66 · Reuniones: tareas y su revisión
 - Rama / commit: `feat/E-66-reuniones-tareas`, fusionada en `main` el 2026-12-27. Parte de la de E-74.
 - Qué se ha hecho: de un punto salen tareas para personas o cargos, con fecha. Se revisan en la primera reunión que toque, en un

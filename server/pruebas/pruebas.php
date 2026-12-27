@@ -2481,14 +2481,14 @@ try {
                 && [$alli['titulo'], $alli['movido'], $alli['acta'], $alli['respuestas'][0]['texto']] === [$marca . 'A cambiado', false, null, 'cambiada después']
                 ?: json_encode([$codigos, $devuelto, $aqui, $alli], JSON_UNESCAPED_UNICODE);
         });
-        prueba('CUR-10', 'Terminar: solo el encargado; los puntos sin tachar pasan a la próxima, los tachados se quedan y ya no se cambia nada (409)', function () use ($reu, $ver, $punto, $scouter, $otro, $admin, $curso, $siguiente, $pA, $pB, $pC, $db) {
+        prueba('CUR-10', 'Terminar: solo el encargado; los puntos sin tachar pasan a la próxima, los tachados se quedan y quien la llevaba ya no cambia nada', function () use ($reu, $ver, $punto, $scouter, $otro, $admin, $curso, $siguiente, $pA, $pB, $pC, $db) {
             $codigos = [$reu($otro, 'terminar_reunion', ['id' => $curso])['codigo'], $reu($scouter, 'terminar_reunion', ['id' => $curso, 'mover' => true])['codigo'],
                 $reu($scouter, 'tachar_punto', ['id' => $pB, 'reunion' => $curso, 'tachado' => false])['codigo'],
-                $reu($admin, 'guardar_texto_punto', ['id' => $pB, 'reunion' => $curso, 'campo' => 'acta', 'texto' => 'tarde', 'revision' => 0])['codigo'],
+                $reu($scouter, 'guardar_texto_punto', ['id' => $pB, 'reunion' => $curso, 'campo' => 'acta', 'texto' => 'tarde', 'revision' => 0])['codigo'],
                 $reu($scouter, 'entrar', ['id' => $curso, 'papel' => 'participante'])['codigo']];
             $estado = $ver($scouter, $curso)['reunion']['estado'];
             $sitios = [$punto($scouter, $curso, $pC)['movido'], $punto($scouter, $siguiente, $pC)['movido'], $punto($scouter, $curso, $pB)['movido'], $punto($scouter, $siguiente, $pB)];
-            return $codigos === [403, 200, 409, 409, 409] && $estado === 'por_revisar' && $sitios === [true, false, false, null]
+            return $codigos === [403, 200, 409, 403, 409] && $estado === 'por_revisar' && $sitios === [true, false, false, null]
                 && $ver($scouter)['reunion']['id'] !== $curso ?: json_encode([$codigos, $estado, $sitios]);
         });
         prueba('CUR-11', 'Un punto movido dos veces conserva sus respuestas y enseña todas sus reuniones; sin próxima, vuelve a la espera', function () use ($reu, $ver, $punto, $scouter, $curso, $siguiente, $tercera, $pA) {
@@ -2615,12 +2615,99 @@ try {
                 && isset($porRevisar($comite)[$tFecha]) && $queda['para'] === $suyo && $queda['personas'] === []
                 ?: json_encode([$datos['reunion'], $suyo, $queda]);
         });
+        echo "\nReuniones: actas y archivos (E-67)\n";
+        $larga = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(2), 'lugar' => 'Cañada 50%'])['json']['id'];
+        $db->exec("DELETE FROM reuniones_pasos WHERE id_reunion = {$larga}");
+        $db->exec("UPDATE reuniones_tareas SET cerrada = 1");
+        $enLarga = fn(string $titulo, array $mas = []) => (int) $reu($scouter, 'guardar_punto', ['titulo' => $titulo, 'reunion' => $larga] + $mas)['json']['id'];
+        [$aPunto, $aPed] = [$enLarga($marca . 'niñez', ['explicacion' => 'Explicación «çàü» 🏕']), $enLarga('SecretoPedagogico63', ['pedagogico' => true, 'explicacion' => 'SecretoPedagogico63'])];
+        $reu($comite, 'responder_punto', ['id' => $aPunto, 'texto' => 'Respuesta previa']);
+        $reu($scouter, 'iniciar_reunion', ['id' => $larga]);
+        $reu($scouter, 'guardar_texto_punto', ['id' => $aPed, 'reunion' => $larga, 'campo' => 'acta', 'texto' => 'SecretoPedagogico63', 'revision' => 0]);
+        $reu($scouter, 'guardar_tarea', ['punto' => $aPed, 'reunion' => $larga, 'texto' => 'SecretoPedagogico63', 'cargos' => ['scouter']]);
+        $reu($scouter, 'guardar_tarea', ['punto' => $aPunto, 'reunion' => $larga, 'texto' => 'Comprar cuerda', 'cargos' => ['scouter']]);
+        $reu($scouter, 'guardar_punto', ['id' => $aPunto, 'titulo' => $marca . 'cambiado', 'reunion' => $larga]);
+        $pdf = fn(ClienteHttp $cliente, int $id, string $mas = '') => $cliente->get($rutaReuniones . 'acta&id=' . $id . $mas);
+        // Texto y metadatos de un PDF, con los programas de poppler-utils.
+        $leerPdf = function (string $contenido): string {
+            $archivo = tempnam(sys_get_temp_dir(), 'acta-');
+            file_put_contents($archivo, $contenido);
+            $salida = '';
+            foreach ([['pdftotext', '-enc', 'UTF-8', $archivo, '-'], ['pdfinfo', '-enc', 'UTF-8', $archivo]] as $orden) {
+                $proceso = proc_open($orden, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $tuberias);
+                $salida .= stream_get_contents($tuberias[1]) . stream_get_contents($tuberias[2]);
+                proc_close($proceso);
+            }
+            unlink($archivo);
+            return $salida;
+        };
+        $versiones = fn(ClienteHttp $cliente, string $buscar = '') => array_column(array_merge(...array_column(
+            $cliente->get($rutaReuniones . 'actas&buscar=' . rawurlencode($buscar))['json']['rondas'] ?? [], 'reuniones')) ?: [], 'versiones', 'id')[$larga] ?? null;
+        prueba('ACT-01', 'Terminada la reunión, corrige el acta quien revisa las actas; el encargado ya no (403) y sin terminar no se archiva (409)', function () use ($reu, $ver, $admin, $scouter, $actas, $comite, $larga, $aPunto, $aPed) {
+            $antes = [$reu($admin, 'archivar_acta', ['id' => $larga])['codigo'], $reu($admin, 'archivar_acta', ['id' => 999999])['codigo']];
+            $reu($scouter, 'terminar_reunion', ['id' => $larga, 'mover' => false]);
+            $texto = fn($cliente, int $punto, string $texto, int $revision) => $reu($cliente, 'guardar_texto_punto',
+                ['id' => $punto, 'reunion' => $larga, 'campo' => 'acta', 'texto' => $texto, 'revision' => $revision])['codigo'];
+            $parrafos = implode("\n", array_map(fn($n) => "Línea {$n}: se habló del campamento, de la acampada y de quién irá.", range(1, 150)));
+            $codigos = [$texto($scouter, $aPunto, 'x', 0), $texto($comite, $aPunto, 'x', 0), $texto($actas, $aPed, 'x', 1), $texto($actas, $aPunto, 'Borrador', 0),
+                $texto($admin, $aPunto, 'x', 0), $texto($admin, $aPunto, $parrafos, 1)];
+            $avisos = array_map(fn($cliente) => array_column($ver($cliente)['por_revisar'], 'id'), [$admin, $actas, $scouter, $comite]);
+            return $antes === [409, 404] && $codigos === [403, 403, 404, 200, 409, 200]
+                && in_array($larga, $avisos[0], true) && in_array($larga, $avisos[1], true) && $avisos[2] === [] && $avisos[3] === []
+                ?: json_encode([$antes, $codigos, $avisos]);
+        });
+        prueba('ACT-02', 'Archiva solo quien revisa las actas y ve lo pedagógico (403); después ya no se cambia (409)', function () use ($reu, $ver, $admin, $scouter, $actas, $comite, $larga, $aPunto, $versiones) {
+            $codigos = array_map(fn($cliente) => $reu($cliente, 'archivar_acta', ['id' => $larga])['codigo'], [$scouter, $comite, $actas, $admin, $admin]);
+            $codigos[] = $reu($admin, 'guardar_texto_punto', ['id' => $aPunto, 'reunion' => $larga, 'campo' => 'acta', 'texto' => 'x', 'revision' => 2])['codigo'];
+            return $codigos === [403, 403, 403, 200, 409, 409] && $ver($comite, $larga)['reunion']['estado'] === 'archivada'
+                && count($versiones($comite)) === 1 ?: json_encode($codigos);
+        });
+        prueba('ACT-03', 'El PDF completo y el del comité: lo pedagógico no está en el segundo, ni en sus metadatos ni en su nombre; pedir el otro da 404', function () use ($pdf, $leerPdf, $versiones, $admin, $scouter, $comite, $tutor, $marca) {
+            $id = $versiones($comite)[0]['id'];
+            [$completo, $comun, $elegido] = [$pdf($scouter, $id), $pdf($comite, $id), $pdf($admin, $id, '&version=comite')];
+            [$todo, $parte] = [$leerPdf($completo['texto']), $leerPdf($comun['texto'])];
+            $codigos = [$pdf($comite, $id, '&version=monitores')['codigo'], $pdf($comite, 999999)['codigo'], $pdf($scouter, $id, '&version=x')['codigo'],
+                $pdf($scouter, $id, '&version[]=comite')['codigo'], $pdf($tutor, $id)['codigo']];
+            return str_starts_with($completo['texto'], '%PDF-') && substr_count($todo, 'SecretoPedagogico63') === 4 && str_contains($todo, 'solo para monitores')
+                && !preg_match('/Secreto|pedag/i', $parte) && $elegido['texto'] === $comun['texto'] && $codigos === [404, 404, 404, 404, 403]
+                && str_contains($parte, $marca . 'cambiado') && str_contains($parte, 'Comprar cuerda') && str_contains($parte, 'Respuesta previa')
+                ?: json_encode([$completo['codigo'], $comun['codigo'], $codigos, substr_count($todo, 'SecretoPedagogico63'), substr($parte, 0, 900)], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('ACT-04', 'Un acta larga sigue en varias páginas sin perder ninguna línea ni las tildes', function () use ($pdf, $leerPdf, $versiones, $comite) {
+            $texto = $leerPdf($pdf($comite, $versiones($comite)[0]['id'])['texto']);
+            $faltan = array_filter(range(1, 150), fn($n) => !str_contains($texto, "Línea {$n}: se habló del campamento, de la acampada y de quién irá."));
+            preg_match('/Pages:\s+(\d+)/', $texto, $paginas);
+            return !$faltan && (int) $paginas[1] >= 3 && str_contains($texto, 'Acta de la reunión del') && str_contains($texto, 'Cañada 50%')
+                ?: json_encode([array_values($faltan), $paginas]);
+        });
+        prueba('ACT-05', 'Corregir un acta crea otra versión y conserva la anterior', function () use ($reu, $pdf, $leerPdf, $versiones, $admin, $scouter, $actas, $comite, $larga, $aPunto) {
+            $codigos = array_map(fn($cliente) => $reu($cliente, 'reabrir_acta', ['id' => $larga])['codigo'], [$scouter, $actas, $admin, $admin]);
+            $mientras = count($versiones($comite));
+            $codigos[] = $reu($admin, 'guardar_texto_punto', ['id' => $aPunto, 'reunion' => $larga, 'campo' => 'acta', 'texto' => 'Acta corregida', 'revision' => 2])['codigo'];
+            $codigos[] = $reu($admin, 'archivar_acta', ['id' => $larga])['codigo'];
+            $lista = $versiones($comite);
+            $textos = array_map(fn($version) => str_contains($leerPdf($pdf($comite, $version['id'])['texto']), 'Acta corregida'), $lista);
+            return $codigos === [403, 403, 200, 409, 200, 200] && $mientras === 1 && array_column($lista, 'numero') === [2, 1] && $textos === [true, false]
+                ?: json_encode([$codigos, $mientras, $lista, $textos]);
+        });
+        prueba('ACT-06', 'Puntos enseña los de cada reunión tal como estaban al empezar; se busca sin encontrar lo pedagógico', function () use ($rutaReuniones, $versiones, $scouter, $comite, $larga, $marca) {
+            $buscar = fn(ClienteHttp $cliente, string $texto) => array_column(array_merge(...array_column(
+                $cliente->get($rutaReuniones . 'puntos&buscar=' . rawurlencode($texto))['json']['rondas'], 'reuniones')) ?: [], 'puntos', 'id')[$larga] ?? null;
+            $ver = fn(ClienteHttp $cliente) => array_merge(...array_column($cliente->get($rutaReuniones . 'puntos_reunion&id=' . $larga)['json']['apartados'], 'puntos'));
+            [$suyos, $todos] = [$ver($comite), $ver($scouter)];
+            $puntos = [$buscar($comite, ''), $buscar($scouter, ''), $buscar($comite, 'niñez'), $buscar($comite, 'cambiado'), $buscar($comite, '50%'), $buscar($comite, '5%0'),
+                $buscar($comite, 'SecretoPedagogico'), $buscar($scouter, 'SecretoPedagogico')];
+            $deActas = array_map(fn($caso) => $versiones(...$caso) !== null, [[$comite, 'Acta corregida'], [$comite, 'SecretoPedagogico'], [$scouter, 'SecretoPedagogico']]);
+            return array_column($suyos, 'titulo') === [$marca . 'niñez'] && $suyos[0]['respuestas'][0]['texto'] === 'Respuesta previa' && count($todos) === 2
+                && $puntos === [1, 2, 1, null, 1, null, null, 2] && $deActas === [true, false, true]
+                && $comite->get($rutaReuniones . 'puntos_reunion&id=999999')['codigo'] === 404 ?: json_encode([$suyos, $puntos, $deActas]);
+        });
         prueba('REP-10', 'Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos', function () use ($admin) {
             $codigos = array_map(fn($tabla) => $admin->get('/api/superapi.php?ruta=tabla&tabla=' . $tabla)['codigo'],
                 ['reuniones', 'reuniones_apartados', 'reuniones_puntos', 'reuniones_pasos', 'reuniones_respuestas', 'reuniones_asistencia', 'reuniones_respuestas_inicio',
-                    'reuniones_tareas', 'reuniones_tareas_para', 'reuniones_tareas_revisiones']);
+                    'reuniones_tareas', 'reuniones_tareas_para', 'reuniones_tareas_revisiones', 'reuniones_actas']);
             $menu = $admin->get('/api/superapi.php?ruta=entidades')['json'];
-            return $codigos === array_fill(0, 10, 403) && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
+            return $codigos === array_fill(0, 11, 403) && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
                 ?: json_encode([$codigos, $menu]);
         });
         prueba('REP-11', 'Al borrar a una persona, su punto se queda con su nombre', function () use ($base, $db, $reu, $ver, $scouter, $marca) {
@@ -2636,6 +2723,10 @@ try {
     } finally {
         $admin->json($rutaConfig, ['reuniones_activas' => $reunionesAntes, 'reuniones_dia' => $habituales['reuniones_dia'],
             'reuniones_hora' => $habituales['reuniones_hora'], 'reuniones_lugar' => $habituales['reuniones_lugar']]);
+        foreach ($db->query("SELECT ra.archivo_monitores, ra.archivo_comite FROM reuniones_actas ra JOIN reuniones r ON r.id = ra.id_reunion
+                JOIN usuarios u ON u.id = r.creada_por WHERE u.email LIKE '%" . DOMINIO_PRUEBAS . "'")->fetchAll(PDO::FETCH_NUM) as $archivos) {
+            array_map(fn($archivo) => borrarDeAlmacen('reuniones', $archivo), $archivos);
+        }
         $db->exec("DELETE FROM reuniones_puntos WHERE titulo LIKE 'Prueba E-63 %' OR titulo = 'SecretoPedagogico63'");
         $db->exec("DELETE FROM reuniones_apartados WHERE nombre LIKE 'Prueba E-63 %'");
         $db->exec("DELETE r FROM reuniones r JOIN usuarios u ON u.id = r.creada_por WHERE u.email LIKE '%" . DOMINIO_PRUEBAS . "'");

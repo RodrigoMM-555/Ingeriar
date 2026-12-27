@@ -8449,3 +8449,69 @@ body.modo-movil .vista.deslizando{
     grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
     gap:var(--espacio-3);
 }
+
+/* E-67: archivos de Puntos y Actas */
+.buscador-archivo{
+    box-sizing:border-box;
+    width:100%;
+    max-width:480px;
+    min-height:var(--altura-tactil);
+}
+
+.archivo-reuniones{
+    margin-top:var(--espacio-4);
+}
+
+.rejilla-archivo{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(min(100%,300px),1fr));
+    gap:var(--espacio-4);
+}
+
+.tarjeta-archivo{
+    display:grid;
+    align-content:start;
+    gap:var(--espacio-2);
+    padding:var(--espacio-4);
+    overflow-wrap:anywhere;
+}
+
+.tarjeta-archivo .fecha-reunion{
+    font-size:var(--letra-xl);
+}
+
+.tarjeta-archivo .etiqueta-punto{
+    justify-self:start;
+}
+
+.tarjeta-archivo a.boton,
+.pie-reunion a.boton{
+    text-decoration:none;
+}
+
+.versiones-acta summary{
+    min-height:var(--altura-tactil-minima);
+    line-height:var(--altura-tactil-minima);
+    font-size:var(--letra-m);
+    cursor:pointer;
+}
+
+.versiones-acta a{
+    display:block;
+}
+
+.aviso-por-revisar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:var(--espacio-1) var(--espacio-3);
+    background:var(--color_superficie);
+}
+
+.punto-archivado{
+    display:grid;
+    gap:var(--espacio-1);
+    padding:var(--espacio-2-5) 0;
+    border-bottom:1px solid var(--color_borde);
+    overflow-wrap:anywhere;
+}

@@ -13,7 +13,7 @@ class ControladorReuniones
     //   reunion            GET   {id?}: la pedida o la próxima, con sus puntos, los que están en
     //                            espera, los apartados y las otras reuniones abiertas
     //   calendario         GET   fecha y lugar de todas las reuniones
-    //   puntos, actas      GET   archivos, por rondas
+    //   puntos, actas      GET   {buscar?}: archivos, por rondas (E-67)
     //   propuesta          GET   {dia?}: fecha y lugar con los que empieza una reunión nueva (E-73)
     //   guardar_reunion    POST  {id?, fecha, lugar}; al crearla entran los puntos en espera
     //   anular_reunion     POST  {id}: sus puntos vuelven a la espera
@@ -44,11 +44,20 @@ class ControladorReuniones
     //   revisar_tarea        POST  {id, reunion, resultado, nota, fecha}: pendiente, hecha o no_hace_falta
     //   marcar_tarea         POST  {id, hecha}: quien la tiene
     //   mis_tareas           GET   las pendientes de quien pregunta
+    // E-67, archivos:
+    //   puntos_reunion       GET   {id}: sus puntos tal como estaban al empezarla
+    //   acta                 GET   {id, version?, descargar?}: el PDF; version = monitores o comite
+    //   archivar_acta        POST  {id}: la reunión; crea los PDF
+    //   reabrir_acta         POST  {id}: para corregirla; al archivarla otra vez es otra versión
     public const ACCIONES = [
         'reunion' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'calendario' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'puntos' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'actas' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'puntos_reunion' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'acta' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'archivar_acta' => ['metodo' => 'POST', 'permisos' => ['reuniones.revisar_actas']],
+        'reabrir_acta' => ['metodo' => 'POST', 'permisos' => ['reuniones.revisar_actas']],
         'propuesta' => ['metodo' => 'GET', 'permisos' => ['reuniones.gestionar']],
         'guardar_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'anular_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
@@ -100,8 +109,13 @@ class ControladorReuniones
             responder(match ($accion) {
                 'reunion' => $this->servicio->pantallaReunion(self::id($datos, 'id')),
                 'calendario' => ['reuniones' => $this->servicio->calendario()],
-                'puntos' => ['rondas' => $this->servicio->archivoPuntos()],
-                'actas' => ['rondas' => $this->servicio->archivoActas()],
+                'puntos' => ['rondas' => $this->servicio->archivoPuntos($datos['buscar'] ?? null)],
+                'actas' => $this->servicio->archivoActas($datos['buscar'] ?? null),
+                'puntos_reunion' => $this->servicio->puntosArchivados((int) self::id($datos, 'id')),
+                'acta' => $this->enviarPdf($this->servicio->archivoActa((int) self::id($datos, 'id'), $datos['version'] ?? null),
+                    !empty($datos['descargar'])),
+                'archivar_acta' => $this->hecho(fn() => $this->servicio->archivarActa((int) self::id($datos, 'id'))),
+                'reabrir_acta' => $this->hecho(fn() => $this->servicio->reabrirActa((int) self::id($datos, 'id'))),
                 'propuesta' => $this->servicio->propuesta($datos['dia'] ?? null),
                 'guardar_reunion' => ['id' => $this->servicio->guardarReunion(self::id($datos, 'id'), $datos)],
                 'anular_reunion' => $this->hecho(fn() => $this->servicio->anularReunion((int) self::id($datos, 'id'))),
@@ -142,6 +156,18 @@ class ControladorReuniones
         } catch (ErrorReunion $error) {
             responder(['error' => $error->getMessage()] + $error->datos, $error->getCode());
         }
+    }
+
+    // $archivo: ruta y nombre, de archivoActa().
+    private function enviarPdf(array $archivo, bool $descargar): never
+    {
+        header('Content-Type: application/pdf');
+        header('Content-Length: ' . filesize($archivo['ruta']));
+        header('Content-Disposition: ' . ($descargar ? 'attachment' : 'inline') . '; filename="' . $archivo['nombre'] . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        readfile($archivo['ruta']);
+        exit;
     }
 
     private function hecho(callable $operacion): array
