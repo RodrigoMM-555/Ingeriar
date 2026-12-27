@@ -15,6 +15,19 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-75 · Interfaz de Reuniones, cuarta ronda (encargo abierto)
+- Rama / commit: `feat/E-75-ronda-4`, sin fusionar.
+- Qué se ha hecho: el botón de editar se pone azul al pasar el ratón y «Añadir tarea» va antes que «Mover a la próxima». En el índice,
+  los dos tipos de punto llevan fondo y el que se está viendo se marca con el fondo más fuerte, sin recuadro. En la cabecera, cada
+  lista de nombres va en su recuadro con el título en negrita, y elegir papel o asistencia ocupa lo mismo que un botón. En el móvil,
+  el rótulo «Acta» ya no se parte cuando otra persona escribe.
+- Archivos creados o modificados: `public/nucleo/reuniones.js`, `estilo.css`, idiomas.
+- Decisiones técnicas y motivo: la leyenda sigue el mismo orden que los botones.
+- Requisitos que cubre (RF/RNF): RNF-03.
+- Cómo probarlo (pasos): MAN-202 y MAN-203.
+- Impacto en la memoria (apartados que habría que revisar): interfaz de reuniones (capturas).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, tercera ronda (encargo abierto)
 - Rama / commit: `feat/E-75-ronda-3`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: los cuadros de acta, conclusión y respuesta ocupan una línea y crecen con lo escrito. Los botones de los puntos y

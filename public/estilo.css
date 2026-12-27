@@ -7873,14 +7873,15 @@ html[data-modo-oscuro="true"] .esqueleto{
     text-decoration:underline;
 }
 
-/* E-75: a la izquierda los nombres y a la derecha lo que se puede hacer. El alto es el de una reunión en
-   curso, que es la que más enseña: las demás ocupan lo mismo */
+/* E-75: arriba los nombres, cada lista en su recuadro; debajo, a la izquierda lo que elige uno mismo y a
+   la derecha los botones. Con una línea de nombres, todas las reuniones ocupan lo mismo */
 .datos-reunion{
     display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,auto);
-    grid-template-rows:auto 1fr;
-    gap:var(--espacio-2) var(--espacio-5);
-    min-height:101px;
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-content:start;
+    gap:var(--espacio-3) var(--espacio-5);
+    min-height:97px;
     padding-top:var(--espacio-3);
     border-top:1px solid var(--color_borde);
 }
@@ -7889,35 +7890,60 @@ html[data-modo-oscuro="true"] .esqueleto{
     display:contents;
 }
 
-.datos-reunion .aviso-reunion{
+.datos-reunion .aviso-reunion,
+.nombres-reunion{
     grid-column:1 / -1;
 }
 
 .nombres-reunion{
-    display:grid;
-    grid-column:1;
-    grid-row:span 2;
-    gap:var(--espacio-1);
-    align-content:start;
+    display:flex;
+    gap:var(--espacio-2);
+}
+
+.lista-nombres{
+    flex:1 1 0;
+    min-width:0;
+    margin:0;
+    padding:var(--espacio-2) var(--espacio-3);
+    border-radius:var(--radio);
+    background:color-mix(in srgb, var(--color_texto) 8%, var(--color_superficie));
+    font-size:var(--letra-m);
+    line-height:1.4;
     overflow-wrap:anywhere;
 }
 
+/* Es la lista más larga */
+.lista-asisten{
+    flex-grow:2;
+}
+
+.lista-nombres strong{
+    margin-right:2px;
+    font-weight:800;
+}
+
 .datos-reunion .fila-selector{
-    grid-column:2;
-    justify-content:flex-end;
-    min-height:44px;
+    grid-column:1;
+    align-self:start;
 }
 
 .pie-reunion{
     grid-column:2;
-    align-self:end;
+    align-self:start;
     justify-content:flex-end;
     min-height:36px;
 }
 
-/* Sin nada que elegir, los botones siguen abajo */
-.asistencia-reunion:not(:has(.fila-selector)) ~ .pie-reunion{
-    grid-row:span 2;
+/* En una tableta no caben en la misma línea: los botones, debajo */
+@media (min-width:601px) and (max-width:900px){
+    .datos-reunion{
+        min-height:145px;
+    }
+
+    .datos-reunion .fila-selector,
+    .pie-reunion{
+        grid-column:1 / -1;
+    }
 }
 
 .datos-sin-reunion .texto-sin-reunion{
@@ -7928,23 +7954,25 @@ html[data-modo-oscuro="true"] .esqueleto{
     display:flex;
     flex-wrap:wrap;
     align-items:center;
-    gap:var(--espacio-2) var(--espacio-3);
+    gap:var(--espacio-1) var(--espacio-3);
+    font-size:var(--letra-m);
 }
 
+/* Tan alto como los botones de al lado */
 .selector-reunion{
     display:inline-flex;
     max-width:100%;
-    padding:3px;
+    padding:2px;
     border-radius:var(--radio);
     background:var(--color_fondo);
     box-shadow:inset 0 0 0 1px var(--color-borde-campo);
 }
 
 .opcion-selector{
-    min-height:38px;
-    padding:var(--espacio-1) var(--espacio-4);
+    min-height:32px;
+    padding:0 var(--espacio-3);
     border:0;
-    border-radius:calc(var(--radio) - 3px);
+    border-radius:calc(var(--radio) - 2px);
     color:var(--color_texto);
     background:transparent;
     font:inherit;
@@ -8001,25 +8029,22 @@ body.modo-movil .vista.deslizando{
     .datos-reunion{
         display:flex;
         flex-direction:column;
-        min-height:212px;
+        min-height:255px;
     }
 
     .datos-reunion > .asistencia-reunion{
         display:grid;
+        gap:var(--espacio-3);
     }
 
-    .datos-reunion .fila-selector,
-    .pie-reunion{
-        justify-content:flex-start;
-    }
-
-    .nombres-reunion,
-    .datos-reunion .fila-selector{
-        grid-column:1 / -1;
+    .nombres-reunion{
+        flex-direction:column;
+        gap:var(--espacio-1);
     }
 
     .datos-reunion .fila-selector{
         order:-1;
+        grid-column:1 / -1;
     }
 
     .datos-reunion .aviso-reunion{
@@ -8027,22 +8052,16 @@ body.modo-movil .vista.deslizando{
     }
 
     .pie-reunion{
-        align-self:start;
         margin-top:auto;
+        justify-content:flex-start;
     }
 
     .fila-selector > span{
         flex-basis:100%;
     }
 
-    .selector-reunion{
-        display:flex;
-        flex:1;
-    }
-
     .opcion-selector{
-        flex:1;
-        padding:var(--espacio-1) var(--espacio-2);
+        min-height:36px;
     }
 }
 
@@ -8109,6 +8128,7 @@ body.modo-movil .vista.deslizando{
 
 .lista-indice{
     display:grid;
+    gap:2px;
 }
 
 .lista-indice .nombre-apartado{
@@ -8136,13 +8156,18 @@ body.modo-movil .vista.deslizando{
     font-size:var(--letra-s);
 }
 
-.fila-indice:hover,
-.fila-indice[aria-current]{
-    background:var(--color_superficie);
+/* El fondo es del color de su tipo; el punto que se está viendo lo lleva más fuerte y con la franja más ancha */
+.fila-indice{
+    background:color-mix(in srgb, var(--color-tipo-punto) var(--fuerza-tipo,10%), transparent);
+}
+
+.fila-indice:hover{
+    --fuerza-tipo:20%;
 }
 
 .fila-indice[aria-current]{
-    box-shadow:inset 0 0 0 1px var(--color-borde-campo);
+    --fuerza-tipo:32%;
+    box-shadow:inset 5px 0 0 var(--color-tipo-punto);
 }
 
 /* De qué tipo es cada punto. Ni verde, ni rojo, ni amarillo: en el grupo ya significan otra cosa */
@@ -8152,10 +8177,6 @@ body.modo-movil .vista.deslizando{
 
 .punto-pedagogico{
     --color-tipo-punto:#9333ea;
-}
-
-.fila-indice.punto-pedagogico{
-    background:color-mix(in srgb, var(--color-tipo-punto) 12%, transparent);
 }
 
 .leyenda-puntos{
@@ -8413,13 +8434,12 @@ body.modo-movil .vista.deslizando{
 /* El rótulo y, en la misma línea, si está guardado y quién escribe */
 .rotulo-acta{
     display:flex;
-    flex-wrap:wrap;
     align-items:baseline;
     gap:0 var(--espacio-3);
 }
 
 .rotulo-acta .nombre-apartado{
-    flex:1;
+    flex:1 0 max-content;
 }
 
 .texto-acta textarea{
@@ -8530,6 +8550,15 @@ body.modo-movil .vista.deslizando{
 
 .escribiendo-acta{
     font-style:italic;
+}
+
+/* Si no cabe se corta, para que el cuadro no se mueva mientras otra persona escribe */
+.rotulo-acta .escribiendo-acta{
+    flex-shrink:1000;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
 }
 
 /* E-66: tareas de las reuniones */
@@ -8733,6 +8762,12 @@ body.modo-movil .vista.deslizando{
 
 .icono-borrar{
     --tinta:var(--color-texto-peligro);
+}
+
+@media (hover:hover){
+    .icono-editar:hover{
+        --tinta:var(--color-texto-info);
+    }
 }
 
 .boton-icono:disabled{

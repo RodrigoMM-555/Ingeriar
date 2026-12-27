@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-75: interfaz de Reuniones, cuarta ronda)
+
+- Editar en azul al pasar el ratón y «Añadir tarea» antes que «Mover a la próxima». Fondo en los dos tipos de punto y listas de la
+  cabecera separadas en recuadros.
+
 ### 2026-12-27 (E-75: interfaz de Reuniones, tercera ronda)
 
 - Cuadros de una línea que crecen al escribir y botones de icono como los de Documentación.
