@@ -1201,7 +1201,8 @@ crean a 5, 9 y 17 días vista.
 
 ### 2026-12-27 (E-75: interfaz de Reuniones, cuarta ronda)
 
-- Editar en azul al pasar el ratón y «Añadir tarea» antes que «Mover a la próxima».
+- Editar en azul al pasar el ratón y «Añadir tarea» antes que «Mover a la próxima». Fondo en los dos tipos de punto y listas de la
+  cabecera separadas en recuadros.
 
 ### 2026-12-27 (E-75: interfaz de Reuniones, tercera ronda)
 

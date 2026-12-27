@@ -444,11 +444,12 @@ class IngeriarReuniones {
         return fila;
     }
 
-    // Una línea con nombres. Sin nadie también sale, para que no cambie el tamaño.
+    // Un recuadro con nombres. Sin nadie también sale, para que no cambie el tamaño.
     lineaNombres(texto, nombres) {
-        return this.crear("p", "pie-punto", nombres.length
-            ? idioma.texto("reuniones." + texto, {n: nombres.length, nombres: nombres.join(", ")})
-            : idioma.texto("reuniones." + texto + "_nadie"));
+        const linea = this.crear("p", "lista-nombres lista-" + texto.replace("_", "-"));
+        linea.append(this.crear("strong", "", idioma.texto("reuniones." + texto, {n: nombres.length})), " ",
+            this.crear("span", nombres.length ? "" : "sin-nadie", nombres.join(", ") || idioma.texto("reuniones.nadie")));
+        return linea;
     }
 
     // Con un espacio delante de cada una, para que se lean separadas.
