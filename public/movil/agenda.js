@@ -413,32 +413,52 @@ class IngeriarMovilAgenda {
         return bloque;
     }
 
-    // Botón para elegir un archivo o hacer una foto: en el móvil, «image/*» ofrece la cámara.
+    // Botones para subir un archivo y (E-61) para hacer una foto con la cámara. Devuelve un
+    // fragmento: los dos se añaden sueltos a la fila de botones del documento.
     // El servidor comprueba el tipo real, el tamaño y guarda el archivo con nombre aleatorio.
     crearSubida(texto, aria, activo, enviar) {
-        const etiqueta = this.movil.crear("label", "boton boton-crear boton-subir-movil" + (activo ? "" : " desactivado"));
-        const rotulo = this.movil.crear("span", null, texto);
+        const fragmento = document.createDocumentFragment();
+        const botones = [];
+        const crear = (nombre, archivo, rotuloAria, preparar) => {
+            const etiqueta = this.movil.crear("label", "boton boton-crear boton-subir-movil" + (activo ? "" : " desactivado"));
+            const rotulo = this.movil.crear("span", null, nombre);
+            archivo.className = "entrada-archivo-movil";
+            archivo.disabled = !activo;
+            archivo.setAttribute("aria-label", rotuloAria);
+            archivo.addEventListener("change", () => {
+                if (!archivo.files[0]) {
+                    return;
+                }
+                rotulo.textContent = idioma.texto("movil.subiendo");
+                // Mientras se envía no se puede usar ninguno de los dos.
+                const bloquear = (si) => botones.forEach((boton) => {
+                    boton.etiqueta.classList.toggle("cargando", si);
+                    boton.archivo.disabled = si;
+                });
+                const elegido = archivo.files[0];
+                bloquear(true);
+                preparar(elegido).then(enviar).catch((error) => {
+                    alert(error.message);
+                    rotulo.textContent = nombre;
+                    bloquear(false);
+                    archivo.value = "";
+                });
+            });
+            etiqueta.append(rotulo, archivo);
+            botones.push({etiqueta, archivo});
+            fragmento.appendChild(etiqueta);
+            return etiqueta;
+        };
         const archivo = document.createElement("input");
         archivo.type = "file";
         archivo.accept = "image/*,.pdf,.jpg,.jpeg,.png,.docx";
-        archivo.className = "entrada-archivo-movil";
-        archivo.disabled = !activo;
-        archivo.setAttribute("aria-label", aria);
-        archivo.addEventListener("change", () => {
-            if (!archivo.files[0]) {
-                return;
-            }
-            rotulo.textContent = idioma.texto("movil.subiendo");
-            etiqueta.classList.add("cargando");
-            enviar(archivo.files[0]).catch((error) => {
-                alert(error.message);
-                rotulo.textContent = texto;
-                etiqueta.classList.remove("cargando");
-                archivo.value = "";
-            });
-        });
-        etiqueta.append(rotulo, archivo);
-        return etiqueta;
+        crear(texto, archivo, aria, (elegido) => Promise.resolve(elegido));
+        if (IngeriarFoto.disponible) {
+            crear(idioma.texto("comun.hacer_foto"), IngeriarFoto.crearEntrada(),
+                idioma.texto("comun.hacer_foto_de", {texto: aria}), (foto) => IngeriarFoto.preparar(foto))
+                .classList.add("boton-foto-movil");
+        }
+        return fragmento;
     }
 
     // ---------- Asistencia (monitor) ----------

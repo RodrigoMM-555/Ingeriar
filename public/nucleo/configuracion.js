@@ -59,6 +59,9 @@ class IngeriarConfiguracion {
         );
         document.documentElement.dataset.contrasenaMinima =
             String(configuracion.contrasena_longitud_minima || 8);
+        // E-61: para reducir en el móvil las fotos que no quepan (foto.js).
+        document.documentElement.dataset.tamanoMaximoMb =
+            String(configuracion.tamano_maximo_archivos_mb || 10);
         this.aplicarColoresCatalogos(configuracion.catalogos || {});
         const logo = document.querySelector("#logo-grupo");
         if (logo) {

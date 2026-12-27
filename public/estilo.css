@@ -2420,7 +2420,7 @@ body.modal-abierto{
    En un grupo de opciones (los cargos) va tras su leyenda; los Sí/No no lo llevan porque
    siempre tienen una opción marcada.
    El «/ ""» evita que los lectores de pantalla lo lean: ya dicen «obligatorio». */
-.campo:has(> :is(input, select, textarea):required) > label::after,
+.campo:has(> :is(input, select, textarea):required) > label:not(.boton-archivo)::after,
 .campo > label:has(> :is(input, select, textarea):required) > .texto-etiqueta::after,
 fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     content:" *" / "";
@@ -3522,7 +3522,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 .fila-inscripcion{
     display:grid;
     grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)
-        calc(var(--iconos-inscripcion, 5) * 34px + (var(--iconos-inscripcion, 5) - 1) * 6px);
+        calc(var(--iconos-inscripcion, 5) * var(--ancho-icono, 34px) + (var(--iconos-inscripcion, 5) - 1) * 6px);
     align-items:center;
     gap:var(--espacio-2-5) var(--espacio-4);
     padding:var(--espacio-2-5) var(--espacio-3);
@@ -3540,12 +3540,23 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .iconos-inscripcion{
     display:grid;
-    grid-template-columns:repeat(var(--iconos-inscripcion, 5), 34px);
+    grid-template-columns:repeat(var(--iconos-inscripcion, 5), var(--ancho-icono, 34px));
     gap:var(--espacio-1-5);
 }
 
 .hueco-icono{
     width:34px;
+}
+
+/* E-61: subir y hacer foto ocupan una columna cada uno; con el dedo los iconos miden 40 px */
+.iconos-inscripcion .grupo-subir{
+    display:contents;
+}
+
+@media (pointer:coarse){
+    .lista-inscripcion{
+        --ancho-icono:40px;
+    }
 }
 
 /* E-20: panel de permisos que se despliega debajo de un documento al marcarlo como correcto.
@@ -3769,6 +3780,24 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 .boton-archivo.cargando{
     opacity:.6;
     pointer-events:none;
+}
+
+.boton-archivo:focus-within{
+    outline:3px solid var(--color-foco);
+    outline-offset:2px;
+}
+
+/* E-61: subir un archivo y, en móviles y tabletas, hacer una foto */
+.grupo-subir{
+    display:inline-flex;
+    gap:var(--espacio-1);
+}
+
+.boton-foto-factura{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:var(--espacio-2);
 }
 
 /* E-21: subida cerrada (fuera de plazo); el motivo va en el title */
@@ -6795,6 +6824,12 @@ body.modo-movil .boton.desactivado{
 
 .boton-subir-movil.cargando{
     opacity:.7;
+}
+
+/* E-61: con «Hacer foto» son hasta cuatro botones: de dos en dos */
+.botones-documento-movil:has(.boton-foto-movil){
+    grid-auto-flow:row;
+    grid-template-columns:repeat(2, minmax(0,1fr));
 }
 
 /* Asistencia del monitor */

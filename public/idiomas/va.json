@@ -7,6 +7,8 @@
         "importe": "{n} €"
     },
     "comun": {
+        "hacer_foto": "Fer foto",
+        "hacer_foto_de": "Fer una foto. {texto}",
         "guardar": "Guardar",
         "cancelar": "Cancel·lar",
         "editar": "Editar",
@@ -522,6 +524,7 @@
         "confirmar_borrar_carpeta": "Esborrar la carpeta «{nombre}»?"
     },
     "facturas": {
+        "foto_factura": "Fer una foto de la factura",
         "columna_pendiente": "Pendents",
         "columna_revisada": "Revisades",
         "columna_pagada": "Pagades",
@@ -1325,7 +1328,7 @@
         "no_asiste": "No assistix",
         "descargar": "Descarregar",
         "ver": "Veure",
-        "entregar": "Entregar o fer una foto",
+        "entregar": "Pujar arxiu",
         "sustituir": "Substituir",
         "subiendo": "Pujant…",
         "buscar_educando": "Buscar educand",
