@@ -35,6 +35,10 @@ class IngeriarDatosReuniones {
     vaciar() {
         this.reunion = null;
         this.otras = [];
+        // E-74: las de antes y después por fecha ({id, fecha…} o null) y cuál es la que toca.
+        this.anterior = null;
+        this.siguiente = null;
+        this.proxima = null;
         this.asistencia = [];
         this.yo = {};
         // Quién ha relevado como encargado a quien usa la pantalla.

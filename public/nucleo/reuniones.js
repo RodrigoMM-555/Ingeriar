@@ -15,6 +15,8 @@ class IngeriarReuniones {
         this.alCambiar = alCambiar || (() => this.cargar("reunion"));
         // Punto abierto a la derecha, en el ordenador.
         this.idPunto = null;
+        // Hacia dónde se desliza la pantalla la próxima vez que se pinte (0 = no se desliza).
+        this.direccion = 0;
     }
 
     puedeGestionar() {
@@ -49,12 +51,13 @@ class IngeriarReuniones {
             this.columnas.append(this.lista, this.detalle);
             this.preparar("reunion").append(this.cabecera, this.columnas);
         }
-        const cabecera = this.crearCabecera();
-        this.cabecera.replaceWith(cabecera);
-        this.cabecera = cabecera;
-        this.lista.replaceChildren(...this.crearListas((id) => this.abrirPunto(id)));
-        this.detalle.hidden = !this.datos.puntos.length && !this.datos.espera.length;
-        this.abrirPunto(this.idPunto);
+        this.pintarPasando(this.columnas.parentElement, () => {
+            const cabecera = this.crearCabecera();
+            this.cabecera.replaceWith(cabecera);
+            this.cabecera = cabecera;
+            this.lista.replaceChildren(...this.crearListas((id) => this.abrirPunto(id)));
+            this.abrirPunto(this.idPunto);
+        });
         const columnas = this.columnas;
         this.datos.vigilar(() => columnas.isConnected && columnas === this.columnas, () => this.render());
     }
@@ -102,70 +105,141 @@ class IngeriarReuniones {
         return idioma.fechaHora(reunion.fecha, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
     }
 
-    // La reunión (o el aviso de que no hay), las acciones y las otras reuniones abiertas.
+    // La ficha de la reunión y las acciones. Todo tiene un sitio fijo, haya o no algo que enseñar
+    // (E-74): al pasar de una reunión a otra nada salta, y solo crece si hay mucha información.
     crearCabecera() {
-        const {reunion, otras} = this.datos;
+        const {reunion} = this.datos;
         const cabecera = this.crear("div", "cabecera-reunion");
         const ficha = this.crear("div", "ficha-reunion vista-superficie");
+        const datos = this.crear("div", "datos-reunion");
+        const pie = this.crear("div", "botones-reunion pie-reunion");
         if (reunion) {
-            const textos = this.crear("div", "textos-reunion");
-            textos.append(
-                this.crear("strong", "fecha-reunion", this.fechaReunion(reunion)),
-                this.crear("span", "lugar-reunion", reunion.lugar || idioma.texto("reuniones.sin_lugar"))
-            );
-            ficha.appendChild(textos);
-            if (!this.datos.abierta()) {
-                textos.prepend(this.crear("span", "estado-reunion", idioma.texto("reuniones.estado_" + reunion.estado)));
-            }
+            datos.appendChild(this.datos.abierta() ? this.crearAsistencia(reunion) : this.crearPapeles(reunion));
             if (this.puedeGestionar() && this.datos.abierta()) {
-                const botones = this.crear("div", "botones-reunion");
-                botones.append(
+                pie.append(
                     this.boton(idioma.texto("reuniones.empezar"), "boton-crear", () => this.empezar(reunion)),
                     this.boton(idioma.texto("comun.editar"), "boton-editar", () => this.formularioReunion(reunion)),
                     this.boton(idioma.texto("reuniones.anular"), "boton-borrar", () => this.anular(reunion))
                 );
-                ficha.appendChild(botones);
             }
             if (this.datos.yo.encargado) {
-                const botones = this.crear("div", "botones-reunion");
-                botones.append(
+                pie.append(
                     this.boton(idioma.texto("reuniones.asistencia"), "boton-cancelar", () => this.ventanaAsistencia(reunion)),
                     this.boton(idioma.texto("reuniones.terminar"), "boton-borrar", () => this.ventanaTerminar(reunion))
                 );
-                ficha.appendChild(botones);
             }
-            ficha.appendChild(this.datos.abierta() ? this.crearAsistencia(reunion) : this.crearPapeles(reunion));
         } else {
-            ficha.appendChild(this.crear("p", "texto-sin-reunion", idioma.texto("reuniones.vacio_reunion")));
+            datos.appendChild(this.crear("p", "texto-sin-reunion", idioma.texto("reuniones.sin_reunion_ayuda")));
         }
+        datos.appendChild(pie);
+        ficha.append(this.crearNavegacion(), datos);
         const acciones = this.crear("div", "botones-reunion");
         acciones.appendChild(this.boton(idioma.texto("reuniones.nuevo_punto"), "boton-crear", () => this.formularioPunto(null)));
         if (this.puedeGestionar()) {
             acciones.append(
-                this.boton(idioma.texto("reuniones.crear_reunion"), reunion ? "boton-cancelar" : "boton-crear",
-                    () => this.crearReunion()),
+                this.boton(idioma.texto("reuniones.crear_reunion"), "boton-cancelar", () => this.crearReunion()),
                 this.boton(idioma.texto("reuniones.apartados"), "boton-cancelar", () => this.ventanaApartados())
             );
         }
         cabecera.append(ficha, acciones);
-        if (otras.length) {
-            const grupo = this.crear("div", "botones-reunion otras-reuniones");
-            grupo.appendChild(this.crear("span", "", idioma.texto("reuniones.otras")));
-            otras.forEach((otra) => grupo.appendChild(this.boton(otra.estado === "en_curso"
-                ? idioma.texto("reuniones.la_en_curso", {fecha: this.fechaCorta(otra)})
-                : this.fechaCorta(otra), "boton-cancelar", () => this.verReunion(otra.id))));
-            cabecera.appendChild(grupo);
-        } else if (reunion && !this.datos.abierta() && !this.datos.enCurso()) {
-            acciones.appendChild(this.boton(idioma.texto("reuniones.salir_de_terminada"), "boton-cancelar", () => this.verReunion(null)));
-        }
+        this.utilidades.alPasarDedo(ficha, (direccion) => this.pasar(direccion));
         return cabecera;
     }
 
+    // Como en el calendario: una flecha a cada lado y, en medio, qué reunión se está viendo.
+    crearNavegacion() {
+        const {reunion, proxima} = this.datos;
+        const navegacion = this.crear("div", "navegacion-reunion");
+        const titulo = this.crear("div", "titulo-reunion");
+        const situacion = this.crear("div", "situacion-reunion");
+        if (reunion) {
+            const esProxima = reunion.id === proxima;
+            const estado = this.datos.abierta() ? (esProxima ? "proxima" : "mas_adelante") : "estado_" + reunion.estado;
+            const etiqueta = this.crear("span", "estado-reunion", idioma.texto("reuniones." + estado));
+            etiqueta.dataset.estado = this.datos.enCurso() ? "en_curso" : estado;
+            situacion.appendChild(etiqueta);
+            if (!esProxima) {
+                situacion.appendChild(this.boton(
+                    idioma.texto(this.datos.otras.some((otra) => otra.estado === "en_curso") ? "reuniones.ir_en_curso" : "reuniones.ir_proxima"),
+                    "enlace-reunion",
+                    () => this.verReunion(null, this.datos.abierta() ? -1 : 1)));
+            }
+        }
+        titulo.append(
+            this.crear("strong", "fecha-reunion", reunion ? this.fechaReunion(reunion) : idioma.texto("reuniones.vacio_reunion")),
+            this.crear("span", "lugar-reunion", reunion ? reunion.lugar || idioma.texto("reuniones.sin_lugar") : ""),
+            situacion
+        );
+        const flecha = (direccion, icono, vecina, texto) => {
+            const boton = iconos.ponerEn(this.boton("", "boton-navegacion-calendario", () => this.pasar(direccion)), icono);
+            boton.dataset.direccion = direccion;
+            boton.disabled = !vecina;
+            const nombre = idioma.texto(texto) + (vecina?.fecha ? ": " + this.fechaCorta(vecina) : "");
+            boton.setAttribute("aria-label", nombre);
+            boton.title = nombre;
+            return boton;
+        };
+        navegacion.append(
+            flecha(-1, "anterior", this.datos.anterior, "reuniones.anterior"),
+            titulo,
+            flecha(1, "siguiente", this.datos.siguiente, "reuniones.siguiente")
+        );
+        return navegacion;
+    }
+
+    // A la reunión anterior (-1) o a la siguiente (1), si hay.
+    pasar(direccion) {
+        const vecina = direccion < 0 ? this.datos.anterior : this.datos.siguiente;
+        if (vecina) {
+            this.verReunion(vecina.id, direccion);
+        }
+    }
+
     // null = la que toque: la que está en curso o la próxima.
-    verReunion(id) {
+    verReunion(id, direccion = 0) {
         this.datos.idReunion = id;
         this.idPunto = null;
+        this.direccion = direccion;
         this.alCambiar();
+    }
+
+    // Pinta la pantalla, deslizándola si se viene de otra reunión.
+    pintarPasando(raiz, pintar) {
+        const {direccion} = this;
+        this.direccion = 0;
+        if (!direccion) {
+            pintar();
+            return;
+        }
+        this.utilidades.deslizar(direccion, () =>
+            [...raiz.querySelectorAll(".titulo-reunion, .datos-reunion, .columnas-reunion")], pintar);
+        // La flecha se ha vuelto a crear: se le devuelve el foco para seguir con el teclado.
+        raiz.querySelector(`.navegacion-reunion [data-direccion="${direccion}"]`)?.focus({preventScroll: true});
+    }
+
+    // Opciones de las que se elige una, juntas en una sola pieza para que no parezcan botones de hacer
+    // algo. opciones: [[valor, texto, clase], …].
+    crearSelector(pregunta, opciones, actual, alElegir) {
+        const fila = this.crear("div", "fila-selector");
+        const grupo = this.crear("div", "selector-reunion");
+        grupo.setAttribute("role", "group");
+        grupo.setAttribute("aria-label", pregunta);
+        opciones.forEach(([valor, texto, clase = ""]) => {
+            const boton = this.crear("button", "opcion-selector " + clase, texto);
+            boton.type = "button";
+            boton.setAttribute("aria-pressed", String(valor === actual));
+            boton.onclick = () => alElegir(valor, boton);
+            grupo.appendChild(boton);
+        });
+        fila.append(this.crear("span", "", pregunta), grupo);
+        return fila;
+    }
+
+    // Una línea con nombres. Sin nadie también sale, para que no cambie el tamaño.
+    lineaNombres(texto, nombres) {
+        return this.crear("p", "pie-punto", nombres.length
+            ? idioma.texto("reuniones." + texto, {n: nombres.length, nombres: nombres.join(", ")})
+            : idioma.texto("reuniones." + texto + "_nadie"));
     }
 
     // Los puntos de la reunión por apartados y, si hay, los que están en espera.
@@ -330,27 +404,19 @@ class IngeriarReuniones {
             }
             // «mirando» se quitó en E-73, pero puede quedar guardado: es como no haber entrado.
             const actual = yo.encargado ? "encargado" : (yo.papel === "mirando" ? null : yo.papel);
-            const botones = this.crear("div", "botones-reunion");
-            botones.appendChild(this.crear("span", "", idioma.texto(actual ? "reuniones.estas_como" : "reuniones.como_entras")));
-            ["encargado", "acta", "participante"].filter((papel) =>
-                (papel !== "encargado" || this.puedeGestionar()) && (papel !== "acta" || yo.puede_acta)
-            ).forEach((papel) => {
-                const boton = this.boton(idioma.texto("reuniones.papel_" + papel), "boton-cancelar boton-asistencia-reunion",
-                    () => papel !== actual && this.entrar(reunion, papel));
-                boton.setAttribute("aria-pressed", String(papel === actual));
-                botones.appendChild(boton);
-            });
-            bloque.appendChild(botones);
+            const papeles = ["encargado", "acta", "participante"].filter((papel) =>
+                (papel !== "encargado" || this.puedeGestionar()) && (papel !== "acta" || yo.puede_acta));
+            bloque.appendChild(this.crearSelector(
+                idioma.texto(actual ? "reuniones.estas_como" : "reuniones.como_entras"),
+                papeles.map((papel) => [papel, idioma.texto("reuniones.papel_" + papel)]),
+                actual, (papel) => papel !== actual && this.entrar(reunion, papel)));
         }
         const nombres = (filtro) => asistencia.filter(filtro).map((persona) => persona.nombre);
-        const lineas = [["reuniones.lleva", reunion.encargado ? [reunion.encargado] : []],
-            ["reuniones.toman_acta", nombres((persona) => persona.papel === "acta")],
-            ["reuniones.asisten", nombres((persona) => persona.asistio)]];
-        if (!reunion.encargado && this.datos.enCurso()) {
-            bloque.appendChild(this.crear("p", "pie-punto", idioma.texto("reuniones.sin_encargado")));
-        }
-        lineas.filter(([, lista]) => lista.length).forEach(([texto, lista]) =>
-            bloque.appendChild(this.crear("p", "pie-punto", idioma.texto(texto, {n: lista.length, nombres: lista.join(", ")}))));
+        bloque.append(
+            this.lineaNombres("lleva", reunion.encargado ? [reunion.encargado] : []),
+            this.lineaNombres("toman_acta", nombres((persona) => persona.papel === "acta")),
+            this.lineaNombres("asisten", nombres((persona) => persona.asistio))
+        );
         return bloque;
     }
 
@@ -531,31 +597,22 @@ class IngeriarReuniones {
     crearAsistencia(reunion) {
         const {asistencia} = this.datos;
         const bloque = this.crear("div", "asistencia-reunion");
-        if (this.datos.abierta()) {
-            const propia = asistencia.find((aviso) => aviso.propio)?.ira;
-            const botones = this.crear("div", "botones-reunion");
-            botones.appendChild(this.crear("span", "", idioma.texto("reuniones.iras")));
-            [[true, "comun.si"], [false, "comun.no"]].forEach(([ira, texto]) => {
-                const boton = this.boton(idioma.texto(texto), "boton-cancelar boton-asistencia-reunion", () => {
-                    boton.disabled = true;
-                    this.datos.enviar("avisar_asistencia", {id: reunion.id, ira: propia === ira ? null : ira})
-                        .then(() => this.alCambiar())
-                        .catch((error) => {
-                            boton.disabled = false;
-                            alert(error.message);
-                        });
+        const propia = asistencia.find((aviso) => aviso.propio)?.ira;
+        bloque.appendChild(this.crearSelector(idioma.texto("reuniones.iras"), [
+            [true, idioma.texto("reuniones.voy"), "opcion-si"],
+            [false, idioma.texto("reuniones.no_voy"), "opcion-no"]
+        ], propia, (ira, boton) => {
+            boton.disabled = true;
+            // Volver a pulsar lo elegido lo quita.
+            this.datos.enviar("avisar_asistencia", {id: reunion.id, ira: propia === ira ? null : ira})
+                .then(() => this.alCambiar())
+                .catch((error) => {
+                    boton.disabled = false;
+                    alert(error.message);
                 });
-                boton.setAttribute("aria-pressed", String(propia === ira));
-                botones.appendChild(boton);
-            });
-            bloque.appendChild(botones);
-        }
-        [[true, "reuniones.van"], [false, "reuniones.no_van"]].forEach(([ira, texto]) => {
-            const nombres = asistencia.filter((aviso) => aviso.ira === ira).map((aviso) => aviso.nombre);
-            if (nombres.length) {
-                bloque.appendChild(this.crear("p", "pie-punto", idioma.texto(texto, {n: nombres.length, nombres: nombres.join(", ")})));
-            }
-        });
+        }));
+        const nombres = (ira) => asistencia.filter((aviso) => aviso.ira === ira).map((aviso) => aviso.nombre);
+        bloque.append(this.lineaNombres("van", nombres(true)), this.lineaNombres("no_van", nombres(false)));
         return bloque;
     }
 

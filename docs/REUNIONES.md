@@ -56,6 +56,7 @@ móvil sale en «Más» (P).
 - Una reunión nueva propone el próximo día habitual libre, con la hora y el lugar habituales (Configuración, E-73). También se crea desde
   el calendario, eligiendo «Reunión de kraal» como tipo de evento.
 - Al crear una reunión entran solos los puntos en espera. Se puede tener más de una creada: «Reunión» enseña la más próxima (P).
+- Con las flechas de los lados, o con el dedo, se pasa a las reuniones pasadas y futuras (E-74).
 - En el ordenador, la lista de puntos a la izquierda y el punto abierto a la derecha. En el móvil, la lista y, al tocar, el punto.
 
 ### 4.2 Puntos y 4.3 Actas

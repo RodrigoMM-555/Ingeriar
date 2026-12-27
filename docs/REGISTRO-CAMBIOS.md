@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-74 · Moverse entre reuniones
+- Rama / commit: `feat/E-74-moverse-entre-reuniones`, sin fusionar.
+- Qué se ha hecho: se pasa de una reunión a otra con flechas o con el dedo, deslizándose, sin que nada cambie de sitio. El calendario y
+  la agenda se deslizan igual al cambiar de mes. La asistencia y los papeles son un selector, distinto de los botones.
+- Archivos creados o modificados: `server/reuniones/ServicioReuniones.php`, `public/nucleo/{reuniones,calendario,utilidades}.js`,
+  `datos/reuniones.js`, `public/movil/{reuniones,agenda}.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Se reserva el alto de una reunión en curso, que es la que más enseña. Las líneas de nombres salen también cuando no hay nadie.
+  - El servidor dice cuál es la anterior y la siguiente; el cliente no necesita la lista entera.
+  - El deslizamiento usa la API de animaciones del navegador, sin librerías. No se hace con los cambios que llegan en directo.
+  - Seis semanas siempre en el calendario, aunque el mes tenga cuatro o cinco. La exportación no cambia.
+- Requisitos que cubre (RF/RNF): RF-03, RF-07, RNF-02.
+- Cómo probarlo (pasos): MAN-196.
+- Impacto en la memoria (apartados que habría que revisar): interfaz de reuniones y calendario (capturas).
+- Pendiente o problemas: con muchos nombres en la asistencia la ficha sí crece, como se pidió.
+
 ## 2026-12-27 · E-73 · Calendario y reuniones
 - Rama / commit: `feat/E-73-calendario-reuniones`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: las reuniones se crean también desde el calendario, empiezan con el día, la hora y el lugar habituales, y se quita

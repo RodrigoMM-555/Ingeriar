@@ -28,10 +28,11 @@ class IngeriarMovilReuniones {
     }
 
     pintarReunion(zona) {
-        this.conDatos(zona, () => zona.replaceChildren(
-            this.piezas.crearCabecera(),
-            ...this.piezas.crearListas((id) => this.abrirPunto(id))
-        ));
+        this.conDatos(zona, () => this.piezas.pintarPasando(zona, () => {
+            const lista = this.movil.crear("div", "columnas-reunion lista-reunion-movil");
+            lista.append(...this.piezas.crearListas((id) => this.abrirPunto(id)));
+            zona.replaceChildren(this.piezas.crearCabecera(), lista);
+        }));
     }
 
     abrirPunto(id) {

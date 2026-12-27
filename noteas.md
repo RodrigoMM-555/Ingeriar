@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-74: moverse entre reuniones)
+
+- Flechas y deslizamiento para pasar de una reunión a otra y de un mes a otro, con tamaños fijos para que nada salte. La asistencia y
+  los papeles pasan a ser un selector.
+
 ### 2026-12-27 (E-73: calendario y reuniones)
 - «Reunión de kraal» al crear un evento; día, hora y lugar habituales en Configuración (`reuniones_dia`, `reuniones_hora`, `reuniones_lugar`); sin el papel «Solo mirar».
 
