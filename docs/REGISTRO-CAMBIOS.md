@@ -15,6 +15,17 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-28 · E-90 · Documentación, en la comisión Secretaría
+- Rama / commit: `feat/E-90-documentacion-secretaria` (sin fusionar).
+- Qué se ha hecho: la entrada «Documentación» del menú sale en el bloque de Secretaría.
+- Archivos creados o modificados: `server/api/superapi.php` y pruebas.
+- Decisiones técnicas y motivo: se cambia el reparto por defecto. Si un grupo ya ha guardado el suyo, se respeta y se mueve en
+  Configuración.
+- Requisitos que cubre (RF/RNF): RF-07.
+- Cómo probarlo (pasos): CMN-01.
+- Impacto en la memoria (apartados que habría que revisar): el menú por comisiones.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-89 · Sección Documentación
 - Rama / commit: `feat/E-89-documentacion`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: la documentación de los educandos en carpetas (sección → educando), para verla y descargarla.

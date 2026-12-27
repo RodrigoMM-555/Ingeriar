@@ -380,8 +380,8 @@ function permisosTabla(string $tabla, string $operacion): array
 }
 
 // E-29 (parte 2): comisión de cada entrada del menú si el grupo no ha guardado otra
-// (decisión del usuario, 2026-12-24). El resto, sin comisión.
-const COMISIONES_MENU_POR_DEFECTO = ['facturas' => 'tesoreria', 'inventario' => 'intendencia'];
+// (decisión del usuario, 2026-12-24; Documentación, E-90). El resto, sin comisión.
+const COMISIONES_MENU_POR_DEFECTO = ['documentacion' => 'secretaria', 'facturas' => 'tesoreria', 'inventario' => 'intendencia'];
 
 // E-29 (parte 2): permisos que dan acceso a las vistas del menú que no son tablas (los mismos
 // que mira codigo.js al crear sus enlaces). null = las ve todo el mundo.
