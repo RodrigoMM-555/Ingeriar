@@ -115,10 +115,15 @@ class IngeriarReuniones {
     // Lo que se enseña, en orden: [{clave, nombre, puntos}]. Un punto movido puede estar en la reunión y
     // también en espera: por eso cada ficha tiene su clave.
     grupos() {
-        const {reunion, puntos, espera} = this.datos;
+        const {reunion, puntos, espera, tareas} = this.datos;
+        // E-81: las tareas por revisar son lo primero.
+        const deTareas = (clave, texto, suyos) => suyos.length ? [{clave, nombre: idioma.texto(texto),
+            puntos: suyos.map((punto) => ({clave: `${reunion ? reunion.id : "espera"}-${punto.id}`, punto}))}] : [];
         const enEspera = {clave: "espera", nombre: idioma.texto("reuniones.en_espera"),
             puntos: espera.map((punto) => ({clave: "espera-" + punto.id, punto}))};
         return [
+            ...deTareas("tareas", "reuniones.tareas_por_revisar", tareas.filter((punto) => !this.tareas.yaHecha(punto))),
+            ...deTareas("hechas", "reuniones.ya_hechas", tareas.filter((punto) => this.tareas.yaHecha(punto))),
             ...IngeriarDatosReuniones.agrupar(puntos).map((grupo, indice) => ({
                 clave: `apartado-${reunion.id}-${indice}`,
                 nombre: grupo.nombre || idioma.texto("reuniones.sin_apartado"),
@@ -129,10 +134,10 @@ class IngeriarReuniones {
     }
 
     pintarPuntos() {
-        const {reunion, puntos, espera} = this.datos;
+        const {reunion, puntos, espera, tareas} = this.datos;
         const grupos = this.grupos();
-        this.datos.seguirTextos(reunion && !this.datos.abierta() ? puntos : []);
-        this.tituloIndice.textContent = idioma.texto("reuniones.indice_puntos", {n: puntos.length + espera.length});
+        this.datos.seguirTextos(reunion && !this.datos.abierta() ? [...tareas, ...puntos] : []);
+        this.tituloIndice.textContent = idioma.texto("reuniones.indice_puntos", {n: tareas.length + puntos.length + espera.length});
         this.lista.replaceChildren(...this.crearLeyenda(), ...grupos.flatMap((grupo) => [
             this.crear("h4", "nombre-apartado", grupo.nombre),
             ...grupo.puntos.map(({clave, punto}) => this.crearFilaIndice(clave, punto))
@@ -143,16 +148,11 @@ class IngeriarReuniones {
             pieza.dataset.clave = clave;
             piezas.push(pieza);
         };
-        if (this.datos.tareas.length) {
-            const tareas = this.crear("div", "tareas-por-revisar");
-            tareas.append(...this.tareas.crearPorRevisar());
-            poner("tareas", tareas);
-        }
         const leyenda = this.crearLeyendaBotones();
         if (leyenda) {
             poner("leyenda", leyenda);
         }
-        if (!puntos.length) {
+        if (!puntos.length && !tareas.length) {
             poner("vacio", this.crear("p", "sin-datos", idioma.texto(
                 reunion?.contenido_borrado ? "reuniones.contenido_borrado" : reunion ? "reuniones.sin_puntos" : "reuniones.sin_espera")));
             if (!reunion && espera.length) {
@@ -202,7 +202,8 @@ class IngeriarReuniones {
         const fila = this.crear("button", "fila-indice" + this.claseEstado(punto));
         fila.type = "button";
         fila.dataset.destino = clave;
-        fila.append(this.crear("strong", "", punto.titulo), this.crear("span", "pie-punto", punto.autor));
+        fila.append(this.crear("strong", "", punto.titulo), this.crear("span", "pie-punto",
+            punto.tarea ? this.tareas.para(punto.tarea) : punto.autor));
         if (punto.pedagogico) {
             // El color solo no basta: también se puede oír.
             fila.appendChild(this.crear("span", "solo-lectores", idioma.texto("reuniones.pedagogico")));
@@ -224,15 +225,16 @@ class IngeriarReuniones {
 
     // Qué hace cada icono de los puntos, solo los que le salen a esta persona.
     crearLeyendaBotones() {
-        const {reunion, puntos, espera, yo} = this.datos;
-        const todos = [...puntos, ...espera];
-        const encargado = Boolean(yo.encargado && reunion && puntos.length);
+        const {reunion, puntos, espera, tareas, yo} = this.datos;
+        const todos = [...tareas, ...puntos, ...espera];
+        const enReunion = puntos.length + tareas.length;
+        const encargado = Boolean(yo.encargado && reunion);
         const usos = [
-            encargado && ["correcto", "tachar"],
-            yo.puede_tareas && puntos.length && ["tarea", "nueva_tarea"],
-            encargado && ["encuesta", "nueva_encuesta"],
-            encargado && ["mover", "mover"],
-            todos.some((punto) => punto.puede_editar) && ["adjuntar", "adjuntar"],
+            encargado && puntos.length && ["correcto", "tachar"],
+            yo.puede_tareas && enReunion && ["tarea", "nueva_tarea"],
+            encargado && enReunion && ["encuesta", "nueva_encuesta"],
+            encargado && puntos.length && ["mover", "mover"],
+            todos.some((punto) => punto.puede_adjuntar) && ["adjuntar", "adjuntar"],
             todos.some((punto) => punto.puede_editar) && ["editar", "editar_punto"],
             todos.some((punto) => punto.puede_borrar) && ["borrar", "borrar_punto"]
         ].filter(Boolean);
@@ -485,7 +487,7 @@ class IngeriarReuniones {
     etiquetas(punto) {
         return [
             punto.pedagogico && ["etiqueta-pedagogico", "pedagogico"],
-            punto.tachado && ["etiqueta-punto", "tratado"],
+            punto.tachado && !punto.tarea && ["etiqueta-punto", "tratado"],
             punto.movido && ["etiqueta-punto", "movido"],
             punto.improvisado && ["etiqueta-punto", "improvisado"]
         ].filter(Boolean).flatMap(([clase, texto]) => [" ", this.crear("span", clase, idioma.texto("reuniones." + texto))]);
@@ -493,7 +495,11 @@ class IngeriarReuniones {
 
     // [[nombre, función que la crea], …], en su orden. Una parte puede no tener nada que enseñar (null).
     partesDetalle(punto) {
-        const partes = {datos: () => this.crearDatosPunto(punto), adjuntos: () => this.adjuntos.crearDePunto(punto)};
+        const partes = {datos: () => this.crearDatosPunto(punto)};
+        if (punto.tarea && this.tareas.plegada(punto)) {
+            return Object.entries(partes);
+        }
+        partes.adjuntos = () => this.adjuntos.crearDePunto(punto);
         // Solo tienen acta los puntos de una reunión que ya ha empezado.
         if (punto.reunion !== null && punto.reunion === this.datos.reunion?.id && !this.datos.abierta()) {
             partes.acta = () => this.crearTextoActa(punto, "acta");
@@ -511,7 +517,7 @@ class IngeriarReuniones {
         ficha.className = "ficha-punto vista-superficie" + this.claseEstado(punto);
         const {reunion, yo} = this.datos;
         const firma = JSON.stringify([punto, yo, reunion?.id, reunion?.estado,
-            ["acta", "conclusion"].map((campo) => this.datos.hayTextoPendiente(punto, campo))]);
+            ["acta", "conclusion"].map((campo) => this.datos.hayTextoPendiente(punto, campo)), punto.tarea && this.tareas.plegada(punto)]);
         if (ficha.firma === firma) {
             return;
         }
@@ -551,10 +557,17 @@ class IngeriarReuniones {
             ? idioma.texto("reuniones.punto_de", {autor: punto.autor, apartado: punto.apartado_nombre}) : punto.autor);
         pie.append(...this.etiquetas(punto));
         textos.append(this.crear("h4", "titulo-punto", punto.titulo), pie);
+        if (punto.tarea) {
+            this.tareas.ponerDatos(textos, punto);
+        }
         cabecera.appendChild(textos);
         ficha.appendChild(cabecera);
+        if (punto.tarea && this.tareas.plegada(punto)) {
+            textos.appendChild(this.tareas.botonDesplegar(punto));
+            return ficha;
+        }
         // Solo si se ha movido alguna vez: por qué reuniones ha pasado.
-        if (punto.recorrido.some((paso) => paso.movido)) {
+        if (!punto.tarea && punto.recorrido.some((paso) => paso.movido)) {
             ficha.appendChild(this.crear("p", "pie-punto", idioma.texto("reuniones.recorrido",
                 {fechas: punto.recorrido.map((paso) => this.fechaCorta(paso)).join(" → ")})));
         }
@@ -567,7 +580,7 @@ class IngeriarReuniones {
             evento.currentTarget.disabled = true;
             this.enviarYSeguir(accion, {id: punto.id, reunion: punto.reunion, ...datos});
         };
-        if (encargado && !punto.movido) {
+        if (encargado && !punto.movido && !punto.tarea) {
             const tratado = this.botonIcono("correcto", idioma.texto(punto.tachado ? "reuniones.destachar" : "reuniones.tachar"),
                 cambiar("tachar_punto", {tachado: !punto.tachado}));
             tratado.classList.toggle("marcado", punto.tachado);
@@ -581,14 +594,16 @@ class IngeriarReuniones {
             botones.appendChild(this.botonIcono("encuesta", idioma.texto("reuniones.nueva_encuesta"),
                 () => this.encuestas.abrirFormulario(punto)));
         }
-        if (encargado && !punto.tachado) {
+        if (encargado && !punto.tachado && !punto.tarea) {
             botones.appendChild(this.botonIcono(punto.movido ? "devolver" : "mover",
                 idioma.texto(punto.movido ? "reuniones.devolver" : "reuniones.mover"),
                 cambiar("mover_punto", {mover: !punto.movido})));
         }
-        if (punto.puede_editar) {
+        if (punto.puede_adjuntar) {
             botones.appendChild(this.botonIcono("adjuntar", idioma.texto("reuniones.adjuntar"),
                 () => this.adjuntos.abrirFormulario(punto)));
+        }
+        if (punto.puede_editar) {
             botones.appendChild(this.botonIcono("editar", idioma.texto("reuniones.editar_a", {nombre: punto.titulo}),
                 () => this.formularioPunto(punto)));
         }
@@ -855,6 +870,11 @@ class IngeriarReuniones {
                 return this.alCambiar();
             });
         }));
+        // De las que ya están hechas o se ha escrito algo se ocupa el servidor.
+        const sinRevisar = this.datos.tareas.filter((punto) => !punto.tarea.revision && !punto.tarea.hecha_por).length;
+        if (sinRevisar) {
+            ventana.appendChild(this.crear("p", "", idioma.texto("reuniones.quedan_tareas", {n: sinRevisar})));
+        }
         if (pendientes.length) {
             ventana.appendChild(this.crear("p", "", idioma.texto("reuniones.quedan_puntos", {n: pendientes.length})));
             const lista = this.crear("ul", "");

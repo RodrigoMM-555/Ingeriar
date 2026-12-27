@@ -14,7 +14,7 @@ class ActaPdf extends FPDF
     private const COLOR_PUNTO = [3, 105, 161];
     private const COLOR_PEDAGOGICO = [126, 34, 206];
 
-    // $acta: grupo, titulo, aviso (o null), datos [[nombre, valor]], tareas [[texto, detalle, nota]] y
+    // $acta: grupo, titulo, aviso (o null), datos [[nombre, valor]] y
     // apartados [[nombre, puntos [[titulo, detalle, bloques [[nombre, texto]], pedagogico]]]]. Devuelve el PDF.
     public static function crear(array $acta): string
     {
@@ -32,12 +32,6 @@ class ActaPdf extends FPDF
         $pdf->Ln(2);
         foreach ($acta['datos'] as [$nombre, $valor]) {
             $pdf->parrafo($nombre . ': ' . $valor, 11);
-        }
-        if ($acta['tareas']) {
-            $pdf->seccion(texto('reuniones.pdf_tareas'));
-            foreach ($acta['tareas'] as [$texto, $detalle, $nota]) {
-                $pdf->tarea($texto, $detalle, $nota);
-            }
         }
         foreach ($acta['apartados'] as [$nombre, $puntos]) {
             $pdf->seccion($nombre);
@@ -105,16 +99,5 @@ class ActaPdf extends FPDF
         $this->SetDrawColor(180, 180, 180);
         $this->Line(self::MARGEN, $this->GetY() + 1, $this->GetPageWidth() - self::MARGEN, $this->GetY() + 1);
         $this->Ln(4);
-    }
-
-    private function tarea(string $texto, string $detalle, ?string $nota): void
-    {
-        $this->sitioPara(14);
-        $this->parrafo('- ' . $texto, 11);
-        $this->parrafo($detalle, 9, '', [90, 90, 90]);
-        if ($nota !== null) {
-            $this->parrafo($nota, 10);
-        }
-        $this->Ln(2);
     }
 }

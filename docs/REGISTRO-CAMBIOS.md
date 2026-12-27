@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-81 · Las tareas por revisar, como puntos completos
+- Rama / commit: `feat/E-81-tareas-como-puntos`, sin fusionar.
+- Qué se ha hecho: cada tarea tiene un punto propio en el que se revisa, con todo lo que tiene un punto.
+- Archivos creados o modificados:
+  - Nuevo: migración `2026-12-tareas-como-puntos.sql` (columna `reuniones_tareas.id_punto_revision`; los títulos de los puntos pasan a 500).
+  - Modificados: `server/reuniones/`, `schema.sql`, `modelo.json`, `nucleo/reuniones.js`, `nucleo/tareas-reunion.js`, `nucleo/adjuntos-reunion.js`,
+    `nucleo/datos/reuniones.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Es un punto de verdad y no una copia de sus funciones: el directo, las encuestas y los archivos sirven sin cambios.
+  - `colocarPuntosDeTareas()` deja cada uno en la reunión que toca cada vez que cambian las tareas o las reuniones: no hay otro sitio que lo decida.
+  - No se edita, se mueve ni se borra por su cuenta: sale de la tarea.
+  - La columna está en la tarea y no en el punto, para que las dos tablas no dependan una de otra a la vez.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): PTA-01 a PTA-04; MAN-220 y MAN-221.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos e interfaz de reuniones.
+- Pendiente o problemas: el modo oscuro es de todo el grupo; que cada persona elija el suyo sería otro encargo.
+
 ## 2026-12-27 · E-80 · Rastro de las tareas y pestaña Reunión
 - Rama / commit: `feat/E-80-rastro-tareas`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: acta de origen e historial en las tareas, tareas nuevas desde una revisión y pestaña Reunión en el móvil.

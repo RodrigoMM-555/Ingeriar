@@ -2546,7 +2546,10 @@ try {
         $reu($scouter, 'iniciar_reunion', ['id' => $t1]);
         $tarea = fn(ClienteHttp $cliente, array $mas) => $reu($cliente, 'guardar_tarea',
             $mas + ['punto' => $pt, 'reunion' => $t1, 'texto' => 'Tarea de prueba', 'personas' => [$idOtro]]);
-        $porRevisar = fn(ClienteHttp $cliente, ?int $id = null) => array_column($ver($cliente, $id)['tareas'], null, 'id');
+        $porRevisar = fn(ClienteHttp $cliente, ?int $id = null) => array_column(array_column($ver($cliente, $id)['tareas'], 'tarea'), null, 'id');
+        // El punto en el que se revisa esa tarea.
+        $deTarea = fn(ClienteHttp $cliente, ?int $id, int $idTarea) => array_values(array_filter($ver($cliente, $id)['tareas'],
+            fn($punto) => $punto['tarea']['id'] === $idTarea))[0] ?? null;
         $mias = fn(ClienteHttp $cliente) => array_column($cliente->get($rutaReuniones . 'mis_tareas')['json']['tareas'] ?? [], null, 'id');
         [$tFecha, $tCargo, $tPed, $tHecha, $tProxima, $tSigue] = [0, 0, 0, 0, 0, 0];
         prueba('TAR-01', 'Solo el encargado o quien toma el acta crea tareas (403); texto, destinatarios y fecha se validan (400)', function () use ($tarea, $reu, $scouter, $otro, $tutor, $actas, $idOtro, $idActas, $enDias, $pt, &$tFecha) {
@@ -2624,17 +2627,17 @@ try {
             return $en1 === [] && isset($en8[$tProxima], $en8[$tCargo], $en8[$tHecha]) && !isset($en8[$tFecha]) && array_keys($en14) === [$tFecha]
                 ?: json_encode([$en1, $en8, $en14]);
         });
-        prueba('TAR-06', 'Se revisan solo con la reunión en curso y solo las suyas (409); el resultado y la nota se quedan en ella', function () use ($reu, $porRevisar, $punto, $scouter, $otro, $t1, $t8, $t14, $tFecha, $tProxima, $tHecha, $tCargo) {
+        prueba('TAR-06', 'Se revisan solo con la reunión en curso y solo las suyas (409); el resultado se queda en ella', function () use ($reu, $porRevisar, $punto, $scouter, $otro, $t1, $t8, $t14, $tFecha, $tProxima, $tHecha, $tCargo) {
             $revisar = fn($cliente, int $id, array $mas = []) => $reu($cliente, 'revisar_tarea', $mas + ['id' => $id, 'reunion' => $t8, 'resultado' => 'hecha'])['codigo'];
             $antes = $revisar($scouter, $tProxima);
             $reu($scouter, 'terminar_reunion', ['id' => $t1, 'mover' => false]);
             $reu($scouter, 'iniciar_reunion', ['id' => $t8]);
             $reu($otro, 'marcar_tarea', ['id' => $tHecha]);
             $codigos = [$antes, $revisar($otro, $tProxima), $revisar($scouter, $tFecha), $revisar($scouter, $tProxima, ['resultado' => 'x']),
-                $revisar($scouter, $tProxima, ['nota' => str_repeat('ñ', 1001)]), $revisar($scouter, $tProxima, ['resultado' => 'pendiente', 'fecha' => '2020-01-01']),
-                $revisar($scouter, $tProxima, ['resultado' => 'pendiente', 'nota' => 'a medias']), $revisar($scouter, $tCargo, ['resultado' => 'no_hace_falta'])];
+                $revisar($scouter, $tProxima, ['resultado' => 'pendiente', 'fecha' => '2020-01-01']),
+                $revisar($scouter, $tProxima, ['resultado' => 'pendiente']), $revisar($scouter, $tCargo, ['resultado' => 'no_hace_falta'])];
             $aqui = $porRevisar($scouter, $t8);
-            return $codigos === [409, 403, 409, 400, 400, 400, 200, 200] && $aqui[$tProxima]['revision'] === ['resultado' => 'pendiente', 'nota' => 'a medias', 'fecha' => null]
+            return $codigos === [409, 403, 409, 400, 400, 200, 200] && $aqui[$tProxima]['revision'] === ['resultado' => 'pendiente', 'nota' => null, 'fecha' => null]
                 && $aqui[$tCargo]['revision']['resultado'] === 'no_hace_falta' && $aqui[$tHecha]['hecha_por'] !== null && $aqui[$tHecha]['revision'] === null
                 && isset($porRevisar($scouter, $t14)[$tProxima]) ?: json_encode([$codigos, $aqui]);
         });
@@ -2652,25 +2655,27 @@ try {
             return $acta === [$tCargo => 'no_hace_falta', $tProxima => 'pendiente', $tHecha => 'hecha'] && $en14 === $esperadas && $suyas === $esperadas
                 && $codigos === [409, 409, 409] ?: json_encode([$acta, $en14, $esperadas, $codigos, $suyas]);
         });
-        prueba('RAS-01', 'Al revisar una tarea se puede poner otra que sale de ella; solo quien lleva la reunión y solo de las que se revisan en ella', function () use ($reu, $porRevisar, $mias, $scouter, $otro, $actas, $t14, $tFecha, $tPed, $tCargo, $tProxima, $idOtro, $db, &$tSigue) {
+        prueba('RAS-01', 'Al revisar una tarea se puede poner otra que sale de ella; solo quien lleva la reunión y solo de las que se revisan en ella', function () use ($reu, $deTarea, $mias, $scouter, $otro, $actas, $t14, $tFecha, $tPed, $tCargo, $tProxima, $idOtro, $db, &$tSigue) {
+            $suPunto = fn(int $id) => (int) $db->query("SELECT id_punto_revision FROM reuniones_tareas WHERE id = {$id}")->fetchColumn();
             $poner = fn($cliente, int $anterior, array $mas = []) => $reu($cliente, 'guardar_tarea',
-                $mas + ['anterior' => $anterior, 'reunion' => $t14, 'texto' => 'Sale de otra', 'personas' => [$idOtro]]);
+                $mas + ['punto' => $suPunto($anterior) ?: 999999, 'reunion' => $t14, 'texto' => 'Sale de otra', 'personas' => [$idOtro]]);
             $antes = $poner($scouter, $tFecha)['codigo'];
             $reu($scouter, 'iniciar_reunion', ['id' => $t14]);
             $reu($actas, 'entrar', ['id' => $t14, 'papel' => 'acta']);
             $codigos = [$antes, $poner($otro, $tFecha)['codigo'], $poner($scouter, $tCargo)['codigo'], $poner($scouter, 999999)['codigo'],
                 $poner($scouter, $tFecha, ['texto' => ''])['codigo']];
             [$oculta, $falsa] = [$poner($actas, $tPed), $poner($actas, 999999)];
-            $reu($scouter, 'revisar_tarea', ['id' => $tFecha, 'reunion' => $t14, 'resultado' => 'no_hace_falta', 'nota' => 'se cambia']);
+            $reu($scouter, 'revisar_tarea', ['id' => $tFecha, 'reunion' => $t14, 'resultado' => 'no_hace_falta']);
+            $reu($actas, 'guardar_texto_punto', ['id' => $suPunto($tFecha), 'reunion' => $t14, 'campo' => 'acta', 'texto' => 'se cambia', 'revision' => 0]);
             $tSigue = (int) ($poner($scouter, $tFecha)['json']['id'] ?? 0);
             $borrar = (int) $poner($scouter, $tProxima)['json']['id'];
             $codigos[] = $poner($scouter, $tFecha, ['id' => $tSigue, 'texto' => 'Sale de otra, corregida'])['codigo'];
             $codigos[] = $poner($scouter, $tFecha, ['id' => $tProxima])['codigo'];
             $codigos[] = $reu($scouter, 'borrar_tarea', ['id' => $borrar])['codigo'];
-            $vista = $porRevisar($scouter, $t14)[$tFecha];
-            return $codigos === [409, 403, 409, 404, 400, 200, 409, 200] && $oculta['codigo'] === 404 && $oculta['json'] === $falsa['json']
-                && array_column($vista['siguientes'], 'texto') === ['Sale de otra, corregida'] && $vista['siguientes'][0]['puede_editar']
-                && $vista['siguientes'][0]['punto']['id'] === $vista['punto']['id'] && isset($mias($otro)[$tSigue])
+            $vista = $deTarea($scouter, $t14, $tFecha);
+            return $codigos === [409, 403, 404, 404, 400, 200, 404, 200] && $oculta['codigo'] === 404 && $oculta['json'] === $falsa['json']
+                && array_column($vista['tareas'], 'texto') === ['Sale de otra, corregida'] && $vista['tareas'][0]['puede_editar']
+                && $vista['tareas'][0]['punto']['id'] === $vista['tarea']['punto']['id'] && $vista['acta'] === 'se cambia' && isset($mias($otro)[$tSigue])
                 ?: json_encode([$codigos, $oculta, $falsa, $vista]);
         });
         prueba('RAS-02', 'El historial cuenta la cadena entera desde cualquiera de sus tareas; lo pedagógico, 404 para quien no puede verlo', function () use ($rutaReuniones, $scouter, $comite, $tutor, $t1, $t8, $t14, $tFecha, $tSigue, $tProxima, $tPed) {
@@ -2681,7 +2686,7 @@ try {
             [$oculta, $falsa] = [$ver($comite, $tPed), $ver($comite, 999999)];
             return $desdeLaPrimera === $ver($comite, $tSigue)['json'] && count($desdeLaPrimera['tareas']) === 2
                 && $primera['origen']['reunion'] === $t1 && $segunda['origen']['reunion'] === $t14 && $segunda['anterior'] === $tFecha
-                && array_column($primera['revisiones'], 'resultado') === ['no_hace_falta'] && $primera['revisiones'][0]['nota'] === 'se cambia'
+                && array_column($primera['revisiones'], 'resultado') === ['no_hace_falta'] && $primera['revisiones'][0]['textos'] === ['se cambia']
                 && count($sola) === 1 && array_column(array_column($sola[0]['revisiones'], 'reunion'), 'reunion') === [$t8]
                 && $oculta['codigo'] === 404 && $oculta['json'] === $falsa['json'] && $ver($tutor, $tFecha)['codigo'] === 403
                 ?: json_encode([$desdeLaPrimera, $sola, $oculta], JSON_UNESCAPED_UNICODE);
@@ -2696,7 +2701,7 @@ try {
             $ultima = (int) $db->query("SELECT MAX(id) FROM reuniones_actas WHERE id_reunion = {$t14}")->fetchColumn();
             $hoja = json_encode($scouter->get($rutaReuniones . 'hoja_acta&id=' . $ultima)['json'], JSON_UNESCAPED_UNICODE);
             return $sin['acta'] === null && $sin['reunion'] === $t1 && $acta > 0 && $con['acta'] === $acta
-                && substr_count($hoja, 'Tarea nueva: Sale de otra, corregida (Para: ') === 1 && str_contains($hoja, 'se cambia')
+                && substr_count($hoja, '- Sale de otra, corregida (Para: ') === 1 && str_contains($hoja, 'se cambia')
                 ?: json_encode([$sin, $con, $acta, $hoja], JSON_UNESCAPED_UNICODE);
         });
         prueba('TAR-08', 'Sin ninguna reunión creada, las tareas esperan en la pantalla Reunión; al borrar a la persona se conserva su nombre', function () use ($reu, $ver, $porRevisar, $scouter, $comite, $db, $tSigue,  $tPed, $idOtro) {
@@ -2708,6 +2713,82 @@ try {
             return $datos['reunion'] === null && isset($porRevisar($scouter)[$tPed]) && !isset($porRevisar($comite)[$tPed])
                 && isset($porRevisar($comite)[$tSigue]) && $queda['para'] === $suyo && $queda['personas'] === []
                 ?: json_encode([$datos['reunion'], $suyo, $queda]);
+        });
+        echo "\nReuniones: tareas como puntos (E-81)\n";
+        [$r1, $r2, $r3] = [$crear(3), $crear(4), $crear(5)];
+        $reu($scouter, 'iniciar_reunion', ['id' => $r1]);
+        $pRev = (int) $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'revisable', 'reunion' => $r1])['json']['id'];
+        $ponerTarea = fn(int $punto, string $texto, int $reunion) => (int) $reu($scouter, 'guardar_tarea',
+            ['punto' => $punto, 'reunion' => $reunion, 'texto' => $texto, 'cargos' => ['material_compras']])['json']['id'];
+        [$tA, $tB] = [$ponerTarea($pRev, str_repeat('ñ', 500), $r1), $ponerTarea($pRev, 'Otra tarea', $r1)];
+        $reu($scouter, 'terminar_reunion', ['id' => $r1, 'mover' => false]);
+        prueba('PTA-01', 'Una tarea por revisar es un punto: se responde antes de la reunión; no se edita, ni se borra, ni se mueve por su cuenta (409)', function () use ($reu, $ver, $deTarea, $scouter, $comite, $r2, $r3, $tA, $tB, $tPed, $db) {
+            $punto = $deTarea($comite, $r2, $tA);
+            $oculto = (int) $db->query("SELECT id_punto_revision FROM reuniones_tareas WHERE id = {$tPed}")->fetchColumn();
+            $codigos = [$reu($comite, 'responder_punto', ['id' => $punto['id'], 'texto' => 'Falta que contesten'])['codigo'],
+                $reu($comite, 'responder_punto', ['id' => $oculto, 'texto' => 'x'])['codigo'],
+                $reu($scouter, 'guardar_punto', ['id' => $punto['id'], 'titulo' => 'x', 'reunion' => $r3])['codigo'],
+                $reu($scouter, 'borrar_punto', ['id' => $punto['id']])['codigo'],
+                $reu($scouter, 'guardar_enlace', ['punto' => $punto['id'], 'enlace' => 'https://example.org/presupuesto'])['codigo']];
+            $reu($scouter, 'iniciar_reunion', ['id' => $r2]);
+            $codigos[] = $reu($scouter, 'tachar_punto', ['id' => $punto['id'], 'reunion' => $r2, 'tachado' => true])['codigo'];
+            $codigos[] = $reu($scouter, 'mover_punto', ['id' => $punto['id'], 'reunion' => $r2])['codigo'];
+            $visto = $deTarea($scouter, $r2, $tA);
+            $normales = array_column([...$ver($scouter, $r2)['puntos'], ...$ver($scouter, $r2)['espera']], 'id');
+            return $codigos === [200, 404, 409, 409, 200, 409, 409] && $punto['titulo'] === str_repeat('ñ', 500) && !in_array($punto['id'], $normales, true)
+                && $visto['respuestas'][0]['texto'] === 'Falta que contesten' && count($visto['adjuntos']) === 1
+                && !$visto['puede_editar'] && $visto['puede_adjuntar'] ?: json_encode([$codigos, $visto, $normales], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('PTA-02', 'Tiene acta, encuestas y tareas; si se habla de ella sin decir cómo está, sigue pendiente y sale en la siguiente con sus respuestas y el acta vacía', function () use ($reu, $deTarea, $ponerTarea, $scouter, $admin, $rutaReuniones, $db, $r2, $r3, $tA, $tB) {
+            $id = $deTarea($scouter, $r2, $tA)['id'];
+            $codigos = [$reu($scouter, 'guardar_texto_punto', ['id' => $id, 'reunion' => $r2, 'campo' => 'acta', 'texto' => 'Se ha llamado', 'revision' => 0])['codigo'],
+                $reu($scouter, 'revisar_tarea', ['id' => $tA, 'reunion' => $r2, 'resultado' => 'pendiente'])['codigo'],
+                // Después de decir que sigue pendiente se puede seguir hablando de ella.
+                $reu($scouter, 'guardar_texto_punto', ['id' => $id, 'reunion' => $r2, 'campo' => 'conclusion', 'texto' => 'Se insiste', 'revision' => 0])['codigo'],
+                $reu($scouter, 'crear_encuesta', ['punto' => $id, 'reunion' => $r2, 'pregunta' => '¿Otro sitio?', 'opciones' => ['Sí', 'No']])['codigo']];
+            $deB = $deTarea($scouter, $r2, $tB)['id'];
+            [$nueva, $otra] = [$ponerTarea($id, 'Llamar otra vez', $r2), $ponerTarea($deB, 'De la segunda', $r2)];
+            $aqui = $deTarea($scouter, $r2, $tA);
+            $reu($scouter, 'terminar_reunion', ['id' => $r2, 'mover' => true]);
+            $luego = $deTarea($scouter, $r3, $tA);
+            $b = $deTarea($scouter, $r2, $tB);
+            $reu($admin, 'archivar_acta', ['id' => $r2]);
+            $hoja = $scouter->get($rutaReuniones . 'hoja_acta&id=' . (int) $db->query("SELECT MAX(id) FROM reuniones_actas WHERE id_reunion = {$r2}")->fetchColumn())['json']['hoja'];
+            $primero = $hoja['apartados'][0];
+            $texto = json_encode($primero, JSON_UNESCAPED_UNICODE);
+            $en = fn(string $trozo) => str_contains($texto, $trozo);
+            return $codigos === [200, 200, 200, 200] && count($aqui['encuestas']) === 1 && $aqui['tareas'][0]['id'] === $nueva && $aqui['conclusion'] === 'Se insiste'
+                && $luego['id'] === $id && $luego['acta'] === null && $luego['respuestas'][0]['texto'] === 'Falta que contesten'
+                && ($b['tarea']['revision']['resultado'] ?? null) === 'pendiente' && $deTarea($scouter, $r3, $tB) !== null && $otra > 0
+                && $primero[0] === 'Tareas revisadas' && $en('Se ha llamado') && $en('Se insiste') && $en('¿Otro sitio?') && $en('- Llamar otra vez') && $en('Falta que contesten')
+                ?: json_encode([$codigos, $aqui, $luego, $b, $primero], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('PTA-03', 'La migración deja las tareas que ya había igual que las coloca la aplicación, aunque se ejecute dos veces', function () use ($db) {
+            $foto = fn() => $db->query('SELECT t.id, p.titulo, p.pedagogico, ps.id_reunion, ps.movido FROM reuniones_tareas t
+                JOIN reuniones_puntos p ON p.id = t.id_punto_revision LEFT JOIN reuniones_pasos ps ON ps.id_punto = p.id
+                ORDER BY t.id, ps.id_reunion')->fetchAll(PDO::FETCH_NUM);
+            $antes = $foto();
+            $db->exec('DELETE p FROM reuniones_puntos p JOIN reuniones_tareas t ON t.id_punto_revision = p.id');
+            $vacia = $foto();
+            foreach ([1, 2] as $vez) {
+                ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-tareas-como-puntos.sql');
+            }
+            return count($antes) > 5 && $vacia === [] && $foto() === $antes ?: json_encode([$antes, $foto()], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('PTA-04', 'Al hacer pedagógico el punto, la revisión de sus tareas se oculta al comité; al borrar la reunión de origen no queda nada de ellas', function () use ($reu, $deTarea, $scouter, $comite, $admin, $db, $r1, $r3, $tA, $marca) {
+            $origen = (int) $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'cambia', 'reunion' => $r3])['json']['id'];
+            $reu($scouter, 'iniciar_reunion', ['id' => $r3]);
+            $tarea = (int) $reu($scouter, 'guardar_tarea', ['punto' => $origen, 'reunion' => $r3, 'texto' => 'Se oculta', 'cargos' => ['material_compras']])['json']['id'];
+            $antes = $deTarea($comite, null, $tA) !== null;
+            $reu($scouter, 'guardar_punto', ['id' => $origen, 'titulo' => $marca . 'cambia', 'reunion' => $r3, 'pedagogico' => true]);
+            $oculto = (int) $db->query("SELECT p.pedagogico FROM reuniones_puntos p JOIN reuniones_tareas t ON t.id_punto_revision = p.id WHERE t.id = {$tarea}")->fetchColumn();
+            $reu($scouter, 'terminar_reunion', ['id' => $r3, 'mover' => false]);
+            $suyo = (int) $db->query("SELECT id_punto_revision FROM reuniones_tareas WHERE id = {$tA}")->fetchColumn();
+            $codigo = $reu($admin, 'borrar_reunion', ['id' => $r1])['codigo'];
+            $sueltos = (int) $db->query("SELECT COUNT(*) FROM reuniones_puntos p WHERE p.autor_nombre = ''
+                AND NOT EXISTS (SELECT 1 FROM reuniones_tareas t WHERE t.id_punto_revision = p.id)")->fetchColumn();
+            $quedan = (int) $db->query("SELECT COUNT(*) FROM reuniones_adjuntos WHERE id_punto = {$suyo}")->fetchColumn();
+            return $antes && $oculto === 1 && $codigo === 200 && $sueltos === 0 && $quedan === 0 ?: json_encode([$antes, $oculto, $codigo, $sueltos, $quedan]);
         });
         echo "\nReuniones: actas y archivos (E-67)\n";
         $larga = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(2), 'lugar' => 'Cañada 50%'])['json']['id'];
@@ -2851,13 +2932,15 @@ try {
             $hay = fn() => count(array_filter($archivos, fn($archivo) => rutaEnAlmacen('reuniones', $archivo) !== null));
             $acta = $versiones($admin)[0]['id'];
             $futura = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(40), 'lugar' => ''])['json']['id'];
-            $antes = $hay();
+            $apuntadas = fn() => (int) $db->query("SELECT COUNT(*) FROM registro_accesos WHERE accion = 'borrar' AND recurso = 'reunion' AND usuario_email = 'admin" . DOMINIO_PRUEBAS . "'")->fetchColumn();
+            [$antes, $yaApuntadas] = [$hay(), $apuntadas()];
             $codigos = [$reu($scouter, 'borrar_reunion', ['id' => $larga])['codigo'], $reu($actas, 'borrar_reunion', ['id' => $larga])['codigo'],
                 $reu($admin, 'borrar_reunion', ['id' => $futura])['codigo'], $reu($admin, 'borrar_reunion', ['id' => $larga])['codigo'],
                 $reu($admin, 'borrar_reunion', ['id' => $larga])['codigo'], $pdf($admin, $acta)['codigo']];
             $quedan = array_map(fn($sql) => (int) $db->query($sql)->fetchColumn(), ["SELECT COUNT(*) FROM reuniones_puntos WHERE id = {$aPunto}",
                 "SELECT COUNT(*) FROM reuniones_tareas WHERE id_punto = {$aPunto}", "SELECT COUNT(*) FROM reuniones_actas WHERE id_reunion = {$larga}",
-                "SELECT COUNT(*) FROM reuniones WHERE id = {$futura}", "SELECT COUNT(*) FROM registro_accesos WHERE accion = 'borrar' AND recurso = 'reunion' AND usuario_email = 'admin" . DOMINIO_PRUEBAS . "'"]);
+                "SELECT COUNT(*) FROM reuniones WHERE id = {$futura}"]);
+            $quedan[] = $apuntadas() - $yaApuntadas;
             $reu($scouter, 'anular_reunion', ['id' => $futura]);
             return $antes === 4 && $hay() === 0 && $codigos === [403, 403, 409, 200, 404, 404] && $quedan === [0, 0, 0, 1, 1]
                 ?: json_encode([$antes, $hay(), $codigos, $quedan]);

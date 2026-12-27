@@ -89,12 +89,15 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 - **Se revisan en la primera reunión que se celebre en su fecha o después.** Si vence el 10 y hay reunión el 14, sale el 14. Con
   «para la próxima reunión», en la siguiente a la que la creó. Si no hay reunión creada, esperan en la pantalla Reunión.
 - Van en un apartado propio, el primero: «Tareas por revisar». Cada una dice qué, quién y de qué punto viene.
-- Se pregunta qué tal ha ido, se escribe una nota opcional y se elige: **hecha**, **sigue pendiente** (próxima reunión u otra fecha) o
+- Se pregunta qué tal ha ido, se escribe en su acta y se elige: **hecha**, **sigue pendiente** (próxima reunión u otra fecha) o
   **ya no hace falta**.
 - Las que ya estén marcadas como hechas salen en una lista corta, para comentarlas (P). Al terminar la reunión quedan revisadas.
 - Las crea y las revisa el encargado o quien toma el acta, con la reunión en curso (P).
 - El resultado queda en el acta. Las de puntos pedagógicos no le llegan al comité, tampoco a través de un cargo.
 - Las pendientes de cada persona salen en su inicio (web y móvil) y se pueden marcar como hechas allí.
+- **Como puntos (E-81):** cada tarea por revisar es un punto, el primero de la reunión: se responde antes y tiene acta, conclusión, encuestas,
+  archivos y tareas nuevas. En lugar de marcarlo como tratado se elige hecha, sigue pendiente o ya no hace falta. Si se ha hablado de ella sin
+  elegir, sigue pendiente. Al volver a salir conserva las respuestas y los archivos; el acta empieza vacía.
 - **Rastro (E-80):** cada tarea lleva al acta de la que sale. Al revisarla se puede poner otra que sigue a esa, del mismo punto. «Historial» enseña
   la cadena entera, con lo que se dijo en cada reunión.
 

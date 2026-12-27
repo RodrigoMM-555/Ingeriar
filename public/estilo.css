@@ -8439,10 +8439,6 @@ body.modo-movil .vista.deslizando{
     gap:var(--espacio-3);
 }
 
-.tareas-por-revisar .grupo-puntos:last-child{
-    margin-bottom:0;
-}
-
 .cabecera-punto{
     display:flex;
     flex-wrap:wrap;
@@ -8480,7 +8476,6 @@ body.modo-movil .vista.deslizando{
     margin-top:0;
 }
 
-.tareas-por-revisar .titulo-lista-puntos,
 .formulario-reuniones .titulo-lista-puntos{
     margin-bottom:var(--espacio-3);
 }
@@ -8822,6 +8817,22 @@ body.modo-movil .vista.deslizando{
 }
 
 .revision-tarea{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:var(--espacio-2);
+    margin-top:var(--espacio-2);
+}
+
+/* Tres opciones en un móvil: las palabras no se parten. */
+.revision-tarea .opcion-selector{
+    flex:1 1 auto;
+    padding-inline:var(--espacio-2);
+    overflow-wrap:normal;
+}
+
+.nota-tarea{
+    margin:0;
     white-space:pre-line;
     font-size:var(--letra-m);
 }
@@ -8856,7 +8867,6 @@ body.modo-movil .vista.deslizando{
     text-decoration:line-through;
 }
 
-.formulario-reuniones > .fila-tarea,
 .formulario-reuniones > .fila-selector{
     margin-bottom:var(--espacio-4);
 }
@@ -8999,27 +9009,6 @@ body.modo-movil .vista.deslizando{
     align-items:center;
     min-height:var(--altura-tactil-minima);
     text-decoration:underline;
-}
-
-.acciones-tarea{
-    display:flex;
-    align-items:center;
-    gap:var(--espacio-2);
-}
-
-.tarea-siguiente{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:var(--espacio-2);
-    padding-left:var(--espacio-3);
-    border-left:3px solid var(--color_borde);
-    font-size:var(--letra-m);
-}
-
-.tarea-siguiente > span{
-    flex:1 1 160px;
-    min-width:0;
 }
 
 .historial-tarea{

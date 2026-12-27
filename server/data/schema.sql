@@ -671,7 +671,8 @@ CREATE TABLE IF NOT EXISTS reuniones_apartados_quitados (
 -- solo los ve quien tiene reuniones.ver_pedagogicos.
 CREATE TABLE IF NOT EXISTS reuniones_puntos (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    titulo VARCHAR(150) NOT NULL,
+    -- 500: en el punto en el que se revisa una tarea, es el texto de la tarea.
+    titulo VARCHAR(500) NOT NULL,
     explicacion TEXT NULL,
     id_apartado INT UNSIGNED NULL,
     pedagogico BOOLEAN NOT NULL DEFAULT FALSE,
@@ -701,10 +702,10 @@ CREATE TABLE IF NOT EXISTS reuniones_pasos (
     acta_revision INT UNSIGNED NOT NULL DEFAULT 0,
     conclusion TEXT NULL,
     conclusion_revision INT UNSIGNED NOT NULL DEFAULT 0,
-    inicio_titulo VARCHAR(150) NULL,
+    inicio_titulo VARCHAR(500) NULL,
     inicio_explicacion TEXT NULL,
     inicio_apartado VARCHAR(100) NULL,
-    final_titulo VARCHAR(150) NULL,
+    final_titulo VARCHAR(500) NULL,
     final_explicacion TEXT NULL,
     PRIMARY KEY (id_punto, id_reunion),
     FOREIGN KEY (id_punto) REFERENCES reuniones_puntos(id)
@@ -775,6 +776,11 @@ CREATE TABLE IF NOT EXISTS reuniones_tareas (
     hecha_por_nombre VARCHAR(255) NULL,
     -- E-80: la tarea de la que sale, si se puso al revisarla.
     id_anterior INT UNSIGNED NULL,
+    -- E-81: el punto en el que se revisa. Pasa por las reuniones como los demás.
+    id_punto_revision INT UNSIGNED NULL,
+    UNIQUE KEY unico_punto_revision (id_punto_revision),
+    FOREIGN KEY (id_punto_revision) REFERENCES reuniones_puntos(id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
     FOREIGN KEY (id_anterior) REFERENCES reuniones_tareas(id)
         ON DELETE SET NULL ON UPDATE CASCADE,
     FOREIGN KEY (id_punto) REFERENCES reuniones_puntos(id)
