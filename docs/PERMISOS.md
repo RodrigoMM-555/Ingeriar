@@ -53,6 +53,7 @@ la interfaz solo oculta botones y no cuenta.
 | `reuniones.ver_pedagogicos` (E-62) | ✓ | ✓ | | |
 | `reuniones.gestionar` (E-62) | ✓ | ✓ | | |
 | `reuniones.revisar_actas` (E-62; también el cargo Actas) | ✓ | | | |
+| `reuniones.borrar` (E-75) | ✓ | | | |
 
 El administrador tiene todos menos los tres «propios» (describen una relación, no una capacidad).
 
@@ -272,3 +273,4 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | Ver el PDF de un acta (E-67) | `reuniones.php` `acta` | `reuniones.participar` | A, M, comité | La versión completa, solo con `reuniones.ver_pedagogicos`; si no, 404. |
 | Corregir el acta de una reunión terminada (E-67) | `reuniones.php` `guardar_texto_punto` | `reuniones.revisar_actas` | A, Actas | Mientras está por revisar; archivada, 409. |
 | Archivar un acta y reabrirla (E-67) | `reuniones.php` `archivar_acta`, `reabrir_acta` | `reuniones.revisar_actas` | A, Actas | Además hace falta `reuniones.ver_pedagogicos` (403). |
+| Borrar una reunión pasada con sus puntos, tareas y actas (E-75) | `reuniones.php` `borrar_reunion` | `reuniones.borrar` | A | Solo terminadas (409). Queda en el registro de accesos. |

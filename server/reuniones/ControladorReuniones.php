@@ -49,6 +49,7 @@ class ControladorReuniones
     //   acta                 GET   {id, version?, descargar?}: el PDF; version = monitores o comite
     //   archivar_acta        POST  {id}: la reunión; crea los PDF
     //   reabrir_acta         POST  {id}: para corregirla; al archivarla otra vez es otra versión
+    //   borrar_reunion       POST  {id}: una terminada, con sus puntos, tareas y actas (E-75)
     public const ACCIONES = [
         'reunion' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'calendario' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
@@ -58,6 +59,7 @@ class ControladorReuniones
         'acta' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'archivar_acta' => ['metodo' => 'POST', 'permisos' => ['reuniones.revisar_actas']],
         'reabrir_acta' => ['metodo' => 'POST', 'permisos' => ['reuniones.revisar_actas']],
+        'borrar_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.borrar']],
         'propuesta' => ['metodo' => 'GET', 'permisos' => ['reuniones.gestionar']],
         'guardar_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'anular_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
@@ -116,6 +118,7 @@ class ControladorReuniones
                     !empty($datos['descargar'])),
                 'archivar_acta' => $this->hecho(fn() => $this->servicio->archivarActa((int) self::id($datos, 'id'))),
                 'reabrir_acta' => $this->hecho(fn() => $this->servicio->reabrirActa((int) self::id($datos, 'id'))),
+                'borrar_reunion' => $this->hecho(fn() => $this->servicio->borrarReunion((int) self::id($datos, 'id'))),
                 'propuesta' => $this->servicio->propuesta($datos['dia'] ?? null),
                 'guardar_reunion' => ['id' => $this->servicio->guardarReunion(self::id($datos, 'id'), $datos)],
                 'anular_reunion' => $this->hecho(fn() => $this->servicio->anularReunion((int) self::id($datos, 'id'))),

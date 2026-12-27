@@ -210,7 +210,8 @@ INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
     ('reuniones.participar', 'Ver las reuniones, poner puntos, responder y votar'),
     ('reuniones.ver_pedagogicos', 'Ver y escribir los puntos pedagógicos de las reuniones'),
     ('reuniones.gestionar', 'Crear reuniones, editar sus apartados y ser encargado'),
-    ('reuniones.revisar_actas', 'Revisar y archivar las actas de las reuniones');
+    ('reuniones.revisar_actas', 'Revisar y archivar las actas de las reuniones'),
+    ('reuniones.borrar', 'Borrar reuniones pasadas con sus puntos, sus tareas y sus actas');
 
 -- El administrador tiene todos los permisos salvo los de tutor («sus» educandos), que
 -- describen una relación y no una capacidad: con ellos vería el panel de tutor.

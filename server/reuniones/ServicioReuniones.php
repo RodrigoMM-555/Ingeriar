@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/../data/configuracion.php';
 require_once __DIR__ . '/../data/almacenamiento.php';
+require_once __DIR__ . '/../auth/registro.php';
 require_once __DIR__ . '/ErrorReunion.php';
 require_once __DIR__ . '/RepositorioReuniones.php';
 require_once __DIR__ . '/Directo.php';
@@ -147,6 +148,7 @@ class ServicioReuniones
             // E-67: terminada, la corrige quien revisa las actas hasta que se archiva.
             'escribe_acta' => $escribe || ($revisa && ($reunion['estado'] ?? null) === 'por_revisar'),
             'puede_archivar' => $revisa && $this->verPedagogicos() && ($reunion['estado'] ?? null) === 'por_revisar',
+            'puede_borrar' => $this->puede('reuniones.borrar') && in_array($reunion['estado'] ?? null, ['por_revisar', 'archivada'], true),
             'puede_reabrir' => $revisa && $this->verPedagogicos() && ($reunion['estado'] ?? null) === 'archivada',
             // E-66: crear tareas y revisarlas.
             'puede_tareas' => $encargado || $escribe,
@@ -541,6 +543,24 @@ class ServicioReuniones
             $this->repositorio->borrarReunion($id);
             $this->repositorio->marcarCambioEnActivas();
         });
+    }
+
+    // E-75: una reunión ya terminada, con todo lo suyo. No se puede deshacer: queda en el registro.
+    public function borrarReunion(int $id): void
+    {
+        [$reunion, $archivos] = $this->repositorio->enTransaccion(function () use ($id): array {
+            $reunion = $this->repositorio->reunion($id, true) ?? throw new ErrorReunion('no_existe', 404);
+            if (!in_array($reunion['estado'], ['por_revisar', 'archivada'], true)) {
+                throw new ErrorReunion('no_terminada', 409);
+            }
+            $archivos = $this->repositorio->borrarTerminada($id);
+            $this->repositorio->marcarCambioEnActivas();
+            return [$reunion, $archivos];
+        });
+        foreach ($archivos as $archivo) {
+            borrarDeAlmacen('reuniones', $archivo);
+        }
+        $this->repositorio->registrar($this->usuario, 'borrar', 'reunion del ' . $reunion['fecha']);
     }
 
     // La reunión, bloqueada, si existe y no ha empezado.

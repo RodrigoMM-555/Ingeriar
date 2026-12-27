@@ -15,6 +15,26 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-75 · Interfaz de Reuniones, primera ronda (encargo abierto)
+- Rama / commit: `feat/E-75-interfaz-reuniones`, sin fusionar. Parte de la de E-67.
+- Qué se ha hecho: la reunión enseña todos sus puntos seguidos, con un índice estrecho a la izquierda (título y quién lo ha puesto).
+  La ficha de la reunión ocupa menos. El administrador puede borrar reuniones pasadas.
+- Archivos creados o modificados:
+  - Nuevos: `server/data/migraciones/2026-12-permiso-borrar-reuniones.sql`.
+  - Modificados: `public/nucleo/{reuniones,tareas-reunion,actas-reunion}.js`, `datos/reuniones.js`, `public/movil/reuniones.js`,
+    `estilo.css`, `server/reuniones/*.php`, `schema.sql`, `semillas/roles-permisos.sql`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - El ordenador y el móvil usan la misma pantalla. En el móvil el índice empieza plegado.
+  - Al llegar un cambio solo se repintan los puntos que han cambiado, y la ficha en la que se escribe no se mueve de sitio en el
+    documento: así no se pierde el foco. En directo se siguen los textos de todos los puntos a la vez.
+  - Borrar tiene su propio permiso, `reuniones.borrar`, que de fábrica solo tiene el administrador. Queda en el registro de accesos.
+  - Se borran los puntos que acabaron en esa reunión y las tareas creadas en ella. Si un punto pasó antes por otra, se queda allí.
+  - Solo se borran las terminadas; una sin empezar se anula, y sus puntos vuelven a la espera.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-02, RNF-03, RNF-06.
+- Cómo probarlo (pasos): MAN-199 y MAN-200.
+- Impacto en la memoria (apartados que habría que revisar): interfaz de reuniones (capturas) y permisos.
+- Pendiente o problemas: las copias de seguridad hechas antes de borrar una reunión la siguen teniendo.
+
 ## 2026-12-27 · E-67 · Reuniones: revisar, PDF y archivos de Puntos y Actas
 - Rama / commit: `feat/E-67-reuniones-actas`, sin fusionar.
 - Qué se ha hecho: al terminar una reunión, quien revisa las actas la corrige y la archiva. Entonces se crean dos PDF, el completo y el

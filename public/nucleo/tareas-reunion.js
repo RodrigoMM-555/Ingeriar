@@ -42,13 +42,10 @@ class IngeriarTareasReunion {
 
     // ---------- Por revisar ----------
 
-    // El primer apartado de la reunión. Sale también vacío, para que lo de debajo no cambie de sitio.
+    // Lo primero de la reunión, si hay alguna.
     crearPorRevisar() {
         const {tareas} = this.datos;
         const partes = [this.piezas.crear("h3", "titulo-lista-puntos", idioma.texto("reuniones.tareas_por_revisar"))];
-        if (!tareas.length) {
-            return [...partes, this.piezas.crear("p", "sin-puntos", idioma.texto("reuniones.sin_tareas"))];
-        }
         // Las que ya venían hechas, aparte y al final: solo están para comentarlas.
         const hecha = (tarea) => Boolean(tarea.hecha_por) && (!tarea.revision || tarea.revision.resultado === "hecha");
         const grupo = (lista, titulo) => {
@@ -162,7 +159,9 @@ class IngeriarTareasReunion {
         }
         const {piezas} = this;
         const bloque = piezas.crear("div", "respuestas-punto");
-        bloque.appendChild(piezas.crear("h4", "nombre-apartado", idioma.texto("reuniones.tareas")));
+        if (punto.tareas.length) {
+            bloque.appendChild(piezas.crear("h5", "nombre-apartado", idioma.texto("reuniones.tareas")));
+        }
         punto.tareas.forEach((tarea) => {
             const fila = this.crearFila(tarea, [this.para(tarea), tarea.estado === "pendiente" ? this.limite(tarea)
                 : tarea.hecha_por && idioma.texto("reuniones.hecha_por", {nombre: tarea.hecha_por})]);

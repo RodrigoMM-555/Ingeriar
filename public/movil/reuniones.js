@@ -1,6 +1,5 @@
-// E-63: Reuniones en la interfaz móvil: la lista de puntos y, al tocar uno, su pantalla. Usa las
-// piezas y los formularios del escritorio (nucleo/reuniones.js) en una instancia propia que, al
-// guardar, pone al día la pantalla móvil.
+// E-63: Reuniones en la interfaz móvil. Usa las piezas y los formularios del escritorio
+// (nucleo/reuniones.js) en una instancia propia que, al guardar, pone al día la pantalla móvil.
 class IngeriarMovilReuniones {
     constructor({movil, utilidades, datos}) {
         this.movil = movil;
@@ -9,8 +8,6 @@ class IngeriarMovilReuniones {
         this.refrescar = null;
         this.piezas = new IngeriarReuniones({utilidades, datos, alCambiar: () => this.alCambiar()});
         this.piezas.abrirReunion = (id) => this.abrir(id);
-        // Tras borrar el punto que se está viendo, a la lista (que se vuelve a cargar).
-        this.piezas.alBorrarPunto = () => window.history.back();
     }
 
     alCambiar() {
@@ -29,34 +26,12 @@ class IngeriarMovilReuniones {
     }
 
     pintarReunion(zona) {
-        this.conDatos(zona, () => this.piezas.pintarPasando(zona, () => {
-            const lista = this.movil.crear("div", "columnas-reunion lista-reunion-movil");
-            lista.append(...this.piezas.crearListas((id) => this.abrirPunto(id)));
-            zona.replaceChildren(this.piezas.crearCabecera(), lista);
-        }));
+        this.conDatos(zona, () => this.piezas.pintarReunion(zona));
     }
 
     // E-67: «puntos» o «actas».
     pintarArchivo(zona, pantalla) {
         this.piezas.actas.pintar(zona, pantalla).catch((error) => this.movil.mensaje(zona, error.message, "aviso-error"));
-    }
-
-    abrirPunto(id) {
-        this.movil.abrir({
-            titulo: idioma.texto("reuniones.punto"),
-            pintar: (zona) => this.conDatos(zona, () => {
-                const punto = this.datos.punto(id);
-                const ficha = zona.querySelector(":scope > .ficha-punto");
-                if (punto && ficha) {
-                    this.piezas.actualizarDetalle(ficha, punto);
-                } else if (punto) {
-                    zona.replaceChildren(this.piezas.crearDetalle(punto));
-                } else {
-                    zona.replaceChildren();
-                    this.movil.mensaje(zona, idioma.texto("errores.reuniones.punto_no_existe"));
-                }
-            })
-        });
     }
 
     // pintar: dibuja la pantalla o, si ya lo está, la pone al día. Se repite con cada cambio.

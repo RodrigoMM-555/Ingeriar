@@ -2702,6 +2702,46 @@ try {
                 && $puntos === [1, 2, 1, null, 1, null, null, 2] && $deActas === [true, false, true]
                 && $comite->get($rutaReuniones . 'puntos_reunion&id=999999')['codigo'] === 404 ?: json_encode([$suyos, $puntos, $deActas]);
         });
+        prueba('BRR-01', 'Borrar una reunión pasada: solo el administrador y ya terminada; se van sus puntos, tareas, actas y PDF', function () use ($reu, $db, $pdf, $versiones, $admin, $scouter, $actas, $larga, $aPunto, $enDias) {
+            $archivos = array_merge(...$db->query("SELECT archivo_monitores, archivo_comite FROM reuniones_actas WHERE id_reunion = {$larga}")->fetchAll(PDO::FETCH_NUM));
+            $hay = fn() => count(array_filter($archivos, fn($archivo) => rutaEnAlmacen('reuniones', $archivo) !== null));
+            $acta = $versiones($admin)[0]['id'];
+            $futura = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(40), 'lugar' => ''])['json']['id'];
+            $antes = $hay();
+            $codigos = [$reu($scouter, 'borrar_reunion', ['id' => $larga])['codigo'], $reu($actas, 'borrar_reunion', ['id' => $larga])['codigo'],
+                $reu($admin, 'borrar_reunion', ['id' => $futura])['codigo'], $reu($admin, 'borrar_reunion', ['id' => $larga])['codigo'],
+                $reu($admin, 'borrar_reunion', ['id' => $larga])['codigo'], $pdf($admin, $acta)['codigo']];
+            $quedan = array_map(fn($sql) => (int) $db->query($sql)->fetchColumn(), ["SELECT COUNT(*) FROM reuniones_puntos WHERE id = {$aPunto}",
+                "SELECT COUNT(*) FROM reuniones_tareas WHERE id_punto = {$aPunto}", "SELECT COUNT(*) FROM reuniones_actas WHERE id_reunion = {$larga}",
+                "SELECT COUNT(*) FROM reuniones WHERE id = {$futura}", "SELECT COUNT(*) FROM registro_accesos WHERE accion = 'borrar' AND recurso = 'reunion' AND usuario_email = 'admin" . DOMINIO_PRUEBAS . "'"]);
+            $reu($scouter, 'anular_reunion', ['id' => $futura]);
+            return $antes === 4 && $hay() === 0 && $codigos === [403, 403, 409, 200, 404, 404] && $quedan === [0, 0, 0, 1, 1]
+                ?: json_encode([$antes, $hay(), $codigos, $quedan]);
+        });
+        prueba('BRR-02', 'Un punto que ha pasado por dos reuniones se queda en la otra, con su acta, y no vuelve a la espera', function () use ($reu, $ver, $db, $admin, $scouter, $marca, $enDias) {
+            $crear = fn(int $dias) => (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias($dias), 'lugar' => ''])['json']['id'];
+            $primera = $crear(1);
+            $db->exec("DELETE FROM reuniones_pasos WHERE id_reunion = {$primera}");
+            $punto = (int) $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'viajero', 'reunion' => $primera])['json']['id'];
+            $segunda = $crear(3);
+            $reu($scouter, 'iniciar_reunion', ['id' => $primera]);
+            $reu($scouter, 'guardar_texto_punto', ['id' => $punto, 'reunion' => $primera, 'campo' => 'acta', 'texto' => 'En la primera', 'revision' => 0]);
+            $reu($scouter, 'guardar_tarea', ['punto' => $punto, 'reunion' => $primera, 'texto' => 'De la primera', 'cargos' => ['scouter']]);
+            $reu($scouter, 'terminar_reunion', ['id' => $primera, 'mover' => true]);
+            $reu($scouter, 'iniciar_reunion', ['id' => $segunda]);
+            $reu($scouter, 'guardar_tarea', ['punto' => $punto, 'reunion' => $segunda, 'texto' => 'De la segunda', 'cargos' => ['scouter']]);
+            $enCurso = $reu($admin, 'borrar_reunion', ['id' => $segunda])['codigo'];
+            $reu($scouter, 'terminar_reunion', ['id' => $segunda, 'mover' => false]);
+            $codigo = $reu($admin, 'borrar_reunion', ['id' => $segunda])['codigo'];
+            $pantalla = $ver($scouter, $primera);
+            $suyo = array_column($pantalla['puntos'], null, 'id')[$punto] ?? null;
+            $tareas = array_column($suyo['tareas'] ?? [], 'texto');
+            $espera = in_array($punto, array_column($pantalla['espera'], 'id'), true);
+            $despues = $reu($admin, 'borrar_reunion', ['id' => $primera])['codigo'];
+            $queda = (int) $db->query("SELECT COUNT(*) FROM reuniones_puntos WHERE id = {$punto}")->fetchColumn();
+            return $enCurso === 409 && $codigo === 200 && ($suyo['acta'] ?? '') === 'En la primera' && $tareas === ['De la primera'] && !$espera
+                && $despues === 200 && $queda === 0 ?: json_encode([$enCurso, $codigo, $suyo, $espera, $despues, $queda], JSON_UNESCAPED_UNICODE);
+        });
         prueba('REP-10', 'Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos', function () use ($admin) {
             $codigos = array_map(fn($tabla) => $admin->get('/api/superapi.php?ruta=tabla&tabla=' . $tabla)['codigo'],
                 ['reuniones', 'reuniones_apartados', 'reuniones_puntos', 'reuniones_pasos', 'reuniones_respuestas', 'reuniones_asistencia', 'reuniones_respuestas_inicio',
@@ -2738,7 +2778,7 @@ try {
         $de = fn($cliente) => array_values(array_filter($permisosDe($cliente), fn($permiso) => str_starts_with($permiso, 'reuniones.')));
         $reparto = [$de($admin), $de($scouter), $de($comite), $de($actas), $de($tutor)];
         return $reparto === [
-            ['reuniones.gestionar', 'reuniones.participar', 'reuniones.revisar_actas', 'reuniones.ver_pedagogicos'],
+            ['reuniones.borrar', 'reuniones.gestionar', 'reuniones.participar', 'reuniones.revisar_actas', 'reuniones.ver_pedagogicos'],
             ['reuniones.gestionar', 'reuniones.participar', 'reuniones.ver_pedagogicos'],
             ['reuniones.participar'],
             ['reuniones.participar', 'reuniones.revisar_actas'],
@@ -2752,9 +2792,11 @@ try {
         $db->exec("DELETE FROM roles_permisos WHERE codigo_permiso LIKE 'reuniones.%'");
         $db->exec("DELETE FROM permisos WHERE codigo LIKE 'reuniones.%'");
         $ruta = $raiz . '/server/data/migraciones/2026-12-permisos-reuniones.sql';
-        ejecutarMigracionSql($db, $ruta);
-        ejecutarMigracionSql($db, $ruta);
-        return count($antes) === 9 && $leer() === $antes ?: json_encode([$antes, $leer()]);
+        $borrar = $raiz . '/server/data/migraciones/2026-12-permiso-borrar-reuniones.sql';
+        foreach ([$ruta, $ruta, $borrar, $borrar] as $migracion) {
+            ejecutarMigracionSql($db, $migracion);
+        }
+        return count($antes) === 10 && $leer() === $antes ?: json_encode([$antes, $leer()]);
     });
 
     echo "\nFacturas en tablero (E-05)\n";
