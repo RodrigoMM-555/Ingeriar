@@ -633,17 +633,9 @@
         "ausencia_de": "l'autorització d'absència de {nombre}",
         "ver_documento": "Veure {documento}",
         "descargar_documento": "Descarregar {documento}",
-        "descargar_todas_zip": "Descarregar totes les circulars (ZIP)",
-        "descargar_seccion_zip": "Descarregar les circulars de {seccion} (ZIP)",
         "sin_circular": "Este esdeveniment no porta circular",
-        "nadie_entrego": "Encara no ha entregat ningú la circular",
         "preparando_zip": "Preparant el ZIP…",
-        "error_zip": "No s'ha pogut descarregar el ZIP",
-        "zip_circulares": {
-            "uno": "{n} circular en el ZIP",
-            "otros": "{n} circulars en el ZIP"
-        },
-        "zip_faltan": "; en falten {n} per entregar."
+        "error_zip": "No s'ha pogut descarregar el ZIP"
     },
     "documentos": {
         "resumen_entregadas": "{entregados} de {obligatorios} obligatòries entregades",
@@ -1437,15 +1429,12 @@
             "ausencia_si_asiste": "L'autorització d'absència només s'entrega si l'educand assistix",
             "solo_tutores": "Només els tutors poden pujar entregues",
             "sin_circular_evento": "Este esdeveniment no requerix circular",
-            "descargar_circulares": "No tens permisos per a descarregar les circulars",
+            "descargar_documentacion": "No tens permisos per a descarregar la documentació",
+            "zip_sin_documentos": "Tria almenys un document",
+            "zip_contrasena": "La contrasenya del ZIP ha de tindre 8 caràcters o més",
+            "zip_sin_cifrado": "El servidor no pot xifrar el ZIP. Descarrega'l sense contrasenya o avisa l'administrador",
             "sin_zip": "El servidor no té l'extensió zip de PHP (php-zip). Demana a l'administrador que la instal·le.",
-            "evento_sin_circular": "L'esdeveniment no existix o no porta circular",
-            "zip_vacio": "No hi ha circulars entregades",
-            "zip_vacio_seccion": "No hi ha circulars entregades en esta secció",
-            "zip_faltan": {
-                "uno": "{mensaje} (en falta {n})",
-                "otros": "{mensaje} (en falten {n})"
-            },
+            "zip_vacio": "Encara no ha entregat ningú cap d'eixos documents",
             "zip_no_preparado": "No s'ha pogut preparar el ZIP",
             "evento_sin_circular_corto": "Este esdeveniment no té circular",
             "sin_circular_grupo": "El grup encara no ha pujat la circular de participació (Configuració → Documents base)",
@@ -1557,6 +1546,34 @@
             "sin_contrasena": "Posa una contrasenya abans d'obrir l'àlbum",
             "base_datos": "No s'ha pogut consultar l'àlbum"
         }
+    },
+    "zip_documentacion": {
+        "boton": "Descarregar documentació (ZIP)",
+        "titulo": "Descarregar documentació",
+        "incluir": "Què incloure",
+        "circular": "Circular de participació",
+        "inscripcion": "Fitxa d'inscripció",
+        "sanitaria": "Fitxa sanitària",
+        "de_quien": "De qui",
+        "todas_secciones": "Totes les seccions",
+        "todos": "Incloure també qui no assistix o no ha respost",
+        "contrasena": "Contrasenya del ZIP (opcional)",
+        "contrasena_ayuda": "Mínim 8 caràcters. Apunta-la: no es guarda enlloc. En Windows cal 7-Zip per a obrir-lo.",
+        "cuidado": "Porta dades personals i de salut de menors. Esborra'l de l'ordinador i del pen quan tornes.",
+        "descargar": "Descarregar",
+        "hecho": {
+            "uno": "ZIP de {n} educand.",
+            "otros": "ZIP de {n} educands."
+        },
+        "hecho_faltan": {
+            "uno": "A {n} li falta alguna cosa: mira la llista del ZIP.",
+            "otros": "A {n} els falta alguna cosa: mira la llista del ZIP."
+        },
+        "no_falta": "No falta res.",
+        "archivo_faltan": "Falta per entregar",
+        "titulo_faltan": "FALTA PER ENTREGAR",
+        "sin_responder": "SENSE RESPONDRE A L'ACTIVITAT",
+        "por_corregir": "{documento} (cal corregir-la)"
     },
     "borrar_educando": {
         "titulo": "Esborrar definitivament",

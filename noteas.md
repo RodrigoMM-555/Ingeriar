@@ -563,9 +563,8 @@ y cada descarga va a `registro_accesos`), GET `tipo=plantilla_ausencia&evento=&e
 autorización de ausencia rellena, con las mismas reglas), GET `tipo=entrega&evento=&educando=`
 (ver la entregada) y `tipo=preview` (miniatura; PDF con `pdftoppm`); POST `tipo=entrega`
 con `archivo` (tutor del educando, evento con circular y en plazo; E-87: o `asistencia.corregir`, sin plazo; deja la circular
-«por revisar» y borra la anterior). GET `tipo=zip&evento=&seccion=` (E-22): las circulares
-entregadas de esa sección en un ZIP (sin `seccion`, todas, en una carpeta por sección), con las cabeceras `X-Circulares-Entregadas` y
-`X-Circulares-Faltan` (`documentos.ver_todos`; sin `php-zip`, 501).
+«por revisar» y borra la anterior). POST `tipo=zip&evento=` (E-88; `seccion`, `documentos`, `todos` y
+`contrasena`): la documentación de los educandos en un ZIP, con las cabeceras `X-Documentos-Educandos` y `X-Documentos-Faltan` (`documentos.ver_todos`; sin `php-zip`, 501).
 
 **`documentos.php?accion=`** (documentación de inscripción): `plantillas` (catálogo;
 `&todos=1` para configuración), `plantilla&codigo=` (descargar en blanco), `educando&id=`
@@ -681,6 +680,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `iconos.js` · `IngeriarIconos` | Iconos SVG propios (E-50): `iconos.crear(nombre)`, `iconos.ponerEn(boton, nombre)` e `iconos.insigniaMenu(clave)` para el menú lateral. Trazo de 2 px con el color del texto y `aria-hidden`: lo que hace el botón lo dice su `aria-label`. |
 | `tabla.js` · `IngeriarTabla` | Tablas genéricas: buscador por columna, orden, colores por sección, bajas en cursiva, acciones (ver documentación, editar, borrar) según permisos. |
 | `formulario.js` · `IngeriarFormulario` | Formularios automáticos a partir de las columnas: fecha, número, ENUM, sí/no, relaciones con nombres legibles, secciones convocadas, educandos vinculados y cargos. |
+| `descarga-documentacion.js` · `IngeriarDescargaDocumentacion` (E-88) | Ventana para elegir qué lleva el ZIP de un evento. |
 | `corregir-asistencia.js` · `IngeriarCorreccionAsistencia` (E-87) | Ventana para corregir una respuesta y adjuntar la circular en nombre de la familia. |
 | `asistencia-evento.js` · `IngeriarAsistenciaEvento` | Vista de asistencia de un evento (E-22): plazo, gráfica del dashboard, tabla filtrable por sección y exportación. |
 | `calendario.js` · `IngeriarCalendario` | Calendario mensual, eventos por día con color por tipo, alta y edición, y la ventana de asistencias (tutor: responder y subir circular; monitor: ver por sección). |
@@ -1210,6 +1210,10 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-27 (E-88: documentación de un evento en un ZIP)
+- El ZIP de la asistencia lleva circular, ficha de inscripción y sanitaria, y la lista de lo que falta; contraseña opcional
+  (`ZipDocumentacion`, `nucleo/descarga-documentacion.js`).
 
 ### 2026-12-27 (E-87: monitores y bloque «Aplicación»)
 - Los monitores corrigen la asistencia (`asistencia_corregir`, permiso `asistencia.corregir`) y ven a tutores y comité en «Usuarios».

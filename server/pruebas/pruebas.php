@@ -4129,56 +4129,94 @@ try {
         return esperar($respuesta, 200) === true && ($fila['circular'] ?? null) === 'revisado'
             && array_key_exists('observaciones_circular', $fila) && $fila['observaciones_circular'] === null ?: json_encode([$respuesta['codigo'], $fila]);
     });
-    $zipSeccion = fn(ClienteHttp $cliente, string $seccion = 'tropa') =>
-        $cliente->get("/api/archivo.php?tipo=zip&evento={$eventoRevision}&seccion={$seccion}");
-    prueba('ZIP-01', 'Un tutor no puede descargar las circulares de una sección → 403', fn() => esperar($zipSeccion($tutor), 403));
-    prueba('ZIP-02', 'Una sección sin circulares entregadas → 404 (sin php-zip → 501)', fn() => esperar(
-        $zipSeccion($scouter, 'colonia'), class_exists('ZipArchive') ? 404 : 501));
-    prueba('ZIP-03', 'El ZIP de la sección lleva la circular con el nombre del educando y queda registrado (sin php-zip → 501)', function () use ($zipSeccion, $scouter, $db, $eventoRevision) {
-        $respuesta = $zipSeccion($scouter);
-        if (!class_exists('ZipArchive')) {
-            return $respuesta['codigo'] === 501 ?: 'sin php-zip se esperaba 501 y llega ' . $respuesta['codigo'];
-        }
+    // E-88: documentación del evento en un ZIP (sustituye al de solo las circulares).
+    $pedirZip = fn(ClienteHttp $cliente, array $datos = []) => $cliente->post("/api/archivo.php?tipo=zip&evento={$eventoRevision}",
+        $datos + ['seccion' => 'tropa', 'documentos' => 'circular']);
+    // [nombre => contenido]; con cifrado, el contenido es false si la contraseña no vale.
+    $leerZip = function (array $respuesta, string $contrasena = ''): array {
         $temporal = tempnam(sys_get_temp_dir(), 'ingeriar-zip-prueba-');
         file_put_contents($temporal, $respuesta['texto']);
         $zip = new ZipArchive();
-        $nombres = [];
+        $archivos = [];
         if ($zip->open($temporal) === true) {
+            if ($contrasena !== '') {
+                $zip->setPassword($contrasena);
+            }
             for ($i = 0; $i < $zip->numFiles; $i++) {
-                $nombres[] = $zip->getNameIndex($i);
+                $archivos[$zip->getNameIndex($i)] = @$zip->getFromIndex($i);
             }
             $zip->close();
         }
         unlink($temporal);
-        $registro = (int) $db->query("SELECT COUNT(*) FROM registro_accesos WHERE recurso = 'circulares'
-            AND detalle LIKE 'evento {$eventoRevision},%'")->fetchColumn();
-        return esperar($respuesta, 200) === true && in_array('Prueba, Educando.png', $nombres, true)
-            && ($respuesta['cabeceras']['x-circulares-entregadas'] ?? '') !== '' && $registro === 1
-            ?: json_encode([$respuesta['codigo'], $nombres, $respuesta['cabeceras'], $registro]);
-    });
-
-    prueba('ZIP-04', 'Sin sección, el ZIP lleva todas las circulares del evento en una carpeta por sección (sin php-zip → 501)', function () use ($scouter, $db, $eventoRevision) {
-        $respuesta = $scouter->get("/api/archivo.php?tipo=zip&evento={$eventoRevision}");
-        if (!class_exists('ZipArchive')) {
-            return $respuesta['codigo'] === 501 ?: 'sin php-zip se esperaba 501 y llega ' . $respuesta['codigo'];
+        return $archivos;
+    };
+    if (!class_exists('ZipArchive')) {
+        prueba('ZIP-01', 'Sin php-zip → 501', fn() => esperar($pedirZip($scouter), 501));
+    } else {
+        $sinRespuestaId = crearEducando($db, '99999991Z', null, null);
+        $db->exec("UPDATE educandos SET nombre = 'Sinrespuesta' WHERE id = {$sinRespuestaId}");
+        $fichaZip = CARPETA_PRUEBAS . '/sanitaria-zip.pdf';
+        @mkdir(__DIR__ . '/../../storage/documentos/' . CARPETA_PRUEBAS, 0770, true);
+        file_put_contents(__DIR__ . '/../../storage/documentos/' . $fichaZip, "%PDF-1.4\n% sanitaria\n");
+        $ponerFicha = $db->prepare("INSERT INTO documentos_educando (id_educando, codigo_documento, archivo, estado) VALUES (?, 'ficha_sanitaria_menor', ?, 'corregir')
+            ON DUPLICATE KEY UPDATE archivo = VALUES(archivo)");
+        $fichasAntes = $db->query("SELECT * FROM documentos_educando WHERE id_educando = {$educandoId} AND codigo_documento IN ('ficha_sanitaria_menor', 'ficha_inscripcion')")->fetchAll();
+        $db->exec("DELETE FROM documentos_educando WHERE id_educando = {$educandoId} AND codigo_documento IN ('ficha_sanitaria_menor', 'ficha_inscripcion')");
+        $ponerFicha->execute([$educandoId, $fichaZip]);
+        prueba('ZIP-01', 'Un tutor no descarga la documentación (403), sin sesión 401; sin documentos o con contraseña corta 400; por GET ya no existe (400)', function () use ($pedirZip, $tutor, $anonimo, $scouter, $eventoRevision) {
+            $codigos = [$pedirZip($tutor)['codigo'], $pedirZip($anonimo)['codigo'], $pedirZip($scouter, ['documentos' => 'otro'])['codigo'],
+                $pedirZip($scouter, ['contrasena' => 'corta'])['codigo'], $scouter->get("/api/archivo.php?tipo=zip&evento={$eventoRevision}")['codigo']];
+            return $codigos === [403, 401, 400, 400, 400] ?: json_encode($codigos);
+        });
+        prueba('ZIP-02', 'Una sección sin nada entregado → 404', fn() => esperar($pedirZip($scouter, ['seccion' => 'colonia']), 404));
+        prueba('ZIP-03', 'Solo las circulares: un archivo por educando con su nombre, y queda registrado', function () use ($pedirZip, $leerZip, $scouter, $db, $eventoRevision) {
+            $respuesta = $pedirZip($scouter);
+            $nombres = array_keys($leerZip($respuesta));
+            $registro = (string) $db->query("SELECT detalle FROM registro_accesos WHERE recurso = 'documentacion' ORDER BY id DESC LIMIT 1")->fetchColumn();
+            return esperar($respuesta, 200) === true && in_array('Prueba, Educando.png', $nombres, true)
+                && str_starts_with($registro, "evento {$eventoRevision}, sección tropa: circular;") && str_ends_with($registro, 'sin contraseña')
+                ?: json_encode([$respuesta['codigo'], $nombres, $registro]);
+        });
+        prueba('ZIP-04', 'Con los tres documentos: una carpeta por educando (dentro de su sección) y la lista de lo que falta; solo quien asiste', function () use ($pedirZip, $leerZip, $scouter, $db) {
+            $respuesta = $pedirZip($scouter, ['seccion' => '', 'documentos' => 'circular,inscripcion,sanitaria']);
+            $archivos = $leerZip($respuesta);
+            $carpeta = $db->query("SELECT nombre FROM secciones WHERE codigo = 'tropa'")->fetchColumn() . '/Prueba, Educando';
+            $lista = (string) ($archivos['Falta por entregar.txt'] ?? '');
+            return esperar($respuesta, 200) === true && isset($archivos[$carpeta . '/Circular de participación.png'], $archivos[$carpeta . '/Ficha sanitaria.pdf'])
+                && str_contains($lista, $carpeta . ': Ficha de inscripción, Ficha sanitaria (hay que corregirla)')
+                && !str_contains(implode('|', array_keys($archivos)), 'Sinrespuesta') && str_contains($lista, 'Prueba, Sinrespuesta')
+                && !str_contains($respuesta['cabeceras']['content-disposition'] ?? '', '-tropa.zip')
+                ?: json_encode([$respuesta['codigo'], array_keys($archivos), $lista], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('ZIP-05', 'Con «todos» van también las fichas de quien no ha respondido, sin pedirle la circular', function () use ($pedirZip, $leerZip, $scouter, $ponerFicha, $sinRespuestaId, $fichaZip) {
+            $ponerFicha->execute([$sinRespuestaId, $fichaZip]);
+            $datos = ['documentos' => 'circular,sanitaria'];
+            $sin = $leerZip($pedirZip($scouter, $datos));
+            $con = $leerZip($pedirZip($scouter, $datos + ['todos' => '1']));
+            return !isset($sin['Prueba, Sinrespuesta/Ficha sanitaria.pdf']) && isset($con['Prueba, Sinrespuesta/Ficha sanitaria.pdf'])
+                && str_contains((string) $con['Falta por entregar.txt'], 'Prueba, Sinrespuesta: Ficha sanitaria (hay que corregirla)')
+                ?: json_encode([array_keys($sin), array_keys($con), $con['Falta por entregar.txt'] ?? null], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('ZIP-06', 'Con contraseña, todo el contenido va cifrado: sin ella o con otra no se lee', function () use ($pedirZip, $leerZip, $scouter, $db) {
+            $respuesta = $pedirZip($scouter, ['documentos' => 'circular,sanitaria', 'contrasena' => 'clave-de-prueba']);
+            $sin = array_filter($leerZip($respuesta), 'is_string');
+            $mal = array_filter($leerZip($respuesta, 'otra-clave-distinta'), 'is_string');
+            $bien = $leerZip($respuesta, 'clave-de-prueba');
+            $registro = (string) $db->query("SELECT detalle FROM registro_accesos WHERE recurso = 'documentacion' ORDER BY id DESC LIMIT 1")->fetchColumn();
+            return $sin === [] && $mal === [] && str_starts_with((string) ($bien['Prueba, Educando/Ficha sanitaria.pdf'] ?? ''), '%PDF')
+                && !str_contains($respuesta['texto'], '% sanitaria') && !str_contains($registro, 'clave') && str_ends_with($registro, 'con contraseña')
+                ?: json_encode([$respuesta['codigo'], array_keys($sin), array_keys($mal), array_keys($bien), $registro], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('ZIP-07', 'No quedan copias temporales en el servidor', fn() => glob(sys_get_temp_dir() . '/ingeriar-zip-[!p]*') === [] ?: 'quedan archivos');
+        // Se deja como estaba.
+        $db->exec("DELETE FROM documentos_educando WHERE archivo = " . $db->quote($fichaZip));
+        $db->exec("DELETE FROM educandos WHERE id = {$sinRespuestaId}");
+        unlink(__DIR__ . '/../../storage/documentos/' . $fichaZip);
+        foreach ($fichasAntes as $ficha) {
+            $db->prepare('INSERT INTO documentos_educando (' . implode(', ', array_keys($ficha)) . ') VALUES (' . implode(', ', array_fill(0, count($ficha), '?')) . ')')
+                ->execute(array_values($ficha));
         }
-        $temporal = tempnam(sys_get_temp_dir(), 'ingeriar-zip-prueba-');
-        file_put_contents($temporal, $respuesta['texto']);
-        $zip = new ZipArchive();
-        $nombres = [];
-        if ($zip->open($temporal) === true) {
-            for ($i = 0; $i < $zip->numFiles; $i++) {
-                $nombres[] = $zip->getNameIndex($i);
-            }
-            $zip->close();
-        }
-        unlink($temporal);
-        $carpeta = (string) $db->query("SELECT nombre FROM secciones WHERE codigo = 'tropa'")->fetchColumn();
-        $disposicion = $respuesta['cabeceras']['content-disposition'] ?? '';
-        return esperar($respuesta, 200) === true && in_array($carpeta . '/Prueba, Educando.png', $nombres, true)
-            && !str_contains($disposicion, '-tropa.zip')
-            ?: json_encode([$respuesta['codigo'], $carpeta, $nombres, $disposicion]);
-    });
+    }
 
     echo "\nPermisos de los educandos (E-20)\n";
     // Educando propio para estas pruebas, con el tutor de prueba. Se entregan documentos reales

@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-88 · Documentación de un evento en un ZIP
+- Rama / commit: `feat/E-88-zip-documentacion` (sin fusionar).
+- Qué se ha hecho: el ZIP de circulares de un evento lleva también las fichas de inscripción y sanitarias, y la lista de lo que falta.
+- Archivos creados o modificados: `server/dominio/ZipDocumentacion.php` y `nucleo/descarga-documentacion.js` (nuevos),
+  `server/api/archivo.php`, `asistencia-evento.js`, `datos/asistencia.js`, `codigo.js`, `index.html`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - `tipo=zip` pasa de GET a POST: la contraseña no queda en la dirección ni en los registros de Apache. No se guarda.
+  - AES-256 con `ZipArchive`. Si no se puede cifrar, no se entrega el ZIP. Los nombres de los archivos no van cifrados: es una
+    limitación del formato.
+  - El temporal se borra aunque se corte la descarga.
+- Requisitos que cubre (RF/RNF): RF-04, RNF-03.
+- Cómo probarlo (pasos): ZIP-01 a ZIP-07; MAN-232.
+- Impacto en la memoria (apartados que habría que revisar): RF-04 y la vista de asistencia.
+- Pendiente o problemas: el Explorador de Windows no abre ZIP con AES-256; hace falta 7-Zip. En el servidor se han puesto las 11
+  plantillas en blanco de la FEV (ningún documento tenía).
+
 ## 2026-12-27 · E-87 · Más libertad para los monitores y bloque «Aplicación» en el menú
 - Rama / commit: `feat/E-87-monitores`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: los monitores corrigen la asistencia y ven a las familias; Usuarios y el registro de accesos tienen su bloque en el menú.

@@ -329,10 +329,13 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | REV-05 | A corregir: la vista y la ventana del tutor muestran las observaciones | RF-03, RF-04 | Superada | 2026-12-09 |
 | REV-06 | Al volver a subirla, vuelve a «por revisar» sin observaciones y se borra el archivo anterior | RF-04 | Superada | 2026-12-09 |
 | REV-07 | Marcada como correcta, la vista dice «revisado» | RF-04 | Superada | 2026-12-09 |
-| ZIP-01 | Un tutor no puede descargar las circulares de una sección → 403 | RNF-03 | Superada | 2026-12-09 |
-| ZIP-02 | Una sección sin circulares entregadas → 404 (sin php-zip → 501) | RF-04 | Superada | 2026-12-09 |
-| ZIP-03 | El ZIP de la sección lleva la circular con el nombre del educando y queda registrado (sin php-zip → 501) | RF-04, RNF-03 | Superada | 2026-12-09 |
-| ZIP-04 | Sin sección, el ZIP lleva todas las circulares del evento en una carpeta por sección (sin php-zip → 501) | RF-04 | Superada | 2026-12-09 |
+| ZIP-01 | Un tutor no descarga la documentación (403), sin sesión 401; sin documentos o contraseña corta 400 (E-88) | RF-04, RNF-03 | Superada | 2026-12-27 |
+| ZIP-02 | Una sección sin nada entregado → 404 | RF-04, RNF-03 | Superada | 2026-12-27 |
+| ZIP-03 | Solo las circulares: un archivo por educando, y queda registrado | RF-04, RNF-03 | Superada | 2026-12-27 |
+| ZIP-04 | Tres documentos: una carpeta por educando y la lista de lo que falta; solo quien asiste | RF-04, RNF-03 | Superada | 2026-12-27 |
+| ZIP-05 | Con «todos», también las fichas de quien no ha respondido | RF-04, RNF-03 | Superada | 2026-12-27 |
+| ZIP-06 | Con contraseña, todo el contenido va cifrado | RF-04, RNF-03 | Superada | 2026-12-27 |
+| ZIP-07 | No quedan copias temporales en el servidor | RF-04, RNF-03 | Superada | 2026-12-27 |
 | PED-01 | Sin documentos revisados, los cuatro permisos salen «sin datos» | RF-02 | Superada | 2026-12-10 |
 | PED-02 | La ficha dice qué permisos recoge, con su valor actual | RF-02, RF-04 | Superada | 2026-12-10 |
 | PED-03 | Marcar la ficha como correcta sin indicar todos los permisos → 400 | RF-02 | Superada | 2026-12-10 |
@@ -1026,4 +1029,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-229 | Administrador | Dar de baja a un educando ficticio, editarlo y pulsar «Borrar definitivamente»; escribir mal el nombre y después bien | El botón solo se activa con el nombre correcto; desaparece de la tabla. Un monitor no ve el botón | Pendiente |  |
 | MAN-230 | Monitor | En un móvil, Agenda → evento terminado → Asistencia → «Corregir asistencia»: marcar «Sí» y hacer una foto de la circular | Cambia la respuesta y la circular queda «Por revisar» | Pendiente |  |
 | MAN-231 | Monitor y administrador | Mirar el bloque «Aplicación» del menú y entrar en Usuarios | El monitor solo ve familias y comité, sin botones de editar; el administrador, a todos y el registro | Pendiente |  |
+| MAN-232 | Monitor | En la asistencia de un evento con entregas, descargar la documentación con contraseña y abrirla en Windows con 7-Zip | Pide la contraseña; hay una carpeta por educando y «Falta por entregar.txt» | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

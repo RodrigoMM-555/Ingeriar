@@ -633,17 +633,9 @@
         "ausencia_de": "la autorización de ausencia de {nombre}",
         "ver_documento": "Ver {documento}",
         "descargar_documento": "Descargar {documento}",
-        "descargar_todas_zip": "Descargar todas las circulares (ZIP)",
-        "descargar_seccion_zip": "Descargar circulares de {seccion} (ZIP)",
         "sin_circular": "Este evento no lleva circular",
-        "nadie_entrego": "Nadie ha entregado todavía la circular",
         "preparando_zip": "Preparando el ZIP…",
-        "error_zip": "No se pudo descargar el ZIP",
-        "zip_circulares": {
-            "uno": "{n} circular en el ZIP",
-            "otros": "{n} circulares en el ZIP"
-        },
-        "zip_faltan": "; faltan {n} por entregar."
+        "error_zip": "No se pudo descargar el ZIP"
     },
     "documentos": {
         "resumen_entregadas": "{entregados} de {obligatorios} obligatorias entregadas",
@@ -1437,15 +1429,12 @@
             "ausencia_si_asiste": "La autorización de ausencia solo se entrega si el educando asiste",
             "solo_tutores": "Solo los tutores pueden subir entregas",
             "sin_circular_evento": "Este evento no requiere circular",
-            "descargar_circulares": "No tienes permisos para descargar las circulares",
+            "descargar_documentacion": "No tienes permisos para descargar la documentación",
+            "zip_sin_documentos": "Elige al menos un documento",
+            "zip_contrasena": "La contraseña del ZIP debe tener 8 caracteres o más",
+            "zip_sin_cifrado": "El servidor no puede cifrar el ZIP. Descárgalo sin contraseña o avisa al administrador",
             "sin_zip": "El servidor no tiene la extensión zip de PHP (php-zip). Pide al administrador que la instale.",
-            "evento_sin_circular": "El evento no existe o no lleva circular",
-            "zip_vacio": "No hay circulares entregadas",
-            "zip_vacio_seccion": "No hay circulares entregadas en esta sección",
-            "zip_faltan": {
-                "uno": "{mensaje} (falta {n})",
-                "otros": "{mensaje} (faltan {n})"
-            },
+            "zip_vacio": "Nadie ha entregado todavía ninguno de esos documentos",
             "zip_no_preparado": "No se pudo preparar el ZIP",
             "evento_sin_circular_corto": "Este evento no tiene circular",
             "sin_circular_grupo": "El grupo todavía no ha subido la circular de participación (Configuración → Documentos base)",
@@ -1599,6 +1588,34 @@
             "sin_contrasena": "Pon una contraseña antes de abrir el álbum",
             "base_datos": "No se pudo consultar el álbum"
         }
+    },
+    "zip_documentacion": {
+        "boton": "Descargar documentación (ZIP)",
+        "titulo": "Descargar documentación",
+        "incluir": "Qué incluir",
+        "circular": "Circular de participación",
+        "inscripcion": "Ficha de inscripción",
+        "sanitaria": "Ficha sanitaria",
+        "de_quien": "De quién",
+        "todas_secciones": "Todas las secciones",
+        "todos": "Incluir también a quien no asiste o no ha respondido",
+        "contrasena": "Contraseña del ZIP (opcional)",
+        "contrasena_ayuda": "Mínimo 8 caracteres. Apúntala: no se guarda en ningún sitio. En Windows hace falta 7-Zip para abrirlo.",
+        "cuidado": "Lleva datos personales y de salud de menores. Bórralo del ordenador y del pen cuando vuelvas.",
+        "descargar": "Descargar",
+        "hecho": {
+            "uno": "ZIP de {n} educando.",
+            "otros": "ZIP de {n} educandos."
+        },
+        "hecho_faltan": {
+            "uno": "A {n} le falta algo: mira la lista del ZIP.",
+            "otros": "A {n} les falta algo: mira la lista del ZIP."
+        },
+        "no_falta": "No falta nada.",
+        "archivo_faltan": "Falta por entregar",
+        "titulo_faltan": "FALTA POR ENTREGAR",
+        "sin_responder": "SIN RESPONDER A LA ACTIVIDAD",
+        "por_corregir": "{documento} (hay que corregirla)"
     },
     "borrar_educando": {
         "titulo": "Borrar definitivamente",
@@ -1790,7 +1807,7 @@
             "openssl": "cifrar las copias de seguridad",
             "phar": "el zip de las copias de seguridad",
             "zlib": "comprimir las copias de seguridad",
-            "zip": "descargar las circulares de una sección en un ZIP",
+            "zip": "descargar la documentación de un evento en un ZIP",
             "pdftoppm": "la vista previa de los PDF entregados",
             "mysqldump": "hacer las copias de seguridad",
             "mysql": "restaurar una copia de seguridad"

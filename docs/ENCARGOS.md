@@ -1602,6 +1602,19 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-88 · Documentación de un evento en un ZIP
+- Requisitos: RF-04, RNF-03. Pedido por el usuario el 2026-12-27. **Sustituye** el ZIP de circulares de E-22 (parte 2).
+- Motivo: a cada acampada se lleva un pen por sección con la ficha sanitaria, la de inscripción y la circular de cada educando, y las
+  fichas había que bajarlas una a una.
+- En la asistencia de un evento, «Descargar documentación (ZIP)» pregunta qué incluir (las tres, marcadas), de qué sección y si se
+  añade también a quien no asiste o no ha respondido (por defecto, solo quien asiste). Contraseña opcional (AES-256).
+- Dentro: una carpeta por educando (y por sección, si son todas) y «Falta por entregar.txt», con lo que falta, lo que hay que corregir
+  y quién no ha respondido. Con un solo tipo de documento, los archivos van sueltos, con el nombre del educando.
+- Los datos de salud no se leen ni se muestran en la aplicación (decisión del usuario): la ficha sanitaria es un documento más.
+- Aceptación: tutor, 403; solo educandos de la sección pedida; con contraseña no se lee nada sin ella; queda en el registro.
+- Estado: hecho (rama `feat/E-88-zip-documentacion`). Sin migración.
+- Siguiente: E-89, sección Documentación (sección → educando, solo ver y descargar, y todas las fichas de un tipo).
+
 ## E-87 · Más libertad para los monitores y bloque «Aplicación» en el menú
 - Requisitos: RF-01, RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-12-27. **Cambia E-32** en dos puntos: el monitor ve a las
   familias en «Usuarios» y puede adjuntar una circular en su nombre.

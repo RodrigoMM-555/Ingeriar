@@ -7,6 +7,7 @@ require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/CircularEvento.php';
+require_once __DIR__ . '/../dominio/ZipDocumentacion.php';
 require_once __DIR__ . '/../auth/registro.php';
 
 // Archivos de los eventos (circulares y, desde E-21, autorizaciones de ausencia).
@@ -21,7 +22,7 @@ require_once __DIR__ . '/../auth/registro.php';
 //                            se descarga desde documentos.php?accion=plantilla)
 //   GET  entrega | preview   la circular entregada (o la imagen de su primera página)
 //   GET  ausencia | preview_ausencia   lo mismo con la autorización de ausencia
-//   GET  zip                 circulares entregadas de un evento (E-22)
+//   POST zip                 E-88: documentación de los educandos de un evento (sustituye al de E-22)
 
 const FORMATOS_ENTREGA = [
     'application/pdf' => 'pdf',
@@ -104,6 +105,64 @@ $usuario = exigirUsuario($db);
 $tipo = $_GET['tipo'] ?? '';
 $eventoId = (int) ($_GET['evento'] ?? 0);
 $educandoId = (int) ($_GET['educando'] ?? 0);
+
+// E-88: documentación de los educandos de un evento en un ZIP, para llevarla a la actividad:
+// circular, ficha de inscripción y ficha sanitaria. Va por POST para que la contraseña no quede en
+// la dirección ni en los registros de Apache. Campos: seccion (vacía = todas), documentos
+// (separados por comas), todos (1 = también quien no asiste) y contrasena (opcional).
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'zip') {
+    if (!tienePermiso('documentos.ver_todos')) {
+        salirCon(403, texto('errores.archivo.descargar_documentacion'));
+    }
+    if (!class_exists('ZipArchive')) {
+        salirCon(501, texto('errores.archivo.sin_zip'));
+    }
+    $eventoStmt = $db->prepare('SELECT id, nombre, circular FROM eventos WHERE id = ?');
+    $eventoStmt->execute([$eventoId]);
+    $evento = $eventoStmt->fetch();
+    if (!$evento) {
+        salirCon(404, texto('errores.comun.evento_no_encontrado'));
+    }
+    $documentos = array_values(array_intersect(
+        ZipDocumentacion::DOCUMENTOS,
+        explode(',', (string) ($_POST['documentos'] ?? ''))
+    ));
+    if (!$documentos) {
+        salirCon(400, texto('errores.archivo.zip_sin_documentos'));
+    }
+    $contrasena = (string) ($_POST['contrasena'] ?? '');
+    if ($contrasena !== '' && mb_strlen($contrasena) < 8) {
+        salirCon(400, texto('errores.archivo.zip_contrasena'));
+    }
+    if ($contrasena !== '' && !ZipArchive::isEncryptionMethodSupported(ZipArchive::EM_AES_256)) {
+        salirCon(501, texto('errores.archivo.zip_sin_cifrado'));
+    }
+    $seccion = (string) ($_POST['seccion'] ?? '');
+    $reunido = ZipDocumentacion::reunir($db, $evento, $seccion, $documentos, ($_POST['todos'] ?? '') === '1');
+    if (!$reunido['archivos']) {
+        salirCon(404, texto('errores.archivo.zip_vacio'));
+    }
+    $temporal = ZipDocumentacion::crear($reunido, $contrasena);
+    if ($temporal === null) {
+        salirCon(500, texto('errores.archivo.zip_no_preparado'));
+    }
+    // Lleva datos de salud: el temporal se borra aunque se corte la descarga.
+    register_shutdown_function(fn() => is_file($temporal) && unlink($temporal));
+    registrarAcceso($db, $usuario, 'descargar', 'documentacion', null,
+        'evento ' . $eventoId . ', ' . ($seccion !== '' ? 'sección ' . mb_substr($seccion, 0, 50) : 'todas las secciones')
+        . ': ' . implode(', ', $documentos) . '; ' . count($reunido['archivos']) . ' archivos de '
+        . $reunido['educandos'] . ' educandos, ' . ($contrasena !== '' ? 'con' : 'sin') . ' contraseña');
+    $nombreZip = 'documentacion-' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $evento['nombre']) ?: 'evento')), '-')
+        . ($seccion !== '' ? '-' . preg_replace('/[^a-z0-9_]/', '', $seccion) : '') . '.zip';
+    header('Content-Type: application/zip');
+    header('Content-Length: ' . filesize($temporal));
+    header('Content-Disposition: attachment; filename="' . $nombreZip . '"');
+    header('Cache-Control: private, no-store');
+    header('X-Documentos-Educandos: ' . $reunido['educandos']);
+    header('X-Documentos-Faltan: ' . count($reunido['faltan']));
+    readfile($temporal);
+    exit;
+}
 
 // E-21: autorización para ausentarse de la actividad. Opcional y solo si el educando
 // asiste. La entrega su tutor dentro del plazo del evento (E-18). Va junto a la circular.
@@ -234,100 +293,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($eventoId < 1) {
     http_response_code(400);
     exit(texto('errores.tutor.evento_no_valido'));
-}
-
-// E-22 (parte 2): las circulares entregadas de un evento en un ZIP, con el nombre de cada
-// educando. Con &seccion=<código>, solo las de esa sección; sin sección, las de todas las
-// secciones convocadas, en una carpeta por sección. Las cabeceras X-Circulares-* dicen
-// cuántas van y cuántas faltan (educandos que asisten sin haberla entregado).
-if ($tipo === 'zip') {
-    if (!tienePermiso('documentos.ver_todos')) {
-        http_response_code(403);
-        exit(texto('errores.archivo.descargar_circulares'));
-    }
-    if (!class_exists('ZipArchive')) {
-        http_response_code(501);
-        exit(texto('errores.archivo.sin_zip'));
-    }
-    $seccionPedida = (string) ($_GET['seccion'] ?? '');
-    $eventoStmt = $db->prepare('SELECT nombre, circular FROM eventos WHERE id = ?');
-    $eventoStmt->execute([$eventoId]);
-    $evento = $eventoStmt->fetch();
-    if (!$evento || !$evento['circular']) {
-        http_response_code(404);
-        exit(texto('errores.archivo.evento_sin_circular'));
-    }
-    // Misma sección que en la vista de asistencia (catálogo activo, edad de hoy).
-    $secciones = $db->query(
-        'SELECT codigo, nombre, edad_minima, edad_maxima FROM secciones WHERE activo = 1 ORDER BY orden, nombre'
-    )->fetchAll();
-    $nombresSeccion = array_column($secciones, 'nombre', 'codigo') + ['sin_seccion' => texto('asistencia.sin_seccion')];
-    $convocadas = Evento::convocatoriasDeTodos($db)[$eventoId] ?? [];
-    $stmt = $db->prepare(
-        "SELECT e.id, e.nombre, e.apellidos, e.naz, ea.archivo_entrega
-         FROM educandos e
-         JOIN educandos_asistencias ea ON ea.id_educando = e.id AND ea.id_evento = ? AND ea.estado = 'si'
-         WHERE e.fecha_baja IS NULL
-         ORDER BY e.apellidos, e.nombre"
-    );
-    $stmt->execute([$eventoId]);
-    $base = realpath(__DIR__ . '/../../storage/documentos');
-    $limpiar = fn(string $texto): string => trim(preg_replace('/[^\p{L}\p{N} .,_-]+/u', '', $texto));
-    $archivos = [];
-    $faltan = 0;
-    foreach ($stmt->fetchAll() as $fila) {
-        $seccion = seccionDeEducandoConCatalogo($fila['naz'], $secciones) ?: 'sin_seccion';
-        if ($seccionPedida !== '' ? $seccion !== $seccionPedida : !Evento::convocaA($convocadas, [$seccion])) {
-            continue;
-        }
-        $ruta = $fila['archivo_entrega'] && $base !== false
-            ? realpath($base . '/' . ltrim($fila['archivo_entrega'], '/'))
-            : false;
-        if ($ruta === false || !is_file($ruta) || !str_starts_with($ruta, $base . DIRECTORY_SEPARATOR)) {
-            $faltan++;
-            continue;
-        }
-        // «Apellidos, Nombre.pdf», solo con letras, números, espacios y signos sencillos; con
-        // todas las secciones, dentro de la carpeta de la suya.
-        $nombre = $limpiar($fila['apellidos'] . ', ' . $fila['nombre']);
-        $nombre = ($nombre !== '' ? $nombre : 'educando-' . $fila['id']);
-        if ($seccionPedida === '') {
-            $nombre = ($limpiar($nombresSeccion[$seccion] ?? $seccion) ?: $seccion) . '/' . $nombre;
-        }
-        $extension = pathinfo($ruta, PATHINFO_EXTENSION);
-        if (isset($archivos[$nombre . '.' . $extension])) {
-            $nombre .= ' (' . $fila['id'] . ')';
-        }
-        $archivos[$nombre . '.' . $extension] = $ruta;
-    }
-    if (!$archivos) {
-        http_response_code(404);
-        $mensaje = texto($seccionPedida !== '' ? 'errores.archivo.zip_vacio_seccion' : 'errores.archivo.zip_vacio');
-        exit($faltan ? texto('errores.archivo.zip_faltan', ['mensaje' => $mensaje, 'n' => $faltan]) : $mensaje);
-    }
-    $temporal = tempnam(sys_get_temp_dir(), 'ingeriar-zip-');
-    $zip = new ZipArchive();
-    if ($temporal === false || $zip->open($temporal, ZipArchive::OVERWRITE) !== true) {
-        http_response_code(500);
-        exit(texto('errores.archivo.zip_no_preparado'));
-    }
-    foreach ($archivos as $nombre => $ruta) {
-        $zip->addFile($ruta, $nombre);
-    }
-    $zip->close();
-    registrarAcceso($db, $usuario, 'descargar', 'circulares', null,
-        'evento ' . $eventoId . ', ' . ($seccionPedida !== '' ? 'sección ' . $seccionPedida : 'todas las secciones')
-        . ': ' . count($archivos) . ' circulares');
-    $nombreZip = 'circulares-' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $evento['nombre']) ?: 'evento')), '-')
-        . ($seccionPedida !== '' ? '-' . preg_replace('/[^a-z0-9_]/', '', $seccionPedida) : '') . '.zip';
-    header('Content-Type: application/zip');
-    header('Content-Length: ' . filesize($temporal));
-    header('Content-Disposition: attachment; filename="' . $nombreZip . '"');
-    header('X-Circulares-Entregadas: ' . count($archivos));
-    header('X-Circulares-Faltan: ' . $faltan);
-    readfile($temporal);
-    unlink($temporal);
-    exit;
 }
 
 $stmt = $db->prepare(

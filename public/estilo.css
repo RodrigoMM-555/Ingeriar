@@ -3955,15 +3955,22 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     }
 }
 
-/* E-87: corregir una asistencia, en una columna */
+/* E-87 y E-88: corregir una asistencia y descargar la documentación, en una columna */
+.modal-dialogo .formulario.descarga-documentacion,
 .modal-dialogo .formulario.corregir-asistencia{
     display:grid;
     grid-template-columns:minmax(0,1fr);
     gap:var(--espacio-3);
 }
 
+.descarga-documentacion p,
 .corregir-asistencia p{
     margin:0;
+}
+
+.descarga-documentacion .grupo-alta-ficha{
+    grid-template-columns:minmax(0,1fr);
+    gap:0;
 }
 
 .corregir-asistencia [hidden]{
