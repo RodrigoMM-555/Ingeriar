@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-28 · E-92 · Configuración al día
-- Rama / commit: `feat/E-92-configuracion-al-dia` (sin fusionar).
+- Rama / commit: `feat/E-92-configuracion-al-dia`, fusionada en `main` el 2026-12-28.
 - Qué se ha hecho: fuera los ajustes que no hacían nada y arreglados los que fallaban.
 - Archivos creados o modificados: `configuracion.js`, `utilidades.js`, `codigo.js`, `sw.js`, `index.html`, `estilo.css`,
   `data/config.php`, `api/superapi.php`, `api/archivo.php`, idiomas y pruebas.

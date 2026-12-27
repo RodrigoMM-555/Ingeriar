@@ -1610,7 +1610,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   («MiéRcoles»); y las tablas de Documentos y listas, que se cortaban por la derecha.
 - Textos: la política de privacidad dice que los monitores crean las cuentas de las familias (E-84), y el aviso de que no hay copias
   ya no habla de «cron».
-- Estado: hecho (rama `feat/E-92-configuracion-al-dia`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-28 (rama `feat/E-92-configuracion-al-dia`). Sin migración.
 
 ## E-91 · Ordenar el menú por bloques
 - Requisitos: RF-07. Pedido por el usuario el 2026-12-28.
