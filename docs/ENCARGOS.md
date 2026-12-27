@@ -1591,7 +1591,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Se quita el papel «Solo mirar»: para ver la reunión no hace falta entrar.
 - Aceptación: la reunión del calendario y la de Reuniones son la misma; ni las familias ni el calendario exportado la enseñan; el
   comité la ve y no puede crearla.
-- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-73-calendario-reuniones`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la

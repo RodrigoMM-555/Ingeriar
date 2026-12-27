@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-73 · Calendario y reuniones
-- Rama / commit: `feat/E-73-calendario-reuniones`, sin fusionar.
+- Rama / commit: `feat/E-73-calendario-reuniones`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: las reuniones se crean también desde el calendario, empiezan con el día, la hora y el lugar habituales, y se quita
   el papel «Solo mirar».
 - Archivos creados o modificados: `server/reuniones/*.php`, `server/api/superapi.php`, `server/data/config.php`,
