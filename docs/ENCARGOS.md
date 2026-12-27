@@ -1610,7 +1610,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   de la izquierda.
 - Aceptación: con 150 ms de retraso de red, volver a una pantalla o pasar de reunión tarda menos de 60 ms; lo cambiado por otra persona
   aparece solo; una respuesta que llega tarde no se pinta encima de otra pantalla.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-79-rapidez-y-menu`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-79-rapidez-y-menu`). Sin migración.
 
 ## E-78 · Votar al marcar y PDF directos
 - Requisitos: RF-04, RF-07, RNF-06. Pedido por el usuario el 2026-12-27, después de E-69. Cambia lo decidido en E-77.

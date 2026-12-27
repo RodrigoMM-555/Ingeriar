@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-79 · Pantallas al momento y menú minimizable
-- Rama / commit: `feat/E-79-rapidez-y-menu`, sin fusionar.
+- Rama / commit: `feat/E-79-rapidez-y-menu`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: las pantallas ya vistas salen sin esperar, se precargan las más usadas, no hay parpadeo y el menú se puede minimizar.
 - Archivos creados o modificados: `nucleo/utilidades.js` (`abrirPantalla`, `precargar`), `nucleo/datos/reuniones.js`, `nucleo/reuniones.js`,
   `movil/movil.js`, `movil/reuniones.js`, `codigo.js`, `estilo.css` e idiomas.
