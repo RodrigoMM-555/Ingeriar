@@ -687,6 +687,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `configuracion.js` · `IngeriarConfiguracion` | «Mis preferencias» (E-52, para todos), configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
 | `pwa.js` · `IngeriarPwa` | E-19: registra `public/sw.js`, opción «Instalar la aplicación» (o instrucciones en iOS), aviso de conexión (sin red, servidor caído, copia guardada con su hora, respuestas pendientes), borrado de los datos guardados al salir, `vibrar`, `compartir`, `urlMapa`. Se carga en todas las páginas. Ver `docs/PWA.md`. |
 | `cola-respuestas.js` · `IngeriarColaRespuestas` | E-19: respuestas de asistencia hechas sin conexión (IndexedDB), que se envían al volver. |
+| `datos/borradoresActa.js` · `IngeriarBorradoresActa` | E-71: texto del acta sin enviar (IndexedDB), por usuario. |
 | `avisos.js` · `IngeriarAvisos` | E-19: «Avisos» en el menú con su contador, pantalla con la lista, notificaciones del dispositivo y su apartado en «Mis preferencias». E-53: suscripción a los avisos push al activarlas (`suscribirPush`), baja al desactivarlas o al salir (`cerrarSesion`). |
 | `cambio-contrasena.js` · `IngeriarCambioContrasena` | E-52: los tres campos del cambio de la contraseña propia y su envío a `api/cuenta.php`; lo usan `contrasena.html` y «Mis preferencias». |
 | `exportacion.js` · `IngeriarExportacion` | Exportar lo visible a impresión, HTML, JSON o CSV. E-26: `crearControles` (selector y botón) y `exportarInforme` para las vistas que no son tablas (calendario, facturas, inventario y listas): cada una prepara un informe con `secciones` (documento) y `datos` (CSV y JSON); imprimir carga el documento en un `iframe` oculto y abre el diálogo de impresión, sin pestaña nueva. E-35: `generar(formato)` prepara la salida una sola vez y `mostrarVistaPrevia` la enseña en un `<dialog>` (documento en un `iframe`, tablas para CSV, texto para JSON); al confirmar se descarga esa misma salida o se imprime desde el mismo `iframe`. `imprimirInforme` imprime directo (listas de material). |
@@ -1198,6 +1199,12 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-27 (E-71: avisos de reuniones y uso sin conexión)
+- Avisos de reunión nueva, reunión próxima, tarea nueva, tarea que vence y acta disponible, también como notificación. No dicen de qué
+  trata la tarea ni el punto. Pruebas AVR-01 a AVR-03.
+- La próxima reunión se puede leer sin conexión, y lo que se escribe en el acta se guarda en el dispositivo (`borradoresActa.js`) hasta que
+  llega al servidor. Detalle en `docs/PWA.md`, apartado 2.2.1.
 
 ### 2026-12-27 (E-77: puntos y actas en la aplicación y en PDF)
 

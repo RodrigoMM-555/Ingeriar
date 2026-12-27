@@ -18,10 +18,14 @@ class IngeriarTextoCompartido {
     static ESPERA_CONFIRMACION = 10000;
     // Una composición del teclado (una palabra a medias en el móvil) retiene los cambios ajenos.
     static ESPERA_COMPOSICION = 2500;
+    // E-71: lo que se deja sin confirmar antes de guardarlo en el dispositivo.
+    static ESPERA_BORRADOR = 300;
 
     // enviar(texto, revision): guarda sin directo; promesa con {revision}.
     // transmitir(mensaje): manda un mensaje en directo; false si no se puede.
-    constructor({texto, revision, enviar, transmitir, alCortar}) {
+    // apuntar(borrador): guarda en el dispositivo lo que falta por enviar; con null, lo quita (E-71).
+    constructor({texto, revision, enviar, transmitir, alCortar, apuntar = () => {}}) {
+        this.apuntar = apuntar;
         this.enviar = enviar;
         this.transmitir = transmitir;
         this.alCortar = alCortar;
@@ -47,8 +51,41 @@ class IngeriarTextoCompartido {
         // Los demás en este texto: identificador → {nombre, cursor, hora}.
         this.otros = new Map();
         this.retenidos = null;
+        // De un borrador recuperado: el texto con lo que se envió sin que llegara la confirmación.
+        this.dudoso = null;
         // Lo pone el editor que lo está enseñando.
         this.alCambiar = () => {};
+    }
+
+    // ---------- En el dispositivo (E-71) ----------
+
+    // Lo que hace falta para seguir donde se estaba, o null si no falta nada por enviar.
+    borrador() {
+        if (!this.pendiente()) {
+            return null;
+        }
+        const base = this.base ?? this.guardado;
+        return {texto: this.texto, guardado: base, revision: this.revision,
+            enviado: this.enviado ? IngeriarOperacionesTexto.aplicar(base, this.enviado.op) : this.dudoso};
+    }
+
+    apuntarPronto() {
+        this.esperaBorrador ??= setTimeout(() => this.apuntarYa(), IngeriarTextoCompartido.ESPERA_BORRADOR);
+    }
+
+    apuntarYa() {
+        clearTimeout(this.esperaBorrador);
+        this.esperaBorrador = null;
+        this.apuntar(this.borrador());
+    }
+
+    // Pone un borrador de otra vez. Se une a lo que haya ahora como tras un corte.
+    recuperar({texto, guardado, revision, enviado}) {
+        this.texto = texto;
+        this.guardado = guardado;
+        this.revision = revision;
+        this.dudoso = enviado;
+        this.programar(IngeriarTextoCompartido.ESPERA_CORTE);
     }
 
     // Si hay algo que todavía no ha salido de este navegador.
@@ -77,6 +114,7 @@ class IngeriarTextoCompartido {
             }
             this.programar(IngeriarTextoCompartido.ESPERA);
         }
+        this.apuntarPronto();
         this.alCambiar();
     }
 
@@ -133,6 +171,7 @@ class IngeriarTextoCompartido {
             return;
         }
         this["al_" + mensaje.t]?.(mensaje);
+        this.apuntarPronto();
         this.alCambiar();
     }
 
@@ -167,6 +206,10 @@ class IngeriarTextoCompartido {
                 }
             });
         } else {
+            // Si lo que se envió sin confirmar ya está en el servidor, se cuenta desde ahí: no se repite.
+            if (this.dudoso !== null && IngeriarTextoCompartido.contiene(texto, this.guardado, this.dudoso)) {
+                this.guardado = this.dudoso;
+            }
             const comun = this.base ?? this.guardado;
             let propio = this.base === null ? comparar(comun, this.texto) : this.propio();
             const ajeno = comparar(comun, texto);
@@ -179,6 +222,7 @@ class IngeriarTextoCompartido {
             this.enviado = null;
             this.cola = nada ? null : propio;
         }
+        this.dudoso = null;
         this.base = texto;
         this.guardado = texto;
         this.rev = rev;
@@ -198,6 +242,12 @@ class IngeriarTextoCompartido {
         if (mio) {
             this.cambiar(mio, null);
         }
+    }
+
+    // Si en «texto» está todo lo que «despues» añade a «antes».
+    static contiene(texto, antes, despues) {
+        const nuevo = IngeriarOperacionesTexto.comparar(antes, despues).filter((parte) => typeof parte === "string" && parte.trim());
+        return nuevo.length > 0 && nuevo.every((parte) => texto.includes(parte) && !antes.includes(parte));
     }
 
     al_ok({rev, n}) {
@@ -336,6 +386,7 @@ class IngeriarTextoCompartido {
             this.cola = null;
             this.guardado = enviado;
             this.revision = revision;
+            this.dudoso = null;
             this.error = "";
             if (this.pendiente()) {
                 this.programar(IngeriarTextoCompartido.ESPERA);
@@ -344,17 +395,29 @@ class IngeriarTextoCompartido {
             if (this.enDirecto) {
                 return;
             }
+            // Lo que hay es lo que se mandó antes, cuya respuesta no llegó: se sigue desde ahí.
+            if (error.actual && this.dudoso !== null && error.actual.texto === this.dudoso.trim()) {
+                this.guardado = error.actual.texto;
+                this.revision = error.actual.revision;
+                this.dudoso = null;
+                this.programar(0);
+                return;
+            }
             if (error.actual) {
                 this.conflicto = error.actual;
                 return;
             }
-            this.error = error.message;
+            if (error.sinConexion) {
+                this.dudoso = enviado;
+            }
+            this.error = error.sinConexion ? idioma.texto("reuniones.guardado_aqui") : error.message;
             // Sin conexión o con el servidor caído se vuelve a intentar; un rechazo no va a cambiar.
             if (!error.estado || error.estado >= 500) {
                 this.programar(IngeriarTextoCompartido.REINTENTO);
             }
         }).finally(() => {
             this.enviando = null;
+            this.apuntarYa();
             this.alCambiar();
         });
         this.alCambiar();
@@ -377,6 +440,7 @@ class IngeriarTextoCompartido {
             this.enviado = null;
             this.cola = null;
         }
+        this.apuntarPronto();
         this.alCambiar();
     }
 
@@ -389,6 +453,8 @@ class IngeriarTextoCompartido {
         this.cola = null;
         this.conflicto = null;
         this.texto = texto;
+        this.dudoso = null;
+        this.apuntarYa();
         const guardado = this.guardar();
         this.alCambiar();
         return guardado;

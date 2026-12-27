@@ -42,6 +42,15 @@
         "menu": "Menu"
     },
     "reuniones": {
+        "guardado_aqui": "Offline. Saved on this device: it will be sent when the connection is back",
+        "borradores": "Minutes not sent yet",
+        "borradores_ayuda": "This was written offline and is still saved on this device. If it has not been sent by itself, open the meeting to see why.",
+        "descartar": "Discard",
+        "confirmar_descartar": "Delete this text from this device? It cannot be recovered.",
+        "borrador_acta": "Minutes",
+        "borrador_conclusion": "Conclusion",
+        "borradores_salir": "There are minutes on this device that have not been sent. If you log out, they are deleted. Log out anyway?",
+        "abrir_reunion": "Open the meeting",
         "sin_empezar": "Not started yet",
         "solo_pdf": "This version of the minutes is only available as a PDF: download it to see it.",
         "version_monitores": "Full",
@@ -1536,7 +1545,7 @@
             },
             "cookies": {
                 "titulo": "Cookies and data stored on the device",
-                "texto": "The application uses a single cookie of its own, needed to keep you signed in or to keep your visit to the photo album. There are no advertising, analytics or third-party cookies.\nSo that it can be opened offline, the browser stores on the device itself:\n- The application's pages, styles and scripts, which contain no personal data.\n- A copy of some data you can already see (your user, the diary, the youth members and attendance that concern you, the inventory and the home panel), with the time it was saved. No photos or documents are stored.\n- Attendance replies made offline, until they are sent.\n- The last language you used, to show the sign-in screen in it.\nThe copy of the data is deleted when you sign out and when the session expires.\nIf you turn on notifications, the server stores that device's subscription (the address of its notification service and the keys to encrypt them) and which notifications it has already sent you. The subscription is deleted when you turn them off, when you sign out on that device and when your account is deleted. Pending replies are only sent with the session of the person who made them."
+                "texto": "The application uses a single cookie of its own, needed to keep you signed in or to keep your visit to the photo album. There are no advertising, analytics or third-party cookies.\nSo that it can be opened offline, the browser stores on the device itself:\n- The application's pages, styles and scripts, which contain no personal data.\n- A copy of some data you can already see (your user, the diary, the youth members and attendance that concern you, the inventory, the home panel and, if you take part in the group's meetings, the next meeting, the meeting dates and your tasks), with the time it was saved. No photos or documents are stored.\n- Attendance replies made offline, until they are sent.\n- What is written offline in the minutes of a meeting, until it is sent or discarded. It is also deleted when you log out.\n- The last language you used, to show the sign-in screen in it.\nThe copy of the data is deleted when you sign out and when the session expires.\nIf you turn on notifications, the server stores that device's subscription (the address of its notification service and the keys to encrypt them) and which notifications it has already sent you. The subscription is deleted when you turn them off, when you sign out on that device and when your account is deleted. Pending replies are only sent with the session of the person who made them."
             }
         }
     },
@@ -1668,6 +1677,11 @@
         "ayuda_desmarcar": "Tap the day again to see the whole month."
     },
     "pwa": {
+        "textos_pendientes": {
+            "uno": "There is 1 text of the minutes not sent yet, saved on this device.",
+            "otros": "There are {n} texts of the minutes not sent yet, saved on this device."
+        },
+        "ver_textos": "View",
         "descripcion": "Internal management for the scout group: diary, attendance, documents, invoices and inventory.",
         "instalar": "Install the application",
         "instalar_ios": "To install it on an iPhone or iPad: open this page in Safari, tap the Share button and choose “Add to Home Screen”.",
@@ -1691,6 +1705,30 @@
         "ver_mapa": "View {lugar} on the map"
     },
     "avisos": {
+        "reunion_nueva": {
+            "titulo": "New meeting",
+            "texto": "It is on {fecha}. Say whether you will come.",
+            "texto_lugar": "It is on {fecha}, at {lugar}. Say whether you will come."
+        },
+        "reunion_proxima": {
+            "titulo": "The meeting is coming up",
+            "texto": "It is on {fecha}.",
+            "texto_lugar": "It is on {fecha}, at {lugar}."
+        },
+        "tarea_nueva": {
+            "titulo": "You have a task from a meeting",
+            "texto": "It must be done by {fecha}.",
+            "texto_proxima": "It is for the next meeting."
+        },
+        "tarea_vence": {
+            "titulo": "One of your tasks is due soon",
+            "texto": "It must be done by {fecha}.",
+            "texto_vencida": "It was due on {fecha}."
+        },
+        "acta_disponible": {
+            "titulo": "Minutes available",
+            "texto": "The minutes of the meeting of {fecha} can now be read."
+        },
         "menu": "Notifications",
         "menu_con_avisos": {
             "uno": "Menu (1 notification)",
@@ -1748,6 +1786,11 @@
             "texto": "Your invoice “{concepto}” for {importe} has been paid."
         },
         "tipos": {
+            "reunion_nueva": "A meeting is called and I have not said whether I will come",
+            "reunion_proxima": "A meeting is less than a day away",
+            "tarea_nueva": "I am given a task in a meeting",
+            "tarea_vence": "One of my tasks is about to be due",
+            "acta_disponible": "The minutes of a meeting are archived",
             "plazo_abierto": "The deadline to reply to an event opens",
             "plazo_cierra": "The deadline to reply closes tomorrow",
             "falta_circular": "The consent letter for an upcoming event is missing",

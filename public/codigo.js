@@ -24,6 +24,7 @@ const colaRespuestas = new IngeriarColaRespuestas({utilidades, url: "api/superap
 // E-63: el servidor manda el bloque «Reuniones» del menú a quien puede entrar.
 const datosReuniones = new IngeriarDatosReuniones({
     utilidades,
+    usuario: () => usuarioActual.id,
     activas: () => (configuracion.configuracionActual?.grupos_menu || [])
         .some((grupo) => grupo.codigo === IngeriarReuniones.GRUPO_MENU)
 });
@@ -215,10 +216,8 @@ formulario.reunion = {
     puede: () => datosReuniones.activas() && reuniones.puedeGestionar(),
     abrir: (dia) => reuniones.crearReunion({dia, alCrear: () => formulario.alGuardar()})
 };
-calendario.alAbrirReunion = function (id) {
-    datosReuniones.idReunion = id;
-    document.querySelector('#entidades a[data-clave="reunion"]')?.click();
-};
+calendario.alAbrirReunion = (id) => abrirAviso({destino: "reunion", reunion: id});
+reuniones.alAbrirReunion = calendario.alAbrirReunion;
 
 // Salir de Configuración con cambios sin guardar pide confirmación (E-18). Se escucha en
 // la fase de captura para poder cancelar el clic antes de que cambie la vista.
@@ -605,6 +604,10 @@ function iniciarAplicacion() {
             configuracion.crearBoton();
             pwa.crearBotonInstalar("#menu-usuario");
             pwa.vigilarCola(colaRespuestas, usuarioActual.id);
+            // Solo quien participa en reuniones puede tener texto de un acta.
+            if (utilidades.tienePermiso("reuniones.participar")) {
+                pwa.vigilarActas(datosReuniones, () => reuniones.ventanaBorradores());
+            }
             avisos.iniciar(usuarioActual, "#menu-usuario");
             prepararCambioInterfaz();
         })
@@ -634,6 +637,13 @@ function abrirAviso(aviso) {
                 return familia ? calendario.mostrarAsistencias(evento) : calendario.alVerAsistencia(evento);
             })
             .catch((error) => alert(error.message));
+    }
+    // E-71: las tareas propias están en el inicio; una reunión se abre por su identificador.
+    if (aviso.destino === "tareas") {
+        return movil ? movil.mostrarPestana("inicio") : document.querySelector('#entidades a[data-clave="dashboard"]')?.click();
+    }
+    if (aviso.destino === "reunion") {
+        datosReuniones.idReunion = aviso.reunion;
     }
     const enlace = document.querySelector(`#entidades a[data-clave="${aviso.destino}"]`);
     if (!movil) {
