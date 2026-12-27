@@ -1580,7 +1580,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - no le llega nada de un punto pedagógico a quien no puede verlo;
   - PHP sigue comprobando los permisos y es el único que guarda;
   - sin el servidor en directo, la reunión funciona como en E-65.
-- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-72-reuniones-directo`). Sin migración; en el
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-72-reuniones-directo`). Sin migración; en el
   servidor hay que lanzar `docker/directo.sh` y añadir una ruta en Cloudflare (`DESPLIEGUE.md`, apartado 3).
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)

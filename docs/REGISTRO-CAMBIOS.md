@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-72 · Reuniones en directo
-- Rama / commit: `feat/E-72-reuniones-directo`, sin fusionar.
+- Rama / commit: `feat/E-72-reuniones-directo`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: las pantallas de una reunión se actualizan al momento, se ve quién está respondiendo, y varias personas pueden
   escribir a la vez en el mismo texto del acta viendo el cursor de las demás.
 - Archivos creados o modificados:
