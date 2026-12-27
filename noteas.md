@@ -1200,6 +1200,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-79: pantallas al momento y menú minimizable)
+- Al volver a una pantalla sale lo último visto y se actualiza si ha cambiado (`utilidades.abrirPantalla`). Se precargan la reunión anterior y
+  la siguiente, el calendario, la galería, los puntos y las actas. Botón para dejar el menú solo con iconos.
+
 ### 2026-12-27 (E-78: votar al marcar y PDF directos)
 - El voto se envía al marcar. «Ver los puntos» y «Ver el acta» abren el PDF en otra pestaña, sin la hoja de E-77.
 - `pki-framework` 1.6.5, por un aviso de seguridad (rama `fix/actualizar-pki-framework`).

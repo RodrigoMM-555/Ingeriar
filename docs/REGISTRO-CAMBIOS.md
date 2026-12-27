@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-79 · Pantallas al momento y menú minimizable
+- Rama / commit: `feat/E-79-rapidez-y-menu`, sin fusionar.
+- Qué se ha hecho: las pantallas ya vistas salen sin esperar, se precargan las más usadas, no hay parpadeo y el menú se puede minimizar.
+- Archivos creados o modificados: `nucleo/utilidades.js` (`abrirPantalla`, `precargar`), `nucleo/datos/reuniones.js`, `nucleo/reuniones.js`,
+  `movil/movil.js`, `movil/reuniones.js`, `codigo.js`, `estilo.css` e idiomas.
+- Decisiones técnicas y motivo:
+  - La espera era el viaje por la red: el servidor contesta en 3–13 ms (en local) y pintar cuesta menos de 10 ms.
+  - Lo recordado está solo en la memoria de la página. Se olvida al guardar algo y siempre se vuelve a pedir al abrir la pantalla.
+  - El parpadeo era el fundido de E-50: se aplicaba a la pantalla vieja antes de llegar la nueva. En el ordenador se quita.
+  - Una reunión en curso no se precarga: cambia a cada momento. Con el ahorro de datos del móvil no se precarga nada al entrar.
+  - Educandos, usuarios y facturas no se piden hasta que se abren, por ser datos personales.
+- Requisitos que cubre (RF/RNF): RNF-02, RNF-06.
+- Cómo probarlo (pasos): MAN-216 y MAN-217.
+- Impacto en la memoria (apartados que habría que revisar): interfaz y rendimiento.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-78 · Votar al marcar y PDF directos
 - Rama / commit: `feat/E-78-voto-directo-y-pdf`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: el voto se envía al marcar la opción, y los puntos y las actas abren directamente su PDF.

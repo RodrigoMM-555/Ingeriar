@@ -982,4 +982,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-213 | Monitor | Con texto del acta sin enviar, salir de la sesión en modo avión | Avisa antes de salir de que ese texto se borra | Pendiente |  |
 | MAN-214 | Monitor | En el móvil, añadir a un punto una foto hecha en el momento, un PDF y un enlace, y abrirlos | Los tres se abren; la foto se ve bien | Pendiente |  |
 | MAN-215 | Encargado, monitor y comité | Lanzar una encuesta con nombres y otra anónima, votar desde varios móviles y archivar el acta | Cada uno vota una vez; la anónima no enseña nada hasta cerrarla; los resultados salen en el acta | Pendiente |  |
+| MAN-216 | Monitor | En el móvil, con datos móviles, ir y volver entre pestañas y pasar entre reuniones y meses | Lo ya visto sale al momento, sin parpadeo; un cambio hecho desde otro dispositivo aparece solo | Pendiente |  |
+| MAN-217 | Monitor | En el ordenador, minimizar el menú, recargar, ampliarlo y arrastrar su borde | Quedan solo los iconos y se recuerda; no baja de su tamaño base | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

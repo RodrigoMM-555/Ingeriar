@@ -1602,6 +1602,16 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-79 · Pantallas al momento y menú minimizable
+- Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-12-27.
+- Al volver a una pantalla sale lo último que se vio y se pone al día solo si ha cambiado. Sin parpadeo al cambiar de pantalla.
+- La reunión anterior y la siguiente, el calendario, la galería, los puntos y las actas se piden antes de abrirlos.
+- El menú no baja de su tamaño base; un botón abajo del todo lo deja solo con los iconos y se recuerda. Se quita la franja redimensionable
+  de la izquierda.
+- Aceptación: con 150 ms de retraso de red, volver a una pantalla o pasar de reunión tarda menos de 60 ms; lo cambiado por otra persona
+  aparece solo; una respuesta que llega tarde no se pinta encima de otra pantalla.
+- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-79-rapidez-y-menu`). Sin migración.
+
 ## E-78 · Votar al marcar y PDF directos
 - Requisitos: RF-04, RF-07, RNF-06. Pedido por el usuario el 2026-12-27, después de E-69. Cambia lo decidido en E-77.
 - En una encuesta el voto se envía al marcar la opción. En una anónima de una opción se pregunta antes, porque no se puede cambiar; en una

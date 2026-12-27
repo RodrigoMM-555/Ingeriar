@@ -437,6 +437,7 @@ class IngeriarReuniones {
         this.datos.idReunion = id;
         this.idPunto = null;
         this.direccion = direccion;
+        this.datos.conPrecarga = true;
         this.alCambiar();
     }
 

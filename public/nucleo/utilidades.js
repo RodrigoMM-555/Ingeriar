@@ -1,4 +1,21 @@
 class IngeriarUtilidades {
+    // Lo que dura pasar de una página a otra (deslizar), en milisegundos.
+    static DESLIZAR = 200;
+
+    // Listas que se recuerdan al salir de su pantalla, para enseñarlas al volver (abrirPantalla). Solo en la
+    // memoria de la página: al cerrarla o al salir de la sesión no queda nada.
+    static CON_MEMORIA = new RegExp("^api/(superapi\\.php\\?ruta=(dashboard|tabla&tabla=(eventos|educandos|usuarios))"
+        + "|reuniones\\.php\\?accion=(calendario|mis_tareas|puntos&buscar=|actas&buscar=)"
+        + "|(galeria|facturas)\\.php\\?accion=listar|inventario\\.php\\?accion=datos)$");
+
+    constructor() {
+        this.memoria = new Map();
+        // Cuántas veces se ha guardado algo, y qué pantalla es la última que se ha abierto.
+        this.cambios = 0;
+        this.turno = 0;
+        this.apertura = null;
+    }
+
     // ¿Tiene el usuario actual este permiso? (E-13). Solo sirve para mostrar u ocultar
     // botones: el servidor vuelve a comprobarlo siempre.
     tienePermiso(codigo) {
@@ -268,17 +285,97 @@ class IngeriarUtilidades {
     // E-19: fetch solo falla sin respuesta (sin conexión o servidor caído): en lugar del mensaje
     // del navegador («Failed to fetch»), uno propio.
     // E-36: con el idioma de la página, para que el servidor conteste en el mismo.
+    // Tras guardar algo, lo recordado puede no valer: la siguiente pantalla lo pide.
+    olvidar() {
+        this.cambios++;
+        this.memoria.clear();
+    }
+
     pedir(url, opciones = {}) {
         const cabeceras = new Headers(opciones.headers || {});
         cabeceras.set("X-Ingeriar-Idioma", idioma.codigo);
-        return fetch(url, {...opciones, headers: cabeceras}).catch(() => {
+        const guarda = Boolean(opciones.method) && opciones.method !== "GET";
+        if (guarda) {
+            this.olvidar();
+        }
+        return fetch(url, {...opciones, headers: cabeceras}).finally(() => guarda && this.olvidar()).catch(() => {
             const error = new Error(idioma.texto("pwa.sin_conexion_peticion"));
             error.sinConexion = true;
             throw error;
         });
     }
 
+    // ---------- E-79: pantallas al momento ----------
+
+    // Abre una pantalla con lo último que se recibió, sin esperar, y a la vez lo pide otra vez: si ha
+    // cambiado, la vuelve a pintar con repintar(). La primera vez espera a los datos, como siempre. Si
+    // mientras tanto se abre otra pantalla, lo que llegue para esta no se pinta encima.
+    // Solo vale para lo que pintar() pide nada más empezar, y para las listas de CON_MEMORIA.
+    abrirPantalla(pintar, repintar = pintar) {
+        const turno = ++this.turno;
+        const usadas = new Map();
+        const ejecutar = (accion) => {
+            const antes = this.apertura;
+            this.apertura = {turno, usadas};
+            try {
+                return accion();
+            } finally {
+                this.apertura = antes;
+            }
+        };
+        const resultado = ejecutar(pintar);
+        if (turno !== this.turno) {
+            return resultado;
+        }
+        // Lo que ya se había visto no vuelve a entrar con una animación.
+        document.body.classList.toggle("sin-entrada", usadas.size > 0);
+        if (usadas.size) {
+            Promise.all([...usadas].map(([url, texto]) => this.obtenerJson(url).then((datos) => JSON.stringify(datos) !== texto)))
+                .then((cambios) => {
+                    const seccion = document.querySelector("main > section");
+                    // Si ya se está escribiendo (en un buscador, por ejemplo), no se quita de debajo.
+                    if (turno !== this.turno || !cambios.includes(true) || seccion.contains(document.activeElement?.closest("input, textarea, select"))) {
+                        return null;
+                    }
+                    const {scrollTop} = seccion;
+                    return Promise.resolve(ejecutar(repintar)).then(() => {
+                        seccion.scrollTop = scrollTop;
+                    });
+                })
+                .catch((error) => {
+                    // Sin conexión se queda lo que se ve. Si el servidor dice que no, se enseña su error.
+                    if (error.estado && turno === this.turno) {
+                        this.memoria.clear();
+                        ejecutar(repintar);
+                    }
+                });
+        }
+        return resultado;
+    }
+
+    // Pide antes de tiempo lo que se va a necesitar. Si falla, ya se pedirá al abrir la pantalla.
+    precargar(urls) {
+        urls.filter((url) => !this.memoria.has(url)).forEach((url) => this.obtenerJson(url).catch(() => {}));
+    }
+
     obtenerJson(url) {
+        const {apertura} = this;
+        if (!apertura) {
+            return this.pedirJson(url);
+        }
+        const texto = this.memoria.get(url);
+        if (texto) {
+            apertura.usadas.set(url, texto);
+            return Promise.resolve(JSON.parse(texto));
+        }
+        const siSigue = (seguir) => (valor) => (apertura.turno === this.turno ? seguir(valor) : new Promise(() => {}));
+        return this.pedirJson(url).then(siSigue((datos) => datos), siSigue((error) => {
+            throw error;
+        }));
+    }
+
+    pedirJson(url) {
+        const {cambios} = this;
         return this.pedir(url).then((respuesta) => {
             return respuesta.json().catch(() => ({})).then((datos) => {
                 this.comprobarSesion(respuesta, datos);
@@ -295,6 +392,10 @@ class IngeriarUtilidades {
                     const error = new Error(datos.error || idioma.texto("comun.error_obtener"));
                     error.estado = respuesta.status;
                     throw error;
+                }
+                // Si entretanto se ha guardado algo, puede ser de antes.
+                if (IngeriarUtilidades.CON_MEMORIA.test(url) && cambios === this.cambios) {
+                    this.memoria.set(url, JSON.stringify(datos));
                 }
                 return datos;
             });
@@ -424,7 +525,7 @@ class IngeriarUtilidades {
         }
         const fotos = buscar().map((elemento) => elemento.cloneNode(true));
         pintar();
-        const opciones = {duration: 280, easing: "ease-out"};
+        const opciones = {duration: IngeriarUtilidades.DESLIZAR, easing: "ease-out"};
         buscar().forEach((nuevo, indice) => {
             const foto = fotos[indice];
             if (!foto) {

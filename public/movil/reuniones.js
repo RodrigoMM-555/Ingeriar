@@ -39,6 +39,7 @@ class IngeriarMovilReuniones {
         const pantalla = this.movil.actual;
         this.refrescar = null;
         this.movil.esqueleto(zona);
+        this.datos.conPrecarga = true;
         this.datos.cargarReunion().then(() => {
             // Si mientras cargaba se ha cambiado de pantalla, no se pinta encima.
             if (this.movil.actual !== pantalla) {

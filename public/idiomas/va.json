@@ -261,6 +261,8 @@
         "no_se_guarda": "No s'ha pogut guardar. Es tornarà a intentar"
     },
     "menu": {
+        "minimizar": "Minimitza el menú",
+        "ampliar": "Amplia el menú",
         "dashboard": "Tauler",
         "calendario": "Calendari",
         "galeria": "Galeria",
