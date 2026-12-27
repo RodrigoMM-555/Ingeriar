@@ -1608,7 +1608,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Al revisar una tarea se puede poner otra que sale de ella. El historial enseña la cadena: puesta, revisada, tarea nueva…
 - En el móvil, monitores y comité tienen Reunión en la barra inferior. Su galería pasa a «Más». Las familias no cambian.
 - Aceptación: el historial es el mismo desde cualquier tarea de la cadena; nada pedagógico llega al comité, ni por el identificador.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-80-rastro-tareas`). Migración `2026-12-tareas-rastro.sql`.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-80-rastro-tareas`). Migración `2026-12-tareas-rastro.sql`.
 
 ## E-79 · Pantallas al momento y menú minimizable
 - Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-12-27.

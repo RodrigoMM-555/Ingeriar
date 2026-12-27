@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-80 · Rastro de las tareas y pestaña Reunión
-- Rama / commit: `feat/E-80-rastro-tareas`, sin fusionar.
+- Rama / commit: `feat/E-80-rastro-tareas`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: acta de origen e historial en las tareas, tareas nuevas desde una revisión y pestaña Reunión en el móvil.
 - Archivos creados o modificados:
   - Nuevo: migración `2026-12-tareas-rastro.sql` (columna `reuniones_tareas.id_anterior`).
