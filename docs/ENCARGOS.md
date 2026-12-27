@@ -1619,7 +1619,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Se crean las cuentas de las dos personas de la ficha; se puede quitar una.
 - Aceptación: nada se guarda sin confirmar y, si algo falla, no queda nada a medias; el tutor recibe 403; la contraseña provisional se
   enseña una sola vez y hay que cambiarla al entrar (E-52).
-- Estado: hecho (rama `feat/E-84-alta-con-ficha`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-84-alta-con-ficha`). Sin migración.
 
 ## E-83 · Ver la contraseña al escribirla
 - Requisitos: RNF-06. Pedido por el usuario el 2026-12-27.

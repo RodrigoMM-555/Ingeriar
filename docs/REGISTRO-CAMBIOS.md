@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-84 · Alta de un educando con su ficha de inscripción
-- Rama / commit: `feat/E-84-alta-con-ficha` (sin fusionar).
+- Rama / commit: `feat/E-84-alta-con-ficha`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: botón «Alta con ficha» en Educandos. Lee la ficha, propone los datos para revisarlos junto a ella y crea de una vez el
   educando, las cuentas de sus tutores (o vincula las que ya existen), sus permisos y la ficha revisada.
 - Archivos creados o modificados:
