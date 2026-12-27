@@ -1612,7 +1612,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   y quién no ha respondido. Con un solo tipo de documento, los archivos van sueltos, con el nombre del educando.
 - Los datos de salud no se leen ni se muestran en la aplicación (decisión del usuario): la ficha sanitaria es un documento más.
 - Aceptación: tutor, 403; solo educandos de la sección pedida; con contraseña no se lee nada sin ella; queda en el registro.
-- Estado: hecho (rama `feat/E-88-zip-documentacion`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-88-zip-documentacion`). Sin migración.
 - Siguiente: E-89, sección Documentación (sección → educando, solo ver y descargar, y todas las fichas de un tipo).
 
 ## E-87 · Más libertad para los monitores y bloque «Aplicación» en el menú

@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-88 · Documentación de un evento en un ZIP
-- Rama / commit: `feat/E-88-zip-documentacion` (sin fusionar).
+- Rama / commit: `feat/E-88-zip-documentacion`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: el ZIP de circulares de un evento lleva también las fichas de inscripción y sanitarias, y la lista de lo que falta.
 - Archivos creados o modificados: `server/dominio/ZipDocumentacion.php` y `nucleo/descarga-documentacion.js` (nuevos),
   `server/api/archivo.php`, `asistencia-evento.js`, `datos/asistencia.js`, `codigo.js`, `index.html`, `estilo.css`, idiomas y pruebas.
