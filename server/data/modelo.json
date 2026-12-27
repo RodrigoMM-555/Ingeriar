@@ -1756,6 +1756,55 @@
                     "auto": false,
                     "sin_signo": false,
                     "defecto": "CURRENT_TIMESTAMP"
+                },
+                {
+                    "nombre": "iniciada_en",
+                    "tipo": "DATETIME",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "terminada_en",
+                    "tipo": "DATETIME",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_encargado",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "encargado_nombre",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "version",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": "1"
+                },
+                {
+                    "nombre": "version_comun",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": "1"
                 }
             ],
             "clave_primaria": [
@@ -1774,6 +1823,14 @@
             "foraneas": [
                 {
                     "columna": "creada_por",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "id_encargado",
                     "tabla": "usuarios",
                     "referencia": "id",
                     "al_borrar": "SET NULL",
@@ -1891,10 +1948,31 @@
                 {
                     "nombre": "ira",
                     "tipo": "BOOLEAN",
-                    "nulo": false,
+                    "nulo": true,
                     "auto": false,
                     "sin_signo": false,
                     "defecto": null
+                },
+                {
+                    "nombre": "papel",
+                    "tipo": "ENUM",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "valores": [
+                        "acta",
+                        "participante",
+                        "mirando"
+                    ]
+                },
+                {
+                    "nombre": "asistio",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": false
                 }
             ],
             "clave_primaria": [
@@ -1960,6 +2038,97 @@
                     "nulo": true,
                     "auto": false,
                     "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "tachado",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": false
+                },
+                {
+                    "nombre": "movido",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": false
+                },
+                {
+                    "nombre": "acta",
+                    "tipo": "TEXT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "acta_revision",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": "0"
+                },
+                {
+                    "nombre": "conclusion",
+                    "tipo": "TEXT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "conclusion_revision",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": "0"
+                },
+                {
+                    "nombre": "inicio_titulo",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 150
+                },
+                {
+                    "nombre": "inicio_explicacion",
+                    "tipo": "TEXT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "inicio_apartado",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 100
+                },
+                {
+                    "nombre": "final_titulo",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 150
+                },
+                {
+                    "nombre": "final_explicacion",
+                    "tipo": "TEXT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
                     "defecto": null
                 }
             ],
@@ -2056,6 +2225,14 @@
                     "auto": false,
                     "sin_signo": false,
                     "defecto": "CURRENT_TIMESTAMP"
+                },
+                {
+                    "nombre": "revision",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": "0"
                 }
             ],
             "clave_primaria": [
@@ -2151,6 +2328,75 @@
                     "tabla": "usuarios",
                     "referencia": "id",
                     "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
+            "nombre": "reuniones_respuestas_inicio",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_punto",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_reunion",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "usuario_nombre",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "texto",
+                    "tipo": "TEXT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_punto",
+                    "tabla": "reuniones_puntos",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "id_reunion",
+                    "tabla": "reuniones",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
                     "al_actualizar": "CASCADE",
                     "nombre": null
                 }

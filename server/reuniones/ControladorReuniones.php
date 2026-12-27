@@ -24,6 +24,16 @@ class ControladorReuniones
     //   borrar_punto       POST  {id}
     //   responder_punto    POST  {id, texto}: la respuesta propia; vacía, se quita
     //   avisar_asistencia  POST  {id, ira}: true, false o null (sin decir nada)
+    // E-65, con la reunión en curso (en las de un punto, id es el punto y reunion, la reunión):
+    //   cambios              GET   {id}: versión y estado, para saber si hay que volver a cargar
+    //   personas             GET   {id}: quién puede participar y si ha asistido
+    //   iniciar_reunion      POST  {id}: quien la empieza es el encargado
+    //   terminar_reunion     POST  {id, mover}: mover = los puntos sin tachar pasan a la próxima
+    //   entrar               POST  {id, papel, relevar}: encargado, acta, participante o mirando
+    //   corregir_asistencia  POST  {id, usuario, asistio}
+    //   tachar_punto         POST  {id, reunion, tachado}
+    //   mover_punto          POST  {id, reunion, mover}: a la próxima o a la espera; false, lo devuelve
+    //   guardar_texto_punto  POST  {id, reunion, campo, texto, revision}: campo = acta o conclusion
     public const ACCIONES = [
         'reunion' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'calendario' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
@@ -38,6 +48,15 @@ class ControladorReuniones
         'borrar_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'responder_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'avisar_asistencia' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'cambios' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'personas' => ['metodo' => 'GET', 'permisos' => ['reuniones.gestionar']],
+        'iniciar_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
+        'terminar_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
+        'entrar' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'corregir_asistencia' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
+        'tachar_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
+        'mover_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
+        'guardar_texto_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
     ];
 
     public function __construct(private ServicioReuniones $servicio)
@@ -76,9 +95,24 @@ class ControladorReuniones
                     (int) self::id($datos, 'id'), $datos['texto'] ?? null)),
                 'avisar_asistencia' => $this->hecho(fn() => $this->servicio->avisarAsistencia(
                     (int) self::id($datos, 'id'), $datos['ira'] ?? null)),
+                'cambios' => $this->servicio->cambios((int) self::id($datos, 'id')),
+                'personas' => ['personas' => $this->servicio->personas((int) self::id($datos, 'id'))],
+                'iniciar_reunion' => $this->hecho(fn() => $this->servicio->iniciarReunion((int) self::id($datos, 'id'))),
+                'terminar_reunion' => $this->hecho(fn() => $this->servicio->terminarReunion(
+                    (int) self::id($datos, 'id'), ($datos['mover'] ?? true) !== false)),
+                'entrar' => $this->hecho(fn() => $this->servicio->entrar(
+                    (int) self::id($datos, 'id'), $datos['papel'] ?? null, ($datos['relevar'] ?? false) === true)),
+                'corregir_asistencia' => $this->hecho(fn() => $this->servicio->corregirAsistencia(
+                    (int) self::id($datos, 'id'), (int) self::id($datos, 'usuario'), ($datos['asistio'] ?? false) === true)),
+                'tachar_punto' => $this->hecho(fn() => $this->servicio->tacharPunto(
+                    (int) self::id($datos, 'id'), (int) self::id($datos, 'reunion'), ($datos['tachado'] ?? true) !== false)),
+                'mover_punto' => $this->hecho(fn() => $this->servicio->moverPunto(
+                    (int) self::id($datos, 'id'), (int) self::id($datos, 'reunion'), ($datos['mover'] ?? true) !== false)),
+                'guardar_texto_punto' => $this->servicio->guardarTexto((int) self::id($datos, 'id'),
+                    (int) self::id($datos, 'reunion'), $datos['campo'] ?? null, $datos['texto'] ?? null, $datos['revision'] ?? null),
             });
         } catch (ErrorReunion $error) {
-            responder(['error' => $error->getMessage()], $error->getCode());
+            responder(['error' => $error->getMessage()] + $error->datos, $error->getCode());
         }
     }
 

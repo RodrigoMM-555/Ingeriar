@@ -68,7 +68,8 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 `abierta → en curso → por revisar → archivada`
 
 - Papeles al entrar: encargado (solo uno a la vez; otro monitor puede relevarlo con un aviso), acta, participante o solo mirar.
-- Toma el acta quien tenga el cargo Actas o, si no hay nadie, el encargado o cualquier monitor (P).
+- Toma el acta quien tenga el permiso de las actas (Actas y administrador). Mientras nadie con él la esté tomando puede hacerlo un
+  monitor, y si no la toma nadie, la escribe el encargado.
 - Entrar con la reunión en curso cuenta como asistencia, salvo en «solo mirar». El encargado corrige la lista.
 - Los puntos se **tachan** o se **mueven** a la próxima reunión; si no existe, a la espera. Al mover un punto conserva autor,
   apartado, respuestas y de qué reunión viene.
@@ -99,7 +100,7 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
   Los usuarios se enlazan por `id` y se guarda también su nombre, para que las actas lo conserven si se borra la cuenta.
 - **Una reunión no se guarda como evento:** un evento sin secciones es para todos y lo verían las familias. El calendario la muestra
   aparte, solo a quien puede verla.
-- En directo, la pantalla pregunta cada 3 segundos si algo ha cambiado (P). Título, explicación, acta y conclusión llevan revisión: si
+- En directo, la pantalla pregunta cada 3 segundos si algo ha cambiado (cada 15 si la reunión no ha empezado). Título, explicación, acta y conclusión llevan revisión: si
   dos personas cambian lo mismo, se enseñan los dos textos y no se pierde ninguno.
 - **Interruptor** «Reuniones» en Configuración, apagado de fábrica: sin él no hay menú y el servidor rechaza las rutas. Permite
   fusionar por partes sin que el grupo vea algo a medias, y dejarlo fuera si no da tiempo.

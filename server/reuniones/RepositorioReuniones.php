@@ -36,15 +36,16 @@ class RepositorioReuniones
     // $bloquear: dentro de una transacción, para que no cambie de estado mientras tanto.
     public function reunion(int $id, bool $bloquear = false): ?array
     {
-        return $this->ejecutar('SELECT id, fecha, lugar, estado FROM reuniones WHERE id = ?'
+        return $this->ejecutar('SELECT id, fecha, lugar, estado, id_encargado, encargado_nombre AS encargado, version, version_comun
+            FROM reuniones WHERE id = ?'
             . ($bloquear ? ' FOR UPDATE' : ''), [$id])->fetch() ?: null;
     }
 
-    // De la más próxima a la más lejana.
-    public function reunionesAbiertas(): array
+    // La que está en curso, si hay, y las abiertas, de la más próxima a la más lejana.
+    public function reunionesActivas(): array
     {
         return $this->ejecutar("SELECT id, fecha, lugar, estado FROM reuniones
-            WHERE estado = 'abierta' ORDER BY fecha, id")->fetchAll();
+            WHERE estado IN ('abierta', 'en_curso') ORDER BY estado = 'abierta', fecha, id")->fetchAll();
     }
 
     public function reuniones(): array
@@ -74,10 +75,15 @@ class RepositorioReuniones
     // dos reuniones a la vez, la segunda ya ve lo que se ha llevado la primera.
     public function meterPuntosEnEspera(int $idReunion): void
     {
-        $this->ejecutar('SELECT id FROM reuniones_puntos FOR UPDATE')->fetchAll();
+        $this->bloquearPuntos();
         $this->ejecutar('INSERT INTO reuniones_pasos (id_punto, id_reunion)
             SELECT p.id, ? FROM reuniones_puntos p
-            WHERE NOT EXISTS (SELECT 1 FROM reuniones_pasos ps WHERE ps.id_punto = p.id)', [$idReunion]);
+            WHERE NOT EXISTS (SELECT 1 FROM reuniones_pasos ps WHERE ps.id_punto = p.id AND ps.movido = 0)', [$idReunion]);
+    }
+
+    public function bloquearPuntos(): void
+    {
+        $this->ejecutar('SELECT id FROM reuniones_puntos FOR UPDATE')->fetchAll();
     }
 
     // ---------- Apartados ----------
@@ -150,14 +156,21 @@ class RepositorioReuniones
         return $verPedagogicos ? '' : ' AND p.pedagogico = 0';
     }
 
-    // Única consulta que lee puntos. $condicion es SQL fijo de esta clase, nunca un dato.
-    private function consultarPuntos(string $condicion, array $parametros, bool $verPedagogicos): array
+    // Única consulta que lee puntos. $condicion y $paso son SQL fijo de esta clase, nunca un dato.
+    // $paso: qué paso se une. Un punto tiene como mucho uno sin mover: el sitio en el que está.
+    private function consultarPuntos(string $condicion, array $parametros, bool $verPedagogicos,
+        string $paso = 'ps.movido = 0'): array
     {
-        return $this->ejecutar('SELECT p.id, p.titulo, p.explicacion, p.pedagogico, p.id_autor, p.autor_nombre AS autor,
-                p.id_apartado AS apartado, COALESCE(ps.apartado_nombre, a.nombre) AS apartado_nombre,
-                ps.id_reunion AS reunion, r.estado AS estado_reunion
+        return $this->ejecutar('SELECT p.id, COALESCE(ps.final_titulo, p.titulo) AS titulo,
+                IF(ps.final_titulo IS NULL, p.explicacion, ps.final_explicacion) AS explicacion,
+                p.pedagogico, p.id_autor, p.autor_nombre AS autor, p.revision,
+                p.id_apartado AS apartado, NULLIF(COALESCE(ps.apartado_nombre, a.nombre), "") AS apartado_nombre,
+                ps.id_reunion AS reunion, r.estado AS estado_reunion, r.id_encargado,
+                COALESCE(ps.tachado, 0) AS tachado, COALESCE(ps.movido, 0) AS movido,
+                ps.acta, ps.acta_revision, ps.conclusion, ps.conclusion_revision,
+                ps.id_reunion IS NOT NULL AND r.estado <> "abierta" AND ps.inicio_titulo IS NULL AS improvisado
             FROM reuniones_puntos p
-            LEFT JOIN reuniones_pasos ps ON ps.id_punto = p.id
+            LEFT JOIN reuniones_pasos ps ON ps.id_punto = p.id AND ' . $paso . '
             LEFT JOIN reuniones r ON r.id = ps.id_reunion
             LEFT JOIN reuniones_apartados a ON a.id = p.id_apartado
             WHERE ' . $condicion . self::filtroPedagogico($verPedagogicos) . '
@@ -167,7 +180,28 @@ class RepositorioReuniones
 
     public function puntosDeReunion(int $idReunion, bool $verPedagogicos): array
     {
-        return $this->consultarPuntos('ps.id_reunion = ?', [$idReunion], $verPedagogicos);
+        return $this->consultarPuntos('ps.id_reunion = ?', [$idReunion], $verPedagogicos, 'TRUE');
+    }
+
+    // El punto tal como pasó por esa reunión, aunque ya se haya movido.
+    public function puntoEnReunion(int $id, int $idReunion, bool $verPedagogicos): ?array
+    {
+        return $this->consultarPuntos('p.id = ? AND ps.id_reunion = ?', [$id, $idReunion], $verPedagogicos, 'TRUE')[0] ?? null;
+    }
+
+    // Por qué reuniones ha pasado cada punto, por fecha.
+    public function recorridos(array $idsPuntos, bool $verPedagogicos): array
+    {
+        if (!$idsPuntos) {
+            return [];
+        }
+        $marcas = implode(',', array_fill(0, count($idsPuntos), '?'));
+        return $this->ejecutar("SELECT ps.id_punto, r.id, r.fecha, r.estado, ps.movido
+            FROM reuniones_pasos ps
+            JOIN reuniones r ON r.id = ps.id_reunion
+            JOIN reuniones_puntos p ON p.id = ps.id_punto
+            WHERE ps.id_punto IN ({$marcas})" . self::filtroPedagogico($verPedagogicos) . '
+            ORDER BY r.fecha, r.id', array_values($idsPuntos))->fetchAll();
     }
 
     public function puntosEnEspera(bool $verPedagogicos): array
@@ -175,7 +209,7 @@ class RepositorioReuniones
         return $this->consultarPuntos('ps.id_punto IS NULL', [], $verPedagogicos);
     }
 
-    // null si no existe o si es pedagógico y quien pregunta no puede verlo.
+    // En el sitio en el que está. null si no existe o si es pedagógico y quien pregunta no puede verlo.
     public function punto(int $id, bool $verPedagogicos): ?array
     {
         return $this->consultarPuntos('p.id = ?', [$id], $verPedagogicos)[0] ?? null;
@@ -191,7 +225,8 @@ class RepositorioReuniones
 
     public function editarPunto(int $id, array $punto): void
     {
-        $this->ejecutar('UPDATE reuniones_puntos SET titulo = ?, explicacion = ?, id_apartado = ?, pedagogico = ? WHERE id = ?',
+        $this->ejecutar('UPDATE reuniones_puntos SET titulo = ?, explicacion = ?, id_apartado = ?, pedagogico = ?,
+            revision = revision + 1 WHERE id = ?',
             [$punto['titulo'], $punto['explicacion'], $punto['apartado'], (int) $punto['pedagogico'], $id]);
     }
 
@@ -212,10 +247,13 @@ class RepositorioReuniones
             return;
         }
         if ($antes !== null) {
-            $this->ejecutar('DELETE FROM reuniones_pasos WHERE id_punto = ? AND id_reunion = ?', [$id, $antes]);
+            $this->ejecutar('DELETE FROM reuniones_pasos WHERE id_punto = ? AND id_reunion = ? AND movido = 0', [$id, $antes]);
         }
         if ($despues !== null) {
-            $this->ejecutar('INSERT INTO reuniones_pasos (id_punto, id_reunion) VALUES (?, ?)', [$id, $despues]);
+            // Si ya había salido de esa reunión, vuelve a ella.
+            $this->ejecutar('INSERT INTO reuniones_pasos (id_punto, id_reunion) VALUES (?, ?)
+                ON DUPLICATE KEY UPDATE movido = 0, final_titulo = NULL, final_explicacion = NULL,
+                    apartado_nombre = NULL, apartado_orden = NULL', [$id, $despues]);
         }
     }
 
@@ -249,7 +287,7 @@ class RepositorioReuniones
 
     public function asistencia(int $idReunion): array
     {
-        return $this->ejecutar('SELECT id_usuario, usuario_nombre AS nombre, ira FROM reuniones_asistencia
+        return $this->ejecutar('SELECT id_usuario, usuario_nombre AS nombre, ira, papel, asistio FROM reuniones_asistencia
             WHERE id_reunion = ? ORDER BY usuario_nombre, id', [$idReunion])->fetchAll();
     }
 
@@ -263,5 +301,148 @@ class RepositorioReuniones
     public function borrarAsistencia(int $idReunion, int $idUsuario): void
     {
         $this->ejecutar('DELETE FROM reuniones_asistencia WHERE id_reunion = ? AND id_usuario = ?', [$idReunion, $idUsuario]);
+    }
+
+    // ---------- Reunión en curso (E-65) ----------
+
+    // Apunta que la reunión ha cambiado. Lo pedagógico no sube la versión común, para que quien no
+    // puede verlo no sepa ni que ha pasado algo.
+    public function marcarCambio(int $idReunion, bool $soloPedagogico = false): void
+    {
+        $this->ejecutar('UPDATE reuniones SET version = version + 1' . ($soloPedagogico ? '' : ', version_comun = version_comun + 1')
+            . ' WHERE id = ?', [$idReunion]);
+    }
+
+    // Un cambio en los apartados se ve en todas las que no han terminado.
+    public function marcarCambioEnActivas(): void
+    {
+        $this->ejecutar("UPDATE reuniones SET version = version + 1, version_comun = version_comun + 1
+            WHERE estado IN ('abierta', 'en_curso')");
+    }
+
+    public function hayOtraEnCurso(int $idReunion): bool
+    {
+        return (bool) $this->ejecutar("SELECT id FROM reuniones WHERE estado = 'en_curso' AND id <> ? FOR UPDATE",
+            [$idReunion])->fetchColumn();
+    }
+
+    // Guarda cómo están los puntos y sus respuestas en ese momento.
+    public function iniciarReunion(int $id): void
+    {
+        $this->ejecutar("UPDATE reuniones SET estado = 'en_curso', iniciada_en = NOW() WHERE id = ?", [$id]);
+        $this->ejecutar('UPDATE reuniones_pasos ps
+            JOIN reuniones_puntos p ON p.id = ps.id_punto
+            LEFT JOIN reuniones_apartados a ON a.id = p.id_apartado
+            SET ps.inicio_titulo = p.titulo, ps.inicio_explicacion = p.explicacion, ps.inicio_apartado = a.nombre
+            WHERE ps.id_reunion = ?', [$id]);
+        $this->copiarRespuestas($id, null);
+    }
+
+    // Las de todos los puntos de la reunión o, con $idPunto, las de uno que entra con ella empezada.
+    public function copiarRespuestas(int $idReunion, ?int $idPunto): void
+    {
+        $this->ejecutar('INSERT INTO reuniones_respuestas_inicio (id_punto, id_reunion, usuario_nombre, texto)
+            SELECT ps.id_punto, ps.id_reunion, re.usuario_nombre, re.texto
+            FROM reuniones_pasos ps JOIN reuniones_respuestas re ON re.id_punto = ps.id_punto
+            WHERE ps.id_reunion = ?' . ($idPunto === null ? '' : ' AND ps.id_punto = ?') . '
+                AND NOT EXISTS (SELECT 1 FROM reuniones_respuestas_inicio ri
+                    WHERE ri.id_punto = ps.id_punto AND ri.id_reunion = ps.id_reunion)
+            ORDER BY re.id',
+            $idPunto === null ? [$idReunion] : [$idReunion, $idPunto]);
+    }
+
+    public function respuestasAlEmpezar(int $idReunion, bool $verPedagogicos): array
+    {
+        return $this->ejecutar('SELECT ri.id_punto, NULL AS id_usuario, ri.usuario_nombre AS nombre, ri.texto
+            FROM reuniones_respuestas_inicio ri
+            JOIN reuniones_puntos p ON p.id = ri.id_punto
+            WHERE ri.id_reunion = ?' . self::filtroPedagogico($verPedagogicos) . '
+            ORDER BY ri.id', [$idReunion])->fetchAll();
+    }
+
+    public function terminarReunion(int $id): void
+    {
+        $this->ejecutar("UPDATE reuniones SET estado = 'por_revisar', terminada_en = NOW() WHERE id = ?", [$id]);
+    }
+
+    public function ponerEncargado(int $idReunion, ?int $idUsuario, ?string $nombre): void
+    {
+        $this->ejecutar('UPDATE reuniones SET id_encargado = ?, encargado_nombre = ? WHERE id = ?', [$idUsuario, $nombre, $idReunion]);
+    }
+
+    public function guardarPapel(int $idReunion, int $idUsuario, string $nombre, string $papel): void
+    {
+        $this->ejecutar('INSERT INTO reuniones_asistencia (id_reunion, id_usuario, usuario_nombre, papel, asistio) VALUES (?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE usuario_nombre = VALUES(usuario_nombre), papel = VALUES(papel), asistio = VALUES(asistio)',
+            [$idReunion, $idUsuario, $nombre, $papel, (int) ($papel !== 'mirando')]);
+    }
+
+    public function corregirAsistencia(int $idReunion, int $idUsuario, string $nombre, bool $asistio): void
+    {
+        $this->ejecutar('INSERT INTO reuniones_asistencia (id_reunion, id_usuario, usuario_nombre, asistio) VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE asistio = VALUES(asistio)', [$idReunion, $idUsuario, $nombre, (int) $asistio]);
+    }
+
+    // Si alguien con el permiso de las actas ya la está tomando.
+    public function actaCubierta(int $idReunion): bool
+    {
+        return (bool) $this->ejecutar("SELECT 1 FROM reuniones_asistencia ra
+            JOIN (" . SQL_PERMISOS_USUARIOS . ") pu ON pu.id_usuario = ra.id_usuario AND pu.codigo_permiso = 'reuniones.revisar_actas'
+            WHERE ra.id_reunion = ? AND ra.papel = 'acta' LIMIT 1", [$idReunion])->fetchColumn();
+    }
+
+    // Quien puede participar en las reuniones, con su asistencia a esta.
+    public function personas(int $idReunion): array
+    {
+        return $this->ejecutar("SELECT u.id, TRIM(CONCAT(u.nombre, ' ', u.apellidos)) AS nombre, COALESCE(ra.asistio, 0) AS asistio
+            FROM usuarios u
+            JOIN (" . SQL_PERMISOS_USUARIOS . ") pu ON pu.id_usuario = u.id AND pu.codigo_permiso = 'reuniones.participar'
+            LEFT JOIN reuniones_asistencia ra ON ra.id_usuario = u.id AND ra.id_reunion = ?
+            ORDER BY u.nombre, u.apellidos, u.id", [$idReunion])->fetchAll();
+    }
+
+    public function tacharPunto(int $idPunto, int $idReunion, bool $tachado): void
+    {
+        $this->ejecutar('UPDATE reuniones_pasos SET tachado = ? WHERE id_punto = ? AND id_reunion = ?',
+            [(int) $tachado, $idPunto, $idReunion]);
+    }
+
+    // La abierta más próxima a partir de la fecha de la indicada.
+    public function siguienteAbierta(int $idReunion): ?int
+    {
+        return $this->ejecutar("SELECT r.id FROM reuniones r JOIN reuniones actual ON actual.id = ?
+            WHERE r.estado = 'abierta' AND r.fecha >= actual.fecha ORDER BY r.fecha, r.id LIMIT 1 FOR UPDATE",
+            [$idReunion])->fetchColumn() ?: null;
+    }
+
+    public function sinTachar(int $idReunion): array
+    {
+        return $this->ejecutar('SELECT id_punto FROM reuniones_pasos WHERE id_reunion = ? AND tachado = 0 AND movido = 0',
+            [$idReunion])->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    // El paso se queda con una copia del punto: si después se edita, esta reunión no cambia.
+    public function sacarPunto(int $idPunto, int $idReunion): void
+    {
+        $this->ejecutar("UPDATE reuniones_pasos ps
+            JOIN reuniones_puntos p ON p.id = ps.id_punto
+            LEFT JOIN reuniones_apartados a ON a.id = p.id_apartado
+            SET ps.movido = 1, ps.tachado = 0, ps.final_titulo = p.titulo, ps.final_explicacion = p.explicacion,
+                ps.apartado_nombre = COALESCE(a.nombre, ''), ps.apartado_orden = a.orden
+            WHERE ps.id_punto = ? AND ps.id_reunion = ?", [$idPunto, $idReunion]);
+    }
+
+    public function devolverPunto(int $idPunto, int $idReunion): void
+    {
+        $this->ejecutar('UPDATE reuniones_pasos SET movido = 0, final_titulo = NULL, final_explicacion = NULL,
+            apartado_nombre = NULL, apartado_orden = NULL WHERE id_punto = ? AND id_reunion = ?', [$idPunto, $idReunion]);
+    }
+
+    // $campo: acta o conclusion, ya comprobado en el servicio.
+    public function guardarTexto(int $idPunto, int $idReunion, string $campo, ?string $texto): void
+    {
+        $columna = ['acta' => 'acta', 'conclusion' => 'conclusion'][$campo];
+        $this->ejecutar("UPDATE reuniones_pasos SET {$columna} = ?, {$columna}_revision = {$columna}_revision + 1
+            WHERE id_punto = ? AND id_reunion = ?", [$texto, $idPunto, $idReunion]);
     }
 }

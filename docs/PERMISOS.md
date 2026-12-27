@@ -255,3 +255,10 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | Editar y borrar puntos (E-63) | `reuniones.php` `guardar_punto`, `borrar_punto` | `reuniones.participar` | A, M, comité | Su autor o quien tiene `reuniones.gestionar`, antes de que empiece la reunión. Uno pedagógico, sin su permiso, da 404. |
 | Responder a un punto (E-64) | `reuniones.php` `responder_punto` | `reuniones.participar` | A, M, comité | Solo la respuesta propia y antes de que empiece la reunión (409). Uno pedagógico, sin su permiso, da 404. |
 | Avisar de si se irá (E-64) | `reuniones.php` `avisar_asistencia` | `reuniones.participar` | A, M, comité | Solo el aviso propio y antes de que empiece. Lo ven todos los que participan. |
+| Saber si la reunión ha cambiado (E-65) | `reuniones.php` `cambios` | `reuniones.participar` | A, M, comité | La versión que recibe quien no ve lo pedagógico no sube con esos cambios. |
+| Empezar una reunión (E-65) | `reuniones.php` `iniciar_reunion` | `reuniones.gestionar` | A, M | Solo una en curso a la vez (409). |
+| Entrar y elegir papel (E-65) | `reuniones.php` `entrar` | `reuniones.participar` | A, M, comité | Encargado: `reuniones.gestionar`; relevar a otro hay que pedirlo (409). Acta: `reuniones.revisar_actas` o, si nadie con él la toma, `reuniones.gestionar`. |
+| Tachar y mover puntos, corregir la asistencia y terminar (E-65) | `reuniones.php` `tachar_punto`, `mover_punto`, `corregir_asistencia`, `terminar_reunion` | `reuniones.gestionar` | A, M | Solo el encargado de esa reunión (403). |
+| Ver quién puede participar (E-65) | `reuniones.php` `personas` | `reuniones.gestionar` | A, M | Solo nombre y asistencia. |
+| Escribir el acta (E-65) | `reuniones.php` `guardar_texto_punto` | `reuniones.participar` | A, M, comité | Solo quien toma el acta o, si no la toma nadie, el encargado. Con una revisión vieja no se guarda (409). |
+| Añadir puntos a la reunión en curso (E-65) | `reuniones.php` `guardar_punto` | `reuniones.participar` | A, M, comité | Quien ha entrado sin ser «solo mirar» (403). Editarlos: su autor o el encargado. |

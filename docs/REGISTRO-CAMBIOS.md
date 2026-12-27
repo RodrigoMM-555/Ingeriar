@@ -15,6 +15,28 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-65 · Reuniones: llevar la reunión y tomar el acta
+- Rama / commit: `feat/E-65-reuniones-en-curso`, sin fusionar.
+- Qué se ha hecho: empezar y terminar reuniones, papeles y relevo del encargado, asistencia, tachar y mover puntos, puntos
+  improvisados, acta y conclusión con guardado automático, y pantallas que se actualizan solas.
+- Archivos creados o modificados:
+  - Nuevos: `public/nucleo/datos/textoCompartido.js`, `server/data/migraciones/2026-12-reuniones-en-curso.sql`.
+  - Modificados: `server/reuniones/*.php`, `server/api/superapi.php`, `schema.sql`, `modelo.json`, `public/nucleo/reuniones.js`,
+    `datos/reuniones.js`, `utilidades.js`, `public/movil/reuniones.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - El encargado es una columna de la reunión: no puede haber dos.
+  - Preguntar cada 3 segundos en lugar de WebSockets: no hace falta otro programa en marcha ni una librería. Se pregunta por un
+    número de versión, y hay otro para quien no ve lo pedagógico, que no sube con esos cambios.
+  - Cada texto lleva su revisión. Si no coincide, el servidor no guarda y devuelve lo que hay: se enseñan los dos.
+  - Al empezar se copian los puntos y sus respuestas, y al mover un punto, su título y explicación: editarlo después no
+    cambia la reunión de la que salió.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-03, RNF-06, RNF-07.
+- Cómo probarlo (pasos): aplicar la migración, activar Reuniones y seguir MAN-193.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos (una tabla y varias columnas), permisos, y cómo se
+  resuelve la edición simultánea.
+- Pendiente o problemas: el acta de una reunión terminada solo se puede leer hasta E-67. La carga se ha medido en el equipo de
+  desarrollo, no en el servidor del grupo.
+
 ## 2026-12-27 · E-64 · Reuniones: respuestas antes de la reunión
 - Rama / commit: `feat/E-64-reuniones-respuestas`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: cada persona responde a los puntos antes de la reunión y avisa de si irá.
