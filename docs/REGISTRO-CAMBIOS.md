@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-69 · Reuniones: encuestas y archivos adjuntos
-- Rama / commit: `feat/E-69-encuestas-adjuntos`, sin fusionar.
+- Rama / commit: `feat/E-69-encuestas-adjuntos`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: archivos, fotos y enlaces en los puntos, y encuestas durante la reunión, con nombres o anónimas. Todo sale en el acta.
 - Archivos creados o modificados:
   - Nuevos: `nucleo/adjuntos-reunion.js`, `nucleo/encuestas-reunion.js`, migración `2026-12-reuniones-encuestas-adjuntos.sql`.

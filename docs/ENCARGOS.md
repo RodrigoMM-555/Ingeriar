@@ -1564,7 +1564,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - El encargado lanza encuestas durante la reunión, de una o varias opciones, visibles o anónimas. El resultado sale en el acta.
 - Archivos y enlaces en un punto, con «Hacer foto» (E-61) y las mismas comprobaciones de tipo y tamaño que el resto.
 - Aceptación: nadie vota dos veces; en una anónima ninguna tabla relaciona persona y opción; el comité no abre un adjunto pedagógico ni con su dirección; un archivo con la extensión cambiada se rechaza.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-69-encuestas-adjuntos`)
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-69-encuestas-adjuntos`)
 
 ## E-70 · Reuniones: cronómetro y turno de palabra (opcional)
 - Requisitos: RF-07, RNF-06. Diseño: `REUNIONES.md`, apartado 8. Depende de E-65. Solo si el grupo lo echa de menos al probar la fase 2.
