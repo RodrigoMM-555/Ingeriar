@@ -1605,7 +1605,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Cambiar de grupo no pierde lo que esté sin guardar, y el índice señala dónde está.
 - Cada caja mantiene su contenido, su botón Guardar y sus permisos. Quien solo tiene «Mi cuenta» no ve el índice.
 - Aceptación: están las mismas cajas que antes, cada una en un solo grupo; salir de Configuración sin guardar sigue avisando.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-76-indice-configuracion`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-76-indice-configuracion`). Sin migración.
 
 ## E-75 · Interfaz de Reuniones
 - Requisitos: RF-07, RNF-02, RNF-06. Pedido por el usuario el 2026-12-27, después de E-67.

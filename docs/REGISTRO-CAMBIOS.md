@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-76 · Índice en Configuración
-- Rama / commit: `feat/E-76-indice-configuracion`, sin fusionar.
+- Rama / commit: `feat/E-76-indice-configuracion`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: Configuración tiene un índice con siete grupos y enseña las cajas de uno cada vez. En el móvil, primero la lista y
   después el grupo. Un punto señala los grupos con cambios sin guardar.
 - Archivos creados o modificados: `public/nucleo/configuracion.js`, `movil/movil.js`, `codigo.js`, `estilo.css`, idiomas.
