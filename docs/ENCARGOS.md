@@ -1619,7 +1619,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: con todos los puntos a la vista no se pierde lo que se está escribiendo aunque otra persona añada o mueva uno; borrar
   una reunión no deja ningún PDF; un punto que ha pasado por dos reuniones se conserva en la otra.
 - Estado: en curso. Primera ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-interfaz-reuniones`). Migración
-  `2026-12-permiso-borrar-reuniones.sql`. Segunda ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-2`), sin migración. Tercera ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-3`), sin migración. Cuarta ronda (botones, índice y cabecera de la reunión) fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-4`), sin migración. Quinta ronda hecha el 2026-12-27, pendiente de fusionar (rama `feat/E-75-ronda-5`). Migración `2026-12-apartados-quitados.sql`.
+  `2026-12-permiso-borrar-reuniones.sql`. Segunda ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-2`), sin migración. Tercera ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-3`), sin migración. Cuarta ronda (botones, índice y cabecera de la reunión) fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-4`), sin migración. Quinta ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-5`). Migración `2026-12-apartados-quitados.sql`.
 
 ## E-74 · Moverse entre reuniones
 - Requisitos: RF-07, RF-03, RNF-02. Pedido por el usuario el 2026-12-27, antes de E-66.

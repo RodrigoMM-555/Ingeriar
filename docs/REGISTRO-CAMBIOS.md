@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, quinta ronda (encargo abierto)
-- Rama / commit: `feat/E-75-ronda-5`, sin fusionar.
+- Rama / commit: `feat/E-75-ronda-5`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: «Crear reunión» pasa a la línea del título. Los apartados que salen siempre se gestionan en Configuración, y desde
   cada reunión, los suyos: añadir propios y quitar o reponer los de siempre. Arreglado el índice, que señalaba otro punto distinto del
   pulsado. Títulos de apartado más grandes y lápiz azul.
