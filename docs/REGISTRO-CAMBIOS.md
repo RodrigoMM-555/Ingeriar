@@ -15,6 +15,24 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-61 · Hacer foto al subir archivos
+- Rama / commit: `feat/E-61-hacer-foto`, sin fusionar.
+- Qué se ha hecho: en móviles y tabletas, botón «Hacer foto» junto al de subir archivo en facturas, circulares,
+  autorizaciones de ausencia y fichas de inscripción. Abre la cámara trasera. La galería se queda como estaba.
+- Archivos creados o modificados: `public/nucleo/foto.js` (nuevo), `public/nucleo/documentos.js`, `facturas.js`,
+  `configuracion.js`, `public/movil/agenda.js`, `public/estilo.css`, `public/idiomas/*.json`; versiones en los HTML.
+  Documentación: `noteas.md`, `docs/PLAN-PRUEBAS.md`, `docs/ENCARGOS.md`.
+- Decisiones técnicas y motivo:
+  - Un campo aparte con `capture`: puesto en el campo de siempre, no dejaría elegir un PDF.
+  - Las fotos que superan el tamaño máximo de la configuración se reducen en el móvil con `canvas`; las demás no se tocan.
+  - En facturas la foto se pone en el campo de imagen que ya había, así que el envío no cambia.
+  - Se decide por el puntero (`pointer: coarse`), no por el ancho: en un ordenador `capture` no abre la cámara.
+  - «Entregar o hacer foto» pasa a llamarse «Subir archivo». El servidor no cambia.
+- Requisitos que cubre (RF/RNF): RNF-02, RNF-06.
+- Cómo probarlo (pasos): en un móvil, entregar una ficha y una circular y crear una factura con «Hacer foto» (MAN-189).
+- Impacto en la memoria (apartados que habría que revisar): 2.6 (interfaz móvil) y funciones del dispositivo de la PWA.
+- Pendiente o problemas: no se ha probado con una cámara real, solo con una imagen en el navegador.
+
 ## 2026-12-26 · E-60 · El álbum de fotos, más visible en la pantalla de acceso
 - Rama / commit: `feat/E-60-album-en-acceso`, fusionada en `main` el 2026-12-26.
 - Qué se ha hecho: «Ver el álbum de fotos» es un botón debajo de «Entrar», en escritorio y en móvil. La política de

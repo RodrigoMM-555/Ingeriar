@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-61: hacer foto al subir archivos)
+
+- `public/nucleo/foto.js` (`IngeriarFoto`): campo que abre la cámara (`capture`) y reducción de la foto si supera el tamaño
+  máximo. Lo usan `facturas.js`, `documentos.js` y `movil/agenda.js`; la galería, no. Solo con pantalla táctil.
+
 ### 2026-12-26 (E-60: el álbum, más visible en el acceso)
 
 - En `login.html`, «Ver el álbum de fotos» pasa de enlace a botón debajo de «Entrar» (`.boton-album-acceso`). Sigue

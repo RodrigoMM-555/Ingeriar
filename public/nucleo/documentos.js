@@ -82,7 +82,9 @@ class IngeriarDocumentos {
         const acciones = this.accionesVisibles(datos);
         const lista = document.createElement("div");
         lista.className = "lista-inscripcion";
-        lista.style.setProperty("--iconos-inscripcion", String(acciones.length));
+        // E-61: «Hacer foto» añade una columna a la de subir.
+        const conFoto = IngeriarFoto.disponible && acciones.some((accion) => accion.clave === "subir");
+        lista.style.setProperty("--iconos-inscripcion", String(acciones.length + (conFoto ? 1 : 0)));
         datos.documentos.forEach((documento) => {
             const fila = document.createElement("article");
             fila.className = "fila-inscripcion vista-superficie";
@@ -172,6 +174,7 @@ class IngeriarDocumentos {
             descargar: ["M12 4v11", "M7 10l5 5 5-5", "M5 20h14"],
             ver: ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", "M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6z"],
             subir: ["M12 20V9", "M7 14l5-5 5 5", "M5 4h14"],
+            camara: ["M4 8h3l2-3h6l2 3h3v11H4z", "M12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 1 0 0-6.4z"],
             correcto: ["M5 12.5l4.5 4.5L19 7.5"],
             corregir: ["M4 20h4L19 9l-4-4L4 16v4z", "M13.5 6.5l4 4"],
             documentacion: ["M6 3h8l4 4v14H6z", "M14 3v4h4", "M9 12h6", "M9 16h6"]
@@ -219,33 +222,46 @@ class IngeriarDocumentos {
     // Icono de subir con su selector de archivo. enviar(archivo) devuelve una promesa; si
     // falla, se avisa y el icono vuelve a su estado. Lo usan las fichas y, desde E-21, los
     // documentos de los eventos. Con «desactivado» (el motivo) no se puede usar.
+    // E-61: en móviles y tabletas lleva al lado el icono de hacer una foto.
     crearBotonSubirArchivo(texto, enviar, desactivado = null) {
-        const etiqueta = document.createElement("label");
-        etiqueta.className = "boton-icono icono-subir boton-archivo" + (desactivado ? " desactivado" : "");
-        etiqueta.title = desactivado || texto;
-        etiqueta.appendChild(this.icono("subir"));
+        const grupo = document.createElement("span");
+        grupo.className = "grupo-subir";
+        const crear = (icono, archivo, rotulo, preparar) => {
+            const etiqueta = document.createElement("label");
+            etiqueta.className = "boton-icono icono-subir boton-archivo" + (desactivado ? " desactivado" : "");
+            etiqueta.title = desactivado || rotulo;
+            etiqueta.appendChild(this.icono(icono));
+            archivo.disabled = Boolean(desactivado);
+            archivo.setAttribute("aria-label", desactivado
+                ? idioma.texto("documentos.subir_desactivado", {texto: rotulo, motivo: desactivado})
+                : rotulo);
+            archivo.onchange = () => {
+                if (!archivo.files[0]) {
+                    return;
+                }
+                // Los dos iconos quedan bloqueados mientras se envía.
+                const iconos = grupo.querySelectorAll(".boton-archivo");
+                iconos.forEach((otro) => otro.classList.add("cargando"));
+                preparar(archivo.files[0]).then(enviar).catch((error) => {
+                    alert(error.message);
+                    iconos.forEach((otro) => otro.classList.remove("cargando"));
+                    archivo.value = "";
+                });
+            };
+            etiqueta.appendChild(archivo);
+            grupo.appendChild(etiqueta);
+        };
         const archivo = document.createElement("input");
         archivo.type = "file";
         // E-19: con los tipos de imagen (no solo las extensiones), el móvil ofrece también la
         // cámara en el selector. Sin «capture», que abriría solo la cámara y no dejaría elegir un PDF.
         archivo.accept = "image/jpeg,image/png,.pdf,.jpg,.jpeg,.png,.docx";
-        archivo.disabled = Boolean(desactivado);
-        archivo.setAttribute("aria-label", desactivado
-            ? idioma.texto("documentos.subir_desactivado", {texto, motivo: desactivado})
-            : texto);
-        archivo.onchange = () => {
-            if (!archivo.files[0]) {
-                return;
-            }
-            etiqueta.classList.add("cargando");
-            enviar(archivo.files[0]).catch((error) => {
-                alert(error.message);
-                etiqueta.classList.remove("cargando");
-                archivo.value = "";
-            });
-        };
-        etiqueta.appendChild(archivo);
-        return etiqueta;
+        crear("subir", archivo, texto, (elegido) => Promise.resolve(elegido));
+        if (IngeriarFoto.disponible && !desactivado) {
+            crear("camara", IngeriarFoto.crearEntrada(), idioma.texto("comun.hacer_foto_de", {texto}),
+                (foto) => IngeriarFoto.preparar(foto));
+        }
+        return grupo;
     }
 
     // E-21: celda de un documento de un evento (circular de participación o autorización de

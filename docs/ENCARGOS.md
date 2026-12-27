@@ -1458,6 +1458,16 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   el álbum cerrado no sale.
 - Estado: fusionado en `main` el 2026-12-26 (rama `feat/E-60-album-en-acceso`).
 
+## E-61 · Hacer foto al subir archivos
+- Requisitos: RNF-02, RNF-06. Pedido por el usuario el 2026-12-27: al subir una factura, una circular u otro documento,
+  poder hacer la foto además de elegir un archivo. Hasta ahora dependía de que el móvil ofreciera la cámara.
+- Plan confirmado por el usuario: botón «Hacer foto» junto al de subir en facturas, circulares, autorizaciones de ausencia y
+  fichas de inscripción. **En la galería no** (decisión del usuario). Solo en móviles y tabletas.
+- Aceptación: el botón abre la cámara trasera; si la foto supera el tamaño máximo se reduce antes de enviarla; el servidor
+  comprueba lo mismo que antes; a 360 y 390 px nada se sale y los botones miden 40 px o más; en el ordenador no cambia nada.
+- Estado: hecho, pendiente de revisar y fusionar (rama `feat/E-61-hacer-foto`). Falta la prueba con la cámara de un móvil
+  real (MAN-189).
+
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
   memoria afectados: 2.5 (RF-01), 2.6 (RNF-03) y el apartado de seguridad.

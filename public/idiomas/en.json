@@ -7,6 +7,8 @@
         "importe": "€{n}"
     },
     "comun": {
+        "hacer_foto": "Take a photo",
+        "hacer_foto_de": "Take a photo. {texto}",
         "guardar": "Save",
         "cancelar": "Cancel",
         "editar": "Edit",
@@ -522,6 +524,7 @@
         "confirmar_borrar_carpeta": "Delete the folder «{nombre}»?"
     },
     "facturas": {
+        "foto_factura": "Take a photo of the invoice",
         "columna_pendiente": "Pending",
         "columna_revisada": "Reviewed",
         "columna_pagada": "Paid",
@@ -1325,7 +1328,7 @@
         "no_asiste": "Not attending",
         "descargar": "Download",
         "ver": "View",
-        "entregar": "Submit or take a photo",
+        "entregar": "Upload file",
         "sustituir": "Replace",
         "subiendo": "Uploading…",
         "buscar_educando": "Search youth member",

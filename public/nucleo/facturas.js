@@ -475,6 +475,29 @@ class IngeriarFacturas {
             {required: !factura, atributos: {accept: "image/jpeg,image/png,image/webp"}}
         );
         imagen.removeAttribute("value");
+        // E-61: la foto de la cámara se pone en el mismo campo, así se ve su nombre y se envía igual.
+        if (IngeriarFoto.disponible) {
+            const camara = document.createElement("label");
+            camara.className = "boton boton-cancelar boton-archivo boton-foto-factura";
+            const entrada = IngeriarFoto.crearEntrada();
+            entrada.setAttribute("aria-label", idioma.texto("facturas.foto_factura"));
+            entrada.addEventListener("change", () => {
+                if (!entrada.files[0]) {
+                    return;
+                }
+                camara.classList.add("cargando");
+                IngeriarFoto.preparar(entrada.files[0]).then((foto) => {
+                    const lista = new DataTransfer();
+                    lista.items.add(foto);
+                    imagen.files = lista.files;
+                }).finally(() => {
+                    camara.classList.remove("cargando");
+                    entrada.value = "";
+                });
+            });
+            camara.append(idioma.texto("comun.hacer_foto"), entrada);
+            imagen.after(camara);
+        }
 
         const acciones = document.createElement("div");
         acciones.className = "acciones-formulario";
