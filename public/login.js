@@ -1,3 +1,6 @@
+// Antes de que nadie escriba: meter el campo en su marco le quitaría el foco.
+verContrasena.poner(document.querySelector("#contrasena"));
+
 // E-19: al llegar aquí (salida, sesión caducada) se borran los datos guardados sin conexión.
 pwa.borrarDatos();
 

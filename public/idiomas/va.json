@@ -1612,6 +1612,8 @@
         }
     },
     "contrasena": {
+        "mostrar": "Mostrar la contrasenya",
+        "ocultar": "Ocultar la contrasenya",
         "titulo_pagina": "Ingeriar | Canviar la contrasenya",
         "titulo": "Canviar la contrasenya",
         "explicacion_provisional": "La teua contrasenya l'ha posada l'administració del grup. Abans de continuar, tria'n una de nova que només sàpies tu.",

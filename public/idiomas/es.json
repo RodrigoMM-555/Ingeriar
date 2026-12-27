@@ -1797,6 +1797,8 @@
         }
     },
     "contrasena": {
+        "mostrar": "Mostrar la contraseña",
+        "ocultar": "Ocultar la contraseña",
         "titulo_pagina": "Ingeriar | Cambiar la contraseña",
         "titulo": "Cambiar la contraseña",
         "explicacion_provisional": "Tu contraseña la ha puesto la administración del grupo. Antes de seguir, elige una nueva que solo sepas tú.",

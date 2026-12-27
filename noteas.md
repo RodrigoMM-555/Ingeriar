@@ -1200,6 +1200,9 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-83: ver la contraseña)
+- Ojo en todos los campos de contraseña (`nucleo/ver-contrasena.js`). Un campo nuevo solo tiene que pasar por `verContrasena.poner(campo)`.
+
 ### 2026-12-27 (E-82: tema para cada persona)
 - Cada persona elige claro, oscuro o como el dispositivo (`usuarios_preferencias.tema`). El de Configuración es para quien no elija.
 

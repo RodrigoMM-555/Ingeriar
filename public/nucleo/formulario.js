@@ -359,6 +359,7 @@ class IngeriarFormulario {
             control.placeholder = registro === null
                 ? idioma.texto("formulario.contrasena_nueva", {n: minima})
                 : idioma.texto("formulario.contrasena_mantener");
+            verContrasena.poner(control);
             return Promise.resolve(instancia);
         }
 

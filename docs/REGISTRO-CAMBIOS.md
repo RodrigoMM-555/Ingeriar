@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-83 · Ver la contraseña al escribirla
+- Rama / commit: `feat/E-83-ver-contrasena`, sin fusionar.
+- Qué se ha hecho: botón con un ojo para ver u ocultar lo escrito en los campos de contraseña.
+- Archivos creados o modificados:
+  - Nuevo: `public/nucleo/ver-contrasena.js`.
+  - Modificados: `login.js`, `album.js`, `instalador.js`, `nucleo/cambio-contrasena.js`, `nucleo/formulario.js`, `nucleo/configuracion.js`,
+    `nucleo/iconos.js`, `estilo.css`, las páginas e idiomas.
+- Decisiones técnicas y motivo:
+  - Una sola pieza para todos los campos, que envuelve el que ya había: los formularios se envían igual que antes.
+  - Se oculta al enviar, para que no se quede a la vista.
+- Requisitos que cubre (RF/RNF): RNF-06.
+- Cómo probarlo (pasos): MAN-223.
+- Impacto en la memoria (apartados que habría que revisar): diseño de la interfaz.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-82 · Tema claro u oscuro para cada persona
 - Rama / commit: `feat/E-82-modo-oscuro-personal`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: apartado «Aspecto» en la cuenta de cada persona.
