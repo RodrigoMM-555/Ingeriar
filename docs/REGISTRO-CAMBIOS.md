@@ -26,6 +26,7 @@ Añadir las entradas nuevas arriba. Formato:
   - El parpadeo era el fundido de E-50: se aplicaba a la pantalla vieja antes de llegar la nueva. En el ordenador se quita.
   - Una reunión en curso no se precarga: cambia a cada momento. Con el ahorro de datos del móvil no se precarga nada al entrar.
   - Educandos, usuarios y facturas no se piden hasta que se abren, por ser datos personales.
+  - En el móvil, la lista de puntos desplegada deja un espacio debajo del último.
 - Requisitos que cubre (RF/RNF): RNF-02, RNF-06.
 - Cómo probarlo (pasos): MAN-216 y MAN-217.
 - Impacto en la memoria (apartados que habría que revisar): interfaz y rendimiento.

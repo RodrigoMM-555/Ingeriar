@@ -8577,6 +8577,11 @@ body.modo-movil .vista.deslizando{
         border-radius:var(--radio);
         background:var(--color_superficie);
     }
+
+    /* Desplegado, el último punto no queda pegado al borde */
+    .lista-indice{
+        padding-bottom:var(--espacio-3);
+    }
 }
 
 /* E-64: aviso de asistencia y respuestas a un punto */
