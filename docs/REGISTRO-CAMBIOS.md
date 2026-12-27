@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-64 · Reuniones: respuestas antes de la reunión
-- Rama / commit: `feat/E-64-reuniones-respuestas`, sin fusionar.
+- Rama / commit: `feat/E-64-reuniones-respuestas`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: cada persona responde a los puntos antes de la reunión y avisa de si irá.
 - Archivos creados o modificados: `server/data/migraciones/2026-12-reuniones-respuestas.sql` (nuevo), `schema.sql`,
   `modelo.json`, `server/reuniones/*.php`, `server/api/superapi.php`, `public/nucleo/reuniones.js`, `datos/reuniones.js`,

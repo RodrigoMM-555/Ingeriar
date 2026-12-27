@@ -1508,7 +1508,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Avisar antes de si se irá a la reunión.
 - Aceptación: la respuesta se cambia hasta que empieza la reunión y después no; el comité no puede responder a un punto pedagógico ni conociendo su identificador.
 - Decidido al programarlo: también se responde a los puntos en espera, y quién va y quién no lo ven todos los que participan.
-- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-64-reuniones-respuestas`). Migración
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-64-reuniones-respuestas`). Migración
   `2026-12-reuniones-respuestas.sql`.
 
 ## E-65 · Reuniones: llevar la reunión y tomar el acta
