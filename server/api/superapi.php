@@ -13,6 +13,7 @@ require_once __DIR__ . '/../dominio/ContrasenaUsuario.php';
 require_once __DIR__ . '/../dominio/Avisos.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/registro.php';
+require_once __DIR__ . '/../reuniones/ServicioReuniones.php';
 
 // E-34: colores de la pañoleta del grupo si la configuración aún no los tiene.
 const COLORES_PANOLETA_POR_DEFECTO = ['#d32f2f', '#bbdefb'];
@@ -372,6 +373,11 @@ const PERMISOS_VISTAS_MENU = [
     'inventario' => ['inventario.gestionar'],
     'facturas' => ['facturas.subir_propias', 'facturas.ver_todas'],
 ];
+
+// E-62: bloque fijo «Reuniones» del menú. No es de ninguna comisión. Su código empieza por «_»,
+// que no admiten los de las comisiones, para que no puedan coincidir.
+const GRUPO_MENU_REUNIONES = '_reuniones';
+const ENTRADAS_MENU_REUNIONES = ['reunion', 'puntos', 'actas'];
 
 // E-29 (parte 2): ¿ve el cargo «tutor» esta entrada del menú? Solo las que no ve se pueden
 // agrupar en una comisión (decisión del usuario: las comisiones son cosa de monitores y comité).
@@ -1022,6 +1028,15 @@ switch ($ruta) {
                     unset($configuracion['comisiones_menu']);
                 }
             }
+            // E-62: con el interruptor encendido y permiso, el bloque «Reuniones» va al final.
+            // El cliente solo crea sus enlaces si recibe este grupo.
+            if (is_array($configuracion) && ServicioReuniones::activas() && tienePermiso('reuniones.participar')) {
+                $configuracion['grupos_menu'][] = [
+                    'codigo' => GRUPO_MENU_REUNIONES,
+                    'nombre' => texto('menu.reuniones'),
+                    'entradas' => ENTRADAS_MENU_REUNIONES,
+                ];
+            }
             responder(is_array($configuracion)
                 ? $configuracion
                 : ['error' => texto('errores.configuracion.no_valida')]);
@@ -1066,7 +1081,7 @@ switch ($ruta) {
             }
             // Cada apartado de Configuración se guarda por separado (E-18): solo se cambian
             // los campos que llegan; el resto se conserva.
-            foreach (['modo_oscuro', 'mostrar_educandos_sin_seccion'] as $campo) {
+            foreach (['modo_oscuro', 'mostrar_educandos_sin_seccion', 'reuniones_activas'] as $campo) {
                 if (array_key_exists($campo, $recibida)) {
                     $configuracion[$campo] = filter_var($recibida[$campo], FILTER_VALIDATE_BOOLEAN);
                 }
@@ -1096,7 +1111,9 @@ switch ($ruta) {
                     if ($codigo === '') {
                         continue;
                     }
-                    if (preg_match('/^[a-z][a-z0-9_]{0,49}$/', $clave) !== 1) {
+                    // E-62: las entradas de Reuniones tienen su propio bloque.
+                    if (preg_match('/^[a-z][a-z0-9_]{0,49}$/', $clave) !== 1
+                        || in_array($clave, ENTRADAS_MENU_REUNIONES, true)) {
                         responder(['error' => texto('errores.configuracion.no_valida')], 400);
                     }
                     if (!in_array($codigo, $existentes, true)) {

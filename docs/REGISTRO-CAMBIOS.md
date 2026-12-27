@@ -15,6 +15,26 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-62 · Reuniones: base, permisos y menú
+- Rama / commit: `feat/E-62-reuniones-base`, sin fusionar.
+- Qué se ha hecho: permisos de las reuniones, interruptor en Configuración (apagado de fábrica), módulo del servidor y bloque
+  «Reuniones» en el menú y en «Más», con Reunión, Puntos y Actas vacías.
+- Archivos creados o modificados:
+  - Nuevos: `server/reuniones/ControladorReuniones.php`, `ServicioReuniones.php`, `server/api/reuniones.php`,
+    `public/api/reuniones.php`, `public/nucleo/reuniones.js`, `public/nucleo/datos/reuniones.js`,
+    `server/data/migraciones/2026-12-permisos-reuniones.sql`.
+  - Modificados: `server/api/superapi.php`, `server/data/config.php`, `schema.sql`, `semillas/roles-permisos.sql`,
+    `public/codigo.js`, `public/nucleo/configuracion.js`, `iconos.js`, `public/index.html`, `public/idiomas/*.json`, pruebas.
+- Decisiones técnicas y motivo:
+  - Lista de acciones con su permiso en el controlador: lo que no está, o está sin permiso, da 403.
+  - Apagado, el servidor rechaza todo, también al administrador: no basta con ocultar el menú.
+  - El bloque es fijo: no sale en el editor del menú ni admite comisión.
+  - Sin repositorio todavía: no hay tablas. Lo crea E-63.
+- Requisitos que cubre (RF/RNF): RF-01, RF-07, RNF-03, RNF-05.
+- Cómo probarlo (pasos): aplicar la migración; Configuración → Reuniones, activarlo y guardar (MAN-190).
+- Impacto en la memoria (apartados que habría que revisar): permisos por cargo, estructura del servidor y menú.
+- Pendiente o problemas: las pantallas no hacen nada aún; el interruptor debe seguir apagado para el grupo.
+
 ## 2026-12-27 · E-61 · Hacer foto al subir archivos
 - Rama / commit: `feat/E-61-hacer-foto`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: en móviles y tabletas, botón «Hacer foto» junto al de subir archivo en facturas, circulares,

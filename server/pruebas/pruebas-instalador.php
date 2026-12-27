@@ -190,7 +190,9 @@ try {
             return $respuesta['texto'];
         }
         $nueva = fotoBase($db);
-        // Vuelta al esquema anterior a E-29.
+        // Vuelta al esquema anterior a E-29, también sin los permisos de E-62.
+        $db->exec("DELETE FROM roles_permisos WHERE codigo_permiso LIKE 'reuniones.%'");
+        $db->exec("DELETE FROM permisos WHERE codigo LIKE 'reuniones.%'");
         $clave = $db->query("SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
                              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'roles'
                                AND COLUMN_NAME = 'comision' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchColumn();
@@ -203,6 +205,7 @@ try {
         $db->exec("INSERT INTO roles_permisos (codigo_rol, codigo_permiso) VALUES ('tesoreria', 'facturas.ver_todas'),
                    ('tesoreria', 'facturas.cambiar_estado'), ('tesoreria', 'facturas.gestionar_todas')");
         ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-comisiones.sql');
+        ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-permisos-reuniones.sql');
         $migrada = fotoBase($db);
         foreach ($nueva['estructura'] as $nombre => $tabla) {
             if ($tabla !== ($migrada['estructura'][$nombre] ?? null)) {

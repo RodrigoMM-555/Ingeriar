@@ -140,7 +140,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ROL-10 | Alta con cargo básico y adicional guarda los dos | RF-01 | Superada | 2026-11-17 |
 | COM-01 | Un tutor con un cargo adicional → 400, al crearlo y al editarlo (E-42) | RF-01, RNF-03 | Superada | 2026-12-22 |
 | COM-02 | Alta de un usuario de comité con un cargo adicional (E-29: «Merchandising») guarda los dos cargos | RF-01 | Superada | 2026-12-22 |
-| COM-03 | Comité sin cargos adicionales tiene los permisos de un tutor más el de exportar (E-54), y no ve las facturas | RF-01, RNF-03 | Superada | 2026-12-22 |
+| COM-03 | Comité sin cargos adicionales tiene los permisos de un tutor más los de exportar y participar en reuniones (E-54), y no ve las facturas | RF-01, RNF-03 | Superada | 2026-12-22 |
 | COM-04 | La migración pasa a comité a los tutores con cargo adicional, y se puede repetir | RF-01 | Superada | 2026-12-22 |
 | COM-05 | Datos vencidos: se ofrece borrar al comité sin cargos adicionales, no al que lleva uno (E-29: «Merchandising») | RNF-03 | Superada | 2026-12-22 |
 | EXP-01 | Tienen el permiso de exportar el administrador, el monitor y comité; el tutor no (E-54) | RF-07, RF-01 | Superada | 2026-12-22 |
@@ -157,7 +157,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ROL-20 | La cabecera recibe los nombres de los cargos (E-29: y sus comisiones, «Monitor · Tesorería») | RF-01 | Superada | 2026-11-17 |
 | CMS-01 | Un monitor con solo «Cuotas» ve, edita y cambia de estado todas las facturas, con su aviso y su bloque del dashboard (E-29) | RF-01, RF-05 | Superada | 2026-12-23 |
 | CMS-02 | Un comité con «Merchandising» edita la factura de otro, pero no crea una a su nombre (400) | RF-05 | Superada | 2026-12-23 |
-| CMS-03 | Un cargo de Secretaría, Animación pedagógica o Intendencia no cambia lo que ve un monitor | RF-01, RNF-03 | Superada | 2026-12-23 |
+| CMS-03 | Un cargo de Secretaría (salvo Actas), Animación pedagógica o Intendencia no cambia lo que ve un monitor | RF-01, RNF-03 | Superada | 2026-12-23 |
 | CMS-04 | Un tutor con un cargo de cualquier comisión → 400 | RF-01, RNF-03 | Superada | 2026-12-23 |
 | CMS-05 | Quitar el cargo de la comisión quita el acceso a las facturas en la siguiente petición | RF-01, RNF-03 | Superada | 2026-12-23 |
 | CMS-06 | Desactivar la comisión Tesorería quita el acceso y la comisión de la cabecera; activarla lo devuelve | RF-01, RNF-03 | Superada | 2026-12-23 |
@@ -171,6 +171,13 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CMN-02 | El tutor recibe los grupos del menú, pero no la asignación ni las comisiones, y no puede guardarla (403) | RF-01, RNF-03 | Superada | 2026-12-24 |
 | CMN-03 | Una entrada que ve el tutor, una comisión que no existe, una clave rara o algo que no es una lista → 400, y la asignación no cambia | RF-07, RNF-03 | Superada | 2026-12-24 |
 | CMN-04 | Guardar la asignación: los vacíos quedan sin comisión; una comisión desactivada no forma grupo en el menú | RF-07 | Superada | 2026-12-24 |
+| REU-01 | Apagado: ninguna ruta de reuniones responde (403), tampoco al administrador, y no hay bloque en el menú | RF-07, RNF-03 | Superada | 2026-12-27 |
+| REU-02 | Solo quien gestiona la configuración puede encenderlo (los demás, 403) | RF-07, RNF-03 | Superada | 2026-12-27 |
+| REU-03 | Encendido: administrador, monitor y comité tienen el bloque y las tres pantallas; una acción no declarada → 403 | RF-01, RNF-03 | Superada | 2026-12-27 |
+| REU-04 | Encendido: el tutor sigue sin bloque y recibe 403; sin sesión → 401; con POST → 405 | RF-01, RNF-03 | Superada | 2026-12-27 |
+| REU-05 | Los bloques de las comisiones siguen igual; las entradas de Reuniones no admiten comisión (400) | RF-07 | Superada | 2026-12-27 |
+| REU-06 | Reparto de los cuatro permisos por cargos; Actas solo añade revisar las actas | RF-01 | Superada | 2026-12-27 |
+| REU-07 | La migración pone los mismos permisos que una instalación nueva y se puede repetir | RF-01 | Superada | 2026-12-27 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
@@ -411,6 +418,10 @@ logo (idéntico byte a byte) y el manifiesto de la PWA lleva el nombre guardado.
 de `main` se guarda la configuración (se escribe `config.php`); se copia el código nuevo sin `config.php`, se lanza
 `migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
 lo guardado.
+
+Resultado: 333 de 333 superadas el 2026-12-27 con REU-01 a REU-07 (E-62), contra una base anterior con la migración
+`2026-12-permisos-reuniones.sql` aplicada. Instalador: 9 de 9 (INI-09 aplica también esa migración). COM-03, COM-04 y CMS-03
+cambian: el comité tiene además `reuniones.participar`, y el cargo Actas, `reuniones.revisar_actas`.
 
 Resultado: 317 de 317 superadas el 2026-12-24 con CMN-01 a CMN-04 (menú agrupado por comisión, E-29 parte 2), contra una
 base de pruebas recién creada con `schema.sql` y `demo.sql`. La primera pasada dio 316: CMN-01 contaba cuatro comisiones y
@@ -833,4 +844,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-187 | Monitor, administrador y tutor | En el móvil, Educandos: crear un educando, abrir su ficha, editarlo y darlo de baja; en el formulario, pulsar Atrás | El nuevo sale en la lista; el nombre cambia también en el título; la baja pasa al desplegable; Atrás solo cierra el formulario; el tutor no ve los botones | RNF-02, RNF-06 | Pendiente | |
 | MAN-188 | Sin cuenta | En el móvil, abrir la pantalla de acceso con el álbum abierto y con el álbum cerrado | Abierto: botón «Ver el álbum de fotos» debajo de «Entrar», que lleva al álbum; cerrado: no sale | RNF-02, RNF-06 | Pendiente | |
 | MAN-189 | Tutor y monitor | En un Android y en un iPhone, «Hacer foto» en una ficha, una circular, una autorización de ausencia y una factura | Se abre la cámara trasera, la foto se envía derecha y se ve al abrirla; en la galería no sale el botón | RNF-02, RNF-06 | Pendiente | |
+| MAN-190 | Administrador, monitor, comité y tutor | Configuración → Reuniones: activarlo; entrar con cada cargo en el ordenador y en el móvil; apagarlo | Activado: bloque «Reuniones» con Reunión, Puntos y Actas (en el móvil, en «Más»), menos para el tutor; apagado: desaparece | RF-01, RF-07, RNF-05 | Pendiente | |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

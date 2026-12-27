@@ -39,12 +39,21 @@
         "salir": "Eixir",
         "menu": "Menú"
     },
+    "reuniones": {
+        "vacio_reunion": "No hi ha cap reunió convocada",
+        "vacio_puntos": "Encara no hi ha punts arxivats",
+        "vacio_actas": "Encara no hi ha actes arxivades"
+    },
     "menu": {
         "dashboard": "Tauler",
         "calendario": "Calendari",
         "galeria": "Galeria",
         "facturas": "Factures",
         "inventario": "Inventari",
+        "reuniones": "Reunions",
+        "reunion": "Reunió",
+        "puntos": "Punts",
+        "actas": "Actes",
         "salir_sin_guardar": "Hi ha canvis sense guardar en Configuració. Vols eixir igualment?",
         "error_cargar_tabla": "No s'ha pogut carregar {tabla}: {error}"
     },
@@ -709,6 +718,7 @@
         "apartado_apariencia": "Aparença",
         "apartado_informacion": "Informació del grup",
         "apartado_usuarios": "Usuaris i educands",
+        "apartado_reuniones": "Reunions",
         "apartado_archivos": "Arxius",
         "apartado_seguridad": "Seguretat dels comptes",
         "apartado_conservacion": "Conservació de dades",
@@ -728,6 +738,7 @@
         "campo_coordinador": "Coordinador",
         "campo_formato_nombre": "Format del nom",
         "campo_mostrar_educandos_sin_seccion": "Mostrar els educands sense secció",
+        "campo_reuniones_activas": "Activar l'apartat de reunions",
         "campo_tamano_maximo_archivos_mb": "Grandària màxima dels arxius (MB)",
         "campo_formatos_entrega": "Formats d'entrega",
         "campo_contrasena_longitud_minima": "Longitud mínima de les contrasenyes",
@@ -903,6 +914,9 @@
         "album_cambiada": "Contrasenya canviada el {fecha}."
     },
     "errores": {
+        "reuniones": {
+            "desactivadas": "Les reunions estan desactivades"
+        },
         "comun": {
             "metodo_no_permitido": "Mètode no permés",
             "no_autenticado": "No autenticat",

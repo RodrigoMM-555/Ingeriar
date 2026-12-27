@@ -22,6 +22,9 @@ class IngeriarIconos {
         bajar: '<path d="M12 5v14M6 13l6 6 6-6"/>',
         anadir: '<path d="M12 5v14M5 12h14"/>',
         editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+        reunion: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.6-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 14h4"/>',
+        puntos: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+        actas: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
         reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
     };
 
@@ -35,7 +38,10 @@ class IngeriarIconos {
         inventario: "inventario",
         educandos: "educandos",
         usuarios: "usuarios",
-        registro_accesos: "registro"
+        registro_accesos: "registro",
+        reunion: "reunion",
+        puntos: "puntos",
+        actas: "actas"
     };
 
     // Un <svg> nuevo con el icono pedido; si no existe, el de tabla.

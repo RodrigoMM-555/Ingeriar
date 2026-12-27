@@ -1649,7 +1649,7 @@ try {
         return esperar($respuesta, 200) === true && $roles === ['comite', 'merchandising'] ?: implode(',', $roles) . ' ' . $respuesta['texto'];
     });
     // E-54: comité tiene los permisos del tutor y, además, el de exportar.
-    prueba('COM-03', 'Comité sin cargos adicionales tiene los permisos de un tutor más el de exportar, y no ve las facturas', function () use ($base, $db, $tutor, $idsFacturas, $facturaMonitor2) {
+    prueba('COM-03', 'Comité sin cargos adicionales tiene los permisos de un tutor más el de exportar y el de participar en reuniones, y no ve las facturas', function () use ($base, $db, $tutor, $idsFacturas, $facturaMonitor2) {
         crearUsuario($db, 'comite', 'comite', '699000020');
         $comite = new ClienteHttp($base);
         $comite->iniciarSesion('comite' . DOMINIO_PRUEBAS);
@@ -1658,7 +1658,7 @@ try {
         $delComite = $permisos($comite);
         $delTutor = $permisos($tutor);
         $facturas = in_array($facturaMonitor2, $idsFacturas($comite), true);
-        $esperados = array_merge($delTutor, ['informes.exportar']);
+        $esperados = array_merge($delTutor, ['informes.exportar', 'reuniones.participar']);
         sort($esperados);
         return $delComite && $delComite === $esperados && !$facturas
             ?: 'comité: ' . implode(',', $delComite) . '; tutor: ' . implode(',', $delTutor) . '; ve facturas: ' . var_export($facturas, true);
@@ -1676,8 +1676,8 @@ try {
         $cargos = fn(int $id) => $db->query("SELECT codigo_rol FROM usuarios_roles WHERE id_usuario = {$id} ORDER BY codigo_rol")->fetchAll(PDO::FETCH_COLUMN);
         $permisosComite = $db->query("SELECT codigo_permiso FROM roles_permisos WHERE codigo_rol = 'comite' ORDER BY codigo_permiso")->fetchAll(PDO::FETCH_COLUMN);
         $permisosTutor = $db->query("SELECT codigo_permiso FROM roles_permisos WHERE codigo_rol = 'tutor' ORDER BY codigo_permiso")->fetchAll(PDO::FETCH_COLUMN);
-        // E-54: el permiso de exportar es lo único que el comité tiene de más.
-        $permisosTutor[] = 'informes.exportar';
+        // El comité solo tiene de más exportar (E-54) y participar en las reuniones (E-62).
+        array_push($permisosTutor, 'informes.exportar', 'reuniones.participar');
         sort($permisosTutor);
         return $cargos($conTesoreria) === ['comite', 'cuotas'] && $cargos($soloTutor) === ['tutor'] && $permisosComite === $permisosTutor
             ?: 'con tesorería: ' . implode(',', $cargos($conTesoreria)) . '; solo tutor: ' . implode(',', $cargos($soloTutor))
@@ -1804,8 +1804,8 @@ try {
         $propia = $apiFacturas($comiteTesorero, 'crear', $conImagen($camposFactura('Prueba E-29 a su nombre')))['codigo'];
         return $editar === 200 && $propia === 400 ?: "editar {$editar}, crear a su nombre {$propia}";
     });
-    prueba('CMS-03', 'Un cargo de Secretaría, Animación pedagógica o Intendencia no cambia lo que ve un monitor', function () use ($base, $db, $scouter, $permisosDe, $idsFacturas, $facturaMonitor2) {
-        crearUsuario($db, 'monitorcomisiones', ['scouter', 'actas', 'creequip', 'guias_verdes'], '699000030');
+    prueba('CMS-03', 'Un cargo de Secretaría (salvo Actas), Animación pedagógica o Intendencia no cambia lo que ve un monitor', function () use ($base, $db, $scouter, $permisosDe, $idsFacturas, $facturaMonitor2) {
+        crearUsuario($db, 'monitorcomisiones', ['scouter', 'correos', 'creequip', 'guias_verdes'], '699000030');
         $cliente = new ClienteHttp($base);
         $cliente->iniciarSesion('monitorcomisiones' . DOMINIO_PRUEBAS);
         $conCargos = $permisosDe($cliente);
@@ -1998,6 +1998,88 @@ try {
             && array_column($json['grupos_menu'] ?? [], 'entradas', 'codigo') === ['secretaria' => ['facturas']]
             && $inactiva === [] && $volver === 200
             ?: json_encode([$guardar, $json['comisiones_menu'] ?? null, $json['grupos_menu'] ?? null, $inactiva, $volver], JSON_UNESCAPED_UNICODE);
+    });
+
+    echo "\nReuniones: base y permisos (E-62)\n";
+    $rutaReuniones = '/api/reuniones.php?accion=';
+    $comite = new ClienteHttp($base);
+    $comite->iniciarSesion('comite' . DOMINIO_PRUEBAS);
+    $codigosReuniones = fn(ClienteHttp $cliente) => array_map(
+        fn($accion) => $cliente->get($rutaReuniones . $accion)['codigo'], ['reunion', 'puntos', 'actas', 'no_existe', '']);
+    $entradasMenu = fn(ClienteHttp $cliente) => array_column(
+        $cliente->get($rutaConfig)['json']['grupos_menu'] ?? [], 'entradas', 'codigo');
+    // Las pruebas dejan el interruptor como estaba.
+    $reunionesAntes = leerConfiguracion()['reuniones_activas'] ?? false;
+    try {
+        $admin->json($rutaConfig, ['reuniones_activas' => false]);
+        prueba('REU-01', 'Apagado: ninguna ruta responde (403), tampoco al administrador, y no hay bloque en el menú', function () use ($admin, $scouter, $comite, $tutor, $codigosReuniones, $entradasMenu) {
+            foreach (['admin' => $admin, 'monitor' => $scouter, 'comité' => $comite, 'tutor' => $tutor] as $quien => $cliente) {
+                $codigos = $codigosReuniones($cliente);
+                if ($codigos !== [403, 403, 403, 403, 403] || isset($entradasMenu($cliente)['_reuniones'])) {
+                    return $quien . ': ' . implode(',', $codigos) . ' ' . json_encode($entradasMenu($cliente));
+                }
+            }
+            return true;
+        });
+        prueba('REU-02', 'Solo quien gestiona la configuración puede encenderlo', function () use ($admin, $scouter, $comite, $tutor, $rutaConfig) {
+            $codigos = array_map(fn($cliente) => $cliente->json($rutaConfig, ['reuniones_activas' => true])['codigo'], [$scouter, $comite, $tutor]);
+            $sigue = leerConfiguracion()['reuniones_activas'];
+            $codigos[] = $admin->json($rutaConfig, ['reuniones_activas' => true])['codigo'];
+            return $codigos === [403, 403, 403, 200] && $sigue === false && leerConfiguracion()['reuniones_activas'] === true
+                ?: json_encode([$codigos, $sigue]);
+        });
+        prueba('REU-03', 'Encendido: administrador, monitor y comité tienen el bloque y las tres pantallas; una acción no declarada → 403', function () use ($admin, $scouter, $comite, $codigosReuniones, $entradasMenu) {
+            foreach (['admin' => $admin, 'monitor' => $scouter, 'comité' => $comite] as $quien => $cliente) {
+                $codigos = $codigosReuniones($cliente);
+                $entradas = $entradasMenu($cliente)['_reuniones'] ?? null;
+                if ($codigos !== [200, 200, 200, 403, 403] || $entradas !== ['reunion', 'puntos', 'actas']) {
+                    return $quien . ': ' . implode(',', $codigos) . ' ' . json_encode($entradas);
+                }
+            }
+            return true;
+        });
+        prueba('REU-04', 'Encendido: el tutor sigue sin bloque y recibe 403; sin sesión → 401; con POST → 405', function () use ($base, $admin, $tutor, $rutaReuniones, $codigosReuniones, $entradasMenu) {
+            $codigos = [...$codigosReuniones($tutor),
+                (new ClienteHttp($base))->get($rutaReuniones . 'reunion')['codigo'],
+                $admin->json($rutaReuniones . 'reunion', [])['codigo']];
+            return $codigos === [403, 403, 403, 403, 403, 401, 405] && !isset($entradasMenu($tutor)['_reuniones'])
+                ?: implode(',', $codigos);
+        });
+        prueba('REU-05', 'Los bloques de las comisiones siguen igual y delante; las entradas de Reuniones no admiten comisión (400)', function () use ($admin, $rutaConfig, $entradasMenu) {
+            $codigos = array_map(fn($clave) => $admin->json($rutaConfig, ['comisiones_menu' => [$clave => 'secretaria']])['codigo'],
+                ['reunion', 'puntos', 'actas']);
+            $grupos = $entradasMenu($admin);
+            return $codigos === [400, 400, 400] && $grupos === ['tesoreria' => ['facturas'],
+                'intendencia' => ['inventario'], '_reuniones' => ['reunion', 'puntos', 'actas']]
+                ?: json_encode([$codigos, $grupos]);
+        });
+    } finally {
+        $admin->json($rutaConfig, ['reuniones_activas' => $reunionesAntes]);
+    }
+    prueba('REU-06', 'Reparto de los permisos: el de la decisión, y Actas solo añade revisar las actas', function () use ($base, $db, $scouter, $comite, $tutor, $admin, $permisosDe) {
+        crearUsuario($db, 'comiteactas', ['comite', 'actas'], '699000062');
+        $actas = new ClienteHttp($base);
+        $actas->iniciarSesion('comiteactas' . DOMINIO_PRUEBAS);
+        $de = fn($cliente) => array_values(array_filter($permisosDe($cliente), fn($permiso) => str_starts_with($permiso, 'reuniones.')));
+        $reparto = [$de($admin), $de($scouter), $de($comite), $de($actas), $de($tutor)];
+        return $reparto === [
+            ['reuniones.gestionar', 'reuniones.participar', 'reuniones.revisar_actas', 'reuniones.ver_pedagogicos'],
+            ['reuniones.gestionar', 'reuniones.participar', 'reuniones.ver_pedagogicos'],
+            ['reuniones.participar'],
+            ['reuniones.participar', 'reuniones.revisar_actas'],
+            [],
+        ] ?: json_encode($reparto);
+    });
+    prueba('REU-07', 'La migración pone los mismos permisos que una instalación nueva y se puede repetir', function () use ($db, $raiz) {
+        $leer = fn() => $db->query("SELECT CONCAT(codigo_rol, ' ', codigo_permiso) FROM roles_permisos
+            WHERE codigo_permiso LIKE 'reuniones.%' ORDER BY 1")->fetchAll(PDO::FETCH_COLUMN);
+        $antes = $leer();
+        $db->exec("DELETE FROM roles_permisos WHERE codigo_permiso LIKE 'reuniones.%'");
+        $db->exec("DELETE FROM permisos WHERE codigo LIKE 'reuniones.%'");
+        $ruta = $raiz . '/server/data/migraciones/2026-12-permisos-reuniones.sql';
+        ejecutarMigracionSql($db, $ruta);
+        ejecutarMigracionSql($db, $ruta);
+        return count($antes) === 9 && $leer() === $antes ?: json_encode([$antes, $leer()]);
     });
 
     echo "\nFacturas en tablero (E-05)\n";
