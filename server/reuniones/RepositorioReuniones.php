@@ -775,7 +775,9 @@ class RepositorioReuniones
     private function consultarTareas(string $condicion, array $parametros, bool $verPedagogicos, ?int $idReunion = null): array
     {
         $tareas = $this->ejecutar('SELECT t.id, t.id_punto, t.texto, t.fecha_limite, t.estado, t.cerrada, t.hecha_por_nombre,
-                t.id_origen, t.id_base, o.fecha AS origen, o.estado AS estado_origen, p.titulo AS punto_titulo, p.pedagogico,
+                t.id_origen, t.id_base, t.id_anterior, o.fecha AS origen,
+                (SELECT ra.id FROM reuniones_actas ra WHERE ra.id_reunion = t.id_origen ORDER BY ra.numero DESC LIMIT 1) AS acta_origen,
+                EXISTS (SELECT 1 FROM reuniones_tareas ts WHERE ts.id_anterior = t.id) AS tiene_siguiente, o.estado AS estado_origen, p.titulo AS punto_titulo, p.pedagogico,
                 rv.id AS revision, rv.resultado, rv.nota, rv.fecha_limite AS nueva_fecha, ' . self::DESTINO_TAREA . ' AS destino
             FROM reuniones_tareas t
             JOIN reuniones_puntos p ON p.id = t.id_punto
@@ -810,6 +812,22 @@ class RepositorioReuniones
     {
         return !$idsPuntos ? [] : $this->consultarTareas('t.id_punto IN ('
             . implode(',', array_fill(0, count($idsPuntos), '?')) . ')', array_values($idsPuntos), $verPedagogicos);
+    }
+
+    // E-80: las que se han puesto en esa reunión al revisar otras.
+    public function tareasDeRevision(int $idReunion, bool $verPedagogicos): array
+    {
+        return $this->consultarTareas('t.id_anterior IS NOT NULL AND t.id_origen = ?', [$idReunion], $verPedagogicos);
+    }
+
+    // Qué se dijo de esas tareas en cada reunión, por fecha, con la última versión de su acta.
+    public function revisionesDe(array $idsTareas): array
+    {
+        return $this->ejecutar('SELECT rv.id_tarea, rv.resultado, rv.nota, rv.fecha_limite, r.id AS reunion, r.fecha,
+                (SELECT ra.id FROM reuniones_actas ra WHERE ra.id_reunion = r.id ORDER BY ra.numero DESC LIMIT 1) AS acta
+            FROM reuniones_tareas_revisiones rv JOIN reuniones r ON r.id = rv.id_reunion
+            WHERE rv.id_tarea IN (' . implode(',', array_fill(0, count($idsTareas), '?')) . ')
+            ORDER BY r.fecha, r.id', array_values($idsTareas))->fetchAll();
     }
 
     public function tareasPendientesDe(int $idUsuario, bool $verPedagogicos): array
@@ -854,11 +872,12 @@ class RepositorioReuniones
     }
 
     // $para: [['usuario' => id o null, 'cargo' => código o null, 'nombre' => …], …]
-    public function guardarTarea(?int $id, int $idPunto, int $idReunion, string $texto, ?string $fecha, array $para): int
+    public function guardarTarea(?int $id, int $idPunto, int $idReunion, string $texto, ?string $fecha, array $para,
+        ?int $idAnterior = null): int
     {
         if ($id === null) {
-            $this->ejecutar('INSERT INTO reuniones_tareas (id_punto, id_origen, id_base, texto, fecha_limite) VALUES (?, ?, ?, ?, ?)',
-                [$idPunto, $idReunion, $idReunion, $texto, $fecha]);
+            $this->ejecutar('INSERT INTO reuniones_tareas (id_punto, id_origen, id_base, texto, fecha_limite, id_anterior) VALUES (?, ?, ?, ?, ?, ?)',
+                [$idPunto, $idReunion, $idReunion, $texto, $fecha, $idAnterior]);
             $id = (int) $this->db->lastInsertId();
         } else {
             $this->ejecutar('UPDATE reuniones_tareas SET texto = ?, fecha_limite = ? WHERE id = ?', [$texto, $fecha, $id]);

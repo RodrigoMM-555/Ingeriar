@@ -56,7 +56,7 @@ const graficas = DarkorangeGraficas;
 // E-66: «Mis tareas» en el inicio del ordenador y del móvil.
 const misTareas = {
     cargar: () => datosReuniones.misTareas(),
-    crear: (tareas) => reuniones.tareas.crearMias(tareas)
+    crear: (tareas) => (movil ? movil.reuniones.piezas : reuniones).tareas.crearMias(tareas)
 };
 const dashboard = new IngeriarDashboard({
     utilidades,
@@ -170,6 +170,8 @@ if (movil) {
     });
     // Álbumes, fotos, visor y subida.
     movil.galeria = new IngeriarMovilGaleria({movil, utilidades, datosGaleria, datosEventos});
+    // E-80: desde «Más», para quien tiene la pestaña de Reunión en su lugar.
+    movil.vistasPropias.galeria = (zona) => movil.galeria.pintarAlbumes(zona);
     // E-51: inventario por niveles, desde «Más». Los formularios son los del escritorio en
     // una instancia propia que, al guardar, repinta la pantalla móvil en vez de la vista.
     const inventarioMovil = new IngeriarMovilInventario({
@@ -238,6 +240,7 @@ window.addEventListener("beforeunload", (evento) => {
 window.addEventListener("configuracion-actualizada", () => {
     actualizarEnlacesReuniones();
     ordenarMenu(configuracion.configuracionActual?.orden_menu, configuracion.configuracionActual?.grupos_menu);
+    movil?.rehacerPestanas();
     if (vistaActual === "tabla" && tablaActual) {
         tabla.cargar(tablaActual);
     } else if (vistaActual === "calendario") {

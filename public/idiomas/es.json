@@ -42,6 +42,14 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "historial": "Historial",
+        "historial_tarea": "Historial de la tarea",
+        "tarea_creada": "Se puso en la reunión del {fecha}",
+        "tarea_revisada_el": "Se revisó en la reunión del {fecha}",
+        "tarea_sigue_a": "Sigue a «{tarea}»",
+        "tarea_siguiente": "Poner una tarea nueva que sigue a «{tarea}»",
+        "tarea_nueva_de": "Tarea nueva: {tarea}",
+        "reunion_borrada": "La reunión se ha borrado",
         "confirmar_voto": "¿Votar «{opcion}»? Es anónima: después no se puede cambiar.",
         "adjuntos": "Archivos y enlaces",
         "adjuntar": "Añadir un archivo o un enlace",

@@ -2969,6 +2969,14 @@
                     "sin_signo": false,
                     "defecto": null,
                     "longitud": 255
+                },
+                {
+                    "nombre": "id_anterior",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
                 }
             ],
             "clave_primaria": [
@@ -2977,6 +2985,14 @@
             "unicos": [],
             "indices": [],
             "foraneas": [
+                {
+                    "columna": "id_anterior",
+                    "tabla": "reuniones_tareas",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
                 {
                     "columna": "id_punto",
                     "tabla": "reuniones_puntos",

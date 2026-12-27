@@ -200,6 +200,15 @@ class IngeriarMovil {
                 enlace: "calendario",
                 pintar: this.agenda ? (zona) => this.agenda.pintarAgenda(zona) : vista("calendario")
             },
+            // E-80: monitores y comité entran en las reuniones desde aquí; su galería está en «Más».
+            {
+                clave: "reunion",
+                texto: "menu.reunion",
+                icono: "reunion",
+                enlace: "reunion",
+                alPulsar: () => this.reuniones.irALaQueToca(),
+                pintar: (zona) => this.reuniones.pintarReunion(zona)
+            },
             {
                 clave: "educandos",
                 texto: familia ? "movil.mis_educandos" : "movil.educandos",
@@ -215,7 +224,8 @@ class IngeriarMovil {
                 pintar: this.galeria ? (zona) => this.galeria.pintarAlbumes(zona) : vista("galeria")
             },
             {clave: "mas", texto: "movil.mas", icono: "mas", pintar: (zona) => this.pintarMas(zona)}
-        ].filter((pestana) => !pestana.enlace || this.enlaceVista(pestana.enlace));
+        ].filter((pestana) => !pestana.enlace || this.enlaceVista(pestana.enlace))
+            .filter((pestana) => pestana.clave !== "galeria" || !this.enlaceVista("reunion"));
         // «Más» solo tiene las vistas que dependen del cargo; sin ninguna (el tutor), no sale.
         if (!this.otrasVistas().length) {
             this.pestanas = this.pestanas.filter((pestana) => pestana.clave !== "mas");
@@ -237,12 +247,37 @@ class IngeriarMovil {
             const texto = document.createElement("span");
             texto.textContent = idioma.texto(pestana.texto);
             boton.append(icono, texto);
-            boton.addEventListener("click", () => this.mostrarPestana(pestana.clave));
+            boton.addEventListener("click", () => {
+                pestana.alPulsar?.();
+                this.mostrarPestana(pestana.clave);
+            });
             barra.appendChild(boton);
             pestana.boton = boton;
         });
         // Va después de main: el contenido se desplaza dentro de la sección, entre las dos barras.
         document.querySelector("main").after(barra);
+        this.barraPestanas = barra;
+    }
+
+    // Al encender o apagar las reuniones en Configuración cambian las pestañas.
+    rehacerPestanas() {
+        if (this.barraPestanas && this.pestanas.some(({clave}) => clave === "reunion") !== Boolean(this.enlaceVista("reunion"))) {
+            this.barraPestanas.remove();
+            this.crearPestanas();
+            this.marcarPestana(this.pantallaActual().pestana);
+        }
+    }
+
+    marcarPestana(clave) {
+        this.pestanas.forEach((pestana) => {
+            const activa = pestana.clave === clave;
+            pestana.boton.classList.toggle("activa", activa);
+            if (activa) {
+                pestana.boton.setAttribute("aria-current", "page");
+            } else {
+                pestana.boton.removeAttribute("aria-current");
+            }
+        });
     }
 
     // ---------- Pantallas e historial ----------
@@ -370,15 +405,7 @@ class IngeriarMovil {
         // El título puede ser una función: así cambia si se renombra lo que se ve.
         this.actualizarTitulo();
         this.barra.atras.hidden = pantalla.raiz;
-        this.pestanas.forEach((pestana) => {
-            const activa = pestana.clave === pantalla.pestana;
-            pestana.boton.classList.toggle("activa", activa);
-            if (activa) {
-                pestana.boton.setAttribute("aria-current", "page");
-            } else {
-                pestana.boton.removeAttribute("aria-current");
-            }
-        });
+        this.marcarPestana(pantalla.pestana);
         // Las miniaturas pendientes de la pantalla anterior ya no hacen falta.
         this.utilidades.vaciarColaMiniaturas();
         // En las pantallas de las pestañas, el logo del grupo ocupa el sitio de «Atrás».
@@ -544,7 +571,7 @@ class IngeriarMovil {
     // Vistas del menú de escritorio que no tienen pestaña (ya filtradas por permisos al crear
     // el menú). El panel (dashboard) no se repite: su contenido está en Inicio.
     otrasVistas() {
-        const conPestana = ["calendario", "educandos", "galeria", "dashboard"];
+        const conPestana = ["dashboard", ...this.pestanas.map((pestana) => pestana.enlace)];
         return Array.from(document.querySelectorAll("#entidades > a"))
             .filter((enlace) => !conPestana.includes(enlace.dataset.clave));
     }

@@ -116,7 +116,7 @@ class IngeriarDatosReuniones {
 
     // Una en curso cambia a cada momento, y su acta se escribe a la vez: esa se pide siempre.
     recordar(id, datos) {
-        if (datos.reunion && datos.reunion.estado !== "en_curso") {
+        if (datos.reunion?.estado !== "en_curso") {
             this.precargadas.set(String(id || ""), JSON.stringify(datos));
         } else {
             this.precargadas.delete(String(id || ""));
@@ -125,7 +125,7 @@ class IngeriarDatosReuniones {
 
     precargada(id) {
         const texto = this.precargadas.get(String(id || ""));
-        const abierta = texto && JSON.parse(texto).reunion.id;
+        const abierta = texto && JSON.parse(texto).reunion?.id;
         // Con algo del acta abierto en esta pantalla, manda lo del servidor.
         return texto && ![...this.textos].some(([clave, uno]) => clave.startsWith(abierta + "-") && uno.pendiente()) ? texto : null;
     }
@@ -162,6 +162,10 @@ class IngeriarDatosReuniones {
 
     propuesta(dia) {
         return this.utilidades.obtenerJson("api/reuniones.php?accion=propuesta" + (dia ? "&dia=" + encodeURIComponent(dia) : ""));
+    }
+
+    historialTarea(id) {
+        return this.utilidades.obtenerJson("api/reuniones.php?accion=historial_tarea&id=" + encodeURIComponent(id));
     }
 
     destinatarios(punto) {

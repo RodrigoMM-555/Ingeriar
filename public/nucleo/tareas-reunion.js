@@ -30,6 +30,64 @@ class IngeriarTareasReunion {
         return fila;
     }
 
+    // ---------- De dónde viene (E-80) ----------
+
+    // El acta de una reunión en PDF o, si todavía no está archivada, la reunión.
+    enlaceReunion(reunion) {
+        const {piezas} = this;
+        return reunion.acta
+            ? piezas.actas.enlacePdf("acta", reunion.acta, idioma.texto("reuniones.ver_acta"), "enlace-reunion")
+            : piezas.boton(idioma.texto("reuniones.abrir"), "enlace-reunion", () => {
+                piezas.cerrarVentana();
+                piezas.abrirReunion(reunion.reunion);
+            });
+    }
+
+    // Debajo de una tarea: el acta de la que sale y, si ha pasado algo más con ella, su historial.
+    ponerEnlaces(fila, tarea) {
+        const enlaces = this.piezas.crear("div", "enlaces-tarea");
+        if (tarea.origen) {
+            enlaces.appendChild(this.enlaceReunion(tarea.origen));
+        }
+        if (tarea.tiene_historial) {
+            enlaces.appendChild(this.piezas.boton(idioma.texto("reuniones.historial"), "enlace-reunion", () => this.abrirHistorial(tarea)));
+        }
+        if (enlaces.childElementCount) {
+            fila.firstElementChild.appendChild(enlaces);
+        }
+    }
+
+    abrirHistorial({id}) {
+        const {piezas} = this;
+        this.datos.historialTarea(id).then(({punto, tareas}) => {
+            const ventana = piezas.abrirVentana(idioma.texto("reuniones.historial_tarea"), "div");
+            ventana.appendChild(piezas.crear("p", "pie-punto", idioma.texto("reuniones.tarea_de", {punto})));
+            const lista = piezas.crear("ol", "historial-tarea");
+            const paso = (reunion, texto, detalles) => {
+                const elemento = piezas.crear("li", "");
+                const cuando = reunion ? idioma.texto("reuniones." + texto, {fecha: piezas.fechaCorta(reunion)})
+                    : idioma.texto("reuniones.reunion_borrada");
+                elemento.append(piezas.crear("span", "pie-punto", cuando), ...detalles.filter(Boolean));
+                if (reunion) {
+                    elemento.appendChild(this.enlaceReunion(reunion));
+                }
+                lista.appendChild(elemento);
+            };
+            tareas.forEach((tarea) => {
+                const anterior = tareas.find((otra) => otra.id === tarea.anterior);
+                paso(tarea.origen, "tarea_creada", [
+                    piezas.crear("strong", "", tarea.texto), piezas.crear("span", "pie-punto", this.para(tarea)),
+                    anterior && piezas.crear("span", "pie-punto", idioma.texto("reuniones.tarea_sigue_a", {tarea: anterior.texto}))
+                ]);
+                tarea.revisiones.forEach((revision) => paso(revision.reunion, "tarea_revisada_el", [
+                    piezas.crear("span", "", tarea.texto), this.resultado(tarea, revision.resultado),
+                    revision.nota && piezas.crear("span", "nota-tarea", revision.nota)
+                ]));
+            });
+            ventana.appendChild(lista);
+        }).catch((error) => alert(error.message));
+    }
+
     para(tarea) {
         return idioma.texto("reuniones.tarea_para", {nombres: tarea.para.join(", ")});
     }
@@ -84,11 +142,44 @@ class IngeriarTareasReunion {
             }
             textos.appendChild(linea);
         }
+        tarea.siguientes.forEach((siguiente) => textos.appendChild(this.crearSiguiente(tarea, siguiente)));
+        this.ponerEnlaces(fila, tarea);
         if (this.datos.yo.puede_tareas) {
-            fila.appendChild(this.piezas.boton(idioma.texto(revision ? "reuniones.cambiar" : "reuniones.revisar"),
-                "boton-cancelar", () => this.ventanaRevisar(tarea)));
+            // Juntos: si no caben al lado del texto, bajan los dos.
+            const acciones = this.piezas.crear("div", "acciones-tarea");
+            acciones.append(
+                this.piezas.botonIcono("tarea", idioma.texto("reuniones.tarea_siguiente", {tarea: tarea.texto}),
+                    () => this.abrirFormulario(tarea.punto, null, tarea)),
+                this.piezas.boton(idioma.texto(revision ? "reuniones.cambiar" : "reuniones.revisar"),
+                    "boton-cancelar", () => this.ventanaRevisar(tarea)));
+            fila.appendChild(acciones);
         }
         return fila;
+    }
+
+    // Una tarea nueva puesta al revisar otra.
+    crearSiguiente(tarea, siguiente) {
+        const linea = this.piezas.crear("div", "tarea-siguiente");
+        linea.appendChild(this.piezas.crear("span", "", [idioma.texto("reuniones.tarea_nueva_de", {tarea: siguiente.texto}),
+            this.para(siguiente), this.limite(siguiente)].join(" · ")));
+        if (siguiente.puede_editar) {
+            const acciones = this.piezas.crear("div", "acciones-tarea");
+            acciones.append(...this.botonesTarea(tarea.punto, siguiente, tarea));
+            linea.appendChild(acciones);
+        }
+        return linea;
+    }
+
+    // anterior: la tarea de la que sale, si sale de una.
+    botonesTarea(punto, tarea, anterior = null) {
+        const {piezas} = this;
+        return [
+            piezas.botonIcono("editar", idioma.texto("reuniones.editar_a", {nombre: tarea.texto}),
+                () => this.abrirFormulario(punto, tarea, anterior)),
+            piezas.botonIcono("borrar", idioma.texto("reuniones.borrar_a", {nombre: tarea.texto}), () =>
+                piezas.confirmarYEnviar(idioma.texto("reuniones.confirmar_borrar_tarea", {tarea: tarea.texto}),
+                    "borrar_tarea", {id: tarea.id}, () => piezas.alCambiar()))
+        ];
     }
 
     ventanaRevisar(tarea) {
@@ -166,27 +257,27 @@ class IngeriarTareasReunion {
                 fila.firstElementChild.appendChild(this.resultado(tarea, tarea.estado));
             }
             if (tarea.puede_editar) {
-                fila.append(
-                    piezas.botonIcono("editar", idioma.texto("reuniones.editar_a", {nombre: tarea.texto}),
-                        () => this.abrirFormulario(punto, tarea)),
-                    piezas.botonIcono("borrar", idioma.texto("reuniones.borrar_a", {nombre: tarea.texto}), () =>
-                        piezas.confirmarYEnviar(idioma.texto("reuniones.confirmar_borrar_tarea", {tarea: tarea.texto}),
-                            "borrar_tarea", {id: tarea.id}, () => piezas.alCambiar()))
-                );
+                fila.append(...this.botonesTarea(punto, tarea));
+            }
+            if (tarea.tiene_historial) {
+                this.ponerEnlaces(fila, tarea);
             }
             bloque.appendChild(fila);
         });
         return bloque;
     }
 
-    abrirFormulario(punto, tarea) {
-        this.datos.destinatarios(punto.id).then((opciones) => this.formulario(punto, tarea, opciones))
+    abrirFormulario(punto, tarea, anterior = null) {
+        this.datos.destinatarios(punto.id).then((opciones) => this.formulario(punto, tarea, opciones, anterior))
             .catch((error) => alert(error.message));
     }
 
-    formulario(punto, tarea, opciones) {
+    formulario(punto, tarea, opciones, anterior) {
         const {piezas} = this;
         const formulario = piezas.abrirVentana(idioma.texto(tarea ? "reuniones.editar_tarea" : "reuniones.nueva_tarea"));
+        if (anterior) {
+            formulario.appendChild(piezas.crear("p", "ayuda-reuniones", idioma.texto("reuniones.tarea_sigue_a", {tarea: anterior.texto})));
+        }
         const texto = piezas.campo(formulario, idioma.texto("reuniones.que_hacer"),
             piezas.entrada("textarea", {rows: 2, maxLength: 500, required: true}), tarea?.texto, true);
         const quien = piezas.crear("fieldset", "destinatarios-tarea campo-ancho");
@@ -222,7 +313,7 @@ class IngeriarTareasReunion {
         formulario.appendChild(plazo);
         const elegidos = (tipo) => [...lista.querySelectorAll(`[name=${tipo}]:checked`)].map((casilla) => casilla.value);
         piezas.alGuardar(formulario, () => this.datos.enviar("guardar_tarea", {
-            id: tarea?.id, punto: punto.id, reunion: this.datos.reunion.id, texto: texto.value,
+            id: tarea?.id, punto: punto.id, anterior: anterior?.id, reunion: this.datos.reunion.id, texto: texto.value,
             personas: elegidos("personas"), cargos: elegidos("cargos"), fecha: fecha()
         }), () => this.terminar());
         texto.focus();
@@ -254,6 +345,7 @@ class IngeriarTareasReunion {
                 boton.textContent = idioma.texto(hecha ? "reuniones.deshacer" : "reuniones.marcar_hecha");
             };
             pintar();
+            this.ponerEnlaces(fila, tarea);
             fila.appendChild(boton);
             lista.appendChild(fila);
         });

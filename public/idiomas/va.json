@@ -42,6 +42,14 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "historial": "Historial",
+        "historial_tarea": "Historial de la tasca",
+        "tarea_creada": "Es va posar en la reunió del {fecha}",
+        "tarea_revisada_el": "Es va revisar en la reunió del {fecha}",
+        "tarea_sigue_a": "Seguix a «{tarea}»",
+        "tarea_siguiente": "Posar una tasca nova que seguix a «{tarea}»",
+        "tarea_nueva_de": "Tasca nova: {tarea}",
+        "reunion_borrada": "La reunió s'ha esborrat",
         "confirmar_voto": "Votar «{opcion}»? És anònima: després no es pot canviar.",
         "adjuntos": "Arxius i enllaços",
         "adjuntar": "Afegir un arxiu o un enllaç",

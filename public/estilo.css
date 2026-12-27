@@ -8981,9 +8981,62 @@ body.modo-movil .vista.deslizando{
 }
 
 /* E-69: archivos, enlaces y encuestas de un punto */
-.textos-tarea a{
+.textos-tarea a:not(.boton){
     color:var(--color_texto);
     font-weight:700;
+}
+
+/* E-80: el acta de la que sale una tarea y su historial */
+.enlaces-tarea{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0 var(--espacio-4);
+}
+
+.enlaces-tarea .enlace-reunion,
+.historial-tarea .enlace-reunion{
+    display:inline-flex;
+    align-items:center;
+    min-height:var(--altura-tactil-minima);
+    text-decoration:underline;
+}
+
+.acciones-tarea{
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-2);
+}
+
+.tarea-siguiente{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:var(--espacio-2);
+    padding-left:var(--espacio-3);
+    border-left:3px solid var(--color_borde);
+    font-size:var(--letra-m);
+}
+
+.tarea-siguiente > span{
+    flex:1 1 160px;
+    min-width:0;
+}
+
+.historial-tarea{
+    display:grid;
+    gap:var(--espacio-4);
+    margin:var(--espacio-3) 0 0;
+    padding:0 0 0 var(--espacio-4);
+    border-left:3px solid var(--color_corporativo);
+    list-style:none;
+}
+
+.historial-tarea li{
+    display:grid;
+    justify-items:start;
+    gap:var(--espacio-1);
+    min-width:0;
+    overflow-wrap:anywhere;
 }
 
 .encuesta-reunion{

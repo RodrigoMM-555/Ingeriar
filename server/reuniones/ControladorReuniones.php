@@ -40,11 +40,12 @@ class ControladorReuniones
     //   guardar_texto_punto  POST  {id, reunion, campo, texto, revision}: campo = acta o conclusion
     // E-66, tareas:
     //   destinatarios        GET   {punto}: personas y cargos a los que se les puede dar una tarea suya
-    //   guardar_tarea        POST  {id?, punto, reunion, texto, personas, cargos, fecha}; sin fecha, para
+    //   guardar_tarea        POST  {id?, punto o anterior, reunion, texto, personas, cargos, fecha}; sin fecha, para
     //                              la próxima reunión
     //   borrar_tarea         POST  {id}
     //   revisar_tarea        POST  {id, reunion, resultado, nota, fecha}: pendiente, hecha o no_hace_falta
     //   marcar_tarea         POST  {id, hecha}: quien la tiene
+    //   historial_tarea      GET   {id}: de dónde viene y en qué ha acabado (E-80)
     //   mis_tareas           GET   las pendientes de quien pregunta
     // E-69, archivos y enlaces de un punto, y encuestas:
     //   adjunto              GET   {id, descargar?}: el archivo
@@ -102,6 +103,7 @@ class ControladorReuniones
         'borrar_tarea' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'revisar_tarea' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'marcar_tarea' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'historial_tarea' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'mis_tareas' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'adjunto' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'subir_adjunto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
@@ -192,6 +194,7 @@ class ControladorReuniones
                     (int) self::id($datos, 'id'), (int) self::id($datos, 'reunion'), $datos)),
                 'marcar_tarea' => $this->hecho(fn() => $this->servicio->marcarTarea(
                     (int) self::id($datos, 'id'), ($datos['hecha'] ?? true) !== false)),
+                'historial_tarea' => $this->servicio->historialTarea((int) self::id($datos, 'id')),
                 'mis_tareas' => ['tareas' => $this->servicio->misTareas()],
                 'adjunto' => $this->enviarAdjunto($this->servicio->archivoAdjunto((int) self::id($datos, 'id')), !empty($datos['descargar'])),
                 'subir_adjunto' => ['id' => $this->servicio->subirAdjunto((int) self::id($datos, 'punto'),

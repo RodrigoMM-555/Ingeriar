@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-80 · Rastro de las tareas y pestaña Reunión
+- Rama / commit: `feat/E-80-rastro-tareas`, sin fusionar.
+- Qué se ha hecho: acta de origen e historial en las tareas, tareas nuevas desde una revisión y pestaña Reunión en el móvil.
+- Archivos creados o modificados:
+  - Nuevo: migración `2026-12-tareas-rastro.sql` (columna `reuniones_tareas.id_anterior`).
+  - Modificados: `server/reuniones/`, `schema.sql`, `modelo.json`, `nucleo/tareas-reunion.js`, `nucleo/datos/reuniones.js`, `movil/movil.js`,
+    `movil/reuniones.js`, `codigo.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - La tarea nueva es del mismo punto que la anterior: hereda si es pedagógica. Por eso, si se borra la reunión del punto, se borran las dos.
+  - En el acta va junto a la tarea revisada de la que sale.
+  - Reunión ocupa el sitio de Galería: con seis pestañas quedarían demasiado estrechas a 360 px.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): RAS-01 a RAS-03; MAN-218 y MAN-219.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos e interfaz de reuniones.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-79 · Pantallas al momento y menú minimizable
 - Rama / commit: `feat/E-79-rapidez-y-menu`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: las pantallas ya vistas salen sin esperar, se precargan las más usadas, no hay parpadeo y el menú se puede minimizar.
