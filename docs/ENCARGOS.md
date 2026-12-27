@@ -1609,7 +1609,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Quien ve lo pedagógico elige entre la versión completa y la del comité. El comité solo recibe la suya.
 - El PDF de los puntos se crea al pedirlo y no se guarda.
 - Aceptación: la hoja de un acta dice lo mismo que su PDF, también en las versiones anteriores; nada pedagógico llega al comité.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-77-hoja-puntos-actas`). Migración `2026-12-actas-contenido.sql`.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-77-hoja-puntos-actas`). Migración `2026-12-actas-contenido.sql`.
 
 ## E-76 · Índice en Configuración
 - Requisitos: RNF-02, RNF-03, RNF-06. Pedido por el usuario el 2026-12-27: Configuración tenía 24 cajas seguidas.

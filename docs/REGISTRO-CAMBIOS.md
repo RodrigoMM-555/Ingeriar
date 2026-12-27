@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-77 · Puntos y actas: verlos en la aplicación y descargarlos en PDF
-- Rama / commit: `feat/E-77-hoja-puntos-actas`, sin fusionar.
+- Rama / commit: `feat/E-77-hoja-puntos-actas`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: los puntos y las actas se leen en una hoja con el aspecto del PDF, que se descarga desde ella. Puntos enseña también las
   reuniones sin empezar.
 - Archivos creados o modificados: `server/reuniones/`, `schema.sql`, `modelo.json`, migración `2026-12-actas-contenido.sql`,
