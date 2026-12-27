@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-63 · Reuniones: crear reuniones, apartados y puntos en espera
-- Rama / commit: `feat/E-63-reuniones-puntos`, sin fusionar.
+- Rama / commit: `feat/E-63-reuniones-puntos`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: crear, editar y anular reuniones; apuntar puntos con o sin reunión, también pedagógicos; apartados
   predeterminados y de una sola reunión; las reuniones en el calendario y en la agenda.
 - Archivos creados o modificados:
