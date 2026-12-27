@@ -15,6 +15,19 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-28 · E-92 · Configuración al día
+- Rama / commit: `feat/E-92-configuracion-al-dia` (sin fusionar).
+- Qué se ha hecho: fuera los ajustes que no hacían nada y arreglados los que fallaban.
+- Archivos creados o modificados: `configuracion.js`, `utilidades.js`, `codigo.js`, `sw.js`, `index.html`, `estilo.css`,
+  `data/config.php`, `api/superapi.php`, `api/archivo.php`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Las tablas de Configuración se adaptan al ancho de su zona (`@container`), no al de la ventana: el menú también ocupa.
+  - La política ya publicada no cambia: el texto corregido sale en la próxima versión que se publique.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-05.
+- Cómo probarlo (pasos): CFG-08 y CFG-09; MAN-235.
+- Impacto en la memoria (apartados que habría que revisar): Configuración y cualquier mención a los datos del grupo o a «módulos».
+- Pendiente o problemas: si un grupo había guardado esos datos, siguen en su `storage/configuracion/config.json`, sin uso.
+
 ## 2026-12-28 · E-91 · Ordenar el menú por bloques
 - Rama / commit: `feat/E-91-orden-menu`, fusionada en `main` el 2026-12-28.
 - Qué se ha hecho: el editor del menú de Configuración va por bloques, como el menú, y también ordena los bloques y Reuniones.

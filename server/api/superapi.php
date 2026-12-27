@@ -1119,10 +1119,7 @@ switch ($ruta) {
             $actual = leerConfiguracion();
             $configuracion = $actual;
             $camposTexto = [
-                'nombre_grupo', 'color', 'color_secundario', 'cif',
-                'direccion', 'municipio', 'provincia', 'telefono', 'correo',
-                'coordinador', 'formato_nombre',
-                'formatos_entrega',
+                'nombre_grupo', 'color', 'color_secundario',
                 // E-37: datos del grupo que aparecen en la política de privacidad.
                 ...PoliticaPrivacidad::CAMPOS
             ];
@@ -1148,7 +1145,7 @@ switch ($ruta) {
             }
             // Cada apartado de Configuración se guarda por separado (E-18): solo se cambian
             // los campos que llegan; el resto se conserva.
-            foreach (['modo_oscuro', 'mostrar_educandos_sin_seccion', 'reuniones_activas'] as $campo) {
+            foreach (['modo_oscuro', 'reuniones_activas'] as $campo) {
                 if (array_key_exists($campo, $recibida)) {
                     $configuracion[$campo] = filter_var($recibida[$campo], FILTER_VALIDATE_BOOLEAN);
                 }
@@ -1864,9 +1861,6 @@ switch ($ruta) {
         }
         $db->commit();
         responder(['ok' => true]);
-
-    case 'modulos':
-        responder([]);
 
     case 'entidades':
         // Tablas del menú según los permisos (E-13).

@@ -45,8 +45,9 @@ function extensionArchivoSubido(): string
     if (!$archivo || $archivo['error'] !== UPLOAD_ERR_OK) {
         salirCon(400, texto('errores.archivo.no_valido'));
     }
-    if ($archivo['size'] > 10 * 1024 * 1024) {
-        salirCon(413, texto('errores.comun.archivo_grande', ['n' => 10]));
+    $maximo = tamanoMaximoArchivos();
+    if ($archivo['size'] > $maximo) {
+        salirCon(413, texto('errores.comun.archivo_grande', ['n' => intdiv($maximo, 1024 * 1024)]));
     }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name']);
     if (!isset(FORMATOS_ENTREGA[$mime])) {

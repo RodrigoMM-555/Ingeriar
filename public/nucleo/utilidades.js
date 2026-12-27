@@ -214,7 +214,8 @@ class IngeriarUtilidades {
         return String(texto)
             .replaceAll("_", " ")
             .toLowerCase()
-            .replace(/\b\w/g, function (letra) {
+            // «\b» no cuenta las letras con tilde: de «miércoles» salía «MiéRcoles».
+            .replace(/(?<![\p{L}\p{N}])\p{L}/gu, function (letra) {
                 return letra.toUpperCase();
             });
     }

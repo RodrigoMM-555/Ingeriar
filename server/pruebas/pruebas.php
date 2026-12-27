@@ -4113,6 +4113,32 @@ try {
         return esperar($subidaInicial, 200) === true && ($fila['circular'] ?? null) === 'pendiente'
             ?: json_encode([$subidaInicial['codigo'], $fila]);
     });
+    prueba('CFG-08', 'El tamaño máximo de Configuración vale también para las circulares (E-92)', function () use ($admin, $tutor, $imagen, $eventoRevision, $educandoId) {
+        $antes = leerConfiguracion()['tamano_maximo_archivos_mb'];
+        $grande = tempnam(sys_get_temp_dir(), 'ingeriar-prueba-');
+        $subir = function (int $limite, int $megas) use ($admin, $tutor, $imagen, $grande, $eventoRevision, $educandoId): array {
+            // Un PNG de verdad con relleno al final: sigue siendo image/png.
+            file_put_contents($grande, file_get_contents($imagen) . str_repeat("\0", $megas * 1024 * 1024));
+            $admin->json('/api/superapi.php?ruta=configuracion', ['tamano_maximo_archivos_mb' => $limite]);
+            $respuesta = $tutor->post("/api/archivo.php?tipo=entrega&evento={$eventoRevision}&educando={$educandoId}",
+                ['archivo' => new CURLFile($grande, 'image/png', 'circular.png')]);
+            return [$respuesta['codigo'], $respuesta['texto']];
+        };
+        $pasada = $subir(1, 2);
+        $admitida = $subir(12, 11);
+        $admin->json('/api/superapi.php?ruta=configuracion', ['tamano_maximo_archivos_mb' => $antes]);
+        unlink($grande);
+        return $pasada[0] === 413 && str_contains($pasada[1], '1 MB') && $admitida[0] === 200
+            ?: json_encode([$pasada, $admitida], JSON_UNESCAPED_UNICODE);
+    });
+    prueba('CFG-09', 'Los ajustes retirados ya no salen ni se guardan (E-92)', function () use ($admin) {
+        $ruta = '/api/superapi.php?ruta=configuracion';
+        $retirados = ['cif', 'direccion', 'municipio', 'provincia', 'telefono', 'correo', 'coordinador',
+            'formato_nombre', 'mostrar_educandos_sin_seccion', 'formatos_entrega'];
+        $guardar = $admin->json($ruta, array_fill_keys($retirados, 'x'))['codigo'];
+        $quedan = array_intersect($retirados, array_keys($admin->get($ruta)['json'] ?? []));
+        return $guardar === 200 && !$quedan ?: json_encode([$guardar, $quedan]);
+    });
     prueba('REV-02', 'Un tutor no puede revisar circulares → 403', fn() => esperar($revisar($tutor, 'revisado'), 403));
     prueba('REV-03', 'Pedir corrección sin decir qué → 400', fn() => esperar($revisar($scouter, 'corregir', '   '), 400));
     prueba('REV-04', 'Revisar una circular que no se ha entregado → 404', fn() => esperar(

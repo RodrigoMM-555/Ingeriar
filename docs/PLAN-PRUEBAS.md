@@ -68,6 +68,8 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CFG-05 | Si lo guardado está dañado: se usan los valores de fábrica y guardar no lo sobrescribe (y la petición no se queda esperando) | RNF-04 | Superada | 2026-12-24 |
 | CFG-06 | Migración: `migrar-configuracion.php` copia el `config.php` antiguo a `storage/`; repetida no cambia nada; con `--sobrescribir` sí; sin origen, error | RNF-04, RNF-05 | Superada | 2026-12-24 |
 | CFG-07 | El instalador y la comprobación del servidor ya no piden escribir en `server/data/config.php` | RNF-05 | Superada | 2026-12-24 |
+| CFG-08 | El tamaño máximo de Configuración vale también para las circulares (E-92) | RNF-05 | Superada | 2026-12-28 |
+| CFG-09 | Los ajustes retirados ya no salen ni se guardan (E-92) | RF-07 | Superada | 2026-12-28 |
 | SAL-01 | Copia de seguridad sin sesión → 401 | RNF-03, RNF-04 | Superada | 2026-11-16 |
 | SAL-02 | Copia de seguridad como scouter → 403 | RNF-03, RNF-04 | Superada | 2026-11-16 |
 | SAL-03 | El administrador descarga la copia sin contraseñas | RNF-04 | Superada | 2026-11-16 |
@@ -790,7 +792,7 @@ Hechas a mano desde la línea de comandos, porque no están en ningún script:
 | Registro de los servidores de PHP durante las tres baterías | Ninguna respuesta 500 ni avisos de PHP |
 | Restos de las pruebas (usuarios, eventos, archivos en `storage/`, base del instalador) | Ninguno |
 | `logout.php` y, después, la API | 200 y luego 401 |
-| Acciones de `superapi.php` sin prueba automática, como administrador: `usuario_actual`, `entidades`, `modulos`, `roles`, `catalogos`, `configuracion`, `dashboard`, `conservacion`, `conservacion_rondas`, `columnas`, `tabla` (educandos, eventos, usuarios), `educandos_usuario` | 200 con datos coherentes |
+| Acciones de `superapi.php` sin prueba automática, como administrador: `usuario_actual`, `entidades`, `roles`, `catalogos`, `configuracion`, `dashboard`, `conservacion`, `conservacion_rondas`, `columnas`, `tabla` (educandos, eventos, usuarios), `educandos_usuario` | 200 con datos coherentes |
 | Páginas estáticas (`index.html`, `login.html`, `instalador.html`, JS y CSS) | 200 |
 
 Pendiente: pasar estas comprobaciones de `logout.php` y de esas acciones de `superapi.php` a `pruebas.php`. La interfaz
@@ -1038,4 +1040,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-232 | Monitor | En la asistencia de un evento con entregas, descargar la documentación con contraseña y abrirla en Windows con 7-Zip | Pide la contraseña; hay una carpeta por educando y «Falta por entregar.txt» | Superada | 2026-12-28 |
 | MAN-233 | Monitor | En el móvil, «Más» → Documentación → sección → educando: ver una ficha, descargarla y volver con Atrás | Cada carpeta es una pantalla y Atrás sube un nivel | Superada | 2026-12-28 |
 | MAN-234 | Administrador | En Configuración → Menú de navegación, mover una entrada, un bloque y guardar; mirar el menú y el «Más» del móvil | Los dos salen con el orden elegido | Pendiente |  |
+| MAN-235 | Administrador | En Configuración → Documentos y listas, en un portátil: ver las tablas enteras, subir una plantilla y añadir un tipo de evento | No se corta nada y se guarda | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

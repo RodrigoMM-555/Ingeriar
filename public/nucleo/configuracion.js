@@ -198,16 +198,10 @@ class IngeriarConfiguracion {
                     ["color", "color"], ["color_secundario", "color"],
                     ["modo_oscuro", "checkbox"], ["colores_panoleta", "colores"]
                 ], "grupo"],
-                ["informacion", [
-                    ["cif", "text"], ["direccion", "text"], ["municipio", "text"],
-                    ["provincia", "text"], ["telefono", "tel"], ["correo", "email"],
-                    ["coordinador", "text"]
-                ], "grupo"],
-                ["usuarios", [["formato_nombre", "select"], ["mostrar_educandos_sin_seccion", "checkbox"]], "personas"],
                 // E-62: apagado de fábrica; encendido, sale el bloque «Reuniones» del menú.
                 ["reuniones", [["reuniones_activas", "checkbox"], ["reuniones_dia", "select"],
                     ["reuniones_hora", "time"], ["reuniones_lugar", "text"]], "reuniones"],
-                ["archivos", [["tamano_maximo_archivos_mb", "number"], ["formatos_entrega", "text"]], "documentos"],
+                ["archivos", [["tamano_maximo_archivos_mb", "number"]], "documentos"],
                 ["seguridad", [["contrasena_longitud_minima", "number"], ["sesion_inactividad_minutos", "number"]], "personas"],
                 ["conservacion", [["plazo_conservacion_anos", "number"]], "datos"],
                 ["privacidad", [
@@ -541,10 +535,7 @@ class IngeriarConfiguracion {
             if (tipo === "select") {
                 entrada = document.createElement("select");
                 // E-36: el idioma del grupo, entre los ficheros que hay.
-                const opciones = clave === "formato_nombre"
-                    ? ["nombre_apellidos", "apellidos_nombre"]
-                        .map((valor) => [valor, idioma.texto("configuracion." + valor)])
-                    : clave === "idioma"
+                const opciones = clave === "idioma"
                         ? Object.entries(configuracion.idiomas_disponibles || {})
                         : clave === "reuniones_dia"
                             // El 1 de enero de 2024 fue lunes.

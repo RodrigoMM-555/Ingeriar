@@ -259,7 +259,7 @@ reuniones.alAbrirReunion = calendario.alAbrirReunion;
 // Salir de Configuración con cambios sin guardar pide confirmación (E-18). Se escucha en
 // la fase de captura para poder cancelar el clic antes de que cambie la vista.
 document.addEventListener("click", (evento) => {
-    const enlace = evento.target.closest("#entidades a, #modulos a");
+    const enlace = evento.target.closest("#entidades a");
     if (enlace && configuracion.hayCambiosSinGuardar() &&
         !confirm(idioma.texto("menu.salir_sin_guardar"))) {
         evento.preventDefault();
@@ -439,34 +439,6 @@ function actualizarEnlacesReuniones() {
         };
         menu.appendChild(enlace);
     });
-}
-
-function cargarModulos() {
-    utilidades.obtenerJson("api/superapi.php?ruta=modulos")
-        .then(function (datos) {
-            let menu = document.querySelector("#modulos");
-
-            datos.forEach(function (dato) {
-                let enlace = document.createElement("a");
-                let icono = document.createElement("span")
-                icono.classList.add("icono-modulos")
-                let texto = document.createElement("span")
-                texto.textContent = utilidades.capitalizar(dato);
-                icono.textContent = utilidades.capitalizar(dato).charAt(0)
-                enlace.href = "#";
-                enlace.onclick = function (evento) {
-                    evento.preventDefault();
-                    document.querySelectorAll("#modulos a")
-                        .forEach(function (elemento) {
-                            elemento.classList.remove("activo");
-                        });
-                    enlace.classList.add("activo");
-                };
-                enlace.appendChild(icono);
-                enlace.appendChild(texto)
-                menu.appendChild(enlace);
-            });
-        });
 }
 
 // Ordena el menú lateral según la lista guardada en Configuración («Menú de navegación»)
@@ -715,7 +687,6 @@ function iniciarAplicacion() {
             document.querySelector("#avatar-usuario").textContent =
                 (usuarioActual.nombre || "?").charAt(0).toUpperCase();
             const promesaConfiguracion = configuracion.cargar();
-            cargarModulos();
             cargarEntidades(promesaConfiguracion);
             crearRedimensionable(document.querySelector("#entidades"));
             crearMinimizarMenu();
