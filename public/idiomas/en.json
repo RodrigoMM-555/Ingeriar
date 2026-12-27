@@ -42,6 +42,7 @@
         "menu": "Menu"
     },
     "reuniones": {
+        "confirmar_voto": "Vote for “{opcion}”? It is anonymous: it cannot be changed afterwards.",
         "adjuntos": "Files and links",
         "adjuntar": "Add a file or a link",
         "archivo_formatos": "File (PDF, JPG, PNG or WebP)",
@@ -71,7 +72,6 @@
             "otros": "{n} votes"
         },
         "votar": "Vote",
-        "cambiar_voto": "Change my vote",
         "ya_has_votado": "You have voted. The result is shown when it is closed.",
         "voto_no_se_cambia": "A vote cannot be changed. The result is shown when it is closed.",
         "entra_para_votar": "Join the meeting to vote.",
@@ -89,10 +89,6 @@
         "borradores_salir": "There are minutes on this device that have not been sent. If you log out, they are deleted. Log out anyway?",
         "abrir_reunion": "Open the meeting",
         "sin_empezar": "Not started yet",
-        "solo_pdf": "This version of the minutes is only available as a PDF: download it to see it.",
-        "version_monitores": "Full",
-        "version": "Version",
-        "descargar_pdf": "Download PDF",
         "pdf_titulo_puntos": "Items of the meeting of {fecha}",
         "contenido_borrado": "Its scout year has expired: the contents of the meeting have been deleted and only the minutes remain.",
         "borrar_punto": "Delete item",
@@ -112,7 +108,7 @@
         "n_puntos": {"uno": "{n} item", "otros": "{n} items"},
         "archivada_por": "Archived on {fecha} by {nombre}",
         "ver_acta": "See the minutes",
-        "version_comite": "Committee",
+        "version_comite": "Committee version",
         "corrigiendo": "Being corrected",
         "corregir_acta": "Correct the minutes",
         "archivar_acta": "Archive the minutes",

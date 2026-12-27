@@ -42,6 +42,7 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "confirmar_voto": "¿Votar «{opcion}»? Es anónima: después no se puede cambiar.",
         "adjuntos": "Archivos y enlaces",
         "adjuntar": "Añadir un archivo o un enlace",
         "archivo_formatos": "Archivo (PDF, JPG, PNG o WebP)",
@@ -71,7 +72,6 @@
             "otros": "{n} votos"
         },
         "votar": "Votar",
-        "cambiar_voto": "Cambiar el voto",
         "ya_has_votado": "Ya has votado. El resultado sale al cerrarla.",
         "voto_no_se_cambia": "El voto no se puede cambiar. El resultado sale al cerrarla.",
         "entra_para_votar": "Entra en la reunión para votar.",
@@ -89,10 +89,6 @@
         "borradores_salir": "Hay texto del acta sin enviar en este dispositivo. Si sales, se borra. ¿Salir de todas formas?",
         "abrir_reunion": "Abrir la reunión",
         "sin_empezar": "Todavía no ha empezado",
-        "solo_pdf": "Esta versión del acta solo está en PDF: descárgala para verla.",
-        "version_monitores": "Completa",
-        "version": "Versión",
-        "descargar_pdf": "Descargar PDF",
         "pdf_titulo_puntos": "Puntos de la reunión del {fecha}",
         "contenido_borrado": "Su ronda ha vencido: se ha borrado el contenido de la reunión y solo queda el acta.",
         "borrar_punto": "Borrar punto",
@@ -112,7 +108,7 @@
         "n_puntos": {"uno": "{n} punto", "otros": "{n} puntos"},
         "archivada_por": "Archivada el {fecha} por {nombre}",
         "ver_acta": "Ver el acta",
-        "version_comite": "Comité",
+        "version_comite": "Versión del comité",
         "corrigiendo": "Se está corrigiendo",
         "corregir_acta": "Corregir el acta",
         "archivar_acta": "Archivar el acta",

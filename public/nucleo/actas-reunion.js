@@ -86,72 +86,32 @@ class IngeriarActasReunion {
         }
     }
 
-    // ---------- Hojas (E-77) ----------
+    // ---------- PDF ----------
 
-    // Los puntos o el acta en una ventana, con el aspecto del PDF y un botón para descargarlo. Quien ve lo
-    // pedagógico puede mirar también la versión del comité.
-    verHoja(tipo, id, version = "") {
-        const {piezas} = this;
-        return this.datos.cargarHoja(tipo, id, version).then((hoja) => {
-            const ventana = piezas.abrirVentana(hoja?.titulo || idioma.texto("reuniones.acta"), "div");
-            const barra = piezas.crear("div", "barra-hoja");
-            if (piezas.utilidades.tienePermiso("reuniones.ver_pedagogicos")) {
-                barra.appendChild(piezas.crearSelector(idioma.texto("reuniones.version"), [
-                    ["", idioma.texto("reuniones.version_monitores")], ["comite", idioma.texto("reuniones.version_comite")]
-                ], version, (elegida) => elegida === version || this.verHoja(tipo, id, elegida)));
-            }
-            const descargar = piezas.crear("a", "boton boton-crear", idioma.texto("reuniones.descargar_pdf"));
-            descargar.href = "api/reuniones.php?accion=" + (tipo === "acta" ? "acta" : "pdf_puntos") + "&id=" + id
-                + (version ? "&version=" + version : "") + "&descargar=1";
-            barra.appendChild(descargar);
-            ventana.append(barra, hoja ? this.crearHoja(hoja) : piezas.crear("p", "sin-datos", idioma.texto("reuniones.solo_pdf")));
-        }).catch((error) => alert(error.message));
+    // E-78: abre el PDF directamente. tipo: «acta» (id del acta) o «puntos» (id de la reunión).
+    enlacePdf(tipo, id, texto, clase, version = "") {
+        const enlace = this.piezas.crear("a", "boton " + clase, texto);
+        enlace.href = "api/reuniones.php?accion=" + (tipo === "acta" ? "acta" : "pdf_puntos") + "&id=" + id
+            + (version ? "&version=" + version : "");
+        enlace.target = "_blank";
+        enlace.rel = "noopener";
+        return enlace;
     }
 
-    // El mismo contenido, y en el mismo orden, que dibuja server/reuniones/ActaPdf.php.
-    crearHoja({grupo, aviso, datos, tareas, apartados}) {
-        const {piezas} = this;
-        const hoja = piezas.crear("article", "hoja-reunion");
-        const parrafo = (texto, clase = "explicacion-punto") => piezas.crear("p", clase, texto);
-        hoja.appendChild(parrafo(grupo, "pie-punto"));
-        if (aviso) {
-            hoja.appendChild(parrafo(aviso, "aviso-hoja"));
-        }
-        const lista = piezas.crear("dl", "datos-hoja");
-        datos.forEach(([nombre, valor]) => lista.append(piezas.crear("dt", "", nombre), piezas.crear("dd", "", valor)));
-        hoja.appendChild(lista);
-        const seccion = (nombre, partes) => {
-            const bloque = piezas.crear("div", "apartado-hoja");
-            bloque.append(piezas.crear("h3", "", nombre), ...partes);
-            hoja.appendChild(bloque);
-        };
-        if (tareas.length) {
-            seccion(idioma.texto("reuniones.pdf_tareas"), tareas.map(([texto, detalle, nota]) => {
-                const tarea = piezas.crear("div", "punto-hoja");
-                tarea.append(parrafo(texto), parrafo(detalle, "pie-punto"), ...(nota ? [parrafo(nota)] : []));
-                return tarea;
-            }));
-        }
-        apartados.forEach(([nombre, puntos]) => seccion(nombre, puntos.map(([titulo, detalle, bloques, pedagogico]) => {
-            const punto = piezas.crear("div", "punto-hoja" + (pedagogico ? " hoja-pedagogico" : ""));
-            punto.append(piezas.crear("h4", "", titulo), parrafo(detalle, "pie-punto"));
-            bloques.forEach(([rotulo, texto]) => punto.append(
-                ...(rotulo ? [piezas.crear("strong", "rotulo-hoja", rotulo)] : []), parrafo(texto)));
-            return punto;
-        })));
-        if (!apartados.length) {
-            hoja.appendChild(parrafo(idioma.texto("reuniones.sin_puntos"), "sin-datos"));
-        }
-        return hoja;
+    // La versión del comité, para quien ve la completa.
+    enlaceComite(tipo, id) {
+        return this.piezas.utilidades.tienePermiso("reuniones.ver_pedagogicos")
+            ? [this.enlacePdf(tipo, id, idioma.texto("reuniones.version_comite"), "boton-cancelar", "comite")] : [];
     }
 
     // ---------- Puntos ----------
 
     tarjetaPuntos(reunion, recargar) {
         const {tarjeta, botones} = this.crearTarjeta(reunion, idioma.texto("reuniones.n_puntos", {n: reunion.puntos}));
-        const ver = this.piezas.boton(idioma.texto("reuniones.ver_puntos"), "boton-crear", () => this.verHoja("puntos", reunion.id));
-        ver.disabled = !reunion.puntos;
-        botones.appendChild(ver);
+        if (reunion.puntos) {
+            botones.append(this.enlacePdf("puntos", reunion.id, idioma.texto("reuniones.ver_puntos"), "boton-crear"),
+                ...this.enlaceComite("puntos", reunion.id));
+        }
         if (reunion.estado === "abierta") {
             tarjeta.insertBefore(this.piezas.crear("span", "etiqueta-punto", idioma.texto("reuniones.sin_empezar")), botones);
         } else if (reunion.estado !== "en_curso") {
@@ -168,7 +128,8 @@ class IngeriarActasReunion {
         const cuando = (version) => idioma.texto("reuniones.archivada_por",
             {fecha: idioma.fechaHora(version.fecha, {day: "numeric", month: "short", year: "numeric"}), nombre: version.por});
         const {tarjeta, botones} = this.crearTarjeta(reunion, cuando(ultima));
-        botones.appendChild(piezas.boton(idioma.texto("reuniones.ver_acta"), "boton-crear", () => this.verHoja("acta", ultima.id)));
+        botones.append(this.enlacePdf("acta", ultima.id, idioma.texto("reuniones.ver_acta"), "boton-crear"),
+            ...this.enlaceComite("acta", ultima.id));
         if (reunion.corrigiendo) {
             tarjeta.insertBefore(piezas.crear("span", "etiqueta-punto", idioma.texto("reuniones.corrigiendo")), botones);
         } else if (this.puedeCorregir() && !reunion.contenido_borrado) {
@@ -178,9 +139,8 @@ class IngeriarActasReunion {
         if (anteriores.length) {
             const plegable = piezas.crear("details", "versiones-acta");
             plegable.appendChild(piezas.crear("summary", "", idioma.texto("reuniones.versiones_anteriores", {n: anteriores.length})));
-            anteriores.forEach((version) => plegable.appendChild(piezas.boton(
-                idioma.texto("reuniones.version_n", {n: version.numero}) + " · " + cuando(version), "enlace-reunion",
-                () => this.verHoja("acta", version.id))));
+            anteriores.forEach((version) => plegable.appendChild(this.enlacePdf("acta", version.id,
+                idioma.texto("reuniones.version_n", {n: version.numero}) + " · " + cuando(version), "enlace-reunion")));
             tarjeta.appendChild(plegable);
         }
         return tarjeta;
@@ -222,7 +182,7 @@ class IngeriarActasReunion {
         const {piezas} = this;
         return [
             yo.puede_archivar && piezas.boton(idioma.texto("reuniones.archivar_acta"), "boton-crear", () => this.archivar(reunion)),
-            acta && piezas.boton(idioma.texto("reuniones.ver_acta"), "boton-cancelar", () => this.verHoja("acta", acta)),
+            acta && this.enlacePdf("acta", acta, idioma.texto("reuniones.ver_acta"), "boton-cancelar"),
             yo.puede_reabrir && piezas.boton(idioma.texto("reuniones.corregir_acta"), "boton-cancelar", () => this.corregir(reunion))
         ].filter(Boolean);
     }

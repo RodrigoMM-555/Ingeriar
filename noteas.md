@@ -1200,6 +1200,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-78: votar al marcar y PDF directos)
+- El voto se envía al marcar. «Ver los puntos» y «Ver el acta» abren el PDF en otra pestaña, sin la hoja de E-77.
+- `pki-framework` 1.6.5, por un aviso de seguridad (rama `fix/actualizar-pki-framework`).
+
 ### 2026-12-27 (E-69: encuestas y archivos en las reuniones)
 - Archivos, fotos y enlaces en los puntos, y encuestas durante la reunión, con nombres o anónimas. Cinco tablas nuevas
   (`reuniones_adjuntos` y `reuniones_encuestas*`). Reglas en `docs/REUNIONES.md`, apartado 6 bis. Pruebas ADJ-01 a ADJ-05 y ENC-01 a ENC-05.

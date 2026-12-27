@@ -1489,9 +1489,11 @@ class ServicioReuniones
             if ($encuesta['anonima'] && in_array($id, array_map('intval', $this->repositorio->votadas($idReunion, (int) $this->usuario['id'])), true)) {
                 throw new ErrorReunion('ya_votado', 409);
             }
+            $lista = is_array($elegidas);
             $elegidas = array_values(array_unique(array_map(fn($opcion) => is_scalar($opcion) ? (int) $opcion : 0,
                 is_array($elegidas) ? $elegidas : [])));
-            if (!$elegidas || (!$encuesta['varias'] && count($elegidas) > 1) || array_diff($elegidas, array_keys($encuesta['opciones']))) {
+            // Sin ninguna se retira el voto, si se sabe cuál era.
+            if ((!$elegidas && ($encuesta['anonima'] || !$lista)) || (!$encuesta['varias'] && count($elegidas) > 1) || array_diff($elegidas, array_keys($encuesta['opciones']))) {
                 throw new ErrorReunion('voto');
             }
             $this->repositorio->votar($encuesta, $elegidas, (int) $this->usuario['id'], $this->nombreUsuario());

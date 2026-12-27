@@ -101,6 +101,7 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 - **Archivos y enlaces:** los pone y los quita quien puede editar el punto. PDF, JPG, PNG y WebP, con el tamaño máximo de Configuración;
   hasta 10 por punto. Van con él si cambia de reunión.
 - **Encuestas:** las lanza y las cierra el encargado, con la reunión en curso. Vota quien participa en ella. De una o varias opciones.
+  El voto se envía al marcar; en las anónimas se confirma antes (E-78).
   - Con nombres: se ve quién vota, y cada uno puede cambiar su voto hasta que se cierra.
   - Anónima: se guarda quién ha votado y, aparte, cuántos votos lleva cada opción. El voto no se cambia y el resultado sale al cerrarla.
   - Al terminar la reunión se cierran todas. No se vuelven a abrir.

@@ -1602,6 +1602,14 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-78 · Votar al marcar y PDF directos
+- Requisitos: RF-04, RF-07, RNF-06. Pedido por el usuario el 2026-12-27, después de E-69. Cambia lo decidido en E-77.
+- En una encuesta el voto se envía al marcar la opción. En una anónima de una opción se pregunta antes, porque no se puede cambiar; en una
+  anónima de varias queda el botón «Votar», para poder marcarlas todas.
+- «Ver los puntos» y «Ver el acta» abren el PDF en otra pestaña. Quien ve lo pedagógico tiene al lado «Versión del comité».
+- Aceptación: marcar varias opciones seguidas deja el último voto; el comité solo recibe su versión.
+- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-78-voto-directo-y-pdf`). Sin migración.
+
 ## E-77 · Puntos y actas: verlos en la aplicación y descargarlos en PDF
 - Requisitos: RF-04, RF-07, RNF-06. Pedido por el usuario el 2026-12-27. Depende de E-67.
 - «Ver los puntos» y «Ver el acta» abren una hoja en la aplicación con el aspecto del PDF del acta, y desde ella se descarga el PDF.

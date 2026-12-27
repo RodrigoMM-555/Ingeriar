@@ -4,8 +4,9 @@ class IngeriarEncuestasReunion {
     constructor(piezas) {
         this.piezas = piezas;
         this.datos = piezas.datos;
-        // Lo marcado sin votar todavía: encuesta → opciones. Así no se pierde si la pantalla se pone al día.
+        // Lo marcado que no ha llegado al servidor: encuesta → opciones. Así no se pierde si la pantalla se pone al día.
         this.marcadas = new Map();
+        this.enviando = new Set();
     }
 
     crearDePunto(punto) {
@@ -45,7 +46,7 @@ class IngeriarEncuestasReunion {
             if (puedeVotar) {
                 const control = piezas.entrada(encuesta.varias ? "checkbox" : "radio", {value: opcion.id,
                     id: "encuesta-" + opcion.id, name: "encuesta-" + encuesta.id, checked: marcadas.includes(opcion.id)});
-                control.onchange = () => this.marcadas.set(encuesta.id, elegidas());
+                control.onchange = () => this.alMarcar(encuesta, elegidas(), control);
                 fila.appendChild(control);
             }
             fila.appendChild(texto);
@@ -66,9 +67,9 @@ class IngeriarEncuestasReunion {
             ficha.appendChild(piezas.crear("p", "pie-punto", idioma.texto("reuniones.entra_para_votar")));
         }
         const botones = piezas.crear("div", "botones-reunion");
-        if (puedeVotar) {
-            botones.appendChild(piezas.boton(idioma.texto(encuesta.he_votado ? "reuniones.cambiar_voto" : "reuniones.votar"),
-                "boton-crear", (evento) => this.votar(encuesta, elegidas(), evento.currentTarget)));
+        if (puedeVotar && this.conBoton(encuesta)) {
+            botones.appendChild(piezas.boton(idioma.texto("reuniones.votar"), "boton-crear", () => (elegidas().length
+                ? this.votar(encuesta, elegidas()) : alert(idioma.texto("reuniones.elige_opcion")))));
         }
         if (this.datos.enCurso() && yo.encargado) {
             const {id, pregunta} = encuesta;
@@ -86,18 +87,43 @@ class IngeriarEncuestasReunion {
         return ficha;
     }
 
-    votar(encuesta, opciones, boton) {
-        if (!opciones.length) {
-            alert(idioma.texto("reuniones.elige_opcion"));
+    // Se vota al marcar. Solo hace falta un botón si se eligen varias y el voto no se puede cambiar.
+    conBoton(encuesta) {
+        return encuesta.anonima && encuesta.varias;
+    }
+
+    alMarcar(encuesta, opciones, control) {
+        if (this.conBoton(encuesta)) {
+            this.marcadas.set(encuesta.id, opciones);
             return;
         }
-        boton.disabled = true;
-        this.datos.enviar("votar", {id: encuesta.id, opciones}).then(() => this.marcadas.delete(encuesta.id))
-            .catch((error) => alert(error.message))
-            .then(() => this.piezas.alCambiar())
-            .finally(() => {
-                boton.disabled = false;
-            });
+        const {texto} = encuesta.opciones.find(({id}) => id === opciones[0]) || {};
+        if (encuesta.anonima && !confirm(idioma.texto("reuniones.confirmar_voto", {opcion: texto}))) {
+            control.checked = false;
+            return;
+        }
+        this.votar(encuesta, opciones);
+    }
+
+    // De uno en uno: si se cambia mientras se envía, después va lo último.
+    async votar({id}, opciones) {
+        this.marcadas.set(id, opciones);
+        if (this.enviando.has(id)) {
+            return;
+        }
+        this.enviando.add(id);
+        try {
+            let enviadas;
+            do {
+                enviadas = this.marcadas.get(id);
+                await this.datos.enviar("votar", {id, opciones: enviadas});
+            } while (this.marcadas.get(id) !== enviadas);
+        } catch (error) {
+            alert(error.message);
+        }
+        this.marcadas.delete(id);
+        this.enviando.delete(id);
+        this.piezas.alCambiar();
     }
 
     abrirFormulario(punto) {

@@ -67,13 +67,6 @@ class IngeriarDatosReuniones {
         return this.utilidades.obtenerJson("api/reuniones.php?accion=" + pantalla + "&buscar=" + encodeURIComponent(buscar));
     }
 
-    // E-77: lo que dice una hoja. tipo: «puntos» (id de la reunión) o «acta» (id del acta). version:
-    // «comite» o nada (la de quien la pide).
-    cargarHoja(tipo, id, version) {
-        return this.utilidades.obtenerJson("api/reuniones.php?accion=hoja_" + tipo + "&id=" + encodeURIComponent(id)
-            + (version ? "&version=" + version : "")).then(({hoja}) => hoja);
-    }
-
     // E-63: la reunión que se está viendo con sus puntos, los que están en espera y los apartados.
     cargarReunion() {
         return this.borradores.cargar(this.usuario()).then(() => this.utilidades.obtenerJson("api/reuniones.php?accion=reunion" +
