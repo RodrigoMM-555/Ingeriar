@@ -1583,6 +1583,16 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-72-reuniones-directo`). Sin migración; en el
   servidor hay que lanzar `docker/directo.sh` y añadir una ruta en Cloudflare (`DESPLIEGUE.md`, apartado 3).
 
+## E-73 · Calendario y reuniones
+- Requisitos: RF-03, RF-07, RNF-03. Pedido por el usuario el 2026-12-27, antes de E-66. Depende de E-63 y E-65.
+- Día de la semana, hora y lugar habituales de las reuniones en Configuración (de fábrica, martes a las 20:30).
+- Una reunión nueva empieza con el próximo día habitual que no tenga ya una reunión.
+- «Reunión de kraal» entre los tipos al crear un evento, en el calendario y en la agenda del móvil. Crea la reunión con sus puntos.
+- Se quita el papel «Solo mirar»: para ver la reunión no hace falta entrar.
+- Aceptación: la reunión del calendario y la de Reuniones son la misma; ni las familias ni el calendario exportado la enseñan; el
+  comité la ve y no puede crearla.
+- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-73-calendario-reuniones`). Sin migración.
+
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
   memoria afectados: 2.5 (RF-01), 2.6 (RNF-03) y el apartado de seguridad.

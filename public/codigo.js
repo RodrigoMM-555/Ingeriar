@@ -198,6 +198,11 @@ const reuniones = new IngeriarReuniones({
     datos: datosReuniones,
     contenedor: "main > section"
 });
+// E-73: «Reunión de kraal» al crear un evento, en el calendario y en la agenda del móvil.
+formulario.reunion = {
+    puede: () => datosReuniones.activas() && reuniones.puedeGestionar(),
+    abrir: (dia) => reuniones.crearReunion({dia, alCrear: () => formulario.alGuardar()})
+};
 calendario.alAbrirReunion = function (id) {
     datosReuniones.idReunion = id;
     document.querySelector('#entidades a[data-clave="reunion"]')?.click();

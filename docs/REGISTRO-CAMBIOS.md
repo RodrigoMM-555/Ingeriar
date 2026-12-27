@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-73 · Calendario y reuniones
+- Rama / commit: `feat/E-73-calendario-reuniones`, sin fusionar.
+- Qué se ha hecho: las reuniones se crean también desde el calendario, empiezan con el día, la hora y el lugar habituales, y se quita
+  el papel «Solo mirar».
+- Archivos creados o modificados: `server/reuniones/*.php`, `server/api/superapi.php`, `server/data/config.php`,
+  `public/codigo.js`, `public/nucleo/{formulario,configuracion,reuniones}.js`, `datos/reuniones.js`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - «Reunión de kraal» sale entre los tipos de evento, pero no se guarda como evento: abre el formulario de las reuniones. Así hay un
+    solo dato, no dos que haya que mantener iguales, y ninguna consulta de eventos puede enseñarla a las familias.
+  - La fecha la propone el servidor, que sabe qué días ya tienen reunión.
+  - El valor `mirando` sigue en la base de datos, sin uso, para no necesitar una migración.
+- Requisitos que cubre (RF/RNF): RF-03, RF-07, RNF-03.
+- Cómo probarlo (pasos): MAN-195.
+- Impacto en la memoria (apartados que habría que revisar): calendario, configuración y reuniones.
+- Pendiente o problemas: los puntos en espera entran en la primera reunión que se crea, aunque no sea la más próxima.
+
 ## 2026-12-27 · E-72 · Reuniones en directo
 - Rama / commit: `feat/E-72-reuniones-directo`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: las pantallas de una reunión se actualizan al momento, se ve quién está respondiendo, y varias personas pueden

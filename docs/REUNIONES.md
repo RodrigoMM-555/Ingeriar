@@ -53,6 +53,8 @@ móvil sale en «Más» (P).
 | Terminada, sin revisar | Aviso «Acta por revisar» para Actas. Debajo, la siguiente reunión o los puntos en espera |
 
 - Cualquiera con `reuniones.participar` apunta puntos en cualquier momento, haya o no reunión.
+- Una reunión nueva propone el próximo día habitual libre, con la hora y el lugar habituales (Configuración, E-73). También se crea desde
+  el calendario, eligiendo «Reunión de kraal» como tipo de evento.
 - Al crear una reunión entran solos los puntos en espera. Se puede tener más de una creada: «Reunión» enseña la más próxima (P).
 - En el ordenador, la lista de puntos a la izquierda y el punto abierto a la derecha. En el móvil, la lista y, al tocar, el punto.
 
@@ -67,10 +69,10 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 
 `abierta → en curso → por revisar → archivada`
 
-- Papeles al entrar: encargado (solo uno a la vez; otro monitor puede relevarlo con un aviso), acta, participante o solo mirar.
+- Papeles al entrar: encargado (solo uno a la vez; otro monitor puede relevarlo con un aviso), acta o participante. Para mirar no hace falta entrar (E-73).
 - Toma el acta quien tenga el permiso de las actas (Actas y administrador). Mientras nadie con él la esté tomando puede hacerlo un
   monitor, y si no la toma nadie, la escribe el encargado.
-- Entrar con la reunión en curso cuenta como asistencia, salvo en «solo mirar». El encargado corrige la lista.
+- Entrar con la reunión en curso cuenta como asistencia. El encargado corrige la lista.
 - Los puntos se **tachan** o se **mueven** a la próxima reunión; si no existe, a la espera. Al mover un punto conserva autor,
   apartado, respuestas y de qué reunión viene.
 - Al terminar se avisa de los puntos sin tachar y se propone moverlos.

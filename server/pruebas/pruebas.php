@@ -2011,7 +2011,8 @@ try {
     $entradasMenu = fn(ClienteHttp $cliente) => array_column(
         $cliente->get($rutaConfig)['json']['grupos_menu'] ?? [], 'entradas', 'codigo');
     // Las pruebas dejan el interruptor como estaba.
-    $reunionesAntes = leerConfiguracion()['reuniones_activas'] ?? false;
+    $habituales = leerConfiguracion();
+    $reunionesAntes = $habituales['reuniones_activas'] ?? false;
     try {
         $admin->json($rutaConfig, ['reuniones_activas' => false]);
         prueba('REU-01', 'Apagado: ninguna ruta responde (403), tampoco al administrador, y no hay bloque en el menú', function () use ($admin, $scouter, $comite, $tutor, $codigosReuniones, $entradasMenu) {
@@ -2064,6 +2065,30 @@ try {
         $marca = 'Prueba E-63 ';
         $apartadoId = 0;
         $puntoComite = 0;
+        prueba('PRO-01', 'Día, hora y lugar habituales: solo se aceptan válidos (400) y solo los cambia quien gestiona la configuración (403)', function () use ($admin, $scouter, $rutaConfig) {
+            $poner = fn($cliente, array $datos) => $cliente->json($rutaConfig, $datos)['codigo'];
+            $codigos = [$poner($scouter, ['reuniones_dia' => 3]), $poner($admin, ['reuniones_dia' => 8]), $poner($admin, ['reuniones_dia' => 'martes']),
+                $poner($admin, ['reuniones_hora' => '24:00']), $poner($admin, ['reuniones_hora' => "20:30\n"]),
+                $poner($admin, ['reuniones_lugar' => str_repeat('ñ', 151)]),
+                $poner($admin, ['reuniones_dia' => '4', 'reuniones_hora' => '19:15', 'reuniones_lugar' => ' Local de prueba '])];
+            $queda = leerConfiguracion();
+            return $codigos === [403, 400, 400, 400, 400, 400, 200] && $queda['reuniones_dia'] === 4 && $queda['reuniones_hora'] === '19:15'
+                && $queda['reuniones_lugar'] === 'Local de prueba' ?: json_encode($codigos);
+        });
+        prueba('PRO-02', 'La reunión nueva se propone el próximo día habitual libre, o el elegido en el calendario si no ha pasado; comité y tutor, 403', function () use ($reu, $scouter, $comite, $tutor, $rutaReuniones) {
+            $pedir = fn($cliente, string $dia = '') => $cliente->get($rutaReuniones . 'propuesta' . $dia);
+            $primera = $pedir($scouter)['json'];
+            $id = (int) $reu($scouter, 'guardar_reunion', $primera)['json']['id'];
+            $segunda = $pedir($scouter)['json']['fecha'];
+            $elegido = date('Y-m-d', strtotime('+10 days'));
+            $fechas = array_map(fn($dia) => $pedir($scouter, '&dia=' . $dia)['json']['fecha'], [$elegido, '2020-01-02', 'x', '2099-02-31']);
+            $reu($scouter, 'anular_reunion', ['id' => $id]);
+            $fecha = new DateTimeImmutable($primera['fecha']);
+            return $fecha->format('N H:i') === '4 19:15' && $fecha > new DateTimeImmutable() && $primera['lugar'] === 'Local de prueba'
+                && $segunda === $fecha->modify('+7 days')->format('Y-m-d\TH:i')
+                && $fechas === [$elegido . 'T19:15', $segunda, $segunda, $segunda]
+                && [$pedir($comite)['codigo'], $pedir($tutor)['codigo']] === [403, 403] ?: json_encode([$primera, $segunda, $fechas]);
+        });
         prueba('REP-01', 'Sin reunión se apuntan puntos y quedan en espera, con su autor', function () use ($reu, $ver, $titulos, $scouter, $comite, $marca, &$puntoComite) {
             $uno = $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'uno', 'explicacion' => "Línea 1\nLínea 2"]);
             $dos = $reu($comite, 'guardar_punto', ['titulo' => $marca . 'comité']);
@@ -2289,11 +2314,12 @@ try {
             return $codigos === [403, 409, 200, 400, 403] && $papeles[0]['encargado'] === false && $papeles[0]['papel'] === 'participante'
                 && $papeles[1] === true && $vuelta === 200 ?: json_encode([$codigos, $papeles, $vuelta]);
         });
-        prueba('CUR-03', 'Entrar cuenta como asistencia salvo para mirar; el encargado la corrige, también de quien no ha entrado; nadie más', function () use ($reu, $ver, $scouter, $otro, $comite, $curso, $rutaReuniones) {
+        prueba('CUR-03', 'Entrar cuenta como asistencia y para mirar no hay que entrar (400); el encargado la corrige, también de quien no ha entrado; nadie más', function () use ($reu, $ver, $scouter, $otro, $comite, $curso, $rutaReuniones) {
             $asisten = fn() => count(array_filter($ver($scouter, $curso)['asistencia'], fn($persona) => $persona['asistio']));
             $cuentas = [$asisten()];
+            $entrar = [];
             foreach (['mirando', 'participante'] as $papel) {
-                $reu($comite, 'entrar', ['id' => $curso, 'papel' => $papel]);
+                $entrar[] = $reu($comite, 'entrar', ['id' => $curso, 'papel' => $papel])['codigo'];
                 $cuentas[] = $asisten();
             }
             $personas = $scouter->get($rutaReuniones . 'personas&id=' . $curso)['json']['personas'];
@@ -2301,7 +2327,8 @@ try {
             $corregir = fn($cliente, $id) => $reu($cliente, 'corregir_asistencia', ['id' => $curso, 'usuario' => $id, 'asistio' => true])['codigo'];
             $codigos = [$corregir($scouter, $falta), $corregir($otro, $falta), $corregir($comite, $falta), $corregir($scouter, 999999)];
             $cuentas[] = $asisten();
-            return $cuentas === [2, 2, 3, 4] && $codigos === [200, 403, 403, 400] ?: json_encode([$cuentas, $codigos]);
+            return $cuentas === [2, 2, 3, 4] && $codigos === [200, 403, 403, 400] && $entrar === [400, 200]
+                ?: json_encode([$cuentas, $codigos, $entrar]);
         });
         prueba('CUR-04', 'Tachar y destachar, solo el encargado; un punto improvisado solo lo añade quien participa', function () use ($reu, $punto, $scouter, $otro, $actas, $comite, $curso, $marca, $pB) {
             $tachar = fn($cliente, $si) => $reu($cliente, 'tachar_punto', ['id' => $pB, 'reunion' => $curso, 'tachado' => $si])['codigo'];
@@ -2485,7 +2512,8 @@ try {
             return $antes !== null && $antes === $leer() ?: json_encode([$antes, $leer()]);
         });
     } finally {
-        $admin->json($rutaConfig, ['reuniones_activas' => $reunionesAntes]);
+        $admin->json($rutaConfig, ['reuniones_activas' => $reunionesAntes, 'reuniones_dia' => $habituales['reuniones_dia'],
+            'reuniones_hora' => $habituales['reuniones_hora'], 'reuniones_lugar' => $habituales['reuniones_lugar']]);
         $db->exec("DELETE FROM reuniones_puntos WHERE titulo LIKE 'Prueba E-63 %' OR titulo = 'SecretoPedagogico63'");
         $db->exec("DELETE FROM reuniones_apartados WHERE nombre LIKE 'Prueba E-63 %'");
         $db->exec("DELETE r FROM reuniones r JOIN usuarios u ON u.id = r.creada_por WHERE u.email LIKE '%" . DOMINIO_PRUEBAS . "'");

@@ -404,7 +404,7 @@ class RepositorioReuniones
     {
         $this->ejecutar('INSERT INTO reuniones_asistencia (id_reunion, id_usuario, usuario_nombre, papel, asistio) VALUES (?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE usuario_nombre = VALUES(usuario_nombre), papel = VALUES(papel), asistio = VALUES(asistio)',
-            [$idReunion, $idUsuario, $nombre, $papel, (int) ($papel !== 'mirando')]);
+            [$idReunion, $idUsuario, $nombre, $papel, 1]);
     }
 
     public function corregirAsistencia(int $idReunion, int $idUsuario, string $nombre, bool $asistio): void

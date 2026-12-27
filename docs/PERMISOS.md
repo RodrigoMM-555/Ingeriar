@@ -250,6 +250,7 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | Encender o apagar Reuniones | `super` `configuracion` | `configuracion.gestionar` | A | Apagado de fábrica. Apagado, `reuniones.php` responde 403 a todos y el menú no trae el bloque. |
 | Ver Reunión, Puntos y Actas, y las reuniones en el calendario | `reuniones.php` `reunion`, `calendario`, `puntos`, `actas` | `reuniones.participar` | A, M, comité | Una acción que no declara permiso se rechaza (403). Sin `reuniones.ver_pedagogicos` no llega nada de los puntos pedagógicos. |
 | Crear, editar y anular reuniones (E-63) | `reuniones.php` `guardar_reunion`, `anular_reunion` | `reuniones.gestionar` | A, M | Editar y anular, solo antes de que empiece (409). |
+| Fecha y lugar de una reunión nueva (E-73) | `reuniones.php` `propuesta` | `reuniones.gestionar` | A, M | El día, la hora y el lugar habituales se cambian en Configuración (`configuracion.gestionar`). |
 | Crear, editar, ordenar y borrar apartados (E-63) | `reuniones.php` `guardar_apartado`, `ordenar_apartados`, `borrar_apartado` | `reuniones.gestionar` | A, M | No altera las reuniones terminadas. |
 | Crear puntos (E-63) | `reuniones.php` `guardar_punto` | `reuniones.participar` | A, M, comité | Pedagógicos, solo con `reuniones.ver_pedagogicos` (403). |
 | Editar y borrar puntos (E-63) | `reuniones.php` `guardar_punto`, `borrar_punto` | `reuniones.participar` | A, M, comité | Su autor o quien tiene `reuniones.gestionar`, antes de que empiece la reunión. Uno pedagógico, sin su permiso, da 404. |
@@ -263,4 +264,4 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | Escribir el acta (E-65) | `reuniones.php` `guardar_texto_punto` | `reuniones.participar` | A, M, comité | Solo quien toma el acta o, si no la toma nadie, el encargado. Con una revisión vieja no se guarda (409). |
 | Entrar en el directo (E-72) | `reuniones.php` `directo` | `reuniones.participar` | A, M, comité | Da un pase firmado con lo que esa persona puede ver y hacer. Quien deja de tomar el acta deja de poder escribir al momento. |
 | Leer y guardar textos desde el servidor en directo (E-72) | `reuniones-directo.php` | Firma con `INGERIAR_DIRECTO_CLAVE` | Ninguno: solo el servidor en directo | Sin firma o con una de hace más de 60 segundos, 403. |
-| Añadir puntos a la reunión en curso (E-65) | `reuniones.php` `guardar_punto` | `reuniones.participar` | A, M, comité | Quien ha entrado sin ser «solo mirar» (403). Editarlos: su autor o el encargado. |
+| Añadir puntos a la reunión en curso (E-65) | `reuniones.php` `guardar_punto` | `reuniones.participar` | A, M, comité | Quien ha entrado en la reunión (403). Editarlos: su autor o el encargado. |

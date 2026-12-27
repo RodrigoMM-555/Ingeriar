@@ -143,7 +143,7 @@ class IngeriarReuniones {
         if (this.puedeGestionar()) {
             acciones.append(
                 this.boton(idioma.texto("reuniones.crear_reunion"), reunion ? "boton-cancelar" : "boton-crear",
-                    () => this.formularioReunion(null)),
+                    () => this.crearReunion()),
                 this.boton(idioma.texto("reuniones.apartados"), "boton-cancelar", () => this.ventanaApartados())
             );
         }
@@ -328,10 +328,11 @@ class IngeriarReuniones {
                 aviso.setAttribute("role", "status");
                 bloque.appendChild(aviso);
             }
-            const actual = yo.encargado ? "encargado" : yo.papel;
+            // «mirando» se quitó en E-73, pero puede quedar guardado: es como no haber entrado.
+            const actual = yo.encargado ? "encargado" : (yo.papel === "mirando" ? null : yo.papel);
             const botones = this.crear("div", "botones-reunion");
             botones.appendChild(this.crear("span", "", idioma.texto(actual ? "reuniones.estas_como" : "reuniones.como_entras")));
-            ["encargado", "acta", "participante", "mirando"].filter((papel) =>
+            ["encargado", "acta", "participante"].filter((papel) =>
                 (papel !== "encargado" || this.puedeGestionar()) && (papel !== "acta" || yo.puede_acta)
             ).forEach((papel) => {
                 const boton = this.boton(idioma.texto("reuniones.papel_" + papel), "boton-cancelar boton-asistencia-reunion",
@@ -344,8 +345,7 @@ class IngeriarReuniones {
         const nombres = (filtro) => asistencia.filter(filtro).map((persona) => persona.nombre);
         const lineas = [["reuniones.lleva", reunion.encargado ? [reunion.encargado] : []],
             ["reuniones.toman_acta", nombres((persona) => persona.papel === "acta")],
-            ["reuniones.asisten", nombres((persona) => persona.asistio)],
-            ["reuniones.miran", nombres((persona) => persona.papel === "mirando" && !persona.asistio)]];
+            ["reuniones.asisten", nombres((persona) => persona.asistio)]];
         if (!reunion.encargado && this.datos.enCurso()) {
             bloque.appendChild(this.crear("p", "pie-punto", idioma.texto("reuniones.sin_encargado")));
         }
@@ -718,19 +718,30 @@ class IngeriarReuniones {
         };
     }
 
-    formularioReunion(reunion) {
+    // E-73: una reunión nueva empieza con el día, la hora y el lugar habituales. Desde el calendario,
+    // dia es el que esté marcado y alCrear, qué hacer después de guardar.
+    crearReunion({dia = null, alCrear = null} = {}) {
+        return this.datos.propuesta(dia)
+            .then((propuesta) => this.formularioReunion(null, {propuesta, alCrear}))
+            .catch((error) => alert(error.message));
+    }
+
+    formularioReunion(reunion, {propuesta = null, alCrear = null} = {}) {
         const formulario = this.abrirVentana(idioma.texto(reunion ? "reuniones.editar_reunion" : "reuniones.crear_reunion"));
         const fecha = this.campo(formulario, idioma.texto("reuniones.fecha_hora"),
-            this.entrada("datetime-local", {required: true}), reunion?.fecha.substring(0, 16).replace(" ", "T"));
-        const lugar = this.campo(formulario, idioma.texto("reuniones.lugar"), this.entrada("text", {maxLength: 150}), reunion?.lugar);
-        if (!reunion && this.datos.espera.length) {
+            this.entrada("datetime-local", {required: true}), reunion ? reunion.fecha.substring(0, 16).replace(" ", "T") : propuesta.fecha);
+        const lugar = this.campo(formulario, idioma.texto("reuniones.lugar"), this.entrada("text", {maxLength: 150}), reunion ? reunion.lugar : propuesta.lugar);
+        if (propuesta?.hay_espera) {
             formulario.appendChild(this.crear("p", "ayuda-reuniones", idioma.texto("reuniones.entran_en_espera")));
         }
         this.alGuardar(formulario, () => this.datos.enviar("guardar_reunion", {
             id: reunion?.id, fecha: fecha.value, lugar: lugar.value
         }), ({id}) => {
-            this.datos.idReunion = id;
             this.cerrarVentana();
+            if (alCrear) {
+                return alCrear();
+            }
+            this.datos.idReunion = id;
             return this.alCambiar();
         });
         fecha.focus();

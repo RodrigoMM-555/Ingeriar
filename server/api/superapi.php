@@ -1094,6 +1094,27 @@ switch ($ruta) {
                     $configuracion[$campo] = filter_var($recibida[$campo], FILTER_VALIDATE_BOOLEAN);
                 }
             }
+            // E-73: día (1 = lunes … 7 = domingo), hora y lugar que se proponen al crear una reunión.
+            if (array_key_exists('reuniones_dia', $recibida)) {
+                $dia = filter_var($recibida['reuniones_dia'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 7]]);
+                if ($dia === false) {
+                    responder(['error' => texto('errores.configuracion.no_valida')], 400);
+                }
+                $configuracion['reuniones_dia'] = $dia;
+            }
+            if (array_key_exists('reuniones_hora', $recibida)) {
+                if (!is_string($recibida['reuniones_hora']) || preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $recibida['reuniones_hora']) !== 1) {
+                    responder(['error' => texto('errores.catalogos.hora')], 400);
+                }
+                $configuracion['reuniones_hora'] = $recibida['reuniones_hora'];
+            }
+            if (array_key_exists('reuniones_lugar', $recibida)) {
+                $lugar = is_string($recibida['reuniones_lugar']) ? trim($recibida['reuniones_lugar']) : null;
+                if ($lugar === null || (int) iconv_strlen($lugar, 'UTF-8') > 150) {
+                    responder(['error' => texto('errores.reuniones.lugar')], 400);
+                }
+                $configuracion['reuniones_lugar'] = $lugar;
+            }
             // Orden del menú lateral: claves de vistas y tablas (minúsculas y guion bajo).
             if (isset($recibida['orden_menu'])) {
                 $orden = array_values(array_unique(array_filter(
