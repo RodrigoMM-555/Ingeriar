@@ -922,6 +922,78 @@ nav a.activo{
 }
 
 
+/* E-79: minimizar el menú. El botón queda siempre a la vista, abajo del todo */
+.boton-minimizar-menu{
+    order:1;
+    position:sticky;
+    bottom:-15px;
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-2-5);
+    margin:auto -15px -15px;
+    padding:var(--espacio-2) calc(15px + var(--espacio-3));
+    border:0;
+    border-top:1px solid rgba(255,255,255,.2);
+    color:var(--color-sobre-color);
+    background:var(--color_corporativo2);
+    font:inherit;
+    font-size:var(--letra-base);
+    font-weight:700;
+    text-align:left;
+    cursor:pointer;
+}
+
+.boton-minimizar-menu:hover .insignia-menu{
+    background:rgba(255,255,255,.3);
+}
+
+@media(min-width:701px){
+    #entidades.minimizado{
+        width:auto !important;
+        min-width:0;
+        flex-basis:auto;
+        padding:15px 10px;
+    }
+
+    /* El nombre sigue ahí para los lectores de pantalla */
+    #entidades.minimizado > a,
+    #entidades.minimizado > button{
+        gap:0;
+        font-size:0;
+    }
+
+    #entidades.minimizado > a{
+        padding:var(--espacio-2);
+    }
+
+    #entidades.minimizado > button{
+        margin-inline:-10px;
+        padding-inline:calc(10px + var(--espacio-2));
+    }
+
+    #entidades.minimizado > .titulo-grupo-menu{
+        height:1px;
+        margin:var(--espacio-1) 0;
+        padding:0;
+        overflow:hidden;
+        background:rgba(255,255,255,.35);
+        font-size:0;
+        letter-spacing:0;
+        flex:none;
+    }
+
+    #entidades.minimizado + .separador-redimensionable{
+        display:none;
+    }
+}
+
+@media(max-width:700px){
+    .boton-minimizar-menu{
+        display:none;
+    }
+}
+
+
 /* ==================== CONTENIDO Y VISTAS ==================== */
 
 section{
@@ -7619,11 +7691,6 @@ button.pendiente-tutor:active{
     animation:bajar-aparecer var(--duracion) ease-out;
 }
 
-/* Escritorio: la vista elegida en el menú aparece con un fundido (codigo.js pone la clase) */
-main.vista-entrando > section{
-    animation:aparecer-fundido var(--duracion-entrada) ease-out;
-}
-
 /* Móvil: una pantalla hija entra desde la derecha, al volver atrás desde la izquierda y una
    pestaña con un fundido (movil.js). main recorta el desplazamiento: sin barra lateral. */
 body.modo-movil main{
@@ -7667,6 +7734,14 @@ body.modo-movil main{
 .dashboard-info-tarjeta:nth-of-type(n+5),
 .tarjeta-inicio-movil:nth-child(n+5){
     animation-delay:240ms;
+}
+
+/* E-79: una pantalla que se abre con lo que ya se había visto sale puesta (utilidades.abrirPantalla) */
+body.sin-entrada .dashboard-info-tarjeta,
+body.sin-entrada .tarjeta-inicio-movil,
+body.sin-entrada .relleno-barra-inicio,
+body.sin-entrada .grafica-agrupada{
+    animation:none;
 }
 
 /* Barras y gráficas: se llenan al cargar */
@@ -8501,6 +8576,11 @@ body.modo-movil .vista.deslizando{
         border:1px solid var(--color_borde);
         border-radius:var(--radio);
         background:var(--color_superficie);
+    }
+
+    /* Desplegado, el último punto no queda pegado al borde */
+    .lista-indice{
+        padding-bottom:var(--espacio-3);
     }
 }
 

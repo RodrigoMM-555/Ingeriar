@@ -27,6 +27,10 @@ class IngeriarDatosReuniones {
         // E-71: lo del acta que falta por enviar, en el dispositivo.
         this.usuario = usuario;
         this.borradores = new IngeriarBorradoresActa();
+        // E-79: reuniones ya pedidas («» = la que toque) → lo que respondió el servidor.
+        this.precargadas = new Map();
+        // La próxima carga puede usar una de ellas: es la que abre la pantalla, no la que la pone al día.
+        this.conPrecarga = false;
         this.vaciar();
         // El móvil puede cerrar la aplicación sin avisar al dejarla en segundo plano.
         ["pagehide", "visibilitychange"].forEach((tipo) => (tipo === "pagehide" ? window : document).addEventListener(tipo, () =>
@@ -69,9 +73,16 @@ class IngeriarDatosReuniones {
 
     // E-63: la reunión que se está viendo con sus puntos, los que están en espera y los apartados.
     cargarReunion() {
-        return this.borradores.cargar(this.usuario()).then(() => this.utilidades.obtenerJson("api/reuniones.php?accion=reunion" +
-            (this.idReunion ? "&id=" + encodeURIComponent(this.idReunion) : "")))
+        const id = this.idReunion;
+        const precargada = this.conPrecarga && this.precargada(id);
+        this.conPrecarga = false;
+        return this.borradores.cargar(this.usuario()).then(() => (precargada ? JSON.parse(precargada) : this.pedirReunion(id)))
             .then((datos) => {
+                if (precargada) {
+                    this.comprobarPrecargada(id, precargada, datos.reunion?.id);
+                } else {
+                    this.recordar(id, datos);
+                }
                 const antes = this.reunion;
                 const eraEncargado = this.yo.encargado && antes?.id === datos.reunion?.id;
                 Object.assign(this, datos);
@@ -97,6 +108,58 @@ class IngeriarDatosReuniones {
             });
     }
 
+    // ---------- E-79: la anterior y la siguiente, pedidas antes de pasar a ellas ----------
+
+    pedirReunion(id) {
+        return this.utilidades.obtenerJson("api/reuniones.php?accion=reunion" + (id ? "&id=" + encodeURIComponent(id) : ""));
+    }
+
+    // Una en curso cambia a cada momento, y su acta se escribe a la vez: esa se pide siempre.
+    recordar(id, datos) {
+        if (datos.reunion && datos.reunion.estado !== "en_curso") {
+            this.precargadas.set(String(id || ""), JSON.stringify(datos));
+        } else {
+            this.precargadas.delete(String(id || ""));
+        }
+    }
+
+    precargada(id) {
+        const texto = this.precargadas.get(String(id || ""));
+        const abierta = texto && JSON.parse(texto).reunion.id;
+        // Con algo del acta abierto en esta pantalla, manda lo del servidor.
+        return texto && ![...this.textos].some(([clave, uno]) => clave.startsWith(abierta + "-") && uno.pendiente()) ? texto : null;
+    }
+
+    precargarVecinas() {
+        if (this.enCurso()) {
+            return;
+        }
+        [this.anterior, this.siguiente].filter((vecina) => vecina && !this.precargadas.has(String(vecina.id))).forEach(({id}) => {
+            const {cambios} = this.utilidades;
+            this.pedirReunion(id).then((datos) => cambios === this.utilidades.cambios && this.recordar(id, datos)).catch(() => {});
+        });
+    }
+
+    // Se ha enseñado lo precargado: cuando acaba de deslizarse se mira si ha cambiado.
+    comprobarPrecargada(id, texto, vista) {
+        setTimeout(() => {
+            if (this.reunion?.id !== vista) {
+                return;
+            }
+            this.pedirReunion(id).then((datos) => {
+                this.recordar(id, datos);
+                if (this.reunion?.id === vista && JSON.stringify(datos) !== texto) {
+                    this.recargar(0);
+                }
+            }).catch((error) => {
+                this.precargadas.delete(String(id || ""));
+                if (error.estado && this.reunion?.id === vista) {
+                    this.recargar(0);
+                }
+            });
+        }, IngeriarUtilidades.DESLIZAR + 40);
+    }
+
     propuesta(dia) {
         return this.utilidades.obtenerJson("api/reuniones.php?accion=propuesta" + (dia ? "&dia=" + encodeURIComponent(dia) : ""));
     }
@@ -112,7 +175,9 @@ class IngeriarDatosReuniones {
     }
 
     enviar(accion, datos) {
-        return this.utilidades.enviarJson("api/reuniones.php?accion=" + accion, datos);
+        const olvidar = () => this.precargadas.clear();
+        olvidar();
+        return this.utilidades.enviarJson("api/reuniones.php?accion=" + accion, datos).finally(olvidar);
     }
 
     punto(id) {
@@ -148,6 +213,7 @@ class IngeriarDatosReuniones {
     vigilar(viva, alCambio) {
         clearTimeout(this.vigilancia);
         this.alCambio = () => viva() && alCambio();
+        this.precargarVecinas();
         if (!this.reunion || !["abierta", "en_curso"].includes(this.reunion.estado)) {
             this.directo.cerrar();
             return;

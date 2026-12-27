@@ -251,15 +251,6 @@ function marcarEnlaceActivo(enlace) {
             elemento.classList.remove("activo");
         });
     enlace.classList.add("activo");
-    // E-50: la vista que se abre aparece con un fundido corto (estilo.css, «ANIMACIONES»).
-    // La clase va en <main> y no en la sección, porque cada vista cambia el className de la
-    // sección al pintarse. Leer offsetWidth hace que la animación empiece de nuevo.
-    const principal = document.querySelector("main");
-    if (principal && !document.body.classList.contains("modo-movil")) {
-        principal.classList.remove("vista-entrando");
-        void principal.offsetWidth;
-        principal.classList.add("vista-entrando");
-    }
     // E-25: en el móvil el menú se mueve de lado; la vista abierta queda a la vista.
     enlace.scrollIntoView({block: "nearest", inline: "center"});
 }
@@ -285,7 +276,7 @@ function crearEnlaceDashboard() {
         evento.preventDefault();
         marcarEnlaceActivo(enlace);
         vistaActual = "dashboard";
-        dashboard.render();
+        utilidades.abrirPantalla(() => dashboard.render(), () => dashboard.render({recargar: true}));
     };
     document.querySelector("#entidades").appendChild(enlace);
     return enlace;
@@ -300,7 +291,7 @@ function crearEnlaceCalendario() {
         evento.preventDefault();
         marcarEnlaceActivo(enlace);
         vistaActual = "calendario";
-        calendario.cargar("eventos").catch((error) => {
+        utilidades.abrirPantalla(() => calendario.cargar("eventos")).catch((error) => {
             document.querySelector("section").textContent = error.message;
         });
     };
@@ -316,7 +307,7 @@ function crearEnlaceGaleria() {
         evento.preventDefault();
         marcarEnlaceActivo(enlace);
         vistaActual = "galeria";
-        galeria.cargar().catch((error) => {
+        utilidades.abrirPantalla(() => galeria.cargar()).catch((error) => {
             document.querySelector("main > section").textContent = error.message;
         });
     };
@@ -337,7 +328,7 @@ function crearEnlaceFacturas() {
         evento.preventDefault();
         marcarEnlaceActivo(enlace);
         vistaActual = "facturas";
-        facturas.cargar().catch((error) => {
+        utilidades.abrirPantalla(() => facturas.cargar()).catch((error) => {
             document.querySelector("main > section").textContent = error.message;
         });
     };
@@ -357,7 +348,7 @@ function crearEnlaceInventario() {
         evento.preventDefault();
         marcarEnlaceActivo(enlace);
         vistaActual = "inventario";
-        inventario.cargar().catch((error) => {
+        utilidades.abrirPantalla(() => inventario.cargar()).catch((error) => {
             document.querySelector("main > section").textContent = error.message;
         });
     };
@@ -383,7 +374,8 @@ function actualizarEnlacesReuniones() {
             evento.preventDefault();
             marcarEnlaceActivo(enlace);
             vistaActual = pantalla;
-            reuniones.cargar(pantalla).catch((error) => {
+            datosReuniones.conPrecarga = true;
+            utilidades.abrirPantalla(() => reuniones.cargar(pantalla)).catch((error) => {
                 document.querySelector("main > section").textContent = error.message;
             });
         };
@@ -488,7 +480,7 @@ function cargarEntidades(promesaConfiguracion) {
                         tablaActual = dato;
                         marcarEnlaceActivo(enlace);
                         vistaActual = "tabla";
-                        tabla.cargar(tablaActual).catch((error) => {
+                        utilidades.abrirPantalla(() => tabla.cargar(dato)).catch((error) => {
                             const seccion = document.querySelector("main > section");
                             seccion.className = "vista vista-tabla";
                             seccion.innerHTML = "";
@@ -514,6 +506,7 @@ function cargarEntidades(promesaConfiguracion) {
                 actualizarEnlacesReuniones();
                 ordenarMenu(datosConfiguracion?.orden_menu, datosConfiguracion?.grupos_menu);
                 tablaActual = datos[0];
+                precargarPantallas();
                 if (movil) {
                     movil.iniciar(usuarioActual);
                     abrirConfiguracionSiToca();
@@ -527,6 +520,26 @@ function cargarEntidades(promesaConfiguracion) {
         });
 }
 
+// E-79: con el inicio ya a la vista, se pide lo de las pantallas que más se abren. Con el ahorro de datos
+// del móvil encendido, no.
+function precargarPantallas() {
+    if (navigator.connection?.saveData) {
+        return;
+    }
+    setTimeout(() => {
+        const hay = (clave) => document.querySelector(`#entidades a[data-clave="${clave}"]`);
+        utilidades.precargar([
+            ...(hay("calendario") ? ["api/superapi.php?ruta=tabla&tabla=eventos"] : []),
+            ...(hay("galeria") ? ["api/galeria.php?accion=listar"] : []),
+            ...(datosReuniones.activas() ? ["calendario", "puntos&buscar=", "actas&buscar="]
+                .map((accion) => "api/reuniones.php?accion=" + accion) : [])
+        ]);
+        if (datosReuniones.activas() && !datosReuniones.reunion) {
+            datosReuniones.pedirReunion(null).then((datos) => datosReuniones.recordar(null, datos)).catch(() => {});
+        }
+    }, 1500);
+}
+
 // E-36: después de cambiar el idioma, la página se recarga y vuelve a Configuración.
 function abrirConfiguracionSiToca() {
     if (IngeriarConfiguracion.debeAbrirse()) {
@@ -535,6 +548,7 @@ function abrirConfiguracionSiToca() {
     }
 }
 
+// El menú se puede ensanchar arrastrando su borde; nunca queda más estrecho que lo que mide su contenido.
 function crearRedimensionable(elemento) {
     const separador = document.createElement("div");
     separador.classList.add("separador-redimensionable");
@@ -546,12 +560,15 @@ function crearRedimensionable(elemento) {
 
         const inicioX = evento.clientX;
         const anchoInicial = elemento.offsetWidth;
+        elemento.style.width = "";
+        const minimo = elemento.offsetWidth;
+        elemento.style.width = `${anchoInicial}px`;
 
         function mover(evento) {
-            const diferencia = evento.clientX - inicioX;
-            const nuevoAncho = anchoInicial + diferencia;
+            const nuevoAncho = anchoInicial + evento.clientX - inicioX;
+            const maximo = Math.max(minimo, window.innerWidth / 2);
 
-            elemento.style.width = `${Math.max(100, nuevoAncho)}px`;
+            elemento.style.width = `${Math.min(maximo, Math.max(minimo, nuevoAncho))}px`;
         }
 
         function soltar() {
@@ -561,6 +578,49 @@ function crearRedimensionable(elemento) {
 
         document.addEventListener("mousemove", mover);
         document.addEventListener("mouseup", soltar);
+    });
+}
+
+// E-79: botón al final del menú para dejar solo los iconos. Se recuerda en este navegador. El nombre de cada
+// entrada sigue en el enlace (lo leen los lectores de pantalla) y sale al pasar por encima.
+function crearMinimizarMenu() {
+    const CLAVE = "ingeriar.menu_minimizado";
+    const menu = document.querySelector("#entidades");
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "boton-minimizar-menu";
+    const insignia = document.createElement("span");
+    insignia.className = "insignia-menu";
+    const texto = document.createElement("span");
+    boton.append(insignia, texto);
+    const poner = (minimizado) => {
+        menu.classList.toggle("minimizado", minimizado);
+        iconos.ponerEn(insignia, minimizado ? "siguiente" : "anterior");
+        texto.textContent = idioma.texto(minimizado ? "menu.ampliar" : "menu.minimizar");
+        boton.setAttribute("aria-expanded", String(!minimizado));
+        ponerTitulos();
+    };
+    const ponerTitulos = () => menu.querySelectorAll(":scope > a, :scope > button").forEach((entrada) => {
+        entrada.title = menu.classList.contains("minimizado") ? entrada.textContent : "";
+    });
+    let guardado = false;
+    try {
+        guardado = localStorage.getItem(CLAVE) === "1";
+    } catch (error) {
+        guardado = false;
+    }
+    menu.appendChild(boton);
+    poner(guardado);
+    // Las entradas llegan después, y se rehacen al guardar Configuración.
+    new MutationObserver(ponerTitulos).observe(menu, {childList: true});
+    boton.addEventListener("click", () => {
+        const minimizado = !menu.classList.contains("minimizado");
+        poner(minimizado);
+        try {
+            localStorage.setItem(CLAVE, minimizado ? "1" : "0");
+        } catch (error) {
+            // Sin almacenamiento, dura hasta recargar.
+        }
     });
 }
 
@@ -598,8 +658,8 @@ function iniciarAplicacion() {
             const promesaConfiguracion = configuracion.cargar();
             cargarModulos();
             cargarEntidades(promesaConfiguracion);
-            crearRedimensionable(document.querySelector("#modulos"));
             crearRedimensionable(document.querySelector("#entidades"));
+            crearMinimizarMenu();
             // E-52: todos tienen «Mis preferencias»; los apartados del grupo exigen su permiso.
             configuracion.crearBoton();
             pwa.crearBotonInstalar("#menu-usuario");

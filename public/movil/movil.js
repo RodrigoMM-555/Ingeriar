@@ -391,9 +391,11 @@ class IngeriarMovil {
             void zona.offsetWidth;
             zona.classList.add(entrada);
         }
-        zona.replaceChildren();
         zona.scrollTop = 0;
-        pantalla.pintar(zona);
+        this.utilidades.abrirPantalla(() => {
+            zona.replaceChildren();
+            return pantalla.pintar(zona);
+        });
     }
 
     // ---------- Piezas comunes ----------

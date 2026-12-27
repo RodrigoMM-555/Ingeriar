@@ -261,6 +261,8 @@
         "no_se_guarda": "It could not be saved. It will be tried again"
     },
     "menu": {
+        "minimizar": "Collapse menu",
+        "ampliar": "Expand menu",
         "dashboard": "Dashboard",
         "calendario": "Calendar",
         "galeria": "Gallery",
