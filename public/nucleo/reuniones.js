@@ -19,6 +19,12 @@ class IngeriarReuniones {
         this.direccion = 0;
         this.tareas = new IngeriarTareasReunion(this);
         this.actas = new IngeriarActasReunion(this);
+        this.apartados = new IngeriarApartadosReunion(this);
+        // El punto elegido en el índice sigue señalado hasta que la persona hace otra cosa.
+        this.elegido = null;
+        ["wheel", "touchmove", "pointerdown", "keydown"].forEach((tipo) => document.addEventListener(tipo, () => {
+            this.elegido = null;
+        }, {capture: true, passive: true}));
         // Cómo se abre una reunión desde los archivos (lo cambia el móvil).
         this.abrirReunion = (id) => {
             this.datos.idReunion = id;
@@ -69,6 +75,7 @@ class IngeriarReuniones {
             this.puntos = this.crear("div", "puntos-reunion");
             this.columnas.append(this.indice, this.puntos);
             raiz.append(this.cabecera, this.columnas);
+            this.ponerCrear(raiz);
             this.observarPuntos();
         }
         this.pintarPasando(raiz, () => {
@@ -82,6 +89,19 @@ class IngeriarReuniones {
         if (nuevo) {
             this.irAPunto(nuevo.dataset.clave);
         }
+    }
+
+    // «Crear reunión» no es de la reunión que se está viendo: va arriba, en la línea del título (en el
+    // móvil, que lo tiene en su cabecera, en una línea propia).
+    ponerCrear(raiz) {
+        if (!this.puedeGestionar()) {
+            return;
+        }
+        const barra = this.crear("div", "barra-reunion");
+        const titulo = raiz.querySelector(":scope > h2");
+        raiz.prepend(barra);
+        barra.append(...(titulo ? [titulo] : []),
+            this.boton(idioma.texto("reuniones.crear_reunion"), "boton-cancelar", () => this.crearReunion()));
     }
 
     estrecha() {
@@ -239,18 +259,23 @@ class IngeriarReuniones {
         ficha.scrollIntoView({block: "start", behavior: quieto ? "auto" : "smooth"});
         ficha.tabIndex = -1;
         ficha.focus({preventScroll: true});
+        this.elegido = clave;
         this.marcarActual(clave);
     }
 
-    // Señala en el índice el punto que se está leyendo: el primero que asoma por arriba.
+    // Señala en el índice el punto que se está leyendo: el primero que asoma por arriba. Uno elegido puede no
+    // llegar arriba, si está cerca del final: mientras nadie mueva la pantalla, manda él.
     observarPuntos() {
         this.observador?.disconnect();
         this.visibles = new Set();
         this.observador = new IntersectionObserver((entradas) => {
             entradas.forEach(({target, isIntersecting}) =>
                 this.visibles[isIntersecting ? "add" : "delete"](target));
-            const primera = [...this.puntos.children].find((ficha) => this.visibles.has(ficha));
-            if (primera) {
+            const fichas = [...this.puntos.querySelectorAll(":scope > .ficha-punto")];
+            // Arriba del todo puede no asomar ninguna: entonces es la primera.
+            const primera = fichas.find((ficha) => this.visibles.has(ficha))
+                || fichas.slice(0, 1).find((ficha) => ficha.getBoundingClientRect().top > window.innerHeight * .35);
+            if (primera && !this.elegido) {
                 this.marcarActual(primera.dataset.clave);
             }
         }, {rootMargin: "-15% 0px -65% 0px"});
@@ -340,11 +365,10 @@ class IngeriarReuniones {
         ficha.append(this.crearNavegacion(), datos);
         const acciones = this.crear("div", "botones-reunion");
         acciones.appendChild(this.boton(idioma.texto("reuniones.nuevo_punto"), "boton-crear", () => this.formularioPunto(null)));
-        if (this.puedeGestionar()) {
-            acciones.append(
-                this.boton(idioma.texto("reuniones.crear_reunion"), "boton-cancelar", () => this.crearReunion()),
-                this.boton(idioma.texto("reuniones.apartados"), "boton-cancelar", () => this.ventanaApartados())
-            );
+        // Con la reunión empezada, sus apartados ya no cambian.
+        if (this.puedeGestionar() && this.datos.abierta()) {
+            acciones.appendChild(this.boton(idioma.texto("reuniones.apartados_reunion"), "boton-cancelar",
+                () => this.apartados.ventana()));
         }
         // Sale con cualquier reunión delante: así, al pasar de una a otra, nada se mueve.
         if (this.datos.por_revisar.length) {
@@ -1041,10 +1065,16 @@ class IngeriarReuniones {
             this.entrada("text", {required: true, maxLength: 150}), punto?.titulo, true);
         const explicacion = this.campo(formulario, idioma.texto("reuniones.explicacion"),
             this.entrada("textarea", {rows: 5, maxLength: 5000}), punto?.explicacion, true);
-        const apartado = this.campo(formulario, idioma.texto("reuniones.apartado"), this.selector([
-            ["", idioma.texto("reuniones.sin_apartado")],
-            ...this.datos.apartados.map((opcion) => [opcion.id, opcion.nombre])
-        ]), punto?.apartado);
+        const apartado = this.campo(formulario, idioma.texto("reuniones.apartado"), this.selector([]));
+        // Los de esta reunión solo valen en ella, y los quitados de ella, en las demás. El que ya tiene se queda.
+        const ponerApartados = (idReunion, elegido) => {
+            const aqui = Boolean(this.datos.reunion) && String(idReunion) === String(this.datos.reunion.id);
+            const validos = this.datos.apartados.filter((opcion) => (aqui ? !opcion.quitado : opcion.reunion === null)
+                || aqui && opcion.id === punto?.apartado);
+            apartado.replaceChildren(new Option(idioma.texto("reuniones.sin_apartado"), ""),
+                ...validos.map((opcion) => new Option(opcion.nombre, opcion.id)));
+            apartado.value = validos.some((opcion) => String(opcion.id) === String(elegido)) ? elegido : "";
+        };
         // Con alguna reunión creada se elige en cuál entra; si no, se queda en espera.
         const abiertas = this.datos.abiertas();
         // En la reunión en curso los puntos no se sacan desde aquí: se mueven.
@@ -1053,6 +1083,10 @@ class IngeriarReuniones {
             ...abiertas.map((reunion) => [reunion.id, this.fechaCorta(reunion)]),
             ["", idioma.texto("reuniones.dejar_en_espera")]
         ]), punto ? punto.reunion : (abiertas.find((reunion) => reunion.id === this.datos.reunion?.id) || abiertas[0]).id) : null;
+        ponerApartados(destino ? destino.value : punto?.reunion, punto?.apartado);
+        if (destino) {
+            destino.onchange = () => ponerApartados(destino.value, apartado.value);
+        }
         const pedagogico = this.utilidades.tienePermiso("reuniones.ver_pedagogicos")
             ? this.campo(formulario, idioma.texto("reuniones.es_pedagogico"), this.entrada("checkbox"), punto?.pedagogico, true)
             : null;
@@ -1084,87 +1118,5 @@ class IngeriarReuniones {
             return this.alCambiar();
         });
         titulo.focus();
-    }
-
-    // Lista de apartados: crear, cambiar, ordenar los predeterminados y borrar. Cada cambio se
-    // guarda solo; al cerrar la ventana la pantalla ya está al día.
-    ventanaApartados() {
-        const ventana = this.abrirVentana(idioma.texto("reuniones.apartados"), "div");
-        const recargar = () => Promise.resolve(this.alCambiar()).then(() => this.datos.cargarReunion())
-            .then(() => this.ventanaApartados());
-        const enviar = (accion, datos) => this.datos.enviar(accion, datos).then(recargar)
-            .catch((error) => alert(error.message));
-        ventana.appendChild(this.crear("p", "ayuda-reuniones", idioma.texto("reuniones.apartados_ayuda")));
-        const predeterminados = this.datos.predeterminados();
-        const lista = this.crear("ul", "lista-apartados");
-        this.datos.apartados.forEach((apartado) => {
-            const fila = this.crear("li", "fila-apartado");
-            const textos = this.crear("div", "textos-apartado");
-            textos.appendChild(this.crear("strong", "", apartado.nombre));
-            const comision = this.datos.comisiones.find((opcion) => opcion.codigo === apartado.comision)?.nombre;
-            const detalle = [
-                comision && idioma.texto("reuniones.de_comision", {nombre: comision}),
-                apartado.reunion !== null && idioma.texto("reuniones.solo_esta")
-            ].filter(Boolean).join(" · ");
-            if (detalle) {
-                textos.appendChild(this.crear("span", "pie-punto", detalle));
-            }
-            fila.appendChild(textos);
-            const indice = predeterminados.indexOf(apartado);
-            if (indice !== -1) {
-                [["subir", -1], ["bajar", 1]].forEach(([icono, salto]) => {
-                    const mover = iconos.ponerEn(this.boton("", "boton-cancelar boton-icono-reuniones", () => {
-                        const ids = predeterminados.map((otro) => otro.id);
-                        [ids[indice], ids[indice + salto]] = [ids[indice + salto], ids[indice]];
-                        enviar("ordenar_apartados", {ids});
-                    }), icono);
-                    mover.setAttribute("aria-label", idioma.texto("configuracion." + icono, {nombre: apartado.nombre}));
-                    mover.disabled = !predeterminados[indice + salto];
-                    fila.appendChild(mover);
-                });
-            }
-            if (apartado.reunion === null || this.datos.abierta()) {
-                const editar = iconos.ponerEn(this.boton("", "boton-editar boton-icono-reuniones",
-                    () => this.formularioApartado(apartado)), "editar");
-                editar.setAttribute("aria-label", idioma.texto("reuniones.editar_a", {nombre: apartado.nombre}));
-                const borrar = iconos.ponerEn(this.boton("", "boton-borrar boton-icono-reuniones", () =>
-                    this.confirmarYEnviar(idioma.texto("reuniones.confirmar_borrar_apartado", {nombre: apartado.nombre}),
-                        "borrar_apartado", {id: apartado.id}, recargar)), "cerrar");
-                borrar.setAttribute("aria-label", idioma.texto("reuniones.borrar_a", {nombre: apartado.nombre}));
-                fila.append(editar, borrar);
-            }
-            lista.appendChild(fila);
-        });
-        const acciones = this.crear("div", "acciones-formulario");
-        acciones.append(
-            this.boton(idioma.texto("reuniones.nuevo_apartado"), "boton-crear", () => this.formularioApartado(null)),
-            this.boton(idioma.texto("comun.cerrar"), "boton-cancelar", () => this.cerrarVentana())
-        );
-        ventana.append(lista, acciones);
-    }
-
-    // Al terminar vuelve a la lista de apartados.
-    formularioApartado(apartado) {
-        const formulario = this.abrirVentana(idioma.texto(apartado ? "reuniones.editar_apartado" : "reuniones.nuevo_apartado"));
-        const nombre = this.campo(formulario, idioma.texto("reuniones.nombre_apartado"),
-            this.entrada("text", {required: true, maxLength: 100}), apartado?.nombre);
-        const comisiones = this.datos.comisiones.map((comision) => [comision.codigo, comision.nombre]);
-        // Una comisión desactivada no está en la lista: se mantiene hasta que se elija otra.
-        if (apartado?.comision && !comisiones.some(([codigo]) => codigo === apartado.comision)) {
-            comisiones.push([apartado.comision, apartado.comision]);
-        }
-        const comision = this.campo(formulario, idioma.texto("reuniones.comision"),
-            this.selector([["", idioma.texto("configuracion.sin_comision")], ...comisiones]), apartado?.comision);
-        const alcance = !apartado && this.datos.abierta()
-            ? this.campo(formulario, idioma.texto("reuniones.donde_sale"), this.selector([
-                ["", idioma.texto("reuniones.en_todas")],
-                [this.datos.reunion.id, idioma.texto("reuniones.solo_en", {fecha: this.fechaCorta(this.datos.reunion)})]
-            ]), "")
-            : null;
-        this.alGuardar(formulario, () => this.datos.enviar("guardar_apartado", {
-            id: apartado?.id, nombre: nombre.value, comision: comision.value, reunion: alcance?.value
-        }), () => Promise.resolve(this.alCambiar()).then(() => this.datos.cargarReunion())
-            .then(() => this.ventanaApartados()), () => this.ventanaApartados());
-        nombre.focus();
     }
 }

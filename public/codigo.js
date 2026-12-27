@@ -207,6 +207,7 @@ const reuniones = new IngeriarReuniones({
     datos: datosReuniones,
     contenedor: "main > section"
 });
+configuracion.apartadosReunion = reuniones.apartados;
 // E-73: «Reunión de kraal» al crear un evento, en el calendario y en la agenda del móvil.
 formulario.reunion = {
     puede: () => datosReuniones.activas() && reuniones.puedeGestionar(),

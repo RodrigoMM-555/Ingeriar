@@ -30,7 +30,7 @@ Lo marcado con **(P)** es una propuesta de Claude que el usuario no ha confirmad
 |---|---|:-:|:-:|:-:|:-:|
 | `reuniones.participar` | Ver, poner puntos, responder y votar | ✓ | ✓ | ✓ | |
 | `reuniones.ver_pedagogicos` | Ver y escribir puntos pedagógicos | ✓ | ✓ | | |
-| `reuniones.gestionar` | Crear reuniones, editar apartados y ser encargado | ✓ | ✓ | | |
+| `reuniones.gestionar` | Crear reuniones, editar los apartados de cada una y ser encargado (los que salen siempre, en Configuración, E-75) | ✓ | ✓ | | |
 | `reuniones.revisar_actas` | Revisar y archivar el acta | ✓ | | | ✓ |
 | `reuniones.borrar` | Borrar reuniones pasadas con sus puntos, tareas y actas (E-75) | ✓ | | | |
 

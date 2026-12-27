@@ -18,6 +18,8 @@ class ControladorReuniones
     //   guardar_reunion    POST  {id?, fecha, lugar}; al crearla entran los puntos en espera
     //   anular_reunion     POST  {id}: sus puntos vuelven a la espera
     //   guardar_apartado   POST  {id?, nombre, comision, reunion}; reunion null = predeterminado
+    //   apartados_base     GET   los predeterminados y las comisiones, para Configuración (E-75)
+    //   quitar_apartado    POST  {id, reunion, quitar}: un predeterminado, solo en esa reunión (E-75)
     //   ordenar_apartados  POST  {ids}: los predeterminados, en su orden nuevo
     //   borrar_apartado    POST  {id}: sus puntos se quedan sin apartado
     //   guardar_punto      POST  {id?, titulo, explicacion, apartado, pedagogico, reunion};
@@ -63,9 +65,12 @@ class ControladorReuniones
         'propuesta' => ['metodo' => 'GET', 'permisos' => ['reuniones.gestionar']],
         'guardar_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'anular_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
-        'guardar_apartado' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
-        'ordenar_apartados' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
-        'borrar_apartado' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
+        // Cuál de los dos hace falta depende del apartado: lo comprueba el servicio.
+        'guardar_apartado' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar', 'configuracion.gestionar']],
+        'borrar_apartado' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar', 'configuracion.gestionar']],
+        'apartados_base' => ['metodo' => 'GET', 'permisos' => ['configuracion.gestionar']],
+        'ordenar_apartados' => ['metodo' => 'POST', 'permisos' => ['configuracion.gestionar']],
+        'quitar_apartado' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'guardar_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'borrar_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'responder_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
@@ -123,6 +128,9 @@ class ControladorReuniones
                 'guardar_reunion' => ['id' => $this->servicio->guardarReunion(self::id($datos, 'id'), $datos)],
                 'anular_reunion' => $this->hecho(fn() => $this->servicio->anularReunion((int) self::id($datos, 'id'))),
                 'guardar_apartado' => ['id' => $this->servicio->guardarApartado(self::id($datos, 'id'), $datos)],
+                'apartados_base' => $this->servicio->apartadosBase(),
+                'quitar_apartado' => $this->hecho(fn() => $this->servicio->quitarApartado(
+                    (int) self::id($datos, 'id'), (int) self::id($datos, 'reunion'), ($datos['quitar'] ?? true) !== false)),
                 'ordenar_apartados' => $this->hecho(fn() => $this->servicio->ordenarApartados((array) ($datos['ids'] ?? []))),
                 'borrar_apartado' => $this->hecho(fn() => $this->servicio->borrarApartado((int) self::id($datos, 'id'))),
                 'guardar_punto' => ['id' => $this->servicio->guardarPunto(self::id($datos, 'id'), $datos)],

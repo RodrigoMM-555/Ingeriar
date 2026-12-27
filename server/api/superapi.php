@@ -351,6 +351,7 @@ const PERMISOS_TABLAS = [
     // E-63: las reuniones solo se manejan desde api/reuniones.php, que filtra lo pedagógico.
     'reuniones' => ['lectura' => [], 'escritura' => []],
     'reuniones_apartados' => ['lectura' => [], 'escritura' => []],
+    'reuniones_apartados_quitados' => ['lectura' => [], 'escritura' => []],
     'reuniones_puntos' => ['lectura' => [], 'escritura' => []],
     'reuniones_pasos' => ['lectura' => [], 'escritura' => []],
     'reuniones_respuestas' => ['lectura' => [], 'escritura' => []],

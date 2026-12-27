@@ -314,8 +314,9 @@ class IngeriarDatosReuniones {
         return Promise.all(this.textosPendientes().map((texto) => texto.guardar()));
     }
 
-    predeterminados() {
-        return this.apartados.filter((apartado) => apartado.reunion === null);
+    // E-75: los que salen siempre, para Configuración.
+    apartadosBase() {
+        return this.utilidades.obtenerJson("api/reuniones.php?accion=apartados_base");
     }
 
     // Puntos seguidos del mismo apartado, en grupos: [{nombre, puntos}]. Ya llegan ordenados; el

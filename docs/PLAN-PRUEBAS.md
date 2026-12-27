@@ -189,6 +189,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | REP-09 | Anular la reunión devuelve sus puntos a la espera, también los de un apartado propio, y se va del calendario | RF-07 | Superada | 2026-12-27 |
 | REP-10 | Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos | RF-01, RNF-03 | Superada | 2026-12-27 |
 | REP-11 | Al borrar a una persona, su punto se queda con su nombre | RF-07 | Superada | 2026-12-27 |
+| REP-12 | Los apartados que salen siempre solo los cambia quien gestiona la configuración (403); desde una reunión se quitan y se reponen, y sus puntos los conservan | RF-07, RNF-06 | Superada | 2026-12-27 |
 | RES-01 | Una respuesta por persona, con su nombre: responder otra vez la cambia, vacía la quita y la ven todos | RF-07 | Superada | 2026-12-27 |
 | RES-02 | También se responde a un punto en espera, y la respuesta va con él al entrar en una reunión | RF-07 | Superada | 2026-12-27 |
 | RES-03 | Comité no responde a un punto pedagógico ni con su identificador (404); demasiado larga o que no es texto → 400 | RF-01, RNF-03 | Superada | 2026-12-27 |
@@ -469,7 +470,7 @@ de `main` se guarda la configuración (se escribe `config.php`); se copia el có
 `migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
 lo guardado.
 
-Resultado: 383 de 383 superadas el 2026-12-27 con TAR-09 (E-75, segunda ronda). Antes, 382 de 382 con BRR-01 y BRR-02 (E-75), y los guiones del navegador adaptados a la pantalla nueva. Antes, 380 de 380 con ACT-01 a ACT-06 (E-67), y 15 comprobaciones en el navegador. Antes, 374 de 374 con TAR-01 a TAR-08 (E-66), y 21 comprobaciones en el navegador. Antes, 366 de 366 con NAV-01 (E-74). Antes, 365 de 365 con PRO-01 y PRO-02 (E-73), y 16 comprobaciones en el navegador. Antes, 363 de 363 con VIV-01 a VIV-03 (E-72). Antes, 360 de 360 el mismo día con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
+Resultado: 384 de 384 superadas el 2026-12-27 con REP-12 (E-75, quinta ronda). Antes, 383 de 383 con TAR-09 (E-75, segunda ronda). Antes, 382 de 382 con BRR-01 y BRR-02 (E-75), y los guiones del navegador adaptados a la pantalla nueva. Antes, 380 de 380 con ACT-01 a ACT-06 (E-67), y 15 comprobaciones en el navegador. Antes, 374 de 374 con TAR-01 a TAR-08 (E-66), y 21 comprobaciones en el navegador. Antes, 366 de 366 con NAV-01 (E-74). Antes, 365 de 365 con PRO-01 y PRO-02 (E-73), y 16 comprobaciones en el navegador. Antes, 363 de 363 con VIV-01 a VIV-03 (E-72). Antes, 360 de 360 el mismo día con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
 `2026-12-reuniones-en-curso.sql` aplicada dos veces. RES-05 empieza ya la reunión de verdad. Instalador: 9 de 9.
 
 Carga de una reunión en curso (E-65), en el equipo de desarrollo: 30 sesiones a la vez durante 30 segundos, 25 puntos y un cambio
@@ -945,4 +946,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-201 | Monitor y comité | Mirar una reunión con puntos de los dos tipos; añadir una tarea para un cargo de tesorería | El monitor distingue los pedagógicos por el color; el comité no ve la leyenda; la tarea le sale a quien tiene el cargo | Pendiente |  |
 | MAN-202 | Monitor | En una reunión empezada, escribir varias líneas en un acta y usar los iconos de un punto, en ordenador y móvil | El cuadro crece con el texto; cada icono hace lo que dice la leyenda | Pendiente |  |
 | MAN-203 | Monitor | Abrir una reunión convocada y otra en curso, en ordenador y móvil; pulsar varios puntos del índice | Cada lista de nombres se lee por separado; el punto elegido se distingue por el fondo | Pendiente |  |
+| MAN-204 | Administrador y monitor | El administrador añade y ordena un apartado en Configuración; el monitor quita uno de una reunión y lo repone | El nuevo sale en todas; el quitado, solo falta en esa, y sus puntos vuelven a él al reponerlo | Pendiente |  |
+| MAN-205 | Monitor | Pulsar en el índice puntos de apartados distintos, también el último, en ordenador y móvil | Queda señalado el pulsado hasta que se mueve la pantalla | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

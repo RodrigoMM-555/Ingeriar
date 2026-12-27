@@ -641,7 +641,7 @@ CREATE TABLE IF NOT EXISTS reuniones (
 ) ENGINE=InnoDB;
 
 -- E-63: apartados en los que se agrupan los puntos. id_reunion NULL = predeterminado (sale en
--- todas las reuniones); si no, es solo de esa reunión.
+-- todas las reuniones, menos en las que se quite); si no, es solo de esa reunión.
 CREATE TABLE IF NOT EXISTS reuniones_apartados (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
@@ -651,6 +651,17 @@ CREATE TABLE IF NOT EXISTS reuniones_apartados (
     FOREIGN KEY (comision) REFERENCES comisiones(codigo)
         ON DELETE SET NULL ON UPDATE CASCADE,
     FOREIGN KEY (id_reunion) REFERENCES reuniones(id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+-- E-75: apartados que salen siempre, quitados de una reunión concreta.
+CREATE TABLE IF NOT EXISTS reuniones_apartados_quitados (
+    id_reunion INT UNSIGNED NOT NULL,
+    id_apartado INT UNSIGNED NOT NULL,
+    PRIMARY KEY (id_reunion, id_apartado),
+    FOREIGN KEY (id_reunion) REFERENCES reuniones(id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (id_apartado) REFERENCES reuniones_apartados(id)
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
