@@ -111,7 +111,7 @@ class IngeriarReuniones {
         const grupos = this.grupos();
         this.datos.seguirTextos(reunion && !this.datos.abierta() ? puntos : []);
         this.tituloIndice.textContent = idioma.texto("reuniones.indice_puntos", {n: puntos.length + espera.length});
-        this.lista.replaceChildren(...grupos.flatMap((grupo) => [
+        this.lista.replaceChildren(...this.crearLeyenda(), ...grupos.flatMap((grupo) => [
             this.crear("h4", "nombre-apartado", grupo.nombre),
             ...grupo.puntos.map(({clave, punto}) => this.crearFilaIndice(clave, punto))
         ]));
@@ -176,12 +176,27 @@ class IngeriarReuniones {
         fila.type = "button";
         fila.dataset.destino = clave;
         fila.append(this.crear("strong", "", punto.titulo), this.crear("span", "pie-punto", punto.autor));
+        if (punto.pedagogico) {
+            // El color solo no basta: también se puede oír.
+            fila.appendChild(this.crear("span", "solo-lectores", idioma.texto("reuniones.pedagogico")));
+        }
         fila.onclick = () => this.irAPunto(clave);
         return fila;
     }
 
+    // Qué significa cada color. Solo para quien ve los pedagógicos: a los demás no se les dice que los hay.
+    crearLeyenda() {
+        if (!this.utilidades.tienePermiso("reuniones.ver_pedagogicos")) {
+            return [];
+        }
+        const leyenda = this.crear("p", "leyenda-puntos");
+        leyenda.append(this.crear("span", "", idioma.texto("reuniones.para_todos")),
+            this.crear("span", "punto-pedagogico", idioma.texto("reuniones.pedagogico")));
+        return [leyenda];
+    }
+
     claseEstado(punto) {
-        return (punto.tachado ? " punto-tachado" : "") + (punto.movido ? " punto-movido" : "");
+        return (punto.pedagogico ? " punto-pedagogico" : "") + (punto.tachado ? " punto-tachado" : "") + (punto.movido ? " punto-movido" : "");
     }
 
     irAPunto(clave) {

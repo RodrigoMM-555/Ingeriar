@@ -42,6 +42,9 @@
         "menu": "Menu"
     },
     "reuniones": {
+        "para_todos": "For everyone",
+        "otros_cargos": "Other roles",
+        "cargo_sin_nadie": "nobody has it now",
         "indice": "List of items",
         "indice_puntos": {"uno": "{n} item", "otros": "{n} items"},
         "borrar_reunion": "Delete meeting",

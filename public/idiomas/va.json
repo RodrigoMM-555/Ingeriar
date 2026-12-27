@@ -42,6 +42,9 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "para_todos": "Per a tots",
+        "otros_cargos": "Altres càrrecs",
+        "cargo_sin_nadie": "sense ningú ara",
         "indice": "Índex de punts",
         "indice_puntos": {"uno": "{n} punt", "otros": "{n} punts"},
         "borrar_reunion": "Esborrar reunió",

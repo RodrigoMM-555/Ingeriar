@@ -607,7 +607,8 @@ class RepositorioReuniones
     }
 
     // A quién se le puede dar una tarea: quien participa en las reuniones y, si el punto es
-    // pedagógico, puede verlo; y los cargos que tenga alguna de esas personas.
+    // pedagógico, puede verlo; y los cargos del grupo, por comisiones (E-75), también los que no tenga
+    // ninguna de esas personas (nadie). Los básicos (monitor, administrador…) no: son tipos de cuenta.
     public function destinatarios(bool $pedagogico): array
     {
         $con = fn(string $columna, string $permiso) => " AND EXISTS (SELECT 1 FROM (" . SQL_PERMISOS_USUARIOS . ") pu
@@ -617,9 +618,12 @@ class RepositorioReuniones
         return [
             'personas' => $this->ejecutar("SELECT u.id, TRIM(CONCAT(u.nombre, ' ', u.apellidos)) AS nombre FROM usuarios u
                 WHERE TRUE" . $pueden('u.id') . ' ORDER BY u.nombre, u.apellidos, u.id')->fetchAll(),
-            'cargos' => $this->ejecutar('SELECT ro.codigo AS id, ro.nombre FROM roles ro
-                WHERE ro.activo = 1 AND EXISTS (SELECT 1 FROM usuarios_roles ur WHERE ur.codigo_rol = ro.codigo'
-                . $pueden('ur.id_usuario') . ') ORDER BY ro.basico DESC, ro.orden, ro.nombre')->fetchAll(),
+            'cargos' => array_map(fn($cargo) => ['nadie' => (bool) $cargo['nadie']] + $cargo,
+                $this->ejecutar('SELECT ro.codigo AS id, ro.nombre, c.nombre AS comision,
+                    NOT EXISTS (SELECT 1 FROM usuarios_roles ur WHERE ur.codigo_rol = ro.codigo' . $pueden('ur.id_usuario') . ') AS nadie
+                FROM roles ro LEFT JOIN comisiones c ON c.codigo = ro.comision
+                WHERE ro.activo = 1 AND ro.basico = 0
+                ORDER BY c.codigo IS NULL, c.orden, c.nombre, ro.orden, ro.nombre')->fetchAll()),
         ];
     }
 

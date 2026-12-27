@@ -219,6 +219,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | TAR-06 | Se revisan solo con la reunión en curso; el resultado y la nota se quedan en ella | RF-07 | Superada | 2026-12-27 |
 | TAR-07 | Al terminar, las hechas quedan revisadas y las pendientes pasan a la siguiente | RF-07 | Superada | 2026-12-27 |
 | TAR-08 | Sin reunión creada esperan en la pantalla Reunión; se conserva el nombre de una persona borrada | RF-07 | Superada | 2026-12-27 |
+| TAR-09 | Una tarea es para cualquier cargo del grupo, aunque no lo tenga nadie; monitor o administrador no son cargos | RF-07 | Superada | 2026-12-27 |
 | ACT-01 | Terminada la reunión, la corrige quien revisa las actas; el encargado ya no | RF-04, RF-07 | Superada | 2026-12-27 |
 | ACT-02 | Archiva solo quien revisa las actas y ve lo pedagógico; después no se cambia | RF-04, RNF-03 | Superada | 2026-12-27 |
 | ACT-03 | El PDF del comité no lleva nada pedagógico, ni en los metadatos; pedir el otro da 404 | RF-04, RNF-03 | Superada | 2026-12-27 |
@@ -468,7 +469,7 @@ de `main` se guarda la configuración (se escribe `config.php`); se copia el có
 `migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
 lo guardado.
 
-Resultado: 382 de 382 superadas el 2026-12-27 con BRR-01 y BRR-02 (E-75), y los guiones del navegador adaptados a la pantalla nueva. Antes, 380 de 380 con ACT-01 a ACT-06 (E-67), y 15 comprobaciones en el navegador. Antes, 374 de 374 con TAR-01 a TAR-08 (E-66), y 21 comprobaciones en el navegador. Antes, 366 de 366 con NAV-01 (E-74). Antes, 365 de 365 con PRO-01 y PRO-02 (E-73), y 16 comprobaciones en el navegador. Antes, 363 de 363 con VIV-01 a VIV-03 (E-72). Antes, 360 de 360 el mismo día con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
+Resultado: 383 de 383 superadas el 2026-12-27 con TAR-09 (E-75, segunda ronda). Antes, 382 de 382 con BRR-01 y BRR-02 (E-75), y los guiones del navegador adaptados a la pantalla nueva. Antes, 380 de 380 con ACT-01 a ACT-06 (E-67), y 15 comprobaciones en el navegador. Antes, 374 de 374 con TAR-01 a TAR-08 (E-66), y 21 comprobaciones en el navegador. Antes, 366 de 366 con NAV-01 (E-74). Antes, 365 de 365 con PRO-01 y PRO-02 (E-73), y 16 comprobaciones en el navegador. Antes, 363 de 363 con VIV-01 a VIV-03 (E-72). Antes, 360 de 360 el mismo día con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
 `2026-12-reuniones-en-curso.sql` aplicada dos veces. RES-05 empieza ya la reunión de verdad. Instalador: 9 de 9.
 
 Carga de una reunión en curso (E-65), en el equipo de desarrollo: 30 sesiones a la vez durante 30 segundos, 25 puntos y un cambio
@@ -941,4 +942,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-198 | Quien revisa las actas, monitor y comité, con el ordenador y el móvil | Terminar una reunión con un punto normal y otro pedagógico; corregir el acta y archivarla; abrir el PDF con cada cuenta; corregirla y archivarla otra vez | El comité no ve el punto pedagógico ni que exista otra versión; las dos versiones quedan en Actas | Pendiente |  |
 | MAN-199 | Monitor y comité, con el ordenador y el móvil | Abrir una reunión con muchos puntos; ir a uno desde el índice; escribir en uno mientras otra persona añade otro | Se ven todos seguidos; lo que se escribe no se pierde ni se mueve | Pendiente |  |
 | MAN-200 | Administrador | Borrar una reunión de prueba desde Reunión y otra desde Actas | Pide confirmación y desaparece de Reunión, Puntos y Actas | Pendiente |  |
+| MAN-201 | Monitor y comité | Mirar una reunión con puntos de los dos tipos; añadir una tarea para un cargo de tesorería | El monitor distingue los pedagógicos por el color; el comité no ve la leyenda; la tarea le sale a quien tiene el cargo | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

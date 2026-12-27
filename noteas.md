@@ -1199,6 +1199,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-75: interfaz de Reuniones, segunda ronda)
+
+- Color para los puntos pedagógicos (morado) y los que son para todos (azul). Las tareas se dan a los cargos del grupo, por comisiones.
+
 ### 2026-12-27 (E-75: interfaz de Reuniones, primera ronda)
 
 - Todos los puntos a la vista con un índice estrecho, y borrar reuniones pasadas (permiso `reuniones.borrar`). Migración
