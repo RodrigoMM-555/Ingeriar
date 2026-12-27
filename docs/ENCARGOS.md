@@ -1602,6 +1602,13 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-90 · Documentación, en la comisión Secretaría
+- Requisitos: RF-07. Pedido por el usuario el 2026-12-28.
+- La entrada «Documentación» del menú sale en el bloque de Secretaría, como Facturas en Tesorería e Inventario en Intendencia. Solo
+  cambia el sitio: la siguen viendo los mismos (`documentos.ver_todos`). Se puede mover en Configuración.
+- Decisión: las fichas de menor se usan para todos y cuáles se muestran se gestiona en Configuración; no se filtran por edad.
+- Estado: hecho (rama `feat/E-90-documentacion-secretaria`). Sin migración.
+
 ## E-89 · Sección Documentación
 - Requisitos: RF-04, RNF-03. Pedido por el usuario el 2026-12-27.
 - Nueva entrada del menú para quien tiene `documentos.ver_todos` (monitores y administrador): secciones → educandos → sus fichas de

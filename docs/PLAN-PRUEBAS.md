@@ -167,7 +167,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CMS-10 | Un cargo de una comisión puede tener además permisos propios | RF-01 | Superada | 2026-12-23 |
 | CMS-11 | La migración: quien tenía «tesoreria» conserva el acceso y el cargo desaparece; repetirla no devuelve lo quitado; la factura conserva quién y cuándo cambió su estado | RF-01, RNF-05 | Superada | 2026-12-23 |
 | CMS-12 | El nombre de un cargo y el de una comisión se cuentan en caracteres: 100 «ñ» se guardan y 101 → 400 | RF-01, RNF-05 | Superada | 2026-12-24 |
-| CMN-01 | Sin guardar nada, Facturas sale en Tesorería e Inventario en Intendencia; quien gestiona la configuración recibe la asignación, las comisiones y las entradas que ve el tutor | RF-01, RF-07 | Superada | 2026-12-24 |
+| CMN-01 | Sin guardar nada, Documentación sale en Secretaría (E-90), Facturas sale en Tesorería e Inventario en Intendencia; quien gestiona la configuración recibe la asignación, las comisiones y las entradas que ve el tutor | RF-01, RF-07 | Superada | 2026-12-24 |
 | CMN-02 | El tutor recibe los grupos del menú, pero no la asignación ni las comisiones, y no puede guardarla (403) | RF-01, RNF-03 | Superada | 2026-12-24 |
 | CMN-03 | Una entrada que ve el tutor, una comisión que no existe, una clave rara o algo que no es una lista → 400, y la asignación no cambia | RF-07, RNF-03 | Superada | 2026-12-24 |
 | CMN-04 | Guardar la asignación: los vacíos quedan sin comisión; una comisión desactivada no forma grupo en el menú | RF-07 | Superada | 2026-12-24 |

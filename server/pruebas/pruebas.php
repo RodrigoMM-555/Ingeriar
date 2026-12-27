@@ -2017,15 +2017,15 @@ try {
 
     echo "\nMenú agrupado por comisión (E-29, parte 2)\n";
     $rutaConfig = '/api/superapi.php?ruta=configuracion';
-    prueba('CMN-01', 'Sin guardar nada: Facturas en Tesorería e Inventario en Intendencia; el editor recibe comisiones y entradas del tutor', function () use ($admin, $rutaConfig) {
+    prueba('CMN-01', 'Sin guardar nada: Documentación en Secretaría, Facturas en Tesorería e Inventario en Intendencia; el editor recibe comisiones y entradas del tutor', function () use ($admin, $rutaConfig) {
         $json = $admin->get($rutaConfig)['json'];
         $grupos = array_column($json['grupos_menu'] ?? [], 'entradas', 'codigo');
         $tutor = $json['entradas_menu_tutor'] ?? [];
-        return ($json['comisiones_menu'] ?? null) === ['facturas' => 'tesoreria', 'inventario' => 'intendencia']
-            && $grupos === ['tesoreria' => ['facturas'], 'intendencia' => ['inventario'], '_aplicacion' => ['usuarios', 'registro_accesos']]
+        return ($json['comisiones_menu'] ?? null) === ['documentacion' => 'secretaria', 'facturas' => 'tesoreria', 'inventario' => 'intendencia']
+            && $grupos === ['secretaria' => ['documentacion'], 'tesoreria' => ['facturas'], 'intendencia' => ['inventario'], '_aplicacion' => ['usuarios', 'registro_accesos']]
             && !array_diff(['secretaria', 'tesoreria', 'animacion_pedagogica', 'intendencia'], array_column($json['comisiones_disponibles'] ?? [], 'codigo'))
             && in_array('galeria', $tutor, true) && in_array('dashboard', $tutor, true)
-            && !in_array('facturas', $tutor, true) && !in_array('inventario', $tutor, true)
+            && !in_array('documentacion', $tutor, true) && !in_array('facturas', $tutor, true) && !in_array('inventario', $tutor, true)
             ?: json_encode([$json['comisiones_menu'] ?? null, $grupos, $json['comisiones_disponibles'] ?? null, $tutor], JSON_UNESCAPED_UNICODE);
     });
     prueba('CMN-02', 'El tutor recibe los grupos, pero no la asignación ni las comisiones; no puede guardarla (403)', function () use ($tutor, $rutaConfig) {
@@ -2044,7 +2044,7 @@ try {
         ]);
         $sigue = $admin->get($rutaConfig)['json']['comisiones_menu'] ?? null;
         return $codigos === [400, 400, 400, 400]
-            && $sigue === ['facturas' => 'tesoreria', 'inventario' => 'intendencia']
+            && $sigue === ['documentacion' => 'secretaria', 'facturas' => 'tesoreria', 'inventario' => 'intendencia']
             ?: json_encode([$codigos, $sigue]);
     });
     prueba('CMN-04', 'Guardar: los vacíos quedan sin comisión; una comisión desactivada no forma grupo', function () use ($admin, $db, $rutaConfig) {
@@ -2053,7 +2053,7 @@ try {
         $db->exec("UPDATE comisiones SET activo = FALSE WHERE codigo = 'secretaria'");
         $inactiva = $admin->get($rutaConfig)['json']['grupos_menu'] ?? null;
         $db->exec("UPDATE comisiones SET activo = TRUE WHERE codigo = 'secretaria'");
-        $volver = $admin->json($rutaConfig, ['comisiones_menu' => ['facturas' => 'tesoreria', 'inventario' => 'intendencia']])['codigo'];
+        $volver = $admin->json($rutaConfig, ['comisiones_menu' => ['documentacion' => 'secretaria', 'facturas' => 'tesoreria', 'inventario' => 'intendencia']])['codigo'];
         return $guardar === 200 && ($json['comisiones_menu'] ?? null) === ['facturas' => 'secretaria']
             && array_column($json['grupos_menu'] ?? [], 'entradas', 'codigo') === ['secretaria' => ['facturas'], '_aplicacion' => ['usuarios', 'registro_accesos']]
             && array_column($inactiva, 'codigo') === ['_aplicacion'] && $volver === 200
@@ -2110,7 +2110,7 @@ try {
             $codigos = array_map(fn($clave) => $admin->json($rutaConfig, ['comisiones_menu' => [$clave => 'secretaria']])['codigo'],
                 ['reunion', 'puntos', 'actas']);
             $grupos = $entradasMenu($admin);
-            return $codigos === [400, 400, 400] && $grupos === ['tesoreria' => ['facturas'],
+            return $codigos === [400, 400, 400] && $grupos === ['secretaria' => ['documentacion'], 'tesoreria' => ['facturas'],
                 'intendencia' => ['inventario'], '_reuniones' => ['reunion', 'puntos', 'actas'],
                 '_aplicacion' => ['usuarios', 'registro_accesos']]
                 ?: json_encode([$codigos, $grupos]);

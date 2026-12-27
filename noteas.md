@@ -492,7 +492,7 @@ fichero temporal y `rename`): `nombre_grupo`,
 `formato_nombre`, `mostrar_educandos_sin_seccion`, `tamano_maximo_archivos_mb`,
 `formatos_entrega`, `plazo_conservacion_anos`, `contrasena_longitud_minima`,
 `sesion_inactividad_minutos`, `orden_menu`, `comisiones_menu` (E-29: entrada del menú → comisión; si no está,
-Facturas en Tesorería e Inventario en Intendencia) e `idioma` (E-36: idioma por defecto del grupo).
+Documentación en Secretaría, Facturas en Tesorería e Inventario en Intendencia) e `idioma` (E-36: idioma por defecto del grupo).
 
 ## 11. Almacenamiento de archivos (`storage/`)
 
@@ -1212,6 +1212,9 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-28 (E-90: Documentación en Secretaría)
+- En el menú, Documentación sale en el bloque de la comisión Secretaría (`COMISIONES_MENU_POR_DEFECTO`).
 
 ### 2026-12-27 (E-89: sección Documentación)
 - La documentación de los educandos en carpetas (sección → educando), para ver y descargar (`nucleo/documentacion.js`,
