@@ -205,6 +205,9 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CUR-09 | Mover a la próxima y devolver; al moverlo se queda aquí con lo que tenía, aunque después se edite | RF-07 | Superada | 2026-12-27 |
 | CUR-10 | Terminar: solo el encargado; los puntos sin tachar pasan a la próxima, los tachados se quedan y ya no se cambia nada (409) | RF-07 | Superada | 2026-12-27 |
 | CUR-11 | Un punto movido dos veces conserva sus respuestas y enseña todas sus reuniones; sin próxima, vuelve a la espera | RF-07 | Superada | 2026-12-27 |
+| VIV-01 | El pase para el directo dice quién es, si ve lo pedagógico y quién escribe; sin permiso, 403; sin clave, no hay directo | RF-07, RNF-03 | Superada | 2026-12-27 |
+| VIV-02 | La ruta interna no contesta sin su firma (403); lo pedagógico, 404 sin permiso; guarda y avisa de lo que ha cambiado (409) | RNF-03 | Superada | 2026-12-27 |
+| VIV-03 | Cada cambio avisa al servidor en directo después de guardarse | RF-07 | Superada | 2026-12-27 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
@@ -446,7 +449,7 @@ de `main` se guarda la configuración (se escribe `config.php`); se copia el có
 `migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
 lo guardado.
 
-Resultado: 360 de 360 superadas el 2026-12-27 con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
+Resultado: 363 de 363 superadas el 2026-12-27 con VIV-01 a VIV-03 (E-72). Antes, 360 de 360 el mismo día con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
 `2026-12-reuniones-en-curso.sql` aplicada dos veces. RES-05 empieza ya la reunión de verdad. Instalador: 9 de 9.
 
 Carga de una reunión en curso (E-65), en el equipo de desarrollo: 30 sesiones a la vez durante 30 segundos, 25 puntos y un cambio
@@ -620,6 +623,30 @@ Resultado: 8 de 8 superadas el 2026-12-09 (origen: la base de pruebas con `demo.
 
 Resultado anterior: 8 de 8 superadas el 2026-11-17 (CPS-07 compara el número de filas de todas las tablas y el contenido
 de cada archivo de storage/ entre el origen y la restauración).
+
+### Reuniones en directo (`python3 server/pruebas/pruebas-directo.py` y `node server/pruebas/pruebas-texto.js`)
+
+Sin base de datos: la primera arranca el servidor de verdad con un PHP simulado; la segunda prueba el código del navegador. Para que
+VIV-01 a VIV-03 se prueben enteras, el servidor web y `pruebas.php` necesitan la misma `INGERIAR_DIRECTO_CLAVE` e
+`INGERIAR_DIRECTO_AVISOS=127.0.0.1:<puerto libre>`.
+
+| ID | Prueba | Requisito | Resultado | Fecha |
+|---|---|---|---|---|
+| DIR-01 | Sin un pase firmado para eso y reciente no se entra, ni se admite un aviso | RF-07, RNF-03 | Superada | 2026-12-27 |
+| DIR-02 | Dos personas escriben a la vez en el mismo texto: queda lo de las dos, igual para todos, y se guarda | RF-07, RNF-03 | Superada | 2026-12-27 |
+| DIR-03 | Si alguien guarda sin directo mientras se escribe, se une | RF-07, RNF-03 | Superada | 2026-12-27 |
+| DIR-04 | De un punto pedagógico no le llega nada a quien no puede verlo: ni el texto, ni quién responde, ni que algo ha cambiado | RF-07, RNF-03 | Superada | 2026-12-27 |
+| DIR-05 | Quien no toma el acta no escribe; al dejar de tomarla se le corta al momento | RF-07, RNF-03 | Superada | 2026-12-27 |
+| DIR-06 | Si un punto pasa a ser pedagógico, se le cierra a quien lo tuviera abierto | RF-07, RNF-03 | Superada | 2026-12-27 |
+| DIR-07 | Tras un corte se recibe solo lo que falta, y la conexión anterior de la misma pestaña deja de contar | RF-07, RNF-03 | Superada | 2026-12-27 |
+| DIR-08 | Límites: tamaño del texto, mensajes mal hechos y demasiados mensajes | RF-07, RNF-03 | Superada | 2026-12-27 |
+| DIR-09 | Antes de terminar la reunión se guarda lo último que se ha escrito | RF-07, RNF-03 | Superada | 2026-12-27 |
+| TXT-01 | Transformar, componer y comparar operaciones: 40 000 casos al azar | RF-07 | Superada | 2026-12-27 |
+| TXT-02 | 400 reuniones simuladas con 3 pantallas, retrasos y cortes: todas acaban igual y no falta ni se repite nada | RF-07, RNF-02 | Superada | 2026-12-27 |
+
+Navegador (E-72): 21 comprobaciones con cuatro sesiones (dos ordenadores y dos móviles) y 30 sin el servidor en directo, superadas.
+Carga, en el equipo de desarrollo: 30 personas en el mismo acta y 5 escribiendo a la vez durante 25 segundos; 629 cambios, el mismo texto
+para todas, confirmación en 0,9 ms de mediana (p95: 1,3 ms) y 42 MB de memoria.
 
 ### Instalador (`INGERIAR_DB_NAME=<base vacía> server/pruebas/pruebas-instalador.php <url> --confirmar`)
 
@@ -888,4 +915,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-191 | Monitor y comité | En el móvil y en el ordenador, con Reuniones activado: apuntar puntos sin reunión, crear la reunión, editarla, abrirla desde la agenda y anularla; un punto pedagógico visto como comité | Los puntos entran al crearla y vuelven a la espera al anularla; el comité no ve el pedagógico ni nada que lo indique | RF-07, RNF-03, RNF-06 | Pendiente | |
 | MAN-192 | Monitor y comité | En el móvil, responder a un punto, cambiar la respuesta y quitarla; pulsar «Sí» y «No» en «¿Irás?» y volver a pulsar lo elegido | La respuesta sale con el nombre a los demás; el aviso cambia y, al pulsarlo otra vez, se quita | RF-07, RNF-06 | Pendiente | |
 | MAN-193 | Dos monitores y alguien del comité, con sus móviles | Empezar una reunión, elegir papeles, relevar al encargado, tachar y mover puntos, escribir el acta entre dos a la vez y terminar | Todas las pantallas se ponen al día solas en unos segundos; si dos cambian el mismo texto salen los dos; el relevado recibe el aviso | RF-07, RNF-06, RNF-07 | Pendiente | |
+| MAN-194 | Dos personas que toman el acta y alguien del comité, con sus móviles y por internet | Escribir a la vez en el mismo cuadro, poner un móvil en modo avión, seguir escribiendo y volver; terminar la reunión | Todos ven lo mismo al momento, con el cursor de los demás, y no falta ni se repite nada | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

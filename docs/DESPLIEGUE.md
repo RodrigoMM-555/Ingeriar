@@ -9,6 +9,7 @@ Guía del servidor del grupo (E-56). Para instalar sin Docker, `docs/DEPENDENCIA
 | `ingeriar` | Apache con PHP 8.5 y el código. Solo se abre desde el propio servidor (`127.0.0.1:8080`) |
 | `mysql` | MySQL 8.4, sin puertos y en una red sin internet |
 | `tareas` | Copia de seguridad diaria (a partir de las 3:00) y avisos push cada 15 minutos |
+| `directo` | Reuniones en directo (E-72): WebSockets en Python. Sin puertos abiertos y sin acceso a la base ni a los archivos |
 | `cloudflared` | Túnel de Cloudflare: la única entrada desde internet. No se abre ningún puerto en el router |
 
 En el servidor, todo está en una carpeta. El código se puede borrar y volver a bajar; **lo demás, no**:
@@ -53,6 +54,9 @@ codigo/docker/preparar.sh            # la primera vez tarda varios minutos
 2. En Zero Trust, dentro de Networks, crear un túnel de tipo Cloudflared. De la orden que enseña solo hace falta el
    **token** (el texto largo del final): va en `TUNNEL_TOKEN` de `claves.env`.
 3. En ese túnel, añadir un nombre público: `ingeriar.<dominio>`, servicio `HTTP`, dirección `ingeriar:80`.
+   Para las reuniones en directo (E-72), otro nombre público con el mismo subdominio y dominio, ruta `^/directo$`,
+   servicio `HTTP`, dirección `directo:8765`. Tiene que quedar **encima** del anterior: se usa el primero que coincide.
+   La ruta es una expresión regular; con `directo` a secas se desviarían también otros archivos de la aplicación.
 4. En el dominio, SSL/TLS: activar «Always Use HTTPS».
 5. Conectar: `codigo/docker/tunel.sh`. No deja hacerlo si aún no hay ningún usuario. Para cortar el acceso desde internet:
    `codigo/docker/tunel.sh parar`.
@@ -74,6 +78,9 @@ la copia que se hizo justo antes; en ese caso se pierde lo guardado después. So
 
 Las imágenes antiguas ocupan sitio. Para borrar las que no son ni la actual ni la anterior: `docker image ls ingeriar` y
 `docker image rm ingeriar:<versión>`.
+
+**Al pasar a E-72**, una sola vez y después de actualizar: `docker/directo.sh` (crea la clave de las reuniones en directo y
+arranca el servicio) y la ruta de Cloudflare del apartado 3.
 
 ## 5. Copias de seguridad
 
@@ -107,6 +114,7 @@ restaurar. Conviene que el código sea de la misma versión que la copia.
 | Qué está en marcha | `docker/orden.sh ps` |
 | Mensajes de la aplicación | `docker/orden.sh logs --tail 100 ingeriar` |
 | Copias y avisos | `docker/orden.sh logs --tail 100 tareas` y `datos/copias/registro-copias.log` |
+| Reuniones en directo | `docker/orden.sh logs --tail 50 directo`. Si no funciona, las reuniones se actualizan cada 3 segundos |
 | Túnel | `docker/orden.sh --profile tunel logs --tail 50 cloudflared` |
 | Reiniciar | `docker/orden.sh restart ingeriar` |
 

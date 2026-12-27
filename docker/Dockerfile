@@ -7,6 +7,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         apache2 libapache2-mod-php php-cli php-mysql php-zip php-curl php-mbstring php-gmp \
         mysql-client poppler-utils ca-certificates curl tzdata \
+        python3 python3-websockets \
     && rm -rf /var/lib/apt/lists/*
 
 # Librería de los avisos push (E-53), con las versiones exactas de composer.lock.

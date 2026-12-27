@@ -15,6 +15,32 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-72 · Reuniones en directo
+- Rama / commit: `feat/E-72-reuniones-directo`, sin fusionar.
+- Qué se ha hecho: las pantallas de una reunión se actualizan al momento, se ve quién está respondiendo, y varias personas pueden
+  escribir a la vez en el mismo texto del acta viendo el cursor de las demás.
+- Archivos creados o modificados:
+  - Nuevos: `server/directo/{servidor,texto}.py`, `server/reuniones/Directo.php`, `server/api/reuniones-directo.php` y su entrada en
+    `public/api/`, `public/nucleo/cursores.js`, `public/nucleo/datos/{directo,operacionesTexto}.js`, `docker/directo.sh`,
+    `server/pruebas/pruebas-directo.py` y `pruebas-texto.js`.
+  - Modificados: `textoCompartido.js`, `reuniones.js` (datos y vista), `server/reuniones/*.php`, `compose.yaml`, `docker/`, `estilo.css`, idiomas.
+- Decisiones técnicas y motivo:
+  - Un proceso de Python aparte y no Apache: cada WebSocket ocuparía uno de sus 15 procesos durante toda la reunión.
+  - PHP es el único que decide permisos y guarda. El servidor en directo no tiene acceso a la base de datos: si fallara, no podría
+    enseñar ni cambiar nada que PHP no permita.
+  - Transformación de operaciones y no un turno por cuadro: el usuario quería que fuera como un documento de Google. Se ha programado
+    sin librería.
+  - Lo de E-65 (preguntar cada 3 segundos y avisar del conflicto) se conserva para cuando no hay directo.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-02, RNF-03, RNF-06, RNF-07.
+- Cómo probarlo (pasos): `DEPENDENCIAS.md`, paso 2.11, y MAN-194.
+- Impacto en la memoria (apartados que habría que revisar): tecnologías (Python y WebSockets), arquitectura y despliegue (un servicio
+  más), y edición simultánea.
+- Pendiente o problemas:
+  - Falta la ruta `/directo` en Cloudflare. La imagen de Docker no se ha construido en el equipo de desarrollo.
+  - Cuando llega un cambio de otra persona, Ctrl+Z deja de poder deshacer lo anterior: el navegador borra su historial.
+  - Las respuestas se ven al enviarlas; mientras tanto solo se ve quién está respondiendo.
+  - Si el servidor en directo se reinicia mientras se escribe, los textos se unen comparándolos, que es menos exacto.
+
 ## 2026-12-27 · E-65 · Reuniones: llevar la reunión y tomar el acta
 - Rama / commit: `feat/E-65-reuniones-en-curso`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: empezar y terminar reuniones, papeles y relevo del encargado, asistencia, tachar y mover puntos, puntos

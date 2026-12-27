@@ -1,4 +1,4 @@
-// E-62 a E-65: pantallas de Reuniones. Las piezas (cabecera, lista de puntos, detalle y
+// E-62 a E-65 y E-72: pantallas de Reuniones. Las piezas (cabecera, lista de puntos, detalle y
 // formularios) las usa también el móvil (movil/reuniones.js), que las coloca en sus pantallas.
 // Los botones solo salen si se puede; el servidor lo vuelve a comprobar.
 class IngeriarReuniones {
@@ -231,6 +231,7 @@ class IngeriarReuniones {
         const partes = {datos: () => this.crearDatosPunto(punto)};
         // Solo tienen acta los puntos de una reunión que ya ha empezado.
         if (punto.reunion !== null && punto.reunion === this.datos.reunion?.id && !this.datos.abierta()) {
+            this.datos.seguirTextos(punto);
             partes.acta = () => this.crearTextoActa(punto, "acta");
             partes.conclusion = () => this.crearTextoActa(punto, "conclusion");
         }
@@ -372,19 +373,24 @@ class IngeriarReuniones {
         });
     }
 
-    // Acta o conclusión de un punto: un cuadro que se guarda solo o, sin permiso, el texto.
+    // Acta o conclusión de un punto: un cuadro que se guarda solo o, sin permiso, el texto. En los dos
+    // casos se ve letra a letra lo que escriben los demás (E-72).
     crearTextoActa(punto, campo) {
+        const texto = this.datos.textoDe(punto, campo);
         const pendiente = this.datos.hayTextoPendiente(punto, campo);
         if (!this.datos.yo.escribe_acta && !pendiente) {
-            if (!punto[campo]) {
-                return null;
-            }
             const lectura = this.crear("div", "texto-acta");
-            lectura.append(this.crear("h4", "nombre-apartado", idioma.texto("reuniones." + campo)),
-                this.crear("p", "explicacion-punto", punto[campo]));
+            const parrafo = this.crear("p", "explicacion-punto");
+            const escribiendo = this.crear("p", "pie-punto escribiendo-acta");
+            texto.alCambiar = () => {
+                parrafo.textContent = texto.texto;
+                this.pintarEscribiendo(escribiendo, texto);
+                lectura.hidden = !texto.texto && escribiendo.hidden;
+            };
+            texto.alCambiar();
+            lectura.append(this.crear("h4", "nombre-apartado", idioma.texto("reuniones." + campo)), parrafo, escribiendo);
             return lectura;
         }
-        const texto = this.datos.textoDe(punto, campo);
         const bloque = this.crear("div", "texto-acta");
         const etiqueta = this.crear("label", "nombre-apartado", idioma.texto("reuniones." + campo));
         const cuadro = this.entrada("textarea", {rows: campo === "acta" ? 6 : 3, maxLength: 10000,
@@ -393,17 +399,33 @@ class IngeriarReuniones {
         const estado = this.crear("p", "pie-punto");
         estado.setAttribute("role", "status");
         const conflicto = this.crear("div", "conflicto-acta");
-        cuadro.oninput = () => texto.escribir(cuadro.value);
-        cuadro.onblur = () => texto.guardar();
+        const escribiendo = this.crear("p", "pie-punto escribiendo-acta");
+        const cursores = new IngeriarCursores(cuadro);
+        const seleccion = () => [cuadro.selectionStart, cuadro.selectionEnd];
+        cuadro.oninput = () => texto.escribir(cuadro.value, seleccion());
+        cuadro.addEventListener("compositionstart", () => texto.retener());
+        cuadro.addEventListener("compositionupdate", () => texto.retener());
+        cuadro.addEventListener("compositionend", () => setTimeout(() => texto.soltarRetenidos()));
+        cuadro.onblur = () => {
+            texto.soltarRetenidos();
+            texto.moverCursor(null);
+            texto.guardar();
+        };
+        ["keyup", "pointerup", "focus"].forEach((tipo) =>
+            cuadro.addEventListener(tipo, () => setTimeout(() => document.activeElement === cuadro && texto.moverCursor(seleccion()))));
         const pintar = () => {
             if (cuadro.value !== texto.texto) {
-                // Se mantiene el cursor donde estaba.
-                const {selectionStart, selectionEnd} = cuadro;
+                // El cursor propio se queda junto a la misma letra, aunque escriban antes de él.
+                const operacion = IngeriarOperacionesTexto.diferencia(cuadro.value, texto.texto);
+                const [inicio, fin] = seleccion().map((posicion) => IngeriarOperacionesTexto.mover(posicion, operacion));
+                const {scrollTop, selectionDirection} = cuadro;
                 cuadro.value = texto.texto;
-                cuadro.setSelectionRange(selectionStart, selectionEnd);
+                cuadro.setSelectionRange(inicio, fin, selectionDirection);
+                cuadro.scrollTop = scrollTop;
             }
-            estado.textContent = texto.error || idioma.texto("reuniones." + (texto.enviando ? "guardando"
-                : (texto.pendiente() ? "sin_guardar" : "guardado")));
+            cursores.pintar(texto.texto, texto.otros);
+            this.pintarEscribiendo(escribiendo, texto);
+            estado.textContent = texto.error || idioma.texto("reuniones." + texto.estado());
             estado.classList.toggle("error-acta", Boolean(texto.error));
             conflicto.hidden = !texto.conflicto;
             estado.hidden = Boolean(texto.conflicto);
@@ -427,8 +449,16 @@ class IngeriarReuniones {
         texto.alCambiar = pintar;
         pintar();
         bloque.sinGuardar = () => texto.pendiente() || Boolean(texto.conflicto);
-        bloque.append(etiqueta, cuadro, estado, conflicto);
+        bloque.append(etiqueta, cursores.marco, escribiendo, estado, conflicto);
         return bloque;
+    }
+
+    // «Ana está escribiendo…», mientras lo hace.
+    pintarEscribiendo(linea, texto) {
+        const nombres = [...new Set(texto.escribiendo())];
+        linea.hidden = !nombres.length;
+        linea.textContent = nombres.length
+            ? idioma.texto("reuniones.escribiendo", {n: nombres.length, nombres: nombres.join(", ")}) : "";
     }
 
     // El encargado corrige quién ha venido, también quien no ha usado la aplicación.
@@ -542,6 +572,16 @@ class IngeriarReuniones {
         if (!ajenas.length) {
             bloque.appendChild(this.crear("p", "sin-puntos", idioma.texto("reuniones.sin_respuestas")));
         }
+        // E-72: quién está respondiendo ahora.
+        const respondiendo = this.crear("p", "pie-punto escribiendo-acta");
+        this.datos.alResponder = () => {
+            const nombres = [...new Set(this.datos.responden.get(punto.id)?.values() || [])];
+            respondiendo.hidden = !nombres.length;
+            respondiendo.textContent = nombres.length
+                ? idioma.texto("reuniones.respondiendo", {n: nombres.length, nombres: nombres.join(", ")}) : "";
+        };
+        this.datos.alResponder();
+        bloque.appendChild(respondiendo);
         if (punto.puede_responder) {
             const formulario = this.crear("form", "formulario-respuesta");
             const propia = punto.respuestas.find((respuesta) => respuesta.propia)?.texto || "";
@@ -555,6 +595,7 @@ class IngeriarReuniones {
                 guardar.disabled = true;
                 this.datos.enviar("responder_punto", {id: punto.id, texto: valor})
                     .then(() => {
+                        this.datos.estoyRespondiendo(punto.id, false);
                         document.activeElement?.blur();
                         return this.alCambiar();
                     })
@@ -573,7 +614,10 @@ class IngeriarReuniones {
             };
             // Si otra persona cambia algo mientras se escribe, esta parte no se repinta.
             bloque.sinGuardar = () => !guardar.disabled;
-            texto.oninput = actualizar;
+            texto.oninput = () => {
+                actualizar();
+                this.datos.estoyRespondiendo(punto.id, !guardar.disabled);
+            };
             actualizar();
             formulario.append(etiqueta, texto, botones);
             formulario.onsubmit = (evento) => {

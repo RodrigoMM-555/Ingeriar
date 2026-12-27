@@ -7,6 +7,12 @@
 
 class RepositorioReuniones
 {
+    // E-72: qué ha cambiado en la transacción, por reunión: ['solo_texto' => bool, 'reiniciar' =>
+    // puntos que ahora ve otra gente, 'textos' => [[punto, campo], …]].
+    private array $cambios = [];
+    // Se llama con $cambios después de confirmar cada transacción.
+    public ?Closure $alConfirmar = null;
+
     public function __construct(private PDO $db)
     {
     }
@@ -14,14 +20,31 @@ class RepositorioReuniones
     public function enTransaccion(callable $operacion): mixed
     {
         $this->db->beginTransaction();
+        $this->cambios = [];
         try {
             $resultado = $operacion();
             $this->db->commit();
-            return $resultado;
         } catch (Throwable $error) {
             $this->db->rollBack();
             throw $error;
         }
+        if ($this->cambios && $this->alConfirmar) {
+            ($this->alConfirmar)($this->cambios);
+        }
+        return $resultado;
+    }
+
+    private function apuntarCambio(int $idReunion, ?array $texto = null, ?int $reiniciar = null): void
+    {
+        $cambio = $this->cambios[$idReunion] ?? ['solo_texto' => true, 'reiniciar' => [], 'textos' => []];
+        $cambio['solo_texto'] = $cambio['solo_texto'] && $texto !== null;
+        if ($texto) {
+            $cambio['textos'][] = $texto;
+        }
+        if ($reiniciar !== null) {
+            $cambio['reiniciar'][] = $reiniciar;
+        }
+        $this->cambios[$idReunion] = $cambio;
     }
 
     private function ejecutar(string $sql, array $parametros = []): PDOStatement
@@ -68,6 +91,7 @@ class RepositorioReuniones
     // Se van con ella sus pasos (los puntos quedan en espera) y sus apartados propios.
     public function borrarReunion(int $id): void
     {
+        $this->apuntarCambio($id);
         $this->ejecutar('DELETE FROM reuniones WHERE id = ?', [$id]);
     }
 
@@ -307,8 +331,11 @@ class RepositorioReuniones
 
     // Apunta que la reunión ha cambiado. Lo pedagógico no sube la versión común, para que quien no
     // puede verlo no sepa ni que ha pasado algo.
-    public function marcarCambio(int $idReunion, bool $soloPedagogico = false): void
+    // $texto: si solo ha cambiado un texto del acta, cuál ([punto, campo]), o [] si ya lo sabe el
+    // servidor en directo. $reiniciar: el punto, si ha cambiado quién puede verlo.
+    public function marcarCambio(int $idReunion, bool $soloPedagogico = false, ?array $texto = null, ?int $reiniciar = null): void
     {
+        $this->apuntarCambio($idReunion, $texto, $reiniciar);
         $this->ejecutar('UPDATE reuniones SET version = version + 1' . ($soloPedagogico ? '' : ', version_comun = version_comun + 1')
             . ' WHERE id = ?', [$idReunion]);
     }
@@ -316,6 +343,9 @@ class RepositorioReuniones
     // Un cambio en los apartados se ve en todas las que no han terminado.
     public function marcarCambioEnActivas(): void
     {
+        foreach ($this->reunionesActivas() as $reunion) {
+            $this->apuntarCambio((int) $reunion['id']);
+        }
         $this->ejecutar("UPDATE reuniones SET version = version + 1, version_comun = version_comun + 1
             WHERE estado IN ('abierta', 'en_curso')");
     }

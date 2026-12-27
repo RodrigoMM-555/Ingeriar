@@ -142,7 +142,10 @@
         "terminar_moviendo": "Moverlos y terminar",
         "terminar_sin_mover": "Terminar sin moverlos",
         "confirmar_terminar": "No queda ningún punto pendiente. ¿Terminar la reunión?",
-        "quedan_puntos": {"uno": "Queda {n} punto sin tratar:", "otros": "Quedan {n} puntos sin tratar:"}
+        "quedan_puntos": {"uno": "Queda {n} punto sin tratar:", "otros": "Quedan {n} puntos sin tratar:"},
+        "escribiendo": {"uno": "{nombres} está escribiendo…", "otros": "{nombres} están escribiendo…"},
+        "respondiendo": {"uno": "{nombres} está respondiendo…", "otros": "{nombres} están respondiendo…"},
+        "no_se_guarda": "No se ha podido guardar. Se volverá a intentar"
     },
     "menu": {
         "dashboard": "Dashboard",

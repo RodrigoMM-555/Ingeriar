@@ -142,7 +142,10 @@
         "terminar_moviendo": "Move them and end",
         "terminar_sin_mover": "End without moving them",
         "confirmar_terminar": "No items are pending. End the meeting?",
-        "quedan_puntos": {"uno": "{n} item has not been dealt with:", "otros": "{n} items have not been dealt with:"}
+        "quedan_puntos": {"uno": "{n} item has not been dealt with:", "otros": "{n} items have not been dealt with:"},
+        "escribiendo": {"uno": "{nombres} is writing…", "otros": "{nombres} are writing…"},
+        "respondiendo": {"uno": "{nombres} is replying…", "otros": "{nombres} are replying…"},
+        "no_se_guarda": "It could not be saved. It will be tried again"
     },
     "menu": {
         "dashboard": "Dashboard",

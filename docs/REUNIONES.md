@@ -100,8 +100,14 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
   Los usuarios se enlazan por `id` y se guarda también su nombre, para que las actas lo conserven si se borra la cuenta.
 - **Una reunión no se guarda como evento:** un evento sin secciones es para todos y lo verían las familias. El calendario la muestra
   aparte, solo a quien puede verla.
-- En directo, la pantalla pregunta cada 3 segundos si algo ha cambiado (cada 15 si la reunión no ha empezado). Título, explicación, acta y conclusión llevan revisión: si
-  dos personas cambian lo mismo, se enseñan los dos textos y no se pierde ninguno.
+- **En directo (E-72):** `server/directo/servidor.py` reparte por WebSocket los cambios y lo que se escribe.
+  - Se entra con un pase firmado por PHP (HMAC, 60 segundos para usarlo; hay que renovarlo antes de 10 minutos) que dice quién es, qué ve y quién escribe.
+  - PHP avisa por un puerto interno después de guardar cada cambio. A quien no ve lo pedagógico no le llega ni que ha habido un cambio.
+  - El acta y la conclusión viajan como operaciones (dejar, insertar, borrar). Si dos llegan a la vez, cada una se adapta a la otra
+    (transformación de operaciones: `texto.py` y `operacionesTexto.js`). El servidor en directo pide a PHP que guarde 1,5 segundos después.
+  - Tras un corte, el navegador pide solo los cambios que se ha perdido y vuelve a poner los suyos encima.
+- **Sin directo**, la pantalla pregunta cada 3 segundos si algo ha cambiado (cada 15 si la reunión no ha empezado). Título, explicación,
+  acta y conclusión llevan revisión: si dos personas cambian lo mismo, se enseñan los dos textos y no se pierde ninguno.
 - **Interruptor** «Reuniones» en Configuración, apagado de fábrica: sin él no hay menú y el servidor rechaza las rutas. Permite
   fusionar por partes sin que el grupo vea algo a medias, y dejarlo fuera si no da tiempo.
 

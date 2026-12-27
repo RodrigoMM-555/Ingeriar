@@ -1,11 +1,12 @@
 <?php
 
-// Reglas de las reuniones (E-62 a E-65). El SQL está en RepositorioReuniones. Los archivos de
+// Reglas de las reuniones (E-62 a E-65 y E-72). El SQL está en RepositorioReuniones. Los archivos de
 // Puntos y Actas están vacíos hasta E-67.
 
 require_once __DIR__ . '/../data/configuracion.php';
 require_once __DIR__ . '/ErrorReunion.php';
 require_once __DIR__ . '/RepositorioReuniones.php';
+require_once __DIR__ . '/Directo.php';
 
 class ServicioReuniones
 {
@@ -15,6 +16,9 @@ class ServicioReuniones
 
     public function __construct(private RepositorioReuniones $repositorio, private array $usuario)
     {
+        if (Directo::activo()) {
+            $repositorio->alConfirmar = $this->avisarCambios(...);
+        }
     }
 
     // Interruptor de Configuración, apagado de fábrica.
@@ -125,9 +129,77 @@ class ServicioReuniones
     }
 
     // Quien toma el acta o, si no la toma nadie, el encargado.
+    // La misma regla, para todos a la vez, está en escriben().
     private static function escribeActa(?string $papel, bool $encargado, array $asistencia): bool
     {
         return $papel === 'acta' || ($encargado && !in_array('acta', array_column($asistencia, 'papel'), true));
+    }
+
+    // ---------- En directo (E-72) ----------
+
+    // Pase para entrar en el servidor en directo. Ahí va lo que puede hacer: no lo decide él.
+    public function directo(int $id): array
+    {
+        $reunion = $this->repositorio->reunion($id) ?? throw new ErrorReunion('no_existe', 404);
+        if (!Directo::activo() || !in_array($reunion['estado'], ['abierta', 'en_curso'], true)) {
+            return ['activo' => false];
+        }
+        return ['activo' => true, 'url' => Directo::url(), 'pase' => Directo::firmar('pase', [
+            'usuario' => (int) $this->usuario['id'],
+            'nombre' => $this->nombreUsuario(),
+            'ver' => $this->verPedagogicos(),
+        ] + $this->situacion($reunion))];
+    }
+
+    // Lo que tiene que saber el servidor en directo de una reunión.
+    private function situacion(array $reunion): array
+    {
+        return [
+            'reunion' => (int) $reunion['id'],
+            'version' => (int) $reunion['version'],
+            'version_comun' => (int) $reunion['version_comun'],
+            'estado' => $reunion['estado'],
+            'escriben' => $this->escriben($reunion),
+        ];
+    }
+
+    // Identificadores de quienes pueden escribir el acta ahora.
+    private function escriben(array $reunion): array
+    {
+        if ($reunion['estado'] !== 'en_curso') {
+            return [];
+        }
+        $toman = array_filter($this->repositorio->asistencia((int) $reunion['id']), fn($fila) => $fila['papel'] === 'acta');
+        $ids = $toman ? array_column($toman, 'id_usuario') : [$reunion['id_encargado']];
+        return array_values(array_map('intval', array_filter($ids)));
+    }
+
+    // Después de confirmar: así, quien reciba el aviso ya puede leer lo nuevo.
+    private function avisarCambios(array $cambios): void
+    {
+        foreach ($cambios as $id => $cambio) {
+            $reunion = $this->repositorio->reunion($id);
+            Directo::avisar(['tipo' => 'cambio'] + $cambio + ($reunion !== null ? $this->situacion($reunion)
+                : ['reunion' => $id, 'version' => 0, 'version_comun' => 0, 'estado' => 'borrada', 'escriben' => []]));
+        }
+    }
+
+    // Que el servidor en directo guarde ya lo último que se ha escrito, antes de algo que cambia
+    // quién puede escribir.
+    private function vaciarDirecto(int $id): void
+    {
+        Directo::avisar(['tipo' => 'vaciar', 'reunion' => $id], 5);
+    }
+
+    // Para el servidor en directo. Sin reunión, solo si el punto es pedagógico.
+    public function puntoEnDirecto(int $id, ?int $idReunion): array
+    {
+        $ver = $this->verPedagogicos();
+        $punto = ($idReunion === null ? $this->repositorio->punto($id, $ver) : $this->repositorio->puntoEnReunion($id, $idReunion, $ver))
+            ?? throw new ErrorReunion('punto_no_existe', 404);
+        return ['pedagogico' => (bool) $punto['pedagogico'],
+            'acta' => $punto['acta'] ?? '', 'acta_revision' => (int) $punto['acta_revision'],
+            'conclusion' => $punto['conclusion'] ?? '', 'conclusion_revision' => (int) $punto['conclusion_revision']];
     }
 
     private function agruparRespuestas(array $filas): array
@@ -369,7 +441,8 @@ class ServicioReuniones
             }
             $oculto = $punto['pedagogico'] && ($actual === null || $actual['pedagogico']);
             foreach (array_unique(array_filter([$antes, $destino])) as $idReunion) {
-                $this->repositorio->marcarCambio($idReunion, $oculto);
+                $this->repositorio->marcarCambio($idReunion, $oculto, null,
+                    $actual !== null && (bool) $actual['pedagogico'] !== $punto['pedagogico'] ? $id : null);
             }
             return $id;
         });
@@ -514,6 +587,7 @@ class ServicioReuniones
         if (!in_array($papel, ['encargado', 'acta', 'participante', 'mirando'], true)) {
             throw new ErrorReunion('papel');
         }
+        $this->vaciarDirecto($id);
         $this->repositorio->enTransaccion(function () use ($id, $papel, $relevar): void {
             $reunion = $this->reunionEnCurso($id);
             $soyEncargado = $this->esPropio($reunion['id_encargado']);
@@ -614,13 +688,14 @@ class ServicioReuniones
     }
 
     // Acta o conclusión de un punto. $revision: la del texto que se estaba cambiando. Si ya no es la
-    // última, no se guarda y se devuelve lo que hay, para que se elija.
-    public function guardarTexto(int $id, int $idReunion, mixed $campo, mixed $texto, mixed $revision): array
+    // última, no se guarda y se devuelve lo que hay, para que se elija. $directo: lo pide el servidor
+    // en directo, que ya ha comprobado quién escribe.
+    public function guardarTexto(int $id, int $idReunion, mixed $campo, mixed $texto, mixed $revision, bool $directo = false): array
     {
-        return $this->repositorio->enTransaccion(function () use ($id, $idReunion, $campo, $texto, $revision): array {
+        return $this->repositorio->enTransaccion(function () use ($id, $idReunion, $campo, $texto, $revision, $directo): array {
             $punto = $this->puntoEnCurso($id, $idReunion);
             $reunion = $this->reunionEnCurso($idReunion);
-            if (!$this->miPapel($reunion, $this->repositorio->asistencia($idReunion))['escribe_acta']) {
+            if (!$directo && !$this->miPapel($reunion, $this->repositorio->asistencia($idReunion))['escribe_acta']) {
                 throw new ErrorReunion('no_escribe_acta', 403);
             }
             if (!in_array($campo, ['acta', 'conclusion'], true)) {
@@ -635,7 +710,7 @@ class ServicioReuniones
                 throw new ErrorReunion('texto_cambiado', 409, ['actual' => ['texto' => $punto[$campo] ?? '', 'revision' => $guardada]]);
             }
             $this->repositorio->guardarTexto($id, $idReunion, $campo, $texto);
-            $this->repositorio->marcarCambio($idReunion, (bool) $punto['pedagogico']);
+            $this->repositorio->marcarCambio($idReunion, (bool) $punto['pedagogico'], $directo ? [] : [$id, $campo]);
             return ['revision' => $guardada + 1];
         });
     }
@@ -643,6 +718,7 @@ class ServicioReuniones
     // $mover: los puntos sin tachar pasan a la próxima reunión o a la espera.
     public function terminarReunion(int $id, bool $mover): void
     {
+        $this->vaciarDirecto($id);
         $this->repositorio->enTransaccion(function () use ($id, $mover): void {
             $this->repositorio->bloquearPuntos();
             $this->reunionEnCurso($id, true);

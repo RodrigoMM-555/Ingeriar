@@ -1570,6 +1570,19 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: un aviso no dice nada de un punto pedagógico a quien no puede verlo; una reunión en modo avión llega entera y sin duplicados.
 - Estado: pendiente
 
+## E-72 · Reuniones en directo
+- Requisitos: RF-07, RNF-02, RNF-03, RNF-06. Diseño: `REUNIONES.md`, apartado 7. Depende de E-65. Va antes que E-66 (decisión del usuario, 2026-12-27).
+- Ver al momento lo que pasa en la reunión: quién entra, qué se tacha o se mueve, quién está respondiendo.
+- Escribir el acta y la conclusión como en un documento compartido: varias personas a la vez en el mismo cuadro, viendo el cursor de las demás.
+- Tecnología: WebSockets con un servidor en Python, como lo visto en clase (Programación de servicios y procesos).
+- Aceptación:
+  - dos personas que escriben a la vez en el mismo texto acaban con el mismo, sin perder ni repetir nada, también tras un corte;
+  - no le llega nada de un punto pedagógico a quien no puede verlo;
+  - PHP sigue comprobando los permisos y es el único que guarda;
+  - sin el servidor en directo, la reunión funciona como en E-65.
+- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-72-reuniones-directo`). Sin migración; en el
+  servidor hay que lanzar `docker/directo.sh` y añadir una ruta en Cloudflare (`DESPLIEGUE.md`, apartado 3).
+
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
   memoria afectados: 2.5 (RF-01), 2.6 (RNF-03) y el apartado de seguridad.
@@ -1825,7 +1838,8 @@ Decisiones del usuario sobre qué RA se justifican con el proyecto (no es obliga
 - **Programación de servicios y procesos**
   - Concurrencia: grupo de Web Workers de las miniaturas (registro del 2026-11-18) y bloqueo de ficheros con `flock`
     en el inventario (E-04). Falta confirmar a qué RA corresponde.
-  - RA3 (comunicación en red con sockets): en estudio por el usuario, sin encargo todavía. Opciones propuestas: un
+  - RA3 (comunicación en red con sockets): E-72, servidor de WebSockets en Python y avisos por TCP desde PHP. Falta
+    confirmar que cubre el RA. Antes se habían propuesto: un
     servidor WebSocket propio en PHP (`stream_socket_server` y `stream_select`) para avisos en tiempo real (asistencias
     del sábado, estados de facturas, plazos abiertos), o el envío de las copias de seguridad a un servidor de copias
     externo por TCP con un protocolo propio (cabecera, hash SHA-256 y confirmación). También se valoraron el envío de

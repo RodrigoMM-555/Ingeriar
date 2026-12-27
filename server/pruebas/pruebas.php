@@ -18,6 +18,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/../data/database.php';
+require_once __DIR__ . '/../reuniones/Directo.php';
 require_once __DIR__ . '/../dominio/AvisosPush.php';
 require_once __DIR__ . '/../data/almacenamiento.php';
 require_once __DIR__ . '/../data/secciones.php';
@@ -2342,6 +2343,70 @@ try {
                 && $igual['json'] === ['revision' => 1] && $junto['json'] === ['revision' => 2] && $largo === 400 && $malo === 400
                 && $punto($comite, $curso, $pA)['acta'] === "De Actas\nlínea\n\nDel administrador"
                 ?: json_encode([$primero, $segundo, $igual, $junto, $largo, $malo], JSON_UNESCAPED_UNICODE);
+        });
+        // E-72: solo se pueden probar enteras si el servidor web y estas pruebas tienen la misma
+        // INGERIAR_DIRECTO_CLAVE e INGERIAR_DIRECTO_AVISOS=127.0.0.1:<puerto libre>.
+        $conDirecto = Directo::activo();
+        $interna = fn(string $uso, array $datos) => (new ClienteHttp($base))->post('/api/reuniones-directo.php',
+            $conDirecto ? Directo::firmar($uso, $datos) : 'x.y');
+        prueba('VIV-01', 'El pase para el directo dice quién es, si ve lo pedagógico y quién escribe; sin permiso, 403; sin clave, no hay directo', function () use ($scouter, $comite, $curso, $siguiente, $rutaReuniones, $conDirecto, $db, $tutor) {
+            $pase = fn($cliente, $id) => $cliente->get($rutaReuniones . 'directo&id=' . $id);
+            $del = fn($cliente, $id) => Directo::abrir('pase', $pase($cliente, $id)['json']['pase'] ?? '');
+            $sinPermiso = $pase($tutor, $curso)['codigo'];
+            if (!$conDirecto) {
+                return $sinPermiso === 403 && $pase($scouter, $curso)['json'] === ['activo' => false];
+            }
+            [$monitor, $delComite, $abierta] = [$del($scouter, $curso), $del($comite, $curso), $del($scouter, $siguiente)];
+            $toman = array_map('intval', $db->query("SELECT id_usuario FROM reuniones_asistencia WHERE id_reunion = {$curso} AND papel = 'acta'")->fetchAll(PDO::FETCH_COLUMN));
+            $escriben = $monitor['escriben'];
+            sort($toman);
+            sort($escriben);
+            return $sinPermiso === 403 && $monitor['ver'] === true && $delComite['ver'] === false && $escriben === $toman && count($toman) === 2
+                && $monitor['reunion'] === $curso && $abierta['escriben'] === [] ?: json_encode([$sinPermiso, $monitor, $delComite, $abierta, $toman]);
+        });
+        prueba('VIV-02', 'La ruta interna no contesta sin la firma de su tipo (403); lo pedagógico, 404 sin permiso; guarda y avisa de lo que ha cambiado (409)', function () use ($interna, $conDirecto, $curso, $pA, $pPed, $base, $punto, $comite) {
+            $sin = [(new ClienteHttp($base))->get('/api/reuniones-directo.php')['codigo'], (new ClienteHttp($base))->post('/api/reuniones-directo.php', 'x.y')['codigo']];
+            if (!$conDirecto) {
+                return $sin === [403, 403];
+            }
+            $pide = ['accion' => 'punto', 'reunion' => $curso];
+            $sin[] = $interna('pase', $pide + ['punto' => $pA, 'ver' => true])['codigo'];
+            $sin[] = $interna('php', $pide + ['punto' => $pA, 'ver' => true, 'hora' => time() - 120])['codigo'];
+            $codigos = [$interna('php', $pide + ['punto' => $pPed, 'ver' => false])['codigo'], $interna('php', $pide + ['punto' => $pPed, 'ver' => true])['codigo'],
+                $interna('php', ['accion' => 'punto', 'reunion' => null, 'punto' => $pPed, 'ver' => false])['codigo']];
+            $leido = $interna('php', $pide + ['punto' => $pA, 'ver' => false])['json'];
+            $guardar = fn($texto, $revision) => $interna('php', ['accion' => 'guardar', 'punto' => $pA, 'reunion' => $curso, 'campo' => 'conclusion',
+                'texto' => $texto, 'revision' => $revision]);
+            $bien = $guardar('😀 en directo', $leido['conclusion_revision']);
+            $mal = $guardar('otro', $leido['conclusion_revision']);
+            return $sin === [403, 403, 403, 403] && $codigos === [404, 200, 404] && $leido['pedagogico'] === false && $bien['codigo'] === 200
+                && $mal['codigo'] === 409 && $mal['json']['actual']['texto'] === '😀 en directo'
+                && $punto($comite, $curso, $pA)['conclusion'] === '😀 en directo' ?: json_encode([$sin, $codigos, $leido, $bien, $mal]);
+        });
+        prueba('VIV-03', 'Cada cambio avisa al servidor en directo después de guardarse: qué versión sube, si solo es texto y si cambia quién ve un punto', function () use ($conDirecto, $reu, $scouter, $admin, $curso, $pA, $pPed, $pC) {
+            $escucha = $conDirecto ? @stream_socket_server('tcp://' . variableEntorno('INGERIAR_DIRECTO_AVISOS')) : false;
+            if (!$escucha) {
+                return !$conDirecto ?: 'no se puede escuchar en INGERIAR_DIRECTO_AVISOS';
+            }
+            // PHP no espera la respuesta más de medio segundo: el aviso se lee después.
+            $aviso = function (callable $accion) use ($escucha): array {
+                $codigo = $accion()['codigo'];
+                $conexion = @stream_socket_accept($escucha, 2);
+                if (!$conexion) {
+                    return ['codigo' => "{$codigo} sin aviso", 'version' => 0, 'version_comun' => 0];
+                }
+                $datos = Directo::abrir('aviso', trim((string) fgets($conexion)));
+                fclose($conexion);
+                return $datos + ['codigo' => $codigo];
+            };
+            $comun = $aviso(fn() => $reu($scouter, 'tachar_punto', ['id' => $pC, 'reunion' => $curso, 'tachado' => false]));
+            $oculto = $aviso(fn() => $reu($scouter, 'tachar_punto', ['id' => $pPed, 'reunion' => $curso, 'tachado' => false]));
+            $texto = $aviso(fn() => $reu($admin, 'guardar_texto_punto', ['id' => $pC, 'reunion' => $curso, 'campo' => 'acta', 'texto' => 'x', 'revision' => 0]));
+            fclose($escucha);
+            return array_column([$comun, $oculto, $texto], 'codigo') === [200, 200, 200]
+                && $oculto['version'] === $comun['version'] + 1 && $oculto['version_comun'] === $comun['version_comun']
+                && !$comun['solo_texto'] && $texto['solo_texto'] && $texto['textos'] === [[$pC, 'acta']] && $comun['reiniciar'] === []
+                && $texto['version_comun'] === $comun['version_comun'] + 1 && $texto['estado'] === 'en_curso' ?: json_encode([$comun, $oculto, $texto]);
         });
         prueba('CUR-07', 'Título y explicación: con una revisión vieja no se guarda y se devuelve lo que hay (409)', function () use ($reu, $scouter, $curso, $marca, $pC) {
             $guardar = fn($explicacion, $revision) => $reu($scouter, 'guardar_punto', ['id' => $pC, 'titulo' => $marca . 'C',

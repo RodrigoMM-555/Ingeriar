@@ -11,6 +11,17 @@ class IngeriarDatosReuniones {
         // E-65: textos del acta abiertos, por reunión, punto y campo.
         this.textos = new Map();
         this.vigilancia = null;
+        // E-72: en directo. alCambio pone al día la pantalla que se está viendo.
+        this.alCambio = null;
+        this.recarga = null;
+        // Quién está respondiendo: punto → identificador → nombre.
+        this.responden = new Map();
+        this.alResponder = () => {};
+        this.directo = new IngeriarDirecto({
+            utilidades,
+            alRecibir: (mensaje) => this.recibir(mensaje),
+            alCambiarEstado: (conectado) => this.alCambiarDirecto(conectado)
+        });
         this.vaciar();
         // Cerrar o recargar la página con algo sin guardar pide confirmación.
         window.addEventListener("beforeunload", (evento) => {
@@ -97,18 +108,24 @@ class IngeriarDatosReuniones {
 
     // ---------- E-65: en directo ----------
 
-    // Pregunta cada poco si la reunión ha cambiado y, si es así, la carga y llama a alCambio. Sigue
-    // mientras viva() sea cierto. Solo hay una vigilancia: empezar otra para la anterior.
+    // Mantiene al día la reunión que se ve: en directo (E-72) y, además, preguntando cada poco si ha
+    // cambiado. Si es así, la carga y llama a alCambio. Sigue mientras viva() sea cierto. Solo hay una
+    // vigilancia: empezar otra para la anterior.
     vigilar(viva, alCambio) {
         clearTimeout(this.vigilancia);
+        this.alCambio = () => viva() && alCambio();
         if (!this.reunion || !["abierta", "en_curso"].includes(this.reunion.estado)) {
+            this.directo.cerrar();
             return;
         }
-        const {id, version} = this.reunion;
+        const {id} = this.reunion;
+        this.directo.conectar(id);
         this.vigilancia = setTimeout(() => {
             if (!viva()) {
+                this.directo.cerrar();
                 return;
             }
+            const {version} = this.reunion;
             const seguir = () => viva() && this.vigilar(viva, alCambio);
             // Con la pestaña o la aplicación en segundo plano no hace falta.
             if (document.hidden) {
@@ -118,6 +135,8 @@ class IngeriarDatosReuniones {
             this.utilidades.obtenerJson("api/reuniones.php?accion=cambios&id=" + id).then((cambios) => {
                 // Si al guardar algo propio ya se ha cargado otra versión, no se repite.
                 if (cambios.version !== version && this.reunion?.version === version && viva()) {
+                    // En directo no debería pasar: se ha perdido un aviso, y puede faltarle también a él.
+                    this.directo.renovar();
                     return this.cargarReunion().then(() => viva() && alCambio());
                 }
                 return null;
@@ -129,7 +148,82 @@ class IngeriarDatosReuniones {
                 }
                 return null;
             }).catch(() => {}).then(seguir);
-        }, this.enCurso() ? 3000 : 15000);
+        }, this.directo.conectado ? 30000 : (this.enCurso() ? 3000 : 15000));
+    }
+
+    // ---------- E-72: en directo ----------
+
+    alCambiarDirecto(conectado) {
+        this.responden.clear();
+        this.alResponder();
+        if (conectado) {
+            this.abiertos?.forEach((texto) => texto.abrir());
+        } else {
+            this.textos.forEach((texto) => texto.cortar());
+        }
+        // Lo que haya pasado sin conexión, y a partir de ahora el ritmo que toque.
+        if (this.reunion && this.alCambio) {
+            this.recargar(0);
+        }
+    }
+
+    recibir(mensaje) {
+        if (mensaje.t === "version") {
+            const {reunion} = this;
+            if (!reunion || mensaje.version <= reunion.version && mensaje.version !== 0) {
+                return;
+            }
+            // Una letra más en el acta no obliga a cargarlo todo: ya llega por su lado.
+            if (mensaje.solo_texto && mensaje.version === reunion.version + 1) {
+                reunion.version = mensaje.version;
+            } else {
+                this.recargar();
+            }
+        } else if (mensaje.t === "dentro") {
+            mensaje.responden.forEach((quien) => this.anotarRespuesta({...quien, si: true}));
+            if (this.reunion && mensaje.version !== this.reunion.version) {
+                this.recargar(0);
+            }
+        } else if (mensaje.t === "responde") {
+            this.anotarRespuesta(mensaje);
+        } else if (this.reunion) {
+            this.textos.get([this.reunion.id, mensaje.punto, mensaje.campo].join("-"))?.recibir(mensaje);
+        }
+    }
+
+    // Con un poco de azar, para que no pregunten todas las pantallas en el mismo instante.
+    recargar(espera = 50 + Math.random() * 250) {
+        clearTimeout(this.recarga);
+        this.recarga = setTimeout(() => this.cargarReunion().catch((error) => {
+            // La han anulado: a la que toque.
+            if (error.estado === 404) {
+                return this.cargarReunion();
+            }
+            throw error;
+        }).then(() => this.alCambio?.()).catch(() => {}), espera);
+    }
+
+    anotarRespuesta({punto, de, nombre, si}) {
+        const quienes = this.responden.get(punto) || new Map();
+        if (si) {
+            quienes.set(de, nombre);
+        } else {
+            quienes.delete(de);
+        }
+        this.responden.set(punto, quienes);
+        this.alResponder();
+    }
+
+    // Que los demás vean que se está respondiendo. Se quita solo si se deja de escribir.
+    estoyRespondiendo(punto, si) {
+        clearTimeout(this.finRespuesta);
+        if (si) {
+            this.finRespuesta = setTimeout(() => this.estoyRespondiendo(punto, false), 10000);
+        }
+        if (this.respondiendo !== (si ? punto : null)) {
+            this.respondiendo = si ? punto : null;
+            this.directo.enviar({t: "responde", punto, si});
+        }
     }
 
     // ---------- E-65: textos del acta ----------
@@ -146,11 +240,31 @@ class IngeriarDatosReuniones {
                 texto: punto[campo] || "",
                 revision: punto[campo + "_revision"],
                 enviar: (texto, revision) => this.enviar("guardar_texto_punto",
-                    {id: punto.id, reunion: punto.reunion, campo, texto, revision})
+                    {id: punto.id, reunion: punto.reunion, campo, texto, revision}),
+                transmitir: (mensaje) => this.directo.enviar({...mensaje, punto: punto.id, campo}),
+                alCortar: () => this.directo.reiniciar()
             }));
         }
         return this.textos.get(clave);
     }
+
+    // Los textos del punto que se está viendo: son los que se siguen en directo.
+    seguirTextos(punto) {
+        const textos = ["acta", "conclusion"].map((campo) => this.textoDe(punto, campo));
+        this.abiertos?.filter((texto) => !textos.includes(texto) && texto.enDirecto).forEach((texto) =>
+            texto.guardar().then(() => {
+                // Si se ha vuelto a abrir mientras tanto, se queda.
+                if (!this.abiertos.includes(texto) && !texto.pendiente()) {
+                    texto.transmitir({t: "cerrar"});
+                    texto.cortar();
+                }
+            }));
+        this.abiertos = textos;
+        if (this.enCurso()) {
+            textos.forEach((texto) => texto.abrir());
+        }
+    }
+
 
     // Si hay algo escrito que no se ha podido guardar, aunque ya no se pueda escribir.
     hayTextoPendiente(punto, campo) {

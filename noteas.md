@@ -1199,6 +1199,9 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-72: reuniones en directo)
+- Servidor de WebSockets en Python (`server/directo/`): las pantallas se actualizan al momento y varias personas escriben a la vez en el mismo acta. PHP sigue decidiendo los permisos y guardando.
+
 ### 2026-12-27 (E-65: reunión en curso y acta)
 
 - Migración `2026-12-reuniones-en-curso.sql`: encargado y versiones en `reuniones`; tachado, movido, acta y copias en

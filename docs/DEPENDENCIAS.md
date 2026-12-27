@@ -27,6 +27,8 @@ nueva hay que añadirla también en `docker/Dockerfile`.
 | MySQL | 8.0 o posterior (probado con 8.4); paquete `mysql-server` | Base de datos (`utf8mb4`, InnoDB; `demo.sql` usa `WITH RECURSIVE`) | Sí |
 | `mysqldump` y `mysql` | `mysql-client` | Hacer y restaurar copias de seguridad | No, pero sin ellos no hay copias |
 | `pdftoppm` | `poppler-utils` | Vista previa de los PDF entregados | No |
+| Python | 3.10 o posterior (`python3`; probado con 3.14) | Reuniones en directo (E-72): `server/directo/servidor.py` | No, sin él las reuniones se actualizan cada 3 segundos |
+| `websockets` | 13 o posterior (`python3-websockets`; probada con 15.0.1 y 17.4) | WebSockets de las reuniones en directo | No, como Python |
 | Apache | `apache2` con `libapache2-mod-php` | Servidor web | Sí |
 | `mod_env` | Viene con Apache (`a2enmod env`) | Solo si las credenciales van en `SetEnv` en lugar de `credenciales.php` | No |
 
@@ -103,6 +105,7 @@ eso se recomienda el fichero.
 | `INGERIAR_COPIAS_DESTINO`, `INGERIAR_COPIAS_RETENER` | No | `copias/` del proyecto, `10` |
 | `INGERIAR_TOKEN_INSTALACION` | No | Si existe, el instalador pide escribirlo |
 | `INGERIAR_VAPID_PUBLICA`, `INGERIAR_VAPID_PRIVADA`, `INGERIAR_VAPID_CONTACTO` | No | Sin ellas no hay avisos push (paso 2.10) |
+| `INGERIAR_DIRECTO_CLAVE`, `INGERIAR_DIRECTO_AVISOS`, `INGERIAR_DIRECTO_URL` | No | Sin la clave no hay reuniones en directo (paso 2.11) |
 
 ### 2.5 Apache
 
@@ -218,6 +221,21 @@ terminado cuando empieza la siguiente, la segunda no hace nada. Para probarlo co
 ```bash
 sudo -u www-data php /var/www/ingeriar/server/push/enviar-avisos.php --probar=<correo del usuario>
 ```
+
+### 2.11 Reuniones en directo (opcional, E-72)
+
+Es otro programa en marcha, con la misma clave que PHP. No está en `Dependencias.php` porque PHP no lo usa directamente.
+Para probarlo en el equipo de desarrollo:
+
+```bash
+sudo apt install python3 python3-websockets
+# En credenciales.php: INGERIAR_DIRECTO_CLAVE, INGERIAR_DIRECTO_AVISOS=127.0.0.1:8766 e INGERIAR_DIRECTO_URL=ws://localhost:8765
+INGERIAR_DIRECTO_CLAVE=<la misma> INGERIAR_DIRECTO_PHP=http://localhost/Ingeriar/public \
+  INGERIAR_DIRECTO_HOST=127.0.0.1 python3 server/directo/servidor.py
+```
+
+Con HTTPS, el servidor web tiene que mandar `/directo` al puerto 8765, y entonces `INGERIAR_DIRECTO_URL` sobra. El puerto
+8766 es interno: no se abre nunca hacia fuera.
 
 ## 3. Lista de comprobación del primer arranque
 
