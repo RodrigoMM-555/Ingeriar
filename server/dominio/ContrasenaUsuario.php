@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../auth/contrasenas.php';
+require_once __DIR__ . '/../auth/intentos.php';
 
 // Contraseña provisional y último cambio de contraseña de cada usuario (E-52).
 //
@@ -72,5 +73,7 @@ class ContrasenaUsuario
             'INSERT INTO usuarios_contrasena (id_usuario, provisional, cambiada_en) VALUES (?, ?, NOW())
              ON DUPLICATE KEY UPDATE provisional = ?, cambiada_en = NOW()'
         )->execute([$usuarioId, $provisional ? 1 : 0, $provisional ? 1 : 0]);
+        // E-94: con una contraseña nueva, quien estaba bloqueado puede entrar ya.
+        olvidarIntentos($db, claveIntentos($usuarioId));
     }
 }

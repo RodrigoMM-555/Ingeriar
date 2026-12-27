@@ -475,8 +475,11 @@ class ServicioReuniones
             $reuniones[$fila['id']]['versiones'][] = ['id' => $fila['acta'], 'numero' => $fila['numero'],
                 'fecha' => $fila['archivada_en'], 'por' => $fila['archivada_por_nombre']];
         }
+        $sinArchivar = $this->repositorio->reunionesPorRevisar();
+        $revisa = $this->puede('reuniones.revisar_actas');
+        // E-94: a quien no las revisa también se le dice que esas reuniones aún no tienen el acta archivada.
         return ['rondas' => self::porRondas(array_values($reuniones)),
-            'por_revisar' => $this->puede('reuniones.revisar_actas') ? $this->repositorio->reunionesPorRevisar() : []];
+            'por_revisar' => $revisa ? $sinArchivar : [], 'en_revision' => $revisa ? [] : $sinArchivar];
     }
 
     // Quien archiva da por bueno el acta completa: tiene que poder verla.

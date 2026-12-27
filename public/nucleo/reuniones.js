@@ -829,7 +829,10 @@ class IngeriarReuniones {
                 casilla.onchange = () => {
                     casilla.disabled = true;
                     this.datos.enviar("corregir_asistencia", {id: reunion.id, usuario: persona.id, asistio: casilla.checked})
-                        .catch((error) => {
+                        // E-94: la lista de detrás se pone al día ya, se cierre la ventana como se cierre.
+                        .then(() => {
+                            this.alCambiar().catch(() => {});
+                        }, (error) => {
                             casilla.checked = !casilla.checked;
                             alert(error.message);
                         })
@@ -844,10 +847,7 @@ class IngeriarReuniones {
                 lista.appendChild(fila);
             });
             const acciones = this.crear("div", "acciones-formulario");
-            acciones.appendChild(this.boton(idioma.texto("comun.cerrar"), "boton-cancelar", () => {
-                this.cerrarVentana();
-                this.alCambiar();
-            }));
+            acciones.appendChild(this.boton(idioma.texto("comun.cerrar"), "boton-cancelar", () => this.cerrarVentana()));
             ventana.append(this.crear("p", "ayuda-reuniones", idioma.texto("reuniones.asistencia_ayuda")), lista, acciones);
         }).catch((error) => alert(error.message));
     }

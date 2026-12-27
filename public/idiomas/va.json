@@ -35,7 +35,8 @@
         "contrasena_cambiada": "La contrasenya del teu compte ha canviat. Torna a entrar amb la nova.",
         "respuesta_no_valida": "El servidor no ha tornat una resposta vàlida",
         "error": "No s'ha pogut iniciar la sessió",
-        "ver_album": "Veure l'àlbum de fotos"
+        "ver_album": "Veure l'àlbum de fotos",
+        "olvidada": "Has oblidat la contrasenya? Demana'n una de nova a l'administració del grup."
     },
     "cabecera": {
         "salir": "Eixir",
@@ -112,6 +113,7 @@
         "buscar_actas": "Buscar en les actes",
         "sin_resultados": "No n'hi ha cap que coincidisca",
         "actas_por_revisar": "Actes per revisar:",
+        "actas_en_revision": "Actes que encara s'estan revisant:",
         "ver_puntos": "Veure els punts",
         "n_puntos": {"uno": "{n} punt", "otros": "{n} punts"},
         "archivada_por": "Arxivada el {fecha} per {nombre}",
@@ -512,6 +514,7 @@
         "cumpleanos_persona": "{nombre}, {edad} ({fecha})",
         "sin_cumpleanos": "Cap esta setmana",
         "ya_comenzado": "Ja ha començat",
+        "es_hoy": "És hui",
         "faltan_dias": {
             "uno": "Falta {n} dia ({fecha})",
             "otros": "Falten {n} dies ({fecha})"
@@ -1262,7 +1265,11 @@
         "login": {
             "obligatorios": "El correu i la contrasenya són obligatoris",
             "base_datos": "No s'ha pogut connectar amb la base de dades. Comprova la configuració de MySQL i Apache.",
-            "incorrectos": "Correu o contrasenya incorrectes"
+            "incorrectos": "Correu o contrasenya incorrectes",
+            "bloqueado": {
+                "uno": "Massa intents. Torna a provar d'ací a {n} minut.",
+                "otros": "Massa intents. Torna a provar d'ací a {n} minuts."
+            }
         },
         "sesion": {
             "caducada": "La sessió s'ha tancat per inactivitat",
@@ -1737,7 +1744,7 @@
             },
             "datos": {
                 "titulo": "Quines dades es guarden",
-                "texto": "La majoria són les que ja figuren en les fitxes i autoritzacions que s'entreguen al grup:\n- Dels usuaris: nom, cognoms, correu, telèfon, càrrecs en el grup i relació amb els seus educands. El DNI i el domicili són opcionals i servixen per a emplenar les circulars.\n- Dels educands: nom, cognoms, DNI, data de naixement i, si deixen el grup, la data de baixa.\n- Documents: fitxa d'inscripció, fitxa sanitària (conté dades de salut), exclusió de responsabilitat, circulars de participació i autoritzacions, amb el seu estat de revisió i les observacions dels monitors.\n- Permisos de l'educand: grups de WhatsApp, tornar a soles a casa, viatjar en vehicle privat i ús d'imatge.\n- Fotografies de les activitats.\n- Factures de les despeses que avancen els monitors.\nPer a funcionar, l'aplicació afig estes dades, que no són opcionals:\n- La contrasenya del compte. Es guarda xifrada de manera que ningú no pot llegir-la. La que posa l'administració en crear el compte o en canviar-la és provisional: cal canviar-la en entrar.\n- L'assistència a cada activitat.\n- Un registre de qui obri, entrega o descarrega documentació i de qui canvia una contrasenya, amb el seu correu, la data i l'adreça IP.\n- Quina versió d'esta política ha acceptat cada persona i quan."
+                "texto": "La majoria són les que ja figuren en les fitxes i autoritzacions que s'entreguen al grup:\n- Dels usuaris: nom, cognoms, correu, telèfon, càrrecs en el grup i relació amb els seus educands. El DNI i el domicili són opcionals i servixen per a emplenar les circulars.\n- Dels educands: nom, cognoms, DNI, data de naixement i, si deixen el grup, la data de baixa.\n- Documents: fitxa d'inscripció, fitxa sanitària (conté dades de salut), exclusió de responsabilitat, circulars de participació i autoritzacions, amb el seu estat de revisió i les observacions dels monitors.\n- Permisos de l'educand: grups de WhatsApp, tornar a soles a casa, viatjar en vehicle privat i ús d'imatge.\n- Fotografies de les activitats.\n- Factures de les despeses que avancen els monitors.\nPer a funcionar, l'aplicació afig estes dades, que no són opcionals:\n- La contrasenya del compte. Es guarda xifrada de manera que ningú no pot llegir-la. La que posa l'administració en crear el compte o en canviar-la és provisional: cal canviar-la en entrar.\n- L'assistència a cada activitat.\n- Un registre de qui obri, entrega o descarrega documentació i de qui canvia una contrasenya, amb el seu correu, la data i l'adreça IP.\n- Els intents fallits d'entrar, amb l'adreça IP. Servixen per a frenar qui prova contrasenyes i s'esborren l'endemà.\n- Quina versió d'esta política ha acceptat cada persona i quan."
             },
             "finalidad": {
                 "titulo": "Per a què s'usen i amb quina base legal",
@@ -2042,6 +2049,7 @@
         }
     },
     "album": {
+        "contacto": "Contacte del grup: {contacto}",
         "titulo_pagina": "Ingeriar | Àlbum de fotos",
         "titulo": "Àlbum de fotos",
         "aviso": "Les fotografies de l'àlbum són del grup i en moltes apareixen menors. No estan censurades: hi poden eixir educands que no tenen autoritzat l'ús de la seua imatge.\nNomés pots veure-les i descarregar-les per a ús personal. No està permés publicar-les ni reenviar-les fora del grup, per exemple en xarxes socials o en grups de missatgeria.\nSi no vols que una fotografia estiga en l'àlbum, demana que es retire escrivint al contacte del grup.",

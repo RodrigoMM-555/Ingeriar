@@ -349,6 +349,8 @@ const PERMISOS_TABLAS = [
         'lectura' => [],
         'escritura' => [],
     ],
+    // E-94: solo los usa api/login.php.
+    'login_intentos' => ['lectura' => [], 'escritura' => []],
     // E-63: las reuniones solo se manejan desde api/reuniones.php, que filtra lo pedagógico.
     'reuniones' => ['lectura' => [], 'escritura' => []],
     'reuniones_apartados' => ['lectura' => [], 'escritura' => []],
@@ -1902,6 +1904,7 @@ switch ($ruta) {
                    'galeria_carpetas',
                    'galeria_album',
                    'galeria_album_intentos',
+                   'login_intentos',
                    'roles',
                    'permisos',
                    'usuarios_roles',

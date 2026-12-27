@@ -3572,8 +3572,16 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     gap:var(--espacio-1) var(--espacio-3);
 }
 
-/* E-60: botón del álbum en la pantalla de acceso, del ancho de «Entrar» */
-.boton-album-acceso{
+/* E-94: qué hacer si se olvida la contraseña */
+.ayuda-login{
+    margin:0;
+    color:var(--color-texto-suave);
+    font-size:var(--letra-m);
+    text-align:center;
+}
+
+/* E-60 y E-94: enlaces con forma de botón en las pantallas de acceso, del ancho de «Entrar» */
+.formulario-login a.boton{
     text-align:center;
 }
 
@@ -5911,6 +5919,11 @@ tr.fila-baja td{
 
 .paso-instalador{
     padding:var(--espacio-6);
+}
+
+/* E-94: ya instalada, no hay ningún paso que enseñar */
+.paso-instalador:empty{
+    display:none;
 }
 
 .paso-instalador fieldset{

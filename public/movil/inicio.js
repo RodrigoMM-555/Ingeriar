@@ -104,8 +104,11 @@ class IngeriarMovilInicio {
         const rejilla = this.movil.crear("div", "resumen-inicio-movil");
         const fecha = (dato) => this.movil.fechaEvento(dato);
         const faltan = (dato) => {
-            const dias = Math.ceil((idioma.convertirFecha(dato.fecha_inicio) - new Date()) / 86400000);
-            return dias <= 0 ? idioma.texto("dashboard.ya_comenzado") : idioma.texto("movil.faltan_dias", {n: dias});
+            if (idioma.convertirFecha(dato.fecha_inicio) <= new Date()) {
+                return idioma.texto("dashboard.ya_comenzado");
+            }
+            const dias = idioma.diasHasta(dato.fecha_inicio);
+            return dias === 0 ? idioma.texto("dashboard.es_hoy") : idioma.texto("movil.faltan_dias", {n: dias});
         };
         [
             ["dashboard.proximo_sabado", resumen.proximo_sabado, "dashboard.sin_sabados", fecha],

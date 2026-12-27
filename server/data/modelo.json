@@ -1246,6 +1246,60 @@
             "foraneas": []
         },
         {
+            "nombre": "login_intentos",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "cuenta",
+                    "tipo": "CHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 64
+                },
+                {
+                    "nombre": "ip",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 45
+                },
+                {
+                    "nombre": "fecha",
+                    "tipo": "DATETIME",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "CURRENT_TIMESTAMP"
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [],
+            "indices": [
+                {
+                    "nombre": "idx_login_intentos",
+                    "columnas": [
+                        "cuenta",
+                        "ip",
+                        "fecha"
+                    ]
+                }
+            ],
+            "foraneas": []
+        },
+        {
             "nombre": "galeria_carpetas",
             "columnas": [
                 {

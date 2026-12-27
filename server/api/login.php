@@ -4,6 +4,7 @@ require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/registro.php';
+require_once __DIR__ . '/../auth/intentos.php';
 require_once __DIR__ . '/../idioma/idioma.php';
 
 function responderLogin(array $datos, int $estado = 200): never
@@ -34,21 +35,33 @@ try {
     );
     $stmt->execute([$email]);
     $usuario = $stmt->fetch();
+    // E-94: el bloqueo va antes de mirar la contraseña: bloqueada, ni la buena entra. Dice lo mismo exista o no la cuenta.
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $clave = claveIntentos($usuario ? (int) $usuario['id'] : null, $email);
+    $minutos = minutosBloqueoLogin($db, $clave, $ip);
 } catch (Throwable $error) {
     responderLogin(['error' => texto('errores.login.base_datos')], 500);
+}
+
+if ($minutos > 0) {
+    responderLogin(['error' => texto('errores.login.bloqueado', ['n' => $minutos])], 429);
 }
 
 if (!$usuario) {
     // Se calcula un hash igualmente para que la respuesta tarde lo mismo
     // tanto si el email existe como si no.
     password_verify($contrasena, HASH_COMPARACION_VACIA);
+    anotarIntentoFallido($db, $clave, $ip);
     responderLogin(['error' => texto('errores.login.incorrectos')], 401);
 }
 
 $guardada = (string) $usuario['contraseña'];
 if (!verificarContrasena($contrasena, $guardada)) {
+    anotarIntentoFallido($db, $clave, $ip);
     responderLogin(['error' => texto('errores.login.incorrectos')], 401);
 }
+
+olvidarIntentos($db, $clave, $ip);
 
 // Migración transparente: si la contraseña estaba en sha256 (versiones anteriores)
 // o con un algoritmo antiguo, se reescribe con password_hash al entrar.

@@ -119,7 +119,7 @@ class IngeriarFacturas {
         return {
             titulo,
             subtitulo: idioma.texto("exportacion.generado", {fecha: idioma.fecha(new Date())}),
-            archivo: "ingeriar-facturas",
+            archivo: IngeriarExportacion.conFecha("ingeriar-facturas"),
             secciones: secciones.length ? secciones : [{vacio: idioma.texto("facturas.ninguna"), tablas: []}],
             datos: [{
                 titulo,

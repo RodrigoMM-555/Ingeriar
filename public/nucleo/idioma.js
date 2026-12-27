@@ -162,6 +162,14 @@ class IngeriarIdioma {
         return new Date(texto.length === 10 ? texto + "T00:00:00" : texto.replace(" ", "T"));
     }
 
+    // E-94: días de calendario que faltan (0 = hoy). La mitad de un día por el cambio de hora no cuenta.
+    diasHasta(valor) {
+        const fecha = this.convertirFecha(valor);
+        const hoy = new Date();
+        return Math.round((new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate())
+            - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 86400000);
+    }
+
     aplicar(raiz) {
         raiz.querySelectorAll("[data-texto]").forEach((elemento) => {
             elemento.textContent = this.texto(elemento.dataset.texto);

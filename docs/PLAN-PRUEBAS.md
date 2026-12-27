@@ -43,6 +43,8 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | AUT-06 | Usuario con sha256 antiguo entra y queda migrado a `password_hash` | RNF-03 | Superada | 2026-11-16 |
 | AUT-07 | Contraseña guardada en claro no da acceso → 401 | RNF-03 | Superada | 2026-11-16 |
 | AUT-08 | API sin sesión → 401 | RNF-03 | Superada | 2026-11-16 |
+| AUT-09 | Diez contraseñas mal en 15 minutos bloquean esa cuenta desde esa IP → 429; otra cuenta entra (E-94) | RNF-03 | Superada | 2026-12-28 |
+| AUT-10 | Un correo que no existe se bloquea igual y no se guarda; una contraseña nueva quita el bloqueo (E-94) | RNF-03 | Superada | 2026-12-28 |
 | CON-01 | Alta con contraseña de menos de 8 caracteres → 400 | RF-01, RNF-03 | Superada | 2026-11-16 |
 | CON-02 | Alta con contraseña solo de letras → 400 | RF-01, RNF-03 | Superada | 2026-11-16 |
 | CON-03 | Alta sin contraseña → 400 | RF-01 | Superada | 2026-11-16 |
@@ -1048,4 +1050,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-236 | Familia | Con un documento por corregir y un evento del mes que viene sin responder, mirar Inicio en el ordenador y en el móvil, y pulsar cada pendiente | Salen los dos y cada uno abre lo suyo | Pendiente |  |
 | MAN-237 | Administrador | En el móvil, abrir «Más» → Registro de accesos | Sale con nombres y sin «+ Nuevo» | Pendiente |  |
 | MAN-238 | Monitor | Editar un evento de prueba con respuestas y pulsar Borrar | El aviso dice cuántas respuestas y circulares se pierden | Pendiente |  |
+| MAN-239 | Sin cuenta | Escribir mal 10 veces la contraseña de una cuenta de prueba y probar la buena; después, entrar con otra cuenta | Avisa de cuántos minutos hay que esperar; la otra cuenta entra | Pendiente |  |
+| MAN-240 | Administrador | Exportar Educandos y Registro de accesos en CSV y abrirlos en una hoja de cálculo | El archivo lleva nombre y fecha; en el registro, el correo va en su columna | Pendiente |  |
+| MAN-241 | Monitor | Terminar una reunión de prueba y abrir Actas | Sale la reunión en «Actas que aún se están revisando» | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |
