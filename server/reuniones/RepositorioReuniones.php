@@ -571,6 +571,25 @@ class RepositorioReuniones
             WHERE ra.id = ?', [$id])->fetch() ?: null;
     }
 
+    // ---------- Avisos (E-71) ----------
+
+    // Las que no han empezado, desde un momento, con lo que ha dicho esa persona: ira = 1, 0 o null.
+    public function porCelebrar(int $idUsuario, string $desde): array
+    {
+        return $this->ejecutar("SELECT r.id, r.fecha, r.lugar, ra.ira FROM reuniones r
+            LEFT JOIN reuniones_asistencia ra ON ra.id_reunion = r.id AND ra.id_usuario = ?
+            WHERE r.estado = 'abierta' AND r.fecha > ? ORDER BY r.fecha, r.id", [$idUsuario, $desde])->fetchAll();
+    }
+
+    // La última versión del acta de cada reunión, si se archivó después de un momento.
+    public function actasDesde(string $desde): array
+    {
+        return $this->ejecutar("SELECT ra.id, ra.id_reunion, r.fecha FROM reuniones_actas ra JOIN reuniones r ON r.id = ra.id_reunion
+            WHERE r.estado = 'archivada' AND ra.archivada_en >= ?
+                AND ra.numero = (SELECT MAX(numero) FROM reuniones_actas WHERE id_reunion = r.id)
+            ORDER BY ra.id", [$desde])->fetchAll();
+    }
+
     public function ultimaActa(int $idReunion): ?int
     {
         return $this->ejecutar('SELECT id FROM reuniones_actas WHERE id_reunion = ? ORDER BY numero DESC LIMIT 1',

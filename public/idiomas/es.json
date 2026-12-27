@@ -42,6 +42,15 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "guardado_aqui": "Sin conexión. Guardado en este dispositivo: se enviará al volver",
+        "borradores": "Texto del acta sin enviar",
+        "borradores_ayuda": "Se escribió sin conexión y sigue guardado en este dispositivo. Si no se ha enviado solo, abre la reunión para ver por qué.",
+        "descartar": "Descartar",
+        "confirmar_descartar": "¿Borrar este texto de este dispositivo? No se puede recuperar.",
+        "borrador_acta": "Acta",
+        "borrador_conclusion": "Conclusión",
+        "borradores_salir": "Hay texto del acta sin enviar en este dispositivo. Si sales, se borra. ¿Salir de todas formas?",
+        "abrir_reunion": "Abrir la reunión",
         "sin_empezar": "Todavía no ha empezado",
         "solo_pdf": "Esta versión del acta solo está en PDF: descárgala para verla.",
         "version_monitores": "Completa",
@@ -1721,7 +1730,7 @@
             },
             "cookies": {
                 "titulo": "Cookies y datos guardados en el dispositivo",
-                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada o la visita al álbum de fotos. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario y el panel de inicio), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\n- El último idioma que has usado, para mostrar en él la pantalla de acceso.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca.\nSi activas las notificaciones, el servidor guarda la suscripción de ese dispositivo (la dirección de su servicio de avisos y las claves para cifrarlos) y qué avisos te ha enviado ya. La suscripción se borra al desactivarlas, al salir de la sesión en ese dispositivo y al borrar tu cuenta. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
+                "texto": "La aplicación usa una sola cookie propia, necesaria para mantener la sesión iniciada o la visita al álbum de fotos. No hay cookies de publicidad, de análisis ni de terceros.\nPara poder abrirla sin conexión, el navegador guarda en el propio dispositivo:\n- Las páginas, estilos y scripts de la aplicación, que no llevan datos personales.\n- Una copia de algunos datos que ya puedes ver (tu usuario, la agenda, los educandos y las asistencias que te corresponden, el inventario, el panel de inicio y, si participas en las reuniones del grupo, la próxima reunión, sus fechas y tus tareas), con la hora en que se guardó. No se guardan fotos ni documentos.\n- Las respuestas de asistencia hechas sin conexión, hasta que se envían.\n- Lo que se escribe en el acta de una reunión sin conexión, hasta que se envía o se descarta. Se borra también al salir de la sesión.\n- El último idioma que has usado, para mostrar en él la pantalla de acceso.\nLa copia de los datos se borra al salir de la sesión y cuando la sesión caduca.\nSi activas las notificaciones, el servidor guarda la suscripción de ese dispositivo (la dirección de su servicio de avisos y las claves para cifrarlos) y qué avisos te ha enviado ya. La suscripción se borra al desactivarlas, al salir de la sesión en ese dispositivo y al borrar tu cuenta. Las respuestas pendientes solo se envían con la sesión de quien las hizo."
             }
         }
     },
@@ -1853,6 +1862,11 @@
         "ayuda_desmarcar": "Toca otra vez el día para ver todo el mes."
     },
     "pwa": {
+        "textos_pendientes": {
+            "uno": "Hay 1 texto del acta sin enviar, guardado en este dispositivo.",
+            "otros": "Hay {n} textos del acta sin enviar, guardados en este dispositivo."
+        },
+        "ver_textos": "Ver",
         "descripcion": "Gestión interna del grupo scout: agenda, asistencia, documentos, facturas e inventario.",
         "instalar": "Instalar la aplicación",
         "instalar_ios": "Para instalarla en el iPhone o el iPad: abre esta página en Safari, pulsa el botón Compartir y elige «Añadir a pantalla de inicio».",
@@ -1876,6 +1890,30 @@
         "ver_mapa": "Ver {lugar} en el mapa"
     },
     "avisos": {
+        "reunion_nueva": {
+            "titulo": "Reunión nueva",
+            "texto": "Es el {fecha}. Di si irás.",
+            "texto_lugar": "Es el {fecha}, en {lugar}. Di si irás."
+        },
+        "reunion_proxima": {
+            "titulo": "Se acerca la reunión",
+            "texto": "Es el {fecha}.",
+            "texto_lugar": "Es el {fecha}, en {lugar}."
+        },
+        "tarea_nueva": {
+            "titulo": "Tienes una tarea de una reunión",
+            "texto": "Hay que tenerla hecha el {fecha}.",
+            "texto_proxima": "Es para la próxima reunión."
+        },
+        "tarea_vence": {
+            "titulo": "Una tarea tuya vence pronto",
+            "texto": "Hay que tenerla hecha el {fecha}.",
+            "texto_vencida": "Tenía que estar hecha el {fecha}."
+        },
+        "acta_disponible": {
+            "titulo": "Acta disponible",
+            "texto": "Ya se puede leer el acta de la reunión del {fecha}."
+        },
         "menu": "Avisos",
         "menu_con_avisos": {
             "uno": "Menú (1 aviso)",
@@ -1933,6 +1971,11 @@
             "texto": "Tu factura «{concepto}» de {importe} se ha pagado."
         },
         "tipos": {
+            "reunion_nueva": "Se convoca una reunión y no he dicho si iré",
+            "reunion_proxima": "Queda menos de un día para una reunión",
+            "tarea_nueva": "Me dan una tarea en una reunión",
+            "tarea_vence": "Una tarea mía está a punto de vencer",
+            "acta_disponible": "Se archiva el acta de una reunión",
             "plazo_abierto": "Se abre el plazo para responder a un evento",
             "plazo_cierra": "El plazo para responder cierra mañana",
             "falta_circular": "Falta la circular de un evento cercano",

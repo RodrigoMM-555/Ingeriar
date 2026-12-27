@@ -2934,6 +2934,61 @@ try {
             return $codigos === array_fill(0, 12, 403) && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
                 ?: json_encode([$codigos, $menu]);
         });
+        echo "\nReuniones: avisos (E-71)\n";
+        $db->exec("DELETE FROM reuniones WHERE estado IN ('abierta', 'en_curso')");
+        $deReuniones = fn(ClienteHttp $cliente) => array_values(array_filter($cliente->get('/api/superapi.php?ruta=avisos')['json']['avisos'] ?? [],
+            fn($aviso) => preg_match('/^(reunion|tarea|acta)_/', $aviso['tipo'])));
+        $idsDe = fn(ClienteHttp $cliente, string $tipo) => array_values(preg_grep("/^{$tipo}:/", array_column($deReuniones($cliente), 'id')));
+        $enHoras = fn(int $horas) => (new DateTimeImmutable("+{$horas} hours"))->format('Y-m-d\TH:i');
+        $rCerca = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enHoras(20), 'lugar' => 'Local'])['json']['id'];
+        $rLejos = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enHoras(200)])['json']['id'];
+        prueba('AVR-01', 'Reunión nueva hasta que se contesta, y próxima si falta menos de un día, menos a quien no va; el tutor no recibe ninguno', function () use ($reu, $idsDe, $deReuniones, $scouter, $comite, $tutor, $rCerca, $rLejos, $enHoras) {
+            $antes = array_map(fn($cliente) => [count($idsDe($cliente, 'reunion_proxima')), count($idsDe($cliente, 'reunion_nueva'))], [$scouter, $comite]);
+            $reu($comite, 'avisar_asistencia', ['id' => $rLejos, 'ira' => true]);
+            $reu($comite, 'avisar_asistencia', ['id' => $rCerca, 'ira' => false]);
+            $despues = [$idsDe($comite, 'reunion_nueva'), $idsDe($comite, 'reunion_proxima')];
+            $id = $idsDe($scouter, 'reunion_nueva');
+            $reu($scouter, 'guardar_reunion', ['id' => $rLejos, 'fecha' => $enHoras(220)]);
+            $cambiada = $idsDe($scouter, 'reunion_nueva');
+            return $antes === [[1, 1], [1, 1]] && $despues === [[], []] && count($cambiada) === 1 && $cambiada !== $id && $deReuniones($tutor) === []
+                ?: json_encode([$antes, $despues, $id, $cambiada]);
+        });
+        prueba('AVR-02', 'Tarea nueva, que vence y vencida; la de un punto pedagógico no llega al comité, y ningún aviso dice de qué trata', function () use ($db, $reu, $ver, $idsDe, $deReuniones, $scouter, $comite, $rCerca, $marca) {
+            $puntos = array_map(fn($ped) => (int) $reu($scouter, 'guardar_punto', ['titulo' => 'SecretoAviso71', 'reunion' => $rCerca, 'pedagogico' => $ped])['json']['id'], [false, true]);
+            $personas = $db->query("SELECT id FROM usuarios WHERE email IN ('scouter" . DOMINIO_PRUEBAS . "', 'comite" . DOMINIO_PRUEBAS . "')")->fetchAll(PDO::FETCH_COLUMN);
+            $ids = [];
+            foreach ([[0, 10], [0, 1], [0, -2], [1, 1]] as [$cual, $dias]) {
+                $db->prepare("INSERT INTO reuniones_tareas (id_punto, id_origen, texto, fecha_limite, estado) VALUES (?, ?, 'SecretoAviso71', ?, 'pendiente')")
+                    ->execute([$puntos[$cual], $rCerca, (new DateTimeImmutable("{$dias} days"))->format('Y-m-d')]);
+                $ids[] = $tarea = (int) $db->lastInsertId();
+                foreach ($personas as $persona) {
+                    $db->exec("INSERT INTO reuniones_tareas_para (id_tarea, id_usuario, nombre) VALUES ({$tarea}, {$persona}, 'x')");
+                }
+            }
+            $numeros = fn($cliente, $tipo) => array_values(array_intersect($ids, array_map(fn($id) => (int) explode(':', $id)[1], $idsDe($cliente, $tipo))));
+            $todo = json_encode([$deReuniones($scouter), $deReuniones($comite)]);
+            return count($personas) === 2 && $numeros($scouter, 'tarea_nueva') === [$ids[0]] && $numeros($comite, 'tarea_nueva') === [$ids[0]]
+                && $numeros($scouter, 'tarea_vence') === array_slice($ids, 1) && $numeros($comite, 'tarea_vence') === [$ids[1], $ids[2]]
+                && !str_contains($todo, 'SecretoAviso71') && !str_contains($todo, 'avisos.') ?: $todo;
+        });
+        prueba('AVR-03', 'Acta disponible al archivarla, a monitores y comité; con las reuniones apagadas no hay avisos ni se pueden elegir', function () use ($reu, $db, $idsDe, $deReuniones, $scouter, $comite, $admin, $rCerca, $rutaConfig) {
+            $antes = count($idsDe($comite, 'acta_disponible'));
+            $reu($scouter, 'iniciar_reunion', ['id' => $rCerca]);
+            $reu($scouter, 'terminar_reunion', ['id' => $rCerca, 'mover' => false]);
+            $sinArchivar = count($idsDe($comite, 'acta_disponible'));
+            $archivada = $reu($admin, 'archivar_acta', ['id' => $rCerca])['codigo'];
+            $acta = (int) $db->query("SELECT MAX(id) FROM reuniones_actas WHERE id_reunion = {$rCerca}")->fetchColumn();
+            $llega = array_map(fn($cliente) => in_array("acta_disponible:{$acta}", $idsDe($cliente, 'acta_disponible'), true), [$scouter, $comite]);
+            $tipos = fn() => count(preg_grep('/^(reunion|tarea|acta)_/', array_keys($scouter->get('/api/cuenta.php?accion=avisos')['json']['preferencias'] ?? [])));
+            $con = $tipos();
+            $admin->json($rutaConfig, ['reuniones_activas' => false]);
+            $apagado = [$tipos(), $deReuniones($scouter)];
+            $admin->json($rutaConfig, ['reuniones_activas' => true]);
+            return $sinArchivar === $antes && $archivada === 200 && $llega === [true, true] && $con === 5 && $apagado === [0, []]
+                ?: json_encode([$antes, $sinArchivar, $archivada, $llega, $con, $apagado]);
+        });
+        $db->exec("DELETE FROM reuniones WHERE id IN ({$rCerca}, {$rLejos})");
+
         prueba('REP-11', 'Al borrar a una persona, su punto se queda con su nombre', function () use ($base, $db, $reu, $ver, $scouter, $marca) {
             $id = crearUsuario($db, 'autorborrado', 'scouter', '699000063');
             $autor = new ClienteHttp($base);

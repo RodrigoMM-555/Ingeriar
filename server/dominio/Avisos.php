@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/Evento.php';
 require_once __DIR__ . '/../data/secciones.php';
+require_once __DIR__ . '/../reuniones/ServicioReuniones.php';
 require_once __DIR__ . '/../idioma/idioma.php';
 
 // Avisos de cada usuario (E-19): lo que tiene pendiente o lo que le conviene saber, calculado
@@ -22,6 +23,13 @@ require_once __DIR__ . '/../idioma/idioma.php';
 // - evento_sin_respuestas  responsable del evento: el plazo cierra pronto y faltan respuestas.
 // - facturas_revisar    tesorería: hay facturas pendientes de revisar.
 // - factura_pagada      quien sube facturas: una suya se ha pagado hace poco.
+// - reunion_nueva       reuniones: hay una convocada y no ha dicho si irá.
+// - reunion_proxima     reuniones: empieza en menos de un día.
+// - tarea_nueva         reuniones: tiene una tarea pendiente.
+// - tarea_vence         reuniones: una tarea suya vence pronto, o ya ha vencido.
+// - acta_disponible     reuniones: se ha archivado un acta hace poco.
+// Los de reuniones (E-71) no salen con el apartado apagado. No dicen de qué trata la tarea ni el
+// punto: se ven en la pantalla bloqueada, y pueden ser pedagógicos o nombrar a un educando.
 //
 // Cada usuario elige en «Mis preferencias» cuáles quiere (tabla usuarios_avisos; sin fila,
 // activado).
@@ -35,6 +43,11 @@ class Avisos
         'evento_sin_respuestas' => 'asistencia.ver_todas',
         'facturas_revisar' => 'facturas.cambiar_estado',
         'factura_pagada' => 'facturas.subir_propias',
+        'reunion_nueva' => 'reuniones.participar',
+        'reunion_proxima' => 'reuniones.participar',
+        'tarea_nueva' => 'reuniones.participar',
+        'tarea_vence' => 'reuniones.participar',
+        'acta_disponible' => 'reuniones.participar',
     ];
 
     // Solo los eventos que empiezan en estos días: con un plazo siempre abierto, avisar de
@@ -47,6 +60,10 @@ class Avisos
     private const HORAS_CIERRE_RESPONSABLE = 48;
     // Días que se sigue avisando de una factura pagada.
     private const DIAS_FACTURA_PAGADA = 14;
+    // E-71: horas antes de una reunión, y de que venza una tarea, y días que se avisa de un acta.
+    private const HORAS_REUNION = 24;
+    private const HORAS_TAREA = 48;
+    private const DIAS_ACTA = 14;
 
     private DateTimeImmutable $ahora;
 
@@ -62,8 +79,9 @@ class Avisos
     // Tipos que puede recibir este usuario según sus permisos.
     public function tiposPosibles(): array
     {
-        return array_keys(array_filter(self::PERMISOS,
-            fn(string $permiso) => in_array($permiso, $this->permisos, true)));
+        $conReuniones = ServicioReuniones::activas();
+        return array_keys(array_filter(self::PERMISOS, fn(string $permiso) => in_array($permiso, $this->permisos, true)
+            && ($conReuniones || $permiso !== 'reuniones.participar')));
     }
 
     // [tipo => activado] de los tipos posibles.
@@ -102,7 +120,8 @@ class Avisos
 
     // Avisos de los tipos activados, del más urgente (fecha más próxima) al menos.
     // Cada uno: id, tipo, titulo, texto, fecha (Y-m-d H:i:s o null), evento (id o null) y
-    // destino (la vista que lo resuelve: agenda, educandos o facturas).
+    // destino (la vista que lo resuelve: agenda, educandos, facturas, reunion, actas o tareas).
+    // Los de reuniones llevan también reunion (id).
     public function calcular(): array
     {
         $activos = array_keys(array_filter($this->preferencias()));
@@ -121,6 +140,9 @@ class Avisos
         }
         if (in_array('factura_pagada', $activos, true)) {
             $avisos = array_merge($avisos, $this->avisosFacturasPagadas());
+        }
+        if (array_intersect($activos, ['reunion_nueva', 'reunion_proxima', 'tarea_nueva', 'tarea_vence', 'acta_disponible'])) {
+            $avisos = array_merge($avisos, $this->avisosReuniones($activos));
         }
         usort($avisos, fn(array $a, array $b) => [$a['fecha'] === null, $a['fecha']] <=> [$b['fecha'] === null, $b['fecha']]);
         return $avisos;
@@ -336,6 +358,55 @@ class Avisos
                 'concepto' => $concepto,
                 'importe' => importeTexto((float) $fila['precio']),
             ], null, null, 'facturas');
+        }
+        return $avisos;
+    }
+
+    // ---------- Reuniones (E-71) ----------
+
+    private function avisosReuniones(array $activos): array
+    {
+        $repositorio = new RepositorioReuniones($this->db);
+        $avisos = [];
+        $poner = function (string $tipo, string $id, array $variables, ?string $fecha, string $destino, ?int $reunion,
+            string $claveTexto = 'texto') use (&$avisos, $activos): void {
+            if (in_array($tipo, $activos, true)) {
+                $avisos[] = $this->aviso($tipo, $tipo . ':' . $id, $variables, $fecha === null ? null : new DateTimeImmutable($fecha),
+                    null, $destino, $claveTexto) + ['reunion' => $reunion];
+            }
+        };
+        $dentroDe = fn(int $horas) => $this->ahora->modify("+{$horas} hours")->format('Y-m-d H:i:s');
+        $dia = fn(string $fecha) => (new DateTimeImmutable($fecha))->format('d/m');
+        // Si se cambia la fecha, el id cambia y se vuelve a avisar.
+        foreach ($repositorio->porCelebrar($this->usuarioId, $this->ahora->format('Y-m-d H:i:s')) as $reunion) {
+            $id = $reunion['id'] . ':' . (new DateTimeImmutable($reunion['fecha']))->format('YmdHi');
+            $variables = ['fecha' => $this->fechaTexto(new DateTimeImmutable($reunion['fecha'])), 'lugar' => (string) $reunion['lugar']];
+            $clave = $reunion['lugar'] === null ? 'texto' : 'texto_lugar';
+            if ($reunion['fecha'] <= $dentroDe(self::HORAS_REUNION)) {
+                // Quien ha dicho que no va no necesita que se lo recuerden.
+                if ($reunion['ira'] !== 0) {
+                    $poner('reunion_proxima', $id, $variables, $reunion['fecha'], 'reunion', (int) $reunion['id'], $clave);
+                }
+            } elseif ($reunion['ira'] === null) {
+                $poner('reunion_nueva', $id, $variables, $reunion['fecha'], 'reunion', (int) $reunion['id'], $clave);
+            }
+        }
+        $verPedagogicos = in_array('reuniones.ver_pedagogicos', $this->permisos, true);
+        $hoy = $this->ahora->format('Y-m-d');
+        $fechas = array_column($repositorio->reunionesActivas(), 'fecha', 'id');
+        foreach ($repositorio->tareasPendientesDe($this->usuarioId, $verPedagogicos) as $tarea) {
+            // Sin fecha, es para la próxima reunión.
+            $vence = $tarea['fecha_limite'] ?? (isset($fechas[$tarea['destino']]) ? substr($fechas[$tarea['destino']], 0, 10) : null);
+            if ($vence !== null && $vence <= substr($dentroDe(self::HORAS_TAREA), 0, 10)) {
+                $poner('tarea_vence', $tarea['id'] . ':' . $vence, ['fecha' => $dia($vence)], $vence, 'tareas', null,
+                    $vence < $hoy ? 'texto_vencida' : 'texto');
+            } else {
+                $poner('tarea_nueva', (string) $tarea['id'], ['fecha' => $vence === null ? '' : $dia($vence)], $vence, 'tareas', null,
+                    $vence === null ? 'texto_proxima' : 'texto');
+            }
+        }
+        foreach ($repositorio->actasDesde($this->ahora->modify('-' . self::DIAS_ACTA . ' days')->format('Y-m-d H:i:s')) as $acta) {
+            $poner('acta_disponible', (string) $acta['id'], ['fecha' => $dia($acta['fecha'])], null, 'actas', (int) $acta['id_reunion']);
         }
         return $avisos;
     }

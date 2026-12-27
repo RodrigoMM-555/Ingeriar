@@ -9,6 +9,9 @@ class IngeriarPwa {
         this.copiaMasAntigua = null;
         this.aviso = null;
         this.pendientes = 0;
+        // E-71: textos del acta sin enviar, y cómo verlos.
+        this.contarTextosActa = () => 0;
+        this.verTextosActa = null;
         window.addEventListener("beforeinstallprompt", (evento) => {
             // Chrome y Edge ofrecen instalar: se guarda el evento y se muestra la opción del menú.
             evento.preventDefault();
@@ -148,6 +151,24 @@ class IngeriarPwa {
         enviar();
     }
 
+    // E-71: lo escrito en un acta que sigue en el dispositivo. Se envía ahora, al volver la red y al
+    // volver a la aplicación.
+    vigilarActas(datos, alVer) {
+        this.verTextosActa = alVer;
+        datos.borradores.alCambiar = () => {
+            this.pintarAviso();
+        };
+        this.contarTextosActa = () => datos.borradoresSueltos();
+        const enviar = () => datos.enviarBorradores();
+        window.addEventListener("online", enviar);
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && datos.borradores.lista.size) {
+                enviar();
+            }
+        });
+        enviar();
+    }
+
     // ---------- Funciones del dispositivo (solo si el navegador las tiene) ----------
 
     // Vibración corta para confirmar una acción en el móvil (no existe en iPhone ni en escritorio).
@@ -190,7 +211,8 @@ class IngeriarPwa {
     // red ha vuelto), un botón para cargar los datos actuales.
     pintarAviso() {
         const sinConexion = !navigator.onLine;
-        if (!sinConexion && !this.copiaMasAntigua && !this.pendientes) {
+        const textosActa = this.contarTextosActa();
+        if (!sinConexion && !this.copiaMasAntigua && !this.pendientes && !textosActa) {
             if (this.aviso) {
                 this.aviso.hidden = true;
             }
@@ -225,7 +247,17 @@ class IngeriarPwa {
             pendientes.textContent = idioma.texto("pwa.respuestas_pendientes", {n: this.pendientes});
             hijos.push(pendientes);
         }
-        if (!sinConexion) {
+        if (textosActa) {
+            const textos = document.createElement("span");
+            textos.textContent = idioma.texto("pwa.textos_pendientes", {n: textosActa});
+            const ver = document.createElement("button");
+            ver.type = "button";
+            ver.className = "boton";
+            ver.textContent = idioma.texto("pwa.ver_textos");
+            ver.onclick = () => this.verTextosActa();
+            hijos.push(textos, ver);
+        }
+        if (!sinConexion && (texto.textContent || this.pendientes)) {
             const actualizar = document.createElement("button");
             actualizar.type = "button";
             actualizar.className = "boton";

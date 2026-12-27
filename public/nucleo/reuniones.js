@@ -739,6 +739,36 @@ class IngeriarReuniones {
         return bloque;
     }
 
+    // E-71: lo escrito sin conexión que sigue en el dispositivo.
+    ventanaBorradores() {
+        const {borradores} = this.datos;
+        const ventana = this.abrirVentana(idioma.texto("reuniones.borradores"), "div");
+        ventana.appendChild(this.crear("p", "ayuda-reuniones", idioma.texto("reuniones.borradores_ayuda")));
+        borradores.lista.forEach((borrador) => {
+            const ficha = this.crear("article", "borrador-acta");
+            const botones = this.crear("div", "botones-reunion");
+            botones.append(
+                this.boton(idioma.texto("reuniones.abrir_reunion"), "boton-crear", () => {
+                    this.cerrarVentana();
+                    this.alAbrirReunion(borrador.reunion);
+                }),
+                this.boton(idioma.texto("reuniones.descartar"), "boton-borrar", () => {
+                    if (confirm(idioma.texto("reuniones.confirmar_descartar"))) {
+                        this.datos.descartarBorrador(borrador.clave);
+                        ficha.remove();
+                        if (!borradores.lista.size) {
+                            this.cerrarVentana();
+                        }
+                    }
+                })
+            );
+            ficha.append(this.crear("strong", "", borrador.titulo), this.crear("p", "pie-punto",
+                this.fechaCorta(borrador) + " · " + idioma.texto("reuniones.borrador_" + borrador.campo)),
+                this.crear("p", "explicacion-punto", borrador.texto), botones);
+            ventana.appendChild(ficha);
+        });
+    }
+
     // Un cuadro de una línea que crece con lo que se escribe. Lo hace el navegador (field-sizing, en
     // estilo.css); en los que no saben, se calculan las líneas. Devuelve cómo ponerlo al día.
     crecer(cuadro) {

@@ -115,6 +115,8 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
   - Tras un corte, el navegador pide solo los cambios que se ha perdido y vuelve a poner los suyos encima.
 - **Sin directo**, la pantalla pregunta cada 3 segundos si algo ha cambiado (cada 15 si la reunión no ha empezado). Título, explicación,
   acta y conclusión llevan revisión: si dos personas cambian lo mismo, se enseñan los dos textos y no se pierde ninguno.
+- **Sin conexión (E-71):** se puede leer la próxima reunión, y lo escrito en el acta se queda en el dispositivo hasta que se envía. Ver `PWA.md`,
+  apartados 2.2.1 y 2.3 (avisos).
 - **Interruptor** «Reuniones» en Configuración, apagado de fábrica: sin él no hay menú y el servidor rechaza las rutas. Permite
   fusionar por partes sin que el grupo vea algo a medias, y dejarlo fuera si no da tiempo.
 

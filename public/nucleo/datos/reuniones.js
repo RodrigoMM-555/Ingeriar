@@ -3,7 +3,8 @@
 // envía nada de los puntos pedagógicos a quien no puede verlos.
 class IngeriarDatosReuniones {
     // activas(): si el usuario tiene el apartado de reuniones (codigo.js).
-    constructor({utilidades, activas}) {
+    // usuario(): el identificador de quien usa la aplicación.
+    constructor({utilidades, activas, usuario}) {
         this.utilidades = utilidades;
         this.activas = activas;
         // Reunión que se está viendo (null = la próxima).
@@ -23,7 +24,13 @@ class IngeriarDatosReuniones {
             alRecibir: (mensaje) => this.recibir(mensaje),
             alCambiarEstado: (conectado) => this.alCambiarDirecto(conectado)
         });
+        // E-71: lo del acta que falta por enviar, en el dispositivo.
+        this.usuario = usuario;
+        this.borradores = new IngeriarBorradoresActa();
         this.vaciar();
+        // El móvil puede cerrar la aplicación sin avisar al dejarla en segundo plano.
+        ["pagehide", "visibilitychange"].forEach((tipo) => (tipo === "pagehide" ? window : document).addEventListener(tipo, () =>
+            document.visibilityState === "hidden" && this.textos.forEach((texto) => texto.esperaBorrador && texto.apuntarYa())));
         // Cerrar o recargar la página con algo sin guardar pide confirmación.
         window.addEventListener("beforeunload", (evento) => {
             if (this.textosPendientes().length) {
@@ -69,8 +76,8 @@ class IngeriarDatosReuniones {
 
     // E-63: la reunión que se está viendo con sus puntos, los que están en espera y los apartados.
     cargarReunion() {
-        return this.utilidades.obtenerJson("api/reuniones.php?accion=reunion" +
-            (this.idReunion ? "&id=" + encodeURIComponent(this.idReunion) : ""))
+        return this.borradores.cargar(this.usuario()).then(() => this.utilidades.obtenerJson("api/reuniones.php?accion=reunion" +
+            (this.idReunion ? "&id=" + encodeURIComponent(this.idReunion) : "")))
             .then((datos) => {
                 const antes = this.reunion;
                 const eraEncargado = this.yo.encargado && antes?.id === datos.reunion?.id;
@@ -86,6 +93,9 @@ class IngeriarDatosReuniones {
                 }
                 this.puntos.forEach((punto) => ["acta", "conclusion"].forEach((campo) =>
                     this.textos.get(this.claveTexto(punto, campo))?.sincronizar(punto[campo] || "", punto[campo + "_revision"])));
+                // Lo que quedó sin enviar otra vez sigue desde aquí.
+                this.puntos.forEach((punto) => ["acta", "conclusion"].forEach((campo) =>
+                    this.borradores.lista.has(this.claveTexto(punto, campo)) && this.textoDe(punto, campo)));
             })
             .catch((error) => {
                 // Si la han anulado, la próxima vez se vuelve a la reunión que toque.
@@ -275,14 +285,23 @@ class IngeriarDatosReuniones {
     textoDe(punto, campo) {
         const clave = this.claveTexto(punto, campo);
         if (!this.textos.has(clave)) {
+            const fecha = this.reunion.fecha;
+            const borrador = this.borradores.lista.get(clave);
             this.textos.set(clave, new IngeriarTextoCompartido({
                 texto: punto[campo] || "",
                 revision: punto[campo + "_revision"],
                 enviar: (texto, revision) => this.enviar("guardar_texto_punto",
                     {id: punto.id, reunion: punto.reunion, campo, texto, revision}),
                 transmitir: (mensaje) => this.directo.enviar({...mensaje, punto: punto.id, campo}),
-                alCortar: () => this.directo.reiniciar()
+                alCortar: () => this.directo.reiniciar(),
+                apuntar: (nuevo) => (nuevo
+                    ? this.borradores.guardar(clave, {...nuevo, reunion: punto.reunion, fecha, punto: punto.id, titulo: punto.titulo, campo})
+                    : this.borradores.quitar(clave))
             }));
+            if (borrador) {
+                this.textos.get(clave).recuperar(borrador);
+                this.borradores.alCambiar();
+            }
         }
         return this.textos.get(clave);
     }
@@ -311,6 +330,52 @@ class IngeriarDatosReuniones {
 
     textosPendientes() {
         return [...this.textos.values()].filter((texto) => texto.pendiente());
+    }
+
+    // E-71: envía lo que quedó de otra vez, sin tener que abrir la reunión. Lo que ya está abierto se
+    // envía solo. Si alguien ha escrito a la vez o ya no se puede, se queda: se decide al abrirla.
+    enviarBorradores() {
+        this.enviandoBorradores ??= this.borradores.cargar(this.usuario()).then(async () => {
+            for (const {clave, punto, reunion, campo, texto, revision, enviado} of [...this.borradores.lista.values()]) {
+                if (!this.textos.has(clave)) {
+                    const guardar = (sobre) => this.enviar("guardar_texto_punto", {id: punto, reunion, campo, texto, revision: sobre});
+                    // Si lo que hay es lo que se mandó antes sin que llegara la respuesta, se sigue desde ahí.
+                    await guardar(revision).catch((error) => {
+                        if (error.actual && enviado && error.actual.texto === enviado.trim()) {
+                            return guardar(error.actual.revision);
+                        }
+                        throw error;
+                    }).then(() => !this.textos.has(clave) && this.borradores.quitar(clave)).catch(() => {});
+                }
+            }
+        }).finally(() => {
+            this.enviandoBorradores = null;
+        });
+        return this.enviandoBorradores;
+    }
+
+    // Los que hay que avisar de que siguen aquí. Con conexión, los de la reunión que se está viendo no:
+    // su cuadro ya dice cómo van.
+    borradoresSueltos() {
+        return [...this.borradores.lista.keys()].filter((clave) => !navigator.onLine || !this.textos.has(clave)).length;
+    }
+
+    descartarBorrador(clave) {
+        const texto = this.textos.get(clave);
+        clearTimeout(texto?.temporizador);
+        clearTimeout(texto?.esperaBorrador);
+        this.textos.delete(clave);
+        return this.borradores.quitar(clave);
+    }
+
+    // Al salir de la sesión, ya avisado: nada de lo escrito se queda en el dispositivo.
+    olvidarTextos() {
+        this.textos.forEach((texto) => {
+            texto.apuntar = () => {};
+            clearTimeout(texto.temporizador);
+        });
+        this.textos.clear();
+        return this.borradores.vaciar();
     }
 
     guardarTextos() {

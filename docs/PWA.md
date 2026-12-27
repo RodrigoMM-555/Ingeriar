@@ -70,6 +70,16 @@ Por qué una PWA:
 - Solo se guarda una por usuario, evento y educando (la última), y solo con números (usuario, evento, educando), la
   respuesta y la hora.
 
+### 2.2.1 Reuniones sin conexión (E-71)
+
+- Se guarda una sola reunión para consultarla: la que está en curso o la próxima. También las fechas del calendario y las tareas propias.
+- Lo que se escribe en un acta y no ha llegado al servidor se guarda en IndexedDB (`borradoresActa.js`), con el texto del que
+  partía y su revisión. Se quita en cuanto el servidor lo tiene.
+- Se envía al abrir la aplicación, al volver la red y al volver a la aplicación, sin tener que abrir la reunión.
+- Si otra persona ha escrito a la vez: en directo se unen los dos textos; sin directo, se queda en el dispositivo y se elige al abrir la reunión.
+- Si se perdió la respuesta de un envío que sí llegó, se reconoce y no se repite.
+- Los borradores se conservan si caduca la sesión y se borran al salir de ella, después de avisar.
+
 ### 2.3 Avisos
 
 | Tipo | Para quién (permiso) | Cuándo |
@@ -81,6 +91,14 @@ Por qué una PWA:
 | `evento_sin_respuestas` | Responsable del evento (`asistencia.ver_todas`) | El plazo cierra en menos de 48 horas y faltan respuestas. |
 | `facturas_revisar` | Tesorería (`facturas.cambiar_estado`) | Hay facturas pendientes. |
 | `factura_pagada` | Quien sube facturas (`facturas.subir_propias`) | Una suya se ha pagado en los últimos 14 días. |
+| `reunion_nueva` | Reuniones (`reuniones.participar`) | Hay una convocada y no ha dicho si irá. Si cambia la fecha, se vuelve a avisar. |
+| `reunion_proxima` | Reuniones | Empieza en menos de 24 horas, si no ha dicho que no va. |
+| `tarea_nueva` | Reuniones | Tiene una tarea pendiente, suya o de su cargo. |
+| `tarea_vence` | Reuniones | Una tarea suya vence en menos de 48 horas o ya ha vencido. |
+| `acta_disponible` | Reuniones | Se ha archivado un acta en los últimos 14 días. |
+
+- Los de reuniones (E-71) solo salen con «Reuniones» activado. No dicen de qué trata la tarea ni el punto, y los de un punto
+  pedagógico no se calculan para quien no puede verlo.
 
 - Se calculan en el momento a partir de los datos: no hay tabla de avisos. Solo se guardan las preferencias
   (`usuarios_avisos`: los tipos que el usuario ha desactivado en «Mis preferencias»).

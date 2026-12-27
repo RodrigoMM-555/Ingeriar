@@ -42,6 +42,15 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "guardado_aqui": "Sense connexió. Guardat en este dispositiu: s'enviarà quan torne",
+        "borradores": "Text de l'acta sense enviar",
+        "borradores_ayuda": "Es va escriure sense connexió i continua guardat en este dispositiu. Si no s'ha enviat a soles, obri la reunió per a veure per què.",
+        "descartar": "Descartar",
+        "confirmar_descartar": "Esborrar este text d'este dispositiu? No es pot recuperar.",
+        "borrador_acta": "Acta",
+        "borrador_conclusion": "Conclusió",
+        "borradores_salir": "Hi ha text de l'acta sense enviar en este dispositiu. Si ixes, s'esborra. Vols eixir igualment?",
+        "abrir_reunion": "Obrir la reunió",
         "sin_empezar": "Encara no ha començat",
         "solo_pdf": "Esta versió de l'acta només està en PDF: descarrega-la per a veure-la.",
         "version_monitores": "Completa",
@@ -1536,7 +1545,7 @@
             },
             "cookies": {
                 "titulo": "Galetes i dades guardades en el dispositiu",
-                "texto": "L'aplicació usa una sola galeta pròpia, necessària per a mantindre la sessió iniciada o la visita a l'àlbum de fotos. No hi ha galetes de publicitat, d'anàlisi ni de tercers.\nPer a poder obrir-la sense connexió, el navegador guarda en el mateix dispositiu:\n- Les pàgines, estils i scripts de l'aplicació, que no porten dades personals.\n- Una còpia d'algunes dades que ja pots veure (el teu usuari, l'agenda, els educands i les assistències que et corresponen, l'inventari i el tauler d'inici), amb l'hora en què es va guardar. No es guarden fotos ni documents.\n- Les respostes d'assistència fetes sense connexió, fins que s'envien.\n- L'últim idioma que has usat, per a mostrar-hi la pantalla d'accés.\nLa còpia de les dades s'esborra en eixir de la sessió i quan la sessió caduca.\nSi actives les notificacions, el servidor guarda la subscripció d'eixe dispositiu (l'adreça del seu servei d'avisos i les claus per a xifrar-los) i quins avisos t'ha enviat ja. La subscripció s'esborra en desactivar-les, en eixir de la sessió en eixe dispositiu i en esborrar el teu compte. Les respostes pendents només s'envien amb la sessió de qui les va fer."
+                "texto": "L'aplicació usa una sola galeta pròpia, necessària per a mantindre la sessió iniciada o la visita a l'àlbum de fotos. No hi ha galetes de publicitat, d'anàlisi ni de tercers.\nPer a poder obrir-la sense connexió, el navegador guarda en el mateix dispositiu:\n- Les pàgines, estils i scripts de l'aplicació, que no porten dades personals.\n- Una còpia d'algunes dades que ja pots veure (el teu usuari, l'agenda, els educands i les assistències que et corresponen, l'inventari, el tauler d'inici i, si participes en les reunions del grup, la pròxima reunió, les seues dates i les teues tasques), amb l'hora en què es va guardar. No es guarden fotos ni documents.\n- Les respostes d'assistència fetes sense connexió, fins que s'envien.\n- El que s'escriu en l'acta d'una reunió sense connexió, fins que s'envia o es descarta. S'esborra també en eixir de la sessió.\n- L'últim idioma que has usat, per a mostrar-hi la pantalla d'accés.\nLa còpia de les dades s'esborra en eixir de la sessió i quan la sessió caduca.\nSi actives les notificacions, el servidor guarda la subscripció d'eixe dispositiu (l'adreça del seu servei d'avisos i les claus per a xifrar-los) i quins avisos t'ha enviat ja. La subscripció s'esborra en desactivar-les, en eixir de la sessió en eixe dispositiu i en esborrar el teu compte. Les respostes pendents només s'envien amb la sessió de qui les va fer."
             }
         }
     },
@@ -1668,6 +1677,11 @@
         "ayuda_desmarcar": "Toca una altra vegada el dia per a veure tot el mes."
     },
     "pwa": {
+        "textos_pendientes": {
+            "uno": "Hi ha 1 text de l'acta sense enviar, guardat en este dispositiu.",
+            "otros": "Hi ha {n} textos de l'acta sense enviar, guardats en este dispositiu."
+        },
+        "ver_textos": "Veure",
         "descripcion": "Gestió interna del grup escolta: agenda, assistència, documents, factures i inventari.",
         "instalar": "Instal·lar l'aplicació",
         "instalar_ios": "Per a instal·lar-la en l'iPhone o l'iPad: obri esta pàgina en Safari, polsa el botó Compartir i tria «Afegir a la pantalla d'inici».",
@@ -1691,6 +1705,30 @@
         "ver_mapa": "Veure {lugar} en el mapa"
     },
     "avisos": {
+        "reunion_nueva": {
+            "titulo": "Reunió nova",
+            "texto": "És el {fecha}. Digues si aniràs.",
+            "texto_lugar": "És el {fecha}, en {lugar}. Digues si aniràs."
+        },
+        "reunion_proxima": {
+            "titulo": "S'acosta la reunió",
+            "texto": "És el {fecha}.",
+            "texto_lugar": "És el {fecha}, en {lugar}."
+        },
+        "tarea_nueva": {
+            "titulo": "Tens una tasca d'una reunió",
+            "texto": "Ha d'estar feta el {fecha}.",
+            "texto_proxima": "És per a la pròxima reunió."
+        },
+        "tarea_vence": {
+            "titulo": "Una tasca teua venç prompte",
+            "texto": "Ha d'estar feta el {fecha}.",
+            "texto_vencida": "Havia d'estar feta el {fecha}."
+        },
+        "acta_disponible": {
+            "titulo": "Acta disponible",
+            "texto": "Ja es pot llegir l'acta de la reunió del {fecha}."
+        },
         "menu": "Avisos",
         "menu_con_avisos": {
             "uno": "Menú (1 avís)",
@@ -1748,6 +1786,11 @@
             "texto": "La teua factura «{concepto}» de {importe} s'ha pagat."
         },
         "tipos": {
+            "reunion_nueva": "Es convoca una reunió i no he dit si aniré",
+            "reunion_proxima": "Falta menys d'un dia per a una reunió",
+            "tarea_nueva": "Em donen una tasca en una reunió",
+            "tarea_vence": "Una tasca meua està a punt de véncer",
+            "acta_disponible": "S'arxiva l'acta d'una reunió",
             "plazo_abierto": "S'obri el termini per a respondre a un esdeveniment",
             "plazo_cierra": "El termini per a respondre tanca demà",
             "falta_circular": "Falta la circular d'un esdeveniment pròxim",

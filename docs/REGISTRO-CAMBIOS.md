@@ -15,6 +15,24 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-71 · Reuniones: avisos y uso sin conexión
+- Rama / commit: `feat/E-71-avisos-sin-conexion`, sin fusionar.
+- Qué se ha hecho: cinco avisos nuevos (reunión nueva, reunión próxima, tarea nueva, tarea que vence y acta disponible), en la aplicación y
+  como notificación. Sin conexión se puede leer la próxima reunión, y lo escrito en el acta se guarda en el dispositivo hasta que se envía.
+- Archivos creados o modificados: `dominio/Avisos.php`, `reuniones/RepositorioReuniones.php`, `nucleo/datos/borradoresActa.js` (nuevo),
+  `nucleo/datos/textoCompartido.js`, `nucleo/datos/reuniones.js`, `nucleo/reuniones.js`, `nucleo/pwa.js`, `sw.js`, `codigo.js`, `index.html`,
+  `estilo.css`, idiomas y pruebas. Sin cambios en la base de datos.
+- Decisiones técnicas y motivo:
+  - Los avisos no dicen de qué trata la tarea ni el punto: se ven con la pantalla bloqueada.
+  - Cada borrador lleva el texto del que partía. Así se une con lo que hayan escrito los demás, y no se repite lo que ya había llegado.
+  - Van en otra base de IndexedDB que las respuestas de asistencia, para no tener que cambiar la versión de aquella.
+  - En el dispositivo se guarda solo la reunión que toca, no todas las que se miren.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-02, RNF-03.
+- Cómo probarlo (pasos): AVR-01 a AVR-03; MAN-211 a MAN-213.
+- Impacto en la memoria (apartados que habría que revisar): uso sin conexión, avisos y privacidad (datos en el dispositivo).
+- Pendiente o problemas: sin conexión no se pueden tachar ni mover puntos, ni crear tareas. La política de privacidad ha cambiado: hay
+  que publicarla de nuevo. Falta probarlo en móviles de verdad.
+
 ## 2026-12-27 · E-77 · Puntos y actas: verlos en la aplicación y descargarlos en PDF
 - Rama / commit: `feat/E-77-hoja-puntos-actas`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: los puntos y las actas se leen en una hoja con el aspecto del PDF, que se descarga desde ella. Puntos enseña también las

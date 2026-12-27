@@ -13,7 +13,7 @@
 // volver a la pantalla de acceso (login.js), que es por donde se pasa al salir de la sesión o
 // cuando caduca.
 
-const VERSION = "20261222z";
+const VERSION = "20261227t";
 const CACHE_ARMAZON = "ingeriar-armazon-" + VERSION;
 const CACHE_DATOS = "ingeriar-datos";
 const PAGINAS = ["index.html", "login.html", "contrasena.html", "privacidad.html"];
@@ -23,7 +23,9 @@ const PAGINAS = ["index.html", "login.html", "contrasena.html", "privacidad.html
 const DATOS_GUARDADOS = {
     "superapi.php": ["usuario_actual", "configuracion", "modulos", "entidades", "catalogos",
         "dashboard", "tabla", "asistencia_tutor", "asistencia_evento", "avisos"],
-    "inventario.php": ["datos"]
+    "inventario.php": ["datos"],
+    // E-71: de las reuniones, solo la próxima (o la que está en curso); ver guardarReunion.
+    "reuniones.php": ["reunion", "calendario", "mis_tareas"]
 };
 const TABLAS_GUARDADAS = ["eventos", "educandos"];
 
@@ -98,7 +100,8 @@ self.addEventListener("fetch", (evento) => {
     }
     if (url.pathname.includes("/api/")) {
         if (seGuarda(url)) {
-            evento.respondWith(redPrimeroDatos(peticion));
+            evento.respondWith(url.pathname.endsWith("/reuniones.php") && url.searchParams.get("accion") === "reunion"
+                ? redPrimeroReunion(peticion, url) : redPrimeroDatos(peticion));
         }
         return;
     }
@@ -153,16 +156,40 @@ function redPrimeroDatos(peticion) {
     return fetch(peticion).then((respuesta) => {
         if (respuesta.ok) {
             const copia = respuesta.clone();
-            copia.blob().then((cuerpo) => caches.open(CACHE_DATOS).then((cache) => cache.put(peticion,
-                new Response(cuerpo, {headers: {
-                    "Content-Type": respuesta.headers.get("Content-Type") || "application/json",
-                    "X-Ingeriar-Copia": new Date().toISOString()
-                }}))));
+            copia.blob().then((cuerpo) => guardarDatos(peticion, cuerpo));
         }
         return respuesta;
-    }).catch(() => caches.open(CACHE_DATOS).then((cache) => cache.match(peticion)).then((guardada) => guardada
-        || new Response(JSON.stringify({sin_conexion: true}), {
-            status: 503,
-            headers: {"Content-Type": "application/json"}
-        })));
+    }).catch(() => caches.open(CACHE_DATOS).then((cache) => cache.match(peticion)).then((guardada) => guardada || sinDatos()));
+}
+
+function guardarDatos(clave, cuerpo) {
+    return caches.open(CACHE_DATOS).then((cache) => cache.put(clave, new Response(cuerpo, {headers: {
+        "Content-Type": "application/json",
+        "X-Ingeriar-Copia": new Date().toISOString()
+    }})));
+}
+
+function sinDatos() {
+    return new Response(JSON.stringify({sin_conexion: true}), {
+        status: 503,
+        headers: {"Content-Type": "application/json"}
+    });
+}
+
+// E-71: solo se guarda una reunión, la que toca: la que está en curso o la próxima. Se pide con «id»
+// o sin él, así que siempre se guarda sin él; las demás que se miren no se quedan en el dispositivo.
+function redPrimeroReunion(peticion, url) {
+    const clave = url.href.replace(/&id=[^&]*/, "");
+    const id = url.searchParams.get("id");
+    return fetch(peticion).then((respuesta) => {
+        if (respuesta.ok) {
+            const copia = respuesta.clone();
+            copia.text().then((texto) => {
+                const {reunion, proxima} = JSON.parse(texto);
+                return !id || reunion?.id === proxima ? guardarDatos(clave, texto) : null;
+            }).catch(() => {});
+        }
+        return respuesta;
+    }).catch(() => caches.open(CACHE_DATOS).then((cache) => cache.match(clave)).then((guardada) => !guardada ? sinDatos()
+        : guardada.clone().json().then(({reunion}) => !id || String(reunion?.id) === id ? guardada : sinDatos())));
 }
