@@ -8735,6 +8735,12 @@ body.modo-movil .vista.deslizando{
     --tinta:var(--color-texto-peligro);
 }
 
+@media (hover:hover){
+    .icono-editar:hover{
+        --tinta:var(--color-texto-info);
+    }
+}
+
 .boton-icono:disabled{
     opacity:.45;
 }

@@ -206,8 +206,8 @@ class IngeriarReuniones {
         const encargado = Boolean(yo.encargado && reunion && puntos.length);
         const usos = [
             encargado && ["correcto", "tachar"],
-            encargado && ["mover", "mover"],
             yo.puede_tareas && puntos.length && ["tarea", "nueva_tarea"],
+            encargado && ["mover", "mover"],
             todos.some((punto) => punto.puede_editar) && ["editar", "editar_punto"],
             todos.some((punto) => punto.puede_borrar) && ["borrar", "borrar_punto"]
         ].filter(Boolean);
@@ -531,26 +531,25 @@ class IngeriarReuniones {
             ficha.appendChild(this.crear("p", "explicacion-punto", punto.explicacion));
         }
         const botones = this.crear("div", "botones-reunion");
-        if (this.datos.yo.encargado && punto.reunion !== null && punto.reunion === this.datos.reunion.id) {
-            const cambiar = (accion, datos) => (evento) => {
-                evento.currentTarget.disabled = true;
-                this.enviarYSeguir(accion, {id: punto.id, reunion: punto.reunion, ...datos});
-            };
-            if (!punto.movido) {
-                const tratado = this.botonIcono("correcto", idioma.texto(punto.tachado ? "reuniones.destachar" : "reuniones.tachar"),
-                    cambiar("tachar_punto", {tachado: !punto.tachado}));
-                tratado.classList.toggle("marcado", punto.tachado);
-                botones.appendChild(tratado);
-            }
-            if (!punto.tachado) {
-                botones.appendChild(this.botonIcono(punto.movido ? "devolver" : "mover",
-                    idioma.texto(punto.movido ? "reuniones.devolver" : "reuniones.mover"),
-                    cambiar("mover_punto", {mover: !punto.movido})));
-            }
+        const encargado = this.datos.yo.encargado && punto.reunion !== null && punto.reunion === this.datos.reunion.id;
+        const cambiar = (accion, datos) => (evento) => {
+            evento.currentTarget.disabled = true;
+            this.enviarYSeguir(accion, {id: punto.id, reunion: punto.reunion, ...datos});
+        };
+        if (encargado && !punto.movido) {
+            const tratado = this.botonIcono("correcto", idioma.texto(punto.tachado ? "reuniones.destachar" : "reuniones.tachar"),
+                cambiar("tachar_punto", {tachado: !punto.tachado}));
+            tratado.classList.toggle("marcado", punto.tachado);
+            botones.appendChild(tratado);
         }
         if (this.datos.yo.puede_tareas && punto.reunion === this.datos.reunion?.id) {
             botones.appendChild(this.botonIcono("tarea", idioma.texto("reuniones.nueva_tarea"),
                 () => this.tareas.abrirFormulario(punto, null)));
+        }
+        if (encargado && !punto.tachado) {
+            botones.appendChild(this.botonIcono(punto.movido ? "devolver" : "mover",
+                idioma.texto(punto.movido ? "reuniones.devolver" : "reuniones.mover"),
+                cambiar("mover_punto", {mover: !punto.movido})));
         }
         if (punto.puede_editar) {
             botones.appendChild(this.botonIcono("editar", idioma.texto("reuniones.editar_a", {nombre: punto.titulo}),
