@@ -42,6 +42,7 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "contenido_borrado": "La seua ronda ha vençut: s'ha esborrat el contingut de la reunió i només queda l'acta.",
         "borrar_punto": "Esborrar punt",
         "guardar_respuesta": "Guardar la resposta",
         "para_todos": "Per a tots",
@@ -877,6 +878,14 @@
         "marcado_por": "per {nombre}"
     },
     "configuracion": {
+        "n_reuniones": {
+            "uno": "{n} reunió",
+            "otros": "{n} reunions"
+        },
+        "reuniones_sin_acta": {
+            "uno": "{n} reunió sense acta arxivada: no s'esborrarà. Arxiva la seua acta o esborra la reunió.",
+            "otros": "{n} reunions sense acta arxivada: no s'esborraran. Arxiva les seues actes o esborra les reunions."
+        },
         "indice": "Grups de la configuració",
         "grupo_cuenta": "El meu compte",
         "grupo_grupo": "El grup",
@@ -1012,15 +1021,15 @@
         },
         "rondas_vencidas": "Rondes vençudes",
         "rondas_ayuda": {
-            "uno": "Passat {n} any des del final d'una ronda (31 d'agost) s'esborren les seues circulars, les respostes d'assistència dels seus esdeveniments, de tots els educands, i les seues factures (per la data de compra, en qualsevol estat) amb les seues imatges. Les fitxes permanents no s'esborren ací, excepte les d'educands que ja no existixen en l'aplicació: van amb la ronda del seu últim arxiu.",
-            "otros": "Passats {n} anys des del final d'una ronda (31 d'agost) s'esborren les seues circulars, les respostes d'assistència dels seus esdeveniments, de tots els educands, i les seues factures (per la data de compra, en qualsevol estat) amb les seues imatges. Les fitxes permanents no s'esborren ací, excepte les d'educands que ja no existixen en l'aplicació: van amb la ronda del seu últim arxiu."
+            "uno": "Passat {n} any des del final d'una ronda (31 d'agost) s'esborren les seues circulars, les respostes d'assistència dels seus esdeveniments, de tots els educands, i les seues factures (per la data de compra, en qualsevol estat) amb les seues imatges. De les seues reunions s'esborren els punts, les respostes, l'assistència i les tasques; les actes arxivades es conserven. Les fitxes permanents no s'esborren ací, excepte les d'educands que ja no existixen en l'aplicació: van amb la ronda del seu últim arxiu.",
+            "otros": "Passats {n} anys des del final d'una ronda (31 d'agost) s'esborren les seues circulars, les respostes d'assistència dels seus esdeveniments, de tots els educands, i les seues factures (per la data de compra, en qualsevol estat) amb les seues imatges. De les seues reunions s'esborren els punts, les respostes, l'assistència i les tasques; les actes arxivades es conserven. Les fitxes permanents no s'esborren ací, excepte les d'educands que ja no existixen en l'aplicació: van amb la ronda del seu últim arxiu."
         },
         "sin_rondas": "No hi ha rondes vençudes.",
-        "ronda_vencida": "Ronda {ronda} ({desde} a {hasta}) · {archivos} · {asistencias} · {facturas}",
+        "ronda_vencida": "Ronda {ronda} ({desde} a {hasta}) · {archivos} · {asistencias} · {facturas} · {reuniones}",
         "eliminar_rondas": "Eliminar rondes",
         "ninguna_ronda": "No hi ha cap ronda seleccionada.",
-        "confirmar_rondas": "S'esborraran les circulars, les assistències i les factures de les rondes {rondas}, i les fitxes sense educand que hi apareixen. No es pot desfer. Vols continuar?",
-        "borradas_rondas": "Esborrades les rondes {rondas}: {archivos}, {asistencias} i {facturas}.",
+        "confirmar_rondas": "S'esborraran les circulars, les assistències i les factures de les rondes {rondas}, el contingut de les seues reunions (les actes arxivades es conserven) i les fitxes sense educand que hi apareixen. No es pot desfer. Vols continuar?",
+        "borradas_rondas": "Esborrades les rondes {rondas}: {archivos}, {asistencias}, {facturas} i {reuniones}.",
         "exportacion_json": "Exportació de dades en JSON",
         "exportacion_json_ayuda": "Descarrega totes les taules en un arxiu JSON (sense contrasenyes ni arxius). No substituïx les còpies de seguretat. Conté dades personals.",
         "descargar_json": "Descarregar JSON",
@@ -1094,6 +1103,7 @@
     },
     "errores": {
         "reuniones": {
+            "contenido_borrado": "El contingut d'eixa reunió ja s'ha esborrat: la seua acta no es pot corregir",
             "no_terminada": "Només es poden esborrar reunions ja acabades",
             "archivar_pedagogicos": "Només pot arxivar l'acta qui veu també els punts pedagògics",
             "sin_libreria_pdf": "El servidor no té la biblioteca dels PDF: cal executar «composer install» en l'arrel del projecte",
@@ -1475,6 +1485,10 @@
             "privacidad_alojamiento": "un equip propi, situat en el local del grup o en el domicili d'un monitor"
         },
         "politica": {
+            "reuniones": {
+                "titulo": "Reunions de monitors i comité",
+                "texto": "L'aplicació s'usa també per a preparar i portar les reunions del grup, en les quals participen els monitors i el comité. Es guarda:\n- Els punts que es proposen, qui els proposa i el que cada persona respon abans de la reunió.\n- Qui avisa de si anirà, qui assistix, qui la porta i qui pren l'acta.\n- El que s'escriu en l'acta de cada punt i les tasques, amb les persones o els càrrecs que les tenen.\nServix per a organitzar el grup i deixar constància del que s'acorda, per l'interés legítim del grup. Ho veuen els monitors i el comité; els punts marcats com a pedagògics, només els monitors. L'acta acabada s'arxiva en PDF, amb una versió per a monitors i una altra per al comité. Les famílies no hi tenen accés.\nEn els punts i les actes no s'han d'escriure dades de salut ni altres dades delicades dels educands: per a això estan les seues fitxes.\nEls punts, les respostes, l'assistència i les tasques es guarden {plazo} des del final de la ronda, si l'acta de la reunió està arxivada; després, l'administració els esborra. Les actes arxivades no tenen per ara un termini, perquè el grup encara no l'ha decidit: es guarden fins que l'administració les esborre. Si s'esborra el compte d'una persona, el seu nom es conserva en les reunions en què va participar."
+            },
             "responsable": {
                 "titulo": "Qui és responsable de les teues dades",
                 "texto": "El responsable del tractament és {privacidad_responsable}, com indiquen les fitxes d'inscripció que signen les famílies. Contacte: {privacidad_contacto_responsable}.\n{nombre_grupo} gestiona esta aplicació per a organitzar les seues activitats. Contacte del grup: {privacidad_contacto_grupo}."

@@ -1805,6 +1805,14 @@
                     "auto": false,
                     "sin_signo": true,
                     "defecto": "1"
+                },
+                {
+                    "nombre": "contenido_borrado",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": false
                 }
             ],
             "clave_primaria": [

@@ -1291,9 +1291,17 @@ class IngeriarConfiguracion {
                     hasta: idioma.fecha(ronda.hasta),
                     archivos: idioma.texto("configuracion.n_archivos", {n: ronda.archivos}),
                     asistencias: idioma.texto("configuracion.n_respuestas", {n: ronda.asistencias}),
-                    facturas: idioma.texto("configuracion.n_facturas", {n: ronda.facturas})
+                    facturas: idioma.texto("configuracion.n_facturas", {n: ronda.facturas}),
+                    reuniones: idioma.texto("configuracion.n_reuniones", {n: ronda.reuniones})
                 }));
                 lista.appendChild(etiqueta);
+                // E-68: las reuniones sin acta archivada no se borran.
+                if (ronda.reuniones_sin_acta > 0) {
+                    const aviso = document.createElement("div");
+                    aviso.className = "fichas-sin-educando";
+                    aviso.textContent = idioma.texto("configuracion.reuniones_sin_acta", {n: ronda.reuniones_sin_acta});
+                    lista.appendChild(aviso);
+                }
                 // E-38: fichas de educandos que ya no existen; se borran con esta ronda.
                 if (ronda.sin_educando.length > 0) {
                     const fichas = document.createElement("div");
@@ -1336,7 +1344,8 @@ class IngeriarConfiguracion {
                         rondas: resultado.rondas.join(", "),
                         archivos: idioma.texto("configuracion.n_archivos", {n: resultado.archivos}),
                         asistencias: idioma.texto("configuracion.n_respuestas", {n: resultado.asistencias}),
-                        facturas: idioma.texto("configuracion.n_facturas", {n: resultado.facturas})
+                        facturas: idioma.texto("configuracion.n_facturas", {n: resultado.facturas}),
+                        reuniones: idioma.texto("configuracion.n_reuniones", {n: resultado.reuniones})
                     }));
                     return cargar();
                 }).catch((error) => alert(error.message));

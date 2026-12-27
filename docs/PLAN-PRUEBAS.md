@@ -229,6 +229,12 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ACT-06 | Puntos, tal como estaban al empezar; buscar no encuentra lo pedagógico | RF-04, RF-07 | Superada | 2026-12-27 |
 | BRR-01 | Borrar una reunión pasada: solo el administrador y ya terminada; se van sus puntos, tareas, actas y PDF | RF-07, RNF-03 | Superada | 2026-12-27 |
 | BRR-02 | Un punto que ha pasado por dos reuniones se queda en la otra y no vuelve a la espera | RF-07 | Superada | 2026-12-27 |
+| ACT-07 | En el PDF, el título de un punto es azul y el de uno pedagógico, morado; el del comité no tiene nada morado | RF-04, RNF-06 | Superada | 2026-12-27 |
+| CNS-01 | La ronda vencida cuenta sus reuniones con acta y avisa de las que no la tienen; un monitor no la ve (403) | RNF-03 | Superada | 2026-12-27 |
+| CNS-02 | Si falta el PDF del acta, la reunión no se borra | RNF-03, RNF-04 | Superada | 2026-12-27 |
+| CNS-03 | Al borrar la ronda se borra el contenido de la reunión y quedan sus actas; ni la que no tiene acta ni la reciente cambian | RNF-03 | Superada | 2026-12-27 |
+| CNS-04 | De esa reunión se siguen abriendo los dos PDF; no sale en Puntos y su acta ya no se corrige (409) | RNF-03 | Superada | 2026-12-27 |
+| CNS-05 | Al borrar la cuenta de quien participó, su nombre se queda en la reunión | RNF-03 | Superada | 2026-12-27 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
@@ -370,6 +376,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | PRV-10 | Nadie modifica ni borra versiones o aceptaciones por la API genérica (403), ni salen en el menú | RNF-03 | Superada | 2026-12-21 |
 | PRV-11 | Una versión nueva sin aceptación no bloquea; con aceptación la vuelve a pedir, y la anterior se conserva | RNF-03 | Superada | 2026-12-21 |
 | PRV-12 | El registro de accesos borra lo que tiene más de un año y conserva lo demás | RNF-03 | Superada | 2026-12-21 |
+| PRV-13 | El apartado de las reuniones sale solo si el grupo las usa, y dice qué pasa con las actas | RNF-03 | Superada | 2026-12-27 |
 | EBJ-01 | Un tutor no da de baja a su educando → 403, y sigue activo | RF-02, RNF-03 | Superada | 2026-12-21 |
 | EBJ-02 | La ruta borrar da de baja con la fecha de hoy y conserva datos y vínculos | RF-02, RNF-03 | Superada | 2026-12-21 |
 | EBJ-03 | El administrador tampoco borra: da de baja al activo (200) y un segundo intento se rechaza (400); si no existe, 404 | RF-02, RNF-03 | Superada | 2026-12-21 |
@@ -637,8 +644,9 @@ Resultado anterior: 69 de 69 superadas el 2026-11-17 en tres bases: con el esque
 | CPS-07 | Restaurar la copia cifrada en una base vacía reproduce datos y archivos | RNF-04 | Superada | 2026-11-17 |
 | CPS-08 | No se restaura sobre una base con datos sin --sobrescribir | RNF-04 | Superada | 2026-11-17 |
 | CPS-09 | La copia restaurada trae la configuración del grupo (`storage/configuracion/config.json`, E-55). Si no hay, la prueba crea una y la borra al terminar | RNF-04 | Superada | 2026-12-24 |
+| CPS-10 | La copia restaurada trae las reuniones y los PDF de sus actas | RNF-04 | Superada | 2026-12-27 |
 
-Resultado: 9 de 9 superadas el 2026-12-24 (con CPS-09, E-55).
+Resultado: 10 de 10 superadas el 2026-12-27 (con CPS-10, E-68).
 
 Resultado: 8 de 8 superadas el 2026-12-09 (origen: la base de pruebas con `demo.sql`; restauración en otra base vacía).
 
@@ -950,4 +958,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-205 | Monitor | Pulsar en el índice puntos de apartados distintos, también el último, en ordenador y móvil | Queda señalado el pulsado hasta que se mueve la pantalla | Pendiente |  |
 | MAN-206 | Encargado, quien toma el acta y comité | Mirar los botones de una reunión en curso, en ordenador y móvil | El encargado ve Asistencia, Terminar reunión y Añadir punto; los demás, solo Añadir punto | Pendiente |  |
 | MAN-207 | Administrador y tutor | Recorrer los grupos de Configuración, dejar un cambio sin guardar y pasar a otro, en ordenador y móvil | El cambio sigue y el índice lo señala; en el móvil, Atrás vuelve a la lista; el tutor no ve índice | Pendiente |  |
+| MAN-208 | Administrador | Con las reuniones activadas, Configuración → Álbum y privacidad → revisar la política | Sale el apartado de las reuniones, con el plazo del grupo y lo que pasa con las actas | Pendiente |  |
+| MAN-209 | Monitor y comité | Archivar un acta con un punto pedagógico y abrir los dos PDF | Títulos en azul y el pedagógico en morado; en el del comité no hay nada morado | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

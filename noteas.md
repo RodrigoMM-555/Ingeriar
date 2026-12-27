@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-68: privacidad y conservación de las reuniones)
+
+- Con las rondas vencidas se borra el contenido de sus reuniones; las actas archivadas se quedan hasta que el grupo decida.
+- Apartado de reuniones en la política de privacidad y títulos de colores en el PDF del acta.
+
 ### 2026-12-27 (E-76: índice en Configuración)
 
 - Las cajas de Configuración, en siete grupos con un índice. En el móvil, primero la lista de grupos.

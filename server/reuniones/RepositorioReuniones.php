@@ -59,7 +59,7 @@ class RepositorioReuniones
     // $bloquear: dentro de una transacción, para que no cambie de estado mientras tanto.
     public function reunion(int $id, bool $bloquear = false): ?array
     {
-        return $this->ejecutar('SELECT id, fecha, lugar, estado, id_encargado, encargado_nombre AS encargado, version, version_comun
+        return $this->ejecutar('SELECT id, fecha, lugar, estado, id_encargado, encargado_nombre AS encargado, version, version_comun, contenido_borrado
             FROM reuniones WHERE id = ?'
             . ($bloquear ? ' FOR UPDATE' : ''), [$id])->fetch() ?: null;
     }
@@ -99,9 +99,16 @@ class RepositorioReuniones
     // puntos y las tareas creadas en ella. Un punto que ha pasado por otra reunión se queda en la otra.
     public function borrarTerminada(int $id): array
     {
-        $this->bloquearPuntos();
         $archivos = $this->ejecutar('SELECT archivo_monitores, archivo_comite FROM reuniones_actas WHERE id_reunion = ?',
             [$id])->fetchAll(PDO::FETCH_NUM);
+        $this->borrarPuntosDe($id);
+        $this->borrarReunion($id);
+        return array_merge(...$archivos);
+    }
+
+    private function borrarPuntosDe(int $id): void
+    {
+        $this->bloquearPuntos();
         $this->ejecutar('DELETE FROM reuniones_tareas WHERE id_origen = ?', [$id]);
         foreach ($this->ejecutar('SELECT id_punto FROM reuniones_pasos WHERE id_reunion = ? AND movido = 0', [$id])
             ->fetchAll(PDO::FETCH_COLUMN) as $punto) {
@@ -114,8 +121,46 @@ class RepositorioReuniones
                 $this->ejecutar('UPDATE reuniones_pasos SET movido = 0 WHERE id_punto = ? AND id_reunion = ?', [$punto, $otra]);
             }
         }
-        $this->borrarReunion($id);
-        return array_merge(...$archivos);
+    }
+
+    // ---------- Conservación (E-68) ----------
+
+    // Reuniones de una ronda vencida, desde un día hasta otro (sin incluirlo). «borrar»: las que tienen su
+    // acta guardada, que es lo que se conserva. «sin_acta»: cuántas no la tienen; no se tocan, porque se
+    // perdería lo único que queda de ellas.
+    public function vencidas(string $desde, string $hasta): array
+    {
+        $vencidas = ['borrar' => [], 'sin_acta' => 0];
+        foreach ($this->ejecutar('SELECT r.id, r.estado, ra.archivo_monitores, ra.archivo_comite FROM reuniones r
+            LEFT JOIN reuniones_actas ra ON ra.id_reunion = r.id
+                AND ra.numero = (SELECT MAX(numero) FROM reuniones_actas WHERE id_reunion = r.id)
+            WHERE r.contenido_borrado = 0 AND r.fecha >= ? AND r.fecha < ? ORDER BY r.fecha, r.id', [$desde, $hasta]) as $fila) {
+            if ($fila['estado'] === 'archivada' && rutaEnAlmacen('reuniones', $fila['archivo_monitores']) !== null
+                && rutaEnAlmacen('reuniones', $fila['archivo_comite']) !== null) {
+                $vencidas['borrar'][] = (int) $fila['id'];
+            } else {
+                $vencidas['sin_acta']++;
+            }
+        }
+        return $vencidas;
+    }
+
+    // Días de las reuniones que aún tienen contenido, para saber sus rondas.
+    public function fechasConContenido(): array
+    {
+        return $this->ejecutar('SELECT DISTINCT DATE(fecha) FROM reuniones WHERE contenido_borrado = 0')->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    // Borra todo lo de una reunión archivada menos su fecha, su lugar y sus actas.
+    public function borrarContenido(int $id): void
+    {
+        $this->borrarPuntosDe($id);
+        foreach (['reuniones_pasos', 'reuniones_respuestas_inicio', 'reuniones_asistencia', 'reuniones_tareas_revisiones',
+            'reuniones_apartados', 'reuniones_apartados_quitados'] as $tabla) {
+            $this->ejecutar("DELETE FROM {$tabla} WHERE id_reunion = ?", [$id]);
+        }
+        $this->ejecutar('UPDATE reuniones SET contenido_borrado = 1, id_encargado = NULL, encargado_nombre = NULL WHERE id = ?', [$id]);
+        $this->marcarCambioEnActivas();
     }
 
     public function registrar(array $usuario, string $accion, string $detalle): void
@@ -488,7 +533,7 @@ class RepositorioReuniones
         return $this->ejecutar("SELECT r.id, r.fecha, r.lugar, r.estado, (SELECT COUNT(*) FROM reuniones_pasos ps
                 JOIN reuniones_puntos p ON p.id = ps.id_punto
                 WHERE ps.id_reunion = r.id AND ps.inicio_titulo IS NOT NULL" . self::filtroPedagogico($verPedagogicos) . ") AS puntos
-            FROM reuniones r WHERE r.estado <> 'abierta'" . $filtro . ' ORDER BY r.fecha DESC, r.id DESC', $parametros)->fetchAll();
+            FROM reuniones r WHERE r.estado <> 'abierta' AND r.contenido_borrado = 0" . $filtro . ' ORDER BY r.fecha DESC, r.id DESC', $parametros)->fetchAll();
     }
 
     // Los puntos tal como estaban al empezar la reunión.
@@ -510,7 +555,7 @@ class RepositorioReuniones
     {
         [$filtro, $parametros] = self::filtroBusqueda($busqueda,
             ['COALESCE(ps.final_titulo, p.titulo)', 'ps.acta', 'ps.conclusion'], $verPedagogicos);
-        return $this->ejecutar('SELECT r.id, r.fecha, r.lugar, r.estado, ra.id AS acta, ra.numero, ra.archivada_en, ra.archivada_por_nombre
+        return $this->ejecutar('SELECT r.id, r.fecha, r.lugar, r.estado, r.contenido_borrado, ra.id AS acta, ra.numero, ra.archivada_en, ra.archivada_por_nombre
             FROM reuniones_actas ra JOIN reuniones r ON r.id = ra.id_reunion
             WHERE TRUE' . $filtro . ' ORDER BY r.fecha DESC, r.id DESC, ra.numero DESC', $parametros)->fetchAll();
     }
