@@ -1465,7 +1465,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   fichas de inscripción. **En la galería no** (decisión del usuario). Solo en móviles y tabletas.
 - Aceptación: el botón abre la cámara trasera; si la foto supera el tamaño máximo se reduce antes de enviarla; el servidor
   comprueba lo mismo que antes; a 360 y 390 px nada se sale y los botones miden 40 px o más; en el ordenador no cambia nada.
-- Estado: hecho, pendiente de revisar y fusionar (rama `feat/E-61-hacer-foto`). Falta la prueba con la cámara de un móvil
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-61-hacer-foto`). Falta la prueba con la cámara de un móvil
   real (MAN-189).
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)

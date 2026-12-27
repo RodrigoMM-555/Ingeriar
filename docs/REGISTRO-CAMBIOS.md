@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-61 · Hacer foto al subir archivos
-- Rama / commit: `feat/E-61-hacer-foto`, sin fusionar.
+- Rama / commit: `feat/E-61-hacer-foto`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: en móviles y tabletas, botón «Hacer foto» junto al de subir archivo en facturas, circulares,
   autorizaciones de ausencia y fichas de inscripción. Abre la cámara trasera. La galería se queda como estaba.
 - Archivos creados o modificados: `public/nucleo/foto.js` (nuevo), `public/nucleo/documentos.js`, `facturas.js`,
