@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-66 · Reuniones: tareas y su revisión
-- Rama / commit: `feat/E-66-reuniones-tareas`, sin fusionar. Parte de la de E-74.
+- Rama / commit: `feat/E-66-reuniones-tareas`, fusionada en `main` el 2026-12-27. Parte de la de E-74.
 - Qué se ha hecho: de un punto salen tareas para personas o cargos, con fecha. Se revisan en la primera reunión que toque, en un
   apartado propio, y cada persona ve las suyas en su inicio.
 - Archivos creados o modificados:
@@ -34,7 +34,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: no se avisa con una notificación al recibir una tarea. El resultado sale en el acta en PDF con E-67.
 
 ## 2026-12-27 · E-74 · Moverse entre reuniones
-- Rama / commit: `feat/E-74-moverse-entre-reuniones`, sin fusionar.
+- Rama / commit: `feat/E-74-moverse-entre-reuniones`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: se pasa de una reunión a otra con flechas o con el dedo, deslizándose, sin que nada cambie de sitio. El calendario y
   la agenda se deslizan igual al cambiar de mes. La asistencia y los papeles son un selector, distinto de los botones.
 - Archivos creados o modificados: `server/reuniones/ServicioReuniones.php`, `public/nucleo/{reuniones,calendario,utilidades}.js`,

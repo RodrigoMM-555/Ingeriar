@@ -1533,7 +1533,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Aceptación: una tarea con fecha del día 10 sale en la reunión del 14 y no en la del 8; si sigue pendiente vuelve a salir en la que toque; una tarea para un cargo la ven todos los que lo tienen y basta con que uno la complete; una de un punto pedagógico no llega a nadie del comité.
 - Hecho: además, las tareas las crean y revisan el encargado o quien toma el acta, con la reunión en curso. Las que ya estaban hechas al
   terminar la reunión quedan revisadas. Quien marca una tarea como hecha puede deshacerlo hasta entonces.
-- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-66-reuniones-tareas`, que parte de la de E-74). Migración
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-66-reuniones-tareas`, que parte de la de E-74). Migración
   `2026-12-reuniones-tareas.sql`.
 
 ## E-67 · Reuniones: revisar, PDF y archivos de Puntos y Actas
@@ -1607,7 +1607,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   enlace para volver a la próxima o a la que está en curso. «Voy / No voy» y los papeles son un selector de una sola pieza. El
   calendario y la agenda ocupan siempre seis semanas.
 - Aceptación: pasar de una reunión con respuestas a otra sin ellas no mueve nada; con «reducir movimiento» no se desliza.
-- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-74-moverse-entre-reuniones`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-74-moverse-entre-reuniones`). Sin migración.
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
