@@ -5,7 +5,7 @@
 // (imprimir, HTML, CSV, JSON) se lleva lo que se ve.
 // Parte 2: la columna Circular dice si falta, está por revisar, es correcta o hay que
 // corregirla; los iconos de debajo la abren, la descargan y la revisan (como la
-// documentación, E-14), y el botón de ZIP descarga las circulares. E-21: la columna Ausencia
+// documentación, E-14), y el botón de ZIP descarga la documentación (E-88). E-21: la columna Ausencia
 // hace lo mismo con la autorización de ausencia (y deja entregarla en nombre de la familia).
 class IngeriarAsistenciaEvento {
     constructor({utilidades, dashboard, calendario, documentos, exportacion, contenedor = "main > section", alVolver = null, datos = null}) {
@@ -50,8 +50,7 @@ class IngeriarAsistenciaEvento {
         const izquierda = document.createElement("div");
         izquierda.className = "titulo-asistencia-evento";
         izquierda.append(volver, titulo);
-        // Descarga de circulares: sigue a la gráfica, como la tabla (todas o la sección abierta).
-        // Se ve siempre que se tenga el permiso; si no se puede usar, desactivada y con el motivo.
+        // Descarga de la documentación (E-88): propone la sección abierta en la gráfica.
         const descarga = this.permisos.ver_circulares
             ? this.crearDescargaZip(evento, datos.secciones)
             : null;
@@ -333,80 +332,35 @@ class IngeriarAsistenciaEvento {
         return this.datos.revisar(accion, evento.id, educando.id, estado, observaciones);
     }
 
-    // Botón de descarga de circulares en ZIP. Sigue a la gráfica, igual que la tabla: con la
-    // vista general descarga todas (una carpeta por sección) y con una sección abierta, solo
-    // la suya. Si el evento convoca a una sola sección, es la de esa sección desde el
-    // principio. Al terminar dice cuántas iban y cuántas faltan.
+    // E-88: botón de la documentación en ZIP. La ventana pregunta qué incluir; al abrirla, la
+    // sección elegida es la que se ve en la gráfica.
     crearDescargaZip(evento, secciones) {
         const codigos = Object.keys(secciones || {});
         let codigo = codigos.length === 1 ? codigos[0] : null;
         const zona = document.createElement("div");
         zona.className = "descarga-circulares no-exportar";
-        const boton = document.createElement("button");
-        boton.type = "button";
-        boton.className = "boton boton-exportar";
         const aviso = document.createElement("span");
         aviso.className = "aviso-descarga";
         aviso.setAttribute("role", "status");
-        const elegir = (nuevo) => {
-            codigo = nuevo === null && codigos.length === 1 ? codigos[0] : nuevo;
-            const entregadas = codigo === null
-                ? codigos.reduce((total, seccion) => total + (secciones[seccion].asiste_entregada || 0), 0)
-                : (secciones[codigo]?.asiste_entregada || 0);
-            boton.textContent = codigo === null
-                ? idioma.texto("asistencia.descargar_todas_zip")
-                : idioma.texto("asistencia.descargar_seccion_zip", {seccion: this.nombreSeccion(codigo)});
-            // Sin circular, «asiste_entregada» cuenta a todos los que asisten: no vale como recuento.
-            const motivo = !evento.circular
-                ? idioma.texto("asistencia.sin_circular")
-                : (!entregadas ? idioma.texto("asistencia.nadie_entrego") : "");
-            boton.disabled = motivo !== "";
-            boton.title = motivo;
-            aviso.textContent = motivo;
-        };
-        boton.onclick = () => {
-            boton.disabled = true;
-            aviso.textContent = idioma.texto("asistencia.preparando_zip");
-            fetch(IngeriarDatosAsistencia.urlZip(evento.id, codigo))
-                .then((respuesta) => {
-                    if (!respuesta.ok) {
-                        return respuesta.text().then((mensaje) => {
-                            throw new Error(mensaje || idioma.texto("asistencia.error_zip"));
-                        });
-                    }
-                    const entregadas = Number(respuesta.headers.get("X-Circulares-Entregadas") || 0);
-                    const faltan = Number(respuesta.headers.get("X-Circulares-Faltan") || 0);
-                    const archivo = (respuesta.headers.get("Content-Disposition") || "")
-                        .match(/filename="([^"]+)"/);
-                    return respuesta.blob().then((contenido) => {
-                        const enlace = document.createElement("a");
-                        enlace.href = URL.createObjectURL(contenido);
-                        enlace.download = archivo ? archivo[1] : "circulares.zip";
-                        document.body.appendChild(enlace);
-                        enlace.click();
-                        enlace.remove();
-                        // Se libera después: si se libera en el acto, algún navegador cancela la descarga.
-                        setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
-                        aviso.textContent = idioma.texto("asistencia.zip_circulares", {n: entregadas}) +
-                            (faltan ? idioma.texto("asistencia.zip_faltan", {n: faltan}) : ".");
-                    });
-                })
-                .catch((error) => {
-                    aviso.textContent = error.message;
-                })
-                .finally(() => {
-                    elegirSinBorrarAviso();
-                });
-        };
-        // Tras descargar se vuelve a calcular el estado del botón sin quitar el aviso.
-        const elegirSinBorrarAviso = () => {
-            const texto = aviso.textContent;
-            elegir(codigo);
-            aviso.textContent = texto;
-        };
-        elegir(codigo);
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "boton boton-exportar";
+        boton.textContent = idioma.texto("zip_documentacion.boton");
+        boton.disabled = codigos.length === 0;
+        boton.onclick = () => this.descargaDocumentacion.abrir(evento, {
+            secciones: this.dashboard.ordenarSecciones(codigos).map((clave) => [clave, this.nombreSeccion(clave)]),
+            seccion: codigo,
+            alTerminar: (texto) => {
+                aviso.textContent = texto;
+            }
+        });
         zona.append(aviso, boton);
-        return {zona, elegir};
+        return {
+            zona,
+            elegir: (nuevo) => {
+                codigo = nuevo === null && codigos.length === 1 ? codigos[0] : nuevo;
+            }
+        };
     }
 
     // El nombre de la tabla (lector de pantalla y título al exportar) indica la sección elegida.

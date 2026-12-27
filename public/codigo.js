@@ -116,6 +116,8 @@ const asistenciaEvento = new IngeriarAsistenciaEvento({
 // E-87: corregir una asistencia, en la ventana de los formularios (también desde el móvil).
 const correccionAsistencia = new IngeriarCorreccionAsistencia({utilidades, formulario, datos: datosAsistencia});
 asistenciaEvento.correccion = correccionAsistencia;
+// E-88: documentación de los educandos de un evento, en un ZIP.
+asistenciaEvento.descargaDocumentacion = new IngeriarDescargaDocumentacion({utilidades, formulario, datos: datosAsistencia});
 calendario.alVerAsistencia = function (evento) {
     vistaActual = "asistencia_evento";
     asistenciaEvento.mostrar(evento).catch((error) => alert(error.message));

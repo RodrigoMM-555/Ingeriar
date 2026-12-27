@@ -633,17 +633,9 @@
         "ausencia_de": "the absence authorisation of {nombre}",
         "ver_documento": "View {documento}",
         "descargar_documento": "Download {documento}",
-        "descargar_todas_zip": "Download all consent letters (ZIP)",
-        "descargar_seccion_zip": "Download the consent letters of {seccion} (ZIP)",
         "sin_circular": "This event has no consent letter",
-        "nadie_entrego": "Nobody has submitted the consent letter yet",
         "preparando_zip": "Preparing the ZIP…",
-        "error_zip": "The ZIP could not be downloaded",
-        "zip_circulares": {
-            "uno": "{n} consent letter in the ZIP",
-            "otros": "{n} consent letters in the ZIP"
-        },
-        "zip_faltan": "; {n} still to be submitted."
+        "error_zip": "The ZIP could not be downloaded"
     },
     "documentos": {
         "resumen_entregadas": "{entregados} of {obligatorios} required submitted",
@@ -1437,15 +1429,12 @@
             "ausencia_si_asiste": "The absence authorisation is only submitted if the youth member attends",
             "solo_tutores": "Only parents and guardians can upload submissions",
             "sin_circular_evento": "This event does not require a consent letter",
-            "descargar_circulares": "You do not have permission to download the consent letters",
+            "descargar_documentacion": "You do not have permission to download the documents",
+            "zip_sin_documentos": "Choose at least one document",
+            "zip_contrasena": "The ZIP password must have 8 characters or more",
+            "zip_sin_cifrado": "The server cannot encrypt the ZIP. Download it without a password or tell the administrator",
             "sin_zip": "The server does not have the PHP zip extension (php-zip). Ask the administrator to install it.",
-            "evento_sin_circular": "The event does not exist or has no consent letter",
-            "zip_vacio": "No consent letters have been submitted",
-            "zip_vacio_seccion": "No consent letters have been submitted in this section",
-            "zip_faltan": {
-                "uno": "{mensaje} ({n} missing)",
-                "otros": "{mensaje} ({n} missing)"
-            },
+            "zip_vacio": "Nobody has submitted any of those documents yet",
             "zip_no_preparado": "The ZIP could not be prepared",
             "evento_sin_circular_corto": "This event has no consent letter",
             "sin_circular_grupo": "The group has not uploaded the participation consent letter yet (Settings → Base documents)",
@@ -1557,6 +1546,34 @@
             "sin_contrasena": "Set a password before opening the album",
             "base_datos": "The album could not be loaded"
         }
+    },
+    "zip_documentacion": {
+        "boton": "Download documents (ZIP)",
+        "titulo": "Download documents",
+        "incluir": "What to include",
+        "circular": "Consent letter",
+        "inscripcion": "Registration form",
+        "sanitaria": "Health form",
+        "de_quien": "Whose",
+        "todas_secciones": "All sections",
+        "todos": "Also include those not attending or who have not replied",
+        "contrasena": "ZIP password (optional)",
+        "contrasena_ayuda": "At least 8 characters. Write it down: it is not stored anywhere. On Windows you need 7-Zip to open it.",
+        "cuidado": "It contains personal and health data of minors. Delete it from the computer and the USB drive when you return.",
+        "descargar": "Download",
+        "hecho": {
+            "uno": "ZIP for {n} young person.",
+            "otros": "ZIP for {n} young people."
+        },
+        "hecho_faltan": {
+            "uno": "{n} has something missing: see the list in the ZIP.",
+            "otros": "{n} have something missing: see the list in the ZIP."
+        },
+        "no_falta": "Nothing is missing.",
+        "archivo_faltan": "Missing documents",
+        "titulo_faltan": "MISSING DOCUMENTS",
+        "sin_responder": "NO REPLY TO THE ACTIVITY",
+        "por_corregir": "{documento} (needs correcting)"
     },
     "borrar_educando": {
         "titulo": "Delete permanently",
