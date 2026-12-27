@@ -67,7 +67,12 @@ INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
     ('documentos.revisar', 'Revisar la documentación de inscripción, las circulares y las autorizaciones de ausencia'),
     ('inventario.gestionar', 'Gestionar el inventario de material y las listas de material'),
     -- E-54: los tutores no exportan.
-    ('informes.exportar', 'Exportar e imprimir los listados de las pantallas');
+    ('informes.exportar', 'Exportar e imprimir los listados de las pantallas'),
+    -- E-62: reuniones. El tutor no tiene ninguno.
+    ('reuniones.participar', 'Ver las reuniones, poner puntos, responder y votar'),
+    ('reuniones.ver_pedagogicos', 'Ver y escribir los puntos pedagógicos de las reuniones'),
+    ('reuniones.gestionar', 'Crear reuniones, editar sus apartados y ser encargado'),
+    ('reuniones.revisar_actas', 'Revisar y archivar las actas de las reuniones');
 
 -- El administrador tiene todos los permisos salvo los de tutor («sus» educandos), que
 -- describen una relación y no una capacidad: con ellos vería el panel de tutor.
@@ -99,7 +104,12 @@ INSERT IGNORE INTO roles_permisos (codigo_rol, codigo_permiso) VALUES
     ('comite', 'asistencia.responder_propios'),
     ('comite', 'galeria.ver'),
     ('comite', 'documentos.subir_propios'),
-    ('comite', 'informes.exportar');
+    ('comite', 'informes.exportar'),
+    ('scouter', 'reuniones.participar'),
+    ('scouter', 'reuniones.ver_pedagogicos'),
+    ('scouter', 'reuniones.gestionar'),
+    ('comite', 'reuniones.participar'),
+    ('actas', 'reuniones.revisar_actas');
 
 -- E-29: la comisión Tesorería ve, edita y cambia el estado de todas las facturas (E-32).
 -- Lo tiene cualquiera con un cargo de la comisión. Las demás comisiones no dan permisos.

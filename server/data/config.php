@@ -14,6 +14,7 @@
     "coordinador": "",
     "formato_nombre": "nombre_apellidos",
     "mostrar_educandos_sin_seccion": true,
+    "reuniones_activas": false,
     "tamano_maximo_archivos_mb": 10,
     "formatos_entrega": "pdf, jpg, png, docx",
     "plazo_conservacion_anos": 5,

@@ -180,6 +180,10 @@ const inventario = new IngeriarInventario({
     contenedor: "main > section",
     datos: datosInventario
 });
+const reuniones = new IngeriarReuniones({
+    datos: new IngeriarDatosReuniones({utilidades}),
+    contenedor: "main > section"
+});
 
 // Salir de Configuración con cambios sin guardar pide confirmación (E-18). Se escucha en
 // la fase de captura para poder cancelar el clic antes de que cambie la vista.
@@ -198,6 +202,7 @@ window.addEventListener("beforeunload", (evento) => {
 });
 
 window.addEventListener("configuracion-actualizada", () => {
+    actualizarEnlacesReuniones(configuracion.configuracionActual?.grupos_menu);
     ordenarMenu(configuracion.configuracionActual?.orden_menu, configuracion.configuracionActual?.grupos_menu);
     if (vistaActual === "tabla" && tablaActual) {
         tabla.cargar(tablaActual);
@@ -325,6 +330,33 @@ function crearEnlaceInventario() {
     document.querySelector("#entidades").appendChild(enlace);
 }
 
+// E-62: enlaces de Reuniones, si el servidor manda su bloque (interruptor encendido y permiso).
+// Se rehacen al guardar Configuración, por si se ha cambiado el interruptor.
+function actualizarEnlacesReuniones(grupos) {
+    const menu = document.querySelector("#entidades");
+    menu.querySelectorAll(":scope > a[data-fija]").forEach((enlace) => enlace.remove());
+    if (!(grupos || []).some((grupo) => grupo.codigo === IngeriarReuniones.GRUPO_MENU)) {
+        return;
+    }
+    IngeriarReuniones.PANTALLAS.forEach((pantalla) => {
+        const enlace = document.createElement("a");
+        enlace.href = "#";
+        enlace.textContent = idioma.texto("menu." + pantalla);
+        enlace.dataset.clave = pantalla;
+        // No sale en el editor del menú: su bloque y su orden son fijos.
+        enlace.dataset.fija = "1";
+        enlace.onclick = function (evento) {
+            evento.preventDefault();
+            marcarEnlaceActivo(enlace);
+            vistaActual = pantalla;
+            reuniones.cargar(pantalla).catch((error) => {
+                document.querySelector("main > section").textContent = error.message;
+            });
+        };
+        menu.appendChild(enlace);
+    });
+}
+
 function cargarModulos() {
     utilidades.obtenerJson("api/superapi.php?ruta=modulos")
         .then(function (datos) {
@@ -445,6 +477,7 @@ function cargarEntidades(promesaConfiguracion) {
                 crearEnlaceGaleria();
                 crearEnlaceInventario();
                 crearEnlaceFacturas();
+                actualizarEnlacesReuniones(datosConfiguracion?.grupos_menu);
                 ordenarMenu(datosConfiguracion?.orden_menu, datosConfiguracion?.grupos_menu);
                 tablaActual = datos[0];
                 if (movil) {

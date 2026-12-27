@@ -179,6 +179,8 @@ class IngeriarConfiguracion {
                     ["coordinador", "text"]
                 ]],
                 ["usuarios", [["formato_nombre", "select"], ["mostrar_educandos_sin_seccion", "checkbox"]]],
+                // E-62: apagado de fábrica; encendido, sale el bloque «Reuniones» del menú.
+                ["reuniones", [["reuniones_activas", "checkbox"]]],
                 ["archivos", [["tamano_maximo_archivos_mb", "number"], ["formatos_entrega", "text"]]],
                 ["seguridad", [["contrasena_longitud_minima", "number"], ["sesion_inactividad_minutos", "number"]]],
                 ["conservacion", [["plazo_conservacion_anos", "number"]]],
@@ -483,7 +485,7 @@ class IngeriarConfiguracion {
         // Comisión elegida de cada entrada: se guarda aquí para no perderla al volver a pintar.
         const asignadas = new Map(Object.entries(configuracion.comisiones_menu || {}));
         const pintar = (claves, enfocar = null) => {
-            const enlaces = new Map(Array.from(document.querySelectorAll("#entidades > a[data-clave]"))
+            const enlaces = new Map(Array.from(document.querySelectorAll("#entidades > a[data-clave]:not([data-fija])"))
                 .map((enlace) => [enlace.dataset.clave, enlace.textContent]));
             const orden = [...claves.filter((clave) => enlaces.has(clave)),
                 ...Array.from(enlaces.keys()).filter((clave) => !claves.includes(clave))];

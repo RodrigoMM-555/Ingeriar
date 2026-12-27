@@ -1199,6 +1199,13 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-62: base de Reuniones)
+
+- Cuatro permisos `reuniones.…` (migración `2026-12-permisos-reuniones.sql`), interruptor `reuniones_activas` en
+  Configuración, apagado de fábrica, y módulo `server/reuniones/` con entrada en `public/api/reuniones.php`.
+- El bloque «Reuniones» del menú lo manda el servidor en `grupos_menu` (código `_reuniones`); el cliente solo crea los
+  enlaces si lo recibe. Las tres pantallas están vacías hasta E-63.
+
 ### 2026-12-27 (E-62 a E-71: encargos de Reuniones, sin código)
 
 - Lo planeado para Fogata pasa a hacerse dentro de Ingeriar. Diseño en `docs/REUNIONES.md` y encargos en `ENCARGOS.md`. E-31

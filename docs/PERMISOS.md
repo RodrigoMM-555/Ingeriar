@@ -12,10 +12,11 @@ la interfaz solo oculta botones y no cuenta.
   desde Configuración → «Cargos y permisos», salvo los del administrador.
 - E-29: los permisos de un usuario son los de sus cargos activos más los de las comisiones activas de esos cargos
   (`comisiones_permisos`). Hoy solo da permisos la comisión Tesorería; Secretaría, Animación pedagógica e Intendencia,
-  ninguno. Ningún cargo de comisión tiene permisos propios.
+  ninguno. Ningún cargo de comisión tiene permisos
+  propios, salvo Actas (E-62: `reuniones.revisar_actas`).
 - «Reglas» son las condiciones que no son permisos: «solo sus educandos», plazos, estados…
 - Puntos de entrada: `superapi.php?ruta=` (abreviado `super`), `documentos.php`, `archivo.php`, `facturas.php`,
-  `galeria.php`, `album.php` (E-41), `inventario.php`, `copias.php`, `servicios/salida.php` e `instalar.php`.
+  `galeria.php`, `album.php` (E-41), `inventario.php`, `reuniones.php` (E-62), `copias.php`, `servicios/salida.php` e `instalar.php`.
 - E-41: **V** = visita del álbum de fotos, sin cuenta, que entró con la contraseña del álbum.
 
 ## 0. Permisos por cargo (hoy)
@@ -48,6 +49,10 @@ la interfaz solo oculta botones y no cuenta.
 | `conservacion.gestionar` | ✓ | | | |
 | `registro.ver` | ✓ | | | |
 | `informes.exportar` (E-54; también comité) | ✓ | ✓ | | |
+| `reuniones.participar` (E-62; también comité) | ✓ | ✓ | | |
+| `reuniones.ver_pedagogicos` (E-62) | ✓ | ✓ | | |
+| `reuniones.gestionar` (E-62) | ✓ | ✓ | | |
+| `reuniones.revisar_actas` (E-62; también el cargo Actas) | ✓ | | | |
 
 El administrador tiene todos menos los tres «propios» (describen una relación, no una capacidad).
 
@@ -237,3 +242,10 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | 10 | Borrar a un usuario con facturas fallaba. | **Hecho:** las facturas se conservan con su nombre y estado. Tesorería pasa a tener `facturas.gestionar_todas`: ve, edita y cambia el estado de todas (como el administrador). Ajuste posterior: nadie edita ni borra una factura revisada o pagada, y a las de usuarios borrados no se les cambia el responsable. |
 | 11 | No hay inventario de solo lectura. | Se deja así: lo ven y modifican todos los monitores. |
 | 12 | Quién borra educandos. | Ver 2 (E-38). |
+
+## Reuniones (E-62)
+
+| Acción | Dónde | Permiso | Cargos | Reglas |
+|---|---|---|---|---|
+| Encender o apagar Reuniones | `super` `configuracion` | `configuracion.gestionar` | A | Apagado de fábrica. Apagado, `reuniones.php` responde 403 a todos y el menú no trae el bloque. |
+| Ver Reunión, Puntos y Actas | `reuniones.php` `reunion`, `puntos`, `actas` | `reuniones.participar` | A, M, comité | Una acción que no declara permiso se rechaza (403). |

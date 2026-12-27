@@ -39,12 +39,21 @@
         "salir": "Sign out",
         "menu": "Menu"
     },
+    "reuniones": {
+        "vacio_reunion": "No meeting has been called",
+        "vacio_puntos": "There are no archived agenda items yet",
+        "vacio_actas": "There are no archived minutes yet"
+    },
     "menu": {
         "dashboard": "Dashboard",
         "calendario": "Calendar",
         "galeria": "Gallery",
         "facturas": "Invoices",
         "inventario": "Inventory",
+        "reuniones": "Meetings",
+        "reunion": "Meeting",
+        "puntos": "Agenda items",
+        "actas": "Minutes",
         "salir_sin_guardar": "There are unsaved changes in Settings. Leave anyway?",
         "error_cargar_tabla": "Could not load {tabla}: {error}"
     },
@@ -709,6 +718,7 @@
         "apartado_apariencia": "Appearance",
         "apartado_informacion": "Group information",
         "apartado_usuarios": "Users and youth members",
+        "apartado_reuniones": "Meetings",
         "apartado_archivos": "Files",
         "apartado_seguridad": "Account security",
         "apartado_conservacion": "Data retention",
@@ -728,6 +738,7 @@
         "campo_coordinador": "Coordinator",
         "campo_formato_nombre": "Name format",
         "campo_mostrar_educandos_sin_seccion": "Show youth members without a section",
+        "campo_reuniones_activas": "Turn on the meetings section",
         "campo_tamano_maximo_archivos_mb": "Maximum file size (MB)",
         "campo_formatos_entrega": "Submission formats",
         "campo_contrasena_longitud_minima": "Minimum password length",
@@ -903,6 +914,9 @@
         "album_cambiada": "Password changed on {fecha}."
     },
     "errores": {
+        "reuniones": {
+            "desactivadas": "Meetings are turned off"
+        },
         "comun": {
             "metodo_no_permitido": "Method not allowed",
             "no_autenticado": "Not signed in",
