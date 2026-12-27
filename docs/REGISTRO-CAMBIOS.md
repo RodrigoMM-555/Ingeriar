@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-83 · Ver la contraseña al escribirla
-- Rama / commit: `feat/E-83-ver-contrasena`, sin fusionar.
+- Rama / commit: `feat/E-83-ver-contrasena`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: botón con un ojo para ver u ocultar lo escrito en los campos de contraseña.
 - Archivos creados o modificados:
   - Nuevo: `public/nucleo/ver-contrasena.js`.
