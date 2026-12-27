@@ -14,6 +14,7 @@ class ControladorReuniones
     //                            espera, los apartados y las otras reuniones abiertas
     //   calendario         GET   fecha y lugar de todas las reuniones
     //   puntos, actas      GET   archivos, por rondas
+    //   propuesta          GET   {dia?}: fecha y lugar con los que empieza una reunión nueva (E-73)
     //   guardar_reunion    POST  {id?, fecha, lugar}; al crearla entran los puntos en espera
     //   anular_reunion     POST  {id}: sus puntos vuelven a la espera
     //   guardar_apartado   POST  {id?, nombre, comision, reunion}; reunion null = predeterminado
@@ -30,7 +31,7 @@ class ControladorReuniones
     //   personas             GET   {id}: quién puede participar y si ha asistido
     //   iniciar_reunion      POST  {id}: quien la empieza es el encargado
     //   terminar_reunion     POST  {id, mover}: mover = los puntos sin tachar pasan a la próxima
-    //   entrar               POST  {id, papel, relevar}: encargado, acta, participante o mirando
+    //   entrar               POST  {id, papel, relevar}: encargado, acta o participante
     //   corregir_asistencia  POST  {id, usuario, asistio}
     //   tachar_punto         POST  {id, reunion, tachado}
     //   mover_punto          POST  {id, reunion, mover}: a la próxima o a la espera; false, lo devuelve
@@ -40,6 +41,7 @@ class ControladorReuniones
         'calendario' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'puntos' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'actas' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'propuesta' => ['metodo' => 'GET', 'permisos' => ['reuniones.gestionar']],
         'guardar_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'anular_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'guardar_apartado' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
@@ -86,6 +88,7 @@ class ControladorReuniones
                 'calendario' => ['reuniones' => $this->servicio->calendario()],
                 'puntos' => ['rondas' => $this->servicio->archivoPuntos()],
                 'actas' => ['rondas' => $this->servicio->archivoActas()],
+                'propuesta' => $this->servicio->propuesta($datos['dia'] ?? null),
                 'guardar_reunion' => ['id' => $this->servicio->guardarReunion(self::id($datos, 'id'), $datos)],
                 'anular_reunion' => $this->hecho(fn() => $this->servicio->anularReunion((int) self::id($datos, 'id'))),
                 'guardar_apartado' => ['id' => $this->servicio->guardarApartado(self::id($datos, 'id'), $datos)],

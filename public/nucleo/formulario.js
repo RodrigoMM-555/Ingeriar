@@ -19,6 +19,8 @@ class IngeriarFormulario {
         this.ultimoElementoActivo = null;
         this.controlEducandos = null;
         this.controlSecciones = null;
+        // E-73: {puede(), abrir(dia)} para crear una reunión de kraal desde un evento nuevo (codigo.js).
+        this.reunion = null;
 
         this.modal.querySelector(".modal-cerrar")
             .addEventListener("click", () => this.cerrar());
@@ -100,6 +102,9 @@ class IngeriarFormulario {
                 this.formulario.appendChild(acciones);
                 if (this.tabla === "eventos") {
                     this.configurarEvento(registro, fecha);
+                    if (registro === null) {
+                        this.ofrecerReunion(fecha);
+                    }
                 }
                 this.formulario.onsubmit = (evento) =>
                     this.guardar(evento, columnasEditables, registro);
@@ -109,6 +114,22 @@ class IngeriarFormulario {
                 document.body.classList.add("modal-abierto");
                 guardar.focus();
             });
+        });
+    }
+
+    // E-73: «Reunión de kraal» sale entre los tipos de evento, pero no lo es: al elegirla se cambia
+    // al formulario de las reuniones. Así no la ven las familias y tiene sus puntos.
+    ofrecerReunion(fecha) {
+        const tipo = this.formulario.elements.tipo;
+        if (!tipo || !this.reunion?.puede()) {
+            return;
+        }
+        const opcion = new Option(idioma.texto("reuniones.de_kraal"), "_reunion");
+        tipo.add(opcion);
+        tipo.addEventListener("change", () => {
+            if (opcion.selected) {
+                this.reunion.abrir(this.formulario.elements.fecha_inicio?.value.substring(0, 10) || fecha);
+            }
         });
     }
 

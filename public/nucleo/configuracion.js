@@ -180,7 +180,8 @@ class IngeriarConfiguracion {
                 ]],
                 ["usuarios", [["formato_nombre", "select"], ["mostrar_educandos_sin_seccion", "checkbox"]]],
                 // E-62: apagado de fábrica; encendido, sale el bloque «Reuniones» del menú.
-                ["reuniones", [["reuniones_activas", "checkbox"]]],
+                ["reuniones", [["reuniones_activas", "checkbox"], ["reuniones_dia", "select"],
+                    ["reuniones_hora", "time"], ["reuniones_lugar", "text"]]],
                 ["archivos", [["tamano_maximo_archivos_mb", "number"], ["formatos_entrega", "text"]]],
                 ["seguridad", [["contrasena_longitud_minima", "number"], ["sesion_inactividad_minutos", "number"]]],
                 ["conservacion", [["plazo_conservacion_anos", "number"]]],
@@ -412,7 +413,11 @@ class IngeriarConfiguracion {
                         .map((valor) => [valor, idioma.texto("configuracion." + valor)])
                     : clave === "idioma"
                         ? Object.entries(configuracion.idiomas_disponibles || {})
-                        : [];
+                        : clave === "reuniones_dia"
+                            // El 1 de enero de 2024 fue lunes.
+                            ? [1, 2, 3, 4, 5, 6, 7].map((dia) => [dia, this.utilidades.capitalizar(
+                                idioma.fecha(new Date(2024, 0, dia), {weekday: "long"}))])
+                            : [];
                 opciones.forEach(([valor, textoOpcion]) => {
                     const opcion = document.createElement("option");
                     opcion.value = valor;

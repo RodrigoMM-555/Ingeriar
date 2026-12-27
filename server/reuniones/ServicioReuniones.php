@@ -282,6 +282,29 @@ class ServicioReuniones
 
     // ---------- Reuniones ----------
 
+    // E-73: con qué empieza una reunión nueva. Con un día elegido en el calendario, ese a la hora
+    // habitual; si no, el próximo día habitual en el que no haya ya una reunión.
+    public function propuesta(mixed $dia): array
+    {
+        $configuracion = leerConfiguracion();
+        $hora = (string) $configuracion['reuniones_hora'];
+        $ahora = new DateTimeImmutable();
+        $elegido = is_string($dia) ? DateTimeImmutable::createFromFormat('!Y-m-d', $dia) : false;
+        if ($elegido && $elegido->format('Y-m-d') === $dia && $elegido >= $ahora->setTime(0, 0)) {
+            $fecha = $dia . 'T' . $hora;
+        } else {
+            $ocupados = array_map(fn($reunion) => substr($reunion['fecha'], 0, 10), $this->repositorio->reuniones());
+            $faltan = ((int) $configuracion['reuniones_dia'] - (int) $ahora->format('N') + 7) % 7;
+            $candidato = $ahora->modify("+{$faltan} days")->setTime(...array_map('intval', explode(':', $hora)));
+            while ($candidato <= $ahora || in_array($candidato->format('Y-m-d'), $ocupados, true)) {
+                $candidato = $candidato->modify('+7 days');
+            }
+            $fecha = $candidato->format('Y-m-d\TH:i');
+        }
+        return ['fecha' => $fecha, 'lugar' => (string) $configuracion['reuniones_lugar'],
+            'hay_espera' => $this->repositorio->puntosEnEspera($this->verPedagogicos()) !== []];
+    }
+
     public function guardarReunion(?int $id, array $datos): int
     {
         $lugar = $this->textoOpcional($datos['lugar'] ?? null, 150, 'lugar');
@@ -581,10 +604,10 @@ class ServicioReuniones
         $this->repositorio->marcarCambio($id);
     }
 
-    // Elegir papel, o cambiarlo. Entrar cuenta como asistencia, salvo para mirar.
+    // Elegir papel, o cambiarlo. Entrar cuenta como asistencia; para mirar no hace falta.
     public function entrar(int $id, mixed $papel, bool $relevar): void
     {
-        if (!in_array($papel, ['encargado', 'acta', 'participante', 'mirando'], true)) {
+        if (!in_array($papel, ['encargado', 'acta', 'participante'], true)) {
             throw new ErrorReunion('papel');
         }
         $this->vaciarDirecto($id);

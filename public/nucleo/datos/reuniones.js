@@ -77,6 +77,10 @@ class IngeriarDatosReuniones {
             });
     }
 
+    propuesta(dia) {
+        return this.utilidades.obtenerJson("api/reuniones.php?accion=propuesta" + (dia ? "&dia=" + encodeURIComponent(dia) : ""));
+    }
+
     enviar(accion, datos) {
         return this.utilidades.enviarJson("api/reuniones.php?accion=" + accion, datos);
     }
@@ -308,7 +312,7 @@ class IngeriarDatosReuniones {
             .then(({reuniones}) => reuniones.map((reunion) => ({
                 id: "reunion-" + reunion.id,
                 reunion: reunion.id,
-                nombre: idioma.texto("menu.reunion"),
+                nombre: idioma.texto("reuniones.de_kraal"),
                 tipo: "reunion",
                 fecha_inicio: reunion.fecha,
                 // Sin hora de fin: dura hasta que acaba el día.
