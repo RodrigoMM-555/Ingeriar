@@ -40,10 +40,10 @@ class ControladorReuniones
     //   guardar_texto_punto  POST  {id, reunion, campo, texto, revision}: campo = acta o conclusion
     // E-66, tareas:
     //   destinatarios        GET   {punto}: personas y cargos a los que se les puede dar una tarea suya
-    //   guardar_tarea        POST  {id?, punto o anterior, reunion, texto, personas, cargos, fecha}; sin fecha, para
+    //   guardar_tarea        POST  {id?, punto, reunion, texto, personas, cargos, fecha}; sin fecha, para
     //                              la próxima reunión
     //   borrar_tarea         POST  {id}
-    //   revisar_tarea        POST  {id, reunion, resultado, nota, fecha}: pendiente, hecha o no_hace_falta
+    //   revisar_tarea        POST  {id, reunion, resultado, fecha}: pendiente, hecha o no_hace_falta
     //   marcar_tarea         POST  {id, hecha}: quien la tiene
     //   historial_tarea      GET   {id}: de dónde viene y en qué ha acabado (E-80)
     //   mis_tareas           GET   las pendientes de quien pregunta

@@ -95,10 +95,10 @@ class IngeriarDatosReuniones {
                 if (this.enCurso()) {
                     this.idReunion = this.reunion.id;
                 }
-                this.puntos.forEach((punto) => ["acta", "conclusion"].forEach((campo) =>
+                [...this.tareas, ...this.puntos].forEach((punto) => ["acta", "conclusion"].forEach((campo) =>
                     this.textos.get(this.claveTexto(punto, campo))?.sincronizar(punto[campo] || "", punto[campo + "_revision"])));
                 // Lo que quedó sin enviar otra vez sigue desde aquí.
-                this.puntos.forEach((punto) => ["acta", "conclusion"].forEach((campo) =>
+                [...this.tareas, ...this.puntos].forEach((punto) => ["acta", "conclusion"].forEach((campo) =>
                     this.borradores.lista.has(this.claveTexto(punto, campo)) && this.textoDe(punto, campo)));
             })
             .catch((error) => {
@@ -185,7 +185,7 @@ class IngeriarDatosReuniones {
     }
 
     punto(id) {
-        return [...this.puntos, ...this.espera].find((punto) => String(punto.id) === String(id)) || null;
+        return [...this.tareas, ...this.puntos, ...this.espera].find((punto) => String(punto.id) === String(id)) || null;
     }
 
     abierta() {

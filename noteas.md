@@ -1200,6 +1200,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-81: las tareas por revisar, como puntos)
+- Cada tarea se revisa en un punto propio (`reuniones_tareas.id_punto_revision`): respuestas, acta, encuestas, archivos y tareas nuevas.
+  Lo coloca en su reunión `RepositorioReuniones::colocarPuntosDeTareas()`.
+
 ### 2026-12-27 (E-80: rastro de las tareas y pestaña Reunión)
 - «Ver el acta» e «Historial» en las tareas, y tareas nuevas que salen de una revisión (`reuniones_tareas.id_anterior`). En el móvil, Reunión
   en la barra inferior para monitores y comité; su galería, en «Más».

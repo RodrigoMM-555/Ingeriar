@@ -1602,6 +1602,15 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-81 · Las tareas por revisar, como puntos completos
+- Requisitos: RF-07, RNF-03, RNF-06. Pedido por el usuario el 2026-12-27. Depende de E-66, E-69 y E-80.
+- Cada tarea por revisar es un punto: respuestas antes de la reunión, y acta, conclusión, encuestas, archivos y tareas nuevas en ella.
+- En lugar de tratado: hecha, sigue pendiente o ya no hace falta. Si se habla de ella y no se dice nada, sigue pendiente.
+- Las que ya vienen hechas salen plegadas al final. En el PDF del acta van primero, con todo lo suyo.
+- La nota de la revisión desaparece; las que había se siguen viendo.
+- Aceptación: lo que no se decide pasa a la siguiente con sus respuestas y el acta vacía; la revisión de una tarea pedagógica no llega al comité.
+- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-81-tareas-como-puntos`). Migración `2026-12-tareas-como-puntos.sql`.
+
 ## E-80 · Rastro de las tareas y pestaña Reunión
 - Requisitos: RF-07, RNF-03, RNF-06. Pedido por el usuario el 2026-12-27. Depende de E-66 y E-67.
 - Cada tarea lleva al acta de la reunión en la que se puso; si no está archivada, a la reunión.

@@ -421,6 +421,10 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | RAS-01 | Al revisar una tarea se puede poner otra que sale de ella; solo quien lleva la reunión y solo de las que se revisan en ella | RF-07 | Superada | 2026-12-27 |
 | RAS-02 | El historial cuenta la cadena entera desde cualquiera de sus tareas; lo pedagógico, 404 para quien no puede verlo | RNF-03 | Superada | 2026-12-27 |
 | RAS-03 | Una tarea lleva al acta archivada en la que se puso, y el acta dice qué tareas nuevas salieron | RF-07 | Superada | 2026-12-27 |
+| PTA-01 | Una tarea por revisar es un punto: se responde antes de la reunión; no se edita, ni se borra, ni se mueve por su cuenta (409) | RF-07 | Superada | 2026-12-27 |
+| PTA-02 | Tiene acta, encuestas y tareas; si se habla de ella sin decir cómo está, sigue pendiente y sale en la siguiente con sus respuestas y el acta vacía | RF-07 | Superada | 2026-12-27 |
+| PTA-03 | La migración deja las tareas que ya había igual que las coloca la aplicación, aunque se ejecute dos veces | RF-07 | Superada | 2026-12-27 |
+| PTA-04 | Al hacer pedagógico el punto, la revisión de sus tareas se oculta al comité; al borrar la reunión de origen no queda nada de ellas | RNF-03 | Superada | 2026-12-27 |
 | AVI-08 | Manifiesto (`display: standalone`, 2 iconos) e icono PNG de 192 px sin sesión; tamaño no válido → 404 | RNF-02 | Superada | 2026-12-22 |
 | PSH-01 | Solo se aceptan suscripciones `https` de servicios de push conocidos (no otras direcciones: SSRF), con claves en base64url | RNF-03 | Superada | 2026-12-22 |
 | PSH-02 | Al suscribirse, los avisos que ya tiene se dan por enviados; el envío solo manda los nuevos, una vez | RF-03 | Superada | 2026-12-22 |
@@ -989,4 +993,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-217 | Monitor | En el ordenador, minimizar el menú, recargar, ampliarlo y arrastrar su borde | Quedan solo los iconos y se recuerda; no baja de su tamaño base | Pendiente |  |
 | MAN-218 | Encargado | Revisar una tarea, ponerle otra que la siga y abrir su historial y su acta desde el inicio | Se ve la cadena entera y se abre el PDF de la reunión de origen | Pendiente |  |
 | MAN-219 | Monitor, comité y tutor | Mirar la barra inferior del móvil | Monitor y comité tienen Reunión, y la galería en «Más»; el tutor sigue con Galería | Pendiente |  |
+| MAN-220 | Encargado y monitor | Responder a una tarea por revisar antes de la reunión y, en ella, escribir su acta, lanzar una encuesta y ponerle una tarea nueva | Todo sale en su punto y en el PDF del acta | Pendiente |  |
+| MAN-221 | Encargado | Marcar una tarea como hecha desde el inicio y abrir la reunión; en otra, elegir «Sigue pendiente» y cambiar el día | La hecha sale plegada al final; la otra sale en la reunión de ese día | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

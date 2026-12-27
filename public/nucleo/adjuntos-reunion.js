@@ -24,7 +24,7 @@ class IngeriarAdjuntosReunion {
             const sitio = adjunto.enlace && URL.canParse?.(adjunto.enlace) ? new URL(adjunto.enlace).hostname : null;
             textos.append(enlace, piezas.crear("span", "pie-punto", [sitio, adjunto.autor].filter(Boolean).join(" · ")));
             fila.appendChild(textos);
-            if (punto.puede_editar) {
+            if (punto.puede_adjuntar) {
                 fila.appendChild(piezas.botonIcono("borrar", idioma.texto("reuniones.quitar_a", {nombre: adjunto.nombre}), () =>
                     piezas.confirmarYEnviar(idioma.texto("reuniones.confirmar_quitar_adjunto", {nombre: adjunto.nombre}),
                         "borrar_adjunto", {id: adjunto.id}, () => piezas.alCambiar())));

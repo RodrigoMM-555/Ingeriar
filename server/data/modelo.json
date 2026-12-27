@@ -2581,7 +2581,7 @@
                     "auto": false,
                     "sin_signo": false,
                     "defecto": null,
-                    "longitud": 150
+                    "longitud": 500
                 },
                 {
                     "nombre": "inicio_explicacion",
@@ -2607,7 +2607,7 @@
                     "auto": false,
                     "sin_signo": false,
                     "defecto": null,
-                    "longitud": 150
+                    "longitud": 500
                 },
                 {
                     "nombre": "final_explicacion",
@@ -2661,7 +2661,7 @@
                     "auto": false,
                     "sin_signo": false,
                     "defecto": null,
-                    "longitud": 150
+                    "longitud": 500
                 },
                 {
                     "nombre": "explicacion",
@@ -2977,14 +2977,34 @@
                     "auto": false,
                     "sin_signo": true,
                     "defecto": null
+                },
+                {
+                    "nombre": "id_punto_revision",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
                 }
             ],
             "clave_primaria": [
                 "id"
             ],
-            "unicos": [],
+            "unicos": [
+                [
+                    "id_punto_revision"
+                ]
+            ],
             "indices": [],
             "foraneas": [
+                {
+                    "columna": "id_punto_revision",
+                    "tabla": "reuniones_puntos",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
                 {
                     "columna": "id_anterior",
                     "tabla": "reuniones_tareas",

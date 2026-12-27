@@ -122,7 +122,7 @@ class RepositorioReuniones
     private function borrarPuntosDe(int $id): void
     {
         $this->bloquearPuntos();
-        $this->ejecutar('DELETE FROM reuniones_tareas WHERE id_origen = ?', [$id]);
+        $this->borrarTareas('t.id_origen = ?', $id);
         foreach ($this->ejecutar('SELECT id_punto FROM reuniones_pasos WHERE id_reunion = ? AND movido = 0', [$id])
             ->fetchAll(PDO::FETCH_COLUMN) as $punto) {
             $otra = $this->ejecutar('SELECT ps.id_reunion FROM reuniones_pasos ps JOIN reuniones r ON r.id = ps.id_reunion
@@ -188,7 +188,8 @@ class RepositorioReuniones
         $this->bloquearPuntos();
         $this->ejecutar('INSERT INTO reuniones_pasos (id_punto, id_reunion)
             SELECT p.id, ? FROM reuniones_puntos p
-            WHERE NOT EXISTS (SELECT 1 FROM reuniones_pasos ps WHERE ps.id_punto = p.id AND ps.movido = 0)', [$idReunion]);
+            WHERE NOT EXISTS (SELECT 1 FROM reuniones_pasos ps WHERE ps.id_punto = p.id AND ps.movido = 0)
+                AND NOT EXISTS (SELECT 1 FROM reuniones_tareas t WHERE t.id_punto_revision = p.id)', [$idReunion]);
     }
 
     public function bloquearPuntos(): void
@@ -284,6 +285,7 @@ class RepositorioReuniones
     }
 
     // Única consulta que lee puntos. $condicion y $paso son SQL fijo de esta clase, nunca un dato.
+    // Con id_tarea, es el punto en el que se revisa esa tarea (E-81): va aparte de los demás.
     // $paso: qué paso se une. Un punto tiene como mucho uno sin mover: el sitio en el que está.
     private function consultarPuntos(string $condicion, array $parametros, bool $verPedagogicos,
         string $paso = 'ps.movido = 0'): array
@@ -295,8 +297,10 @@ class RepositorioReuniones
                 ps.id_reunion AS reunion, r.estado AS estado_reunion, r.id_encargado,
                 COALESCE(ps.tachado, 0) AS tachado, COALESCE(ps.movido, 0) AS movido,
                 ps.acta, ps.acta_revision, ps.conclusion, ps.conclusion_revision,
-                ps.id_reunion IS NOT NULL AND r.estado <> "abierta" AND ps.inicio_titulo IS NULL AS improvisado
+                ps.id_reunion IS NOT NULL AND r.estado <> "abierta" AND ps.inicio_titulo IS NULL AS improvisado,
+                tr.id AS id_tarea
             FROM reuniones_puntos p
+            LEFT JOIN reuniones_tareas tr ON tr.id_punto_revision = p.id
             LEFT JOIN reuniones_pasos ps ON ps.id_punto = p.id AND ' . $paso . '
             LEFT JOIN reuniones r ON r.id = ps.id_reunion
             ' . self::APARTADO . '
@@ -307,7 +311,15 @@ class RepositorioReuniones
 
     public function puntosDeReunion(int $idReunion, bool $verPedagogicos): array
     {
-        return $this->consultarPuntos('ps.id_reunion = ?', [$idReunion], $verPedagogicos, 'TRUE');
+        return $this->consultarPuntos('tr.id IS NULL AND ps.id_reunion = ?', [$idReunion], $verPedagogicos, 'TRUE');
+    }
+
+    // Los de las tareas que se revisan en esa reunión o, con null, los que esperan a que haya una.
+    public function puntosDeTareas(?int $idReunion, bool $verPedagogicos): array
+    {
+        return $idReunion === null
+            ? $this->consultarPuntos('tr.cerrada = 0 AND ps.id_punto IS NULL', [], $verPedagogicos)
+            : $this->consultarPuntos('tr.id IS NOT NULL AND ps.id_reunion = ?', [$idReunion], $verPedagogicos, 'TRUE');
     }
 
     // El punto tal como pasó por esa reunión, aunque ya se haya movido.
@@ -333,7 +345,7 @@ class RepositorioReuniones
 
     public function puntosEnEspera(bool $verPedagogicos): array
     {
-        return $this->consultarPuntos('ps.id_punto IS NULL', [], $verPedagogicos);
+        return $this->consultarPuntos('tr.id IS NULL AND ps.id_punto IS NULL', [], $verPedagogicos);
     }
 
     // En el sitio en el que está. null si no existe o si es pedagógico y quien pregunta no puede verlo.
@@ -362,9 +374,10 @@ class RepositorioReuniones
         $this->ejecutar('SELECT id FROM reuniones_puntos WHERE id = ? FOR UPDATE', [$id])->fetch();
     }
 
-    // Con lo suyo, también los archivos adjuntos.
+    // Con lo suyo, también sus tareas y los archivos adjuntos.
     public function borrarPunto(int $id): void
     {
+        $this->borrarTareas('t.id_punto = ?', $id);
         array_push($this->sobrantes, ...$this->ejecutar('SELECT archivo FROM reuniones_adjuntos
             WHERE id_punto = ? AND archivo IS NOT NULL', [$id])->fetchAll(PDO::FETCH_COLUMN));
         $this->ejecutar('DELETE FROM reuniones_puntos WHERE id = ?', [$id]);
@@ -450,6 +463,7 @@ class RepositorioReuniones
     // reuniones hay.
     public function marcarCambioEnActivas(bool $soloPedagogico = false): void
     {
+        $this->colocarPuntosDeTareas();
         foreach ($this->reunionesActivas() as $reunion) {
             $this->marcarCambio((int) $reunion['id'], $soloPedagogico);
         }
@@ -465,6 +479,8 @@ class RepositorioReuniones
     public function iniciarReunion(int $id): void
     {
         $this->ejecutar("UPDATE reuniones SET estado = 'en_curso', iniciada_en = NOW() WHERE id = ?", [$id]);
+        // Alguna tarea puede pasar a revisarse en esta.
+        $this->colocarPuntosDeTareas();
         $this->ejecutar('UPDATE reuniones_pasos ps
             JOIN reuniones_puntos p ON p.id = ps.id_punto
             ' . self::APARTADO . '
@@ -549,12 +565,13 @@ class RepositorioReuniones
         [$filtro, $parametros] = self::filtroBusqueda($busqueda, ["IF(r.estado = 'abierta', p.titulo, ps.inicio_titulo)", "IF(r.estado = 'abierta', p.explicacion, ps.inicio_explicacion)"], $verPedagogicos);
         return $this->ejecutar("SELECT r.id, r.fecha, r.lugar, r.estado, (SELECT COUNT(*) FROM reuniones_pasos ps
                 JOIN reuniones_puntos p ON p.id = ps.id_punto
-                WHERE ps.id_reunion = r.id AND (r.estado = 'abierta' OR ps.inicio_titulo IS NOT NULL)" . self::filtroPedagogico($verPedagogicos) . ") AS puntos
+                WHERE ps.id_reunion = r.id AND (r.estado = 'abierta' OR ps.inicio_titulo IS NOT NULL)
+                    AND NOT EXISTS (SELECT 1 FROM reuniones_tareas t WHERE t.id_punto_revision = p.id)" . self::filtroPedagogico($verPedagogicos) . ") AS puntos
             FROM reuniones r WHERE r.contenido_borrado = 0" . $filtro . ' ORDER BY r.fecha DESC, r.id DESC', $parametros)->fetchAll();
     }
 
-    // Los puntos tal como estaban al empezar la reunión.
-    public function puntosAlEmpezar(int $idReunion, bool $verPedagogicos): array
+    // Los puntos tal como estaban al empezar la reunión. $deTareas: los de las tareas por revisar, o los demás.
+    public function puntosAlEmpezar(int $idReunion, bool $verPedagogicos, bool $deTareas = false): array
     {
         return $this->ejecutar('SELECT p.id, ps.inicio_titulo AS titulo, ps.inicio_explicacion AS explicacion,
                 NULLIF(ps.inicio_apartado, "") AS apartado_nombre, p.autor_nombre AS autor, p.pedagogico
@@ -562,7 +579,8 @@ class RepositorioReuniones
             JOIN reuniones_puntos p ON p.id = ps.id_punto
             LEFT JOIN reuniones_apartados a ON a.nombre = ps.inicio_apartado
                 AND (a.id_reunion IS NULL OR a.id_reunion = ps.id_reunion)
-            WHERE ps.id_reunion = ? AND ps.inicio_titulo IS NOT NULL' . self::filtroPedagogico($verPedagogicos) . '
+            WHERE ps.id_reunion = ? AND ps.inicio_titulo IS NOT NULL AND ' . ($deTareas ? '' : 'NOT ')
+                . 'EXISTS (SELECT 1 FROM reuniones_tareas t WHERE t.id_punto_revision = p.id)' . self::filtroPedagogico($verPedagogicos) . '
             GROUP BY p.id, ps.id_reunion
             ORDER BY ps.inicio_apartado IS NULL, MIN(a.orden) IS NULL, MIN(a.orden), ps.inicio_apartado, p.id', [$idReunion])->fetchAll();
     }
@@ -775,7 +793,7 @@ class RepositorioReuniones
     private function consultarTareas(string $condicion, array $parametros, bool $verPedagogicos, ?int $idReunion = null): array
     {
         $tareas = $this->ejecutar('SELECT t.id, t.id_punto, t.texto, t.fecha_limite, t.estado, t.cerrada, t.hecha_por_nombre,
-                t.id_origen, t.id_base, t.id_anterior, o.fecha AS origen,
+                t.id_origen, t.id_base, t.id_anterior, t.id_punto_revision, o.fecha AS origen,
                 (SELECT ra.id FROM reuniones_actas ra WHERE ra.id_reunion = t.id_origen ORDER BY ra.numero DESC LIMIT 1) AS acta_origen,
                 EXISTS (SELECT 1 FROM reuniones_tareas ts WHERE ts.id_anterior = t.id) AS tiene_siguiente, o.estado AS estado_origen, p.titulo AS punto_titulo, p.pedagogico,
                 rv.id AS revision, rv.resultado, rv.nota, rv.fecha_limite AS nueva_fecha, ' . self::DESTINO_TAREA . ' AS destino
@@ -798,14 +816,72 @@ class RepositorioReuniones
         return array_map(fn($tarea) => $tarea + ['para' => $para[$tarea['id']] ?? []], $tareas);
     }
 
-    // Las que tocan en esa reunión y las que ya se han revisado en ella. Con null, las que esperan a
-    // que haya una.
+    // Las que se revisan en esa reunión. Con null, las que esperan a que haya una.
     public function tareasPorRevisar(?int $idReunion, bool $verPedagogicos): array
     {
         return $idReunion === null
             ? $this->consultarTareas('t.cerrada = 0 AND ' . self::DESTINO_TAREA . ' IS NULL', [], $verPedagogicos)
-            : $this->consultarTareas('rv.id IS NOT NULL OR (t.cerrada = 0 AND ' . self::DESTINO_TAREA . ' = ?)',
-                [$idReunion], $verPedagogicos, $idReunion);
+            : $this->consultarTareas('EXISTS (SELECT 1 FROM reuniones_pasos ps
+                WHERE ps.id_punto = t.id_punto_revision AND ps.id_reunion = ?)', [$idReunion], $verPedagogicos, $idReunion);
+    }
+
+    // E-81: pone al día el punto en el que se revisa cada tarea y lo deja en la reunión que le toca. Los pasos por
+    // las reuniones en las que ya se ha revisado se quedan. Solo escribe lo que cambia.
+    private function colocarPuntosDeTareas(): void
+    {
+        $pasos = [];
+        foreach ($this->ejecutar("SELECT ps.id_punto, ps.id_reunion, ps.movido, r.estado IN ('abierta', 'en_curso') AS activa,
+                EXISTS (SELECT 1 FROM reuniones_tareas_revisiones rv WHERE rv.id_tarea = t.id AND rv.id_reunion = ps.id_reunion) AS revisada
+            FROM reuniones_pasos ps JOIN reuniones_tareas t ON t.id_punto_revision = ps.id_punto
+            JOIN reuniones r ON r.id = ps.id_reunion")->fetchAll() as $paso) {
+            $pasos[$paso['id_punto']][] = $paso;
+        }
+        foreach ($this->ejecutar('SELECT t.id, t.texto, t.cerrada, p.pedagogico, t.id_punto_revision AS punto,
+                v.titulo, v.pedagogico AS oculto, IF(t.cerrada, t.id_base, ' . self::DESTINO_TAREA . ') AS sitio
+            FROM reuniones_tareas t JOIN reuniones_puntos p ON p.id = t.id_punto
+            LEFT JOIN reuniones_puntos v ON v.id = t.id_punto_revision
+            WHERE t.cerrada = 0 OR v.id IS NOT NULL')->fetchAll() as $tarea) {
+            $punto = $tarea['punto'];
+            $suyos = $pasos[$punto] ?? [];
+            if ($punto === null) {
+                $this->ejecutar("INSERT INTO reuniones_puntos (titulo, pedagogico, autor_nombre) VALUES (?, ?, '')",
+                    [$tarea['texto'], $tarea['pedagogico']]);
+                $punto = (int) $this->db->lastInsertId();
+                $this->ejecutar('UPDATE reuniones_tareas SET id_punto_revision = ? WHERE id = ?', [$punto, $tarea['id']]);
+            } elseif ($tarea['texto'] !== $tarea['titulo'] || $tarea['pedagogico'] !== $tarea['oculto']) {
+                $this->ejecutar('UPDATE reuniones_puntos SET titulo = ?, pedagogico = ? WHERE id = ?',
+                    [$tarea['texto'], $tarea['pedagogico'], $punto]);
+                foreach ($suyos as $paso) {
+                    if ($paso['activa']) {
+                        $this->apuntarCambio((int) $paso['id_reunion'], null, $tarea['pedagogico'] === $tarea['oculto'] ? null : (int) $punto);
+                    }
+                }
+            }
+            $colocado = (bool) $tarea['cerrada'] || $tarea['sitio'] === null;
+            foreach ($suyos as $paso) {
+                $aqui = $paso['id_reunion'] === $tarea['sitio'];
+                $colocado = $colocado || $aqui;
+                if (!$aqui && !$paso['revisada']) {
+                    $this->ejecutar('DELETE FROM reuniones_pasos WHERE id_punto = ? AND id_reunion = ?', [$punto, $paso['id_reunion']]);
+                } elseif ((bool) $paso['movido'] === $aqui) {
+                    $this->ejecutar('UPDATE reuniones_pasos SET movido = ? WHERE id_punto = ? AND id_reunion = ?',
+                        [(int) !$aqui, $punto, $paso['id_reunion']]);
+                }
+            }
+            if (!$colocado) {
+                $this->ejecutar('INSERT INTO reuniones_pasos (id_punto, id_reunion) VALUES (?, ?)', [$punto, $tarea['sitio']]);
+            }
+        }
+    }
+
+    // Si en esa reunión se ha escrito, votado o encargado algo al hablar de una tarea.
+    public function seHaTratado(array $tarea, int $idReunion): bool
+    {
+        return (bool) $this->ejecutar('SELECT EXISTS (SELECT 1 FROM reuniones_pasos WHERE id_punto = ? AND id_reunion = ?
+                AND (acta IS NOT NULL OR conclusion IS NOT NULL))
+            OR EXISTS (SELECT 1 FROM reuniones_encuestas WHERE id_punto = ? AND id_reunion = ?)
+            OR EXISTS (SELECT 1 FROM reuniones_tareas WHERE id_anterior = ? AND id_origen = ?)',
+            [$tarea['id_punto_revision'], $idReunion, $tarea['id_punto_revision'], $idReunion, $tarea['id'], $idReunion])->fetchColumn();
     }
 
     public function tareasDePuntos(array $idsPuntos, bool $verPedagogicos): array
@@ -824,8 +900,11 @@ class RepositorioReuniones
     public function revisionesDe(array $idsTareas): array
     {
         return $this->ejecutar('SELECT rv.id_tarea, rv.resultado, rv.nota, rv.fecha_limite, r.id AS reunion, r.fecha,
+                ps.acta AS texto_acta, ps.conclusion,
                 (SELECT ra.id FROM reuniones_actas ra WHERE ra.id_reunion = r.id ORDER BY ra.numero DESC LIMIT 1) AS acta
             FROM reuniones_tareas_revisiones rv JOIN reuniones r ON r.id = rv.id_reunion
+            JOIN reuniones_tareas t ON t.id = rv.id_tarea
+            LEFT JOIN reuniones_pasos ps ON ps.id_punto = t.id_punto_revision AND ps.id_reunion = rv.id_reunion
             WHERE rv.id_tarea IN (' . implode(',', array_fill(0, count($idsTareas), '?')) . ')
             ORDER BY r.fecha, r.id', array_values($idsTareas))->fetchAll();
     }
@@ -892,7 +971,18 @@ class RepositorioReuniones
 
     public function borrarTarea(int $id): void
     {
-        $this->ejecutar('DELETE FROM reuniones_tareas WHERE id = ?', [$id]);
+        $this->borrarTareas('t.id = ?', $id);
+    }
+
+    // Con el punto en el que se revisa cada una. $condicion: SQL fijo de esta clase.
+    private function borrarTareas(string $condicion, int $parametro): void
+    {
+        $puntos = $this->ejecutar('SELECT t.id_punto_revision FROM reuniones_tareas t
+            WHERE t.id_punto_revision IS NOT NULL AND ' . $condicion, [$parametro])->fetchAll(PDO::FETCH_COLUMN);
+        $this->ejecutar('DELETE t FROM reuniones_tareas t WHERE ' . $condicion, [$parametro]);
+        foreach ($puntos as $punto) {
+            $this->borrarPunto((int) $punto);
+        }
     }
 
     // $nombre: quien la ha hecho; null, vuelve a estar pendiente.
@@ -902,11 +992,11 @@ class RepositorioReuniones
             [$nombre === null ? 'pendiente' : 'hecha', $nombre, $id]);
     }
 
-    public function revisarTarea(int $id, int $idReunion, string $resultado, ?string $nota, ?string $fecha): void
+    public function revisarTarea(int $id, int $idReunion, string $resultado, ?string $fecha): void
     {
-        $this->ejecutar('INSERT INTO reuniones_tareas_revisiones (id_tarea, id_reunion, resultado, nota, fecha_limite) VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE resultado = VALUES(resultado), nota = VALUES(nota), fecha_limite = VALUES(fecha_limite)',
-            [$id, $idReunion, $resultado, $nota, $fecha]);
+        $this->ejecutar('INSERT INTO reuniones_tareas_revisiones (id_tarea, id_reunion, resultado, fecha_limite) VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE resultado = VALUES(resultado), fecha_limite = VALUES(fecha_limite)',
+            [$id, $idReunion, $resultado, $fecha]);
         $this->ejecutar("UPDATE reuniones_tareas SET estado = ?, cerrada = ?, id_base = ?, fecha_limite = ?,
             hecha_por_nombre = IF(? = 'hecha', hecha_por_nombre, NULL) WHERE id = ?",
             [$resultado, (int) ($resultado !== 'pendiente'), $idReunion, $fecha, $resultado, $id]);
@@ -938,7 +1028,8 @@ class RepositorioReuniones
 
     public function sinTachar(int $idReunion): array
     {
-        return $this->ejecutar('SELECT id_punto FROM reuniones_pasos WHERE id_reunion = ? AND tachado = 0 AND movido = 0',
+        return $this->ejecutar('SELECT ps.id_punto FROM reuniones_pasos ps WHERE ps.id_reunion = ? AND ps.tachado = 0 AND ps.movido = 0
+                AND NOT EXISTS (SELECT 1 FROM reuniones_tareas t WHERE t.id_punto_revision = ps.id_punto)',
             [$idReunion])->fetchAll(PDO::FETCH_COLUMN);
     }
 
