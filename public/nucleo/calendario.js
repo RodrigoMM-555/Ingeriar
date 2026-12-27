@@ -161,7 +161,8 @@ class IngeriarCalendario {
         const siguiente = this.crearBoton(idioma.texto("calendario.mes_siguiente"), "siguiente");
         cabecera.append(anterior, titulo, siguiente);
 
-        const grid = this.crearRejillaMes(this.fechaActual);
+        const grid = this.crearRejillaMes(this.fechaActual, true, 6);
+        this.utilidades.alPasarDedo(grid, (direccion) => this.cambiarMes(direccion));
 
         // E-26: exportar los eventos del mes que se ve (también como .ics). E-46: o los del
         // trimestre del curso al que pertenece ese mes; el periodo elegido se recuerda al
@@ -204,22 +205,22 @@ class IngeriarCalendario {
         this.contenedor.appendChild(calendario);
         this.renderizarSeleccion();
 
-        anterior.addEventListener("click", () => {
-            this.fechaActual.setDate(1);
-            this.fechaActual.setMonth(this.fechaActual.getMonth() - 1);
-            this.fechaSeleccionada = null;
-            this.render();
-        });
-        siguiente.addEventListener("click", () => {
-            this.fechaActual.setDate(1);
-            this.fechaActual.setMonth(this.fechaActual.getMonth() + 1);
-            this.fechaSeleccionada = null;
-            this.render();
-        });
+        anterior.addEventListener("click", () => this.cambiarMes(-1));
+        siguiente.addEventListener("click", () => this.cambiarMes(1));
     }
 
+    // E-74: el mes nuevo entra deslizándose por su lado.
+    cambiarMes(salto) {
+        this.fechaActual.setDate(1);
+        this.fechaActual.setMonth(this.fechaActual.getMonth() + salto);
+        this.fechaSeleccionada = null;
+        this.utilidades.deslizar(salto, () => [...this.contenedor.querySelectorAll(".calendario-grid")], () => this.render());
+        this.contenedor.querySelectorAll(".boton-navegacion-calendario")[salto < 0 ? 0 : 1].focus({preventScroll: true});
+    }
+
+    // semanasMinimas (E-74): con 6, todos los meses ocupan lo mismo en la pantalla.
     // Rejilla de un mes: la de la pantalla y, en E-46, la de cada mes del trimestre exportado.
-    crearRejillaMes(fechaMes, conReuniones = true) {
+    crearRejillaMes(fechaMes, conReuniones = true, semanasMinimas = 0) {
         const año = fechaMes.getFullYear();
         const mes = fechaMes.getMonth();
         const primerDia = (new Date(año, mes, 1).getDay() + 6) % 7;
@@ -241,7 +242,7 @@ class IngeriarCalendario {
         // los días van al fondo (ocupan todo el alto) y cada evento es una sola barra por semana
         // que va de su primer a su último día dentro de esa semana.
         const carriles = this.calcularCarriles(diasMes, fechaMes, conReuniones);
-        const semanas = Math.ceil((primerDia + diasMes) / 7);
+        const semanas = Math.max(semanasMinimas, Math.ceil((primerDia + diasMes) / 7));
         for (let semana = 0; semana < semanas; semana++) {
             const primero = semana * 7 - primerDia + 1;
             const ultimo = primero + 6;

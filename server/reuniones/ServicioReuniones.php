@@ -79,6 +79,9 @@ class ServicioReuniones
                 'id' => $reunion['id'], 'fecha' => $reunion['fecha'], 'lugar' => $reunion['lugar'],
                 'estado' => $reunion['estado'], 'encargado' => $reunion['encargado'], 'version' => $this->version($reunion),
             ],
+            // E-74: para pasar de una a otra con las flechas.
+            'proxima' => isset($activas[0]) ? (int) $activas[0]['id'] : null,
+        ] + $this->vecinas($idReunion === null ? null : (int) $idReunion, $activas !== []) + [
             'yo' => $yo,
             'otras' => array_values(array_filter($activas, fn($otra) => $otra['id'] !== $idReunion)),
             'asistencia' => array_map(fn($aviso) => [
@@ -93,6 +96,18 @@ class ServicioReuniones
             'apartados' => $this->repositorio->apartados($idReunion === null ? null : (int) $idReunion),
             'comisiones' => $this->puede('reuniones.gestionar') ? $this->repositorio->comisiones() : [],
         ];
+    }
+
+    // La anterior y la siguiente por fecha, o null. Sin ninguna por celebrar, después de la última va
+    // la pantalla sin reunión, con los puntos en espera: ['id' => null].
+    private function vecinas(?int $id, bool $hayActivas): array
+    {
+        $lista = $this->repositorio->reuniones();
+        if (!$hayActivas) {
+            $lista[] = ['id' => null];
+        }
+        $sitio = array_search($id, array_column($lista, 'id'), true);
+        return ['anterior' => $lista[$sitio - 1] ?? null, 'siguiente' => $lista[$sitio + 1] ?? null];
     }
 
     // La versión que cuenta para quien pregunta: la común no sube con lo pedagógico.

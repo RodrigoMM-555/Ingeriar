@@ -413,6 +413,65 @@ class IngeriarUtilidades {
         };
         return acciones;
     }
+
+    // E-74: cambia un contenido por otro como si se pasara una página. direccion: 1 = el nuevo entra
+    // por la derecha; -1 = por la izquierda. buscar() devuelve los elementos que se deslizan, en el
+    // mismo orden antes y después de pintar().
+    deslizar(direccion, buscar, pintar) {
+        if (window.matchMedia("(prefers-reduced-motion:reduce)").matches) {
+            pintar();
+            return;
+        }
+        const fotos = buscar().map((elemento) => elemento.cloneNode(true));
+        pintar();
+        const opciones = {duration: 280, easing: "ease-out"};
+        buscar().forEach((nuevo, indice) => {
+            const foto = fotos[indice];
+            if (!foto) {
+                return;
+            }
+            const padre = nuevo.parentElement;
+            // Lo viejo es solo una imagen: no se puede usar ni repite identificadores.
+            foto.inert = true;
+            foto.querySelectorAll("[id]").forEach((elemento) => elemento.removeAttribute("id"));
+            // Antes de medir: con esta clase las posiciones se cuentan desde el padre.
+            padre.classList.add("deslizando");
+            Object.assign(foto.style, {position: "absolute", margin: "0", left: nuevo.offsetLeft + "px",
+                top: nuevo.offsetTop + "px", width: nuevo.offsetWidth + "px"});
+            padre.appendChild(foto);
+            const mover = (elemento, desde, hasta) => elemento.animate(
+                [{transform: `translateX(${desde}%)`}, {transform: `translateX(${hasta}%)`}], opciones);
+            mover(nuevo, 100 * direccion, 0);
+            const acabar = () => {
+                foto.remove();
+                if (!padre.querySelector(":scope > [inert]")) {
+                    padre.classList.remove("deslizando");
+                }
+            };
+            mover(foto, 0, -100 * direccion).finished.then(acabar, acabar);
+        });
+    }
+
+    // Pasar el dedo de lado: accion(1) hacia la izquierda (lo siguiente) y accion(-1) hacia la derecha.
+    alPasarDedo(elemento, accion) {
+        let inicio = null;
+        elemento.addEventListener("touchstart", (evento) => {
+            const toque = evento.touches[0];
+            // Junto al borde es el gesto de «atrás» del móvil.
+            inicio = evento.touches.length === 1 && toque.clientX > 24 && toque.clientX < innerWidth - 24 ? toque : null;
+        }, {passive: true});
+        elemento.addEventListener("touchend", (evento) => {
+            if (!inicio) {
+                return;
+            }
+            const x = evento.changedTouches[0].clientX - inicio.clientX;
+            const y = evento.changedTouches[0].clientY - inicio.clientY;
+            inicio = null;
+            if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) {
+                accion(x < 0 ? 1 : -1);
+            }
+        }, {passive: true});
+    }
 }
 
 const utilidades = new IngeriarUtilidades();

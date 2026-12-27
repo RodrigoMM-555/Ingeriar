@@ -1593,6 +1593,19 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-74 · Moverse entre reuniones
+- Requisitos: RF-07, RF-03, RNF-02. Pedido por el usuario el 2026-12-27, antes de E-66.
+- Lo que se pide:
+  - Al cambiar de reunión nada se mueve de sitio: cada parte tiene un tamaño inicial fijo y solo crece si hay mucha información.
+  - En lugar de los botones de «Otras reuniones», flechas a los lados para ir a las pasadas, la actual y las futuras, con efecto de
+    deslizamiento. El mismo efecto en el calendario.
+  - Los botones de asistencia se distinguen de los demás.
+- Hecho: flechas (y el dedo, en el móvil) por todas las reuniones en orden de fecha, con una etiqueta que dice cuál se está viendo y un
+  enlace para volver a la próxima o a la que está en curso. «Voy / No voy» y los papeles son un selector de una sola pieza. El
+  calendario y la agenda ocupan siempre seis semanas.
+- Aceptación: pasar de una reunión con respuestas a otra sin ellas no mueve nada; con «reducir movimiento» no se desliza.
+- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-74-moverse-entre-reuniones`). Sin migración.
+
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
   memoria afectados: 2.5 (RF-01), 2.6 (RNF-03) y el apartado de seguridad.

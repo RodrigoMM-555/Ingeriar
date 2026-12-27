@@ -6603,6 +6603,7 @@ body.modo-movil .modal-asistencia .modal-dialogo{
 
 .rejilla-mes-movil{
     display:grid;
+    grid-template-rows:auto repeat(6, minmax(var(--altura-tactil),auto));
     grid-template-columns:repeat(7, minmax(0,1fr));
     gap:var(--espacio-1);
 }
@@ -7826,15 +7827,153 @@ html[data-modo-oscuro="true"] .esqueleto{
 }
 
 .ficha-reunion{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    justify-content:space-between;
+    display:grid;
     gap:var(--espacio-3);
     padding:var(--espacio-4);
 }
 
-.textos-reunion,
+/* E-74: una flecha a cada lado y la reunión en medio, como en el calendario */
+.navegacion-reunion{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;
+    gap:var(--espacio-3);
+}
+
+.titulo-reunion{
+    display:grid;
+    justify-items:center;
+    align-content:center;
+    gap:var(--espacio-1);
+    min-height:92px;
+    text-align:center;
+    overflow-wrap:anywhere;
+}
+
+.situacion-reunion{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:var(--espacio-1) var(--espacio-3);
+    min-height:28px;
+}
+
+.enlace-reunion{
+    padding:var(--espacio-1) 0;
+    color:var(--color-texto-corporativo);
+    background:none;
+    font-size:var(--letra-m);
+    text-decoration:underline;
+}
+
+/* Alto de una reunión en curso, que es la que más enseña: las demás ocupan lo mismo */
+.datos-reunion{
+    display:grid;
+    align-content:space-between;
+    gap:var(--espacio-3);
+    min-height:200px;
+    padding-top:var(--espacio-3);
+    border-top:1px solid var(--color_borde);
+}
+
+.pie-reunion{
+    min-height:36px;
+}
+
+.fila-selector{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:var(--espacio-2) var(--espacio-3);
+}
+
+.selector-reunion{
+    display:inline-flex;
+    max-width:100%;
+    padding:3px;
+    border-radius:var(--radio);
+    background:var(--color_fondo);
+    box-shadow:inset 0 0 0 1px var(--color-borde-campo);
+}
+
+.opcion-selector{
+    min-height:38px;
+    padding:var(--espacio-1) var(--espacio-4);
+    border:0;
+    border-radius:calc(var(--radio) - 3px);
+    color:var(--color_texto);
+    background:transparent;
+    font:inherit;
+    font-size:var(--letra-m);
+    font-weight:700;
+    cursor:pointer;
+}
+
+.opcion-selector[aria-pressed="true"]{
+    color:#fff;
+    background:var(--color_corporativo);
+}
+
+.opcion-si[aria-pressed="true"]{
+    background:#15803d;
+}
+
+.opcion-no[aria-pressed="true"]{
+    background:#b91c1c;
+}
+
+.opcion-si[aria-pressed="true"]::before{
+    content:"✓ " / "";
+}
+
+.opcion-no[aria-pressed="true"]::before{
+    content:"✕ " / "";
+}
+
+/* Mientras una página sale y otra entra, que no asomen por fuera */
+.deslizando,
+body.modo-movil .vista.deslizando{
+    position:relative;
+    overflow-x:clip;
+}
+
+@media (max-width:600px){
+    .ficha-reunion{
+        padding:var(--espacio-3);
+    }
+
+    .navegacion-reunion{
+        gap:var(--espacio-2);
+    }
+
+    .titulo-reunion{
+        min-height:118px;
+    }
+
+    .fecha-reunion{
+        font-size:var(--letra-xl);
+    }
+
+    .datos-reunion{
+        min-height:232px;
+    }
+
+    .fila-selector > span{
+        flex-basis:100%;
+    }
+
+    .selector-reunion{
+        display:flex;
+        flex:1;
+    }
+
+    .opcion-selector{
+        flex:1;
+        padding:var(--espacio-1) var(--espacio-2);
+    }
+}
+
 .textos-apartado{
     display:grid;
     gap:var(--espacio-1);
@@ -7877,6 +8016,11 @@ html[data-modo-oscuro="true"] .esqueleto{
     grid-template-columns:repeat(2, minmax(0,1fr));
     align-items:start;
     gap:var(--espacio-5);
+    min-height:320px;
+}
+
+.lista-reunion-movil{
+    display:block;
 }
 
 .detalle-reunion{
@@ -8000,16 +8144,8 @@ html[data-modo-oscuro="true"] .esqueleto{
 .asistencia-reunion{
     display:grid;
     gap:var(--espacio-2);
-    flex-basis:100%;
-    padding-top:var(--espacio-3);
-    border-top:1px solid var(--color_borde);
+    align-content:start;
     overflow-wrap:anywhere;
-}
-
-.boton-asistencia-reunion[aria-pressed="true"]{
-    border-color:var(--color_texto);
-    color:var(--color_superficie);
-    background:var(--color_texto);
 }
 
 .respuestas-punto,
@@ -8039,8 +8175,12 @@ html[data-modo-oscuro="true"] .esqueleto{
 }
 
 /* E-65: reunión en curso */
+.estado-reunion:not([data-estado="en_curso"]){
+    color:var(--color_texto);
+    background:color-mix(in srgb, var(--color_texto) 12%, var(--color_superficie));
+}
+
 .estado-reunion{
-    justify-self:start;
     padding:0 var(--espacio-2);
     border-radius:var(--radio-pastilla);
     color:#fff;

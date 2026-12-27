@@ -98,8 +98,11 @@ class IngeriarMovilAgenda {
         const cabecera = this.movil.crear("div", "cabecera-mes-movil");
         const cambiarMes = (salto) => {
             this.mes = new Date(this.mes.getFullYear(), this.mes.getMonth() + salto, 1);
-            zona.replaceChildren();
-            this.pintarMes(zona);
+            this.utilidades.deslizar(salto, () => [...zona.querySelectorAll(".nombre-mes-movil, .rejilla-mes-movil")], () => {
+                zona.replaceChildren();
+                this.pintarMes(zona);
+            });
+            zona.querySelectorAll(".boton-mes-movil")[salto < 0 ? 0 : 1].focus({preventScroll: true});
         };
         const anterior = iconos.ponerEn(this.movil.boton("", "boton-cancelar boton-mes-movil", () => cambiarMes(-1)), "anterior");
         anterior.setAttribute("aria-label", idioma.texto("movil.mes_anterior"));
@@ -155,6 +158,11 @@ class IngeriarMovilAgenda {
             boton.addEventListener("click", () => elegir(fecha));
             rejilla.appendChild(boton);
         }
+        // Siempre seis semanas, para que la lista de debajo no salte al cambiar de mes (E-74).
+        for (let hueco = huecos + diasMes; hueco < 42; hueco++) {
+            rejilla.appendChild(this.movil.crear("span", "dia-vacio-movil"));
+        }
+        this.utilidades.alPasarDedo(rejilla, cambiarMes);
         zona.append(rejilla, lista);
         // Al cambiar de mes, el día marcado (si era de otro mes) se olvida.
         if (this.diaElegido && !this.diaElegido.startsWith(IngeriarDatosEventos.formatearFecha(this.mes).substring(0, 7))) {

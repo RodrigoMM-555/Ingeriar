@@ -2112,6 +2112,15 @@ try {
                 && array_column($datos['otras'], 'id') === [$segunda] && $otra['puntos'] === []
                 ?: json_encode([$crear, $datos, $otra], JSON_UNESCAPED_UNICODE);
         });
+        prueba('NAV-01', 'Cada reunión dice cuál va antes y cuál después por fecha, y cuál es la próxima; después de la última no hay nada', function () use ($reu, $ver, $scouter, $comite, $enDias, &$reunionId) {
+            $lejos = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(30)])['json']['id'];
+            $medio = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(20)])['json']['id'];
+            $vecinas = fn($datos) => [$datos['anterior']['id'] ?? null, $datos['reunion']['id'], $datos['siguiente']['id'] ?? null, $datos['proxima']];
+            $vistas = [$vecinas($ver($comite, $medio)), $vecinas($ver($scouter, $lejos)), array_slice($vecinas($ver($scouter)), 1)];
+            array_map(fn($id) => $reu($scouter, 'anular_reunion', ['id' => $id]), [$lejos, $medio]);
+            return $vistas === [[$reunionId, $medio, $lejos, $reunionId], [$medio, $lejos, null, $reunionId], [$reunionId, $medio, $reunionId]]
+                ?: json_encode($vistas);
+        });
         prueba('REP-03', 'Fecha que no existe, pasada o mal escrita y lugar demasiado largo → 400', function () use ($reu, $scouter, $enDias) {
             $codigos = array_map(fn($datos) => $reu($scouter, 'guardar_reunion', $datos)['codigo'], [
                 [], ['fecha' => '2099-02-31T10:00'], ['fecha' => 'mañana'], ['fecha' => ['x']], ['fecha' => '2020-01-01T10:00'],
