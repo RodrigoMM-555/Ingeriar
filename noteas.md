@@ -1199,6 +1199,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-76: índice en Configuración)
+
+- Las cajas de Configuración, en siete grupos con un índice. En el móvil, primero la lista de grupos.
+
 ### 2026-12-27 (E-75: interfaz de Reuniones, sexta ronda)
 
 - «Añadir punto» y «Apartados», en la tarjeta de la reunión con los demás botones. Se cierra el encargo.

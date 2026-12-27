@@ -877,6 +877,14 @@
         "marcado_por": "by {nombre}"
     },
     "configuracion": {
+        "indice": "Settings groups",
+        "grupo_cuenta": "My account",
+        "grupo_grupo": "The group",
+        "grupo_personas": "People and permissions",
+        "grupo_reuniones": "Meetings",
+        "grupo_documentos": "Documents and lists",
+        "grupo_privacidad": "Album and privacy",
+        "grupo_datos": "Data and backups",
         "nombre_grupo": "Group name",
         "error_cargar": "The settings could not be loaded: {error}",
         "sin_contenedor": "The main container was not found",
@@ -886,7 +894,7 @@
         "apartado_apariencia": "Appearance",
         "apartado_informacion": "Group information",
         "apartado_usuarios": "Users and youth members",
-        "apartado_reuniones": "Meetings",
+        "apartado_reuniones": "Meeting settings",
         "apartado_archivos": "Files",
         "apartado_seguridad": "Account security",
         "apartado_conservacion": "Data retention",

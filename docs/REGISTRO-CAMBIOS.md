@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-76 · Índice en Configuración
+- Rama / commit: `feat/E-76-indice-configuracion`, sin fusionar.
+- Qué se ha hecho: Configuración tiene un índice con siete grupos y enseña las cajas de uno cada vez. En el móvil, primero la lista y
+  después el grupo. Un punto señala los grupos con cambios sin guardar.
+- Archivos creados o modificados: `public/nucleo/configuracion.js`, `movil/movil.js`, `codigo.js`, `estilo.css`, idiomas.
+- Decisiones técnicas y motivo:
+  - Los grupos que no se ven siguen en la página, escondidos: así no se pierde lo escrito y vale el aviso de salir sin guardar.
+  - En el móvil un grupo es una capa del historial, como el visor de fotos. Ahora una ventana abierta encima no la cierra, y cambiar de
+    pestaña ocupa su sitio.
+  - «Apartados de las reuniones» aparece o se esconde al guardar el interruptor, sin volver a abrir Configuración.
+- Requisitos que cubre (RF/RNF): RNF-02, RNF-03, RNF-06.
+- Cómo probarlo (pasos): MAN-207.
+- Impacto en la memoria (apartados que habría que revisar): interfaz de Configuración (capturas).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, sexta ronda (cierra el encargo)
 - Rama / commit: `feat/E-75-ronda-6`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: «Añadir punto» y «Apartados» pasan a la tarjeta de la reunión, con los demás botones. Debajo de ella ya no hay ninguno.

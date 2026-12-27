@@ -980,6 +980,128 @@ nav a.activo .insignia-menu{
     align-content:start;
 }
 
+/* E-76: a la izquierda, el índice; a la derecha, las cajas del grupo elegido */
+.columnas-configuracion{
+    display:grid;
+    grid-template-columns:230px minmax(0,1fr);
+    align-items:start;
+    gap:var(--espacio-5);
+}
+
+.indice-configuracion{
+    position:sticky;
+    top:calc(var(--espacio-3) - 30px);
+    display:grid;
+    gap:var(--espacio-1);
+}
+
+.fila-configuracion{
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-2-5);
+    min-height:var(--altura-tactil);
+    padding:var(--espacio-1) var(--espacio-3);
+    border:0;
+    border-radius:var(--radio);
+    color:var(--color_texto);
+    background:transparent;
+    font:inherit;
+    font-size:var(--letra-base);
+    font-weight:600;
+    text-align:left;
+    cursor:pointer;
+}
+
+.fila-configuracion .icono{
+    flex:none;
+    color:var(--color-texto-corporativo);
+}
+
+.fila-configuracion:hover{
+    background:color-mix(in srgb, var(--color_texto) 8%, transparent);
+}
+
+.fila-configuracion[aria-current="true"]{
+    color:#fff;
+    background:var(--color_corporativo);
+}
+
+.fila-configuracion[aria-current="true"] .icono{
+    color:inherit;
+}
+
+.sin-guardar-configuracion:not([hidden]){
+    flex:none;
+    position:relative;
+    width:10px;
+    height:10px;
+    margin-left:auto;
+    border-radius:50%;
+    background:var(--color-aviso);
+    box-shadow:0 0 0 2px var(--color_superficie);
+}
+
+.contenido-configuracion,
+.grupo-configuracion:not([hidden]){
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--espacio-5);
+}
+
+.caja-configuracion[hidden]{
+    display:none;
+}
+
+/* Dice en qué grupo se está cuando no se ve el índice */
+.titulo-grupo-configuracion{
+    display:none;
+    margin:0;
+    font-size:var(--letra-5xl);
+    outline:none;
+}
+
+@media (max-width:900px){
+    .columnas-configuracion{
+        grid-template-columns:minmax(0,1fr);
+    }
+
+    .indice-configuracion{
+        position:static;
+        grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+    }
+}
+
+/* En el móvil, primero la lista de grupos y después el grupo. «Configuración» ya está en la barra */
+body.modo-movil .vista-configuracion > h2{
+    display:none;
+}
+
+body.modo-movil .titulo-grupo-configuracion{
+    display:block;
+}
+
+body.modo-movil .columnas-configuracion.viendo-grupo .indice-configuracion,
+body.modo-movil .columnas-configuracion:not(.viendo-grupo) .contenido-configuracion{
+    display:none;
+}
+
+body.modo-movil .indice-configuracion{
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--espacio-2);
+}
+
+body.modo-movil .fila-configuracion{
+    min-height:56px;
+    border:1px solid var(--color_borde);
+    color:var(--color_texto);
+    background:var(--color_superficie);
+    font-size:var(--letra-xl);
+}
+
+body.modo-movil .fila-configuracion .icono{
+    color:var(--color-texto-corporativo);
+}
+
 /* Cada apartado de Configuración es una caja con el mismo aspecto */
 .caja-configuracion{
     display:grid;

@@ -277,6 +277,11 @@ class IngeriarMovil {
         if (!reemplazar && this.puedeSalir && !this.puedeSalir()) {
             return;
         }
+        // Con una capa abierta (un grupo de Configuración), la pantalla nueva ocupa su sitio en el historial.
+        if (this.capa) {
+            this.capa = null;
+            reemplazar = true;
+        }
         this.ultimoNumero++;
         this.pantallas.set(this.ultimoNumero, pantalla);
         const estado = {movil: this.ultimoNumero};
@@ -315,7 +320,8 @@ class IngeriarMovil {
                 return;
             }
         }
-        if (this.capa) {
+        // Si se llega a la entrada de la propia capa (al cerrar una ventana abierta encima), sigue abierta.
+        if (this.capa && !evento.state.capa) {
             const cerrar = this.capa;
             this.capa = null;
             cerrar();

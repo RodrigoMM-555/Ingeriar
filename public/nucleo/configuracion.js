@@ -6,11 +6,26 @@ class IngeriarConfiguracion {
         "inventario", "facturas", "registro_accesos"
     ];
 
+    // E-76: grupos del índice, en su orden, con su icono. Los nombres son configuracion.grupo_<clave>.
+    static GRUPOS = {
+        cuenta: "usuarios",
+        grupo: "inicio",
+        personas: "educandos",
+        reuniones: "reunion",
+        documentos: "actas",
+        privacidad: "galeria",
+        datos: "registro"
+    };
+
     constructor({utilidades, nombre = "#nombre", menu = "#menu-usuario"}) {
         this.utilidades = utilidades;
         this.nombre = nombre;
         // E-47: menú del usuario, donde va la opción «Configuración».
         this.menu = menu;
+        // Grupo que se está viendo.
+        this.grupo = null;
+        // En el móvil, cómo se abre un grupo para que Atrás vuelva al índice (lo pone codigo.js).
+        this.abrirCapa = null;
     }
 
     cargar() {
@@ -28,6 +43,7 @@ class IngeriarConfiguracion {
 
     aplicarConfiguracion(configuracion) {
         this.configuracionActual = configuracion;
+        this.actualizarApartadosReunion?.();
         document.documentElement.style.setProperty(
             "--color_corporativo",
             configuracion.color || "#8b0000"
@@ -153,77 +169,146 @@ class IngeriarConfiguracion {
             let titulo = document.createElement("h2");
             titulo.textContent = idioma.texto("configuracion.titulo");
             seccion.appendChild(titulo);
-            seccion.appendChild(this.crearApartadoPreferencias(configuracion));
+            // E-76: las cajas de cada grupo del índice, [caja, …].
+            const grupos = Object.fromEntries(Object.keys(IngeriarConfiguracion.GRUPOS).map((grupo) => [grupo, []]));
+            grupos.cuenta.push(this.crearApartadoPreferencias(configuracion));
             // E-36 (parte 2): el idioma de la cuenta, también para los tutores.
-            seccion.appendChild(this.crearApartadoIdioma(configuracion));
+            grupos.cuenta.push(this.crearApartadoIdioma(configuracion));
             // E-19: qué avisos recibe y las notificaciones de este dispositivo.
             if (this.avisos) {
-                seccion.appendChild(this.avisos.crearApartadoPreferencias(this));
+                grupos.cuenta.push(this.avisos.crearApartadoPreferencias(this));
             }
             // Lo demás es la configuración del grupo: el servidor también exige el permiso al guardar.
             if (!this.utilidades.tienePermiso("configuracion.gestionar")) {
+                seccion.append(...grupos.cuenta);
                 return;
             }
 
-            // [apartado, [[campo, tipo], …]]: los textos son configuracion.apartado_<apartado>
+            // [apartado, [[campo, tipo], …], grupo]: los textos son configuracion.apartado_<apartado>
             // y configuracion.campo_<campo> en el fichero de idioma.
             const apartados = [
-                ["identidad", [["nombre_grupo", "text"], ["logo_archivo", "file"], ["idioma", "select"]]],
+                ["identidad", [["nombre_grupo", "text"], ["logo_archivo", "file"], ["idioma", "select"]], "grupo"],
                 ["apariencia", [
                     ["color", "color"], ["color_secundario", "color"],
                     ["modo_oscuro", "checkbox"], ["colores_panoleta", "colores"]
-                ]],
+                ], "grupo"],
                 ["informacion", [
                     ["cif", "text"], ["direccion", "text"], ["municipio", "text"],
                     ["provincia", "text"], ["telefono", "tel"], ["correo", "email"],
                     ["coordinador", "text"]
-                ]],
-                ["usuarios", [["formato_nombre", "select"], ["mostrar_educandos_sin_seccion", "checkbox"]]],
+                ], "grupo"],
+                ["usuarios", [["formato_nombre", "select"], ["mostrar_educandos_sin_seccion", "checkbox"]], "personas"],
                 // E-62: apagado de fábrica; encendido, sale el bloque «Reuniones» del menú.
                 ["reuniones", [["reuniones_activas", "checkbox"], ["reuniones_dia", "select"],
-                    ["reuniones_hora", "time"], ["reuniones_lugar", "text"]]],
-                ["archivos", [["tamano_maximo_archivos_mb", "number"], ["formatos_entrega", "text"]]],
-                ["seguridad", [["contrasena_longitud_minima", "number"], ["sesion_inactividad_minutos", "number"]]],
-                ["conservacion", [["plazo_conservacion_anos", "number"]]],
+                    ["reuniones_hora", "time"], ["reuniones_lugar", "text"]], "reuniones"],
+                ["archivos", [["tamano_maximo_archivos_mb", "number"], ["formatos_entrega", "text"]], "documentos"],
+                ["seguridad", [["contrasena_longitud_minima", "number"], ["sesion_inactividad_minutos", "number"]], "personas"],
+                ["conservacion", [["plazo_conservacion_anos", "number"]], "datos"],
                 ["privacidad", [
                     ["privacidad_responsable", "text"], ["privacidad_contacto_responsable", "text"],
                     ["privacidad_contacto_grupo", "text"], ["privacidad_alojamiento", "text"]
-                ]]
+                ], "privacidad"]
             ];
-            apartados.forEach(([apartado, campos]) => {
-                seccion.appendChild(this.crearApartadoGeneral(
+            apartados.forEach(([apartado, campos, grupo]) => {
+                grupos[grupo].push(this.crearApartadoGeneral(
                     idioma.texto("configuracion.apartado_" + apartado),
                     campos.map(([clave, tipo]) => [clave, idioma.texto("configuracion.campo_" + clave), tipo]),
                     configuracion
                 ));
-                if (apartado === "reuniones" && configuracion.reuniones_activas) {
-                    seccion.appendChild(this.crearBloqueApartadosReunion());
-                }
             });
-            seccion.appendChild(this.crearBloquePolitica());
-            seccion.appendChild(this.crearBloqueAlbum());
-            seccion.appendChild(this.crearApartadoMenu(configuracion.orden_menu));
-            seccion.appendChild(this.crearApartadoListas(configuracion.catalogos || {
-                tipos_evento: [], secciones: [], categorias_factura: []
-            }));
+            grupos.reuniones.push(this.crearBloqueApartadosReunion());
+            grupos.grupo.push(this.crearApartadoMenu(configuracion.orden_menu));
             // Cada bloque solo aparece con su permiso; el servidor lo vuelve a comprobar.
             if (this.utilidades.tienePermiso("roles.gestionar")) {
-                seccion.appendChild(this.crearBloqueRoles());
+                grupos.personas.push(this.crearBloqueRoles());
             }
             // Documentos base y plantillas (E-14); el formulario ya exige configuracion.gestionar.
-            seccion.appendChild(
-                new IngeriarDocumentos({utilidades: this.utilidades}).crearBloquePlantillas()
+            grupos.documentos.push(
+                new IngeriarDocumentos({utilidades: this.utilidades}).crearBloquePlantillas(),
+                this.crearApartadoListas(configuracion.catalogos || {
+                    tipos_evento: [], secciones: [], categorias_factura: []
+                })
             );
-            if (this.utilidades.tienePermiso("copia.descargar")) {
-                seccion.appendChild(this.crearBloqueCopiasSeguridad());
-                seccion.appendChild(this.crearBloqueCopia());
-            }
+            grupos.privacidad.push(this.crearBloquePolitica(), this.crearBloqueAlbum());
             if (this.utilidades.tienePermiso("conservacion.gestionar")) {
-                seccion.appendChild(this.crearBloqueVencidos());
-                seccion.appendChild(this.crearBloqueRondasVencidas());
+                grupos.datos.push(this.crearBloqueVencidos(), this.crearBloqueRondasVencidas());
             }
-            seccion.appendChild(this.crearBloqueInstalacion());
+            if (this.utilidades.tienePermiso("copia.descargar")) {
+                grupos.datos.push(this.crearBloqueCopiasSeguridad(), this.crearBloqueCopia());
+            }
+            grupos.datos.push(this.crearBloqueInstalacion());
+            seccion.appendChild(this.crearGrupos(grupos));
         });
+    }
+
+    // E-76: el índice y las cajas, un grupo a la vez. Los demás siguen en la página, escondidos: así no se
+    // pierde lo que esté sin guardar. En el móvil sale primero el índice y al pulsar se entra en el grupo.
+    crearGrupos(grupos) {
+        const crear = (etiqueta, clase, texto = "") => {
+            const elemento = document.createElement(etiqueta);
+            elemento.className = clase;
+            elemento.textContent = texto;
+            return elemento;
+        };
+        const columnas = crear("div", "columnas-configuracion");
+        const indice = crear("div", "indice-configuracion");
+        indice.setAttribute("role", "navigation");
+        indice.setAttribute("aria-label", idioma.texto("configuracion.indice"));
+        const contenido = crear("div", "contenido-configuracion");
+        const piezas = Object.entries(grupos).map(([clave, cajas]) => {
+            const nombre = idioma.texto("configuracion.grupo_" + clave);
+            const boton = crear("button", "fila-configuracion");
+            boton.type = "button";
+            boton.dataset.grupo = clave;
+            // El punto se ve; quien no lo ve, lo lee.
+            const aviso = crear("span", "sin-guardar-configuracion");
+            aviso.appendChild(crear("span", "solo-lectores", idioma.texto("comun.cambios_sin_guardar")));
+            aviso.hidden = true;
+            boton.append(iconos.crear(IngeriarConfiguracion.GRUPOS[clave]), crear("span", "", nombre), aviso);
+            const zona = crear("div", "grupo-configuracion");
+            const titulo = crear("h3", "titulo-grupo-configuracion", nombre);
+            titulo.tabIndex = -1;
+            zona.append(titulo, ...cajas);
+            indice.appendChild(boton);
+            contenido.appendChild(zona);
+            return {clave, boton, aviso, zona, titulo};
+        });
+        const arriba = () => {
+            // Según el tamaño de la pantalla se desplaza una cosa u otra.
+            [columnas.closest("section"), document.querySelector("main"), document.documentElement]
+                .forEach((zona) => zona && (zona.scrollTop = 0));
+        };
+        const ver = (clave) => {
+            this.grupo = clave;
+            piezas.forEach((pieza) => {
+                pieza.zona.hidden = pieza.clave !== clave;
+                pieza.boton.setAttribute("aria-current", String(pieza.clave === clave));
+            });
+        };
+        piezas.forEach(({clave, boton, titulo}) => {
+            boton.onclick = () => {
+                ver(clave);
+                arriba();
+                if (this.abrirCapa) {
+                    columnas.classList.add("viendo-grupo");
+                    titulo.focus({preventScroll: true});
+                    // Atrás vuelve al índice, sin repintar nada.
+                    this.abrirCapa(() => {
+                        columnas.classList.remove("viendo-grupo");
+                        arriba();
+                        boton.focus({preventScroll: true});
+                    });
+                }
+            };
+        });
+        // Las cajas se marcan solas al cambiar algo (utilidades.crearAccionesGuardar).
+        new MutationObserver(() => piezas.forEach(({zona, aviso}) => {
+            aviso.hidden = !zona.querySelector("[data-cambios]");
+        })).observe(contenido, {subtree: true, attributes: true, attributeFilter: ["data-cambios"]});
+        // Al volver a Configuración se sigue en el último grupo.
+        ver(this.grupo in grupos ? this.grupo : Object.keys(grupos)[0]);
+        columnas.append(indice, contenido);
+        return columnas;
     }
 
     // E-34: «repeating-linear-gradient» que intercala los colores en franjas iguales.
@@ -610,7 +695,16 @@ class IngeriarConfiguracion {
         const contenido = document.createElement("div");
         contenido.textContent = idioma.texto("comun.cargando");
         caja.appendChild(contenido);
-        this.apartadosReunion.pintarBase(contenido);
+        // Con las reuniones apagadas no sale. Se mira otra vez al guardar, por si se han encendido.
+        this.actualizarApartadosReunion = () => {
+            const activas = Boolean(this.configuracionActual.reuniones_activas);
+            if (activas && caja.hidden) {
+                this.apartadosReunion.pintarBase(contenido);
+            }
+            caja.hidden = !activas;
+        };
+        caja.hidden = true;
+        this.actualizarApartadosReunion();
         return caja;
     }
 
