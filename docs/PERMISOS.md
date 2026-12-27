@@ -195,7 +195,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 
 | Acción | Dónde | Permiso | Cargos | Reglas |
 |---|---|---|---|---|
-| Leer la configuración y el logo | `super` `configuracion`, `configuracion_logo` GET | Sesión | Todos | Incluye los datos del grupo (CIF, coordinador, correo, teléfono, dirección), colores, plazos y formatos. |
+| Leer la configuración y el logo | `super` `configuracion`, `configuracion_logo` GET | Sesión | Todos | Incluye el nombre del grupo, los colores y los plazos. |
 | Guardar la configuración y el logo | `super` `configuracion` POST | `configuracion.gestionar` | A | — |
 | Ver los catálogos activos | `super` `catalogos` GET | Sesión | Todos | Los inactivos, ver §5. |
 | Guardar los catálogos | `super` `catalogos` POST | `configuracion.gestionar` | A | — |

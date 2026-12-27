@@ -13,7 +13,7 @@
 // volver a la pantalla de acceso (login.js), que es por donde se pasa al salir de la sesión o
 // cuando caduca.
 
-const VERSION = "20261227t";
+const VERSION = "20261228a";
 const CACHE_ARMAZON = "ingeriar-armazon-" + VERSION;
 const CACHE_DATOS = "ingeriar-datos";
 const PAGINAS = ["index.html", "login.html", "contrasena.html", "privacidad.html"];
@@ -21,7 +21,7 @@ const PAGINAS = ["index.html", "login.html", "contrasena.html", "privacidad.html
 // Lecturas de la API que se pueden consultar sin conexión: archivo → valores de ?ruta= o ?accion=.
 // En «tabla» solo las de eventos y educandos (la Agenda y «Mis educandos»).
 const DATOS_GUARDADOS = {
-    "superapi.php": ["usuario_actual", "configuracion", "modulos", "entidades", "catalogos",
+    "superapi.php": ["usuario_actual", "configuracion", "entidades", "catalogos",
         "dashboard", "tabla", "asistencia_tutor", "asistencia_evento", "avisos"],
     "inventario.php": ["datos"],
     // E-71: de las reuniones, solo la próxima (o la que está en curso); ver guardarReunion.

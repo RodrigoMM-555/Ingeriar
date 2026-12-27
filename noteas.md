@@ -487,10 +487,8 @@ el valor de fábrica de `server/data/config.php`; se lee con `leerConfiguracion(
 `guardarConfiguracion()`, de `server/data/configuracion.php`, que solo escribe las claves que cambian, con bloqueo,
 fichero temporal y `rename`): `nombre_grupo`,
 `logo_archivo`, `color`, `color_secundario`, `colores_panoleta` (E-34: de 1 a 8 colores
-`#rrggbb`), `modo_oscuro`, datos de contacto (`cif`,
-`direccion`, `municipio`, `provincia`, `telefono`, `correo`, `coordinador`),
-`formato_nombre`, `mostrar_educandos_sin_seccion`, `tamano_maximo_archivos_mb`,
-`formatos_entrega`, `plazo_conservacion_anos`, `contrasena_longitud_minima`,
+`#rrggbb`), `modo_oscuro`, `tamano_maximo_archivos_mb`,
+`plazo_conservacion_anos`, `contrasena_longitud_minima`,
 `sesion_inactividad_minutos`, `orden_menu`, `comisiones_menu` (E-29: entrada del menú → comisión; si no está,
 Documentación en Secretaría, Facturas en Tesorería e Inventario en Intendencia) e `idioma` (E-36: idioma por defecto del grupo).
 
@@ -1212,6 +1210,10 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-28 (E-92: Configuración al día)
+- Fuera los ajustes sin uso (datos del grupo, formato del nombre, formatos…) y «Módulos»; el tamaño máximo vale también para
+  las circulares y las tablas de Configuración ya no se cortan.
 
 ### 2026-12-28 (E-91: ordenar el menú por bloques)
 - El editor del menú va por bloques, como el menú, y también ordena los bloques (`orden_grupos_menu`) y Reuniones.

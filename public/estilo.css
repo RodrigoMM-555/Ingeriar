@@ -440,10 +440,6 @@ button.pendiente-tutor{
     box-sizing:border-box;
 }
 
-#modulos{
-    display: none;
-}
-
 html,
 body{
     padding:0;
@@ -736,28 +732,6 @@ header div{
     border-radius:var(--radio-s);
     color:#7a4b00;
     background:#fff3cd;
-}
-
-.icono-modulos {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    margin-right: var(--espacio-2-5);
-
-    width: 25px;
-    height: 25px;
-
-    background-color: var(--color_fondo);
-    color: var(--color-texto-corporativo);
-    font-size: var(--letra-base);
-    font-weight: bold;
-
-    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
-
-a.activo .icono-modulos{
-    color: var(--color_fondo);
-    background-color: var(--color_corporativo);
 }
 
 /* E-47: botón de tres rayas del menú del usuario (antes, el botón ⚙ de Configuración) */
@@ -1124,6 +1098,11 @@ nav a.activo .insignia-menu{
     display:none;
 }
 
+/* E-92: las listas anchas se adaptan al sitio que hay aquí (@container) */
+.contenido-configuracion{
+    container-type:inline-size;
+}
+
 /* Dice en qué grupo se está cuando no se ve el índice */
 .titulo-grupo-configuracion{
     display:none;
@@ -1267,6 +1246,25 @@ body.modo-movil .fila-configuracion .icono{
 
 .lista-catalogo[data-tipo="tipos"] .fila-catalogo{
     grid-template-columns:minmax(110px,1fr) minmax(150px,1.6fr) 56px 104px 104px 96px 96px 90px 100px;
+}
+
+/* E-92: sin sitio, cada elemento ocupa dos líneas (y sus títulos también) */
+@container (max-width:1080px){
+    .lista-catalogo[data-tipo="secciones"] .fila-catalogo,
+    .lista-catalogo[data-tipo="tipos"] .fila-catalogo{
+        grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 76px 100px 100px;
+    }
+}
+
+@container (max-width:700px){
+    .fila-catalogo{
+        grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 76px 92px;
+    }
+
+    .lista-catalogo[data-tipo="secciones"] .fila-catalogo,
+    .lista-catalogo[data-tipo="tipos"] .fila-catalogo{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
 }
 
 /* Fila de títulos de las columnas: misma rejilla, sin fondo */
@@ -4323,9 +4321,10 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     gap:var(--espacio-1) var(--espacio-3-5);
 }
 
-@media (max-width:1250px){
+/* E-92: según el ancho de la zona de Configuración, no de la ventana (el menú también ocupa) */
+@container (max-width:1080px){
     .fila-plantilla{
-        grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+        grid-template-columns:200px 130px minmax(0,1fr);
     }
 
     .celda-plantilla-nombre{
@@ -4557,8 +4556,8 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     max-width:100%;
 }
 
-@media (max-width:700px){
-    /* En el móvil, el código ocupa su propia línea y el resto se reparte debajo */
+@container (max-width:700px){
+    /* En el móvil y en ventanas estrechas, el código ocupa su propia línea y el resto se reparte debajo */
     .fila-comision{
         grid-template-columns:minmax(0,1fr) 40px 40px;
     }
@@ -6159,7 +6158,6 @@ tr.fila-baja td{
         white-space:nowrap;
     }
 
-    #modulos,
     #entidades{
         padding:var(--espacio-2-5);
     }
@@ -6482,7 +6480,6 @@ tr.fila-baja td{
 /* El texto secundario del móvil usa --color-texto-suave, de la escala común (E-49). */
 
 body.modo-movil > header,
-body.modo-movil #modulos,
 body.modo-movil #entidades,
 body.modo-movil .separador-redimensionable{
     display:none;

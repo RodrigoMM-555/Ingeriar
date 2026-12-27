@@ -1602,6 +1602,16 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-92 · Configuración al día
+- Requisitos: RF-07, RNF-05. Pedido por el usuario el 2026-12-28, tras revisar Configuración.
+- Se quitan los ajustes que no usaba nadie: formato del nombre, mostrar educandos sin sección, formatos de entrega e información del
+  grupo (CIF, dirección, municipio, provincia, teléfono, correo y coordinador), y el menú «Módulos», siempre vacío.
+- Se arregla: el tamaño máximo de archivos también vale para circulares y ausencias (eran 10 MB fijos); los días de la semana
+  («MiéRcoles»); y las tablas de Documentos y listas, que se cortaban por la derecha.
+- Textos: la política de privacidad dice que los monitores crean las cuentas de las familias (E-84), y el aviso de que no hay copias
+  ya no habla de «cron».
+- Estado: hecho (rama `feat/E-92-configuracion-al-dia`). Sin migración.
+
 ## E-91 · Ordenar el menú por bloques
 - Requisitos: RF-07. Pedido por el usuario el 2026-12-28.
 - Motivo: el editor del menú (Configuración) era una lista única y el menú va por bloques: había flechas que no cambiaban nada, no
