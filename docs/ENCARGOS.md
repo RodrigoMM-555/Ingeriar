@@ -1556,7 +1556,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - En el PDF del acta, los títulos de los puntos en azul y los de los pedagógicos en morado (pedido el 2026-12-27).
 - Aceptación: restaurar una copia recupera las reuniones con sus PDF; borrar una ronda vencida borra el contenido de sus reuniones y deja
   sus actas; borrar un usuario conserva su nombre en las actas.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-68-privacidad-reuniones`). Migración `2026-12-reuniones-vencidas.sql`.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-68-privacidad-reuniones`). Migración `2026-12-reuniones-vencidas.sql`.
   Falta que el grupo decida el plazo de las actas y publique la versión nueva de la política.
 
 ## E-69 · Reuniones: encuestas y archivos adjuntos

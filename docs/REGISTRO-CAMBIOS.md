@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-68 · Reuniones: privacidad y conservación
-- Rama / commit: `feat/E-68-privacidad-reuniones`, sin fusionar.
+- Rama / commit: `feat/E-68-privacidad-reuniones`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: al borrar una ronda vencida se borra también el contenido de sus reuniones, y se conservan las actas archivadas. La
   política de privacidad tiene un apartado de reuniones. En el PDF, los títulos de los puntos van en azul o, si son pedagógicos, en morado.
 - Archivos creados o modificados: `server/reuniones/`, `api/superapi.php`, `dominio/PoliticaPrivacidad.php`, `schema.sql`, `modelo.json`,
