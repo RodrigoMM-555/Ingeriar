@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-28 · E-90 · Documentación, en la comisión Secretaría
-- Rama / commit: `feat/E-90-documentacion-secretaria` (sin fusionar).
+- Rama / commit: `feat/E-90-documentacion-secretaria`, fusionada en `main` el 2026-12-28.
 - Qué se ha hecho: la entrada «Documentación» del menú sale en el bloque de Secretaría.
 - Archivos creados o modificados: `server/api/superapi.php` y pruebas.
 - Decisiones técnicas y motivo: se cambia el reparto por defecto. Si un grupo ya ha guardado el suyo, se respeta y se mueve en

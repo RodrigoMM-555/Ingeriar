@@ -1607,7 +1607,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - La entrada «Documentación» del menú sale en el bloque de Secretaría, como Facturas en Tesorería e Inventario en Intendencia. Solo
   cambia el sitio: la siguen viendo los mismos (`documentos.ver_todos`). Se puede mover en Configuración.
 - Decisión: las fichas de menor se usan para todos y cuáles se muestran se gestiona en Configuración; no se filtran por edad.
-- Estado: hecho (rama `feat/E-90-documentacion-secretaria`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-28 (rama `feat/E-90-documentacion-secretaria`). Sin migración.
 
 ## E-89 · Sección Documentación
 - Requisitos: RF-04, RNF-03. Pedido por el usuario el 2026-12-27.
