@@ -8554,6 +8554,7 @@ body.modo-movil .vista.deslizando{
 
 /* Si no cabe se corta, para que el cuadro no se mueva mientras otra persona escribe */
 .rotulo-acta .escribiendo-acta{
+    flex-shrink:1000;
     min-width:0;
     overflow:hidden;
     text-overflow:ellipsis;
