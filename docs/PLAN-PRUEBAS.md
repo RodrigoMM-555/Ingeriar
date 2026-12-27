@@ -408,6 +408,16 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | AVR-01 | Reunión nueva hasta que se contesta y próxima si falta menos de un día, menos a quien no va; el tutor no recibe ninguno | RF-07 | Superada | 2026-12-27 |
 | AVR-02 | Tarea nueva, que vence y vencida; la de un punto pedagógico no llega al comité y ningún aviso dice de qué trata | RF-07, RNF-03 | Superada | 2026-12-27 |
 | AVR-03 | Acta disponible al archivarla; con las reuniones apagadas no hay avisos ni se pueden elegir | RF-07 | Superada | 2026-12-27 |
+| ADJ-01 | Un archivo se sube y se ve; con otro contenido o la extensión cambiada → 415, y no queda en el disco | RNF-03 | Superada | 2026-12-27 |
+| ADJ-02 | Un enlace solo puede ser de una página web (400) | RNF-03 | Superada | 2026-12-27 |
+| ADJ-03 | El comité no abre, quita ni añade nada en un punto pedagógico, ni con su dirección (404) | RNF-03 | Superada | 2026-12-27 |
+| ADJ-04 | Hasta 10 por punto; al quitar uno, o borrar el punto, se va su archivo | RF-04 | Superada | 2026-12-27 |
+| ADJ-05 | Al borrar la reunión se van los archivos de sus puntos | RNF-03 | Superada | 2026-12-27 |
+| ENC-01 | Solo el encargado la lanza, con la reunión en curso; entre 2 y 10 opciones distintas | RF-07 | Superada | 2026-12-27 |
+| ENC-02 | Vota quien participa, una vez; votar otra vez cambia el voto | RF-07 | Superada | 2026-12-27 |
+| ENC-03 | Anónima: un solo voto, ninguna tabla dice quién votó qué y el resultado sale al cerrarla | RNF-03 | Superada | 2026-12-27 |
+| ENC-04 | La de un punto pedagógico no la ve ni la vota el comité | RNF-03 | Superada | 2026-12-27 |
+| ENC-05 | Al terminar se cierran, y el acta lleva el resultado y los archivos | RF-04, RF-07 | Superada | 2026-12-27 |
 | AVI-08 | Manifiesto (`display: standalone`, 2 iconos) e icono PNG de 192 px sin sesión; tamaño no válido → 404 | RNF-02 | Superada | 2026-12-22 |
 | PSH-01 | Solo se aceptan suscripciones `https` de servicios de push conocidos (no otras direcciones: SSRF), con claves en base64url | RNF-03 | Superada | 2026-12-22 |
 | PSH-02 | Al suscribirse, los avisos que ya tiene se dan por enviados; el envío solo manda los nuevos, una vez | RF-03 | Superada | 2026-12-22 |
@@ -970,4 +980,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-211 | Encargado y quien toma el acta | En una reunión en curso, poner el móvil en modo avión, escribir en el acta, cerrar la aplicación, abrirla y quitar el modo avión | Lo escrito sigue ahí, llega entero y una sola vez, y desaparece el aviso de texto sin enviar | Pendiente |  |
 | MAN-212 | Monitor y comité | Con las notificaciones activadas, convocar una reunión, dar una tarea y archivar un acta | Llega cada aviso y al pulsarlo se abre la aplicación; el comité no recibe nada de una tarea pedagógica | Pendiente |  |
 | MAN-213 | Monitor | Con texto del acta sin enviar, salir de la sesión en modo avión | Avisa antes de salir de que ese texto se borra | Pendiente |  |
+| MAN-214 | Monitor | En el móvil, añadir a un punto una foto hecha en el momento, un PDF y un enlace, y abrirlos | Los tres se abren; la foto se ve bien | Pendiente |  |
+| MAN-215 | Encargado, monitor y comité | Lanzar una encuesta con nombres y otra anónima, votar desde varios móviles y archivar el acta | Cada uno vota una vez; la anónima no enseña nada hasta cerrarla; los resultados salen en el acta | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

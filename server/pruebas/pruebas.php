@@ -2889,6 +2889,12 @@ try {
             $admin, $rutaRondas, $ronda, $db, $cuantas, $vieja, $sinActa, $reciente, $puntoViejo, $puntoSinActa, $puntoReciente
         ) {
             $antes = array_map(fn($id) => $cuantas('reuniones_pasos', $id), [$vieja, $sinActa, $reciente]);
+            // E-69: un adjunto de cada punto. Se va solo el del que se borra.
+            $carpeta = __DIR__ . '/../../storage/reuniones/';
+            foreach ([$puntoViejo, $puntoReciente] as $punto) {
+                file_put_contents("{$carpeta}adjunto-prueba-{$punto}.pdf", '%PDF-1.4');
+                $db->exec("INSERT INTO reuniones_adjuntos (id_punto, nombre, archivo, autor_nombre) VALUES ({$punto}, 'x', 'adjunto-prueba-{$punto}.pdf', 'x')");
+            }
             $respuesta = $admin->json($rutaRondas, ['rondas' => [RONDA_ANTIGUA_PRUEBAS]]);
             $quedan = array_sum(array_map(fn($tabla) => $cuantas($tabla, $vieja), ['reuniones_pasos', 'reuniones_respuestas_inicio',
                 'reuniones_asistencia', 'reuniones_tareas_revisiones', 'reuniones_apartados', 'reuniones_apartados_quitados']));
@@ -2897,7 +2903,11 @@ try {
             $encargado = $db->query("SELECT encargado_nombre FROM reuniones WHERE id = {$vieja}")->fetchColumn();
             $detalle = (string) $db->query("SELECT detalle FROM registro_accesos WHERE recurso = 'rondas_vencidas' ORDER BY id DESC LIMIT 1")->fetchColumn();
             $despues = $ronda();
-            return $respuesta['codigo'] === 200 && $respuesta['json']['reuniones'] === 1 && $antes === [2, 2, 2] && $quedan === 0
+            clearstatcache();
+            $adjuntos = array_map(fn($punto) => is_file("{$carpeta}adjunto-prueba-{$punto}.pdf"), [$puntoViejo, $puntoReciente]);
+            @unlink("{$carpeta}adjunto-prueba-{$puntoReciente}.pdf");
+            $db->exec("DELETE FROM reuniones_adjuntos WHERE id_punto = {$puntoReciente}");
+            return $adjuntos === [false, true] && $respuesta['codigo'] === 200 && $respuesta['json']['reuniones'] === 1 && $antes === [2, 2, 2] && $quedan === 0
                 && $puntos === "{$puntoSinActa},{$puntoReciente}" && $tareas === $puntos && $encargado === null && str_contains($detalle, '1 reuniones')
                 && array_map(fn($id) => $cuantas('reuniones_pasos', $id), [$vieja, $sinActa, $reciente]) === [0, 2, 2]
                 && $despues['reuniones'] === 0 && $despues['reuniones_sin_acta'] === 1
@@ -2929,11 +2939,133 @@ try {
         prueba('REP-10', 'Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos', function () use ($admin) {
             $codigos = array_map(fn($tabla) => $admin->get('/api/superapi.php?ruta=tabla&tabla=' . $tabla)['codigo'],
                 ['reuniones', 'reuniones_apartados', 'reuniones_apartados_quitados', 'reuniones_puntos', 'reuniones_pasos', 'reuniones_respuestas', 'reuniones_asistencia', 'reuniones_respuestas_inicio',
-                    'reuniones_tareas', 'reuniones_tareas_para', 'reuniones_tareas_revisiones', 'reuniones_actas']);
+                    'reuniones_tareas', 'reuniones_tareas_para', 'reuniones_tareas_revisiones', 'reuniones_actas',
+                    'reuniones_adjuntos', 'reuniones_encuestas', 'reuniones_encuestas_opciones', 'reuniones_encuestas_votantes', 'reuniones_encuestas_votos']);
             $menu = $admin->get('/api/superapi.php?ruta=entidades')['json'];
-            return $codigos === array_fill(0, 12, 403) && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
+            return $codigos === array_fill(0, 17, 403) && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
                 ?: json_encode([$codigos, $menu]);
         });
+        echo "\nReuniones: archivos y encuestas (E-69)\n";
+        $db->exec("DELETE FROM reuniones WHERE estado IN ('abierta', 'en_curso')");
+        $idR = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(2)])['json']['id'];
+        [$pComun, $pOculto, $pSinNada] = array_map(fn($ped) => (int) $reu($scouter, 'guardar_punto',
+            ['titulo' => $marca . 'adjuntos', 'reunion' => $idR, 'pedagogico' => $ped])['json']['id'], [false, true, false]);
+        $subir = fn(ClienteHttp $cliente, int $punto, string $archivo, string $nombre, string $mostrar = '') => $cliente->post(
+            $rutaReuniones . 'subir_adjunto', ['punto' => (string) $punto, 'nombre' => $mostrar, 'archivo' => new CURLFile($archivo, 'image/png', $nombre)]);
+        $bajar = fn(ClienteHttp $cliente, int $id) => $cliente->get($rutaReuniones . 'adjunto&id=' . $id);
+        $archivosDe = fn(int $punto) => $db->query("SELECT archivo FROM reuniones_adjuntos WHERE id_punto = {$punto} AND archivo IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN);
+        $enDisco = function (string $archivo): bool {
+            clearstatcache();
+            return is_file(__DIR__ . '/../../storage/reuniones/' . $archivo);
+        };
+        [$adComun, $adOculto, $eVisible, $eAnonima, $eOculta] = [0, 0, 0, 0, 0];
+        prueba('ADJ-01', 'Un archivo se sube y se ve; con otro contenido o con la extensión cambiada → 415, sin archivo → 400, y no queda nada en el disco', function () use ($subir, $bajar, $reu, $punto, $scouter, $comite, $pComun, $idR, $imagen, $falsa, $rutaReuniones, $archivosDe, $enDisco, &$adComun) {
+            $bien = $subir($scouter, $pComun, $imagen, 'cartel "a".png', 'Cartel');
+            $adComun = (int) ($bien['json']['id'] ?? 0);
+            $codigos = [$subir($scouter, $pComun, $falsa, 'falsa.png')['codigo'], $subir($scouter, $pComun, $falsa, 'falsa.pdf')['codigo'],
+                $subir($scouter, $pComun, $imagen, 'cartel.pdf')['codigo'], $subir($scouter, $pComun, $imagen, 'cartel.php')['codigo'],
+                $scouter->post($rutaReuniones . 'subir_adjunto', ['punto' => (string) $pComun])['codigo']];
+            $archivos = $archivosDe($pComun);
+            $visto = $punto($comite, $idR, $pComun)['adjuntos'];
+            $bajado = $bajar($comite, $adComun);
+            return $bien['codigo'] === 200 && $codigos === [415, 415, 415, 415, 400] && count($archivos) === 1 && $enDisco($archivos[0])
+                && !str_contains($archivos[0], 'cartel') && array_column($visto, 'nombre') === ['Cartel'] && !isset($visto[0]['archivo'])
+                && $bajado['codigo'] === 200 && $bajado['texto'] === file_get_contents($imagen) ?: json_encode([$bien, $codigos, $archivos, $visto, $bajado['codigo']]);
+        });
+        prueba('ADJ-02', 'Un enlace solo puede ser de una página web (400)', function () use ($reu, $punto, $scouter, $comite, $pComun, $idR) {
+            $poner = fn($enlace) => $reu($scouter, 'guardar_enlace', ['punto' => $pComun, 'enlace' => $enlace])['codigo'];
+            $codigos = array_map($poner, ['javascript:alert(1)', 'data:text/html,x', 'ejemplo.org', 'https://', 'https://a b', "https://x\njavascript:x", 'https://yo:clave@ejemplo.org', ['x'], null, 'https://ejemplo.org/ruta?a=1#ñ']);
+            $enlaces = array_filter(array_column($punto($comite, $idR, $pComun)['adjuntos'], 'enlace'));
+            return $codigos === [...array_fill(0, 9, 400), 200] && array_values($enlaces) === ['https://ejemplo.org/ruta?a=1#ñ'] ?: json_encode([$codigos, $enlaces]);
+        });
+        prueba('ADJ-03', 'El comité no abre, ni quita, ni añade nada en un punto pedagógico, ni con su dirección: lo mismo que si no existiera (404)', function () use ($subir, $bajar, $reu, $ver, $scouter, $comite, $tutor, $pOculto, $pComun, $idR, $imagen, $adComun, &$adOculto) {
+            $adOculto = (int) $subir($scouter, $pOculto, $imagen, 'x.png', 'SecretoAdjunto69')['json']['id'];
+            $pedir = fn(int $id, int $punto) => array_map(fn($r) => [$r['codigo'], $r['json']], [$bajar($comite, $id), $reu($comite, 'borrar_adjunto', ['id' => $id]),
+                $subir($comite, $punto, $imagen, 'x.png'), $reu($comite, 'guardar_enlace', ['punto' => $punto, 'enlace' => 'https://ejemplo.org'])]);
+            [$real, $falso] = [$pedir($adOculto, $pOculto), $pedir(999999, 999999)];
+            $ajeno = [$reu($comite, 'borrar_adjunto', ['id' => $adComun])['codigo'], $subir($comite, $pComun, $imagen, 'x.png')['codigo'], $bajar($tutor, $adComun)['codigo']];
+            return $real === $falso && array_column($real, 0) === [404, 404, 404, 404] && $ajeno === [403, 403, 403] && $bajar($scouter, $adOculto)['codigo'] === 200
+                && !str_contains(json_encode($ver($comite, $idR)), 'SecretoAdjunto69') ?: json_encode([$real, $falso, $ajeno]);
+        });
+        prueba('ADJ-04', 'Hasta 10 por punto; al quitar uno, o borrar el punto, se va su archivo del disco', function () use ($subir, $reu, $db, $scouter, $pSinNada, $imagen, $archivosDe, $enDisco) {
+            $codigos = array_map(fn() => $subir($scouter, $pSinNada, $imagen, 'x.PNG')['codigo'], range(1, 11));
+            $archivos = $archivosDe($pSinNada);
+            $id = (int) $db->query("SELECT MIN(id) FROM reuniones_adjuntos WHERE id_punto = {$pSinNada}")->fetchColumn();
+            $quitar = $reu($scouter, 'borrar_adjunto', ['id' => $id])['codigo'];
+            $primero = $enDisco($archivos[0]);
+            $borrar = $reu($scouter, 'borrar_punto', ['id' => $pSinNada])['codigo'];
+            return $codigos === [...array_fill(0, 10, 200), 409] && count($archivos) === 10 && $quitar === 200 && !$primero && $borrar === 200
+                && !array_filter($archivos, $enDisco) ?: json_encode([$codigos, $quitar, $primero, $borrar]);
+        });
+        $encuestaDe = fn(ClienteHttp $cliente, int $id) => array_column(array_merge(...array_column($ver($cliente, $idR)['puntos'], 'encuestas')), null, 'id')[$id] ?? null;
+        $votar = fn(ClienteHttp $cliente, int $id, $opciones) => $reu($cliente, 'votar', ['id' => $id, 'opciones' => $opciones])['codigo'];
+        prueba('ENC-01', 'Solo el encargado la lanza, con la reunión en curso; entre 2 y 10 opciones distintas (400)', function () use ($reu, $scouter, $admin, $comite, $pComun, $idR, &$eVisible, &$eAnonima) {
+            $crear = fn($cliente, array $mas = []) => $reu($cliente, 'crear_encuesta', $mas + ['punto' => $pComun, 'reunion' => $idR, 'pregunta' => '¿Dónde vamos?', 'opciones' => ['Sierra', ' Sierra ', 'Playa', '']]);
+            $antes = $crear($scouter)['codigo'];
+            $reu($scouter, 'iniciar_reunion', ['id' => $idR]);
+            $codigos = [$antes, $crear($admin)['codigo'], $crear($comite)['codigo'], $crear($scouter, ['pregunta' => ' '])['codigo'], $crear($scouter, ['opciones' => ['a', 'a']])['codigo'],
+                $crear($scouter, ['opciones' => 'x'])['codigo'], $crear($scouter, ['opciones' => range(1, 11)])['codigo'], $crear($scouter, ['opciones' => array_map(strval(...), range(1, 11))])['codigo']];
+            $eVisible = (int) $crear($scouter)['json']['id'];
+            $eAnonima = (int) $crear($scouter, ['anonima' => true, 'varias' => true, 'opciones' => ['A', 'B', 'C']])['json']['id'];
+            return $codigos === [409, 403, 403, 400, 400, 400, 400, 400] && $eVisible && $eAnonima ?: json_encode($codigos);
+        });
+        prueba('ENC-02', 'Vota quien participa, una vez: si vota otra, cambia su voto; no valen opciones de otra encuesta ni dos en una de una opción', function () use ($votar, $encuestaDe, $reu, $scouter, $comite, $tutor, $eVisible, $eAnonima, $idR) {
+            [$sierra, $playa] = array_column($encuestaDe($scouter, $eVisible)['opciones'], 'id');
+            $ajena = $encuestaDe($scouter, $eAnonima)['opciones'][0]['id'];
+            $codigos = [$votar($comite, $eVisible, [$sierra]), $votar($tutor, $eVisible, [$sierra])];
+            $reu($comite, 'entrar', ['id' => $idR, 'papel' => 'participante']);
+            array_push($codigos, $votar($comite, $eVisible, [$sierra, $playa]), $votar($comite, $eVisible, [$ajena]), $votar($comite, $eVisible, []), $votar($comite, $eVisible, 'x'),
+                $votar($comite, $eVisible, [$sierra]), $votar($comite, $eVisible, [$playa]), $votar($comite, $eVisible, [$playa, $playa]), $votar($scouter, $eVisible, [$playa]));
+            $visto = $encuestaDe($comite, $eVisible);
+            return $codigos === [403, 403, 400, 400, 400, 400, 200, 200, 200, 200] && $visto['votantes'] === 2 && array_column($visto['opciones'], 'votos') === [0, 2]
+                && count($visto['opciones'][1]['nombres']) === 2 && $visto['opciones'][1]['propia'] === true && $visto['he_votado'] ?: json_encode([$codigos, $visto]);
+        });
+        prueba('ENC-03', 'Anónima: un solo voto (409), ninguna tabla dice quién votó qué y el resultado no se ve hasta cerrarla', function () use ($votar, $encuestaDe, $db, $reu, $scouter, $comite, $admin, $eAnonima) {
+            [$a, $b, $c] = array_column($encuestaDe($scouter, $eAnonima)['opciones'], 'id');
+            $codigos = [$votar($comite, $eAnonima, [$a, $b]), $votar($comite, $eAnonima, [$c]), $votar($scouter, $eAnonima, [$a])];
+            $abierta = $encuestaDe($scouter, $eAnonima);
+            $votos = (int) $db->query("SELECT COUNT(*) FROM reuniones_encuestas_votos v JOIN reuniones_encuestas_opciones o ON o.id = v.id_opcion WHERE o.id_encuesta = {$eAnonima}")->fetchColumn();
+            // Cualquier columna de una persona, en las tablas de encuestas, está lejos de la opción.
+            $juntas = $db->query("SELECT TABLE_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE 'reuniones_encuestas%'
+                AND COLUMN_NAME IN ('id_usuario', 'id_opcion') GROUP BY TABLE_NAME HAVING COUNT(*) = 2")->fetchAll(PDO::FETCH_COLUMN);
+            $codigos[] = $reu($admin, 'cerrar_encuesta', ['id' => $eAnonima])['codigo'];
+            $codigos[] = $reu($scouter, 'cerrar_encuesta', ['id' => $eAnonima])['codigo'];
+            $codigos[] = $votar($admin, $eAnonima, [$c]);
+            $cerrada = $encuestaDe($comite, $eAnonima);
+            return $codigos === [200, 409, 200, 403, 200, 403] && array_column($abierta['opciones'], 'votos') === [null, null, null] && $abierta['votantes'] === 2
+                && $votos === 0 && $juntas === ['reuniones_encuestas_votos'] && array_column($cerrada['opciones'], 'votos') === [2, 1, 0]
+                && array_merge(...array_column($cerrada['opciones'], 'nombres')) === [] ?: json_encode([$codigos, $abierta, $votos, $juntas, $cerrada]);
+        });
+        prueba('ENC-04', 'La de un punto pedagógico no la ve ni la vota el comité (404), y no le avisa de ningún cambio', function () use ($votar, $encuestaDe, $db, $reu, $ver, $scouter, $comite, $pOculto, $idR, &$eOculta) {
+            $comun = fn() => $db->query("SELECT version_comun FROM reuniones WHERE id = {$idR}")->fetchColumn();
+            $antes = $comun();
+            $eOculta = (int) $reu($scouter, 'crear_encuesta', ['punto' => $pOculto, 'reunion' => $idR, 'pregunta' => 'SecretoEncuesta69', 'opciones' => ['a', 'b']])['json']['id'];
+            $opcion = $encuestaDe($scouter, $eOculta)['opciones'][0]['id'];
+            $votar($scouter, $eOculta, [$opcion]);
+            $quieta = $antes === $comun();
+            [$real, $falsa] = array_map(fn($id) => $reu($comite, 'votar', ['id' => $id, 'opciones' => [$opcion]]), [$eOculta, 999999]);
+            return $quieta && $real['codigo'] === 404 && $real['json'] === $falsa['json'] && !str_contains(json_encode($ver($comite, $idR)), 'SecretoEncuesta69')
+                ?: json_encode([$quieta, $real, $falsa]);
+        });
+        prueba('ENC-05', 'Al terminar se cierran, y el acta lleva el resultado y los archivos, en cada versión lo suyo', function () use ($votar, $encuestaDe, $db, $reu, $admin, $scouter, $comite, $rutaReuniones, $idR, $eVisible, $pComun) {
+            $borrar = $reu($scouter, 'borrar_punto', ['id' => $pComun])['codigo'];
+            $reu($scouter, 'terminar_reunion', ['id' => $idR, 'mover' => false]);
+            $visto = $encuestaDe($comite, $eVisible);
+            $tarde = [$votar($comite, $eVisible, [$visto['opciones'][0]['id']]), $reu($scouter, 'borrar_encuesta', ['id' => $eVisible])['codigo']];
+            $archivar = $reu($admin, 'archivar_acta', ['id' => $idR])['codigo'];
+            $acta = (int) $db->query("SELECT MAX(id) FROM reuniones_actas WHERE id_reunion = {$idR}")->fetchColumn();
+            [$todo, $parte] = array_map(fn($cliente) => json_encode($cliente->get($rutaReuniones . 'hoja_acta&id=' . $acta)['json'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), [$scouter, $comite]);
+            return $borrar === 409 && $visto['cerrada'] && $tarde === [409, 409] && $archivar === 200 && str_contains($parte, '- Playa: 2 votos (') && str_contains($parte, '- A: 2 votos\\n')
+                && str_contains($parte, 'https://ejemplo.org/ruta') && str_contains($parte, '- Cartel') && !str_contains($parte, 'Secreto')
+                && str_contains($todo, 'SecretoEncuesta69') && str_contains($todo, 'SecretoAdjunto69') ?: json_encode([$borrar, $tarde, $archivar, $parte]);
+        });
+        prueba('ADJ-05', 'Al borrar la reunión se van también los archivos de sus puntos', function () use ($reu, $admin, $idR, $pComun, $pOculto, $archivosDe, $enDisco) {
+            $archivos = [...$archivosDe($pComun), ...$archivosDe($pOculto)];
+            $antes = count(array_filter($archivos, $enDisco));
+            $codigo = $reu($admin, 'borrar_reunion', ['id' => $idR])['codigo'];
+            return $antes === 2 && $codigo === 200 && !array_filter($archivos, $enDisco) ?: json_encode([$archivos, $antes, $codigo]);
+        });
+
         echo "\nReuniones: avisos (E-71)\n";
         $db->exec("DELETE FROM reuniones WHERE estado IN ('abierta', 'en_curso')");
         $deReuniones = fn(ClienteHttp $cliente) => array_values(array_filter($cliente->get('/api/superapi.php?ruta=avisos')['json']['avisos'] ?? [],

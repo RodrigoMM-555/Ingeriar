@@ -42,6 +42,43 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "adjuntos": "Arxius i enllaços",
+        "adjuntar": "Afegir un arxiu o un enllaç",
+        "archivo_formatos": "Arxiu (PDF, JPG, PNG o WebP)",
+        "o_enlace": "O un enllaç",
+        "nombre_adjunto": "Nom (opcional)",
+        "falta_adjunto": "Tria un arxiu o escriu un enllaç",
+        "quitar_a": "Llevar «{nombre}»",
+        "confirmar_quitar_adjunto": "Llevar «{nombre}» d'este punt? No es pot recuperar.",
+        "encuestas": "Enquestes",
+        "nueva_encuesta": "Enquesta nova",
+        "pregunta": "Pregunta",
+        "opciones": "Opcions, una en cada línia",
+        "permitir_varias": "Se'n poden triar diverses",
+        "es_anonima": "Anònima",
+        "ayuda_anonima": "En una anònima no es guarda què ha votat cada persona. Per això el vot no es pot canviar, i el resultat ix en tancar-la.",
+        "una_opcion": "Una opció",
+        "varias_opciones": "Diverses opcions",
+        "anonima": "anònima",
+        "con_nombres": "es veu qui vota",
+        "cerrada": "tancada",
+        "n_votantes": {
+            "uno": "ha votat 1 persona",
+            "otros": "han votat {n} persones"
+        },
+        "n_votos": {
+            "uno": "1 vot",
+            "otros": "{n} vots"
+        },
+        "votar": "Votar",
+        "cambiar_voto": "Canviar el vot",
+        "ya_has_votado": "Ja has votat. El resultat ix en tancar-la.",
+        "voto_no_se_cambia": "El vot no es pot canviar. El resultat ix en tancar-la.",
+        "entra_para_votar": "Entra en la reunió per a votar.",
+        "elige_opcion": "Tria una opció",
+        "cerrar_encuesta": "Tancar l'enquesta",
+        "confirmar_cerrar_encuesta": "Tancar l'enquesta? Ja no es podrà votar ni tornar a obrir.",
+        "confirmar_borrar_encuesta": "Esborrar l'enquesta «{pregunta}» amb els seus vots?",
         "guardado_aqui": "Sense connexió. Guardat en este dispositiu: s'enviarà quan torne",
         "borradores": "Text de l'acta sense enviar",
         "borradores_ayuda": "Es va escriure sense connexió i continua guardat en este dispositiu. Si no s'ha enviat a soles, obri la reunió per a veure per què.",
@@ -1117,6 +1154,20 @@
     },
     "errores": {
         "reuniones": {
+            "adjunto_no_existe": "Eixe arxiu ja no existix",
+            "adjunto_nombre": "El nom pot tindre fins a 200 caràcters",
+            "demasiados_adjuntos": "Un punt pot tindre fins a {n} arxius i enllaços",
+            "sin_archivo": "No ha arribat cap arxiu",
+            "archivo_grande": "L'arxiu no pot passar de {n} MB",
+            "archivo_formato": "Només s'admeten PDF, JPG, PNG i WebP, i amb l'extensió que els toca",
+            "enlace": "Escriu un enllaç complet, que comence per https://",
+            "encuesta_no_existe": "Eixa enquesta ja no existix",
+            "encuesta_cerrada": "L'enquesta ja està tancada",
+            "encuesta_pregunta": "Escriu la pregunta, amb 300 caràcters com a molt",
+            "encuesta_opciones": "Escriu entre 2 i 10 opcions diferents, de fins a 150 caràcters",
+            "voto": "Tria una de les opcions de l'enquesta",
+            "ya_votado": "Ja has votat en esta enquesta",
+            "no_participas_votar": "Entra en la reunió per a votar",
             "contenido_borrado": "El contingut d'eixa reunió ja s'ha esborrat: la seua acta no es pot corregir",
             "no_terminada": "Només es poden esborrar reunions ja acabades",
             "archivar_pedagogicos": "Només pot arxivar l'acta qui veu també els punts pedagògics",
@@ -1501,7 +1552,7 @@
         "politica": {
             "reuniones": {
                 "titulo": "Reunions de monitors i comité",
-                "texto": "L'aplicació s'usa també per a preparar i portar les reunions del grup, en les quals participen els monitors i el comité. Es guarda:\n- Els punts que es proposen, qui els proposa i el que cada persona respon abans de la reunió.\n- Qui avisa de si anirà, qui assistix, qui la porta i qui pren l'acta.\n- El que s'escriu en l'acta de cada punt i les tasques, amb les persones o els càrrecs que les tenen.\nServix per a organitzar el grup i deixar constància del que s'acorda, per l'interés legítim del grup. Ho veuen els monitors i el comité; els punts marcats com a pedagògics, només els monitors. L'acta acabada s'arxiva en PDF, amb una versió per a monitors i una altra per al comité. Les famílies no hi tenen accés.\nEn els punts i les actes no s'han d'escriure dades de salut ni altres dades delicades dels educands: per a això estan les seues fitxes.\nEls punts, les respostes, l'assistència i les tasques es guarden {plazo} des del final de la ronda, si l'acta de la reunió està arxivada; després, l'administració els esborra. Les actes arxivades no tenen per ara un termini, perquè el grup encara no l'ha decidit: es guarden fins que l'administració les esborre. Si s'esborra el compte d'una persona, el seu nom es conserva en les reunions en què va participar."
+                "texto": "L'aplicació s'usa també per a preparar i portar les reunions del grup, en les quals participen els monitors i el comité. Es guarda:\n- Els punts que es proposen, qui els proposa i el que cada persona respon abans de la reunió.\n- Qui avisa de si anirà, qui assistix, qui la porta i qui pren l'acta.\n- El que s'escriu en l'acta de cada punt i les tasques, amb les persones o els càrrecs que les tenen.\n- Els arxius i enllaços que s'afigen a un punt, i qui els afig.\n- Les enquestes: en les que es veu qui vota, el que tria cada persona; en les anònimes, només qui ha votat ja, sense dir què.\nServix per a organitzar el grup i deixar constància del que s'acorda, per l'interés legítim del grup. Ho veuen els monitors i el comité; els punts marcats com a pedagògics, només els monitors. L'acta acabada s'arxiva en PDF, amb una versió per a monitors i una altra per al comité. Les famílies no hi tenen accés.\nEn els punts i les actes no s'han d'escriure dades de salut ni altres dades delicades dels educands: per a això estan les seues fitxes.\nEls punts, les respostes, l'assistència i les tasques es guarden {plazo} des del final de la ronda, si l'acta de la reunió està arxivada; després, l'administració els esborra. Les actes arxivades no tenen per ara un termini, perquè el grup encara no l'ha decidit: es guarden fins que l'administració les esborre. Si s'esborra el compte d'una persona, el seu nom es conserva en les reunions en què va participar."
             },
             "responsable": {
                 "titulo": "Qui és responsable de les teues dades",

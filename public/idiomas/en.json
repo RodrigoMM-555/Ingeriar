@@ -42,6 +42,43 @@
         "menu": "Menu"
     },
     "reuniones": {
+        "adjuntos": "Files and links",
+        "adjuntar": "Add a file or a link",
+        "archivo_formatos": "File (PDF, JPG, PNG or WebP)",
+        "o_enlace": "Or a link",
+        "nombre_adjunto": "Name (optional)",
+        "falta_adjunto": "Choose a file or write a link",
+        "quitar_a": "Remove “{nombre}”",
+        "confirmar_quitar_adjunto": "Remove “{nombre}” from this item? It cannot be recovered.",
+        "encuestas": "Polls",
+        "nueva_encuesta": "New poll",
+        "pregunta": "Question",
+        "opciones": "Options, one on each line",
+        "permitir_varias": "Several can be chosen",
+        "es_anonima": "Anonymous",
+        "ayuda_anonima": "In an anonymous poll, what each person voted is not stored. That is why a vote cannot be changed, and the result is shown when it is closed.",
+        "una_opcion": "One option",
+        "varias_opciones": "Several options",
+        "anonima": "anonymous",
+        "con_nombres": "names are shown",
+        "cerrada": "closed",
+        "n_votantes": {
+            "uno": "1 person has voted",
+            "otros": "{n} people have voted"
+        },
+        "n_votos": {
+            "uno": "1 vote",
+            "otros": "{n} votes"
+        },
+        "votar": "Vote",
+        "cambiar_voto": "Change my vote",
+        "ya_has_votado": "You have voted. The result is shown when it is closed.",
+        "voto_no_se_cambia": "A vote cannot be changed. The result is shown when it is closed.",
+        "entra_para_votar": "Join the meeting to vote.",
+        "elige_opcion": "Choose an option",
+        "cerrar_encuesta": "Close the poll",
+        "confirmar_cerrar_encuesta": "Close the poll? Nobody will be able to vote or open it again.",
+        "confirmar_borrar_encuesta": "Delete the poll “{pregunta}” and its votes?",
         "guardado_aqui": "Offline. Saved on this device: it will be sent when the connection is back",
         "borradores": "Minutes not sent yet",
         "borradores_ayuda": "This was written offline and is still saved on this device. If it has not been sent by itself, open the meeting to see why.",
@@ -1117,6 +1154,20 @@
     },
     "errores": {
         "reuniones": {
+            "adjunto_no_existe": "That file no longer exists",
+            "adjunto_nombre": "The name can have up to 200 characters",
+            "demasiados_adjuntos": "An item can have up to {n} files and links",
+            "sin_archivo": "No file was received",
+            "archivo_grande": "The file cannot be larger than {n} MB",
+            "archivo_formato": "Only PDF, JPG, PNG and WebP are accepted, with their own extension",
+            "enlace": "Write a full link, starting with https://",
+            "encuesta_no_existe": "That poll no longer exists",
+            "encuesta_cerrada": "The poll is already closed",
+            "encuesta_pregunta": "Write the question, with 300 characters at most",
+            "encuesta_opciones": "Write between 2 and 10 different options, of up to 150 characters",
+            "voto": "Choose one of the options of the poll",
+            "ya_votado": "You have already voted in this poll",
+            "no_participas_votar": "Join the meeting to vote",
             "contenido_borrado": "The contents of that meeting have already been deleted: its minutes cannot be corrected",
             "no_terminada": "Only finished meetings can be deleted",
             "archivar_pedagogicos": "Only someone who can also see the educational items can archive the minutes",
@@ -1501,7 +1552,7 @@
         "politica": {
             "reuniones": {
                 "titulo": "Leaders' and committee meetings",
-                "texto": "The application is also used to prepare and run the group's meetings, in which the leaders and the committee take part. It keeps:\n- The items proposed, who proposes them and what each person replies before the meeting.\n- Who says whether they will come, who attends, who runs it and who takes the minutes.\n- What is written in the minutes of each item, and the tasks, with the people or roles in charge of them.\nIt is used to organise the group and to keep a record of what is agreed, based on the group's legitimate interest. The leaders and the committee can see it; items marked as educational, only the leaders. The finished minutes are archived as PDF, with one version for leaders and another for the committee. Families have no access.\nHealth data or other sensitive data about youth members must not be written in the items or the minutes: their forms are the place for that.\nItems, replies, attendance and tasks are kept for {plazo} from the end of the scout year, if the minutes of the meeting are archived; after that, the administration deletes them. Archived minutes have no time limit for now, because the group has not decided on one yet: they are kept until the administration deletes them. If a person's account is deleted, their name is kept in the meetings they took part in."
+                "texto": "The application is also used to prepare and run the group's meetings, in which the leaders and the committee take part. It keeps:\n- The items proposed, who proposes them and what each person replies before the meeting.\n- Who says whether they will come, who attends, who runs it and who takes the minutes.\n- What is written in the minutes of each item, and the tasks, with the people or roles in charge of them.\n- The files and links added to an item, and who adds them.\n- The polls: when names are shown, what each person chooses; in anonymous ones, only who has already voted, without saying what.\nIt is used to organise the group and to keep a record of what is agreed, based on the group's legitimate interest. The leaders and the committee can see it; items marked as educational, only the leaders. The finished minutes are archived as PDF, with one version for leaders and another for the committee. Families have no access.\nHealth data or other sensitive data about youth members must not be written in the items or the minutes: their forms are the place for that.\nItems, replies, attendance and tasks are kept for {plazo} from the end of the scout year, if the minutes of the meeting are archived; after that, the administration deletes them. Archived minutes have no time limit for now, because the group has not decided on one yet: they are kept until the administration deletes them. If a person's account is deleted, their name is kept in the meetings they took part in."
             },
             "responsable": {
                 "titulo": "Who is responsible for your data",

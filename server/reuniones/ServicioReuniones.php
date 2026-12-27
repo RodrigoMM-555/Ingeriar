@@ -16,6 +16,16 @@ class ServicioReuniones
     private const MAXIMO_RESPUESTA = 2000;
     private const MAXIMO_ACTA = 10000;
     private const MAXIMO_NOTA = 1000;
+    // E-69: archivos y enlaces por punto, y opciones de una encuesta.
+    private const MAXIMO_ADJUNTOS = 10;
+    private const MAXIMO_OPCIONES = 10;
+    // Tipo real del archivo → extensiones que puede llevar. La primera es la que se guarda.
+    private const FORMATOS_ADJUNTO = [
+        'application/pdf' => ['pdf'],
+        'image/jpeg' => ['jpg', 'jpeg', 'jfif'],
+        'image/png' => ['png'],
+        'image/webp' => ['webp'],
+    ];
 
     public function __construct(private RepositorioReuniones $repositorio, private array $usuario)
     {
@@ -76,10 +86,16 @@ class ServicioReuniones
         foreach ($this->repositorio->tareasDePuntos(array_values(array_unique(array_column([...$puntos, ...$espera], 'id'))), $ver) as $tarea) {
             $tareas[$tarea['id_punto']][] = $this->prepararTarea($tarea, $idReunion, $yo['puede_tareas']);
         }
-        $preparar = function (array $puntos, array $filas) use ($recorridos, $tareas): array {
+        $adjuntos = [];
+        foreach ($this->repositorio->adjuntosDePuntos(array_values(array_unique(array_column([...$puntos, ...$espera], 'id'))), $ver) as $adjunto) {
+            $adjuntos[$adjunto['id_punto']][] = array_diff_key($adjunto, ['id_punto' => 0]);
+        }
+        $encuestas = $idReunion === null ? [] : $this->encuestasDe((int) $idReunion);
+        $preparar = function (array $puntos, array $filas) use ($recorridos, $tareas, $adjuntos, $encuestas): array {
             $respuestas = $this->agruparRespuestas($filas);
             return array_map(fn($punto) => $this->prepararPunto($punto,
-                $respuestas[$punto['id']] ?? [], $recorridos[$punto['id']] ?? [], $tareas[$punto['id']] ?? []), $puntos);
+                $respuestas[$punto['id']] ?? [], $recorridos[$punto['id']] ?? [], $tareas[$punto['id']] ?? [],
+                $adjuntos[$punto['id']] ?? [], $encuestas[$punto['id']] ?? []), $puntos);
         };
         return [
             'reunion' => $reunion === null ? null : [
@@ -265,11 +281,14 @@ class ServicioReuniones
         return $idUsuario !== null && $idUsuario === (int) $this->usuario['id'];
     }
 
-    private function prepararPunto(array $punto, array $respuestas, array $recorrido, array $tareas): array
+    private function prepararPunto(array $punto, array $respuestas, array $recorrido, array $tareas,
+        array $adjuntos, array $encuestas): array
     {
         $punto['puede_editar'] = $this->puedeEditar($punto);
-        $punto['puede_borrar'] = $punto['puede_editar'] && !$tareas && self::sePuedeBorrar($punto, $recorrido);
+        $punto['puede_borrar'] = $punto['puede_editar'] && !$tareas && !$encuestas && self::sePuedeBorrar($punto, $recorrido);
         $punto['tareas'] = $tareas;
+        $punto['adjuntos'] = $adjuntos;
+        $punto['encuestas'] = $encuestas;
         $punto['recorrido'] = $recorrido;
         $punto['puede_responder'] = self::sinEmpezar($punto);
         $punto['respuestas'] = $respuestas;
@@ -528,6 +547,14 @@ class ServicioReuniones
                 $creadas[$tarea['id_punto']][] = '- ' . $tarea['texto'] . ' (' . $para($tarea) . ')';
             }
         }
+        $adjuntos = [];
+        foreach ($this->repositorio->adjuntosDePuntos(array_column($puntos, 'id'), $completa) as $adjunto) {
+            $adjuntos[$adjunto['id_punto']][] = '- ' . $adjunto['nombre'] . ($adjunto['enlace'] === null ? '' : ': ' . $adjunto['enlace']);
+        }
+        $encuestas = [];
+        foreach ($this->repositorio->encuestas($id, $completa) as $encuesta) {
+            $encuestas[$encuesta['id_punto']][] = self::encuestaDeActa($encuesta);
+        }
         $apartados = [];
         foreach ($puntos as $punto) {
             $detalle = [$punto['autor'], $punto['pedagogico'] ? texto('reuniones.pedagogico') : null,
@@ -536,6 +563,8 @@ class ServicioReuniones
             $apartados[$punto['apartado_nombre'] ?? ''][] = self::puntoDeHoja($punto, $detalle, $respuestas[$punto['id']] ?? [], [
                 [texto('reuniones.acta'), $punto['acta']],
                 [texto('reuniones.conclusion'), $punto['conclusion']],
+                [texto('reuniones.encuestas'), implode("\n", $encuestas[$punto['id']] ?? [])],
+                [texto('reuniones.adjuntos'), implode("\n", $adjuntos[$punto['id']] ?? [])],
                 [texto('reuniones.tareas'), implode("\n", $creadas[$punto['id']] ?? [])],
             ]);
         }
@@ -827,7 +856,8 @@ class ServicioReuniones
     {
         $this->repositorio->enTransaccion(function () use ($id): void {
             $punto = $this->puntoEditable($id);
-            if (!self::sePuedeBorrar($punto, $this->empezadas($id)) || $this->repositorio->tareasDePuntos([$id], true)) {
+            if (!self::sePuedeBorrar($punto, $this->empezadas($id)) || $this->repositorio->tareasDePuntos([$id], true)
+                || $this->repositorio->hayEncuestas($id)) {
                 throw new ErrorReunion('punto_tratado', 409);
             }
             $this->repositorio->borrarPunto($id);
@@ -1257,6 +1287,236 @@ class ServicioReuniones
         $fechas = array_column($this->repositorio->reunionesActivas(), 'fecha', 'id');
         return array_map(fn($tarea) => ['reunion' => $fechas[$tarea['destino']] ?? null] + $this->prepararTarea($tarea, null, false),
             $this->repositorio->tareasPendientesDe((int) $this->usuario['id'], $this->verPedagogicos()));
+    }
+
+    // ---------- Archivos y enlaces de un punto (E-69) ----------
+
+    // Los pone y los quita quien puede editar el punto. $archivo: el de $_FILES, o null.
+    public function subirAdjunto(int $idPunto, ?array $archivo, mixed $nombre): int
+    {
+        return $this->adjuntar($idPunto, function () use ($archivo, $nombre): array {
+            $extension = self::validarArchivo($archivo);
+            $original = trim((string) preg_replace('/[\x00-\x1F\x7F]/', '', basename((string) $archivo['name'])));
+            preg_match('/^.{1,200}/su', $original, $recorte);
+            $elegido = $this->textoOpcional($nombre, 200, 'adjunto_nombre') ?? $recorte[0] ?? 'archivo.' . $extension;
+            return [$elegido, guardarSubidoEn('reuniones', rondaActual(), 'adjunto-' . bin2hex(random_bytes(16)) . '.' . $extension,
+                $archivo['tmp_name']), null];
+        });
+    }
+
+    public function guardarEnlace(int $idPunto, mixed $enlace, mixed $nombre): int
+    {
+        return $this->adjuntar($idPunto, function () use ($enlace, $nombre): array {
+            $enlace = $this->textoObligatorio($enlace, 1000, 'enlace');
+            // Solo páginas web: nada de «javascript:» ni de otros programas.
+            if (!preg_match('#^https?://[^/\s@]+(/\S*|[?\#]\S*)?$#iu', $enlace)) {
+                throw new ErrorReunion('enlace');
+            }
+            preg_match('/^.{1,200}/su', $enlace, $recorte);
+            return [$this->textoOpcional($nombre, 200, 'adjunto_nombre') ?? $recorte[0], null, $enlace];
+        });
+    }
+
+    // $crear: comprueba lo que se envía y devuelve [nombre, archivo guardado, enlace].
+    private function adjuntar(int $idPunto, callable $crear): int
+    {
+        $archivo = null;
+        try {
+            return $this->repositorio->enTransaccion(function () use ($idPunto, $crear, &$archivo): int {
+                $punto = $this->puntoEditable($idPunto);
+                if (count($this->repositorio->adjuntosDePuntos([$idPunto], true)) >= self::MAXIMO_ADJUNTOS) {
+                    throw new ErrorReunion('demasiados_adjuntos', 409, [], ['n' => self::MAXIMO_ADJUNTOS]);
+                }
+                [$nombre, $archivo, $enlace] = $crear();
+                $id = $this->repositorio->crearAdjunto($idPunto, $nombre, $archivo, $enlace, $this->nombreUsuario());
+                $this->avisarDePunto($punto);
+                return $id;
+            });
+        } catch (Throwable $error) {
+            if ($archivo !== null) {
+                borrarDeAlmacen('reuniones', $archivo);
+            }
+            throw $error;
+        }
+    }
+
+    private function avisarDePunto(array $punto): void
+    {
+        if ($punto['reunion'] !== null) {
+            $this->repositorio->marcarCambio((int) $punto['reunion'], (bool) $punto['pedagogico']);
+        }
+    }
+
+    // Por lo que es, no por cómo se llama. Y si el nombre dice otra cosa, tampoco. Devuelve la extensión.
+    private static function validarArchivo(?array $archivo): string
+    {
+        $error = $archivo['error'] ?? UPLOAD_ERR_NO_FILE;
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            throw new ErrorReunion('sin_archivo');
+        }
+        $maximo = tamanoMaximoArchivos();
+        if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $archivo['size'] > $maximo) {
+            throw new ErrorReunion('archivo_grande', 413, [], ['n' => intdiv($maximo, 1024 * 1024)]);
+        }
+        if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($archivo['tmp_name'])) {
+            throw new ErrorReunion('sin_archivo');
+        }
+        $extensiones = self::FORMATOS_ADJUNTO[(new finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name'])] ?? [];
+        $suya = strtolower(pathinfo((string) $archivo['name'], PATHINFO_EXTENSION));
+        if (!in_array($suya, $extensiones, true)) {
+            throw new ErrorReunion('archivo_formato', 415);
+        }
+        return $extensiones[0];
+    }
+
+    // Ruta, tipo y nombre para enviarlo. Uno pedagógico, para quien no puede verlo, no existe.
+    public function archivoAdjunto(int $id): array
+    {
+        $adjunto = $this->repositorio->adjunto($id, $this->verPedagogicos());
+        $ruta = rutaEnAlmacen('reuniones', $adjunto['archivo'] ?? null);
+        $tipo = $ruta === null ? null : (new finfo(FILEINFO_MIME_TYPE))->file($ruta);
+        if (!isset(self::FORMATOS_ADJUNTO[$tipo])) {
+            throw new ErrorReunion('adjunto_no_existe', 404);
+        }
+        $extensiones = self::FORMATOS_ADJUNTO[$tipo];
+        $nombre = $adjunto['nombre'];
+        if (!in_array(strtolower(pathinfo($nombre, PATHINFO_EXTENSION)), $extensiones, true)) {
+            $nombre .= '.' . $extensiones[0];
+        }
+        return ['ruta' => $ruta, 'tipo' => $tipo, 'nombre' => $nombre, 'corto' => "adjunto-{$id}.{$extensiones[0]}"];
+    }
+
+    public function borrarAdjunto(int $id): void
+    {
+        $this->repositorio->enTransaccion(function () use ($id): void {
+            $adjunto = $this->repositorio->adjunto($id, $this->verPedagogicos()) ?? throw new ErrorReunion('adjunto_no_existe', 404);
+            $punto = $this->puntoEditable((int) $adjunto['id_punto']);
+            $this->repositorio->borrarAdjunto($adjunto);
+            $this->avisarDePunto($punto);
+        });
+    }
+
+    // ---------- Encuestas (E-69) ----------
+
+    // Las de una reunión, por punto. De una anónima abierta solo se dice cuántos han votado: viendo cambiar el
+    // resultado se sabría qué ha votado cada uno.
+    private function encuestasDe(int $idReunion): array
+    {
+        $votadas = $this->repositorio->votadas($idReunion, (int) $this->usuario['id']);
+        $porPunto = [];
+        foreach ($this->repositorio->encuestas($idReunion, $this->verPedagogicos()) as $encuesta) {
+            $oculto = $encuesta['anonima'] && !$encuesta['cerrada'];
+            $porPunto[$encuesta['id_punto']][] = [
+                'id' => $encuesta['id'],
+                'pregunta' => $encuesta['pregunta'],
+                'varias' => (bool) $encuesta['varias'],
+                'anonima' => (bool) $encuesta['anonima'],
+                'cerrada' => (bool) $encuesta['cerrada'],
+                'votantes' => (int) $encuesta['votantes'],
+                'he_votado' => in_array($encuesta['id'], $votadas, false),
+                'opciones' => array_map(fn($opcion) => [
+                    'id' => $opcion['id'],
+                    'texto' => $opcion['texto'],
+                    'votos' => $oculto ? null : $opcion['votos'],
+                    'nombres' => array_column($opcion['personas'], 'nombre'),
+                    'propia' => (bool) array_filter($opcion['personas'], fn($persona) => $this->esPropio($persona['id_usuario'])),
+                ], array_values($encuesta['opciones'])),
+            ];
+        }
+        return $porPunto;
+    }
+
+    private static function encuestaDeActa(array $encuesta): string
+    {
+        $lineas = [$encuesta['pregunta'] . ' (' . ($encuesta['anonima'] ? texto('reuniones.anonima') . ', ' : '')
+            . texto('reuniones.n_votantes', ['n' => $encuesta['votantes']]) . ')'];
+        foreach ($encuesta['opciones'] as $opcion) {
+            $lineas[] = '- ' . $opcion['texto'] . ': ' . texto('reuniones.n_votos', ['n' => $opcion['votos']])
+                . ($opcion['personas'] ? ' (' . implode(', ', array_column($opcion['personas'], 'nombre')) . ')' : '');
+        }
+        return implode("\n", $lineas);
+    }
+
+    // La lanza el encargado. No se puede editar: si está mal, se borra y se hace otra.
+    public function crearEncuesta(array $datos): int
+    {
+        $idPunto = (int) ControladorReuniones::id($datos, 'punto');
+        $idReunion = (int) ControladorReuniones::id($datos, 'reunion');
+        return $this->repositorio->enTransaccion(function () use ($idPunto, $idReunion, $datos): int {
+            $punto = $this->puntoEnCurso($idPunto, $idReunion);
+            $this->reunionEnCurso($idReunion, true);
+            if ($punto['movido']) {
+                throw new ErrorReunion('punto_movido', 409);
+            }
+            $pregunta = $this->textoObligatorio($datos['pregunta'] ?? null, 300, 'encuesta_pregunta');
+            $opciones = array_map(fn($opcion) => $this->textoOpcional($opcion, 150, 'encuesta_opciones'),
+                is_array($datos['opciones'] ?? null) ? array_values($datos['opciones']) : []);
+            $opciones = array_values(array_unique(array_filter($opciones, fn($opcion) => $opcion !== null)));
+            if (count($opciones) < 2 || count($opciones) > self::MAXIMO_OPCIONES) {
+                throw new ErrorReunion('encuesta_opciones');
+            }
+            $id = $this->repositorio->crearEncuesta($idPunto, $idReunion, $pregunta, $opciones,
+                ($datos['varias'] ?? false) === true, ($datos['anonima'] ?? false) === true);
+            $this->repositorio->marcarCambio($idReunion, (bool) $punto['pedagogico']);
+            return $id;
+        });
+    }
+
+    // La encuesta, con su punto y su reunión bloqueados, si la reunión sigue en curso.
+    private function encuestaEnCurso(int $id, bool $soloEncargado): array
+    {
+        $encuesta = $this->repositorio->encuesta($id, $this->verPedagogicos()) ?? throw new ErrorReunion('encuesta_no_existe', 404);
+        $idReunion = (int) $encuesta['id_reunion'];
+        $punto = $this->puntoEnCurso((int) $encuesta['id_punto'], $idReunion);
+        $reunion = $this->reunionEnCurso($idReunion, $soloEncargado);
+        // Otra vez, ya bloqueada: la han podido cerrar o borrar mientras tanto.
+        $encuesta = $this->repositorio->encuesta($id, true) ?? throw new ErrorReunion('encuesta_no_existe', 404);
+        return [$encuesta, $punto, $reunion];
+    }
+
+    // Quien participa en la reunión. En una anónima el voto no se cambia: no se guarda cuál era.
+    public function votar(int $id, mixed $elegidas): void
+    {
+        $this->repositorio->enTransaccion(function () use ($id, $elegidas): void {
+            [$encuesta, $punto, $reunion] = $this->encuestaEnCurso($id, false);
+            $idReunion = (int) $reunion['id'];
+            if (!$this->miPapel($reunion, $this->repositorio->asistencia($idReunion))['participa']) {
+                throw new ErrorReunion('no_participas_votar', 403);
+            }
+            if ($encuesta['cerrada']) {
+                throw new ErrorReunion('encuesta_cerrada', 409);
+            }
+            if ($encuesta['anonima'] && in_array($id, array_map('intval', $this->repositorio->votadas($idReunion, (int) $this->usuario['id'])), true)) {
+                throw new ErrorReunion('ya_votado', 409);
+            }
+            $elegidas = array_values(array_unique(array_map(fn($opcion) => is_scalar($opcion) ? (int) $opcion : 0,
+                is_array($elegidas) ? $elegidas : [])));
+            if (!$elegidas || (!$encuesta['varias'] && count($elegidas) > 1) || array_diff($elegidas, array_keys($encuesta['opciones']))) {
+                throw new ErrorReunion('voto');
+            }
+            $this->repositorio->votar($encuesta, $elegidas, (int) $this->usuario['id'], $this->nombreUsuario());
+            $this->repositorio->marcarCambio($idReunion, (bool) $punto['pedagogico']);
+        });
+    }
+
+    // Cerrada no se vuelve a abrir: ya se ha visto el resultado.
+    public function cerrarEncuesta(int $id): void
+    {
+        $this->cambiarEncuesta($id, fn() => $this->repositorio->cerrarEncuesta($id));
+    }
+
+    public function borrarEncuesta(int $id): void
+    {
+        $this->cambiarEncuesta($id, fn() => $this->repositorio->borrarEncuesta($id));
+    }
+
+    private function cambiarEncuesta(int $id, callable $cambio): void
+    {
+        $this->repositorio->enTransaccion(function () use ($id, $cambio): void {
+            [$encuesta, $punto] = $this->encuestaEnCurso($id, true);
+            $cambio();
+            $this->repositorio->marcarCambio((int) $encuesta['id_reunion'], (bool) $punto['pedagogico']);
+        });
     }
 
     // ---------- Validación ----------

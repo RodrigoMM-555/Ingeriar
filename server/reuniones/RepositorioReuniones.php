@@ -17,10 +17,14 @@ class RepositorioReuniones
     {
     }
 
+    // E-69: archivos de adjuntos que se han quedado sin su fila. Se borran después de confirmar.
+    private array $sobrantes = [];
+
     public function enTransaccion(callable $operacion): mixed
     {
         $this->db->beginTransaction();
         $this->cambios = [];
+        $this->sobrantes = [];
         try {
             $resultado = $operacion();
             $this->db->commit();
@@ -28,10 +32,19 @@ class RepositorioReuniones
             $this->db->rollBack();
             throw $error;
         }
+        $this->borrarArchivosSobrantes();
         if ($this->cambios && $this->alConfirmar) {
             ($this->alConfirmar)($this->cambios);
         }
         return $resultado;
+    }
+
+    public function borrarArchivosSobrantes(): void
+    {
+        foreach ($this->sobrantes as $archivo) {
+            borrarDeAlmacen('reuniones', $archivo);
+        }
+        $this->sobrantes = [];
     }
 
     private function apuntarCambio(int $idReunion, ?array $texto = null, ?int $reiniciar = null): void
@@ -115,7 +128,7 @@ class RepositorioReuniones
             $otra = $this->ejecutar('SELECT ps.id_reunion FROM reuniones_pasos ps JOIN reuniones r ON r.id = ps.id_reunion
                 WHERE ps.id_punto = ? AND ps.id_reunion <> ? ORDER BY r.fecha DESC, r.id DESC LIMIT 1', [$punto, $id])->fetchColumn();
             if ($otra === false) {
-                $this->ejecutar('DELETE FROM reuniones_puntos WHERE id = ?', [$punto]);
+                $this->borrarPunto((int) $punto);
             } else {
                 // Acabó aquí: si no, sin esta reunión parecería que sigue en espera.
                 $this->ejecutar('UPDATE reuniones_pasos SET movido = 0 WHERE id_punto = ? AND id_reunion = ?', [$punto, $otra]);
@@ -156,7 +169,7 @@ class RepositorioReuniones
     {
         $this->borrarPuntosDe($id);
         foreach (['reuniones_pasos', 'reuniones_respuestas_inicio', 'reuniones_asistencia', 'reuniones_tareas_revisiones',
-            'reuniones_apartados', 'reuniones_apartados_quitados'] as $tabla) {
+            'reuniones_encuestas', 'reuniones_apartados', 'reuniones_apartados_quitados'] as $tabla) {
             $this->ejecutar("DELETE FROM {$tabla} WHERE id_reunion = ?", [$id]);
         }
         $this->ejecutar('UPDATE reuniones SET contenido_borrado = 1, id_encargado = NULL, encargado_nombre = NULL WHERE id = ?', [$id]);
@@ -349,8 +362,11 @@ class RepositorioReuniones
         $this->ejecutar('SELECT id FROM reuniones_puntos WHERE id = ? FOR UPDATE', [$id])->fetch();
     }
 
+    // Con lo suyo, también los archivos adjuntos.
     public function borrarPunto(int $id): void
     {
+        array_push($this->sobrantes, ...$this->ejecutar('SELECT archivo FROM reuniones_adjuntos
+            WHERE id_punto = ? AND archivo IS NOT NULL', [$id])->fetchAll(PDO::FETCH_COLUMN));
         $this->ejecutar('DELETE FROM reuniones_puntos WHERE id = ?', [$id]);
     }
 
@@ -481,6 +497,7 @@ class RepositorioReuniones
 
     public function terminarReunion(int $id): void
     {
+        $this->ejecutar('UPDATE reuniones_encuestas SET cerrada = 1 WHERE id_reunion = ?', [$id]);
         $this->ejecutar("UPDATE reuniones SET estado = 'por_revisar', terminada_en = NOW() WHERE id = ?", [$id]);
     }
 
@@ -569,6 +586,129 @@ class RepositorioReuniones
     {
         return $this->ejecutar('SELECT ra.*, r.fecha, r.estado, r.contenido_borrado FROM reuniones_actas ra JOIN reuniones r ON r.id = ra.id_reunion
             WHERE ra.id = ?', [$id])->fetch() ?: null;
+    }
+
+    // ---------- Adjuntos y encuestas (E-69) ----------
+
+    public function adjuntosDePuntos(array $idsPuntos, bool $verPedagogicos): array
+    {
+        return !$idsPuntos ? [] : $this->ejecutar('SELECT ad.id, ad.id_punto, ad.nombre, ad.enlace, ad.autor_nombre AS autor
+            FROM reuniones_adjuntos ad JOIN reuniones_puntos p ON p.id = ad.id_punto
+            WHERE ad.id_punto IN (' . implode(',', array_fill(0, count($idsPuntos), '?')) . ')' . self::filtroPedagogico($verPedagogicos) . '
+            ORDER BY ad.id', array_values($idsPuntos))->fetchAll();
+    }
+
+    // null si no existe o si es de un punto pedagógico y quien pregunta no puede verlo.
+    public function adjunto(int $id, bool $verPedagogicos): ?array
+    {
+        return $this->ejecutar('SELECT ad.id, ad.id_punto, ad.nombre, ad.archivo FROM reuniones_adjuntos ad
+            JOIN reuniones_puntos p ON p.id = ad.id_punto WHERE ad.id = ?' . self::filtroPedagogico($verPedagogicos), [$id])->fetch() ?: null;
+    }
+
+    public function crearAdjunto(int $idPunto, string $nombre, ?string $archivo, ?string $enlace, string $autor): int
+    {
+        $this->ejecutar('INSERT INTO reuniones_adjuntos (id_punto, nombre, archivo, enlace, autor_nombre) VALUES (?, ?, ?, ?, ?)',
+            [$idPunto, $nombre, $archivo, $enlace, $autor]);
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function borrarAdjunto(array $adjunto): void
+    {
+        $this->ejecutar('DELETE FROM reuniones_adjuntos WHERE id = ?', [$adjunto['id']]);
+        if ($adjunto['archivo'] !== null) {
+            $this->sobrantes[] = $adjunto['archivo'];
+        }
+    }
+
+    // $condicion: SQL fijo de esta clase. Cada una con sus opciones y, si no es anónima, quién ha elegido cada una.
+    private function consultarEncuestas(string $condicion, int $parametro, bool $verPedagogicos): array
+    {
+        $encuestas = [];
+        foreach ($this->ejecutar('SELECT e.id, e.id_punto, e.id_reunion, e.pregunta, e.varias, e.anonima, e.cerrada,
+                (SELECT COUNT(*) FROM reuniones_encuestas_votantes v WHERE v.id_encuesta = e.id) AS votantes
+            FROM reuniones_encuestas e JOIN reuniones_puntos p ON p.id = e.id_punto
+            WHERE ' . $condicion . self::filtroPedagogico($verPedagogicos) . ' ORDER BY e.id', [$parametro]) as $fila) {
+            $encuestas[$fila['id']] = $fila + ['opciones' => []];
+        }
+        if (!$encuestas) {
+            return [];
+        }
+        $marcas = implode(',', array_fill(0, count($encuestas), '?'));
+        foreach ($this->ejecutar("SELECT id, id_encuesta, texto, votos FROM reuniones_encuestas_opciones
+            WHERE id_encuesta IN ({$marcas}) ORDER BY id", array_keys($encuestas)) as $opcion) {
+            $encuestas[$opcion['id_encuesta']]['opciones'][$opcion['id']] = ['id' => $opcion['id'], 'texto' => $opcion['texto'],
+                'votos' => (int) $opcion['votos'], 'personas' => []];
+        }
+        foreach ($this->ejecutar("SELECT o.id_encuesta, v.id_opcion, v.id_usuario, v.usuario_nombre AS nombre
+            FROM reuniones_encuestas_votos v JOIN reuniones_encuestas_opciones o ON o.id = v.id_opcion
+            WHERE o.id_encuesta IN ({$marcas}) ORDER BY v.id", array_keys($encuestas)) as $voto) {
+            $opcion = &$encuestas[$voto['id_encuesta']]['opciones'][$voto['id_opcion']];
+            $opcion['votos']++;
+            $opcion['personas'][] = ['id_usuario' => $voto['id_usuario'], 'nombre' => $voto['nombre']];
+            unset($opcion);
+        }
+        return array_values($encuestas);
+    }
+
+    public function encuestas(int $idReunion, bool $verPedagogicos): array
+    {
+        return $this->consultarEncuestas('e.id_reunion = ?', $idReunion, $verPedagogicos);
+    }
+
+    public function encuesta(int $id, bool $verPedagogicos): ?array
+    {
+        return $this->consultarEncuestas('e.id = ?', $id, $verPedagogicos)[0] ?? null;
+    }
+
+    public function hayEncuestas(int $idPunto): bool
+    {
+        return (bool) $this->ejecutar('SELECT 1 FROM reuniones_encuestas WHERE id_punto = ? LIMIT 1', [$idPunto])->fetchColumn();
+    }
+
+    // Encuestas de esa reunión en las que ya ha votado esa persona.
+    public function votadas(int $idReunion, int $idUsuario): array
+    {
+        return $this->ejecutar('SELECT v.id_encuesta FROM reuniones_encuestas_votantes v JOIN reuniones_encuestas e ON e.id = v.id_encuesta
+            WHERE e.id_reunion = ? AND v.id_usuario = ?', [$idReunion, $idUsuario])->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function crearEncuesta(int $idPunto, int $idReunion, string $pregunta, array $opciones, bool $varias, bool $anonima): int
+    {
+        $this->ejecutar('INSERT INTO reuniones_encuestas (id_punto, id_reunion, pregunta, varias, anonima) VALUES (?, ?, ?, ?, ?)',
+            [$idPunto, $idReunion, $pregunta, (int) $varias, (int) $anonima]);
+        $id = (int) $this->db->lastInsertId();
+        foreach ($opciones as $opcion) {
+            $this->ejecutar('INSERT INTO reuniones_encuestas_opciones (id_encuesta, texto) VALUES (?, ?)', [$id, $opcion]);
+        }
+        return $id;
+    }
+
+    // En una anónima solo suma: quién ha votado queda apartado de qué se ha votado.
+    public function votar(array $encuesta, array $opciones, int $idUsuario, string $nombre): void
+    {
+        $this->ejecutar('INSERT IGNORE INTO reuniones_encuestas_votantes (id_encuesta, id_usuario) VALUES (?, ?)', [$encuesta['id'], $idUsuario]);
+        if (!$encuesta['anonima']) {
+            $this->ejecutar('DELETE v FROM reuniones_encuestas_votos v JOIN reuniones_encuestas_opciones o ON o.id = v.id_opcion
+                WHERE o.id_encuesta = ? AND v.id_usuario = ?', [$encuesta['id'], $idUsuario]);
+        }
+        foreach ($opciones as $opcion) {
+            if ($encuesta['anonima']) {
+                $this->ejecutar('UPDATE reuniones_encuestas_opciones SET votos = votos + 1 WHERE id = ?', [$opcion]);
+            } else {
+                $this->ejecutar('INSERT INTO reuniones_encuestas_votos (id_opcion, id_usuario, usuario_nombre) VALUES (?, ?, ?)',
+                    [$opcion, $idUsuario, $nombre]);
+            }
+        }
+    }
+
+    public function cerrarEncuesta(int $id): void
+    {
+        $this->ejecutar('UPDATE reuniones_encuestas SET cerrada = 1 WHERE id = ?', [$id]);
+    }
+
+    public function borrarEncuesta(int $id): void
+    {
+        $this->ejecutar('DELETE FROM reuniones_encuestas WHERE id = ?', [$id]);
     }
 
     // ---------- Avisos (E-71) ----------
