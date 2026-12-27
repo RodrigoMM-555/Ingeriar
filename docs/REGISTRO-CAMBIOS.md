@@ -15,6 +15,20 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-78 · Votar al marcar y PDF directos
+- Rama / commit: `feat/E-78-voto-directo-y-pdf`, sin fusionar.
+- Qué se ha hecho: el voto se envía al marcar la opción, y los puntos y las actas abren directamente su PDF.
+- Archivos creados o modificados: `nucleo/encuestas-reunion.js`, `nucleo/actas-reunion.js`, `nucleo/datos/reuniones.js`, `estilo.css`, idiomas,
+  `ServicioReuniones.php`, `RepositorioReuniones.php` y pruebas.
+- Decisiones técnicas y motivo:
+  - Los votos se envían de uno en uno: si se cambia mientras se envía, después va el último.
+  - En una encuesta con nombres, desmarcar todo retira el voto. En una anónima no se puede, porque no se sabe cuál era.
+  - Se quita la hoja de E-77 de la pantalla. `hoja_puntos` y `hoja_acta` siguen en la API: las pruebas comprueban con ellas lo que dice cada PDF.
+- Requisitos que cubre (RF/RNF): RF-04, RF-07, RNF-06.
+- Cómo probarlo (pasos): ENC-02; MAN-210 y MAN-215.
+- Impacto en la memoria (apartados que habría que revisar): interfaz de reuniones.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · Mantenimiento · `pki-framework` 1.6.5
 - Rama / commit: `fix/actualizar-pki-framework`, sin fusionar.
 - Qué se ha hecho: `spomky-labs/pki-framework`, de los avisos push, pasa de la 1.6.4 a la 1.6.5, que corrige un fallo de gravedad media

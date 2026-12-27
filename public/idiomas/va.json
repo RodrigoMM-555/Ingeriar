@@ -42,6 +42,7 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "confirmar_voto": "Votar «{opcion}»? És anònima: després no es pot canviar.",
         "adjuntos": "Arxius i enllaços",
         "adjuntar": "Afegir un arxiu o un enllaç",
         "archivo_formatos": "Arxiu (PDF, JPG, PNG o WebP)",
@@ -71,7 +72,6 @@
             "otros": "{n} vots"
         },
         "votar": "Votar",
-        "cambiar_voto": "Canviar el vot",
         "ya_has_votado": "Ja has votat. El resultat ix en tancar-la.",
         "voto_no_se_cambia": "El vot no es pot canviar. El resultat ix en tancar-la.",
         "entra_para_votar": "Entra en la reunió per a votar.",
@@ -89,10 +89,6 @@
         "borradores_salir": "Hi ha text de l'acta sense enviar en este dispositiu. Si ixes, s'esborra. Vols eixir igualment?",
         "abrir_reunion": "Obrir la reunió",
         "sin_empezar": "Encara no ha començat",
-        "solo_pdf": "Esta versió de l'acta només està en PDF: descarrega-la per a veure-la.",
-        "version_monitores": "Completa",
-        "version": "Versió",
-        "descargar_pdf": "Descarregar PDF",
         "pdf_titulo_puntos": "Punts de la reunió del {fecha}",
         "contenido_borrado": "La seua ronda ha vençut: s'ha esborrat el contingut de la reunió i només queda l'acta.",
         "borrar_punto": "Esborrar punt",
@@ -112,7 +108,7 @@
         "n_puntos": {"uno": "{n} punt", "otros": "{n} punts"},
         "archivada_por": "Arxivada el {fecha} per {nombre}",
         "ver_acta": "Veure l'acta",
-        "version_comite": "Comité",
+        "version_comite": "Versió del comité",
         "corrigiendo": "S'està corregint",
         "corregir_acta": "Corregir l'acta",
         "archivar_acta": "Arxivar l'acta",

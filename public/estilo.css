@@ -8887,7 +8887,7 @@ body.modo-movil .vista.deslizando{
     cursor:pointer;
 }
 
-.versiones-acta button{
+.versiones-acta .enlace-reunion{
     display:block;
     text-align:left;
 }
@@ -8965,95 +8965,6 @@ body.modo-movil .vista.deslizando{
     overflow-wrap:anywhere;
 }
 
-/* E-77: los puntos o el acta de una reunión, con el aspecto de su PDF */
-.barra-hoja{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    justify-content:space-between;
-    gap:var(--espacio-2) var(--espacio-3);
-}
-
-/* «Completa» y «Comité» se entienden solos, y así cabe todo en una línea en el móvil */
-.barra-hoja .fila-selector > span{
-    display:none;
-}
-
-.barra-hoja .boton{
-    margin-left:auto;
-    text-decoration:none;
-}
-
-.hoja-reunion{
-    --color-titulo-punto:#0369a1;
-    display:grid;
-    gap:var(--espacio-3);
-    margin-top:var(--espacio-4);
-    overflow-wrap:anywhere;
-}
-
-.hoja-reunion .hoja-pedagogico{
-    --color-titulo-punto:#7e22ce;
-}
-
-html[data-modo-oscuro="true"] .hoja-reunion{
-    --color-titulo-punto:#7dd3fc;
-}
-
-html[data-modo-oscuro="true"] .hoja-reunion .hoja-pedagogico{
-    --color-titulo-punto:#d8b4fe;
-}
-
-.hoja-reunion p,
-.hoja-reunion h3,
-.hoja-reunion h4,
-.hoja-reunion dl,
-.hoja-reunion dd{
-    margin:0;
-}
-
-.aviso-hoja{
-    color:var(--color-texto-peligro);
-    font-weight:700;
-}
-
-.datos-hoja{
-    display:grid;
-    grid-template-columns:auto minmax(0,1fr);
-    gap:var(--espacio-1) var(--espacio-3);
-}
-
-.datos-hoja dt{
-    font-weight:700;
-}
-
-.apartado-hoja{
-    display:grid;
-    gap:var(--espacio-4);
-    margin-top:var(--espacio-4);
-}
-
-.apartado-hoja h3{
-    padding-bottom:var(--espacio-2);
-    border-bottom:2px solid var(--color-borde-campo);
-    font-size:var(--letra-5xl);
-}
-
-.punto-hoja{
-    display:grid;
-    gap:var(--espacio-1);
-}
-
-.punto-hoja h4{
-    color:var(--color-titulo-punto);
-    font-size:var(--letra-xl);
-}
-
-.rotulo-hoja{
-    margin-top:var(--espacio-1);
-    color:var(--color-texto-suave);
-    font-size:var(--letra-m);
-}
 
 /* E-75: los cuadros de los puntos empiezan con una línea y crecen con lo escrito */
 .cuadro-crece{

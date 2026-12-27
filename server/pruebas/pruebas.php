@@ -3014,10 +3014,12 @@ try {
             $ajena = $encuestaDe($scouter, $eAnonima)['opciones'][0]['id'];
             $codigos = [$votar($comite, $eVisible, [$sierra]), $votar($tutor, $eVisible, [$sierra])];
             $reu($comite, 'entrar', ['id' => $idR, 'papel' => 'participante']);
-            array_push($codigos, $votar($comite, $eVisible, [$sierra, $playa]), $votar($comite, $eVisible, [$ajena]), $votar($comite, $eVisible, []), $votar($comite, $eVisible, 'x'),
-                $votar($comite, $eVisible, [$sierra]), $votar($comite, $eVisible, [$playa]), $votar($comite, $eVisible, [$playa, $playa]), $votar($scouter, $eVisible, [$playa]));
+            array_push($codigos, $votar($comite, $eVisible, [$sierra, $playa]), $votar($comite, $eVisible, [$ajena]), $votar($comite, $eAnonima, []), $votar($comite, $eVisible, 'x'),
+                $votar($comite, $eVisible, [$sierra]), $votar($comite, $eVisible, []));
+            $retirado = $encuestaDe($comite, $eVisible);
+            array_push($codigos, $votar($comite, $eVisible, [$playa]), $votar($comite, $eVisible, [$playa, $playa]), $votar($scouter, $eVisible, [$playa]));
             $visto = $encuestaDe($comite, $eVisible);
-            return $codigos === [403, 403, 400, 400, 400, 400, 200, 200, 200, 200] && $visto['votantes'] === 2 && array_column($visto['opciones'], 'votos') === [0, 2]
+            return $codigos === [403, 403, 400, 400, 400, 400, 200, 200, 200, 200, 200] && $retirado['votantes'] === 0 && !$retirado['he_votado'] && $visto['votantes'] === 2 && array_column($visto['opciones'], 'votos') === [0, 2]
                 && count($visto['opciones'][1]['nombres']) === 2 && $visto['opciones'][1]['propia'] === true && $visto['he_votado'] ?: json_encode([$codigos, $visto]);
         });
         prueba('ENC-03', 'Anónima: un solo voto (409), ninguna tabla dice quién votó qué y el resultado no se ve hasta cerrarla', function () use ($votar, $encuestaDe, $db, $reu, $scouter, $comite, $admin, $eAnonima) {

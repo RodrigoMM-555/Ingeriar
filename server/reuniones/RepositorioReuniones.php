@@ -690,6 +690,9 @@ class RepositorioReuniones
         if (!$encuesta['anonima']) {
             $this->ejecutar('DELETE v FROM reuniones_encuestas_votos v JOIN reuniones_encuestas_opciones o ON o.id = v.id_opcion
                 WHERE o.id_encuesta = ? AND v.id_usuario = ?', [$encuesta['id'], $idUsuario]);
+            if (!$opciones) {
+                $this->ejecutar('DELETE FROM reuniones_encuestas_votantes WHERE id_encuesta = ? AND id_usuario = ?', [$encuesta['id'], $idUsuario]);
+            }
         }
         foreach ($opciones as $opcion) {
             if ($encuesta['anonima']) {
