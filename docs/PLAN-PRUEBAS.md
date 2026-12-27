@@ -268,6 +268,16 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | DOC-12 | Volver a entregar deja el documento pendiente y borra el archivo anterior | RF-04 | Superada | 2026-11-17 |
 | DOC-13 | Un monitor ve el documento y el acceso queda registrado | RNF-03 | Superada | 2026-11-17 |
 | DOC-14 | La circular de participación de los eventos sale del catálogo | RF-03, RF-04 | Superada | 2026-11-17 |
+| ALT-01 | Leer la ficha propone educando, tutores, domicilio y permisos; una casilla doble o sin marcar queda sin decidir | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-02 | Una ficha sin campos (escaneada, foto) no da error: propuesta vacía; un formato no admitido → 415 | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-03 | El tutor no puede leer, comprobar ni crear → 403; sin sesión → 401; por GET → 405 | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-04 | Datos que no valen → 400 y no se crea nada, tampoco la primera cuenta si falla la segunda | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-05 | Un monitor crea el alta: educando, dos cuentas de tutor vinculadas, permisos y ficha revisada | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-06 | La contraseña provisional sirve para entrar y obliga a cambiarla | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-07 | Segundo hijo: se vinculan las cuentas que ya existen, sin cambiar sus datos ni sus otros educandos | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-08 | Una coincidencia parcial no es segura, y no se puede vincular una cuenta que no coincide | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-09 | Un educando que ya está → 400; uno de baja solo se reactiva si se pide, y conserva su registro | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-10 | Fechas y nombres escritos de otras formas; valores dentro de un flujo de objetos comprimido | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
 
 | MOD-01 | Educando: guardar crea la fila, buscar la recupera y borrar la elimina | RF-02, RNF-05 | Superada | 2026-11-17 |
 | MOD-02 | Usuario: el JSON no incluye la contraseña | RNF-03 | Superada | 2026-11-17 |
@@ -998,4 +1008,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-221 | Encargado | Marcar una tarea como hecha desde el inicio y abrir la reunión; en otra, elegir «Sigue pendiente» y cambiar el día | La hecha sale plegada al final; la otra sale en la reunión de ese día | Pendiente |  |
 | MAN-222 | Cualquiera | Elegir «Oscuro» en el móvil, cerrar la aplicación y volver a abrirla; después, «Como el dispositivo» y cambiar el del móvil | Se abre en oscuro sin destello blanco y después sigue al móvil | Pendiente |  |
 | MAN-223 | Cualquiera | En el móvil, escribir la contraseña de acceso y pulsar el ojo dos veces | Se ve y se vuelve a ocultar, sin que se cierre el teclado ni se borre nada | Pendiente |  |
+| MAN-224 | Monitor | En Educandos, «Alta con ficha» con una ficha de la FEV rellenada en el ordenador; revisar y crear el alta | Los datos salen rellenos junto a la ficha; se crean el educando y las dos cuentas, y cada una entra con su contraseña provisional | Pendiente |  |
+| MAN-225 | Monitor | Repetirlo con la ficha de un hermano | Avisa de que las dos cuentas existen y solo las vincula | Pendiente |  |
+| MAN-226 | Monitor | Repetirlo con una ficha escaneada o una foto y cerrar la ventana a medias | Se ve la ficha con el formulario vacío y, al cerrar, pide confirmación | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

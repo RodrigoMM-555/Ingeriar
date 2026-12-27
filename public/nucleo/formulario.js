@@ -265,6 +265,12 @@ class IngeriarFormulario {
     }
 
     cerrar() {
+        // E-84: la ventana puede pedir confirmación (alta con ficha a medias).
+        if (this.antesDeCerrar && !this.antesDeCerrar()) {
+            return;
+        }
+        this.antesDeCerrar = null;
+        this.modal.classList.remove("modal-alta-ficha");
         this.modal.hidden = true;
         this.contenedor.replaceChildren();
         document.body.classList.remove("modal-abierto");

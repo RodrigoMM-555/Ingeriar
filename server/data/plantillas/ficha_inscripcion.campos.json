@@ -1,0 +1,29 @@
+{
+    "_comentario": "E-84: campos de la ficha de inscripción de la FEV («Ficha inscripción grupo menor de edad_Cast.pdf») y el dato que se lee de cada uno al dar de alta a un educando con su ficha. Al revés que en las circulares, aquí el PDF es el origen. Si se sube otra plantilla con otros nombres de campo, hay que cambiar este archivo. Las casillas llevan «dato=valor». No se leen: Text1 (grupo), Text4 (género), Text6 (edad), Text12 a Text14 (teléfonos y email del educando), Text15 y Button16 a Button18 (situación familiar), Button35 a Button40 (consentimientos y declaraciones) ni Text41 a Text46 (firmas).",
+    "campos": {
+        "Text2": "educando.nombre",
+        "Text3": "educando.apellidos",
+        "Text5": "educando.naz",
+        "Text7": "educando.DNI",
+        "Text8": "domicilio.direccion",
+        "Text9": "domicilio.codigo_postal",
+        "Text10": "domicilio.municipio",
+        "Text11": "domicilio.provincia",
+        "Text19": "tutor1.nombre_completo",
+        "Text20": "tutor1.telefono",
+        "Text21": "tutor1.email",
+        "Text22": "tutor1.DNI",
+        "Text23": "tutor2.nombre_completo",
+        "Text24": "tutor2.telefono",
+        "Text25": "tutor2.email",
+        "Text26": "tutor2.DNI",
+        "Button27": "permisos.whatsapp=si",
+        "Button28": "permisos.whatsapp=no",
+        "Button29": "permisos.volver_solo=si",
+        "Button30": "permisos.volver_solo=no",
+        "Button31": "permisos.imagen=si",
+        "Button32": "permisos.imagen=no",
+        "Button33": "permisos.vehiculo=si",
+        "Button34": "permisos.vehiculo=no"
+    }
+}

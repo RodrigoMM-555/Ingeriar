@@ -1602,6 +1602,25 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-84 · Alta de un educando con su ficha de inscripción
+- Requisitos: RF-01, RF-02, RF-04, RNF-03. Pedido por el usuario el 2026-12-27.
+- En Educandos, «Alta con ficha»: se sube la ficha de inscripción, se revisa lo leído y, al confirmar, se crean el educando y las
+  cuentas de sus tutores, se vinculan, se anotan los cuatro permisos y se archiva la ficha.
+- Lee los campos del PDF de la FEV (`server/data/plantillas/ficha_inscripcion.campos.json`). Una ficha a mano, escaneada o en foto
+  no tiene campos: se copia a mano en la misma pantalla. Sin IA ni reconocimiento de imágenes, como en E-20.
+- Un tutor que ya tiene cuenta (segundo hijo) no se crea: se vincula, sin cambiar sus datos ni sus otros educandos. Se busca por DNI,
+  email y teléfono; si solo coincide en parte, decide quien revisa.
+- Un educando con el mismo DNI no se duplica; si está de baja, se puede reactivar.
+- Decisiones del usuario (2026-12-27):
+  - Lo usan administración y **monitores**. Por aquí un monitor crea cuentas, pero solo con el cargo de tutor; el resto de la gestión
+    de usuarios sigue siendo de administración.
+  - La ficha queda **revisada** al confirmar el alta. Es una excepción a E-32 (las fichas las entrega la familia) y a E-20 (los
+    permisos se anotan al revisar): aquí quien confirma ya ha comprobado los datos y los permisos.
+  - Se crean las cuentas de las dos personas de la ficha; se puede quitar una.
+- Aceptación: nada se guarda sin confirmar y, si algo falla, no queda nada a medias; el tutor recibe 403; la contraseña provisional se
+  enseña una sola vez y hay que cambiarla al entrar (E-52).
+- Estado: hecho (rama `feat/E-84-alta-con-ficha`). Sin migración.
+
 ## E-83 · Ver la contraseña al escribirla
 - Requisitos: RNF-06. Pedido por el usuario el 2026-12-27.
 - Un ojo dentro de cada campo de contraseña: acceso, cambio de contraseña, usuarios, álbum e instalador.

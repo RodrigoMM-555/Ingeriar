@@ -15,6 +15,31 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-84 · Alta de un educando con su ficha de inscripción
+- Rama / commit: `feat/E-84-alta-con-ficha` (sin fusionar).
+- Qué se ha hecho: botón «Alta con ficha» en Educandos. Lee la ficha, propone los datos para revisarlos junto a ella y crea de una vez el
+  educando, las cuentas de sus tutores (o vincula las que ya existen), sus permisos y la ficha revisada.
+- Archivos creados o modificados:
+  - Nuevos: `server/dominio/AltaConFicha.php`, `server/data/plantillas/ficha_inscripcion.campos.json`, `public/nucleo/alta-ficha.js`.
+  - Modificados: `server/api/documentos.php` (`alta_leer`, `alta_comprobar`, `alta_crear`; `guardarFicha()` común con `subir`),
+    `server/dominio/CircularPdf.php`, `nucleo/tabla.js`, `nucleo/formulario.js` (`antesDeCerrar`), `codigo.js`, `index.html`, `estilo.css`,
+    idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Se leen los campos del formulario PDF con la clase de E-28, sin librerías ni IA. Ahora también lee los que algunos visores guardan en
+    flujos comprimidos (`/ObjStm`), con un límite de tamaño al descomprimir.
+  - `alta_leer` no guarda nada: el navegador conserva el archivo y lo vuelve a enviar al confirmar. Así no quedan fichas abandonadas.
+  - Todo va en una transacción; si falla, se borra también el archivo.
+  - El servidor solo vincula una cuenta que coincida con la ficha en DNI, email o teléfono, y nunca acepta cargos del cliente.
+  - El monitor no recibe el DNI, el email ni el teléfono de la cuenta encontrada: solo su nombre y en qué coincide.
+- Requisitos que cubre (RF/RNF): RF-01, RF-02, RF-04, RNF-03.
+- Cómo probarlo (pasos): ALT-01 a ALT-10; MAN-224 a MAN-226.
+- Impacto en la memoria (apartados que habría que revisar): gestión de usuarios y educandos, gestión documental y permisos (excepciones a
+  E-20 y E-32).
+- Pendiente o problemas:
+  - Solo en el escritorio: la interfaz móvil no tiene altas de educandos.
+  - Email, teléfono y DNI siguen siendo únicos: dos tutores que comparten email necesitan uno cada uno.
+  - `PSH-07` falla en la base de pruebas usada, también en `main` sin este cambio.
+
 ## 2026-12-27 · E-83 · Ver la contraseña al escribirla
 - Rama / commit: `feat/E-83-ver-contrasena`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: botón con un ojo para ver u ocultar lo escrito en los campos de contraseña.

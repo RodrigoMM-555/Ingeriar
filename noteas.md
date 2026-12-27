@@ -571,6 +571,9 @@ entregadas de esa sección en un ZIP (sin `seccion`, todas, en una carpeta por s
 `revisar` (POST `id`, `estado`, `observaciones`; `documentos.revisar`),
 `revisar_circular` (POST `evento`, `educando`, `estado`, `observaciones`; lo mismo para la
 circular de un evento, E-22) y `guardar_plantilla` (POST; `configuracion.gestionar`).
+Alta con ficha (E-84, POST, `educandos.gestionar` y `documentos.revisar`): `alta_leer` (`archivo`; propone los datos sin
+guardar nada), `alta_comprobar` (`datos` en JSON; qué educando y qué cuentas existen) y `alta_crear` (`archivo` y `datos`;
+responde las cuentas nuevas con su contraseña provisional, que no se vuelve a mostrar).
 
 **`album.php?accion=`** (E-41): `estado` (sin sesión: `abierto`, `dentro` y `cuenta`), `entrar` (POST JSON
 `{contrasena, acepto}`; con cuenta responde `cuenta: true` sin pedirla; 401 si está mal, 429 tras 5 fallos en 15
@@ -636,6 +639,7 @@ y el mapa columna → propiedad; `Modelo` aporta `desdeFila`, `rellenar`, `busca
 | `Usuario` | `nombreCompleto`, `cargosDeTodos`, `asignarCargos`, `asignarEducandos`; el JSON nunca incluye la contraseña. |
 | `CircularPdf` (E-28) | `rellenar(pdf, valores)`: escribe los valores de los campos de un PDF de formulario (AcroForm) con una actualización incremental y dibuja su aspecto (Helvetica WinAnsi, con tildes); texto, casillas y desplegables (una opción de la lista o, con un número, la de esa posición); `valoresCampos`, `nombresCampos`. Sin librerías; solo tabla de referencias clásica. |
 | `CircularEvento` (E-28) | `datos(db, evento, educando, usuario)` (tutor: quien descarga si lo es; si no, el primer tutor vinculado), `correspondencia(código)` (`server/data/plantillas/<código>.campos.json`), `valores`, `rellenar`. |
+| `AltaConFicha` (E-84) | `leer(pdf)` (propuesta), `comprobar(db, datos)` (educando y cuentas que ya existen), `crear(db, datos, usuario)` (dentro de una transacción). Normaliza DNI, teléfonos y fechas, y propone la separación de nombre y apellidos. |
 | `AlmacenJson` | `leer` (bloqueo compartido), `modificar` (bloqueo exclusivo, valida dentro, escribe en temporal y `rename`), `nuevoId`. |
 
 Las rutas genéricas de `superapi.php` siguen trabajando con filas (se adaptan a cualquier
@@ -683,6 +687,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `destino-galeria.js` · `IngeriarDestinoGaleria` (E-41) | Campos para elegir dónde van unas fotos: ronda (o «Otra ronda anterior…» con su año), tipo de evento o Drive, y el evento (o «sin evento concreto») o la carpeta. Lo usan la subida y el mover del escritorio y la subida del móvil. |
 | `facturas.js` · `IngeriarFacturas` | Tablero de tres columnas con arrastrar entre estados, agrupado por responsable para tesorería, detalle e imagen. |
 | `documentos.js` · `IngeriarDocumentos` | Fichas de inscripción de un educando (descargar plantilla, entregar, revisar) y el bloque de plantillas de Configuración. |
+| `alta-ficha.js` · `IngeriarAltaFicha` (E-84) | Alta de un educando con su ficha: subirla, revisar lo leído junto a ella y ver las contraseñas provisionales. Usa la ventana de los formularios. |
 | `inventario.js` · `IngeriarInventario` | Plano y tabla del inventario, arrastrar y soltar, listas con reparto automático, documento para imprimir. Los datos y los cálculos vienen de `datos/inventario.js` (E-51). Con `alCambiar`, sus formularios repintan otra pantalla en vez de la vista (los usa el móvil). |
 | `configuracion.js` · `IngeriarConfiguracion` | «Mis preferencias» (E-52, para todos), configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
 | `pwa.js` · `IngeriarPwa` | E-19: registra `public/sw.js`, opción «Instalar la aplicación» (o instrucciones en iOS), aviso de conexión (sin red, servidor caído, copia guardada con su hora, respuestas pendientes), borrado de los datos guardados al salir, `vibrar`, `compartir`, `urlMapa`. Se carga en todas las páginas. Ver `docs/PWA.md`. |
@@ -1199,6 +1204,10 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-27 (E-84: alta con ficha)
+- «Alta con ficha» en Educandos: del PDF de inscripción salen el educando, las cuentas de sus tutores y sus permisos (`AltaConFicha`,
+  `nucleo/alta-ficha.js`). Si cambia la plantilla, hay que revisar `ficha_inscripcion.campos.json`.
 
 ### 2026-12-27 (E-83: ver la contraseña)
 - Ojo en todos los campos de contraseña (`nucleo/ver-contrasena.js`). Un campo nuevo solo tiene que pasar por `verContrasena.poner(campo)`.

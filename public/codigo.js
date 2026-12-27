@@ -45,6 +45,8 @@ const tabla = new IngeriarTabla({
     exportacion,
     documentos
 });
+// E-84: alta de un educando con su ficha de inscripción (botón de la tabla de educandos).
+tabla.altaFicha = new IngeriarAltaFicha({utilidades, formulario, alTerminar: () => tabla.cargar("educandos")});
 const configuracion = new IngeriarConfiguracion({
     utilidades,
     menu: "#menu-usuario"

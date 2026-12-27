@@ -1537,6 +1537,11 @@ html[data-modo-oscuro="true"] .tabla-asistencias tbody tr:not(
     margin-left:auto;
 }
 
+/* E-84: con dos botones («Alta con ficha» y «+ Nuevo»), juntos a la derecha */
+.filtros-tabla .boton-crear + .boton-crear{
+    margin-left:0;
+}
+
 .selector-columna{
     min-width:150px;
     max-width:220px;
@@ -3807,6 +3812,147 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     display:flex;
     justify-content:flex-end;
     gap:var(--espacio-2);
+}
+
+/* E-84: alta con ficha: la ficha a la izquierda y los datos a la derecha */
+.modal-alta-ficha .modal-dialogo{
+    width:min(1400px,calc(100% - 32px));
+}
+
+.alta-ficha{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:var(--espacio-5);
+    align-items:start;
+}
+
+.vista-alta-ficha{
+    position:sticky;
+    top:calc(var(--alto-titulo-ventana) + var(--espacio-4));
+    display:grid;
+    gap:var(--espacio-2);
+}
+
+.vista-alta-ficha iframe{
+    width:100%;
+    height:calc(92vh - 150px);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+}
+
+.vista-alta-ficha img{
+    width:100%;
+    max-height:calc(92vh - 150px);
+    object-fit:contain;
+}
+
+.modal-dialogo .formulario.alta-ficha-datos{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--espacio-4);
+}
+
+.grupo-alta-ficha,
+.campos-alta-ficha{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:0 var(--espacio-4);
+    min-width:0;
+    margin:0;
+}
+
+.grupo-alta-ficha{
+    padding:var(--espacio-3-5);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+}
+
+.grupo-alta-ficha > legend{
+    padding:0 var(--espacio-1-5);
+    font-weight:800;
+}
+
+.campos-alta-ficha[hidden],
+.casilla-alta-ficha[hidden]{
+    display:none;
+}
+
+.campos-alta-ficha,
+.casilla-alta-ficha,
+.estado-cuenta-alta,
+.ayuda-alta-ficha,
+.grupo-alta-ficha > .fila-permiso{
+    grid-column:1 / -1;
+}
+
+.casilla-alta-ficha{
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-2);
+    min-height:40px;
+}
+
+.casilla-alta-ficha input{
+    flex:none;
+    width:18px;
+    height:18px;
+    margin:0;
+    accent-color:var(--color_corporativo);
+}
+
+.ayuda-alta-ficha,
+.aviso-alta-ficha,
+.estado-cuenta-alta p{
+    margin:0 0 var(--espacio-2);
+}
+
+.estado-cuenta-alta:not(:empty){
+    margin-bottom:var(--espacio-3);
+    padding:var(--espacio-2-5) var(--espacio-3) var(--espacio-0-5);
+    border-left:3px solid var(--color_exito);
+    background:var(--color_fondo);
+}
+
+.estado-cuenta-alta.dudosa{
+    border-left-color:var(--color-texto-peligro);
+}
+
+.cuenta-alta-ficha{
+    margin-bottom:var(--espacio-3);
+    padding:var(--espacio-3-5);
+}
+
+.cuenta-alta-ficha p{
+    margin:var(--espacio-1) 0;
+    overflow-wrap:anywhere;
+}
+
+.cuenta-alta-ficha code{
+    font-size:var(--letra-base);
+    font-weight:700;
+    user-select:all;
+}
+
+@media (max-width:900px){
+    .alta-ficha{
+        grid-template-columns:minmax(0,1fr);
+    }
+
+    .vista-alta-ficha{
+        position:static;
+    }
+
+    .vista-alta-ficha iframe,
+    .vista-alta-ficha img{
+        height:45vh;
+    }
+}
+
+@media (max-width:600px){
+    .grupo-alta-ficha,
+    .campos-alta-ficha{
+        grid-template-columns:minmax(0,1fr);
+    }
 }
 
 /* E-20: permisos en la tabla de educandos: ✓ sí, ✗ no, — sin datos */

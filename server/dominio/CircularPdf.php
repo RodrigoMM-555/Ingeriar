@@ -168,19 +168,22 @@ class CircularPdf
     }
 
     // Valor de cada campo en el PDF (la última versión de cada objeto): [nombre => texto o
-    // nombre de estado]. Lo usan las pruebas para comprobar lo que se ha escrito.
+    // nombre de estado]. Lo usan el alta con ficha (E-84) y las pruebas.
     public static function valoresCampos(string $pdf): array
     {
         $valores = [];
-        foreach (self::leerObjetos($pdf) as $cuerpo) {
+        $objetos = self::leerObjetos($pdf);
+        foreach ($objetos as $cuerpo) {
             if (!str_contains($cuerpo, '/T') || str_contains($cuerpo, 'stream')) {
                 continue;
             }
             $campo = self::leerDiccionario($cuerpo);
-            if ($campo === null || !isset($campo['T'], $campo['V'])) {
+            // Sin /V, el estado de una casilla está solo en su aspecto (/AS).
+            $valor = $campo['V'] ?? $campo['AS'] ?? null;
+            if ($campo === null || !isset($campo['T']) || $valor === null) {
                 continue;
             }
-            $valor = trim($campo['V']);
+            $valor = self::resolver($valor, $objetos);
             $valores[(string) self::leerCadena($campo['T'])] = str_starts_with($valor, '/')
                 ? substr($valor, 1)
                 : self::leerCadena($valor);
@@ -195,7 +198,38 @@ class CircularPdf
         $objetos = [];
         preg_match_all('/(?<![0-9])(\d+)\s+0\s+obj\b(.*?)endobj/s', $pdf, $coincidencias, PREG_SET_ORDER);
         foreach ($coincidencias as $coincidencia) {
-            $objetos[(int) $coincidencia[1]] = trim($coincidencia[2]);
+            $cuerpo = trim($coincidencia[2]);
+            $objetos[(int) $coincidencia[1]] = $cuerpo;
+            // E-84: algunos visores guardan los campos dentro de flujos comprimidos.
+            if (str_starts_with($cuerpo, '<<') && str_contains(substr($cuerpo, 0, 400), '/ObjStm')) {
+                $objetos = self::leerFlujoObjetos($cuerpo) + $objetos;
+            }
+        }
+        return $objetos;
+    }
+
+    // Objetos de un flujo de objetos (/ObjStm): [número => cuerpo], o [] si no se puede leer.
+    // Descomprimido ocupa como mucho 8 MB: un archivo preparado no puede llenar la memoria.
+    private static function leerFlujoObjetos(string $cuerpo): array
+    {
+        if (!preg_match('/^(<<.*?>>)\s*stream\r?\n(.*?)\r?\n?endstream/s', $cuerpo, $partes)
+            || !preg_match('/\/N\s+(\d+)/', $partes[1], $cantidad)
+            || !preg_match('/\/First\s+(\d+)/', $partes[1], $primero)) {
+            return [];
+        }
+        $datos = str_contains($partes[1], '/FlateDecode')
+            ? @gzuncompress($partes[2], 8 * 1024 * 1024)
+            : $partes[2];
+        if (!is_string($datos)) {
+            return [];
+        }
+        // La cabecera son parejas «número posición».
+        $cabecera = preg_split('/\s+/', trim(substr($datos, 0, (int) $primero[1])));
+        $objetos = [];
+        for ($i = 0; $i < (int) $cantidad[1] && isset($cabecera[2 * $i + 1]); $i++) {
+            $inicio = (int) $primero[1] + (int) $cabecera[2 * $i + 1];
+            $fin = isset($cabecera[2 * $i + 3]) ? (int) $primero[1] + (int) $cabecera[2 * $i + 3] : strlen($datos);
+            $objetos[(int) $cabecera[2 * $i]] = trim(substr($datos, $inicio, max(0, $fin - $inicio)));
         }
         return $objetos;
     }
@@ -353,6 +387,9 @@ class CircularPdf
         }
         if (str_starts_with($bytes, "\xFE\xFF")) {
             return iconv('UTF-16BE', 'UTF-8', substr($bytes, 2));
+        }
+        if (str_starts_with($bytes, "\xEF\xBB\xBF")) {
+            return substr($bytes, 3);
         }
         return iconv('ISO-8859-1', 'UTF-8', $bytes);
     }
