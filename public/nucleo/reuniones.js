@@ -126,6 +126,10 @@ class IngeriarReuniones {
             tareas.append(...this.tareas.crearPorRevisar());
             poner("tareas", tareas);
         }
+        const leyenda = this.crearLeyendaBotones();
+        if (leyenda) {
+            poner("leyenda", leyenda);
+        }
         if (!puntos.length) {
             poner("vacio", this.crear("p", "sin-datos", idioma.texto(reunion ? "reuniones.sin_puntos" : "reuniones.sin_espera")));
             if (!reunion && espera.length) {
@@ -195,6 +199,30 @@ class IngeriarReuniones {
         return [leyenda];
     }
 
+    // Qué hace cada icono de los puntos, solo los que le salen a esta persona.
+    crearLeyendaBotones() {
+        const {reunion, puntos, espera, yo} = this.datos;
+        const todos = [...puntos, ...espera];
+        const encargado = Boolean(yo.encargado && reunion && puntos.length);
+        const usos = [
+            encargado && ["correcto", "tachar"],
+            encargado && ["mover", "mover"],
+            yo.puede_tareas && puntos.length && ["tarea", "nueva_tarea"],
+            todos.some((punto) => punto.puede_editar) && ["editar", "editar_punto"],
+            todos.some((punto) => punto.puede_borrar) && ["borrar", "borrar_punto"]
+        ].filter(Boolean);
+        if (!usos.length) {
+            return null;
+        }
+        const leyenda = this.crear("p", "leyenda-iconos leyenda-botones");
+        usos.forEach(([icono, texto]) => {
+            const uso = this.crear("span", "");
+            uso.append(iconos.crear(icono), idioma.texto("reuniones." + texto));
+            leyenda.appendChild(uso);
+        });
+        return leyenda;
+    }
+
     claseEstado(punto) {
         return (punto.pedagogico ? " punto-pedagogico" : "") + (punto.tachado ? " punto-tachado" : "") + (punto.movido ? " punto-movido" : "");
     }
@@ -257,9 +285,11 @@ class IngeriarReuniones {
         return boton;
     }
 
-    // Solo el icono; el nombre se lee y sale al pasar por encima.
-    botonIcono(icono, clase, nombre, accion) {
-        const boton = iconos.ponerEn(this.boton("", clase + " boton-icono-reuniones", accion), icono);
+    // Redondo y gris, como los de Documentación: solo el icono; el nombre se lee y sale al pasar por encima.
+    botonIcono(icono, nombre, accion) {
+        const boton = iconos.ponerEn(this.crear("button", "boton-icono icono-" + icono), icono);
+        boton.type = "button";
+        boton.onclick = accion;
         boton.setAttribute("aria-label", nombre);
         boton.title = nombre;
         return boton;
@@ -507,20 +537,27 @@ class IngeriarReuniones {
                 this.enviarYSeguir(accion, {id: punto.id, reunion: punto.reunion, ...datos});
             };
             if (!punto.movido) {
-                botones.appendChild(this.boton(idioma.texto(punto.tachado ? "reuniones.destachar" : "reuniones.tachar"),
-                    punto.tachado ? "boton-cancelar" : "boton-crear", cambiar("tachar_punto", {tachado: !punto.tachado})));
+                const tratado = this.botonIcono("correcto", idioma.texto(punto.tachado ? "reuniones.destachar" : "reuniones.tachar"),
+                    cambiar("tachar_punto", {tachado: !punto.tachado}));
+                tratado.classList.toggle("marcado", punto.tachado);
+                botones.appendChild(tratado);
             }
             if (!punto.tachado) {
-                botones.appendChild(this.boton(idioma.texto(punto.movido ? "reuniones.devolver" : "reuniones.mover"),
-                    "boton-cancelar", cambiar("mover_punto", {mover: !punto.movido})));
+                botones.appendChild(this.botonIcono(punto.movido ? "devolver" : "mover",
+                    idioma.texto(punto.movido ? "reuniones.devolver" : "reuniones.mover"),
+                    cambiar("mover_punto", {mover: !punto.movido})));
             }
         }
+        if (this.datos.yo.puede_tareas && punto.reunion === this.datos.reunion?.id) {
+            botones.appendChild(this.botonIcono("tarea", idioma.texto("reuniones.nueva_tarea"),
+                () => this.tareas.abrirFormulario(punto, null)));
+        }
         if (punto.puede_editar) {
-            botones.appendChild(this.botonIcono("editar", "boton-editar", idioma.texto("reuniones.editar_a", {nombre: punto.titulo}),
+            botones.appendChild(this.botonIcono("editar", idioma.texto("reuniones.editar_a", {nombre: punto.titulo}),
                 () => this.formularioPunto(punto)));
         }
         if (punto.puede_borrar) {
-            botones.appendChild(this.botonIcono("cerrar", "boton-borrar", idioma.texto("reuniones.borrar_a", {nombre: punto.titulo}),
+            botones.appendChild(this.botonIcono("borrar", idioma.texto("reuniones.borrar_a", {nombre: punto.titulo}),
                 () => this.borrarPunto(punto)));
         }
         if (botones.childElementCount) {
@@ -608,9 +645,10 @@ class IngeriarReuniones {
         }
         const bloque = this.crear("div", "texto-acta");
         const etiqueta = this.crear("label", "nombre-apartado", idioma.texto("reuniones." + campo));
-        const cuadro = this.entrada("textarea", {rows: campo === "acta" ? 4 : 2, maxLength: 10000,
+        const cuadro = this.entrada("textarea", {rows: 1, maxLength: 10000,
             value: texto.texto, id: `reuniones-${campo}-${punto.id}`});
         cuadro.dataset.campo = campo;
+        const ajustar = this.crecer(cuadro);
         etiqueta.htmlFor = cuadro.id;
         const estado = this.crear("p", "pie-punto");
         estado.setAttribute("role", "status");
@@ -618,7 +656,10 @@ class IngeriarReuniones {
         const escribiendo = this.crear("p", "pie-punto escribiendo-acta");
         const cursores = new IngeriarCursores(cuadro);
         const seleccion = () => [cuadro.selectionStart, cuadro.selectionEnd];
-        cuadro.oninput = () => texto.escribir(cuadro.value, seleccion());
+        cuadro.oninput = () => {
+            ajustar();
+            texto.escribir(cuadro.value, seleccion());
+        };
         cuadro.addEventListener("compositionstart", () => texto.retener());
         cuadro.addEventListener("compositionupdate", () => texto.retener());
         cuadro.addEventListener("compositionend", () => setTimeout(() => texto.soltarRetenidos()));
@@ -638,6 +679,7 @@ class IngeriarReuniones {
                 cuadro.value = texto.texto;
                 cuadro.setSelectionRange(inicio, fin, selectionDirection);
                 cuadro.scrollTop = scrollTop;
+                ajustar();
             }
             cursores.pintar(texto.texto, texto.otros);
             this.pintarEscribiendo(escribiendo, texto);
@@ -671,6 +713,21 @@ class IngeriarReuniones {
         rotulo.append(etiqueta, escribiendo, estado);
         bloque.append(rotulo, cursores.marco, conflicto);
         return bloque;
+    }
+
+    // Un cuadro de una línea que crece con lo que se escribe. Lo hace el navegador (field-sizing, en
+    // estilo.css); en los que no saben, se calculan las líneas. Devuelve cómo ponerlo al día.
+    crecer(cuadro) {
+        cuadro.classList.add("cuadro-crece");
+        const ajustar = () => {
+            if (!CSS.supports("field-sizing", "content")) {
+                const letras = Math.max(20, Math.floor((cuadro.clientWidth || 600) / 8));
+                cuadro.rows = Math.min(14, cuadro.value.split("\n")
+                    .reduce((lineas, linea) => lineas + Math.max(1, Math.ceil(linea.length / letras)), 0));
+            }
+        };
+        ajustar();
+        return ajustar;
     }
 
     // «Ana está escribiendo…», mientras lo hace.
@@ -803,9 +860,10 @@ class IngeriarReuniones {
             const formulario = this.crear("form", "formulario-respuesta");
             const propia = punto.respuestas.find((respuesta) => respuesta.propia)?.texto || "";
             const etiqueta = this.crear("label", "nombre-apartado", idioma.texto("reuniones.tu_respuesta"));
-            const texto = this.entrada("textarea", {rows: 2, maxLength: 2000, value: propia, id: "respuesta-" + clave});
+            const texto = this.entrada("textarea", {rows: 1, maxLength: 2000, value: propia, id: "respuesta-" + clave});
+            const ajustar = this.crecer(texto);
             etiqueta.htmlFor = texto.id;
-            const guardar = this.crear("button", "boton boton-crear", idioma.texto("comun.guardar"));
+            const guardar = this.botonIcono("correcto", idioma.texto("reuniones.guardar_respuesta"), null);
             guardar.type = "submit";
             const botones = this.crear("div", "botones-reunion");
             const enviar = (valor) => {
@@ -823,15 +881,17 @@ class IngeriarReuniones {
             };
             botones.appendChild(guardar);
             if (propia) {
-                botones.appendChild(this.boton(idioma.texto("reuniones.quitar_respuesta"), "boton-cancelar", () => enviar("")));
+                botones.appendChild(this.botonIcono("borrar", idioma.texto("reuniones.quitar_respuesta"), () => enviar("")));
             }
             // Sin cambios no hay nada que guardar.
             const actualizar = () => {
                 guardar.disabled = texto.value.trim() === propia;
+                guardar.classList.toggle("marcado", !guardar.disabled);
             };
             // Si otra persona cambia algo mientras se escribe, esta parte no se repinta.
             bloque.sinGuardar = () => !guardar.disabled;
             texto.oninput = () => {
+                ajustar();
                 actualizar();
                 this.datos.estoyRespondiendo(punto.id, !guardar.disabled);
             };

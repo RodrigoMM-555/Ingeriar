@@ -153,15 +153,12 @@ class IngeriarTareasReunion {
     // ---------- Las de un punto ----------
 
     crearDePunto(punto) {
-        const puede = this.datos.yo.puede_tareas && punto.reunion === this.datos.reunion?.id;
-        if (!punto.tareas.length && !puede) {
+        if (!punto.tareas.length) {
             return null;
         }
         const {piezas} = this;
         const bloque = piezas.crear("div", "respuestas-punto");
-        if (punto.tareas.length) {
-            bloque.appendChild(piezas.crear("h5", "nombre-apartado", idioma.texto("reuniones.tareas")));
-        }
+        bloque.appendChild(piezas.crear("h5", "nombre-apartado", idioma.texto("reuniones.tareas")));
         punto.tareas.forEach((tarea) => {
             const fila = this.crearFila(tarea, [this.para(tarea), tarea.estado === "pendiente" ? this.limite(tarea)
                 : tarea.hecha_por && idioma.texto("reuniones.hecha_por", {nombre: tarea.hecha_por})]);
@@ -169,23 +166,16 @@ class IngeriarTareasReunion {
                 fila.firstElementChild.appendChild(this.resultado(tarea, tarea.estado));
             }
             if (tarea.puede_editar) {
-                const editar = iconos.ponerEn(piezas.boton("", "boton-editar boton-icono-reuniones",
-                    () => this.abrirFormulario(punto, tarea)), "editar");
-                editar.setAttribute("aria-label", idioma.texto("reuniones.editar_a", {nombre: tarea.texto}));
-                const borrar = iconos.ponerEn(piezas.boton("", "boton-borrar boton-icono-reuniones", () =>
-                    piezas.confirmarYEnviar(idioma.texto("reuniones.confirmar_borrar_tarea", {tarea: tarea.texto}),
-                        "borrar_tarea", {id: tarea.id}, () => piezas.alCambiar())), "cerrar");
-                borrar.setAttribute("aria-label", idioma.texto("reuniones.borrar_a", {nombre: tarea.texto}));
-                fila.append(editar, borrar);
+                fila.append(
+                    piezas.botonIcono("editar", idioma.texto("reuniones.editar_a", {nombre: tarea.texto}),
+                        () => this.abrirFormulario(punto, tarea)),
+                    piezas.botonIcono("borrar", idioma.texto("reuniones.borrar_a", {nombre: tarea.texto}), () =>
+                        piezas.confirmarYEnviar(idioma.texto("reuniones.confirmar_borrar_tarea", {tarea: tarea.texto}),
+                            "borrar_tarea", {id: tarea.id}, () => piezas.alCambiar()))
+                );
             }
             bloque.appendChild(fila);
         });
-        if (puede) {
-            const botones = piezas.crear("div", "botones-reunion");
-            botones.appendChild(piezas.boton(idioma.texto("reuniones.nueva_tarea"), "boton-cancelar",
-                () => this.abrirFormulario(punto, null)));
-            bloque.appendChild(botones);
-        }
         return bloque;
     }
 

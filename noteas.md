@@ -1199,6 +1199,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-75: interfaz de Reuniones, tercera ronda)
+
+- Cuadros de una línea que crecen al escribir y botones de icono como los de Documentación.
+
 ### 2026-12-27 (E-75: interfaz de Reuniones, segunda ronda)
 
 - Color para los puntos pedagógicos (morado) y los que son para todos (azul). Las tareas se dan a los cargos del grupo, por comisiones.

@@ -15,6 +15,20 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-75 · Interfaz de Reuniones, tercera ronda (encargo abierto)
+- Rama / commit: `feat/E-75-ronda-3`, sin fusionar.
+- Qué se ha hecho: los cuadros de acta, conclusión y respuesta ocupan una línea y crecen con lo escrito. Los botones de los puntos y
+  de sus tareas son los de Documentación (`boton-icono`), con una leyenda encima de los puntos.
+- Archivos creados o modificados: `public/nucleo/{reuniones,tareas-reunion,iconos}.js`, `estilo.css` e idiomas.
+- Decisiones técnicas y motivo:
+  - El tamaño lo ajusta el navegador (`field-sizing`); en los que no lo tienen se calculan las líneas.
+  - La leyenda solo enseña los botones que le salen a cada persona. El nombre está también en `title` y `aria-label`.
+  - «Añadir tarea» pasa a la cabecera del punto, con los demás. Un punto tratado lleva el botón relleno, como una ficha revisada.
+- Requisitos que cubre (RF/RNF): RNF-03, RNF-06.
+- Cómo probarlo (pasos): MAN-202.
+- Impacto en la memoria (apartados que habría que revisar): interfaz de reuniones (capturas).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, segunda ronda (encargo abierto)
 - Rama / commit: `feat/E-75-ronda-2`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: en el índice y en cada punto, azul si es para todos y morado si es pedagógico, con una leyenda. En las tareas,

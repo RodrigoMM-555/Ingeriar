@@ -42,6 +42,8 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "borrar_punto": "Esborrar punt",
+        "guardar_respuesta": "Guardar la resposta",
         "para_todos": "Per a tots",
         "otros_cargos": "Altres càrrecs",
         "cargo_sin_nadie": "sense ningú ara",
