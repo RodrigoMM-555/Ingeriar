@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, tercera ronda (encargo abierto)
-- Rama / commit: `feat/E-75-ronda-3`, sin fusionar.
+- Rama / commit: `feat/E-75-ronda-3`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: los cuadros de acta, conclusión y respuesta ocupan una línea y crecen con lo escrito. Los botones de los puntos y
   de sus tareas son los de Documentación (`boton-icono`), con una leyenda encima de los puntos.
 - Archivos creados o modificados: `public/nucleo/{reuniones,tareas-reunion,iconos}.js`, `estilo.css` e idiomas.
