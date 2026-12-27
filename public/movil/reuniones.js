@@ -8,6 +8,7 @@ class IngeriarMovilReuniones {
         // Cómo se pone al día la pantalla que se ve, sin volver a pintarla entera (E-65).
         this.refrescar = null;
         this.piezas = new IngeriarReuniones({utilidades, datos, alCambiar: () => this.alCambiar()});
+        this.piezas.abrirReunion = (id) => this.abrir(id);
         // Tras borrar el punto que se está viendo, a la lista (que se vuelve a cargar).
         this.piezas.alBorrarPunto = () => window.history.back();
     }
@@ -33,6 +34,11 @@ class IngeriarMovilReuniones {
             lista.append(...this.piezas.crearListas((id) => this.abrirPunto(id)));
             zona.replaceChildren(this.piezas.crearCabecera(), lista);
         }));
+    }
+
+    // E-67: «puntos» o «actas».
+    pintarArchivo(zona, pantalla) {
+        this.piezas.actas.pintar(zona, pantalla).catch((error) => this.movil.mensaje(zona, error.message, "aviso-error"));
     }
 
     abrirPunto(id) {

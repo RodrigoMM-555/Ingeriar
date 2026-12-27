@@ -1,11 +1,12 @@
 <?php
 
-// Carpetas de los archivos subidos de la galería y las facturas (E-17).
+// Carpetas de los archivos subidos de la galería y las facturas (E-17), y de las actas (E-67).
 //
 //   storage/galeria/<ronda>/<id>-<nombre-del-evento>/<aleatorio>.<ext>
 //   storage/galeria/<ronda>/sin-evento-<tipo>/<aleatorio>.<ext>     (E-41: tipo sin evento)
 //   storage/galeria/<ronda>/drive/<aleatorio>.<ext>                 (E-41: carpeta Drive)
 //   storage/facturas/<ronda>/factura-<id>-<aleatorio>.<ext>
+//   storage/reuniones/<ronda>/acta-<aleatorio>.pdf
 //
 // La ronda de una foto es la de la fecha de inicio de su evento; la de una factura, la de
 // su fecha de compra. En la base de datos se guarda la ruta relativa a storage/<tipo>/.
@@ -17,7 +18,7 @@
 require_once __DIR__ . '/secciones.php';
 require_once __DIR__ . '/../idioma/idioma.php';
 
-const TIPOS_ALMACEN = ['galeria', 'facturas'];
+const TIPOS_ALMACEN = ['galeria', 'facturas', 'reuniones'];
 
 function baseAlmacen(string $tipo): string
 {
@@ -98,6 +99,19 @@ function guardarSubidoEn(string $tipo, string $carpeta, string $nombre, string $
         throw new RuntimeException(texto('errores.almacenamiento.carpeta', ['carpeta' => $carpeta]));
     }
     if (!move_uploaded_file($temporal, $directorio . DIRECTORY_SEPARATOR . $nombre)) {
+        throw new RuntimeException(texto('errores.comun.archivo_no_guardado'));
+    }
+    return $carpeta . '/' . $nombre;
+}
+
+// Guarda un archivo creado por la aplicación y devuelve su ruta relativa.
+function guardarContenidoEn(string $tipo, string $carpeta, string $nombre, string $contenido): string
+{
+    $directorio = baseAlmacen($tipo) . DIRECTORY_SEPARATOR . $carpeta;
+    if (!is_dir($directorio) && !mkdir($directorio, 0770, true)) {
+        throw new RuntimeException(texto('errores.almacenamiento.carpeta', ['carpeta' => $carpeta]));
+    }
+    if (file_put_contents($directorio . DIRECTORY_SEPARATOR . $nombre, $contenido, LOCK_EX) !== strlen($contenido)) {
         throw new RuntimeException(texto('errores.comun.archivo_no_guardado'));
     }
     return $carpeta . '/' . $nombre;

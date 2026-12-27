@@ -1543,7 +1543,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - El acta lleva fecha, lugar, encargado, asistencia, tareas revisadas y, por apartados, cada punto con sus respuestas, acta, conclusión y tareas.
 - Pantallas Puntos y Actas por ronda y fecha, con búsqueda. Los PDF solo se sirven tras comprobar el permiso.
 - Aceptación: el título de un punto pedagógico no aparece en el PDF del comité ni en sus metadatos; pedir la otra versión da 404; un acta de varias páginas se corta bien y conserva las tildes.
-- Estado: pendiente
+- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-67-reuniones-actas`). Migración
+  `2026-12-reuniones-actas.sql`. El usuario elige crear el PDF en el servidor con una librería: FPDF.
 
 ## E-68 · Reuniones: privacidad y conservación
 - Requisitos: RNF-03, RNF-04. Diseño: `REUNIONES.md`, apartado 8. Depende de E-67. **Obligatorio antes de usar datos reales.**

@@ -185,6 +185,9 @@ if (movil) {
     // E-63: Reunión. Puntos y Actas usan la vista de escritorio hasta que tengan contenido (E-67).
     movil.reuniones = new IngeriarMovilReuniones({movil, utilidades, datos: datosReuniones});
     movil.vistasPropias.reunion = (zona) => movil.reuniones.pintarReunion(zona);
+    ["puntos", "actas"].forEach((pantalla) => {
+        movil.vistasPropias[pantalla] = (zona) => movil.reuniones.pintarArchivo(zona, pantalla);
+    });
     // Mismo aviso que el menú de escritorio al salir de Configuración con cambios.
     movil.puedeSalir = function () {
         return !configuracion.hayCambiosSinGuardar() || confirm(idioma.texto("menu.salir_sin_guardar"));

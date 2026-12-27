@@ -11,6 +11,9 @@ storage/inventario/*
 storage/documentos/*
 !storage/documentos/.gitkeep
 !storage/documentos/biblioteca/
+# Actas de las reuniones (E-67)
+storage/reuniones/*
+!storage/reuniones/.gitkeep
 # Plantillas que sube el administrador (E-14): no se versionan (cada grupo tiene las suyas).
 storage/documentos/biblioteca/*
 !storage/documentos/biblioteca/.gitkeep

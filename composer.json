@@ -6,12 +6,16 @@
     "require": {
         "php": ">=8.2",
         "guzzlehttp/guzzle": "^8.8",
-        "minishlink/web-push": "^11.0"
+        "minishlink/web-push": "^11.0",
+        "setasign/fpdf": "^1.9"
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
             "php-http/discovery": true
+        },
+        "platform": {
+            "ext-gd": "8.5.0"
         }
     }
 }

@@ -1,9 +1,10 @@
 <?php
 
-// Reglas de las reuniones (E-62 a E-66 y E-72). El SQL está en RepositorioReuniones. Los archivos de
-// Puntos y Actas están vacíos hasta E-67.
+// Reglas de las reuniones (E-62 a E-67 y E-72). El SQL está en RepositorioReuniones y el dibujo del
+// acta, en ActaPdf.
 
 require_once __DIR__ . '/../data/configuracion.php';
+require_once __DIR__ . '/../data/almacenamiento.php';
 require_once __DIR__ . '/ErrorReunion.php';
 require_once __DIR__ . '/RepositorioReuniones.php';
 require_once __DIR__ . '/Directo.php';
@@ -87,6 +88,9 @@ class ServicioReuniones
             // E-74: para pasar de una a otra con las flechas.
             'proxima' => isset($activas[0]) ? (int) $activas[0]['id'] : null,
         ] + $this->vecinas($idReunion === null ? null : (int) $idReunion, $activas !== []) + [
+            // E-67: la última acta archivada, y las que esperan a quien las revisa.
+            'acta' => $idReunion === null ? null : $this->repositorio->ultimaActa((int) $idReunion),
+            'por_revisar' => $this->puede('reuniones.revisar_actas') ? $this->repositorio->reunionesPorRevisar() : [],
             'yo' => $yo,
             'otras' => array_values(array_filter($activas, fn($otra) => $otra['id'] !== $idReunion)),
             'asistencia' => array_map(fn($aviso) => [
@@ -135,11 +139,15 @@ class ServicioReuniones
         }
         $encargado = $enCurso && $this->esPropio($reunion['id_encargado']);
         $escribe = $enCurso && self::escribeActa($papel, $encargado, $asistencia);
+        $revisa = $this->puede('reuniones.revisar_actas');
         return [
             'papel' => $papel,
             'encargado' => $encargado,
             'puede_acta' => $enCurso && $this->puedeTomarActa((int) $reunion['id'], $papel),
-            'escribe_acta' => $escribe,
+            // E-67: terminada, la corrige quien revisa las actas hasta que se archiva.
+            'escribe_acta' => $escribe || ($revisa && ($reunion['estado'] ?? null) === 'por_revisar'),
+            'puede_archivar' => $revisa && $this->verPedagogicos() && ($reunion['estado'] ?? null) === 'por_revisar',
+            'puede_reabrir' => $revisa && $this->verPedagogicos() && ($reunion['estado'] ?? null) === 'archivada',
             // E-66: crear tareas y revisarlas.
             'puede_tareas' => $encargado || $escribe,
             'participa' => $enCurso && ($encargado || in_array($papel, ['acta', 'participante'], true)),
@@ -296,14 +304,181 @@ class ServicioReuniones
         return $this->repositorio->reuniones();
     }
 
-    public function archivoPuntos(): array
+    // ---------- Archivos de Puntos y Actas (E-67) ----------
+
+    private static function busqueda(mixed $texto): string
     {
-        return [];
+        // Lo que no sea UTF-8 no se puede buscar.
+        return is_string($texto) && preg_match('//u', $texto) ? substr(trim($texto), 0, 200) : '';
     }
 
-    public function archivoActas(): array
+    // Reuniones ya ordenadas, en grupos: [['ronda' => año en que empieza, 'reuniones' => […]], …].
+    private static function porRondas(array $reuniones): array
     {
-        return [];
+        $rondas = [];
+        foreach ($reuniones as $reunion) {
+            $rondas[anoDeRonda($reunion['fecha'])][] = $reunion;
+        }
+        return array_map(fn($ano, $suyas) => ['ronda' => $ano, 'reuniones' => $suyas], array_keys($rondas), $rondas);
+    }
+
+    public function archivoPuntos(mixed $busqueda): array
+    {
+        return self::porRondas($this->repositorio->reunionesEmpezadas(self::busqueda($busqueda), $this->verPedagogicos()));
+    }
+
+    // Los puntos de una reunión tal como estaban al empezarla, por apartados.
+    public function puntosArchivados(int $id): array
+    {
+        $reunion = $this->repositorio->reunion($id);
+        if ($reunion === null || $reunion['estado'] === 'abierta') {
+            throw new ErrorReunion('no_existe', 404);
+        }
+        $ver = $this->verPedagogicos();
+        $respuestas = $this->agruparRespuestas($this->repositorio->respuestasAlEmpezar($id, $ver));
+        $apartados = [];
+        foreach ($this->repositorio->puntosAlEmpezar($id, $ver) as $punto) {
+            $apartados[$punto['apartado'] ?? ''][] = ['titulo' => $punto['titulo'], 'explicacion' => $punto['explicacion'],
+                'autor' => $punto['autor'], 'pedagogico' => (bool) $punto['pedagogico'], 'respuestas' => $respuestas[$punto['id']] ?? []];
+        }
+        return ['fecha' => $reunion['fecha'], 'lugar' => $reunion['lugar'], 'apartados' => array_map(
+            fn($nombre, $puntos) => ['nombre' => (string) $nombre, 'puntos' => $puntos], array_keys($apartados), $apartados)];
+    }
+
+    public function archivoActas(mixed $busqueda): array
+    {
+        $reuniones = [];
+        foreach ($this->repositorio->actas(self::busqueda($busqueda), $this->verPedagogicos()) as $fila) {
+            $reuniones[$fila['id']] ??= ['id' => $fila['id'], 'fecha' => $fila['fecha'], 'lugar' => $fila['lugar'],
+                'corrigiendo' => $fila['estado'] === 'por_revisar', 'versiones' => []];
+            $reuniones[$fila['id']]['versiones'][] = ['id' => $fila['acta'], 'numero' => $fila['numero'],
+                'fecha' => $fila['archivada_en'], 'por' => $fila['archivada_por_nombre']];
+        }
+        return ['rondas' => self::porRondas(array_values($reuniones)),
+            'por_revisar' => $this->puede('reuniones.revisar_actas') ? $this->repositorio->reunionesPorRevisar() : []];
+    }
+
+    // Quien archiva da por bueno el acta completa: tiene que poder verla.
+    private function exigirVerlaEntera(): void
+    {
+        if (!$this->verPedagogicos()) {
+            throw new ErrorReunion('archivar_pedagogicos', 403);
+        }
+    }
+
+    // Crea los dos PDF y cierra la reunión. Cada vez que se archiva es una versión nueva.
+    public function archivarActa(int $id): void
+    {
+        $this->exigirVerlaEntera();
+        $libreria = dirname(__DIR__, 2) . '/vendor/setasign/fpdf/fpdf.php';
+        if (!is_file($libreria)) {
+            throw new ErrorReunion('sin_libreria_pdf', 503);
+        }
+        require_once $libreria;
+        require_once __DIR__ . '/ActaPdf.php';
+        $creados = [];
+        try {
+            $this->repositorio->enTransaccion(function () use ($id, &$creados): void {
+                $reunion = $this->repositorio->reunion($id, true) ?? throw new ErrorReunion('no_existe', 404);
+                if ($reunion['estado'] !== 'por_revisar') {
+                    throw new ErrorReunion('no_por_revisar', 409);
+                }
+                $carpeta = rondaActual(new DateTimeImmutable($reunion['fecha']));
+                // El acta es del grupo: va en su idioma, no en el de quien la archiva.
+                establecerIdioma(idiomaGrupo());
+                foreach ([true, false] as $completa) {
+                    $creados[] = guardarContenidoEn('reuniones', $carpeta, 'acta-' . bin2hex(random_bytes(16)) . '.pdf',
+                        ActaPdf::crear($this->contenidoActa($reunion, $completa)));
+                }
+                establecerIdioma(null);
+                $this->repositorio->archivarActa($id, $this->nombreUsuario(), ...$creados);
+                $this->repositorio->marcarCambio($id);
+            });
+        } catch (Throwable $error) {
+            establecerIdioma(null);
+            foreach ($creados as $archivo) {
+                borrarDeAlmacen('reuniones', $archivo);
+            }
+            throw $error;
+        }
+    }
+
+    public function reabrirActa(int $id): void
+    {
+        $this->exigirVerlaEntera();
+        $this->repositorio->enTransaccion(function () use ($id): void {
+            $reunion = $this->repositorio->reunion($id, true) ?? throw new ErrorReunion('no_existe', 404);
+            if ($reunion['estado'] !== 'archivada') {
+                throw new ErrorReunion('no_archivada', 409);
+            }
+            $this->repositorio->reabrirActa($id);
+            $this->repositorio->marcarCambio($id);
+        });
+    }
+
+    // Archivo y nombre para descargar. Sin decir versión, la de quien pregunta. La completa, para quien no
+    // ve lo pedagógico, no existe; y los dos archivos se llaman igual, para no decir que hay otro.
+    public function archivoActa(int $id, mixed $version): array
+    {
+        $completa = $version === null ? $this->verPedagogicos() : $version === 'monitores';
+        $acta = $this->repositorio->acta($id);
+        $ruta = $acta === null || ($completa && !$this->verPedagogicos()) || !in_array($version, [null, 'monitores', 'comite'], true)
+            ? null : rutaEnAlmacen('reuniones', $acta[$completa ? 'archivo_monitores' : 'archivo_comite']);
+        return $ruta === null ? throw new ErrorReunion('acta_no_existe', 404)
+            : ['ruta' => $ruta, 'nombre' => 'acta-' . substr($acta['fecha'], 0, 10) . '.pdf'];
+    }
+
+    // Lo que sale en el PDF. Con $completa = false todo se lee como si preguntara el comité: lo
+    // pedagógico no llega hasta aquí.
+    private function contenidoActa(array $reunion, bool $completa): array
+    {
+        $id = (int) $reunion['id'];
+        $fecha = fn(string $valor, string $formato = 'd/m/Y') => (new DateTimeImmutable($valor))->format($formato);
+        $limite = fn(?string $dia) => $dia === null ? texto('reuniones.limite_proxima') : texto('reuniones.limite_fecha', ['fecha' => $fecha($dia)]);
+        $para = fn(array $tarea) => texto('reuniones.tarea_para', ['nombres' => implode(', ', array_column($tarea['para'], 'nombre'))]);
+        $asistencia = $this->repositorio->asistencia($id);
+        $nombres = fn(callable $filtro) => implode(', ', array_column(array_filter($asistencia, $filtro), 'nombre')) ?: texto('reuniones.pdf_nadie');
+        $puntos = $this->repositorio->puntosDeReunion($id, $completa);
+        $respuestas = $this->agruparRespuestas($this->repositorio->respuestasAlEmpezar($id, $completa));
+        $creadas = [];
+        foreach ($this->repositorio->tareasDePuntos(array_column($puntos, 'id'), $completa) as $tarea) {
+            if ((int) $tarea['id_origen'] === $id) {
+                $creadas[$tarea['id_punto']][] = '- ' . $tarea['texto'] . ' (' . $para($tarea) . ')';
+            }
+        }
+        $apartados = [];
+        foreach ($puntos as $punto) {
+            $detalle = array_filter([$punto['autor'], $punto['pedagogico'] ? texto('reuniones.pedagogico') : null,
+                $punto['improvisado'] ? texto('reuniones.improvisado') : null, $punto['tachado'] ? texto('reuniones.tratado') : null,
+                $punto['movido'] ? texto('reuniones.pdf_movido') : null]);
+            $bloques = array_filter([
+                [null, $punto['explicacion']],
+                [texto('reuniones.respuestas'), implode("\n", array_map(fn($respuesta) => $respuesta['nombre'] . ': ' . $respuesta['texto'],
+                    $respuestas[$punto['id']] ?? []))],
+                [texto('reuniones.acta'), $punto['acta']],
+                [texto('reuniones.conclusion'), $punto['conclusion']],
+                [texto('reuniones.tareas'), implode("\n", $creadas[$punto['id']] ?? [])],
+            ], fn($bloque) => (string) $bloque[1] !== '');
+            $apartados[$punto['apartado_nombre'] ?? ''][] = [$punto['titulo'], implode(' · ', $detalle), $bloques];
+        }
+        $revisadas = array_filter($this->repositorio->tareasPorRevisar($id, $completa), fn($tarea) => $tarea['revision'] !== null);
+        return [
+            'grupo' => (string) (leerConfiguracion()['nombre_grupo'] ?? ''),
+            'titulo' => texto('reuniones.pdf_titulo', ['fecha' => $fecha($reunion['fecha'])]),
+            'aviso' => $completa && array_filter($puntos, fn($punto) => $punto['pedagogico']) ? texto('reuniones.pdf_aviso') : null,
+            'datos' => [
+                [texto('reuniones.fecha_hora'), $fecha($reunion['fecha'], 'd/m/Y, H:i')],
+                [texto('reuniones.lugar'), $reunion['lugar'] ?? texto('reuniones.sin_lugar')],
+                [texto('reuniones.papel_encargado'), $reunion['encargado'] ?? texto('reuniones.pdf_nadie')],
+                [texto('reuniones.pdf_toman_acta'), $nombres(fn($persona) => $persona['papel'] === 'acta')],
+                [texto('reuniones.asistencia'), $nombres(fn($persona) => (bool) $persona['asistio'])],
+            ],
+            'tareas' => array_map(fn($tarea) => [$tarea['texto'], implode(' · ', array_filter([$para($tarea),
+                texto('reuniones.tarea_de', ['punto' => $tarea['punto_titulo']]), texto('reuniones.tarea_' . $tarea['resultado']),
+                $tarea['resultado'] === 'pendiente' ? $limite($tarea['nueva_fecha']) : null])), $tarea['nota']], array_values($revisadas)),
+            'apartados' => array_map(fn($nombre, $suyos) => [$nombre === '' ? texto('reuniones.sin_apartado') : (string) $nombre, $suyos],
+                array_keys($apartados), $apartados),
+        ];
     }
 
     // ---------- Reuniones ----------
@@ -750,7 +925,7 @@ class ServicioReuniones
     {
         return $this->repositorio->enTransaccion(function () use ($id, $idReunion, $campo, $texto, $revision, $directo): array {
             $punto = $this->puntoEnCurso($id, $idReunion);
-            $reunion = $this->reunionEnCurso($idReunion);
+            $reunion = $this->reunionConActa($idReunion, $directo);
             if (!$directo && !$this->miPapel($reunion, $this->repositorio->asistencia($idReunion))['escribe_acta']) {
                 throw new ErrorReunion('no_escribe_acta', 403);
             }
@@ -769,6 +944,17 @@ class ServicioReuniones
             $this->repositorio->marcarCambio($idReunion, (bool) $punto['pedagogico'], $directo ? [] : [$id, $campo]);
             return ['revision' => $guardada + 1];
         });
+    }
+
+    // La reunión, bloqueada, si se puede escribir su acta: en curso o, después, mientras se revisa. El
+    // servidor en directo solo escribe en la que está en curso.
+    private function reunionConActa(int $id, bool $directo): array
+    {
+        $reunion = $this->repositorio->reunion($id, true) ?? throw new ErrorReunion('no_existe', 404);
+        if ($reunion['estado'] !== 'en_curso' && ($directo || $reunion['estado'] !== 'por_revisar')) {
+            throw new ErrorReunion('no_en_curso', 409);
+        }
+        return $reunion;
     }
 
     // $mover: los puntos sin tachar pasan a la próxima reunión o a la espera.

@@ -39,6 +39,9 @@ class IngeriarDatosReuniones {
         this.anterior = null;
         this.siguiente = null;
         this.proxima = null;
+        // E-67: la última acta archivada de la que se ve, y las reuniones con el acta por revisar.
+        this.acta = null;
+        this.por_revisar = [];
         this.asistencia = [];
         this.yo = {};
         // Quién ha relevado como encargado a quien usa la pantalla.
@@ -52,8 +55,12 @@ class IngeriarDatosReuniones {
     }
 
     // Archivos: «puntos» o «actas».
-    cargarArchivo(pantalla) {
-        return this.utilidades.obtenerJson("api/reuniones.php?accion=" + pantalla);
+    cargarArchivo(pantalla, buscar = "") {
+        return this.utilidades.obtenerJson("api/reuniones.php?accion=" + pantalla + "&buscar=" + encodeURIComponent(buscar));
+    }
+
+    puntosArchivados(id) {
+        return this.utilidades.obtenerJson("api/reuniones.php?accion=puntos_reunion&id=" + encodeURIComponent(id));
     }
 
     // E-63: la reunión que se está viendo con sus puntos, los que están en espera y los apartados.

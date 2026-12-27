@@ -1,4 +1,4 @@
-// E-62 a E-66 y E-72: pantallas de Reuniones. Las piezas (cabecera, lista de puntos, detalle y
+// E-62 a E-67 y E-72: pantallas de Reuniones. Las piezas (cabecera, lista de puntos, detalle y
 // formularios) las usa también el móvil (movil/reuniones.js), que las coloca en sus pantallas.
 // Los botones solo salen si se puede; el servidor lo vuelve a comprobar.
 class IngeriarReuniones {
@@ -18,6 +18,12 @@ class IngeriarReuniones {
         // Hacia dónde se desliza la pantalla la próxima vez que se pinte (0 = no se desliza).
         this.direccion = 0;
         this.tareas = new IngeriarTareasReunion(this);
+        this.actas = new IngeriarActasReunion(this);
+        // Cómo se abre una reunión desde los archivos (lo cambia el móvil).
+        this.abrirReunion = (id) => {
+            this.datos.idReunion = id;
+            document.querySelector('#entidades a[data-clave="reunion"]')?.click();
+        };
     }
 
     puedeGestionar() {
@@ -28,9 +34,7 @@ class IngeriarReuniones {
         if (pantalla === "reunion") {
             return this.datos.cargarReunion().then(() => this.render());
         }
-        return this.datos.cargarArchivo(pantalla).then(() => {
-            this.preparar(pantalla).appendChild(this.crear("p", "sin-datos", idioma.texto("reuniones.vacio_" + pantalla)));
-        });
+        return this.actas.pintar(this.preparar(pantalla), pantalla);
     }
 
     // Vacía la vista y pone el título. Devuelve la sección.
@@ -129,6 +133,7 @@ class IngeriarReuniones {
                     this.boton(idioma.texto("reuniones.terminar"), "boton-borrar", () => this.ventanaTerminar(reunion))
                 );
             }
+            pie.append(...this.actas.botonesReunion(reunion));
         } else {
             datos.appendChild(this.crear("p", "texto-sin-reunion", idioma.texto("reuniones.sin_reunion_ayuda")));
         }
@@ -141,6 +146,10 @@ class IngeriarReuniones {
                 this.boton(idioma.texto("reuniones.crear_reunion"), "boton-cancelar", () => this.crearReunion()),
                 this.boton(idioma.texto("reuniones.apartados"), "boton-cancelar", () => this.ventanaApartados())
             );
+        }
+        // Sale con cualquier reunión delante: así, al pasar de una a otra, nada se mueve.
+        if (this.datos.por_revisar.length) {
+            cabecera.appendChild(this.actas.crearAviso(this.datos.por_revisar));
         }
         cabecera.append(ficha, acciones);
         this.utilidades.alPasarDedo(ficha, (direccion) => this.pasar(direccion));

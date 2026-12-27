@@ -42,7 +42,7 @@ class Dependencias
     // son los valores de fábrica y la aplicación ya no lo modifica.
     public const ESCRITURA = [
         'storage/galeria', 'storage/facturas', 'storage/configuracion', 'storage/inventario',
-        'storage/documentos', 'storage/documentos/biblioteca',
+        'storage/documentos', 'storage/documentos/biblioteca', 'storage/reuniones',
     ];
 
     // Lo que falta: ['php' => versión si es antigua o null, 'php_minima', 'extensiones' =>

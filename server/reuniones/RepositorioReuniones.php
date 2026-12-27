@@ -420,6 +420,87 @@ class RepositorioReuniones
             WHERE ra.id_reunion = ? AND ra.papel = 'acta' LIMIT 1", [$idReunion])->fetchColumn();
     }
 
+    // ---------- Archivos de Puntos y Actas (E-67) ----------
+
+    // Trozo de WHERE y sus parámetros: que $busqueda esté en el lugar de la reunión o en alguna de esas
+    // columnas de sus puntos. $columnas es SQL fijo de esta clase.
+    private static function filtroBusqueda(string $busqueda, array $columnas, bool $verPedagogicos): array
+    {
+        if ($busqueda === '') {
+            return ['', []];
+        }
+        $patron = '%' . addcslashes($busqueda, '\\%_') . '%';
+        return [' AND (r.lugar LIKE ? OR EXISTS (SELECT 1 FROM reuniones_pasos ps JOIN reuniones_puntos p ON p.id = ps.id_punto
+            WHERE ps.id_reunion = r.id' . self::filtroPedagogico($verPedagogicos)
+            . ' AND (' . implode(' OR ', array_map(fn($columna) => $columna . ' LIKE ?', $columnas)) . ')))',
+            array_fill(0, count($columnas) + 1, $patron)];
+    }
+
+    // Reuniones que ya han empezado, con cuántos puntos tenían al empezar. La más reciente, primero.
+    public function reunionesEmpezadas(string $busqueda, bool $verPedagogicos): array
+    {
+        [$filtro, $parametros] = self::filtroBusqueda($busqueda, ['ps.inicio_titulo', 'ps.inicio_explicacion'], $verPedagogicos);
+        return $this->ejecutar("SELECT r.id, r.fecha, r.lugar, (SELECT COUNT(*) FROM reuniones_pasos ps
+                JOIN reuniones_puntos p ON p.id = ps.id_punto
+                WHERE ps.id_reunion = r.id AND ps.inicio_titulo IS NOT NULL" . self::filtroPedagogico($verPedagogicos) . ") AS puntos
+            FROM reuniones r WHERE r.estado <> 'abierta'" . $filtro . ' ORDER BY r.fecha DESC, r.id DESC', $parametros)->fetchAll();
+    }
+
+    // Los puntos tal como estaban al empezar la reunión.
+    public function puntosAlEmpezar(int $idReunion, bool $verPedagogicos): array
+    {
+        return $this->ejecutar('SELECT p.id, ps.inicio_titulo AS titulo, ps.inicio_explicacion AS explicacion,
+                NULLIF(ps.inicio_apartado, "") AS apartado, p.autor_nombre AS autor, p.pedagogico
+            FROM reuniones_pasos ps
+            JOIN reuniones_puntos p ON p.id = ps.id_punto
+            LEFT JOIN reuniones_apartados a ON a.nombre = ps.inicio_apartado
+                AND (a.id_reunion IS NULL OR a.id_reunion = ps.id_reunion)
+            WHERE ps.id_reunion = ? AND ps.inicio_titulo IS NOT NULL' . self::filtroPedagogico($verPedagogicos) . '
+            GROUP BY p.id, ps.id_reunion
+            ORDER BY ps.inicio_apartado IS NULL, MIN(a.orden) IS NULL, MIN(a.orden), ps.inicio_apartado, p.id', [$idReunion])->fetchAll();
+    }
+
+    // Una fila por versión archivada: la reunión más reciente y su última versión, primero.
+    public function actas(string $busqueda, bool $verPedagogicos): array
+    {
+        [$filtro, $parametros] = self::filtroBusqueda($busqueda,
+            ['COALESCE(ps.final_titulo, p.titulo)', 'ps.acta', 'ps.conclusion'], $verPedagogicos);
+        return $this->ejecutar('SELECT r.id, r.fecha, r.lugar, r.estado, ra.id AS acta, ra.numero, ra.archivada_en, ra.archivada_por_nombre
+            FROM reuniones_actas ra JOIN reuniones r ON r.id = ra.id_reunion
+            WHERE TRUE' . $filtro . ' ORDER BY r.fecha DESC, r.id DESC, ra.numero DESC', $parametros)->fetchAll();
+    }
+
+    public function reunionesPorRevisar(): array
+    {
+        return $this->ejecutar("SELECT id, fecha, lugar FROM reuniones WHERE estado = 'por_revisar' ORDER BY fecha, id")->fetchAll();
+    }
+
+    public function acta(int $id): ?array
+    {
+        return $this->ejecutar('SELECT ra.*, r.fecha FROM reuniones_actas ra JOIN reuniones r ON r.id = ra.id_reunion
+            WHERE ra.id = ?', [$id])->fetch() ?: null;
+    }
+
+    public function ultimaActa(int $idReunion): ?int
+    {
+        return $this->ejecutar('SELECT id FROM reuniones_actas WHERE id_reunion = ? ORDER BY numero DESC LIMIT 1',
+            [$idReunion])->fetchColumn() ?: null;
+    }
+
+    public function archivarActa(int $idReunion, string $nombre, string $archivoMonitores, string $archivoComite): void
+    {
+        $numero = (int) $this->ejecutar('SELECT COALESCE(MAX(numero), 0) + 1 FROM reuniones_actas WHERE id_reunion = ?',
+            [$idReunion])->fetchColumn();
+        $this->ejecutar('INSERT INTO reuniones_actas (id_reunion, numero, archivada_por_nombre, archivo_monitores, archivo_comite)
+            VALUES (?, ?, ?, ?, ?)', [$idReunion, $numero, $nombre, $archivoMonitores, $archivoComite]);
+        $this->ejecutar("UPDATE reuniones SET estado = 'archivada' WHERE id = ?", [$idReunion]);
+    }
+
+    public function reabrirActa(int $idReunion): void
+    {
+        $this->ejecutar("UPDATE reuniones SET estado = 'por_revisar' WHERE id = ?", [$idReunion]);
+    }
+
     // ---------- Tareas (E-66) ----------
 
     // Reunión en la que toca revisar una tarea (alias t), o NULL si no hay: la que está en curso o la

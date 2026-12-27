@@ -219,6 +219,12 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | TAR-06 | Se revisan solo con la reunión en curso; el resultado y la nota se quedan en ella | RF-07 | Superada | 2026-12-27 |
 | TAR-07 | Al terminar, las hechas quedan revisadas y las pendientes pasan a la siguiente | RF-07 | Superada | 2026-12-27 |
 | TAR-08 | Sin reunión creada esperan en la pantalla Reunión; se conserva el nombre de una persona borrada | RF-07 | Superada | 2026-12-27 |
+| ACT-01 | Terminada la reunión, la corrige quien revisa las actas; el encargado ya no | RF-04, RF-07 | Superada | 2026-12-27 |
+| ACT-02 | Archiva solo quien revisa las actas y ve lo pedagógico; después no se cambia | RF-04, RNF-03 | Superada | 2026-12-27 |
+| ACT-03 | El PDF del comité no lleva nada pedagógico, ni en los metadatos; pedir el otro da 404 | RF-04, RNF-03 | Superada | 2026-12-27 |
+| ACT-04 | Un acta larga sigue en varias páginas sin perder líneas ni tildes | RF-04, RF-07 | Superada | 2026-12-27 |
+| ACT-05 | Corregir un acta crea otra versión y conserva la anterior | RF-04, RF-07 | Superada | 2026-12-27 |
+| ACT-06 | Puntos, tal como estaban al empezar; buscar no encuentra lo pedagógico | RF-04, RF-07 | Superada | 2026-12-27 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
@@ -460,7 +466,7 @@ de `main` se guarda la configuración (se escribe `config.php`); se copia el có
 `migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
 lo guardado.
 
-Resultado: 374 de 374 superadas el 2026-12-27 con TAR-01 a TAR-08 (E-66), y 21 comprobaciones en el navegador. Antes, 366 de 366 con NAV-01 (E-74). Antes, 365 de 365 con PRO-01 y PRO-02 (E-73), y 16 comprobaciones en el navegador. Antes, 363 de 363 con VIV-01 a VIV-03 (E-72). Antes, 360 de 360 el mismo día con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
+Resultado: 380 de 380 superadas el 2026-12-27 con ACT-01 a ACT-06 (E-67), y 15 comprobaciones en el navegador. Antes, 374 de 374 con TAR-01 a TAR-08 (E-66), y 21 comprobaciones en el navegador. Antes, 366 de 366 con NAV-01 (E-74). Antes, 365 de 365 con PRO-01 y PRO-02 (E-73), y 16 comprobaciones en el navegador. Antes, 363 de 363 con VIV-01 a VIV-03 (E-72). Antes, 360 de 360 el mismo día con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
 `2026-12-reuniones-en-curso.sql` aplicada dos veces. RES-05 empieza ya la reunión de verdad. Instalador: 9 de 9.
 
 Carga de una reunión en curso (E-65), en el equipo de desarrollo: 30 sesiones a la vez durante 30 segundos, 25 puntos y un cambio
@@ -930,4 +936,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-195 | Monitor, comité y tutor | Crear una reunión desde el calendario y desde la agenda del móvil; mirar los calendarios de los tres | Sale con el día y la hora habituales; la ven monitor y comité, y el tutor no | Pendiente |  |
 | MAN-196 | Monitor, con el ordenador y el móvil | Pasar por reuniones pasadas y futuras con las flechas y con el dedo; cambiar de mes en el calendario y en la agenda | Se desliza y nada cambia de sitio | Pendiente |  |
 | MAN-197 | Encargado, comité y otro monitor, con el ordenador y el móvil | Crear en la reunión una tarea para una persona y otra para un cargo; marcar una como hecha en el inicio; revisarlas en la reunión siguiente | Salen en el inicio de quien las tiene y, en la siguiente, en «Tareas por revisar»; la nota y el resultado se quedan en ella | Pendiente |  |
+| MAN-198 | Quien revisa las actas, monitor y comité, con el ordenador y el móvil | Terminar una reunión con un punto normal y otro pedagógico; corregir el acta y archivarla; abrir el PDF con cada cuenta; corregirla y archivarla otra vez | El comité no ve el punto pedagógico ni que exista otra versión; las dos versiones quedan en Actas | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

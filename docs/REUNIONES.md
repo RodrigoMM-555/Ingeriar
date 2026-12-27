@@ -63,7 +63,8 @@ móvil sale en «Más» (P).
 
 Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunión con su fecha.
 - **Puntos:** los puntos tal como estaban al empezar la reunión.
-- **Actas:** las actas archivadas. Una corrección crea una versión nueva y conserva la anterior (P).
+- Las dos tienen buscador. La última ronda sale abierta y las demás, plegadas.
+- **Actas:** las actas archivadas, en PDF. Archiva quien tiene el permiso de las actas y ve lo pedagógico. Una corrección crea una versión nueva y conserva la anterior (P).
 - Cada persona ve su versión: la de monitores, completa, o la del comité, sin lo pedagógico y sin decir que falte algo.
 
 ## 5. Vida de una reunión
@@ -118,7 +119,7 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 ## 8. Por decidir
 
 1. Cuánto tiempo se guardan reuniones y actas (antes de E-68).
-2. PDF: generador propio en PHP o una librería (antes de E-67). Ingeriar hoy solo rellena formularios de PDF que ya existen.
+2. ~~PDF: generador propio en PHP o una librería.~~ Decidido el 2026-12-27: en el servidor, con la librería FPDF (E-67).
 3. Si el nombre visible es «Reuniones» o «Fogata».
 4. Si hacen falta el cronómetro y el turno de palabra (E-70).
 5. Si un voto anónimo puede no cambiarse una vez enviado: es lo que permite no guardar quién votó qué (E-69).

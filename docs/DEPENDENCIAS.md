@@ -22,7 +22,7 @@ nueva hay que añadirla también en `docker/Dockerfile`.
 | `curl` | `php-curl` | Las pruebas automáticas (`pruebas.php`) y los avisos push (E-53) | No |
 | `mbstring` | `php-mbstring` | Avisos push: la librería `minishlink/web-push` la necesita | No |
 | `gmp` | `php-gmp` | Avisos push: acelera el cifrado de cada aviso | No |
-| Composer | `composer` | Instalar la librería de los avisos push (`vendor/`, E-53) | No, pero sin ella no hay avisos push |
+| Composer | `composer` | Instalar las librerías de los avisos push (E-53) y de las actas en PDF (E-67), en `vendor/` | No, pero sin ellas no hay avisos push ni se pueden archivar actas |
 | PHP de terminal | `php-cli` | Cron de copias, restauración, migraciones en PHP y pruebas | Sí |
 | MySQL | 8.0 o posterior (probado con 8.4); paquete `mysql-server` | Base de datos (`utf8mb4`, InnoDB; `demo.sql` usa `WITH RECURSIVE`) | Sí |
 | `mysqldump` y `mysql` | `mysql-client` | Hacer y restaurar copias de seguridad | No, pero sin ellos no hay copias |
@@ -33,9 +33,13 @@ nueva hay que añadirla también en `docker/Dockerfile`.
 | `mod_env` | Viene con Apache (`a2enmod env`) | Solo si las credenciales van en `SetEnv` en lugar de `credenciales.php` | No |
 
 No hacen falta `gd` ni `intl`: el código no los usa (los textos con varios idiomas, los PDF y las imágenes se tratan en
-PHP puro). `mbstring` solo la necesita la librería de los avisos push; el código propio usa `iconv`.
+PHP puro o con FPDF). `mbstring` solo la necesita la librería de los avisos push; el código propio usa `iconv`.
 
-Los avisos push (E-53) son la única parte que usa una librería de fuera: `minishlink/web-push`, instalada con Composer
+Las actas de las reuniones (E-67) se crean con la librería `setasign/fpdf`, instalada con Composer (`composer install`; decisión del
+usuario, 2026-12-27). Sin ella no se pueden archivar, y se avisa al intentarlo; el resto funciona igual. Pide `gd` solo para algunas
+imágenes, que no se usan: `composer.json` la da por presente.
+
+Los avisos push (E-53) usan otra librería de fuera, `minishlink/web-push`, instalada también con Composer
 (decisión del usuario, 2026-12-22). Sin ella, sin las extensiones o sin las claves VAPID la aplicación funciona igual y
 los avisos solo llegan con la aplicación abierta, como en E-19. El instalador y `comprobar-servidor.php` lo avisan.
 
@@ -46,7 +50,7 @@ los avisos solo llegan con la aplicación abierta, como en E-19. El instalador y
 ```bash
 sudo apt update
 sudo apt install apache2 libapache2-mod-php php-cli php-mysql php-zip mysql-server mysql-client poppler-utils
-# Opcional: avisos push con la aplicación cerrada (E-53) y pruebas automáticas en el servidor:
+# Opcional: actas en PDF (E-67, solo composer), avisos push con la aplicación cerrada (E-53) y pruebas automáticas en el servidor:
 sudo apt install php-curl php-mbstring php-gmp composer
 ```
 
@@ -71,7 +75,7 @@ GRANT ALL PRIVILEGES ON ingeriar.* TO 'ingeriar_app'@'localhost';
 sudo git clone https://github.com/<usuario>/Ingeriar.git /var/www/ingeriar
 ```
 
-Para los avisos push, instalar la librería con las versiones exactas de `composer.lock`. Crea `vendor/` en la raíz del
+Para los avisos push y las actas en PDF, instalar las librerías con las versiones exactas de `composer.lock`. Crea `vendor/` en la raíz del
 proyecto, fuera de `public/`, así que no se sirve por la web:
 
 ```bash
