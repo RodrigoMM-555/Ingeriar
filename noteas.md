@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-62 a E-71: encargos de Reuniones, sin código)
+
+- Lo planeado para Fogata pasa a hacerse dentro de Ingeriar. Diseño en `docs/REUNIONES.md` y encargos en `ENCARGOS.md`. E-31
+  (conectar las dos aplicaciones) queda descartado.
+
 ### 2026-12-27 (E-61: hacer foto al subir archivos)
 
 - `public/nucleo/foto.js` (`IngeriarFoto`): campo que abre la cámara (`capture`) y reducción de la foto si supera el tamaño

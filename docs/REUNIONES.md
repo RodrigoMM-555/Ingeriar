@@ -1,0 +1,113 @@
+# Reuniones en Ingeriar
+
+Diseño del bloque «Reuniones» (borrador para revisar) · 2026-12-27 · Encargos: E-62 a E-71 de `ENCARGOS.md`.
+
+Decisión del usuario (2026-12-27): lo planeado para Fogata, una aplicación aparte, se hace dentro de Ingeriar. Este documento
+adapta sus requisitos (repositorio Fogata, rama `claude/project-thread-03eukj`) y manda sobre ellos.
+Lo marcado con **(P)** es una propuesta de Claude que el usuario no ha confirmado.
+
+## 1. Qué cambia respecto a Fogata
+
+- Sobra: acceso con token, segunda aplicación instalable, otro dominio, la API de `/api/reuniones/` y copiar el diseño.
+- Se mantiene: el código en un módulo separado y con capas, las tablas propias y el filtro de lo pedagógico en un solo sitio.
+- Cambia: tres pantallas en el menú (antes Inicio, Reuniones y Reunión actual), los puntos en espera a la vista y la revisión de
+  tareas dentro de la reunión.
+
+## 2. Palabras
+
+| Término | Significado |
+|---|---|
+| Apartado | Bloque de puntos: una comisión, Campamentos, Secciones, Otros… No es una sección (Colonia, Manada…) |
+| Punto | Tema que se trata en la reunión |
+| Punto en espera | Punto sin reunión: apuntado antes de que haya fecha, o aplazado |
+| Punto pedagógico | Punto que solo ven los monitores |
+| Encargado | Monitor que lleva una reunión concreta. Se elige al entrar y no es un cargo |
+| Actas | Cargo (ya existe, comisión Secretaría) de quienes toman y revisan el acta |
+
+## 3. Quién puede qué
+
+| Permiso | Para qué | Administrador | Monitor | Comité | Actas |
+|---|---|:-:|:-:|:-:|:-:|
+| `reuniones.participar` | Ver, poner puntos, responder y votar | ✓ | ✓ | ✓ | |
+| `reuniones.ver_pedagogicos` | Ver y escribir puntos pedagógicos | ✓ | ✓ | | |
+| `reuniones.gestionar` | Crear reuniones, editar apartados y ser encargado | ✓ | ✓ | | |
+| `reuniones.revisar_actas` | Revisar y archivar el acta | ✓ | | | ✓ |
+
+- El tutor no tiene ninguno: ni ve el bloque ni pasa del servidor.
+- Archivar exige además `reuniones.ver_pedagogicos`, porque el acta de monitores lo contiene todo.
+- **Pedagógicos:** quien no tiene el permiso no recibe nada de ellos: título, respuestas, adjuntos, encuestas, tareas, avisos ni
+  huecos en la numeración. Pedirlos por su identificador da 404, igual que si no existieran.
+
+## 4. Las tres pantallas
+
+Bloque «Reuniones» del menú, con su título, como los de las comisiones. No depende de ninguna comisión: es un grupo fijo. En el
+móvil sale en «Más» (P).
+
+### 4.1 Reunión
+
+| Momento | Qué se ve |
+|---|---|
+| No hay reunión creada | «No hay ninguna reunión convocada», «Crear reunión» (monitores), los puntos en espera y las tareas por revisar |
+| Creada | Fecha, hora, lugar, tareas por revisar y puntos por apartados. Se añaden puntos y se responde |
+| En marcha | Lo mismo, para tachar, mover y escribir el acta |
+| Terminada, sin revisar | Aviso «Acta por revisar» para Actas. Debajo, la siguiente reunión o los puntos en espera |
+
+- Cualquiera con `reuniones.participar` apunta puntos en cualquier momento, haya o no reunión.
+- Al crear una reunión entran solos los puntos en espera. Se puede tener más de una creada: «Reunión» enseña la más próxima (P).
+- En el ordenador, la lista de puntos a la izquierda y el punto abierto a la derecha. En el móvil, la lista y, al tocar, el punto.
+
+### 4.2 Puntos y 4.3 Actas
+
+Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunión con su fecha.
+- **Puntos:** los puntos tal como estaban al empezar la reunión.
+- **Actas:** las actas archivadas. Una corrección crea una versión nueva y conserva la anterior (P).
+- Cada persona ve su versión: la de monitores, completa, o la del comité, sin lo pedagógico y sin decir que falte algo.
+
+## 5. Vida de una reunión
+
+`abierta → en curso → por revisar → archivada`
+
+- Papeles al entrar: encargado (solo uno a la vez; otro monitor puede relevarlo con un aviso), acta, participante o solo mirar.
+- Toma el acta quien tenga el cargo Actas o, si no hay nadie, el encargado o cualquier monitor (P).
+- Entrar con la reunión en curso cuenta como asistencia, salvo en «solo mirar». El encargado corrige la lista.
+- Los puntos se **tachan** o se **mueven** a la próxima reunión; si no existe, a la espera. Al mover un punto conserva autor,
+  apartado, respuestas y de qué reunión viene.
+- Al terminar se avisa de los puntos sin tachar y se propone moverlos.
+- Las respuestas previas se cambian hasta que empieza la reunión y salen en el acta.
+
+## 6. Tareas y su revisión
+
+- Salen de un punto y se asignan a personas o a cargos. Para un cargo, la ve quien lo tenga en cada momento.
+- **Fecha límite:** «para la próxima reunión» (lo normal) o un día concreto.
+- **Se revisan en la primera reunión que se celebre en su fecha o después.** Si vence el 10 y hay reunión el 14, sale el 14. Con
+  «para la próxima reunión», en la siguiente a la que la creó. Si no hay reunión creada, esperan en la pantalla Reunión.
+- Van en un apartado propio, el primero: «Tareas por revisar». Cada una dice qué, quién y de qué punto viene.
+- Se pregunta qué tal ha ido, se escribe una nota opcional y se elige: **hecha**, **sigue pendiente** (próxima reunión u otra fecha) o
+  **ya no hace falta**.
+- Las que ya estén marcadas como hechas salen en una lista corta, para comentarlas (P).
+- El resultado queda en el acta. Las de puntos pedagógicos no le llegan al comité, tampoco a través de un cargo.
+- Las pendientes de cada persona salen en su inicio (web y móvil) y se pueden marcar como hechas allí.
+
+## 7. Cómo se programa
+
+- `public/api/reuniones.php` como entrada y `server/reuniones/` con tres capas: controlador (petición y respuesta), servicio (reglas y
+  transacciones) y repositorio (SQL con consultas preparadas). Cada acción declara su permiso; sin él, se rechaza.
+- El filtro de lo pedagógico está en los repositorios: todo método que lea puntos, o algo que cuelgue de ellos, recibe quién pregunta.
+- La sesión es la de Ingeriar. Cliente: capa de datos en `public/nucleo/datos/reuniones.js`, vista de ordenador en
+  `public/nucleo/` y pantallas del móvil en `public/movil/`.
+- Tablas con el prefijo `reuniones_`. `puntos` va separada de `pasos` (cada paso de un punto por una reunión), así moverlo no lo duplica.
+  Los usuarios se enlazan por `id` y se guarda también su nombre, para que las actas lo conserven si se borra la cuenta.
+- **Una reunión no se guarda como evento:** un evento sin secciones es para todos y lo verían las familias. El calendario la muestra
+  aparte, solo a quien puede verla.
+- En directo, la pantalla pregunta cada 3 segundos si algo ha cambiado (P). Título, explicación, acta y conclusión llevan revisión: si
+  dos personas cambian lo mismo, se enseñan los dos textos y no se pierde ninguno.
+- **Interruptor** «Reuniones» en Configuración, apagado de fábrica: sin él no hay menú y el servidor rechaza las rutas. Permite
+  fusionar por partes sin que el grupo vea algo a medias, y dejarlo fuera si no da tiempo.
+
+## 8. Por decidir
+
+1. Cuánto tiempo se guardan reuniones y actas (antes de E-68).
+2. PDF: generador propio en PHP o una librería (antes de E-67). Ingeriar hoy solo rellena formularios de PDF que ya existen.
+3. Si el nombre visible es «Reuniones» o «Fogata».
+4. Si hacen falta el cronómetro y el turno de palabra (E-70).
+5. Si un voto anónimo puede no cambiarse una vez enviado: es lo que permite no guardar quién votó qué (E-69).

@@ -60,9 +60,6 @@ codigo/docker/preparar.sh            # la primera vez tarda varios minutos
 Antes de meter datos reales, la política de privacidad tiene que nombrar a Cloudflare: el tráfico pasa descifrado por sus
 servidores.
 
-Fogata, cuando exista, será otro nombre público en el mismo túnel y su contenedor se unirá a la red `ingeriar_tunel`. Desde
-ella enviará solo `/api/reuniones/` a `http://ingeriar` (E-31).
-
 ## 4. Actualizar
 
 ```bash

@@ -856,7 +856,8 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - Con el montaje de E-56, Fogata tendrá su propio nombre en el mismo túnel y su contenedor se unirá a la red
     `ingeriar_tunel`: enviará solo `/api/reuniones/` a `http://ingeriar`. El navegador ve un único origen, sin CORS.
 - Aceptación (si algún día se hace): a definir con el usuario.
-- Estado: propuesto (no iniciado, prioridad bajísima)
+- Estado: descartado el 2026-12-27. Las reuniones se hacen dentro de Ingeriar (E-62 a E-71), así que no hay dos aplicaciones que
+  conectar.
 
 ## E-32 · Revisión de quién puede ver, editar, borrar y responder cada cosa
 - Requisitos: RF-01, RNF-03. Pedido por el usuario el 2026-12-09. Prioridad media: va después de E-22.
@@ -1467,6 +1468,94 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comprueba lo mismo que antes; a 360 y 390 px nada se sale y los botones miden 40 px o más; en el ordenador no cambia nada.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-61-hacer-foto`). Falta la prueba con la cámara de un móvil
   real (MAN-189).
+
+## E-62 a E-71 · Reuniones: orden y fases
+- Decisión del usuario (2026-12-27): lo planeado para Fogata se hace dentro de Ingeriar, como un bloque del menú con tres
+  pantallas: Reunión, Puntos y Actas. Sustituye a E-31. Diseño completo y dudas abiertas: `docs/REUNIONES.md`.
+- Fases: 1) preparar una reunión (E-62 a E-64); 2) celebrarla y sacar el acta (E-65 a E-68); 3) extras (E-69 a E-71).
+- Al terminar la fase 2 se prueba con el grupo antes de seguir. **E-68 va antes de usarlo con datos reales.**
+- Mientras el interruptor de E-62 esté apagado no se ve nada, aunque esté fusionado. Si no da tiempo, se queda apagado.
+- En todos: textos en los tres idiomas, móvil de 360 px y ordenador, permisos en `PERMISOS.md` y pruebas automáticas.
+
+## E-62 · Reuniones: base, permisos y menú
+- Requisitos: RF-01, RF-07, RNF-03, RNF-05. Diseño: `REUNIONES.md`, apartados 3, 4 y 7. Va primero.
+- Los cuatro permisos `reuniones.…` y su reparto por cargos, con migración repetible y en las semillas.
+- Interruptor «Reuniones» en Configuración, apagado de fábrica.
+- Módulo `server/reuniones/` con sus capas y `public/api/reuniones.php`. Una acción sin permiso declarado se rechaza.
+- Bloque «Reuniones» en el menú y en «Más» del móvil, con las tres pantallas y su mensaje de vacío.
+- Aceptación: apagado, no hay menú y toda ruta da 403; encendido, lo ven administrador, monitor y comité, y un tutor nunca; el orden del menú y los bloques de las comisiones siguen igual.
+- Estado: pendiente
+
+## E-63 · Reuniones: crear reuniones, apartados y puntos en espera
+- Requisitos: RF-07, RNF-06. Diseño: `REUNIONES.md`, apartados 4.1 y 5. Depende de E-62.
+- Crear, editar y anular reuniones con fecha, hora y lugar.
+- Apartados predeterminados, que edita cualquier monitor y pueden enlazarse a una comisión, y apartados de una sola reunión.
+- Crear, editar y borrar puntos (título, explicación, apartado y autor automático), con o sin reunión creada.
+- Casilla «pedagógico», con el filtro en un único sitio del servidor.
+- La reunión sale en el calendario solo a quien puede verla.
+- Aceptación: sin reunión se apuntan puntos y al crearla entran solos; anularla los devuelve a la espera; cambiar un apartado predeterminado no altera las reuniones archivadas; una prueba recorre todas las acciones como comité y no encuentra nada de un punto pedagógico (se amplía en cada encargo).
+- Estado: pendiente
+
+## E-64 · Reuniones: respuestas antes de la reunión
+- Requisitos: RF-07, RNF-06. Diseño: `REUNIONES.md`, apartado 5. Depende de E-63.
+- Una respuesta por persona y punto, con su nombre. La ven todos los que ven el punto.
+- Avisar antes de si se irá a la reunión.
+- Aceptación: la respuesta se cambia hasta que empieza la reunión y después no; el comité no puede responder a un punto pedagógico ni conociendo su identificador.
+- Estado: pendiente
+
+## E-65 · Reuniones: llevar la reunión y tomar el acta
+- Requisitos: RF-07, RNF-06, RNF-07. Diseño: `REUNIONES.md`, apartado 5. Depende de E-64.
+- Elegir papel al entrar, relevar al encargado con un aviso, y asistencia.
+- Iniciar y terminar. Tachar, destachar y mover puntos. Puntos improvisados. Al iniciar se guarda cómo estaban los puntos.
+- Acta y conclusión de cada punto, con guardado automático.
+- Las pantallas de todos se actualizan solas.
+- Aceptación: nunca hay dos encargados; un punto movido dos veces conserva sus respuestas y muestra sus dos reuniones; si dos personas cambian el mismo texto no se pierde ninguno; se mide la carga con 30 personas simuladas.
+- Estado: pendiente
+
+## E-66 · Reuniones: tareas y su revisión
+- Requisitos: RF-07, RNF-06. Diseño: `REUNIONES.md`, apartado 6. Depende de E-65.
+- Crear tareas desde un punto, para personas o cargos, con fecha límite «para la próxima reunión» o un día concreto.
+- Apartado «Tareas por revisar», el primero de la reunión: hecha, sigue pendiente o ya no hace falta, con una nota.
+- «Mis tareas» en el inicio de la web y del móvil. No sale si no hay ninguna.
+- Aceptación: una tarea con fecha del día 10 sale en la reunión del 14 y no en la del 8; si sigue pendiente vuelve a salir en la que toque; una tarea para un cargo la ven todos los que lo tienen y basta con que uno la complete; una de un punto pedagógico no llega a nadie del comité.
+- Estado: pendiente
+
+## E-67 · Reuniones: revisar, PDF y archivos de Puntos y Actas
+- Requisitos: RF-04, RF-07, RNF-03. Diseño: `REUNIONES.md`, apartados 4.2, 4.3 y 5. Depende de E-66.
+- **Decisión previa del usuario:** PDF con un generador propio o con una librería.
+- El cargo Actas revisa y archiva. Entonces se crean los PDF en `storage/reuniones/`, en versión de monitores y de comité.
+- El acta lleva fecha, lugar, encargado, asistencia, tareas revisadas y, por apartados, cada punto con sus respuestas, acta, conclusión y tareas.
+- Pantallas Puntos y Actas por ronda y fecha, con búsqueda. Los PDF solo se sirven tras comprobar el permiso.
+- Aceptación: el título de un punto pedagógico no aparece en el PDF del comité ni en sus metadatos; pedir la otra versión da 404; un acta de varias páginas se corta bien y conserva las tildes.
+- Estado: pendiente
+
+## E-68 · Reuniones: privacidad y conservación
+- Requisitos: RNF-03, RNF-04. Diseño: `REUNIONES.md`, apartado 8. Depende de E-67. **Obligatorio antes de usar datos reales.**
+- **Decisión previa del usuario:** cuánto tiempo se guardan las reuniones y las actas.
+- Versión nueva de la política de privacidad: puntos, respuestas, asistencia, tareas y votos.
+- Las reuniones vencidas entran en el borrado de rondas (E-16) y todo entra en las copias de seguridad.
+- Aceptación: restaurar una copia recupera las reuniones con sus PDF; borrar una ronda vencida borra también sus reuniones; borrar un usuario conserva su nombre en las actas.
+- Estado: pendiente
+
+## E-69 · Reuniones: encuestas y archivos adjuntos
+- Requisitos: RF-04, RF-07, RNF-03. Diseño: `REUNIONES.md`, apartado 8. Depende de E-67.
+- El encargado lanza encuestas durante la reunión, de una o varias opciones, visibles o anónimas. El resultado sale en el acta.
+- Archivos y enlaces en un punto, con «Hacer foto» (E-61) y las mismas comprobaciones de tipo y tamaño que el resto.
+- Aceptación: nadie vota dos veces; en una anónima ninguna tabla relaciona persona y opción; el comité no abre un adjunto pedagógico ni con su dirección; un archivo con la extensión cambiada se rechaza.
+- Estado: pendiente
+
+## E-70 · Reuniones: cronómetro y turno de palabra (opcional)
+- Requisitos: RF-07, RNF-06. Diseño: `REUNIONES.md`, apartado 8. Depende de E-65. Solo si el grupo lo echa de menos al probar la fase 2.
+- Cronómetro de cada punto y de la reunión entera. Pedir la palabra desde el móvil, por orden.
+- Aceptación: recargar la página no pierde el tiempo contado; la cola respeta el orden y se vacía al cambiar de punto.
+- Estado: pendiente
+
+## E-71 · Reuniones: avisos y uso sin conexión
+- Requisitos: RF-07, RNF-02. Diseño: `REUNIONES.md`, apartado 7. Depende de E-68.
+- Avisos con lo que ya hay (E-19 y E-53): reunión nueva o próxima, tarea asignada o a punto de vencer y acta disponible.
+- Consultar sin conexión la próxima reunión, y guardar en el móvil lo que escriban el encargado y quien toma el acta hasta que vuelva.
+- Aceptación: un aviso no dice nada de un punto pedagógico a quien no puede verlo; una reunión en modo avión llega entera y sin duplicados.
+- Estado: pendiente
 
 ## E-52 · Cambio de contraseña por el propio usuario (propuesta, sin empezar)
 - Requisitos: RF-01 (usuarios), RNF-03 (seguridad). Pedido por el usuario el 2026-12-22, al hacer E-10. Apartados de la
