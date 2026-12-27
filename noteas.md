@@ -1199,6 +1199,15 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-65: reunión en curso y acta)
+
+- Migración `2026-12-reuniones-en-curso.sql`: encargado y versiones en `reuniones`; tachado, movido, acta y copias en
+  `reuniones_pasos`; papel y asistencia en `reuniones_asistencia`; tabla nueva `reuniones_respuestas_inicio`.
+- Un punto está en espera si no tiene ningún paso sin mover (antes, si no tenía pasos).
+- En directo sin WebSockets: `IngeriarDatosReuniones.vigilar()` pregunta por la versión de la reunión y solo recarga si cambia.
+  Hay dos versiones, para que lo pedagógico no se note.
+- `IngeriarTextoCompartido` guarda el acta sola. Vive en la capa de datos: repintar la pantalla no pierde lo escrito.
+
 ### 2026-12-27 (E-64: respuestas y asistencia a las reuniones)
 
 - Tablas `reuniones_respuestas` (una por persona y punto) y `reuniones_asistencia` (migración

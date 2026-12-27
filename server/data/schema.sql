@@ -624,8 +624,18 @@ CREATE TABLE IF NOT EXISTS reuniones (
     creada_por INT UNSIGNED NULL,
     creada_por_nombre VARCHAR(255) NOT NULL,
     creada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- E-65: el encargado es uno solo porque es una columna. Las versiones suben con cada cambio:
+    -- las pantallas preguntan por ellas. La común no sube con los cambios de puntos pedagógicos.
+    iniciada_en DATETIME NULL,
+    terminada_en DATETIME NULL,
+    id_encargado INT UNSIGNED NULL,
+    encargado_nombre VARCHAR(255) NULL,
+    version INT UNSIGNED NOT NULL DEFAULT 1,
+    version_comun INT UNSIGNED NOT NULL DEFAULT 1,
     INDEX idx_reuniones_estado (estado, fecha),
     FOREIGN KEY (creada_por) REFERENCES usuarios(id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    FOREIGN KEY (id_encargado) REFERENCES usuarios(id)
         ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
@@ -654,6 +664,8 @@ CREATE TABLE IF NOT EXISTS reuniones_puntos (
     id_autor INT UNSIGNED NULL,
     autor_nombre VARCHAR(255) NOT NULL,
     creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- E-65: sube al editarlo, para no pisar el cambio de otra persona.
+    revision INT UNSIGNED NOT NULL DEFAULT 0,
     FOREIGN KEY (id_apartado) REFERENCES reuniones_apartados(id)
         ON DELETE SET NULL ON UPDATE CASCADE,
     FOREIGN KEY (id_autor) REFERENCES usuarios(id)
@@ -667,6 +679,19 @@ CREATE TABLE IF NOT EXISTS reuniones_pasos (
     id_reunion INT UNSIGNED NOT NULL,
     apartado_nombre VARCHAR(100) NULL,
     apartado_orden SMALLINT UNSIGNED NULL,
+    -- E-65: movido = salió de esta reunión hacia otra o a la espera. inicio_* es el punto al
+    -- empezar la reunión (NULL = improvisado) y final_*, al moverlo.
+    tachado BOOLEAN NOT NULL DEFAULT FALSE,
+    movido BOOLEAN NOT NULL DEFAULT FALSE,
+    acta TEXT NULL,
+    acta_revision INT UNSIGNED NOT NULL DEFAULT 0,
+    conclusion TEXT NULL,
+    conclusion_revision INT UNSIGNED NOT NULL DEFAULT 0,
+    inicio_titulo VARCHAR(150) NULL,
+    inicio_explicacion TEXT NULL,
+    inicio_apartado VARCHAR(100) NULL,
+    final_titulo VARCHAR(150) NULL,
+    final_explicacion TEXT NULL,
     PRIMARY KEY (id_punto, id_reunion),
     FOREIGN KEY (id_punto) REFERENCES reuniones_puntos(id)
         ON DELETE CASCADE ON UPDATE CASCADE,
@@ -695,12 +720,29 @@ CREATE TABLE IF NOT EXISTS reuniones_asistencia (
     id_reunion INT UNSIGNED NOT NULL,
     id_usuario INT UNSIGNED NULL,
     usuario_nombre VARCHAR(255) NOT NULL,
-    ira BOOLEAN NOT NULL,
+    ira BOOLEAN NULL,
+    -- E-65: papel elegido al entrar en la reunión en curso y si cuenta como asistente.
+    papel ENUM('acta', 'participante', 'mirando') NULL,
+    asistio BOOLEAN NOT NULL DEFAULT FALSE,
     UNIQUE KEY unica_asistencia (id_reunion, id_usuario),
     FOREIGN KEY (id_reunion) REFERENCES reuniones(id)
         ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
         ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+-- E-65: las respuestas de cada punto tal como estaban al empezar la reunión: son las que salen
+-- en ella y en su acta, aunque el punto se mueva a otra y allí se cambien.
+CREATE TABLE IF NOT EXISTS reuniones_respuestas_inicio (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_punto INT UNSIGNED NOT NULL,
+    id_reunion INT UNSIGNED NOT NULL,
+    usuario_nombre VARCHAR(255) NOT NULL,
+    texto TEXT NOT NULL,
+    FOREIGN KEY (id_punto) REFERENCES reuniones_puntos(id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (id_reunion) REFERENCES reuniones(id)
+        ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 -- E-63: apartados predeterminados de las reuniones, solo si no hay ninguno. La comisión se

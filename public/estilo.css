@@ -8037,3 +8037,80 @@ html[data-modo-oscuro="true"] .esqueleto{
     box-sizing:border-box;
     resize:vertical;
 }
+
+/* E-65: reunión en curso */
+.estado-reunion{
+    justify-self:start;
+    padding:0 var(--espacio-2);
+    border-radius:var(--radio-pastilla);
+    color:#fff;
+    background:var(--color_corporativo);
+    font-size:var(--letra-s);
+    font-weight:700;
+}
+
+.etiqueta-punto{
+    display:inline-block;
+    padding:0 var(--espacio-2);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio-pastilla);
+    font-size:var(--letra-s);
+    font-weight:700;
+}
+
+.punto-tachado strong{
+    text-decoration:line-through;
+}
+
+.punto-movido strong{
+    font-style:italic;
+}
+
+.datos-punto,
+.texto-acta,
+.conflicto-acta:not([hidden]){
+    display:grid;
+    gap:var(--espacio-2);
+}
+
+.datos-punto{
+    gap:var(--espacio-3);
+}
+
+.texto-acta{
+    padding-top:var(--espacio-3);
+    border-top:1px solid var(--color_borde);
+}
+
+.texto-acta textarea{
+    width:100%;
+    box-sizing:border-box;
+    resize:vertical;
+}
+
+.conflicto-acta:not([hidden]),
+.aviso-reunion{
+    margin:0;
+    padding:var(--espacio-3);
+    border:1px solid var(--color-aviso);
+    border-radius:var(--radio);
+}
+
+.conflicto-acta .explicacion-punto{
+    max-height:12em;
+    overflow-y:auto;
+}
+
+.error-acta{
+    color:var(--color_texto);
+    font-weight:700;
+}
+
+.fila-asistencia{
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-3);
+    min-height:var(--altura-tactil-minima);
+    border-bottom:1px solid var(--color_borde);
+    cursor:pointer;
+}

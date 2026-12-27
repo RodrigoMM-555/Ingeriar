@@ -292,9 +292,9 @@ class IngeriarUtilidades {
                     throw new Error(idioma.texto("pwa.sin_datos_guardados"));
                 }
                 if (!respuesta.ok) {
-                    throw new Error(
-                        datos.error || idioma.texto("comun.error_obtener")
-                    );
+                    const error = new Error(datos.error || idioma.texto("comun.error_obtener"));
+                    error.estado = respuesta.status;
+                    throw error;
                 }
                 return datos;
             });
@@ -342,6 +342,8 @@ class IngeriarUtilidades {
                     );
                     // E-19: la cola de respuestas distingue un rechazo (4xx) de un fallo del servidor.
                     error.estado = respuesta.status;
+                    // E-65: lo que hay guardado, si otra persona lo ha cambiado a la vez.
+                    error.actual = resultado.actual;
                     throw error;
                 }
                 return resultado;

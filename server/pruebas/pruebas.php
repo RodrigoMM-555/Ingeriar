@@ -2166,14 +2166,15 @@ try {
                 foreach ($ids as $id) {
                     $respuesta = $definicion['metodo'] === 'GET'
                         ? $comite->get($rutaReuniones . $accion . ($accion === 'reunion' ? '&id=' . $reunionId : ''))
-                        : $reu($comite, $accion, ['id' => $id, 'titulo' => 'x']);
+                        : $reu($comite, $accion, ['id' => $id, 'titulo' => 'x', 'reunion' => $reunionId]);
                     if (str_contains(json_encode($respuesta), $secreto)) {
                         return "{$accion} lo enseña";
                     }
                     // Por su identificador, lo mismo que si no existiera.
                     if (str_ends_with($accion, '_punto')) {
-                        $falso = $reu($comite, $accion, ['id' => 999999, 'titulo' => 'x']);
-                        if ($respuesta['codigo'] !== 404 || $respuesta['json'] !== $falso['json']) {
+                        $falso = $reu($comite, $accion, ['id' => 999999, 'titulo' => 'x', 'reunion' => $reunionId]);
+                        $esperado = $definicion['permisos'] === ['reuniones.gestionar'] ? 403 : 404;
+                        if ($respuesta['codigo'] !== $esperado || $respuesta['json'] !== $falso['json']) {
                             return "{$accion}: {$respuesta['codigo']}";
                         }
                     }
@@ -2240,7 +2241,7 @@ try {
                 ?: json_encode([$codigos, $lista, $despues], JSON_UNESCAPED_UNICODE);
         });
         prueba('RES-05', 'Cuando la reunión empieza ya no se responde ni se avisa (409), y lo escrito se sigue viendo', function () use ($reu, $ver, $scouter, $db, $respuestasDe, $reunionId, $puntoId) {
-            $db->exec("UPDATE reuniones SET estado = 'en_curso' WHERE id = {$reunionId}");
+            $reu($scouter, 'iniciar_reunion', ['id' => $reunionId]);
             $codigos = [$reu($scouter, 'responder_punto', ['id' => $puntoId, 'texto' => 'tarde'])['codigo'],
                 $reu($scouter, 'responder_punto', ['id' => $puntoId, 'texto' => ''])['codigo'],
                 $reu($scouter, 'avisar_asistencia', ['id' => $reunionId, 'ira' => false])['codigo']];
@@ -2250,11 +2251,162 @@ try {
             return $codigos === [409, 409, 409] && $textos === ['Del monitor'] && $puede === false ?: json_encode([$codigos, $textos, $puede]);
         });
         $reu($scouter, 'anular_reunion', ['id' => $reunionId]);
+        echo "\nReuniones: en curso (E-65)\n";
+        crearUsuario($db, 'encursomonitor', 'scouter', '699000065');
+        crearUsuario($db, 'encursoactas', ['comite', 'actas'], '699000066');
+        [$otro, $actas] = array_map(function ($nombre) use ($base) {
+            $cliente = new ClienteHttp($base);
+            $cliente->iniciarSesion($nombre . DOMINIO_PRUEBAS);
+            return $cliente;
+        }, ['encursomonitor', 'encursoactas']);
+        $curso = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(7)])['json']['id'];
+        $siguiente = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(14)])['json']['id'];
+        $tercera = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(21)])['json']['id'];
+        // Los que ya estaban en espera han entrado en la primera: se apartan para empezar limpio.
+        $db->exec("DELETE FROM reuniones_pasos WHERE id_reunion = {$curso}");
+        $nuevo = fn(string $titulo, array $mas = []) => (int) $reu($scouter, 'guardar_punto',
+            ['titulo' => $marca . $titulo, 'reunion' => $curso] + $mas)['json']['id'];
+        [$pA, $pB, $pC] = [$nuevo('A', ['explicacion' => 'al empezar']), $nuevo('B'), $nuevo('C')];
+        $pPed = (int) $reu($scouter, 'guardar_punto', ['titulo' => 'SecretoPedagogico63', 'pedagogico' => true, 'reunion' => $curso])['json']['id'];
+        $reu($comite, 'responder_punto', ['id' => $pA, 'texto' => 'previa']);
+        $punto = fn(ClienteHttp $cliente, int $reunion, int $id) => array_column($ver($cliente, $reunion)['puntos'], null, 'id')[$id] ?? null;
+        $version = fn(ClienteHttp $cliente) => $cliente->get($rutaReuniones . 'cambios&id=' . $curso)['json']['version'];
+        prueba('CUR-01', 'Empezar: solo un monitor (403), solo una a la vez (409); quien empieza es el encargado y cuenta como asistente', function () use ($reu, $ver, $scouter, $comite, $curso, $siguiente) {
+            $codigos = [$reu($comite, 'iniciar_reunion', ['id' => $curso])['codigo'], $reu($scouter, 'iniciar_reunion', ['id' => $curso])['codigo'],
+                $reu($scouter, 'iniciar_reunion', ['id' => $siguiente])['codigo'], $reu($scouter, 'iniciar_reunion', ['id' => $curso])['codigo'],
+                $reu($scouter, 'anular_reunion', ['id' => $curso])['codigo']];
+            $datos = $ver($scouter);
+            return $codigos === [403, 200, 409, 409, 409] && $datos['reunion']['id'] === $curso && $datos['yo']['encargado']
+                && $datos['asistencia'][0]['asistio'] === true ?: json_encode([$codigos, $datos['reunion'], $datos['yo']]);
+        });
+        prueba('CUR-02', 'Nunca dos encargados: relevar hay que pedirlo (409), el anterior pasa a participar y comité no puede (403)', function () use ($reu, $ver, $scouter, $otro, $comite, $db, $curso) {
+            $entrar = fn($cliente, $papel, $mas = []) => $reu($cliente, 'entrar', ['id' => $curso, 'papel' => $papel] + $mas)['codigo'];
+            $codigos = [$entrar($comite, 'encargado', ['relevar' => true]), $entrar($otro, 'encargado'), $entrar($otro, 'encargado', ['relevar' => true]),
+                $entrar($comite, 'inventado'), $reu($scouter, 'terminar_reunion', ['id' => $curso])['codigo']];
+            $papeles = [$ver($scouter, $curso)['yo'], $ver($otro, $curso)['yo']['encargado']];
+            $vuelta = $entrar($scouter, 'encargado', ['relevar' => true]);
+            return $codigos === [403, 409, 200, 400, 403] && $papeles[0]['encargado'] === false && $papeles[0]['papel'] === 'participante'
+                && $papeles[1] === true && $vuelta === 200 ?: json_encode([$codigos, $papeles, $vuelta]);
+        });
+        prueba('CUR-03', 'Entrar cuenta como asistencia salvo para mirar; el encargado la corrige, también de quien no ha entrado; nadie más', function () use ($reu, $ver, $scouter, $otro, $comite, $curso, $rutaReuniones) {
+            $asisten = fn() => count(array_filter($ver($scouter, $curso)['asistencia'], fn($persona) => $persona['asistio']));
+            $cuentas = [$asisten()];
+            foreach (['mirando', 'participante'] as $papel) {
+                $reu($comite, 'entrar', ['id' => $curso, 'papel' => $papel]);
+                $cuentas[] = $asisten();
+            }
+            $personas = $scouter->get($rutaReuniones . 'personas&id=' . $curso)['json']['personas'];
+            $falta = array_values(array_filter($personas, fn($persona) => !$persona['asistio']))[0]['id'];
+            $corregir = fn($cliente, $id) => $reu($cliente, 'corregir_asistencia', ['id' => $curso, 'usuario' => $id, 'asistio' => true])['codigo'];
+            $codigos = [$corregir($scouter, $falta), $corregir($otro, $falta), $corregir($comite, $falta), $corregir($scouter, 999999)];
+            $cuentas[] = $asisten();
+            return $cuentas === [2, 2, 3, 4] && $codigos === [200, 403, 403, 400] ?: json_encode([$cuentas, $codigos]);
+        });
+        prueba('CUR-04', 'Tachar y destachar, solo el encargado; un punto improvisado solo lo añade quien participa', function () use ($reu, $punto, $scouter, $otro, $actas, $comite, $curso, $marca, $pB) {
+            $tachar = fn($cliente, $si) => $reu($cliente, 'tachar_punto', ['id' => $pB, 'reunion' => $curso, 'tachado' => $si])['codigo'];
+            $codigos = [$tachar($otro, true), $tachar($comite, true), $tachar($scouter, true)];
+            $estados = [$punto($comite, $curso, $pB)['tachado']];
+            $codigos[] = $tachar($scouter, false);
+            $estados[] = $punto($comite, $curso, $pB)['tachado'];
+            $tachar($scouter, true);
+            $improvisar = fn($cliente) => $reu($cliente, 'guardar_punto', ['titulo' => $marca . 'improvisado', 'reunion' => $curso]);
+            $codigos[] = $improvisar($actas)['codigo'];
+            $creado = $improvisar($comite);
+            $visto = $punto($comite, $curso, (int) $creado['json']['id']);
+            $codigos[] = $reu($comite, 'borrar_punto', ['id' => $visto['id']])['codigo'];
+            $codigos[] = $reu($scouter, 'borrar_punto', ['id' => $pB])['codigo'];
+            return $codigos === [403, 403, 200, 200, 403, 200, 409] && $estados === [true, false] && $visto['improvisado'] && $visto['puede_borrar']
+                ?: json_encode([$codigos, $estados, $visto]);
+        });
+        prueba('CUR-05', 'Acta: el encargado mientras no la tome nadie; un monitor, mientras no esté Actas; nunca quien solo participa', function () use ($reu, $ver, $scouter, $otro, $actas, $comite, $curso, $pA) {
+            $escribir = fn($cliente, $texto, $revision) => $reu($cliente, 'guardar_texto_punto',
+                ['id' => $pA, 'reunion' => $curso, 'campo' => 'conclusion', 'texto' => $texto, 'revision' => $revision])['codigo'];
+            $entrar = fn($cliente, $papel) => $reu($cliente, 'entrar', ['id' => $curso, 'papel' => $papel])['codigo'];
+            $codigos = [$escribir($scouter, 'uno', 0), $escribir($comite, 'no', 1), $entrar($comite, 'acta'), $entrar($otro, 'acta'),
+                $escribir($scouter, 'no', 1), $escribir($otro, 'dos', 1), $entrar($otro, 'participante'), $entrar($actas, 'acta'),
+                $entrar($otro, 'acta'), $escribir($actas, 'tres', 2)];
+            return $codigos === [200, 403, 403, 200, 403, 200, 200, 200, 403, 200] ?: json_encode($codigos);
+        });
+        prueba('CUR-06', 'Dos personas cambian el mismo texto: el segundo no se guarda y recibe el del primero (409); repetir lo mismo no molesta', function () use ($reu, $punto, $admin, $actas, $comite, $curso, $pA) {
+            $reu($admin, 'entrar', ['id' => $curso, 'papel' => 'acta']);
+            $escribir = fn($cliente, $texto, $revision) => $reu($cliente, 'guardar_texto_punto',
+                ['id' => $pA, 'reunion' => $curso, 'campo' => 'acta', 'texto' => $texto, 'revision' => $revision]);
+            $primero = $escribir($actas, "De Actas\nlínea", 0);
+            $segundo = $escribir($admin, 'Del administrador', 0);
+            $igual = $escribir($admin, "De Actas\nlínea", 0);
+            $junto = $escribir($admin, "De Actas\nlínea\n\nDel administrador", $segundo['json']['actual']['revision'] ?? -1);
+            $largo = $escribir($admin, str_repeat('a', 10001), 2)['codigo'];
+            $malo = $reu($admin, 'guardar_texto_punto', ['id' => $pA, 'reunion' => $curso, 'campo' => 'titulo', 'texto' => 'x', 'revision' => 0])['codigo'];
+            return $primero['json'] === ['revision' => 1] && $segundo['codigo'] === 409
+                && $segundo['json']['actual'] === ['texto' => "De Actas\nlínea", 'revision' => 1]
+                && $igual['json'] === ['revision' => 1] && $junto['json'] === ['revision' => 2] && $largo === 400 && $malo === 400
+                && $punto($comite, $curso, $pA)['acta'] === "De Actas\nlínea\n\nDel administrador"
+                ?: json_encode([$primero, $segundo, $igual, $junto, $largo, $malo], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CUR-07', 'Título y explicación: con una revisión vieja no se guarda y se devuelve lo que hay (409)', function () use ($reu, $scouter, $curso, $marca, $pC) {
+            $guardar = fn($explicacion, $revision) => $reu($scouter, 'guardar_punto', ['id' => $pC, 'titulo' => $marca . 'C',
+                'explicacion' => $explicacion, 'reunion' => $curso, 'revision' => $revision]);
+            $codigos = [$guardar('una', 0)['codigo'], ($viejo = $guardar('otra', 0))['codigo'], $guardar('otra', 1)['codigo']];
+            return $codigos === [200, 409, 200] && $viejo['json']['actual'] === ['titulo' => $marca . 'C', 'explicacion' => 'una', 'revision' => 1]
+                ?: json_encode([$codigos, $viejo], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CUR-08', 'Lo pedagógico en curso no le llega a comité, ni en la versión: el acta, tachar y mover solo cambian la de los monitores', function () use ($reu, $version, $scouter, $admin, $actas, $comite, $curso, $pPed, $rutaReuniones) {
+            $antes = [$version($scouter), $version($comite)];
+            $codigos = [$reu($admin, 'guardar_texto_punto', ['id' => $pPed, 'reunion' => $curso, 'campo' => 'acta', 'texto' => 'SecretoPedagogico63', 'revision' => 0])['codigo'],
+                $reu($scouter, 'tachar_punto', ['id' => $pPed, 'reunion' => $curso])['codigo'],
+                $reu($scouter, 'tachar_punto', ['id' => $pPed, 'reunion' => $curso, 'tachado' => false])['codigo'],
+                $reu($scouter, 'mover_punto', ['id' => $pPed, 'reunion' => $curso])['codigo'],
+                $reu($scouter, 'mover_punto', ['id' => $pPed, 'reunion' => $curso, 'mover' => false])['codigo']];
+            $despues = [$version($scouter), $version($comite)];
+            $oculto = $reu($actas, 'guardar_texto_punto', ['id' => $pPed, 'reunion' => $curso, 'campo' => 'acta', 'texto' => 'x', 'revision' => 1]);
+            $falso = $reu($actas, 'guardar_texto_punto', ['id' => 999999, 'reunion' => $curso, 'campo' => 'acta', 'texto' => 'x', 'revision' => 1]);
+            $descubrir = $reu($scouter, 'guardar_punto', ['id' => $pPed, 'titulo' => 'SecretoPedagogico63', 'pedagogico' => false, 'reunion' => $curso])['codigo'];
+            $visto = json_encode([$comite->get($rutaReuniones . 'reunion'), $actas->get($rutaReuniones . 'reunion')]);
+            return $codigos === [200, 200, 200, 200, 200] && $despues[0] === $antes[0] + 5 && $despues[1] === $antes[1]
+                && $oculto['codigo'] === 404 && $oculto['json'] === $falso['json'] && $descubrir === 409 && !str_contains($visto, 'Secreto')
+                ?: json_encode([$codigos, $antes, $despues, $oculto, $descubrir]);
+        });
+        prueba('CUR-09', 'Mover a la próxima y devolver; al moverlo se queda aquí con lo que tenía, aunque después se edite', function () use ($reu, $ver, $punto, $scouter, $comite, $curso, $siguiente, $marca, $pA) {
+            $mover = fn($si) => $reu($scouter, 'mover_punto', ['id' => $pA, 'reunion' => $curso, 'mover' => $si])['codigo'];
+            $codigos = [$mover(true), $mover(false)];
+            $devuelto = [$punto($scouter, $curso, $pA)['movido'], $punto($scouter, $siguiente, $pA)];
+            $codigos[] = $mover(true);
+            $codigos[] = $reu($scouter, 'guardar_punto', ['id' => $pA, 'titulo' => $marca . 'A cambiado', 'explicacion' => 'después', 'reunion' => $siguiente])['codigo'];
+            $codigos[] = $reu($comite, 'responder_punto', ['id' => $pA, 'texto' => 'cambiada después'])['codigo'];
+            $codigos[] = $reu($scouter, 'borrar_punto', ['id' => $pA])['codigo'];
+            [$aqui, $alli] = [$punto($scouter, $curso, $pA), $punto($scouter, $siguiente, $pA)];
+            return $codigos === [200, 200, 200, 200, 200, 409] && $devuelto === [false, null]
+                && [$aqui['titulo'], $aqui['explicacion'], $aqui['movido'], $aqui['respuestas'][0]['texto']] === [$marca . 'A', 'al empezar', true, 'previa']
+                && [$alli['titulo'], $alli['movido'], $alli['acta'], $alli['respuestas'][0]['texto']] === [$marca . 'A cambiado', false, null, 'cambiada después']
+                ?: json_encode([$codigos, $devuelto, $aqui, $alli], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CUR-10', 'Terminar: solo el encargado; los puntos sin tachar pasan a la próxima, los tachados se quedan y ya no se cambia nada (409)', function () use ($reu, $ver, $punto, $scouter, $otro, $admin, $curso, $siguiente, $pA, $pB, $pC, $db) {
+            $codigos = [$reu($otro, 'terminar_reunion', ['id' => $curso])['codigo'], $reu($scouter, 'terminar_reunion', ['id' => $curso, 'mover' => true])['codigo'],
+                $reu($scouter, 'tachar_punto', ['id' => $pB, 'reunion' => $curso, 'tachado' => false])['codigo'],
+                $reu($admin, 'guardar_texto_punto', ['id' => $pB, 'reunion' => $curso, 'campo' => 'acta', 'texto' => 'tarde', 'revision' => 0])['codigo'],
+                $reu($scouter, 'entrar', ['id' => $curso, 'papel' => 'participante'])['codigo']];
+            $estado = $ver($scouter, $curso)['reunion']['estado'];
+            $sitios = [$punto($scouter, $curso, $pC)['movido'], $punto($scouter, $siguiente, $pC)['movido'], $punto($scouter, $curso, $pB)['movido'], $punto($scouter, $siguiente, $pB)];
+            return $codigos === [403, 200, 409, 409, 409] && $estado === 'por_revisar' && $sitios === [true, false, false, null]
+                && $ver($scouter)['reunion']['id'] !== $curso ?: json_encode([$codigos, $estado, $sitios]);
+        });
+        prueba('CUR-11', 'Un punto movido dos veces conserva sus respuestas y enseña todas sus reuniones; sin próxima, vuelve a la espera', function () use ($reu, $ver, $punto, $scouter, $curso, $siguiente, $tercera, $pA) {
+            $reu($scouter, 'iniciar_reunion', ['id' => $siguiente]);
+            $reu($scouter, 'mover_punto', ['id' => $pA, 'reunion' => $siguiente]);
+            $visto = $punto($scouter, $tercera, $pA);
+            $recorrido = array_column($visto['recorrido'], 'id');
+            $respuesta = $visto['respuestas'][0]['texto'] ?? null;
+            $reu($scouter, 'anular_reunion', ['id' => $tercera]);
+            $reu($scouter, 'terminar_reunion', ['id' => $siguiente]);
+            $espera = array_column($ver($scouter)['espera'], null, 'id');
+            return $recorrido === [$curso, $siguiente, $tercera] && $respuesta === 'cambiada después' && isset($espera[$pA])
+                && array_column($espera[$pA]['recorrido'], 'movido') === [true, true] ?: json_encode([$recorrido, $respuesta, array_keys($espera)]);
+        });
         prueba('REP-10', 'Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos', function () use ($admin) {
             $codigos = array_map(fn($tabla) => $admin->get('/api/superapi.php?ruta=tabla&tabla=' . $tabla)['codigo'],
-                ['reuniones', 'reuniones_apartados', 'reuniones_puntos', 'reuniones_pasos', 'reuniones_respuestas', 'reuniones_asistencia']);
+                ['reuniones', 'reuniones_apartados', 'reuniones_puntos', 'reuniones_pasos', 'reuniones_respuestas', 'reuniones_asistencia', 'reuniones_respuestas_inicio']);
             $menu = $admin->get('/api/superapi.php?ruta=entidades')['json'];
-            return $codigos === array_fill(0, 6, 403) && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
+            return $codigos === array_fill(0, 7, 403) && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
                 ?: json_encode([$codigos, $menu]);
         });
         prueba('REP-11', 'Al borrar a una persona, su punto se queda con su nombre', function () use ($base, $db, $reu, $ver, $scouter, $marca) {

@@ -194,6 +194,17 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | RES-03 | Comité no responde a un punto pedagógico ni con su identificador (404); demasiado larga o que no es texto → 400 | RF-01, RNF-03 | Superada | 2026-12-27 |
 | RES-04 | Avisar de si se irá: sí, no y quitarlo; lo ven todos con el nombre; el tutor no puede (403) | RF-07 | Superada | 2026-12-27 |
 | RES-05 | Cuando la reunión empieza ya no se responde ni se avisa (409), y lo escrito se sigue viendo | RF-07 | Superada | 2026-12-27 |
+| CUR-01 | Empezar: solo un monitor (403), solo una a la vez (409); quien empieza es el encargado y cuenta como asistente | RF-07 | Superada | 2026-12-27 |
+| CUR-02 | Nunca dos encargados: relevar hay que pedirlo (409), el anterior pasa a participar y comité no puede (403) | RF-01, RNF-03 | Superada | 2026-12-27 |
+| CUR-03 | Entrar cuenta como asistencia salvo para mirar; el encargado la corrige, también de quien no ha entrado; nadie más | RF-07 | Superada | 2026-12-27 |
+| CUR-04 | Tachar y destachar, solo el encargado; un punto improvisado solo lo añade quien participa | RF-07 | Superada | 2026-12-27 |
+| CUR-05 | Acta: el encargado mientras no la tome nadie; un monitor, mientras no esté Actas; nunca quien solo participa | RF-01, RNF-03 | Superada | 2026-12-27 |
+| CUR-06 | Dos personas cambian el mismo texto: el segundo no se guarda y recibe el del primero (409); repetir lo mismo no molesta | RF-07 | Superada | 2026-12-27 |
+| CUR-07 | Título y explicación: con una revisión vieja no se guarda y se devuelve lo que hay (409) | RF-07 | Superada | 2026-12-27 |
+| CUR-08 | Lo pedagógico en curso no le llega a comité, ni en la versión: el acta, tachar y mover solo cambian la de los monitores | RF-01, RNF-03 | Superada | 2026-12-27 |
+| CUR-09 | Mover a la próxima y devolver; al moverlo se queda aquí con lo que tenía, aunque después se edite | RF-07 | Superada | 2026-12-27 |
+| CUR-10 | Terminar: solo el encargado; los puntos sin tachar pasan a la próxima, los tachados se quedan y ya no se cambia nada (409) | RF-07 | Superada | 2026-12-27 |
+| CUR-11 | Un punto movido dos veces conserva sus respuestas y enseña todas sus reuniones; sin próxima, vuelve a la espera | RF-07 | Superada | 2026-12-27 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
@@ -434,6 +445,13 @@ logo (idéntico byte a byte) y el manifiesto de la PWA lleva el nombre guardado.
 de `main` se guarda la configuración (se escribe `config.php`); se copia el código nuevo sin `config.php`, se lanza
 `migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
 lo guardado.
+
+Resultado: 360 de 360 superadas el 2026-12-27 con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
+`2026-12-reuniones-en-curso.sql` aplicada dos veces. RES-05 empieza ya la reunión de verdad. Instalador: 9 de 9.
+
+Carga de una reunión en curso (E-65), en el equipo de desarrollo: 30 sesiones a la vez durante 30 segundos, 25 puntos y un cambio
+cada 3 segundos. 600 peticiones sin errores: 2 ms de mediana al preguntar y 5 ms el 95 % de las recargas. Falta medirlo en el
+servidor del grupo, que es menos potente.
 
 Resultado: 349 de 349 superadas el 2026-12-27 con RES-01 a RES-05 (E-64), contra una base anterior con la migración
 `2026-12-reuniones-respuestas.sql` aplicada dos veces. REP-08 incluye ya las respuestas pedagógicas. Instalador: 9 de 9.
@@ -869,4 +887,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-190 | Administrador, monitor, comité y tutor | Configuración → Reuniones: activarlo; entrar con cada cargo en el ordenador y en el móvil; apagarlo | Activado: bloque «Reuniones» con Reunión, Puntos y Actas (en el móvil, en «Más»), menos para el tutor; apagado: desaparece | RF-01, RF-07, RNF-05 | Pendiente | |
 | MAN-191 | Monitor y comité | En el móvil y en el ordenador, con Reuniones activado: apuntar puntos sin reunión, crear la reunión, editarla, abrirla desde la agenda y anularla; un punto pedagógico visto como comité | Los puntos entran al crearla y vuelven a la espera al anularla; el comité no ve el pedagógico ni nada que lo indique | RF-07, RNF-03, RNF-06 | Pendiente | |
 | MAN-192 | Monitor y comité | En el móvil, responder a un punto, cambiar la respuesta y quitarla; pulsar «Sí» y «No» en «¿Irás?» y volver a pulsar lo elegido | La respuesta sale con el nombre a los demás; el aviso cambia y, al pulsarlo otra vez, se quita | RF-07, RNF-06 | Pendiente | |
+| MAN-193 | Dos monitores y alguien del comité, con sus móviles | Empezar una reunión, elegir papeles, relevar al encargado, tachar y mover puntos, escribir el acta entre dos a la vez y terminar | Todas las pantallas se ponen al día solas en unos segundos; si dos cambian el mismo texto salen los dos; el relevado recibe el aviso | RF-07, RNF-06, RNF-07 | Pendiente | |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |
