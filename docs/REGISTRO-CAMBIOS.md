@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-82 · Tema claro u oscuro para cada persona
+- Rama / commit: `feat/E-82-modo-oscuro-personal`, sin fusionar.
+- Qué se ha hecho: apartado «Aspecto» en la cuenta de cada persona.
+- Archivos creados o modificados:
+  - Nuevos: `public/nucleo/tema.js` y la migración `2026-12-tema-usuarios.sql` (columna `usuarios_preferencias.tema`).
+  - Modificados: `server/api/cuenta.php` (`guardar_tema`), `server/auth/permisos.php`, `schema.sql`, `modelo.json`, `nucleo/configuracion.js`,
+    `index.html`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - `tema.js` se carga en `<head>` y empieza con el último tema usado en el navegador: si no, la página saldría blanca hasta recibir la cuenta.
+  - Se guarda al elegirlo, sin botón: se ve el resultado al momento.
+- Requisitos que cubre (RF/RNF): RNF-06.
+- Cómo probarlo (pasos): TEM-01; MAN-222.
+- Impacto en la memoria (apartados que habría que revisar): diseño de la interfaz y modelo de datos.
+- Pendiente o problemas: la pantalla de acceso y las páginas públicas siguen siempre en claro, como antes.
+
 ## 2026-12-27 · E-81 · Las tareas por revisar, como puntos completos
 - Rama / commit: `feat/E-81-tareas-como-puntos`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: cada tarea tiene un punto propio en el que se revisa, con todo lo que tiene un punto.

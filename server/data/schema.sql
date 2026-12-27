@@ -566,6 +566,8 @@ CREATE TABLE IF NOT EXISTS usuarios_avisos (
 CREATE TABLE IF NOT EXISTS usuarios_preferencias (
     id_usuario INT UNSIGNED PRIMARY KEY,
     idioma VARCHAR(10) NULL,
+    -- E-82: NULL = el del grupo.
+    tema ENUM('claro', 'oscuro', 'dispositivo') NULL,
     FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;

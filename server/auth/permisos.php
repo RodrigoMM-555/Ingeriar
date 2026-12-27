@@ -90,10 +90,10 @@ function cargarPermisosUsuario(PDO $db, int $usuarioId): ?array
     $basico = array_values(array_filter($roles, fn($rol) => $rol['basico']))[0]['codigo'] ?? null;
 
     $primera = $filas[0];
-    // E-36: idioma elegido (null = el del grupo). Lo usa idiomaActual() en cada petición.
-    $idioma = $db->prepare('SELECT idioma FROM usuarios_preferencias WHERE id_usuario = ?');
-    $idioma->execute([$usuarioId]);
-    $idiomaUsuario = $idioma->fetchColumn();
+    // E-36 y E-82: idioma y tema elegidos (null = los del grupo). El idioma lo usa idiomaActual() en cada petición.
+    $preferencias = $db->prepare('SELECT idioma, tema FROM usuarios_preferencias WHERE id_usuario = ?');
+    $preferencias->execute([$usuarioId]);
+    ['idioma' => $idiomaUsuario, 'tema' => $tema] = $preferencias->fetch(PDO::FETCH_ASSOC) ?: ['idioma' => null, 'tema' => null];
     return [
         'id' => (int) $primera['id'],
         'nombre' => $primera['nombre'],
@@ -103,6 +103,7 @@ function cargarPermisosUsuario(PDO $db, int $usuarioId): ?array
         'roles' => $roles,
         'permisos' => $permisos,
         'idioma' => idiomaValido($idiomaUsuario) ? $idiomaUsuario : null,
+        'tema' => $tema,
     ];
 }
 
