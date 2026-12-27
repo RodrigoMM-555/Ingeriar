@@ -8,6 +8,11 @@
     font-display:swap;
 }
 
+/* E-93: lo oculto con «hidden» no se ve nunca, aunque su clase le ponga otro display */
+[hidden]{
+    display:none !important;
+}
+
 :root{
     --color_corporativo: darkred;
     --color_corporativo2: color-mix(in srgb,var(--color_corporativo),black 12%);
@@ -808,11 +813,6 @@ main{
 
 .separador-redimensionable:hover {
     background-color: var(--color_secundario);
-}
-
-body.redimensionando {
-    cursor: col-resize;
-    user-select: none;
 }
 
 nav{
@@ -1824,6 +1824,18 @@ table td{
 /* Ajuste E-50 (decisión del usuario): la fila entera vuelve a llevar un fondo suave de su
    sección, además de la franja y la pastilla. Va en las celdas y mezclado con la superficie,
    así en modo oscuro el tinte es oscuro y el texto claro se sigue leyendo. */
+.tabla-registro .celda-fecha,
+.tabla-registro td:last-child{
+    white-space:nowrap;
+}
+
+.correo-registro{
+    display:block;
+    min-width:130px;
+    overflow-wrap:anywhere;
+    color:var(--color-texto-suave);
+}
+
 table tbody tr[class^="fila-seccion-"] > *{
     background:color-mix(in srgb, var(--color-seccion) 22%, var(--color_superficie));
 }
@@ -7558,22 +7570,6 @@ html[data-modo-oscuro="true"] .permisos-movil .permiso-no{
 
 /* --- Galería (public/movil/galeria.js) --- */
 
-/* Álbum: portada, textos y flecha, la misma rejilla en todos */
-.fila-movil.album-movil{
-    grid-template-columns:64px minmax(0,1fr) auto;
-    padding:var(--espacio-2) var(--espacio-3-5) var(--espacio-2) var(--espacio-2);
-}
-
-.portada-album-movil{
-    display:block;
-    width:64px;
-    height:64px;
-    overflow:hidden;
-    border-radius:var(--radio-m);
-    background:var(--color_borde);
-}
-
-.portada-album-movil img,
 .foto-movil img{
     display:block;
     width:100%;

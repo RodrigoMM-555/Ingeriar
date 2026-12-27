@@ -30,12 +30,6 @@ class Educando extends Modelo
         return $this->fechaBaja === null;
     }
 
-    // ¿Seguía en el grupo en esta fecha? (para eventos y fotos de rondas pasadas)
-    public function estabaActivoEn(DateTimeImmutable $fecha): bool
-    {
-        return $this->fechaBaja === null || $fecha->format('Y-m-d') <= $this->fechaBaja;
-    }
-
     // Sección según su edad al empezar la ronda de la fecha indicada (hoy por defecto).
     public function seccion(array $catalogoSecciones, ?DateTimeImmutable $fecha = null): ?string
     {
@@ -201,7 +195,13 @@ class Educando extends Modelo
             $db->rollBack();
             throw $error;
         }
+        return self::borrarArchivos($archivos);
+    }
 
+    // Borra estos archivos (rutas relativas a storage/documentos) y las carpetas que quedan vacías.
+    // E-93: también los de un evento borrado.
+    public static function borrarArchivos(array $archivos): int
+    {
         $base = realpath(__DIR__ . '/../../storage/documentos');
         $borrados = 0;
         foreach ($archivos as $archivo) {

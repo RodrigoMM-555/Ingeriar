@@ -399,9 +399,11 @@ class IngeriarCalendario {
             }
             const accion = document.createElement("button");
             accion.type = "button";
-            accion.className = "boton " + (this.esTutor()
-                ? "boton-crear" : "boton-editar");
-            accion.textContent = idioma.texto(this.esTutor() ? "calendario.anadir_asistencia" : "comun.editar");
+            // E-93: fuera de plazo, la familia solo puede mirar lo que respondió.
+            const soloVer = this.esTutor() && evento.respuestas_abiertas === false;
+            accion.className = "boton " + (soloVer ? "boton-cancelar" : (this.esTutor() ? "boton-crear" : "boton-editar"));
+            accion.textContent = idioma.texto(soloVer ? "calendario.ver_asistencia"
+                : (this.esTutor() ? "calendario.anadir_asistencia" : "comun.editar"));
             accion.addEventListener("click", () => this.esTutor()
                 ? this.mostrarAsistencias(evento)
                 : this.editarEvento(evento));

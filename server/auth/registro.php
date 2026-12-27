@@ -20,6 +20,29 @@ function borrarRegistroVencido(PDO $db): void
     }
 }
 
+// E-93: el registro guarda solo identificadores; al enseñarlo se añaden los nombres actuales de las
+// personas, los eventos y los documentos. De un evento borrado solo queda su número.
+function registroConNombres(PDO $db, array $registros): array
+{
+    $nombres = fn(string $sql): array => $db->query($sql)->fetchAll(PDO::FETCH_KEY_PAIR);
+    $usuarios = $nombres("SELECT id, CONCAT(nombre, ' ', apellidos) FROM usuarios");
+    $educandos = $nombres("SELECT id, CONCAT(nombre, ' ', apellidos) FROM educandos");
+    $eventos = $nombres('SELECT id, nombre FROM eventos');
+    $documentos = $nombres('SELECT codigo, nombre FROM documentos_base');
+    foreach ($registros as &$registro) {
+        $registro['usuario_nombre'] = $usuarios[$registro['id_usuario']] ?? null;
+        $registro['educando_nombre'] = $educandos[$registro['id_educando']] ?? null;
+        $detalle = (string) $registro['detalle'];
+        $registro['detalle_legible'] = $documentos[$detalle] ?? preg_replace_callback(
+            '/\bevento (\d+)/',
+            fn(array $partes): string => isset($eventos[$partes[1]]) ? '«' . $eventos[$partes[1]] . '»' : $partes[0],
+            $detalle
+        );
+    }
+    unset($registro);
+    return $registros;
+}
+
 function registrarAcceso(
     PDO $db,
     array $usuario,

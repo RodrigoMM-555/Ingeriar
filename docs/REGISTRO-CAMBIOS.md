@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-28 · E-93 · Arreglos tras revisar la aplicación
+- Rama / commit: `feat/E-93-arreglos`, fusionada en `main` el 2026-12-28.
+- Qué se ha hecho: pendientes de la familia completos, botones que sobraban en el móvil, registro de accesos legible, borrado de los
+  archivos de un evento y otros arreglos pequeños.
+- Archivos creados o modificados: `Evento.php`, `Educando.php`, `auth/registro.php`, `api/superapi.php`, `dashboard.js`, `tabla.js`,
+  `formulario.js`, `calendario.js`, `movil/inicio.js`, `movil/agenda.js`, `codigo.js`, `estilo.css`, `index.html`, `sw.js`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Los pendientes salen de los eventos con el plazo abierto: el propio plazo del tipo de evento ya limita cuántos hay.
+  - El registro sigue guardando solo identificadores; los nombres se añaden al enseñarlo.
+  - Los archivos del evento se borran después de confirmar el borrado en la base, como los de un educando. Las fotos se quedan (E-41).
+  - `[hidden]` se oculta siempre desde `estilo.css`: una clase con otro `display` lo enseñaba.
+- Requisitos que cubre (RF/RNF): RF-02, RF-03, RNF-03, RNF-06.
+- Cómo probarlo (pasos): INI-01, INI-02, EVB-01 y REG-01; MAN-236 a MAN-238.
+- Impacto en la memoria (apartados que habría que revisar): inicio de las familias, conservación de datos, registro de accesos y las
+  capturas donde ponga «Dashboard» o «Agenda».
+- Pendiente o problemas: los archivos de eventos borrados antes de este cambio siguen en `storage/documentos` hasta que se borre su ronda.
+
 ## 2026-12-28 · E-92 · Configuración al día
 - Rama / commit: `feat/E-92-configuracion-al-dia`, fusionada en `main` el 2026-12-28.
 - Qué se ha hecho: fuera los ajustes que no hacían nada y arreglados los que fallaban.

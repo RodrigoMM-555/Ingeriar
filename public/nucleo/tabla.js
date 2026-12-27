@@ -216,6 +216,7 @@ class IngeriarTabla {
 
         let filtros = document.createElement("div");
         filtros.className = "filtros-tabla";
+        const botonesCrear = [];
         let nuevo = document.createElement("button");
         nuevo.textContent = idioma.texto("tabla.nuevo");
         nuevo.className = "boton boton-crear";
@@ -223,10 +224,12 @@ class IngeriarTabla {
             null,
             datos.primaryKey
         );
-        // Solo se ofrece crear a quien puede escribir en la tabla.
-        nuevo.hidden = !this.tieneAlguno(this.permisosTabla("creacion"));
+        // Solo se ofrece crear a quien puede escribir en la tabla. E-93: a los demás no se les pone
+        // el botón; con «hidden» se seguía viendo en el móvil.
+        if (this.tieneAlguno(this.permisosTabla("creacion"))) {
+            botonesCrear.push(nuevo);
+        }
         // E-84: un educando nuevo se puede crear con su ficha de inscripción, con las cuentas de su familia.
-        const botonesCrear = [nuevo];
         if (this.tabla === "educandos" && this.altaFicha?.puede()) {
             const conFicha = document.createElement("button");
             conFicha.type = "button";
@@ -258,6 +261,9 @@ class IngeriarTabla {
             // E-20: los permisos van en sus cuatro columnas propias, después de las demás.
             !(this.tabla === "educandos" && ["edad", "relacionados", "permisos"].includes(nombre))
         );
+        if (this.tabla === "registro_accesos") {
+            nombres = ["fecha", "id_usuario", "accion", "recurso", "id_educando", "detalle", "ip"];
+        }
         // El filtro va por nombre de columna: las tablas de educandos activos y de bajas no
         // tienen las mismas columnas.
         const {controles: controlesFiltro, selector, buscador} = IngeriarTablaComun.crearControlesFiltro(
@@ -329,7 +335,13 @@ class IngeriarTabla {
         let acciones = document.createElement("th");
         acciones.className = "columna-acciones no-exportar";
         acciones.textContent = idioma.texto("tabla.acciones");
-        filaCabecera.appendChild(acciones);
+        // E-93: el registro de accesos solo se lee: sin columna de botones.
+        const conAcciones = this.tabla !== "registro_accesos";
+        if (conAcciones) {
+            filaCabecera.appendChild(acciones);
+        } else {
+            tabla.className = "tabla-registro";
+        }
         cabeceraTabla.appendChild(filaCabecera);
         tabla.append(cabeceraTabla, cuerpo);
 
@@ -374,8 +386,15 @@ class IngeriarTabla {
                 if (this.tabla === "educandos" && nombre === "naz" && registro.naz) {
                     this.mostrarFechaNacimiento(celda, registro);
                 }
+                if (this.tabla === "registro_accesos") {
+                    this.mostrarRegistro(celda, nombre, registro);
+                }
                 fila.appendChild(celda);
             });
+            if (!conAcciones) {
+                cuerpo.appendChild(fila);
+                return;
+            }
             permisos.forEach(([codigo, texto]) => {
                 fila.appendChild(this.crearCeldaPermiso(registro.permisos?.[codigo], texto));
             });
@@ -486,6 +505,31 @@ class IngeriarTabla {
             })
             : idioma.texto("tabla.permiso_sin_revisar");
         return celda;
+    }
+
+    // E-93: el registro de accesos, con nombres en lugar de números y códigos. De una cuenta
+    // borrada solo queda su correo.
+    mostrarRegistro(celda, nombre, registro) {
+        if (nombre === "fecha") {
+            celda.dataset.orden = registro.fecha;
+            celda.className = "celda-fecha";
+            celda.textContent = idioma.fechaHora(registro.fecha, {
+                day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+            });
+        } else if (nombre === "id_usuario") {
+            const correo = document.createElement("small");
+            correo.className = "correo-registro";
+            correo.textContent = registro.usuario_email;
+            celda.replaceChildren(registro.usuario_nombre
+                || idioma.texto(registro.usuario_email ? "registro.cuenta_borrada" : "registro.sin_cuenta"), " ", correo);
+        } else if (nombre === "accion" || nombre === "recurso") {
+            celda.textContent = idioma.textoOpcional("registro." + nombre + "." + registro[nombre],
+                this.utilidades.capitalizar(String(registro[nombre]).replaceAll("_", " ")));
+        } else if (nombre === "id_educando" && registro.id_educando) {
+            celda.textContent = registro.educando_nombre || registro.id_educando;
+        } else if (nombre === "detalle") {
+            celda.textContent = registro.detalle_legible ?? "";
+        }
     }
 
     // E-24: «12/03/2014 (12 años)». La edad la calcula el servidor a la fecha de hoy.

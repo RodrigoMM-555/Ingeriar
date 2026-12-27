@@ -1602,6 +1602,18 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-93 · Arreglos tras revisar la aplicación
+- Requisitos: RF-02, RF-03, RNF-03, RNF-06. Pedido por el usuario el 2026-12-28, tras revisar todo menos Configuración.
+- Inicio de la familia: los pendientes ya no se limitan al mes en curso e incluyen las ausencias y las fichas por corregir; el
+  calendario enseña los próximos tres meses (antes, el trimestre natural, que se quedaba vacío al final).
+- Móvil: ya no sale «+ Nuevo» a quien no puede crear (Usuarios de los monitores y Registro de accesos).
+- Fuera de plazo, la familia ve «Ver asistencia» en lugar de «+ Asistencia» o «Responder».
+- Registro de accesos: nombres en lugar de números y códigos, y sin columnas que sobran.
+- Borrar un evento borra también los archivos de sus circulares y ausencias, y antes avisa de cuántas son.
+- Formularios: pulsar el nombre de un campo lleva al campo. «Inicio» y «Calendario» se llaman igual en ordenador y móvil.
+- Fuera restos sin uso, y arreglada la prueba PSH-07.
+- Estado: fusionado en `main` el 2026-12-28 (rama `feat/E-93-arreglos`). Sin migración.
+
 ## E-92 · Configuración al día
 - Requisitos: RF-07, RNF-05. Pedido por el usuario el 2026-12-28, tras revisar Configuración.
 - Se quitan los ajustes que no usaba nadie: formato del nombre, mostrar educandos sin sección, formatos de entrega e información del
