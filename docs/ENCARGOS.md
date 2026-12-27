@@ -1602,6 +1602,19 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-86 · Borrado definitivo de un educando por el administrador
+- Requisitos: RF-02, RF-04, RNF-03. Pedido por el usuario el 2026-12-27. **Cambia E-38** (nadie podía borrar a un educando de baja)
+  y añade una excepción al plazo de E-06.
+- Motivo: un alta equivocada no se podía quitar y sus datos se guardaban 5 años.
+- Dar de baja sigue igual. En el formulario de un educando **ya dado de baja**, quien tiene `conservacion.gestionar` (administrador)
+  ve «Borrar definitivamente». A uno activo hay que darlo antes de baja.
+- También si tiene actividad (decisión del usuario: se confía en el administrador), con un aviso más fuerte.
+- Dice qué se pierde, ofrece borrar las cuentas que se quedan sin educandos (sin marcar) y pide escribir el nombre completo.
+- Se borran también sus archivos. En `registro_accesos` queda quién y cuándo, sin el nombre del educando.
+- Aceptación: monitor y tutor, 403; activo, 400; no se borra la cuenta de quien tiene otro educando u otro cargo; los vencidos y
+  la ruta `borrar` siguen igual.
+- Estado: hecho (rama `feat/E-86-borrar-educandos`). Migración `2026-12-borrar-educandos.sql` (solo la descripción del permiso).
+
 ## E-85 · Alta con ficha en el móvil
 - Requisitos: RF-01, RF-02, RF-04, RNF-02, RNF-06. Pedido por el usuario el 2026-12-27. Amplía E-84.
 - «Alta con ficha» junto a «Nuevo educando» en la pantalla Educandos del móvil, con los mismos pasos, permisos y reglas que E-84.

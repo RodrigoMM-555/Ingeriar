@@ -135,14 +135,19 @@ class IngeriarFormulario {
 
     // Botón de la derecha del pie al editar (E-39), o null si no toca:
     // - educandos activos: «Dar de baja». El servidor pone la fecha de baja de hoy en la ruta
-    //   borrar (E-38); el borrado definitivo es de Configuración (E-06);
-    // - educandos de baja: ninguno;
+    //   borrar (E-38);
+    // - educandos de baja: «Borrar definitivamente», solo para el administrador (E-86);
     // - el resto: «Borrar», con el permiso de borrado de la tabla. El servidor lo comprueba siempre.
     crearBotonQuitar(registro) {
         const boton = document.createElement("button");
         boton.type = "button";
         boton.className = "boton boton-borrar boton-pie-derecha";
         if (this.tabla === "educandos") {
+            if (this.borradoEducando?.puede(registro)) {
+                boton.textContent = idioma.texto("borrar_educando.boton");
+                boton.onclick = () => this.borradoEducando.abrir(registro);
+                return boton;
+            }
             if (registro.fecha_baja || !this.utilidades.puedeEnTabla("educandos", "escritura")) {
                 return null;
             }

@@ -3955,6 +3955,25 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     }
 }
 
+/* E-86: borrado definitivo de un educando, en una columna */
+.modal-dialogo .formulario.borrar-educando{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--espacio-3);
+}
+
+.borrar-educando p,
+.borrar-educando ul{
+    margin:0;
+}
+
+.aviso-borrar-educando{
+    padding:var(--espacio-3);
+    border-left:3px solid var(--color-texto-peligro);
+    background:var(--color_fondo);
+    font-weight:700;
+}
+
 /* E-20: permisos en la tabla de educandos: ✓ sí, ✗ no, — sin datos */
 .columna-permiso,
 .celda-permiso{

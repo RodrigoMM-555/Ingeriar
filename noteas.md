@@ -552,6 +552,7 @@ instalador vacío. Entre paréntesis, el permiso necesario.
 | `educando_documentos&educando=` | GET | Circulares entregadas de un educando. |
 | `educandos_usuario&usuario=` | GET | Educandos vinculados a un usuario (`usuarios.gestionar`). |
 | `conservacion` | GET / POST | Educandos con baja vencida y tutores que se quedarían sin educandos; POST los borra (`conservacion.gestionar`). |
+| `eliminar_educando` | GET / POST | E-86. De un educando de baja (`id`): qué se perdería y qué cuentas se quedan sin educandos; POST lo borra con `nombre` y `tutores` (`conservacion.gestionar`). |
 | `conservacion_rondas` | GET / POST | Rondas vencidas; POST borra su carpeta, sus asistencias y sus facturas con sus imágenes (`conservacion.gestionar`). |
 
 **`archivo.php`** (circulares de eventos):
@@ -688,6 +689,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `facturas.js` · `IngeriarFacturas` | Tablero de tres columnas con arrastrar entre estados, agrupado por responsable para tesorería, detalle e imagen. |
 | `documentos.js` · `IngeriarDocumentos` | Fichas de inscripción de un educando (descargar plantilla, entregar, revisar) y el bloque de plantillas de Configuración. |
 | `alta-ficha.js` · `IngeriarAltaFicha` (E-84) | Alta de un educando con su ficha: subirla, revisar lo leído junto a ella y ver las contraseñas provisionales. Usa la ventana de los formularios. |
+| `borrar-educando.js` · `IngeriarBorradoEducando` (E-86) | Borrado definitivo de un educando de baja: qué se pierde, cuentas y confirmación con su nombre. |
 | `inventario.js` · `IngeriarInventario` | Plano y tabla del inventario, arrastrar y soltar, listas con reparto automático, documento para imprimir. Los datos y los cálculos vienen de `datos/inventario.js` (E-51). Con `alCambiar`, sus formularios repintan otra pantalla en vez de la vista (los usa el móvil). |
 | `configuracion.js` · `IngeriarConfiguracion` | «Mis preferencias» (E-52, para todos), configuración del grupo, catálogos, cargos y permisos, copias, datos vencidos y rondas vencidas. |
 | `pwa.js` · `IngeriarPwa` | E-19: registra `public/sw.js`, opción «Instalar la aplicación» (o instrucciones en iOS), aviso de conexión (sin red, servidor caído, copia guardada con su hora, respuestas pendientes), borrado de los datos guardados al salir, `vibrar`, `compartir`, `urlMapa`. Se carga en todas las páginas. Ver `docs/PWA.md`. |
@@ -933,6 +935,8 @@ registran las fotos de la galería (cada miniatura sería un acceso).
 - **Baja**: con `fecha_baja` el educando desaparece de las vistas activas y su tutor ya no
   opera con él; quitar la fecha la deshace. Un educando nunca se borra desde su tabla ni por
   la ruta `borrar`, que solo lo da de baja (E-38).
+- **Borrado definitivo** (E-86): el administrador (`conservacion.gestionar`) puede borrar a un educando ya dado de baja
+  sin esperar al plazo, desde su formulario de edición, escribiendo su nombre.
 - **Datos vencidos** (E-06): pasado el plazo desde la baja se borran el educando, sus
   asistencias, vínculos, fichas permanentes y archivos; el administrador decide si borra
   también los tutores que se quedan sin educandos.
@@ -1089,7 +1093,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
-`2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38),
+`2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38), `2026-12-borrar-educandos.sql` (E-86),
 `2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42), `2026-12-galeria-rondas.sql` (E-41), `2026-12-album-galeria.sql` (E-41),
 `2026-12-comisiones.sql` (E-29; lleva un procedimiento con `DELIMITER`: se ejecuta con el cliente `mysql`, no
 pegándola en phpMyAdmin sentencia a sentencia; volver a lanzar `2026-11-roles.sql` después recrearía el cargo
@@ -1204,6 +1208,9 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-27 (E-86: borrado definitivo de un educando)
+- El administrador borra a un educando dado de baja sin esperar al plazo (`eliminar_educando`, `nucleo/borrar-educando.js`).
 
 ### 2026-12-27 (E-85: alta con ficha en el móvil)
 - La misma `IngeriarAltaFicha`, desde Educandos y con cámara. El servidor manda la ficha en imágenes (`alta_leer` con `vista=1`).

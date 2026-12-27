@@ -1492,6 +1492,46 @@ try {
         $permisos = $admin->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['permisos'] ?? [];
         return $filas === 0 && $permisos && !in_array('educandos.borrar', $permisos, true) ?: "{$filas} filas";
     });
+    echo "\nBorrado definitivo de un educando (E-86)\n";
+    $rutaEliminar = '/api/superapi.php?ruta=eliminar_educando';
+    $soloId = crearUsuario($db, 'borrarsolo', 'tutor', '699000861');
+    $conOtroId = crearUsuario($db, 'borrarconotro', 'tutor', '699000862');
+    $monitorPadreId = crearUsuario($db, 'borrarmonitor', 'scouter', '699000863');
+    $eliminarId = crearEducando($db, '99999991Z', null, $soloId);
+    foreach ([[$conOtroId, $eliminarId], [$conOtroId, $educandoId], [$monitorPadreId, $eliminarId]] as $vinculo) {
+        $db->prepare('INSERT INTO usuarios_educandos (id_usuario, id_educando) VALUES (?, ?)')->execute($vinculo);
+    }
+    $circularEliminar = crearEntrega($db, $eliminarId, $eventoColonia);
+    $db->prepare("INSERT INTO educandos_permisos (id_educando, codigo_permiso, concedido) VALUES (?, 'imagen', 1)")->execute([$eliminarId]);
+    $existe = fn(string $tabla, int $id) => (bool) $db->query("SELECT 1 FROM {$tabla} WHERE id = {$id}")->fetchColumn();
+    prueba('ELE-01', 'Solo quien gestiona la conservación: monitor y tutor → 403, sin sesión → 401; un activo → 400 y uno que no existe → 404', function () use ($admin, $scouter, $tutor, $anonimo, $rutaEliminar, $eliminarId, $existe) {
+        $datos = ['id' => $eliminarId, 'nombre' => 'Educando Prueba'];
+        $codigos = [$scouter->json($rutaEliminar, $datos)['codigo'], $scouter->get("{$rutaEliminar}&id={$eliminarId}")['codigo'], $tutor->json($rutaEliminar, $datos)['codigo'],
+            $anonimo->json($rutaEliminar, $datos)['codigo'], $admin->json($rutaEliminar, $datos)['codigo'], $admin->json($rutaEliminar, ['id' => 2000000000])['codigo']];
+        return $codigos === [403, 403, 403, 401, 400, 404] && $existe('educandos', $eliminarId) ?: json_encode($codigos);
+    });
+    prueba('ELE-02', 'Antes de borrar dice qué se pierde y qué cuentas se quedan sin educandos (no las que tienen otro ni la de un monitor); no borra nada', function () use ($admin, $db, $rutaEliminar, $eliminarId, $soloId, $existe) {
+        $db->exec("UPDATE educandos SET fecha_baja = CURDATE() WHERE id = {$eliminarId}");
+        $datos = $admin->get("{$rutaEliminar}&id={$eliminarId}")['json'] ?? [];
+        return $datos['contenido'] === ['fichas' => 0, 'asistencias' => 1, 'circulares' => 1, 'ausencias' => 0]
+            && array_map('intval', array_column($datos['tutores_sin_educandos'], 'id')) === [$soloId] && $existe('educandos', $eliminarId) ?: json_encode($datos);
+    });
+    prueba('ELE-03', 'Con otro nombre → 400 y no se borra', fn() => esperar($admin->json($rutaEliminar, ['id' => $eliminarId, 'nombre' => 'Otra Persona']), 400) === true
+        && $existe('educandos', $eliminarId) ?: 'se ha borrado');
+    prueba('ELE-04', 'Se borra con su actividad, sus permisos y sus archivos, y la cuenta elegida; no las de quien tiene otro educando u otro cargo, aunque se pidan', function () use (
+        $admin, $db, $rutaEliminar, $eliminarId, $soloId, $conOtroId, $monitorPadreId, $circularEliminar, $educandoId, $existe
+    ) {
+        $respuesta = $admin->json($rutaEliminar, ['id' => $eliminarId, 'nombre' => 'Educando Prueba', 'tutores' => [$soloId, $conOtroId, $monitorPadreId]]);
+        $restos = (int) $db->query("SELECT (SELECT COUNT(*) FROM educandos_asistencias WHERE id_educando = {$eliminarId})
+            + (SELECT COUNT(*) FROM educandos_permisos WHERE id_educando = {$eliminarId}) + (SELECT COUNT(*) FROM usuarios_educandos WHERE id_educando = {$eliminarId})")->fetchColumn();
+        $registro = (string) $db->query("SELECT detalle FROM registro_accesos WHERE recurso = 'educando' AND accion = 'eliminar' ORDER BY id DESC LIMIT 1")->fetchColumn();
+        return esperar($respuesta, 200) === true && $respuesta['json']['tutores'] === 1 && $restos === 0 && !is_file($circularEliminar)
+            && !$existe('educandos', $eliminarId) && !$existe('usuarios', $soloId) && $existe('usuarios', $conOtroId) && $existe('usuarios', $monitorPadreId)
+            && $existe('educandos', $educandoId) && str_contains($registro, 'con actividad') && !str_contains($registro, 'Prueba')
+            ?: json_encode([$respuesta['texto'], $restos, $registro]);
+    });
+    // El evento y el educando de otras pruebas quedan como estaban.
+    $db->exec("DELETE FROM usuarios WHERE id IN ({$conOtroId}, {$monitorPadreId})");
     // Tres carpetas de fichas: dos sin educando (una antigua y otra reciente) y una, con
     // archivos igual de antiguos, de un educando que sigue en la base.
     $basePermanente = $baseDocumentosPruebas . 'permanente/';

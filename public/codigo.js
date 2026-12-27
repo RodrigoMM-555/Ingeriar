@@ -45,6 +45,8 @@ const tabla = new IngeriarTabla({
     exportacion,
     documentos
 });
+// E-86: borrado definitivo de un educando de baja (botón de su formulario de edición).
+formulario.borradoEducando = new IngeriarBorradoEducando({utilidades, formulario});
 // E-84: alta de un educando con su ficha de inscripción (botón de la tabla de educandos).
 // E-85: también en la pantalla Educandos del móvil, que al terminar se repinta.
 tabla.altaFicha = new IngeriarAltaFicha({

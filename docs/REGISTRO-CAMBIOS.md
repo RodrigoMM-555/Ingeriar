@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-86 · Borrado definitivo de un educando por el administrador
+- Rama / commit: `feat/E-86-borrar-educandos` (sin fusionar).
+- Qué se ha hecho: el administrador puede borrar para siempre a un educando dado de baja, sin esperar al plazo de conservación.
+- Archivos creados o modificados: `nucleo/borrar-educando.js` (nuevo), `nucleo/formulario.js`, `codigo.js`, `index.html`, `estilo.css`,
+  `server/api/superapi.php` (ruta `eliminar_educando`), `server/dominio/Educando.php`, migración `2026-12-borrar-educandos.sql`, idiomas
+  y pruebas.
+- Decisiones técnicas y motivo:
+  - Usa `conservacion.gestionar`, que ya permitía borrar para siempre: no hay un permiso nuevo.
+  - El borrado de los vencidos y este comparten código (`Educando::eliminar`): base en una transacción y después los archivos.
+  - El servidor exige que esté de baja y que llegue su nombre, y vuelve a calcular qué cuentas se pueden borrar.
+- Requisitos que cubre (RF/RNF): RF-02, RF-04, RNF-03.
+- Cómo probarlo (pasos): ELE-01 a ELE-04; MAN-229.
+- Impacto en la memoria (apartados que habría que revisar): 2.5 (gestión de educandos) y 2.6 (RF-02 y RNF-03): el borrado ya no es solo
+  el de los datos vencidos.
+- Pendiente o problemas: lo borrado sigue en las copias de seguridad hasta que se renuevan. La política de privacidad no se ha cambiado:
+  ya recoge el derecho de supresión.
+
 ## 2026-12-27 · E-85 · Alta con ficha en el móvil
 - Rama / commit: `feat/E-85-alta-con-ficha-movil`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: el alta con ficha de E-84, también desde la pantalla Educandos del móvil y con la cámara.

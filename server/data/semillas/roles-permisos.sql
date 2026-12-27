@@ -61,7 +61,7 @@ INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
     ('configuracion.gestionar', 'Cambiar la configuración del grupo y los catálogos'),
     ('roles.gestionar', 'Crear cargos y editar sus permisos'),
     ('copia.descargar', 'Descargar copias de seguridad'),
-    ('conservacion.gestionar', 'Eliminar los datos vencidos de educandos dados de baja'),
+    ('conservacion.gestionar', 'Borrar para siempre a educandos dados de baja y los datos vencidos'),
     ('registro.ver', 'Consultar el registro de accesos'),
     ('documentos.subir_propios', 'Entregar la documentación de inscripción de sus educandos'),
     ('documentos.revisar', 'Revisar la documentación de inscripción, las circulares y las autorizaciones de ausencia'),

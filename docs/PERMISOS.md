@@ -91,7 +91,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Crear y editar (incluido dar de baja con `fecha_baja`) | `super` `crear`, `editar` | `educandos.gestionar` | A, M | La fecha de nacimiento es obligatoria y el DNI no se repite (E-59). El tutor no puede editar los datos de sus educandos. |
 | Fijar los permisos del educando (E-20) | `documentos` `revisar` | `documentos.revisar` | A, M | Solo al marcar correcta la ficha que los recoge o en el alta con ficha (E-84, §7). |
 | Dar de baja con el botón | `super` `borrar` | `educandos.gestionar` | A, M | E-38: la ruta no borra, pone la fecha de baja de hoy y conserva todos los datos. |
-| Borrar | — | No hay ruta | Nadie | E-38: solo se borran los vencidos, desde Configuración (§4). |
+| Borrar | — | No hay ruta | Nadie | E-38: a uno activo se le da antes de baja (§4). |
 
 ## 4. Educandos dados de baja
 
@@ -102,7 +102,8 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver las fotos de cuando estaban activos | `galeria` | `galeria.ver` | A, M, T | Desde E-41 todos ven toda la galería; la baja no cambia nada. |
 | Editar o reactivar (vaciar `fecha_baja`) | `super` `editar` | `educandos.gestionar` | A, M | Sin regla propia: el monitor puede reactivarlos. |
 | Entregar documentos o ausencias | `documentos` `subir`, `archivo` | — | Nadie | Se rechaza si el educando no está activo. |
-| Borrar uno desde la tabla | `super` `borrar` | — | Nadie | E-38: 400, también para el administrador. |
+| Borrar uno por la ruta genérica | `super` `borrar` | — | Nadie | E-38: 400, también para el administrador. |
+| Borrar uno para siempre, sin esperar al plazo | `super` `eliminar_educando` | `conservacion.gestionar` | A | E-86: solo dado de baja y escribiendo su nombre, también si tiene actividad. Con sus archivos y, si se marcan, las cuentas que se quedan sin educandos y no tienen otro cargo. |
 | Borrar los vencidos (con sus archivos) | `super` `conservacion` | `conservacion.gestionar` | A | Solo los dados de baja hace más de `plazo_conservacion_anos` (5 por defecto). Ofrece borrar también a los tutores que se quedarían sin educandos, si no tienen ningún otro cargo (E-42: también al comité sin cargos adicionales). |
 | Borrar las fichas de educandos que ya no están en la base | `super` `conservacion_rondas` | `conservacion.gestionar` | A | E-38: con la ronda vencida de su archivo más reciente. |
 
@@ -243,7 +244,7 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | 9 | El tutor pierde el acceso a los documentos al darse de baja su educando, pero ve las fotos. | Se deja así. La galería se replanteará como álbum histórico (encargo propuesto **E-41**). |
 | 10 | Borrar a un usuario con facturas fallaba. | **Hecho:** las facturas se conservan con su nombre y estado. Tesorería pasa a tener `facturas.gestionar_todas`: ve, edita y cambia el estado de todas (como el administrador). Ajuste posterior: nadie edita ni borra una factura revisada o pagada, y a las de usuarios borrados no se les cambia el responsable. |
 | 11 | No hay inventario de solo lectura. | Se deja así: lo ven y modifican todos los monitores. |
-| 12 | Quién borra educandos. | Ver 2 (E-38). |
+| 12 | Quién borra educandos. | Ver 2 (E-38). Desde E-86, el administrador puede borrar a uno de baja sin esperar al plazo. |
 
 ## Reuniones (E-62)
 
