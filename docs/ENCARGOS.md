@@ -1607,7 +1607,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - En «Mi cuenta», cada persona elige el del grupo, claro, oscuro o como el dispositivo. Vale en todos sus dispositivos.
 - El modo oscuro de Configuración queda para quien no elija.
 - Aceptación: se ve al elegirlo; al abrir con el oscuro no hay destello blanco; lo que elige uno no cambia a los demás.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-82-modo-oscuro-personal`). Migración `2026-12-tema-usuarios.sql`.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-82-modo-oscuro-personal`). Migración `2026-12-tema-usuarios.sql`.
 
 ## E-81 · Las tareas por revisar, como puntos completos
 - Requisitos: RF-07, RNF-03, RNF-06. Pedido por el usuario el 2026-12-27. Depende de E-66, E-69 y E-80.

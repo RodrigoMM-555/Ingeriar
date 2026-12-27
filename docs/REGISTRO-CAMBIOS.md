@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-82 · Tema claro u oscuro para cada persona
-- Rama / commit: `feat/E-82-modo-oscuro-personal`, sin fusionar.
+- Rama / commit: `feat/E-82-modo-oscuro-personal`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: apartado «Aspecto» en la cuenta de cada persona.
 - Archivos creados o modificados:
   - Nuevos: `public/nucleo/tema.js` y la migración `2026-12-tema-usuarios.sql` (columna `usuarios_preferencias.tema`).
