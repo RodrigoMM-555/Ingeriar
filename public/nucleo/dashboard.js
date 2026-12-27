@@ -102,7 +102,7 @@ class IngeriarDashboard {
         formato.setAttribute("aria-label", idioma.texto("tabla.formato_exportacion"));
         [
             ["", idioma.texto("tabla.exportar_como")],
-            ["imprimir", idioma.texto("tabla.imprimir")],
+            ["imprimir", idioma.texto("exportacion.imprimir_pdf")],
             ["html", "HTML"],
             ["json", "JSON"],
             ["csv", "CSV"]
@@ -677,11 +677,11 @@ class IngeriarDashboard {
     }
 
     tiempoHasta(valor) {
-        const diferencia = idioma.convertirFecha(valor) - new Date();
-        if (diferencia <= 0) {
+        if (idioma.convertirFecha(valor) <= new Date()) {
             return idioma.texto("dashboard.ya_comenzado");
         }
-        const dias = Math.ceil(diferencia / 86400000);
-        return idioma.texto("dashboard.faltan_dias", {n: dias, fecha: this.formatearFecha(valor)});
+        const dias = idioma.diasHasta(valor);
+        return dias === 0 ? idioma.texto("dashboard.es_hoy")
+            : idioma.texto("dashboard.faltan_dias", {n: dias, fecha: this.formatearFecha(valor)});
     }
 }

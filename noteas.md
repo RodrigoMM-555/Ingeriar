@@ -463,6 +463,7 @@ Catálogos: tipos_evento, secciones, categorias_factura, documentos_base
 | `galeria_fotos` | Foto (E-41): `ronda` (año en que empieza), y, o bien `tipo_evento` con `id_evento` opcional (NULL = sin evento concreto; al borrar el evento pasa a NULL y la foto se queda), o bien, con `tipo_evento` NULL, el Drive de la ronda con `id_carpeta` opcional (NULL = raíz). `archivo` (ruta relativa en `storage/galeria/`), nombre original, quién la subió. |
 | `galeria_album` | Álbum de fotos con contraseña (E-41): una fila (`id` = 1) con `activo`, `contrasena_hash`, `version` (sube al cambiar la contraseña o cerrarlo) y quién y cuándo la cambió. |
 | `galeria_album_intentos` | Contraseñas del álbum mal escritas: `ip` y `fecha` (límite de 5 en 15 minutos; se borran al día siguiente o al acertar). |
+| `login_intentos` | Accesos fallidos (E-94): `cuenta` (resumen SHA-256), `ip` y `fecha` (límite de 10 en 15 minutos por cuenta e IP; se borran al día siguiente, al entrar o al cambiar la contraseña). |
 | `galeria_carpetas` | Carpetas del Drive de cada ronda (E-41): `ronda`, `id_padre` (NULL = raíz; no se borra una carpeta con hijas), `nombre` (único en su sitio, lo comprueba la API). |
 | `facturas` | responsable, número, CIF, fechas de emisión y compra, concepto, precio, categoría, `estado` (`pendiente`, `revisada`, `pagada`), `imagen_factura`, quién y cuándo cambió el estado. |
 | `documentos_base` | Catálogo de documentos: `tipo` (`inscripcion` = ficha permanente; `actividad` = se entrega por evento: la circular `participacion` y la `autorizacion_ausencia`, E-21), plantilla en blanco, obligatorio, activo, orden. |
@@ -1096,7 +1097,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
 `2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38), `2026-12-borrar-educandos.sql` (E-86), `2026-12-permisos-monitores.sql` (E-87),
-`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42), `2026-12-galeria-rondas.sql` (E-41), `2026-12-album-galeria.sql` (E-41),
+`2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42), `2026-12-galeria-rondas.sql` (E-41), `2026-12-album-galeria.sql` (E-41), `2026-12-intentos-acceso.sql` (E-94),
 `2026-12-comisiones.sql` (E-29; lleva un procedimiento con `DELIMITER`: se ejecuta con el cliente `mysql`, no
 pegándola en phpMyAdmin sentencia a sentencia; volver a lanzar `2026-11-roles.sql` después recrearía el cargo
 `tesoreria` vacío) y, cuando todo funcione,
@@ -1210,6 +1211,10 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-28 (E-94: acceso, exportaciones y actas)
+- Límite de intentos al entrar (`login_intentos`, `auth/intentos.php`), archivos exportados con nombre y fecha, CSV sin fórmulas, días que
+  faltan bien contados y aviso de las actas en revisión.
 
 ### 2026-12-28 (E-93: arreglos tras revisar la aplicación)
 - Inicio de las familias con todo lo pendiente, registro de accesos con nombres, sin «+ Nuevo» donde no toca, y al borrar un evento

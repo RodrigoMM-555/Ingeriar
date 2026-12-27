@@ -26,7 +26,9 @@ class IngeriarExportacion {
     // <section> (los bloques del dashboard) se lleva el «flex:1» y el desplazamiento de la
     // vista principal: se reparten el alto de la ventana y hay que desplazarse dentro.
     static FLUJO_HTML = "html,body{height:auto}main{margin:20px;flex-direction:column}" +
-        "main section{flex:none;overflow:visible}";
+        "main section{flex:none;overflow:visible}" +
+        // E-94: en pantalla la tabla se desplaza dentro de su caja; en un archivo suelto tiene que caber.
+        "main th,main td{padding:7px 6px}main th{white-space:normal}";
 
     constructor({contenedor = "section"}) {
         this.contenedor = typeof contenedor === "string"
@@ -46,12 +48,12 @@ class IngeriarExportacion {
                 return {imprimir: true, documento, contenido: documento};
             }
             case "html":
-                return IngeriarExportacion.salidaHtml(this.documentoVista(false), "ingeriar-informe");
+                return IngeriarExportacion.salidaHtml(this.documentoVista(false), this.nombreArchivo());
             case "json":
                 return IngeriarExportacion.salidaJson({
                     generado: new Date().toISOString(),
                     tablas: this.obtenerTablas()
-                }, "ingeriar-datos");
+                }, this.nombreArchivo());
             case "csv": {
                 const tablas = this.obtenerTablas();
                 if (!tablas.length) {
@@ -61,11 +63,32 @@ class IngeriarExportacion {
                     titulo: tabla.titulo,
                     columnas: tabla.columnas,
                     filas: tabla.registros.map((registro) => tabla.columnas.map((columna) => registro[columna]))
-                })), "ingeriar-datos");
+                })), this.nombreArchivo());
             }
             default:
                 throw new Error(idioma.texto("exportacion.elige_formato"));
         }
+    }
+
+    // E-94: el título de la vista, que da nombre al archivo y al documento (y al PDF que se guarde).
+    tituloVista() {
+        return this.contenedor.querySelector("h2")?.textContent.trim() || idioma.texto("exportacion.titulo_informe");
+    }
+
+    nombreArchivo() {
+        return IngeriarExportacion.conFecha("ingeriar-" + IngeriarExportacion.paraArchivo(this.tituloVista()));
+    }
+
+    // «Asistencia: Excursión a la granja» → «asistencia-excursion-a-la-granja».
+    static paraArchivo(texto) {
+        return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-+|-+$/g, "") || "informe";
+    }
+
+    static conFecha(nombre) {
+        const hoy = new Date();
+        return [nombre, hoy.getFullYear(), ...[hoy.getMonth() + 1, hoy.getDate()]
+            .map((parte) => String(parte).padStart(2, "0"))].join("-");
     }
 
     conectarControles(selector, boton) {
@@ -91,7 +114,7 @@ class IngeriarExportacion {
             ${raiz}
             <head>
                 <meta charset="utf-8">
-                <title>${e(paraImprimir ? document.title : idioma.texto("exportacion.titulo_informe"))}</title>
+                <title>${e(this.tituloVista())}</title>
                 <style>${this.obtenerEstilos(paraImprimir)}
                     ${paraImprimir ? IngeriarExportacion.MARGEN_VISTA_PREVIA : IngeriarExportacion.FLUJO_HTML}
                 </style>
@@ -122,9 +145,13 @@ class IngeriarExportacion {
                             .replace("↕", "")
                             .trim(),
                         indice,
+                        aparte: cabecera.dataset.columnaAparte,
                         exportar: !cabecera.classList.contains("no-exportar")
                     }))
-                    .filter((columna) => columna.exportar);
+                    .filter((columna) => columna.exportar)
+                    // E-94: un dato que en la tabla va debajo de otro ([data-aparte]) sale en su propia columna.
+                    .flatMap((columna) => columna.aparte
+                        ? [columna, {nombre: columna.aparte, indice: columna.indice, soloAparte: true}] : [columna]);
                 // La fila desplegable de un usuario (E-24) no es un registro.
                 const registros = Array.from(
                     tabla.querySelectorAll("tbody tr:not(.fila-detalle)")
@@ -137,7 +164,7 @@ class IngeriarExportacion {
                         const celdas = fila.querySelectorAll("th, td");
                         return Object.fromEntries(indices.map((columna) => [
                             columna.nombre,
-                            celdas[columna.indice]?.textContent.trim() || ""
+                            IngeriarExportacion.textoCelda(celdas[columna.indice], columna)
                         ]));
                     });
 
@@ -147,6 +174,15 @@ class IngeriarExportacion {
                     registros
                 };
             });
+    }
+
+    static textoCelda(celda, {aparte, soloAparte}) {
+        const suelto = aparte || soloAparte ? celda?.querySelector("[data-aparte]")?.textContent.trim() || "" : "";
+        if (soloAparte) {
+            return suelto;
+        }
+        const texto = celda?.textContent.trim() || "";
+        return suelto && texto.endsWith(suelto) ? texto.slice(0, -suelto.length).trim() : texto;
     }
 
     obtenerTituloTabla(tabla) {
@@ -238,8 +274,12 @@ class IngeriarExportacion {
         });
     }
 
+    // E-94: una hoja de cálculo ejecuta como fórmula lo que empieza por =, +, - o @, y hay textos que escriben las
+    // familias. Con un apóstrofo delante se queda en texto. Los números y los teléfonos no se tocan.
     static escaparCsv(valor) {
-        const texto = String(valor ?? "");
+        const original = String(valor ?? "");
+        const formula = /^\s*[=+\-@]/.test(original) && !/^[+-]?[\d\s.,]+[€%]?$/.test(original);
+        const texto = formula ? "'" + original : original;
         return /[",\r\n]/.test(texto)
             ? `"${texto.replaceAll('"', '""')}"`
             : texto;
@@ -314,7 +354,8 @@ class IngeriarExportacion {
     }
 
     static generarInforme(formato, informe) {
-        const archivo = informe.archivo || "ingeriar-informe";
+        const archivo = informe.archivo
+            || IngeriarExportacion.conFecha("ingeriar-" + IngeriarExportacion.paraArchivo(informe.titulo));
         switch (formato) {
             case "imprimir": {
                 const documento = IngeriarExportacion.documentoInforme({

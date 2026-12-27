@@ -193,7 +193,7 @@ class IngeriarTabla {
             formato.setAttribute("aria-label", idioma.texto("tabla.formato_exportacion"));
             [
                 ["", idioma.texto("tabla.exportar_como")],
-                ["imprimir", idioma.texto("tabla.imprimir")],
+                ["imprimir", idioma.texto("exportacion.imprimir_pdf")],
                 ["html", "HTML"],
                 ["json", "JSON"],
                 ["csv", "CSV"]
@@ -316,6 +316,10 @@ class IngeriarTabla {
         nombres.forEach((nombre) => {
             let th = document.createElement("th");
             th.textContent = this.utilidades.nombreCampo(nombre);
+            if (this.tabla === "registro_accesos" && nombre === "id_usuario") {
+                // E-94: el correo va debajo del nombre, pero en CSV y JSON es otra columna.
+                th.dataset.columnaAparte = this.utilidades.nombreCampo("email");
+            }
             filaCabecera.appendChild(th);
         });
 
@@ -519,6 +523,7 @@ class IngeriarTabla {
         } else if (nombre === "id_usuario") {
             const correo = document.createElement("small");
             correo.className = "correo-registro";
+            correo.dataset.aparte = "";
             correo.textContent = registro.usuario_email;
             celda.replaceChildren(registro.usuario_nombre
                 || idioma.texto(registro.usuario_email ? "registro.cuenta_borrada" : "registro.sin_cuenta"), " ", correo);

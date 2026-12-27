@@ -37,11 +37,14 @@ class IngeriarActasReunion {
     }
 
     // La última ronda, abierta; las demás, plegadas. Al buscar, todas abiertas.
-    crearLista(pantalla, {rondas, por_revisar: porRevisar = []}, busqueda, recargar) {
+    crearLista(pantalla, {rondas, por_revisar: porRevisar = [], en_revision: enRevision = []}, busqueda, recargar) {
         const {piezas} = this;
         const partes = [];
         if (porRevisar.length && !busqueda) {
             partes.push(this.crearAviso(porRevisar));
+        }
+        if (enRevision.length && !busqueda) {
+            partes.push(this.crearAviso(enRevision, "reuniones.actas_en_revision"));
         }
         if (!rondas.length) {
             partes.push(piezas.crear("p", "sin-datos", idioma.texto(busqueda ? "reuniones.sin_resultados" : "reuniones.vacio_" + pantalla)));
@@ -58,11 +61,11 @@ class IngeriarActasReunion {
         return partes;
     }
 
-    // Reuniones terminadas cuya acta hay que revisar, para quien las revisa.
-    crearAviso(reuniones) {
+    // Reuniones terminadas con el acta sin archivar: para quien las revisa o, con otro texto, para los demás (E-94).
+    crearAviso(reuniones, texto = "reuniones.actas_por_revisar") {
         const {piezas} = this;
         const aviso = piezas.crear("div", "aviso-reunion aviso-por-revisar");
-        aviso.appendChild(piezas.crear("strong", "", idioma.texto("reuniones.actas_por_revisar")));
+        aviso.appendChild(piezas.crear("strong", "", idioma.texto(texto)));
         reuniones.forEach((reunion) => aviso.appendChild(piezas.boton(piezas.fechaCorta(reunion), "enlace-reunion",
             () => piezas.abrirReunion(reunion.id))));
         return aviso;

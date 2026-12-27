@@ -15,6 +15,24 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-28 · E-94 · Arreglos en el acceso, las exportaciones y las actas
+- Rama / commit: `feat/E-94-arreglos-acceso-exportacion`, fusionada en `main` el 2026-12-28.
+- Qué se ha hecho: límite de intentos al entrar, exportaciones más claras y seguras, y arreglos pequeños en Inicio, reuniones y álbum.
+- Archivos creados o modificados: `auth/intentos.php`, `api/login.php`, `api/album.php`, `api/superapi.php`, `ContrasenaUsuario.php`,
+  `ServicioReuniones.php`, `schema.sql`, `modelo.json`, `migraciones/2026-12-intentos-acceso.sql`, `exportacion.js`, `tabla.js`,
+  `dashboard.js`, `idioma.js`, `reuniones.js`, `actas-reunion.js`, `movil/inicio.js`, `login.html`, `album.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Los fallos se cuentan por cuenta e IP a la vez: solo por cuenta, cualquiera podría dejar fuera a otra persona; solo por IP, se
+    bloquearía una familia entera.
+  - Se guarda un resumen SHA-256 de la cuenta, no lo escrito. Se cuenta por el id si existe: MySQL iguala mayúsculas y tildes.
+  - Una cuenta que no existe se bloquea igual, para no revelar qué correos hay. Una contraseña nueva quita el bloqueo.
+  - En el CSV, lo que parece una fórmula lleva un apóstrofo delante; los números y los teléfonos no cambian.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): AUT-09, AUT-10 y ACT-01; MAN-239 a MAN-241.
+- Impacto en la memoria (apartados que habría que revisar): seguridad del acceso, modelo de datos (tabla `login_intentos`), exportación.
+- Pendiente o problemas: el texto de la política de privacidad menciona ahora los intentos fallidos; la versión publicada no cambia hasta
+  que el usuario publique otra.
+
 ## 2026-12-28 · E-93 · Arreglos tras revisar la aplicación
 - Rama / commit: `feat/E-93-arreglos`, fusionada en `main` el 2026-12-28.
 - Qué se ha hecho: pendientes de la familia completos, botones que sobraban en el móvil, registro de accesos legible, borrado de los

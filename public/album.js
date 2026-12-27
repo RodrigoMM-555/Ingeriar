@@ -14,14 +14,17 @@ function mostrarErrorAlbum(fallo) {
 }
 
 // Formulario de entrada; con el álbum cerrado, solo el aviso.
-function mostrarEntrada(abierto) {
+function mostrarEntrada(abierto, contacto) {
     const aviso = document.querySelector("#aviso-album");
     const caducada = new URLSearchParams(window.location.search).has("caducada");
     aviso.textContent = !abierto ? idioma.texto("album.cerrado") : caducada ? idioma.texto("album.caducada") : "";
     aviso.hidden = aviso.textContent === "";
     document.querySelector("#campos-album").hidden = !abierto;
     // Cada línea del aviso es un párrafo (con textContent, nunca HTML).
-    document.querySelector("#texto-aviso-album").replaceChildren(...idioma.texto("album.aviso").split("\n").map((linea) => {
+    document.querySelector("#texto-aviso-album").replaceChildren(...[
+        ...idioma.texto("album.aviso").split("\n"),
+        ...(contacto ? [idioma.texto("album.contacto", {contacto})] : [])
+    ].map((linea) => {
         const parrafo = document.createElement("p");
         parrafo.textContent = linea;
         return parrafo;
@@ -77,7 +80,7 @@ idioma.cargar().catch(() => {})
             window.location.href = "index.html";
             return null;
         }
-        return estado.dentro ? mostrarGaleria() : mostrarEntrada(estado.abierto);
+        return estado.dentro ? mostrarGaleria() : mostrarEntrada(estado.abierto, estado.contacto);
     })
     .catch((fallo) => {
         entradaAlbum.hidden = false;

@@ -130,7 +130,7 @@ class IngeriarAsistenciaEvento {
         formato.setAttribute("aria-label", idioma.texto("tabla.formato_exportacion"));
         [
             ["", idioma.texto("tabla.exportar_como")],
-            ["imprimir", idioma.texto("tabla.imprimir")],
+            ["imprimir", idioma.texto("exportacion.imprimir_pdf")],
             ["html", "HTML"],
             ["csv", "CSV"],
             ["json", "JSON"]

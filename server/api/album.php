@@ -1,7 +1,7 @@
 <?php
 
 // Álbum de fotos con contraseña (E-41, parte 2). Rutas (?accion=):
-//   estado         GET   sin sesión: si el álbum está abierto, si esta sesión ya es una visita
+//   estado         GET   sin sesión: si el álbum está abierto y a quién escribir, si esta sesión ya es una visita
 //                        y si hay una cuenta iniciada (que entra a la galería sin contraseña)
 //   entrar         POST  {contrasena, acepto}: abre una visita. 5 fallos en 15 minutos desde la
 //                        misma IP → 429. «acepto» es la casilla del aviso (obligatoria)
@@ -36,8 +36,11 @@ try {
 
     switch ($accion) {
         case 'estado':
+            $abierto = estadoAlbum($db)['activo'];
             responder([
-                'abierto' => estadoAlbum($db)['activo'],
+                'abierto' => $abierto,
+                // E-94: el mismo que sale en la política de privacidad, que también se lee sin cuenta.
+                'contacto' => $abierto ? trim((string) (leerConfiguracion()['privacidad_contacto_grupo'] ?? '')) : '',
                 'dentro' => visitaAlbumValida($db),
                 'cuenta' => usuarioActual() !== null,
             ]);

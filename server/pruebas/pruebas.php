@@ -25,6 +25,7 @@ require_once __DIR__ . '/../data/secciones.php';
 require_once __DIR__ . '/../auth/contrasenas.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../auth/album.php';
+require_once __DIR__ . '/../dominio/ContrasenaUsuario.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
@@ -608,6 +609,42 @@ try {
     });
     prueba('AUT-07', 'Contraseña guardada en claro no da acceso → 401', fn() => (new ClienteHttp($base))
         ->iniciarSesion('enclaro' . DOMINIO_PRUEBAS) === 401 ?: 'permitió el acceso');
+    // E-94: límite de intentos por cuenta e IP.
+    $entrarCon = fn(string $email, string $contrasena) => (new ClienteHttp($base))
+        ->json('/api/login.php', ['email' => $email, 'contrasena' => $contrasena]);
+    $olvidarFallos = fn() => $db->exec("DELETE FROM login_intentos WHERE ip IN ('127.0.0.1', '::1')");
+    prueba('AUT-09', 'Diez contraseñas mal en 15 minutos bloquean esa cuenta (429), también a la buena; otra cuenta entra y al caducar vuelve a entrar',
+        function () use ($db, $entrarCon, $olvidarFallos) {
+            $olvidarFallos();
+            $email = 'scouter' . DOMINIO_PRUEBAS;
+            $codigos = [];
+            for ($intento = 0; $intento < INTENTOS_LOGIN; $intento++) {
+                // Con mayúsculas es la misma cuenta.
+                $codigos[] = $entrarCon($intento % 2 ? $email : strtoupper($email), 'mala-' . $intento)['codigo'];
+            }
+            $bloqueada = $entrarCon($email, CONTRASENA_PRUEBAS);
+            $otra = $entrarCon('tutor' . DOMINIO_PRUEBAS, CONTRASENA_PRUEBAS)['codigo'];
+            $db->exec('UPDATE login_intentos SET fecha = DATE_SUB(fecha, INTERVAL ' . MINUTOS_BLOQUEO_LOGIN . ' MINUTE)');
+            $despues = $entrarCon($email, CONTRASENA_PRUEBAS)['codigo'];
+            $quedan = (int) $db->query('SELECT COUNT(*) FROM login_intentos')->fetchColumn();
+            return $codigos === array_fill(0, INTENTOS_LOGIN, 401) && $bloqueada['codigo'] === 429
+                && str_contains($bloqueada['json']['error'] ?? '', (string) MINUTOS_BLOQUEO_LOGIN) && $otra === 200 && $despues === 200 && $quedan === 0
+                ?: json_encode([$codigos, $bloqueada['texto'], $otra, $despues, $quedan]);
+        });
+    prueba('AUT-10', 'Un correo que no existe se bloquea igual, no se guarda escrito, y una contraseña nueva quita el bloqueo',
+        function () use ($db, $entrarCon, $olvidarFallos, $antiguoId) {
+            $olvidarFallos();
+            for ($intento = 0; $intento < INTENTOS_LOGIN; $intento++) {
+                $entrarCon('nadie' . DOMINIO_PRUEBAS, 'mala-' . $intento);
+                $entrarCon('antiguo' . DOMINIO_PRUEBAS, 'mala-' . $intento);
+            }
+            $codigos = [$entrarCon('nadie' . DOMINIO_PRUEBAS, 'x')['codigo'], $entrarCon('antiguo' . DOMINIO_PRUEBAS, CONTRASENA_PRUEBAS)['codigo']];
+            $escritos = (int) $db->query("SELECT COUNT(*) FROM login_intentos WHERE cuenta NOT REGEXP '^[0-9a-f]{64}$'")->fetchColumn();
+            ContrasenaUsuario::marcarDefinitiva($db, $antiguoId);
+            $codigos[] = $entrarCon('antiguo' . DOMINIO_PRUEBAS, CONTRASENA_PRUEBAS)['codigo'];
+            $olvidarFallos();
+            return $codigos === [429, 429, 200] && $escritos === 0 ?: json_encode([$codigos, $escritos]);
+        });
     prueba('AUT-08', 'API sin sesión → 401', fn() => esperar($anonimo->get('/api/superapi.php?ruta=usuario_actual'), 401));
 
     echo "\nTextos e idiomas (E-36)\n";
@@ -2908,9 +2945,13 @@ try {
             $codigos = [$texto($scouter, $aPunto, 'x', 0), $texto($comite, $aPunto, 'x', 0), $texto($actas, $aPed, 'x', 1), $texto($actas, $aPunto, 'Borrador', 0),
                 $texto($admin, $aPunto, 'x', 0), $texto($admin, $aPunto, $parrafos, 1)];
             $avisos = array_map(fn($cliente) => array_column($ver($cliente)['por_revisar'], 'id'), [$admin, $actas, $scouter, $comite]);
-            return $antes === [409, 404] && $codigos === [403, 403, 404, 200, 409, 200]
+            // E-94: en Actas, quien no las revisa ve que está en revisión.
+            $enRevision = array_map(fn($cliente) => array_column($cliente->get('/api/reuniones.php?accion=actas')['json']['en_revision'] ?? [], 'id'),
+                [$admin, $scouter, $comite]);
+            return $enRevision[0] === [] && in_array($larga, $enRevision[1], true) && in_array($larga, $enRevision[2], true)
+                && $antes === [409, 404] && $codigos === [403, 403, 404, 200, 409, 200]
                 && in_array($larga, $avisos[0], true) && in_array($larga, $avisos[1], true) && $avisos[2] === [] && $avisos[3] === []
-                ?: json_encode([$antes, $codigos, $avisos]);
+                ?: json_encode([$antes, $codigos, $avisos, $enRevision]);
         });
         prueba('ACT-02', 'Archiva solo quien revisa las actas y ve lo pedagógico (403); después ya no se cambia (409)', function () use ($reu, $ver, $admin, $scouter, $actas, $comite, $larga, $aPunto, $versiones) {
             $codigos = array_map(fn($cliente) => $reu($cliente, 'archivar_acta', ['id' => $larga])['codigo'], [$scouter, $comite, $actas, $admin, $admin]);

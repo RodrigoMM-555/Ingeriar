@@ -212,7 +212,7 @@ class IngeriarInventario {
             titulo,
             subtitulo: idioma.texto(texto ? "inventario.generado_busqueda" : "exportacion.generado",
                 {fecha: idioma.fecha(new Date()), busqueda: this.busqueda.trim()}),
-            archivo: "ingeriar-inventario",
+            archivo: IngeriarExportacion.conFecha("ingeriar-inventario"),
             secciones: [
                 {titulo: idioma.texto("inventario.por_ubicacion"), vacio: idioma.texto("inventario.nada"), tablas: porUbicacion},
                 {titulo: idioma.texto("inventario.totales"), vacio: idioma.texto("inventario.nada"),

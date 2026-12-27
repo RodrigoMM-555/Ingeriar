@@ -35,7 +35,8 @@
         "contrasena_cambiada": "La contraseña de tu cuenta ha cambiado. Vuelve a entrar con la nueva.",
         "respuesta_no_valida": "El servidor no devolvió una respuesta válida",
         "error": "No se pudo iniciar sesión",
-        "ver_album": "Ver el álbum de fotos"
+        "ver_album": "Ver el álbum de fotos",
+        "olvidada": "¿Has olvidado la contraseña? Pide una nueva a la administración del grupo."
     },
     "cabecera": {
         "salir": "Salir",
@@ -112,6 +113,7 @@
         "buscar_actas": "Buscar en las actas",
         "sin_resultados": "No hay ninguna que coincida",
         "actas_por_revisar": "Actas por revisar:",
+        "actas_en_revision": "Actas que aún se están revisando:",
         "ver_puntos": "Ver los puntos",
         "n_puntos": {"uno": "{n} punto", "otros": "{n} puntos"},
         "archivada_por": "Archivada el {fecha} por {nombre}",
@@ -512,6 +514,7 @@
         "cumpleanos_persona": "{nombre}, {edad} ({fecha})",
         "sin_cumpleanos": "Ninguno esta semana",
         "ya_comenzado": "Ya ha comenzado",
+        "es_hoy": "Es hoy",
         "faltan_dias": {
             "uno": "Falta {n} día ({fecha})",
             "otros": "Faltan {n} días ({fecha})"
@@ -1262,7 +1265,11 @@
         "login": {
             "obligatorios": "Email y contraseña son obligatorios",
             "base_datos": "No se pudo conectar con la base de datos. Comprueba la configuración de MySQL y Apache.",
-            "incorrectos": "Email o contraseña incorrectos"
+            "incorrectos": "Email o contraseña incorrectos",
+            "bloqueado": {
+                "uno": "Demasiados intentos. Vuelve a probar dentro de {n} minuto.",
+                "otros": "Demasiados intentos. Vuelve a probar dentro de {n} minutos."
+            }
         },
         "sesion": {
             "caducada": "La sesión se ha cerrado por inactividad",
@@ -1922,7 +1929,7 @@
             },
             "datos": {
                 "titulo": "Qué datos se guardan",
-                "texto": "La mayoría son los que ya figuran en las fichas y autorizaciones que se entregan al grupo:\n- De los usuarios: nombre, apellidos, correo, teléfono, cargos en el grupo y relación con sus educandos. El DNI y el domicilio son opcionales y sirven para rellenar las circulares.\n- De los educandos: nombre, apellidos, DNI, fecha de nacimiento y, si dejan el grupo, la fecha de baja.\n- Documentos: ficha de inscripción, ficha sanitaria (contiene datos de salud), exclusión de responsabilidad, circulares de participación y autorizaciones, con su estado de revisión y las observaciones de los monitores.\n- Permisos del educando: grupos de WhatsApp, volver solo a casa, viajar en vehículo privado y uso de imagen.\n- Fotografías de las actividades.\n- Facturas de los gastos que adelantan los monitores.\nPara funcionar, la aplicación añade estos datos, que no son opcionales:\n- La contraseña de la cuenta. Se guarda cifrada de forma que nadie puede leerla. La que pone la administración al crear la cuenta o al cambiarla es provisional: hay que cambiarla al entrar.\n- La asistencia a cada actividad.\n- Un registro de quién abre, entrega o descarga documentación y de quién cambia una contraseña, con su correo, la fecha y la dirección IP.\n- Qué versión de esta política ha aceptado cada persona y cuándo."
+                "texto": "La mayoría son los que ya figuran en las fichas y autorizaciones que se entregan al grupo:\n- De los usuarios: nombre, apellidos, correo, teléfono, cargos en el grupo y relación con sus educandos. El DNI y el domicilio son opcionales y sirven para rellenar las circulares.\n- De los educandos: nombre, apellidos, DNI, fecha de nacimiento y, si dejan el grupo, la fecha de baja.\n- Documentos: ficha de inscripción, ficha sanitaria (contiene datos de salud), exclusión de responsabilidad, circulares de participación y autorizaciones, con su estado de revisión y las observaciones de los monitores.\n- Permisos del educando: grupos de WhatsApp, volver solo a casa, viajar en vehículo privado y uso de imagen.\n- Fotografías de las actividades.\n- Facturas de los gastos que adelantan los monitores.\nPara funcionar, la aplicación añade estos datos, que no son opcionales:\n- La contraseña de la cuenta. Se guarda cifrada de forma que nadie puede leerla. La que pone la administración al crear la cuenta o al cambiarla es provisional: hay que cambiarla al entrar.\n- La asistencia a cada actividad.\n- Un registro de quién abre, entrega o descarga documentación y de quién cambia una contraseña, con su correo, la fecha y la dirección IP.\n- Los intentos fallidos de entrar, con la dirección IP. Sirven para frenar a quien prueba contraseñas y se borran al día siguiente.\n- Qué versión de esta política ha aceptado cada persona y cuándo."
             },
             "finalidad": {
                 "titulo": "Para qué se usan y con qué base legal",
@@ -2227,6 +2234,7 @@
         }
     },
     "album": {
+        "contacto": "Contacto del grupo: {contacto}",
         "titulo_pagina": "Ingeriar | Álbum de fotos",
         "titulo": "Álbum de fotos",
         "aviso": "Las fotografías del álbum son del grupo y en muchas aparecen menores. No están censuradas: pueden salir educandos que no tienen autorizado el uso de su imagen.\nSolo puedes verlas y descargarlas para uso personal. No está permitido publicarlas ni reenviarlas fuera del grupo, por ejemplo en redes sociales o en grupos de mensajería.\nSi no quieres que una fotografía esté en el álbum, pide que se retire escribiendo al contacto del grupo.",

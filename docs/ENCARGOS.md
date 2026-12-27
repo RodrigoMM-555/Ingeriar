@@ -1602,6 +1602,17 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-94 · Arreglos en el acceso, las exportaciones y las actas
+- Requisitos: RF-07, RNF-03, RNF-06. Pedido por el usuario el 2026-12-28, tras revisar reuniones, exportaciones y pantallas de acceso.
+- Acceso: 10 contraseñas mal en 15 minutos con la misma cuenta y desde la misma IP la bloquean 15 minutos (decisión del usuario). Se
+  explica qué hacer si se olvida la contraseña.
+- Exportar: cada archivo lleva el nombre de su pantalla y la fecha; el CSV no deja fórmulas; el correo del registro va en su columna; la
+  tabla de educandos cabe en el HTML, y «Imprimir o PDF» se llama igual en todas partes.
+- Inicio: los días que faltan se cuentan por días de calendario.
+- Reuniones: la asistencia corregida se ve al momento, y en Actas se dice cuáles se están revisando.
+- Álbum: el aviso enseña el contacto del grupo, si está puesto en Configuración.
+- Estado: fusionado en `main` el 2026-12-28 (rama `feat/E-94-arreglos-acceso-exportacion`). Migración: `2026-12-intentos-acceso.sql`.
+
 ## E-93 · Arreglos tras revisar la aplicación
 - Requisitos: RF-02, RF-03, RNF-03, RNF-06. Pedido por el usuario el 2026-12-28, tras revisar todo menos Configuración.
 - Inicio de la familia: los pendientes ya no se limitan al mes en curso e incluyen las ausencias y las fichas por corregir; el

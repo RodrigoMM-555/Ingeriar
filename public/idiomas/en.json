@@ -35,7 +35,8 @@
         "contrasena_cambiada": "Your account password has changed. Please sign in with the new one.",
         "respuesta_no_valida": "The server did not return a valid response",
         "error": "Could not sign in",
-        "ver_album": "View the photo album"
+        "ver_album": "View the photo album",
+        "olvidada": "Forgotten your password? Ask the group's administration for a new one."
     },
     "cabecera": {
         "salir": "Sign out",
@@ -112,6 +113,7 @@
         "buscar_actas": "Search the minutes",
         "sin_resultados": "Nothing matches",
         "actas_por_revisar": "Minutes to review:",
+        "actas_en_revision": "Minutes still being reviewed:",
         "ver_puntos": "See the items",
         "n_puntos": {"uno": "{n} item", "otros": "{n} items"},
         "archivada_por": "Archived on {fecha} by {nombre}",
@@ -512,6 +514,7 @@
         "cumpleanos_persona": "{nombre}, {edad} ({fecha})",
         "sin_cumpleanos": "None this week",
         "ya_comenzado": "It has already started",
+        "es_hoy": "It's today",
         "faltan_dias": {
             "uno": "{n} day to go ({fecha})",
             "otros": "{n} days to go ({fecha})"
@@ -1262,7 +1265,11 @@
         "login": {
             "obligatorios": "Email and password are required",
             "base_datos": "Could not connect to the database. Check the MySQL and Apache configuration.",
-            "incorrectos": "Incorrect email or password"
+            "incorrectos": "Incorrect email or password",
+            "bloqueado": {
+                "uno": "Too many attempts. Try again in {n} minute.",
+                "otros": "Too many attempts. Try again in {n} minutes."
+            }
         },
         "sesion": {
             "caducada": "The session was closed due to inactivity",
@@ -1737,7 +1744,7 @@
             },
             "datos": {
                 "titulo": "What data is stored",
-                "texto": "Most of it is already on the forms and authorisations handed in to the group:\n- About users: name, surname, email, phone, roles in the group and relationship with their youth members. The ID number and address are optional and are used to fill in the consent letters.\n- About youth members: name, surname, ID number, date of birth and, if they leave the group, the leaving date.\n- Documents: registration form, health form (it contains health data), liability waiver, participation consent letters and authorisations, with their review status and the leaders' notes.\n- Youth member permissions: WhatsApp groups, going home alone, travelling in a private vehicle and use of images.\n- Photographs of the activities.\n- Invoices for expenses paid in advance by leaders.\nTo work, the application adds this data, which is not optional:\n- The account password. It is stored encrypted in a way that nobody can read it. The one set by the administration when creating or changing the account is temporary: it has to be changed on signing in.\n- Attendance at each activity.\n- A log of who opens, submits or downloads documents and who changes a password, with their email, the date and the IP address.\n- Which version of this policy each person has accepted and when."
+                "texto": "Most of it is already on the forms and authorisations handed in to the group:\n- About users: name, surname, email, phone, roles in the group and relationship with their youth members. The ID number and address are optional and are used to fill in the consent letters.\n- About youth members: name, surname, ID number, date of birth and, if they leave the group, the leaving date.\n- Documents: registration form, health form (it contains health data), liability waiver, participation consent letters and authorisations, with their review status and the leaders' notes.\n- Youth member permissions: WhatsApp groups, going home alone, travelling in a private vehicle and use of images.\n- Photographs of the activities.\n- Invoices for expenses paid in advance by leaders.\nTo work, the application adds this data, which is not optional:\n- The account password. It is stored encrypted in a way that nobody can read it. The one set by the administration when creating or changing the account is temporary: it has to be changed on signing in.\n- Attendance at each activity.\n- A log of who opens, submits or downloads documents and who changes a password, with their email, the date and the IP address.\n- Failed sign-in attempts, with the IP address. They are used to stop people from guessing passwords and are deleted the next day.\n- Which version of this policy each person has accepted and when."
             },
             "finalidad": {
                 "titulo": "What it is used for and on what legal basis",
@@ -2042,6 +2049,7 @@
         }
     },
     "album": {
+        "contacto": "Group contact: {contacto}",
         "titulo_pagina": "Ingeriar | Photo album",
         "titulo": "Photo album",
         "aviso": "The photographs in the album belong to the group and many of them show minors. They are not censored: they may show youth members who have not authorised the use of their image.\nYou may only view and download them for personal use. Publishing or forwarding them outside the group, for example on social media or in messaging groups, is not allowed.\nIf you do not want a photograph to be in the album, ask for it to be removed by writing to the group contact.",
