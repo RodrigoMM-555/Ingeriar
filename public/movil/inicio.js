@@ -80,13 +80,18 @@ class IngeriarMovilInicio {
         const motivos = {
             confirmar: "dashboard.confirmar_asistencia",
             documentacion: "dashboard.falta_circular",
-            corregir: "dashboard.circular_corregir"
+            corregir: "dashboard.circular_corregir",
+            corregir_ausencia: "dashboard.ausencia_corregir",
+            corregir_ficha: "dashboard.ficha_corregir"
         };
         pendientes.forEach((pendiente) => {
             zona.appendChild(this.movil.fila(
                 pendiente.nombre || pendiente.educando,
-                [pendiente.evento, idioma.texto(motivos[pendiente.motivo] || "dashboard.confirmar_asistencia")].join(" · "),
-                () => this.movil.agenda && this.movil.agenda.abrirResponder(pendiente.evento_id),
+                [pendiente.evento || pendiente.documento, idioma.texto(motivos[pendiente.motivo] || "dashboard.confirmar_asistencia")].join(" · "),
+                // E-93: una ficha por corregir abre la del educando.
+                () => pendiente.evento_id
+                    ? this.movil.agenda && this.movil.agenda.abrirResponder(pendiente.evento_id)
+                    : this.movil.educandos && this.movil.educandos.abrirFicha(pendiente.educando_id),
                 "fila-pendiente-movil"
             ));
         });

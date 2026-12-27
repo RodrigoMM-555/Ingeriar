@@ -1,5 +1,5 @@
 class IngeriarDashboard {
-    constructor({contenedor = "section", utilidades, graficas, exportacion, alAbrirPendiente = null, datos = null, tareas = null}) {
+    constructor({contenedor = "section", utilidades, graficas, exportacion, alAbrirPendiente = null, alAbrirFichas = null, datos = null, tareas = null}) {
         this.contenedor = typeof contenedor === "string"
             ? document.querySelector(contenedor)
             : contenedor;
@@ -12,6 +12,8 @@ class IngeriarDashboard {
         this.exportacion = exportacion;
         // Abre la ventana de asistencia de un evento (la pone codigo.js con el calendario).
         this.alAbrirPendiente = alAbrirPendiente;
+        // E-93: abre la documentación de un educando (una ficha por corregir).
+        this.alAbrirFichas = alAbrirFichas;
         // E-39: id del evento cuya asistencia se ve en el dashboard (null: el primero).
         this.eventoAsistencia = null;
     }
@@ -425,8 +427,9 @@ class IngeriarDashboard {
             .toString(16).padStart(2, "0")).join("");
     }
 
-    // Pendientes del tutor (2026-11-17): eventos de este mes de la sección de cada
-    // educando en los que falta confirmar la asistencia o entregar la circular.
+    // Pendientes del tutor (2026-11-17): eventos con el plazo abierto de la sección de cada
+    // educando en los que falta confirmar la asistencia o entregar o corregir un documento, y
+    // las fichas de inscripción por corregir (E-93).
     // E-50: una fila de agenda por evento (como el calendario del trimestre): el día a la
     // izquierda, el evento y su plazo en el centro y un botón por educando a la derecha, con
     // la franja del color de su sección.
@@ -434,7 +437,7 @@ class IngeriarDashboard {
         const zona = document.createElement("section");
         zona.className = "dashboard-bloque dashboard-tutor";
         const titulo = document.createElement("h3");
-        titulo.textContent = idioma.texto("dashboard.pendientes_mes");
+        titulo.textContent = idioma.texto("dashboard.pendientes");
         zona.appendChild(titulo);
         if (!pendientes.length) {
             const vacio = document.createElement("p");
@@ -446,21 +449,24 @@ class IngeriarDashboard {
         // Una fila por evento (el servidor ya los envía ordenados por fecha).
         const eventos = new Map();
         pendientes.forEach((pendiente) => {
-            if (!eventos.has(pendiente.evento_id)) {
-                eventos.set(pendiente.evento_id, []);
+            // Una ficha no es de ningún evento: va en su propia fila, con el nombre del documento.
+            const clave = pendiente.evento_id ?? "ficha-" + pendiente.documento;
+            if (!eventos.has(clave)) {
+                eventos.set(clave, []);
             }
-            eventos.get(pendiente.evento_id).push(pendiente);
+            eventos.get(clave).push(pendiente);
         });
         const lista = document.createElement("div");
         lista.className = "lista-pendientes-tutor";
         eventos.forEach((delEvento) => {
             const primero = delEvento[0];
             const fila = document.createElement("article");
-            fila.className = "fila-agenda fila-pendiente-tutor " + this.utilidades.claseTipoEvento(primero.tipo);
+            fila.className = "fila-agenda fila-pendiente-tutor" +
+                (primero.evento_id ? " " + this.utilidades.claseTipoEvento(primero.tipo) : "");
             const evento = document.createElement("div");
             evento.className = "evento-pendiente-tutor";
             const nombre = document.createElement("strong");
-            nombre.textContent = primero.evento;
+            nombre.textContent = primero.evento || primero.documento;
             evento.appendChild(nombre);
             // Hasta cuándo se puede responder (plazo del evento o de su tipo, E-18). Si
             // cierra en menos de dos días, en rojo.
@@ -483,28 +489,41 @@ class IngeriarDashboard {
             const hijos = document.createElement("div");
             hijos.className = "educandos-pendiente-tutor";
             delEvento.forEach((pendiente) => hijos.appendChild(this.fichaPendienteTutor(pendiente)));
-            fila.append(this.diaAgenda(primero.fecha), evento, hijos);
+            fila.append(primero.evento_id ? this.diaAgenda(primero.fecha) : this.iconoFicha(), evento, hijos);
             lista.appendChild(fila);
         });
         zona.appendChild(lista);
         return zona;
     }
 
+    // E-93: en el sitio del día, el icono de documento.
+    iconoFicha() {
+        const icono = document.createElement("span");
+        icono.className = "dia-agenda";
+        icono.appendChild(iconos.crear("registro"));
+        return icono;
+    }
+
     // E-27: cada educando es un botón que abre la ventana de asistencia del evento, donde se
     // confirma la asistencia y se entrega la circular. Lleva el color de su sección.
     fichaPendienteTutor(pendiente) {
-        const ficha = document.createElement(this.alAbrirPendiente ? "button" : "div");
+        const abrir = pendiente.evento_id
+            ? this.alAbrirPendiente && (() => this.alAbrirPendiente(pendiente.evento_id))
+            : this.alAbrirFichas && (() => this.alAbrirFichas(pendiente));
+        const ficha = document.createElement(abrir ? "button" : "div");
         ficha.className = "pendiente-tutor color-seccion-" + pendiente.seccion;
-        if (this.alAbrirPendiente) {
+        if (abrir) {
             ficha.type = "button";
-            ficha.addEventListener("click", () => this.alAbrirPendiente(pendiente.evento_id));
+            ficha.addEventListener("click", abrir);
         }
         const acciones = {
             confirmar: "dashboard.confirmar_asistencia_de",
             documentacion: "dashboard.entregar_circular_de",
             corregir: "dashboard.corregir_circular_de",
+            corregir_ausencia: "dashboard.corregir_ausencia_de",
+            corregir_ficha: "dashboard.corregir_ficha_de",
         };
-        ficha.title = this.alAbrirPendiente
+        ficha.title = abrir
             ? idioma.texto(acciones[pendiente.motivo], {nombre: pendiente.educando})
             : pendiente.educando;
         const textos = document.createElement("span");
@@ -518,17 +537,19 @@ class IngeriarDashboard {
             confirmar: "dashboard.confirmar_asistencia",
             documentacion: "dashboard.falta_circular",
             corregir: "dashboard.circular_corregir",
+            corregir_ausencia: "dashboard.ausencia_corregir",
+            corregir_ficha: "dashboard.ficha_corregir",
         }[pendiente.motivo]);
         textos.append(educando, motivo);
         // E-22 (parte 2): qué ha pedido corregir el monitor.
-        if (pendiente.motivo === "corregir" && pendiente.observaciones) {
+        if (pendiente.observaciones) {
             const observaciones = document.createElement("span");
             observaciones.className = "observaciones-pendiente";
             observaciones.textContent = pendiente.observaciones;
             textos.appendChild(observaciones);
         }
         ficha.appendChild(textos);
-        if (this.alAbrirPendiente) {
+        if (abrir) {
             ficha.appendChild(iconos.crear("siguiente"));
         }
         return ficha;
@@ -594,12 +615,12 @@ class IngeriarDashboard {
         return zona;
     }
 
-    // Calendario del tutor: próximos eventos del trimestre de las secciones de sus educandos.
+    // Calendario del tutor: eventos de los próximos tres meses de las secciones de sus educandos.
     renderCalendarioTutor(eventos) {
         const zona = document.createElement("section");
         zona.className = "dashboard-bloque dashboard-tutor";
         const titulo = document.createElement("h3");
-        titulo.textContent = idioma.texto("dashboard.calendario_trimestre");
+        titulo.textContent = idioma.texto("dashboard.proximos_meses");
         zona.appendChild(titulo);
         const calendario = document.createElement("div");
         calendario.className = "mini-calendario";
@@ -616,7 +637,7 @@ class IngeriarDashboard {
             calendario.appendChild(fila);
         });
         if (!eventos.length) {
-            calendario.textContent = idioma.texto("dashboard.sin_eventos_trimestre");
+            calendario.textContent = idioma.texto("dashboard.sin_eventos_meses");
         }
         zona.appendChild(calendario);
         return zona;

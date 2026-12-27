@@ -5171,6 +5171,68 @@ try {
                 "plazo_abierto:{$avPasado}", "plazo_abierto:{$avSinAbrir}", "falta_circular:{$avCorregir}"];
             return !array_diff($esperados, $ids) && !array_intersect($prohibidos, $ids) ?: json_encode($ids);
         });
+    prueba('INI-01', 'Inicio de la familia: todo lo que tiene el plazo abierto, sin límite de mes, y las fichas por corregir (E-93)',
+        function () use ($tutor, $avAbierto, $avCircular, $avCorregir, $avLejano, $avPasado, $avSinAbrir, $educandoId) {
+            $datos = $tutor->get('/api/superapi.php?ruta=dashboard')['json'] ?? [];
+            $pendientes = $datos['tutor']['pendientes'] ?? [];
+            $motivos = array_column(array_filter($pendientes, fn($fila) => isset($fila['evento_id'])), 'motivo', 'evento_id');
+            $fichas = array_values(array_filter($pendientes, fn($fila) => $fila['motivo'] === 'corregir_ficha'));
+            $calendario = array_column($datos['mini_calendario'] ?? [], 'nombre');
+            return ($motivos[$avAbierto] ?? '') === 'confirmar' && ($motivos[$avLejano] ?? '') === 'confirmar'
+                && ($motivos[$avCircular] ?? '') === 'documentacion' && ($motivos[$avCorregir] ?? '') === 'corregir'
+                && !isset($motivos[$avPasado]) && !isset($motivos[$avSinAbrir])
+                && count($fichas) === 1 && $fichas[0]['educando_id'] === $educandoId && $fichas[0]['documento'] !== ''
+                && in_array('Prueba automática avisos lejano', $calendario, true) ?: json_encode([$motivos, $fichas, $calendario]);
+        });
+    prueba('INI-02', 'El calendario dice a la familia si aún puede responder; a los monitores no les llega (E-93)',
+        function () use ($tutor, $monitorAvisos, $avAbierto, $avPasado, $avSinAbrir) {
+            $lista = fn(ClienteHttp $cliente) => array_column($cliente->get('/api/superapi.php?ruta=tabla&tabla=eventos')['json']['registros'] ?? [], null, 'id');
+            $eventos = $lista($tutor);
+            return $eventos[$avAbierto]['respuestas_abiertas'] === true && $eventos[$avPasado]['respuestas_abiertas'] === false
+                && $eventos[$avSinAbrir]['respuestas_abiertas'] === false
+                && !array_key_exists('respuestas_abiertas', $lista($monitorAvisos)[$avAbierto]) ?: json_encode($eventos[$avAbierto] ?? null);
+        });
+    prueba('EVB-01', 'Borrar un evento avisa antes de lo que se pierde y borra también los archivos de sus circulares y ausencias (E-93)',
+        function () use ($monitorAvisos, $tutor, $db, $eventoAvisos, $educandoId) {
+            $evento = $eventoAvisos('Prueba automática evento con documentos', '+8 days', 36500, 0, true);
+            $carpeta = __DIR__ . '/../../storage/documentos/prueba-evento-' . $evento;
+            mkdir($carpeta, 0770, true);
+            foreach (['circular', 'ausencia'] as $nombre) {
+                file_put_contents("{$carpeta}/{$nombre}.pdf", '%PDF-1.4');
+            }
+            $db->prepare("INSERT INTO educandos_asistencias (id_educando, id_evento, estado, archivo_entrega) VALUES (?, ?, 'si', ?)")
+                ->execute([$educandoId, $evento, "prueba-evento-{$evento}/circular.pdf"]);
+            $db->prepare('INSERT INTO ausencias_evento (id_educando, id_evento, archivo) VALUES (?, ?, ?)')
+                ->execute([$educandoId, $evento, "prueba-evento-{$evento}/ausencia.pdf"]);
+            $ruta = '/api/superapi.php?ruta=contenido_evento&id=' . $evento;
+            $borrar = fn(ClienteHttp $cliente) => $cliente->post('/api/superapi.php?ruta=borrar', ['tabla' => 'eventos', 'id' => (string) $evento]);
+            $prohibido = [$tutor->get($ruta)['codigo'], $borrar($tutor)['codigo'], is_file("{$carpeta}/circular.pdf")];
+            $contenido = $monitorAvisos->get($ruta)['json'] ?? null;
+            $respuesta = $borrar($monitorAvisos);
+            $quedan = (int) $db->query("SELECT (SELECT COUNT(*) FROM eventos WHERE id = {$evento})
+                + (SELECT COUNT(*) FROM educandos_asistencias WHERE id_evento = {$evento})
+                + (SELECT COUNT(*) FROM ausencias_evento WHERE id_evento = {$evento})")->fetchColumn();
+            $detalle = $db->query("SELECT detalle FROM registro_accesos WHERE recurso = 'evento' ORDER BY id DESC LIMIT 1")->fetchColumn();
+            return $prohibido === [403, 403, true] && $contenido === ['respuestas' => 1, 'circulares' => 1, 'ausencias' => 1]
+                && $respuesta['codigo'] === 200 && $quedan === 0 && !is_dir($carpeta)
+                && $detalle === "evento {$evento}, 1 respuestas, 1 circulares, 1 ausencias, 2 archivos"
+                ?: json_encode([$prohibido, $contenido, $respuesta['texto'], $quedan, is_dir($carpeta), $detalle]);
+        });
+    prueba('REG-01', 'El registro de accesos se enseña con nombres; de una cuenta borrada queda su correo (E-93)',
+        function () use ($admin, $db, $avAbierto, $educandoId, $tutorId) {
+            $insertar = $db->prepare("INSERT INTO registro_accesos (id_usuario, usuario_email, accion, recurso, id_educando, detalle)
+                                      VALUES (?, ?, 'subir', ?, ?, ?)");
+            $correo = 'registro' . DOMINIO_PRUEBAS;
+            $insertar->execute([$tutorId, $correo, 'entrega', $educandoId, "evento {$avAbierto}"]);
+            $insertar->execute([null, $correo, 'documento_inscripcion', null, 'ficha_inscripcion']);
+            $filas = array_values(array_filter($admin->get('/api/superapi.php?ruta=tabla&tabla=registro_accesos')['json']['registros'] ?? [],
+                fn($fila) => $fila['usuario_email'] === $correo));
+            [$borrado, $normal] = $filas;
+            $ficha = $db->query("SELECT nombre FROM documentos_base WHERE codigo = 'ficha_inscripcion'")->fetchColumn();
+            return $normal['usuario_nombre'] === 'tutor Prueba' && $normal['educando_nombre'] === 'Educando Prueba'
+                && $normal['detalle_legible'] === '«Prueba automática avisos abierto»' && $borrado['usuario_nombre'] === null
+                && $borrado['educando_nombre'] === null && $borrado['detalle_legible'] === $ficha ?: json_encode($filas, JSON_UNESCAPED_UNICODE);
+        });
     prueba('AVI-02', 'Los textos nombran el evento o el documento, nunca al educando', function () use ($tutor, $avisosDe) {
         $avisos = $avisosDe($tutor)['json']['avisos'] ?? [];
         $textos = implode(' ', array_map(fn($aviso) => $aviso['titulo'] . ' ' . $aviso['texto'], $avisos));
@@ -5316,9 +5378,11 @@ try {
         $fila = (int) $consulta->fetchColumn();
         return $bien === 200 && $mal === 400 && $fila === 1 ?: json_encode([$bien, $mal, $fila]);
     });
-    prueba('PSH-07', 'Cada aviso push sale en el idioma de su usuario', function () use ($db, $tutorId, $eventoAvisos, $textoEn) {
+    prueba('PSH-07', 'Cada aviso push sale en el idioma de su usuario', function () use ($db, $tutorId, $eventoAvisos, $textoEn, $usuarioPush, $suscripcionPush) {
         $db->prepare('INSERT INTO usuarios_preferencias (id_usuario, idioma) VALUES (?, ?) ON DUPLICATE KEY UPDATE idioma = ?')
             ->execute([$tutorId, 'en', 'en']);
+        // Con su propia suscripción: la de PSH-06 solo existe si el servidor tiene la librería.
+        AvisosPush::suscribir($db, $usuarioPush($tutorId), $suscripcionPush('idioma'));
         $cargas = [];
         $enviar = function (array $dispositivo, string $carga) use (&$cargas): string {
             $cargas[] = json_decode($carga, true);

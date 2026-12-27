@@ -569,11 +569,9 @@ switch ($ruta) {
             'semana_desde' => $domingo->format('Y-m-d'),
             'semana_hasta' => $domingo->modify('+6 days')->format('Y-m-d'),
         ];
-        // Mini calendario: solo los eventos que empiezan antes de que acabe el trimestre
-        // natural en curso (enero-marzo, abril-junio, julio-septiembre, octubre-diciembre).
-        $mesFinTrimestre = (int) ceil((int) date('n') / 3) * 3;
-        $finTrimestre = (new DateTimeImmutable(date('Y') . '-' . $mesFinTrimestre . '-01'))
-            ->modify('first day of next month')->format('Y-m-d');
+        // Mini calendario: los eventos de los próximos tres meses. E-93: contados desde hoy; antes
+        // eran los del trimestre natural y sus últimos días salía vacío.
+        $finCalendario = (new DateTimeImmutable('today'))->modify('+3 months')->format('Y-m-d');
         $datos['mini_calendario'] = array_map(
             fn($evento): array => [
                 'fecha' => substr($evento['fecha_inicio'], 0, 10),
@@ -583,7 +581,7 @@ switch ($ruta) {
             ],
             array_values(array_filter(
                 $eventosVisibles,
-                fn($evento): bool => substr($evento['fecha_inicio'], 0, 10) < $finTrimestre
+                fn($evento): bool => substr($evento['fecha_inicio'], 0, 10) <= $finCalendario
             ))
         );
         // Bloques del dashboard según los permisos (E-13). Con varios cargos se suman los
@@ -605,18 +603,11 @@ switch ($ruta) {
         }
 
         if (tienePermiso('asistencia.responder_propios')) {
-            // Pendientes del tutor (2026-11-17): eventos de este mes que aún no han terminado,
-            // de la sección de cada uno de sus educandos, en los que falta confirmar la
-            // asistencia o, si va y el evento lleva circular, falta entregarla o hay que
-            // corregirla (E-22, con las observaciones del monitor).
-            $inicioMes = (new DateTimeImmutable('first day of this month'))->format('Y-m-d');
-            $finMes = (new DateTimeImmutable('first day of next month'))->format('Y-m-d');
-            $eventosMes = $consultarTodos(
-                'SELECT id, nombre, fecha_inicio, tipo, circular FROM eventos
-                 WHERE fecha_inicio >= ? AND fecha_inicio < ? AND fecha_fin >= NOW()
-                 ORDER BY fecha_inicio',
-                [$inicioMes, $finMes]
-            );
+            // Pendientes del tutor (2026-11-17): eventos con el plazo de respuesta abierto, de la
+            // sección de cada uno de sus educandos, en los que falta confirmar la asistencia o, si
+            // va, falta entregar la circular o hay que corregir algo (E-22, con las observaciones
+            // del monitor). E-93: sin límite de mes (antes, solo los del mes en curso), y también
+            // las autorizaciones de ausencia y las fichas de inscripción por corregir.
             $pendientes = [];
             $ventanas = [];
             foreach (Educando::deTutor($db, $usuario['id']) as $educando) {
@@ -632,7 +623,14 @@ switch ($ruta) {
                 ) as $respuesta) {
                     $respuestas[(int) $respuesta['id_evento']] = $respuesta;
                 }
-                foreach ($eventosMes as $evento) {
+                $ausenciasEducando = [];
+                foreach ($consultarTodos(
+                    "SELECT id_evento, observaciones FROM ausencias_evento WHERE id_educando = ? AND estado = 'corregir'",
+                    [$educando->id]
+                ) as $ausencia) {
+                    $ausenciasEducando[(int) $ausencia['id_evento']] = $ausencia;
+                }
+                foreach ($eventosDashboard as $evento) {
                     // Solo los eventos que convocan a la sección de este educando y que tienen
                     // abierto el plazo de respuesta (E-18).
                     if (!Evento::convocaA($convocatoriasDashboard[(int) $evento['id']] ?? [], [$seccion])) {
@@ -646,32 +644,60 @@ switch ($ruta) {
                     $respuesta = $respuestas[(int) $evento['id']] ?? null;
                     $estado = $respuesta['estado'] ?? 'pendiente';
                     $circular = (bool) $evento['circular'];
-                    $motivo = match (true) {
-                        $estado === 'pendiente' => 'confirmar',
-                        $estado === 'si' && $circular && !$respuesta['archivo_entrega'] => 'documentacion',
-                        $estado === 'si' && $circular && $respuesta['estado_circular'] === 'corregir' => 'corregir',
-                        default => null,
-                    };
-                    if ($motivo === null) {
-                        continue;
+                    $ausencia = $estado === 'si' ? ($ausenciasEducando[(int) $evento['id']] ?? null) : null;
+                    // Cada motivo, con las observaciones del monitor si las hay.
+                    $motivos = [];
+                    if ($estado === 'pendiente') {
+                        $motivos['confirmar'] = null;
+                    } elseif ($estado === 'si' && $circular && !$respuesta['archivo_entrega']) {
+                        $motivos['documentacion'] = null;
+                    } elseif ($estado === 'si' && $circular && $respuesta['estado_circular'] === 'corregir') {
+                        $motivos['corregir'] = $respuesta['observaciones_circular'];
                     }
-                    $pendientes[] = [
-                        'motivo' => $motivo,
-                        'circular' => $circular,
-                        'observaciones' => $motivo === 'corregir' ? $respuesta['observaciones_circular'] : null,
-                        'educando' => trim($educando->nombre . ' ' . $educando->apellidos),
-                        'nombre' => $educando->nombre,
-                        'seccion' => $seccion,
-                        'evento_id' => (int) $evento['id'],
-                        'evento' => $evento['nombre'],
-                        // E-50: para la franja del color del tipo de evento.
-                        'tipo' => $evento['tipo'],
-                        'fecha' => $evento['fecha_inicio'],
-                        'cierra' => $ventana['hasta']->format('Y-m-d H:i:s'),
-                    ];
+                    if ($ausencia !== null) {
+                        $motivos['corregir_ausencia'] = $ausencia['observaciones'];
+                    }
+                    foreach ($motivos as $motivo => $observaciones) {
+                        $pendientes[] = [
+                            'motivo' => $motivo,
+                            'circular' => $circular,
+                            'observaciones' => $observaciones,
+                            'educando' => trim($educando->nombre . ' ' . $educando->apellidos),
+                            'nombre' => $educando->nombre,
+                            'seccion' => $seccion,
+                            'evento_id' => (int) $evento['id'],
+                            'evento' => $evento['nombre'],
+                            // E-50: para la franja del color del tipo de evento.
+                            'tipo' => $evento['tipo'],
+                            'fecha' => $evento['fecha_inicio'],
+                            'cierra' => $ventana['hasta']->format('Y-m-d H:i:s'),
+                        ];
+                    }
                 }
             }
             usort($pendientes, fn($a, $b) => [$a['fecha'], $a['educando']] <=> [$b['fecha'], $b['educando']]);
+            // Las fichas no tienen plazo: van detrás. Solo el nombre del documento, nunca su contenido.
+            foreach ($consultarTodos(
+                "SELECT d.id_educando, d.observaciones, b.nombre AS documento, educ.nombre, educ.apellidos, educ.naz
+                 FROM documentos_educando d
+                 JOIN documentos_base b ON b.codigo = d.codigo_documento
+                 JOIN usuarios_educandos ue ON ue.id_educando = d.id_educando AND ue.id_usuario = ?
+                 JOIN educandos educ ON educ.id = d.id_educando AND educ.fecha_baja IS NULL
+                 WHERE d.estado = 'corregir'
+                 ORDER BY educ.apellidos, educ.nombre, b.nombre",
+                [$usuario['id']]
+            ) as $ficha) {
+                $pendientes[] = [
+                    'motivo' => 'corregir_ficha',
+                    'documento' => $ficha['documento'],
+                    'observaciones' => $ficha['observaciones'],
+                    'educando_id' => (int) $ficha['id_educando'],
+                    'educando' => trim($ficha['nombre'] . ' ' . $ficha['apellidos']),
+                    'nombre' => $ficha['nombre'],
+                    'apellidos' => $ficha['apellidos'],
+                    'seccion' => seccionEducando($db, $ficha['naz']),
+                ];
+            }
             $datos['tutor'] = ['pendientes' => $pendientes];
         }
 
@@ -1946,6 +1972,9 @@ switch ($ruta) {
         $stmt = $db->prepare($sql);
         $stmt->execute($parametros);
         $registros = $stmt->fetchAll();
+        if ($tabla === 'registro_accesos') {
+            $registros = registroConNombres($db, $registros);
+        }
         if ($tabla === 'usuarios') {
             // Se quita el hash de la contraseña: no debe salir nunca del servidor.
             // La columna antigua «rol» (hasta la segunda migración de E-13) tampoco se muestra:
@@ -2024,6 +2053,14 @@ switch ($ruta) {
                     $seccionesPorEvento[$registro['id']] ?? [];
             }
             unset($registro);
+            // E-93: a las familias, si aún pueden responder: el botón es «+ Asistencia» o «Ver asistencia».
+            if (tienePermiso('asistencia.responder_propios')) {
+                $abiertas = Evento::respuestasAbiertas($db);
+                foreach ($registros as &$registro) {
+                    $registro['respuestas_abiertas'] = $abiertas[(int) $registro['id']] ?? false;
+                }
+                unset($registro);
+            }
             // E-32: quien no ve todos los educandos (el tutor) solo recibe los eventos que
             // convocan alguna sección de sus educandos activos, y los que son para todos. Es
             // el mismo criterio que el dashboard.
@@ -2412,6 +2449,11 @@ switch ($ruta) {
         }
         responder(['ok' => true]);
 
+    case 'contenido_evento':
+        // E-93: qué se perdería al borrar un evento, para avisar antes.
+        exigirPermisoTabla($usuario, 'eventos', 'borrado');
+        responder(Evento::contenido($db, (int) ($_GET['id'] ?? 0)));
+
     case 'borrar':
         $tabla = $_POST['tabla'] ?? '';
         $id = $_POST['id'] ?? '';
@@ -2438,6 +2480,19 @@ switch ($ruta) {
         }
         // E-41: al borrar un evento, sus fotos se conservan (la clave foránea pone id_evento a
         // NULL): quedan como «sin evento concreto» de su tipo y su ronda, y sus archivos no se tocan.
+        // E-93: sus circulares y autorizaciones de ausencia sí se borran del disco.
+        if ($tabla === 'eventos') {
+            $contenido = Evento::contenido($db, (int) $id);
+            try {
+                $archivosBorrados = Evento::eliminar($db, (int) $id);
+            } catch (Throwable $error) {
+                responder(['error' => texto('errores.comun.borrado_incompleto', ['detalle' => $error->getMessage()])], 500);
+            }
+            registrarAcceso($db, $usuario, 'eliminar', 'evento', null, 'evento ' . (int) $id . ', '
+                . $contenido['respuestas'] . ' respuestas, ' . $contenido['circulares'] . ' circulares, '
+                . $contenido['ausencias'] . ' ausencias, ' . $archivosBorrados . ' archivos');
+            responder(['ok' => true, 'archivos' => $archivosBorrados]);
+        }
         $sql = 'DELETE FROM `' . str_replace('`', '``', $tabla) . '` WHERE `' . $pk . '` = ?';
         $db->beginTransaction();
         if ($tabla === 'usuarios') {

@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Modelo.php';
+require_once __DIR__ . '/Educando.php';
 require_once __DIR__ . '/../idioma/idioma.php';
 
 // Evento del calendario (tabla eventos) y sus convocatorias por sección (eventos_secciones).
@@ -76,6 +77,26 @@ class Evento extends Modelo
         if (!$fila) {
             return null;
         }
+        return self::calcularVentana($fila);
+    }
+
+    // E-93: ¿pueden responder ahora las familias? De todos los eventos, en una sola consulta: [id => bool].
+    public static function respuestasAbiertas(PDO $db): array
+    {
+        $abiertas = [];
+        foreach ($db->query(
+            'SELECT e.id, e.fecha_inicio, e.fecha_fin,
+                    COALESCE(e.apertura_dias, t.apertura_dias) AS apertura,
+                    COALESCE(e.cierre_horas, t.cierre_horas) AS cierre
+             FROM eventos e LEFT JOIN tipos_evento t ON t.codigo = e.tipo'
+        ) as $fila) {
+            $abiertas[(int) $fila['id']] = self::calcularVentana($fila)['abierta'];
+        }
+        return $abiertas;
+    }
+
+    private static function calcularVentana(array $fila): array
+    {
         $inicio = new DateTimeImmutable($fila['fecha_inicio']);
         $desde = $fila['apertura'] === null ? null : $inicio->modify('-' . (int) $fila['apertura'] . ' days');
         $hasta = $fila['cierre'] === null
@@ -110,9 +131,44 @@ class Evento extends Modelo
             ]);
     }
 
-    // ¿Ya ha terminado? (no se pueden registrar asistencias ni entregas)
-    public function haTerminado(): bool
+    // Lo que se perdería al borrarlo (E-93): respuestas, circulares y autorizaciones de ausencia.
+    // Sus fotos no cuentan: se quedan en la galería (E-41).
+    public static function contenido(PDO $db, int $eventoId): array
     {
-        return new DateTimeImmutable($this->fechaFin) < new DateTimeImmutable();
+        $contar = function (string $sql) use ($db, $eventoId): int {
+            $stmt = $db->prepare($sql);
+            $stmt->execute([$eventoId]);
+            return (int) $stmt->fetchColumn();
+        };
+        return [
+            'respuestas' => $contar("SELECT COUNT(*) FROM educandos_asistencias WHERE id_evento = ? AND estado <> 'pendiente'"),
+            'circulares' => $contar('SELECT COUNT(archivo_entrega) FROM educandos_asistencias WHERE id_evento = ?'),
+            'ausencias' => $contar('SELECT COUNT(*) FROM ausencias_evento WHERE id_evento = ?'),
+        ];
+    }
+
+    // Borra el evento con las respuestas, circulares y ausencias que tenga (E-93). En la base, todo
+    // o nada; los archivos, después de confirmarlo. Devuelve cuántos archivos ha borrado.
+    public static function eliminar(PDO $db, int $eventoId): int
+    {
+        $stmt = $db->prepare(
+            'SELECT archivo_entrega FROM educandos_asistencias WHERE id_evento = ? AND archivo_entrega IS NOT NULL
+             UNION SELECT archivo FROM ausencias_evento WHERE id_evento = ?'
+        );
+        $stmt->execute([$eventoId, $eventoId]);
+        $archivos = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        $db->beginTransaction();
+        try {
+            // Explícito, porque en bases creadas con el instalador antiguo no hay borrado en cascada.
+            foreach (['ausencias_evento', 'educandos_asistencias', 'eventos_secciones'] as $tabla) {
+                $db->prepare("DELETE FROM {$tabla} WHERE id_evento = ?")->execute([$eventoId]);
+            }
+            $db->prepare('DELETE FROM eventos WHERE id = ?')->execute([$eventoId]);
+            $db->commit();
+        } catch (Throwable $error) {
+            $db->rollBack();
+            throw $error;
+        }
+        return Educando::borrarArchivos($archivos);
     }
 }

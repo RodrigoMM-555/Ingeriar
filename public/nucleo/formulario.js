@@ -171,10 +171,28 @@ class IngeriarFormulario {
     }
 
     borrar(registro) {
+        if (this.tabla === "eventos") {
+            return this.borrarEvento(registro);
+        }
         return this.enviarBorrado(registro, idioma.textoOpcional(
             "formulario.confirmar_borrar_" + this.tabla,
             idioma.texto("formulario.confirmar_borrar")
         ));
+    }
+
+    // E-93: antes de borrar un evento se dice qué respuestas y documentos se pierden con él.
+    borrarEvento(registro) {
+        return this.utilidades.obtenerJson("api/superapi.php?ruta=contenido_evento&id=" + encodeURIComponent(registro.id))
+            .then((contenido) => {
+                const partes = ["respuestas", "circulares", "ausencias"]
+                    .filter((clave) => contenido[clave] > 0)
+                    .map((clave) => "· " + idioma.texto("formulario.borrar_evento_" + clave, {n: contenido[clave]}));
+                const pregunta = idioma.texto("formulario.confirmar_borrar_eventos");
+                return this.enviarBorrado(registro, partes.length
+                    ? [pregunta, "", idioma.texto("formulario.borrar_evento_aviso"), ...partes].join("\n")
+                    : pregunta);
+            })
+            .catch((error) => alert(error.message));
     }
 
     enviarBorrado(registro, pregunta) {
@@ -331,6 +349,9 @@ class IngeriarFormulario {
         let control = instancia.querySelector("input, select");
         // E-36: el nombre del campo sale de «campos» en el fichero de idioma.
         etiqueta.textContent = this.utilidades.nombreCampo(columna.name);
+        // E-93: pulsar el nombre lleva al campo, y el lector de pantalla lo dice.
+        control.id = "campo-" + this.tabla + "-" + columna.name;
+        etiqueta.htmlFor = control.id;
         control.name = columna.name;
         control.required = columna.required;
         // E-24: el código postal y el DNI se comprueban en el servidor; aquí solo se orienta.

@@ -70,6 +70,10 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CFG-07 | El instalador y la comprobación del servidor ya no piden escribir en `server/data/config.php` | RNF-05 | Superada | 2026-12-24 |
 | CFG-08 | El tamaño máximo de Configuración vale también para las circulares (E-92) | RNF-05 | Superada | 2026-12-28 |
 | CFG-09 | Los ajustes retirados ya no salen ni se guardan (E-92) | RF-07 | Superada | 2026-12-28 |
+| INI-01 | Inicio de la familia: pendientes sin límite de mes y fichas por corregir (E-93) | RF-03 | Superada | 2026-12-28 |
+| INI-02 | El calendario dice a la familia si aún puede responder (E-93) | RF-03 | Superada | 2026-12-28 |
+| EVB-01 | Borrar un evento avisa y borra los archivos de sus circulares y ausencias (E-93) | RF-03, RNF-03 | Superada | 2026-12-28 |
+| REG-01 | El registro de accesos se enseña con nombres (E-93) | RNF-03 | Superada | 2026-12-28 |
 | SAL-01 | Copia de seguridad sin sesión → 401 | RNF-03, RNF-04 | Superada | 2026-11-16 |
 | SAL-02 | Copia de seguridad como scouter → 403 | RNF-03, RNF-04 | Superada | 2026-11-16 |
 | SAL-03 | El administrador descarga la copia sin contraseñas | RNF-04 | Superada | 2026-11-16 |
@@ -1041,4 +1045,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-233 | Monitor | En el móvil, «Más» → Documentación → sección → educando: ver una ficha, descargarla y volver con Atrás | Cada carpeta es una pantalla y Atrás sube un nivel | Superada | 2026-12-28 |
 | MAN-234 | Administrador | En Configuración → Menú de navegación, mover una entrada, un bloque y guardar; mirar el menú y el «Más» del móvil | Los dos salen con el orden elegido | Pendiente |  |
 | MAN-235 | Administrador | En Configuración → Documentos y listas, en un portátil: ver las tablas enteras, subir una plantilla y añadir un tipo de evento | No se corta nada y se guarda | Pendiente |  |
+| MAN-236 | Familia | Con un documento por corregir y un evento del mes que viene sin responder, mirar Inicio en el ordenador y en el móvil, y pulsar cada pendiente | Salen los dos y cada uno abre lo suyo | Pendiente |  |
+| MAN-237 | Administrador | En el móvil, abrir «Más» → Registro de accesos | Sale con nombres y sin «+ Nuevo» | Pendiente |  |
+| MAN-238 | Monitor | Editar un evento de prueba con respuestas y pulsar Borrar | El aviso dice cuántas respuestas y circulares se pierden | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

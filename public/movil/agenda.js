@@ -240,7 +240,11 @@ class IngeriarMovilAgenda {
         // Acciones según los permisos: el tutor responde; el monitor ve la asistencia y edita.
         const acciones = this.movil.crear("div", "acciones-evento-movil");
         if (this.movil.esFamilia()) {
-            acciones.appendChild(this.movil.boton(idioma.texto("movil.responder"), "boton-crear",
+            // E-93: fuera de plazo solo se puede consultar.
+            const soloVer = evento.respuestas_abiertas === false;
+            acciones.appendChild(this.movil.boton(
+                idioma.texto(soloVer ? "calendario.ver_asistencia" : "movil.responder"),
+                soloVer ? "boton-cancelar" : "boton-crear",
                 () => this.abrirResponder(evento.id)));
         }
         if (this.puedeVerAsistencia()) {

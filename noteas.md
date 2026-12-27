@@ -633,8 +633,8 @@ y el mapa columna → propiedad; `Modelo` aporta `desdeFila`, `rellenar`, `busca
 
 | Clase | Reglas que concentra |
 |---|---|
-| `Educando` | `estaActivo`, `estabaActivoEn(fecha)`, `seccion(catálogo, fecha)`, `carpeta()`, `esTutorDe`, `deTutor`, `vencidos(fechaLímite)`, `archivos()` (circulares y fichas), `borrarConDependencias()`. |
-| `Evento` | `convocatoriasDeTodos`, `convocaA(convocadas, secciones)`, `haTerminado`, `archivosGaleria`. |
+| `Educando` | `estaActivo`, `seccion(catálogo, fecha)`, `carpeta()`, `esTutorDe`, `deTutor`, `vencidos(fechaLímite)`, `archivos()` (circulares y fichas), `borrarConDependencias()`, `borrarArchivos(rutas)`. |
+| `Evento` | `convocatoriasDeTodos`, `convocaA(convocadas, secciones)`, `respuestasAbiertas`, `contenido(id)`, `eliminar(id)`, `archivosGaleria`. |
 | `Factura` | `esDe`, `puedeVerla`, `motivoNoEditable` (pagada, de otro…), `cambiarEstado` (anota quién y cuándo), `listadoPara(usuario)`. |
 | `Usuario` | `nombreCompleto`, `cargosDeTodos`, `asignarCargos`, `asignarEducandos`; el JSON nunca incluye la contraseña. |
 | `CircularPdf` (E-28) | `rellenar(pdf, valores)`: escribe los valores de los campos de un PDF de formulario (AcroForm) con una actualización incremental y dibuja su aspecto (Helvetica WinAnsi, con tildes); texto, casillas y desplegables (una opción de la lista o, con un número, la de esa posición); `valoresCampos`, `nombresCampos`. Sin librerías; solo tabla de referencias clásica. |
@@ -1210,6 +1210,10 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-28 (E-93: arreglos tras revisar la aplicación)
+- Inicio de las familias con todo lo pendiente, registro de accesos con nombres, sin «+ Nuevo» donde no toca, y al borrar un evento
+  se borran también los archivos de sus circulares y ausencias.
 
 ### 2026-12-28 (E-92: Configuración al día)
 - Fuera los ajustes sin uso (datos del grupo, formato del nombre, formatos…) y «Módulos»; el tamaño máximo vale también para

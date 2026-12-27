@@ -270,7 +270,7 @@
         "aplicacion": "Application",
         "minimizar": "Collapse menu",
         "ampliar": "Expand menu",
-        "dashboard": "Dashboard",
+        "dashboard": "Home",
         "calendario": "Calendar",
         "galeria": "Gallery",
         "facturas": "Invoices",
@@ -467,6 +467,19 @@
         "editar_documentos_base": "Edit template",
         "confirmar_borrar": "Are you sure you want to delete this record?",
         "confirmar_borrar_eventos": "Are you sure you want to delete this event?",
+        "borrar_evento_aviso": "This will also be permanently deleted:",
+        "borrar_evento_respuestas": {
+            "uno": "{n} attendance reply",
+            "otros": "{n} attendance replies"
+        },
+        "borrar_evento_circulares": {
+            "uno": "{n} submitted form",
+            "otros": "{n} submitted forms"
+        },
+        "borrar_evento_ausencias": {
+            "uno": "{n} absence permission",
+            "otros": "{n} absence permissions"
+        },
         "dar_de_baja": "Mark as left",
         "confirmar_baja": "Mark {nombre} as left? They will move to the youth members who have left, with today's date, without losing their details. Other changes in the form will not be saved.",
         "aviso_cudu": "Leader, committee or administrator: only people recognised by the FEV or the MEV and registered in CUDU."
@@ -482,8 +495,8 @@
     },
     "dashboard": {
         "evento_no_encontrado": "The event cannot be found.",
-        "cargando": "Loading dashboard…",
-        "error_cargar": "The dashboard could not be loaded: {error}",
+        "cargando": "Loading home…",
+        "error_cargar": "The home page could not be loaded: {error}",
         "descripcion_administrador": "Overview of management and resources.",
         "descripcion_scouter": "Summary of your activities and recorded expenses.",
         "descripcion_tutor": "Important information about your youth members and activities.",
@@ -517,8 +530,8 @@
         "pulsa_seccion": "Tap a section to see its details.",
         "todas_secciones": "← All sections",
         "tramo_numero": "{tramo} ({n})",
-        "pendientes_mes": "Pending this month",
-        "sin_pendientes": "You have nothing pending this month.",
+        "pendientes": "Pending",
+        "sin_pendientes": "You have nothing pending.",
         "responde_antes": "Reply before {fecha} at {hora}",
         "necesita_circular": "Needs a consent letter",
         "confirmar_asistencia_de": "Confirm attendance of {nombre}",
@@ -527,14 +540,18 @@
         "confirmar_asistencia": "Confirm attendance",
         "falta_circular": "Consent letter missing",
         "circular_corregir": "Consent letter to correct",
+        "corregir_ausencia_de": "Correct the absence permission of {nombre}",
+        "corregir_ficha_de": "Correct a document of {nombre}",
+        "ausencia_corregir": "Absence permission to correct",
+        "ficha_corregir": "Document to correct",
         "pendientes_revisar": "Pending review",
         "pendientes_pagar": "Pending payment",
         "columna_facturas": "{columna} ({n}) · {total}",
         "factura_detalle": "{responsable} · {fecha}",
         "mas_facturas": "And {n} more in the Invoices section.",
         "ninguna": "None.",
-        "calendario_trimestre": "Term calendar",
-        "sin_eventos_trimestre": "There are no more events this term."
+        "proximos_meses": "Next three months",
+        "sin_eventos_meses": "There are no events in the next three months."
     },
     "graficas": {
         "sin_datos": "No data to display",
@@ -585,6 +602,7 @@
         "editar_evento": "Edit {nombre}",
         "nuevo_evento": "New event",
         "anadir_asistencia": "+ Attendance",
+        "ver_asistencia": "View attendance",
         "asistencia_panel": "Attendance",
         "sin_eventos_dia": "There are no events on this day."
     },
@@ -863,7 +881,6 @@
         "confirmar_borrar_ubicacion": "Delete the location “{ruta}”?",
         "editar_material": "Edit equipment",
         "nuevo_material": "New equipment",
-        "unidad": "Unit (units, boxes, metres…)",
         "notas": "Notes",
         "donde_cuanto": "Where it is and how much there is",
         "ubicacion": "Location",
@@ -1576,6 +1593,43 @@
         "sin_responder": "NO REPLY TO THE ACTIVITY",
         "por_corregir": "{documento} (needs correcting)"
     },
+    "registro": {
+        "cuenta_borrada": "Deleted account",
+        "sin_cuenta": "Album visitor",
+        "accion": {
+            "abrir": "Open",
+            "alta_con_ficha": "Registration with form",
+            "borrar": "Delete",
+            "cambiar_contrasena": "Change password",
+            "cerrar": "Close",
+            "corregir": "Correct",
+            "descargar": "Download",
+            "eliminar": "Delete",
+            "entrar": "Enter",
+            "previsualizar": "View thumbnail",
+            "publicar": "Publish",
+            "subir": "Upload",
+            "ver": "View"
+        },
+        "recurso": {
+            "album": "Photo album",
+            "asistencia": "Attendance",
+            "ausencia": "Absence permission",
+            "circular": "Pre-filled form",
+            "copia_completa": "Full backup",
+            "copia_seguridad": "Backup",
+            "cuenta": "Account",
+            "datos_vencidos": "Expired data",
+            "documentacion": "Documents (ZIP)",
+            "documento_inscripcion": "Registration document",
+            "educando": "Member",
+            "entrega": "Submitted form",
+            "evento": "Event",
+            "politica_privacidad": "Privacy policy",
+            "reunion": "Meeting",
+            "rondas_vencidas": "Expired years"
+        }
+    },
     "borrar_educando": {
         "titulo": "Delete permanently",
         "boton": "Delete permanently",
@@ -1740,7 +1794,7 @@
         "navegacion": "Application sections",
         "atras": "Back",
         "inicio": "Home",
-        "agenda": "Diary",
+        "agenda": "Calendar",
         "educandos": "Youth members",
         "mis_educandos": "My youth members",
         "galeria": "Gallery",

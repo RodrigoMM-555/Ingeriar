@@ -73,6 +73,13 @@ const dashboard = new IngeriarDashboard({
     exportacion,
     datos: datosInicio,
     tareas: misTareas,
+    // E-93: una ficha por corregir abre la documentación de su educando.
+    alAbrirFichas: function (pendiente) {
+        return tabla.mostrarDocumentosEducando(
+            {id: pendiente.educando_id, nombre: pendiente.nombre, apellidos: pendiente.apellidos},
+            {alCerrar: () => vistaActual === "dashboard" && dashboard.render({recargar: true})}
+        ).catch((error) => alert(error.message));
+    },
     // E-27: un pendiente del tutor abre la ventana de asistencia de su evento sobre el
     // dashboard; al cerrarla, el dashboard se recarga para quitar lo ya resuelto.
     alAbrirPendiente: function (eventoId) {

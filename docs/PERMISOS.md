@@ -117,7 +117,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver la opción «Eventos» del menú | `super` `entidades` | `eventos.gestionar` | A, M | — |
 | Ver los catálogos inactivos (tipos, secciones…) | `super` `catalogos` GET | `eventos.gestionar` o `configuracion.gestionar` | A, M | El resto solo recibe los activos. |
 | Crear y editar | `super` `crear`, `editar` | `eventos.gestionar` | A, M | El tipo es obligatorio y debe existir; solo convocatorias de secciones existentes. Cualquier monitor edita cualquier evento, también los pasados. |
-| Borrar | `super` `borrar` | `eventos.gestionar` | A, M | Borra sus fotos (filas y archivos). Las asistencias, circulares y ausencias se borran en cascada en la base de datos, pero **sus archivos se quedan** (observación 2). |
+| Borrar | `super` `borrar` | `eventos.gestionar` | A, M | E-93: borra también sus respuestas, circulares y ausencias, con sus archivos; antes avisa de cuántas son (`contenido_evento`, mismo permiso). Las fotos se quedan en la galería (E-41). Queda en el registro. |
 
 ## 6. Asistencias
 
@@ -238,7 +238,7 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | # | Observación | Decisión |
 |---|---|---|
 | 1 | `configuracion.gestionar` puede escribir `roles_permisos` y `usuarios_roles` por la API genérica y saltarse `roles.gestionar`. | Se deja así: `configuracion.gestionar` solo lo tiene el administrador y no lo tendrá otro cargo. |
-| 2 | Borrar un educando o un evento desde la tabla deja sus archivos en `storage/`. | Los educandos no se borran desde la tabla: solo se dan de baja y el administrador los borra desde Configuración con todos sus documentos. **Hecho en E-38.** Los archivos de las circulares y ausencias de un **evento** borrado: sin decidir. |
+| 2 | Borrar un educando o un evento desde la tabla deja sus archivos en `storage/`. | Los educandos no se borran desde la tabla: solo se dan de baja y el administrador los borra desde Configuración con todos sus documentos. **Hecho en E-38.** Los archivos de las circulares y ausencias de un **evento** borrado también se borran. **Hecho en E-93.** |
 | 3 | El tutor se comprobaba con permisos distintos según la ruta. | **Hecho:** para ver lo de sus educandos, siempre `educandos.ver_propios` y ser su tutor. Para entregar, fichas con `documentos.subir_propios`; circulares y ausencias con `asistencia.responder_propios`. |
 | 4 | El monitor puede reactivar a un dado de baja. | Se deja así. |
 | 5 | El monitor no entregaba la circular, pero sí la ficha y la ausencia. | **Hecho:** el monitor no entrega nada en nombre de las familias (ni fichas ni ausencias). Cambia lo decidido en E-14 y E-21. |
