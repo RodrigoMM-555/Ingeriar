@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-87 · Más libertad para los monitores y bloque «Aplicación» en el menú
-- Rama / commit: `feat/E-87-monitores` (sin fusionar).
+- Rama / commit: `feat/E-87-monitores`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: los monitores corrigen la asistencia y ven a las familias; Usuarios y el registro de accesos tienen su bloque en el menú.
 - Archivos creados o modificados: `nucleo/corregir-asistencia.js` (nuevo), `asistencia-evento.js`, `tabla.js`, `configuracion.js`,
   `datos/asistencia.js`, `movil/agenda.js`, `codigo.js`, `index.html`, `estilo.css`, `server/api/superapi.php`, `server/api/archivo.php`,
