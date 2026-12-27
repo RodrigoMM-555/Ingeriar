@@ -15,6 +15,17 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-75 · Interfaz de Reuniones, sexta ronda (cierra el encargo)
+- Rama / commit: `feat/E-75-ronda-6`, sin fusionar.
+- Qué se ha hecho: «Añadir punto» y «Apartados» pasan a la tarjeta de la reunión, con los demás botones. Debajo de ella ya no hay ninguno.
+- Archivos creados o modificados: `public/nucleo/reuniones.js`, `estilo.css`, idiomas.
+- Decisiones técnicas y motivo: «Añadir punto» es siempre el último, haya los botones que haya. Hasta 1100 px de ancho los botones van
+  en su propia línea, porque no caben junto a la elección del papel.
+- Requisitos que cubre (RF/RNF): RNF-03.
+- Cómo probarlo (pasos): MAN-206.
+- Impacto en la memoria (apartados que habría que revisar): interfaz de reuniones (capturas).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, quinta ronda (encargo abierto)
 - Rama / commit: `feat/E-75-ronda-5`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: «Crear reunión» pasa a la línea del título. Los apartados que salen siempre se gestionan en Configuración, y desde

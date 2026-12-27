@@ -361,20 +361,19 @@ class IngeriarReuniones {
         } else {
             datos.appendChild(this.crear("p", "texto-sin-reunion", idioma.texto("reuniones.sin_reunion_ayuda")));
         }
-        datos.appendChild(pie);
-        ficha.append(this.crearNavegacion(), datos);
-        const acciones = this.crear("div", "botones-reunion");
-        acciones.appendChild(this.boton(idioma.texto("reuniones.nuevo_punto"), "boton-crear", () => this.formularioPunto(null)));
         // Con la reunión empezada, sus apartados ya no cambian.
         if (this.puedeGestionar() && this.datos.abierta()) {
-            acciones.appendChild(this.boton(idioma.texto("reuniones.apartados_reunion"), "boton-cancelar",
-                () => this.apartados.ventana()));
+            pie.appendChild(this.boton(idioma.texto("reuniones.apartados"), "boton-cancelar", () => this.apartados.ventana()));
         }
+        // El último y para todos: así siempre está en el mismo sitio.
+        pie.appendChild(this.boton(idioma.texto("reuniones.nuevo_punto"), "boton-crear", () => this.formularioPunto(null)));
+        datos.appendChild(pie);
+        ficha.append(this.crearNavegacion(), datos);
         // Sale con cualquier reunión delante: así, al pasar de una a otra, nada se mueve.
         if (this.datos.por_revisar.length) {
             cabecera.appendChild(this.actas.crearAviso(this.datos.por_revisar));
         }
-        cabecera.append(ficha, acciones);
+        cabecera.appendChild(ficha);
         this.utilidades.alPasarDedo(ficha, (direccion) => this.pasar(direccion));
         return cabecera;
     }

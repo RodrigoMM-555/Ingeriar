@@ -1597,9 +1597,9 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
-## E-75 · Interfaz de Reuniones (abierto)
+## E-75 · Interfaz de Reuniones
 - Requisitos: RF-07, RNF-02, RNF-06. Pedido por el usuario el 2026-12-27, después de E-67.
-- **Se queda abierto**: el usuario lo va probando en el servidor del grupo y se siguen añadiendo cambios aquí.
+- Se hizo por rondas: el usuario lo iba probando en el servidor del grupo y pedía los cambios. Cerrado por él el 2026-12-27.
 - Primera ronda:
   - la lista de puntos ocupa menos y solo dice el título y quién lo ha puesto; el texto de los puntos ocupa más;
   - se ven todos los puntos a la vez, sin tener que pulsar en la lista para cambiar;
@@ -1616,9 +1616,11 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - los apartados que salen siempre se cambian en Configuración (solo el administrador; cambia lo decidido en E-63). Desde una reunión
     se añaden los suyos y se quitan de ella los de siempre, sin afectar a las demás;
   - el punto pulsado en el índice sigue señalado, y cada apartado se separa con un título más grande.
+- Sexta ronda, con la que se cierra: «Añadir punto» va en la tarjeta de la reunión, el último de sus botones; quien toma el acta o
+  participa solo ve ese.
 - Aceptación: con todos los puntos a la vista no se pierde lo que se está escribiendo aunque otra persona añada o mueva uno; borrar
   una reunión no deja ningún PDF; un punto que ha pasado por dos reuniones se conserva en la otra.
-- Estado: en curso. Primera ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-interfaz-reuniones`). Migración
+- Estado: hecho el 2026-12-27, pendiente de fusionar la sexta ronda (rama `feat/E-75-ronda-6`). Primera ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-interfaz-reuniones`). Migración
   `2026-12-permiso-borrar-reuniones.sql`. Segunda ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-2`), sin migración. Tercera ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-3`), sin migración. Cuarta ronda (botones, índice y cabecera de la reunión) fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-4`), sin migración. Quinta ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-ronda-5`). Migración `2026-12-apartados-quitados.sql`.
 
 ## E-74 · Moverse entre reuniones
