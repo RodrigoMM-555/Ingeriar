@@ -1908,6 +1908,22 @@
                     "sin_signo": false,
                     "defecto": null,
                     "longitud": 255
+                },
+                {
+                    "nombre": "contenido_monitores",
+                    "tipo": "MEDIUMTEXT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "contenido_comite",
+                    "tipo": "MEDIUMTEXT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
                 }
             ],
             "clave_primaria": [

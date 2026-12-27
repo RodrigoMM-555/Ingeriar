@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-77 · Puntos y actas: verlos en la aplicación y descargarlos en PDF
+- Rama / commit: `feat/E-77-hoja-puntos-actas`, sin fusionar.
+- Qué se ha hecho: los puntos y las actas se leen en una hoja con el aspecto del PDF, que se descarga desde ella. Puntos enseña también las
+  reuniones sin empezar.
+- Archivos creados o modificados: `server/reuniones/`, `schema.sql`, `modelo.json`, migración `2026-12-actas-contenido.sql`,
+  `instalacion/ModeloDatos.php`, `public/instalador.js`, `nucleo/actas-reunion.js`, `nucleo/datos/reuniones.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - La pantalla y el PDF salen del mismo contenido (`ServicioReuniones::hoja`), así no pueden decir cosas distintas.
+  - Al archivar se guarda ese contenido (JSON) con cada versión: sirve para las anteriores y cuando su ronda ya ha vencido. En las actas
+    archivadas antes, la última se vuelve a componer; las demás solo están en PDF, y la ventana lo dice.
+  - Las acciones `hoja_puntos`, `pdf_puntos` y `hoja_acta` sustituyen a `puntos_reunion`.
+  - El instalador admite columnas `MEDIUMTEXT`: un acta larga no cabe en `TEXT`.
+- Requisitos que cubre (RF/RNF): RF-04, RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): HOJ-01 a HOJ-03; MAN-210.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos e interfaz de reuniones.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-68 · Reuniones: privacidad y conservación
 - Rama / commit: `feat/E-68-privacidad-reuniones`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: al borrar una ronda vencida se borra también el contenido de sus reuniones, y se conservan las actas archivadas. La

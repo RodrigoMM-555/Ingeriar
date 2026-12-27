@@ -1199,6 +1199,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-77: puntos y actas en la aplicación y en PDF)
+
+- «Ver los puntos» y «Ver el acta» abren una hoja con el aspecto del PDF, con su botón para descargarlo.
+
 ### 2026-12-27 (E-68: privacidad y conservación de las reuniones)
 
 - Con las rondas vencidas se borra el contenido de sus reuniones; las actas archivadas se quedan hasta que el grupo decida.

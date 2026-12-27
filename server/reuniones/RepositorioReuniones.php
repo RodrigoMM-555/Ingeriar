@@ -526,21 +526,21 @@ class RepositorioReuniones
             array_fill(0, count($columnas) + 1, $patron)];
     }
 
-    // Reuniones que ya han empezado, con cuántos puntos tenían al empezar. La más reciente, primero.
-    public function reunionesEmpezadas(string $busqueda, bool $verPedagogicos): array
+    // Reuniones con cuántos puntos tienen o, si ya han empezado, tenían al empezar. La más reciente, primero.
+    public function reunionesConPuntos(string $busqueda, bool $verPedagogicos): array
     {
-        [$filtro, $parametros] = self::filtroBusqueda($busqueda, ['ps.inicio_titulo', 'ps.inicio_explicacion'], $verPedagogicos);
+        [$filtro, $parametros] = self::filtroBusqueda($busqueda, ["IF(r.estado = 'abierta', p.titulo, ps.inicio_titulo)", "IF(r.estado = 'abierta', p.explicacion, ps.inicio_explicacion)"], $verPedagogicos);
         return $this->ejecutar("SELECT r.id, r.fecha, r.lugar, r.estado, (SELECT COUNT(*) FROM reuniones_pasos ps
                 JOIN reuniones_puntos p ON p.id = ps.id_punto
-                WHERE ps.id_reunion = r.id AND ps.inicio_titulo IS NOT NULL" . self::filtroPedagogico($verPedagogicos) . ") AS puntos
-            FROM reuniones r WHERE r.estado <> 'abierta' AND r.contenido_borrado = 0" . $filtro . ' ORDER BY r.fecha DESC, r.id DESC', $parametros)->fetchAll();
+                WHERE ps.id_reunion = r.id AND (r.estado = 'abierta' OR ps.inicio_titulo IS NOT NULL)" . self::filtroPedagogico($verPedagogicos) . ") AS puntos
+            FROM reuniones r WHERE r.contenido_borrado = 0" . $filtro . ' ORDER BY r.fecha DESC, r.id DESC', $parametros)->fetchAll();
     }
 
     // Los puntos tal como estaban al empezar la reunión.
     public function puntosAlEmpezar(int $idReunion, bool $verPedagogicos): array
     {
         return $this->ejecutar('SELECT p.id, ps.inicio_titulo AS titulo, ps.inicio_explicacion AS explicacion,
-                NULLIF(ps.inicio_apartado, "") AS apartado, p.autor_nombre AS autor, p.pedagogico
+                NULLIF(ps.inicio_apartado, "") AS apartado_nombre, p.autor_nombre AS autor, p.pedagogico
             FROM reuniones_pasos ps
             JOIN reuniones_puntos p ON p.id = ps.id_punto
             LEFT JOIN reuniones_apartados a ON a.nombre = ps.inicio_apartado
@@ -567,7 +567,7 @@ class RepositorioReuniones
 
     public function acta(int $id): ?array
     {
-        return $this->ejecutar('SELECT ra.*, r.fecha FROM reuniones_actas ra JOIN reuniones r ON r.id = ra.id_reunion
+        return $this->ejecutar('SELECT ra.*, r.fecha, r.estado, r.contenido_borrado FROM reuniones_actas ra JOIN reuniones r ON r.id = ra.id_reunion
             WHERE ra.id = ?', [$id])->fetch() ?: null;
     }
 
@@ -577,12 +577,14 @@ class RepositorioReuniones
             [$idReunion])->fetchColumn() ?: null;
     }
 
-    public function archivarActa(int $idReunion, string $nombre, string $archivoMonitores, string $archivoComite): void
+    // $archivos y $contenidos: el de los monitores y el del comité.
+    public function archivarActa(int $idReunion, string $nombre, array $archivos, array $contenidos): void
     {
         $numero = (int) $this->ejecutar('SELECT COALESCE(MAX(numero), 0) + 1 FROM reuniones_actas WHERE id_reunion = ?',
             [$idReunion])->fetchColumn();
-        $this->ejecutar('INSERT INTO reuniones_actas (id_reunion, numero, archivada_por_nombre, archivo_monitores, archivo_comite)
-            VALUES (?, ?, ?, ?, ?)', [$idReunion, $numero, $nombre, $archivoMonitores, $archivoComite]);
+        $this->ejecutar('INSERT INTO reuniones_actas (id_reunion, numero, archivada_por_nombre, archivo_monitores, archivo_comite,
+                contenido_monitores, contenido_comite)
+            VALUES (?, ?, ?, ?, ?, ?, ?)', [$idReunion, $numero, $nombre, ...$archivos, ...$contenidos]);
         $this->ejecutar("UPDATE reuniones SET estado = 'archivada' WHERE id = ?", [$idReunion]);
     }
 

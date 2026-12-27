@@ -222,6 +222,8 @@ try {
         ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-apartados-quitados.sql');
         ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-reuniones-vencidas.sql');
         ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-reuniones-vencidas.sql');
+        ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-actas-contenido.sql');
+        ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-actas-contenido.sql');
         $migrada = fotoBase($db);
         foreach ($nueva['estructura'] as $nombre => $tabla) {
             if ($tabla !== ($migrada['estructura'][$nombre] ?? null)) {

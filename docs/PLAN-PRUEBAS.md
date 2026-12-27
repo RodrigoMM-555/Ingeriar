@@ -230,6 +230,9 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | BRR-01 | Borrar una reunión pasada: solo el administrador y ya terminada; se van sus puntos, tareas, actas y PDF | RF-07, RNF-03 | Superada | 2026-12-27 |
 | BRR-02 | Un punto que ha pasado por dos reuniones se queda en la otra y no vuelve a la espera | RF-07 | Superada | 2026-12-27 |
 | ACT-07 | En el PDF, el título de un punto es azul y el de uno pedagógico, morado; el del comité no tiene nada morado | RF-04, RNF-06 | Superada | 2026-12-27 |
+| HOJ-01 | El acta se ve en la aplicación igual que en su PDF, también las versiones anteriores; el comité no recibe nada pedagógico ni pidiendo la otra (404) | RF-07, RNF-03 | Superada | 2026-12-27 |
+| HOJ-02 | Un acta archivada antes de guardar su contenido: la última se compone igual; de las anteriores, solo el PDF | RF-07 | Superada | 2026-12-27 |
+| HOJ-03 | Los puntos en PDF, de una reunión empezada y de una sin empezar: cada uno con lo suyo, y no se guarda ningún archivo | RF-04, RNF-03 | Superada | 2026-12-27 |
 | CNS-01 | La ronda vencida cuenta sus reuniones con acta y avisa de las que no la tienen; un monitor no la ve (403) | RNF-03 | Superada | 2026-12-27 |
 | CNS-02 | Si falta el PDF del acta, la reunión no se borra | RNF-03, RNF-04 | Superada | 2026-12-27 |
 | CNS-03 | Al borrar la ronda se borra el contenido de la reunión y quedan sus actas; ni la que no tiene acta ni la reciente cambian | RNF-03 | Superada | 2026-12-27 |
@@ -960,4 +963,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-207 | Administrador y tutor | Recorrer los grupos de Configuración, dejar un cambio sin guardar y pasar a otro, en ordenador y móvil | El cambio sigue y el índice lo señala; en el móvil, Atrás vuelve a la lista; el tutor no ve índice | Pendiente |  |
 | MAN-208 | Administrador | Con las reuniones activadas, Configuración → Álbum y privacidad → revisar la política | Sale el apartado de las reuniones, con el plazo del grupo y lo que pasa con las actas | Pendiente |  |
 | MAN-209 | Monitor y comité | Archivar un acta con un punto pedagógico y abrir los dos PDF | Títulos en azul y el pedagógico en morado; en el del comité no hay nada morado | Pendiente |  |
+| MAN-210 | Monitor y comité | En Puntos y en Actas, abrir una hoja en el móvil y descargar su PDF | Se lee sin ampliar; el PDF dice lo mismo; el comité no ve nada pedagógico | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

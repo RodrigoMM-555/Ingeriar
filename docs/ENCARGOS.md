@@ -1602,6 +1602,15 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-77 · Puntos y actas: verlos en la aplicación y descargarlos en PDF
+- Requisitos: RF-04, RF-07, RNF-06. Pedido por el usuario el 2026-12-27. Depende de E-67.
+- «Ver los puntos» y «Ver el acta» abren una hoja en la aplicación con el aspecto del PDF del acta, y desde ella se descarga el PDF.
+- En Puntos salen también las reuniones sin empezar, para llevar el orden del día.
+- Quien ve lo pedagógico elige entre la versión completa y la del comité. El comité solo recibe la suya.
+- El PDF de los puntos se crea al pedirlo y no se guarda.
+- Aceptación: la hoja de un acta dice lo mismo que su PDF, también en las versiones anteriores; nada pedagógico llega al comité.
+- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-77-hoja-puntos-actas`). Migración `2026-12-actas-contenido.sql`.
+
 ## E-76 · Índice en Configuración
 - Requisitos: RNF-02, RNF-03, RNF-06. Pedido por el usuario el 2026-12-27: Configuración tenía 24 cajas seguidas.
 - Las cajas se reparten en siete grupos con un índice, y se ve un grupo cada vez: Mi cuenta, El grupo, Personas y permisos, Reuniones,
