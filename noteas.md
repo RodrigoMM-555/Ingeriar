@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-75: interfaz de Reuniones, quinta ronda)
+
+- Apartados que salen siempre, en Configuración; los de cada reunión, desde ella (tabla `reuniones_apartados_quitados`, migración
+  `2026-12-apartados-quitados.sql`). «Crear reunión» arriba, índice arreglado y apartados más separados.
+
 ### 2026-12-27 (E-75: interfaz de Reuniones, cuarta ronda)
 
 - Editar en azul al pasar el ratón y «Añadir tarea» antes que «Mover a la próxima». Fondo en los dos tipos de punto y listas de la

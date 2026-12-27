@@ -196,6 +196,9 @@ class IngeriarConfiguracion {
                     campos.map(([clave, tipo]) => [clave, idioma.texto("configuracion.campo_" + clave), tipo]),
                     configuracion
                 ));
+                if (apartado === "reuniones" && configuracion.reuniones_activas) {
+                    seccion.appendChild(this.crearBloqueApartadosReunion());
+                }
             });
             seccion.appendChild(this.crearBloquePolitica());
             seccion.appendChild(this.crearBloqueAlbum());
@@ -598,6 +601,16 @@ class IngeriarConfiguracion {
             }).then(() => this.cargar())
                 .then(() => window.dispatchEvent(new CustomEvent("configuracion-actualizada")))
         ));
+        return caja;
+    }
+
+    // E-75: los apartados que salen en todas las reuniones. Cada cambio se guarda solo.
+    crearBloqueApartadosReunion() {
+        const caja = this.crearCaja(idioma.texto("reuniones.apartados_base"));
+        const contenido = document.createElement("div");
+        contenido.textContent = idioma.texto("comun.cargando");
+        caja.appendChild(contenido);
+        this.apartadosReunion.pintarBase(contenido);
         return caja;
     }
 

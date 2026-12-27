@@ -140,12 +140,20 @@ class RepositorioReuniones
 
     // ---------- Apartados ----------
 
-    // Los predeterminados y los propios de la reunión indicada, en su orden (los propios, al final).
+    // Une el apartado (a) de un punto (p) en un paso (ps). Si está quitado de esa reunión, es como si no tuviera.
+    private const APARTADO = 'LEFT JOIN reuniones_apartados a ON a.id = p.id_apartado AND NOT EXISTS (
+        SELECT 1 FROM reuniones_apartados_quitados q WHERE q.id_apartado = p.id_apartado AND q.id_reunion = ps.id_reunion)';
+
+    // Los predeterminados (con los quitados de esa reunión señalados) y los propios de la reunión indicada,
+    // en su orden (los propios, al final).
     public function apartados(?int $idReunion): array
     {
-        return $this->ejecutar('SELECT id, nombre, comision, id_reunion AS reunion FROM reuniones_apartados
-            WHERE id_reunion IS NULL OR id_reunion = ?
-            ORDER BY id_reunion IS NOT NULL, orden, id', [$idReunion])->fetchAll();
+        return array_map(fn($apartado) => ['quitado' => (bool) $apartado['quitado']] + $apartado,
+            $this->ejecutar('SELECT a.id, a.nombre, a.comision, a.id_reunion AS reunion, q.id_apartado IS NOT NULL AS quitado
+                FROM reuniones_apartados a
+                LEFT JOIN reuniones_apartados_quitados q ON q.id_apartado = a.id AND q.id_reunion = ?
+                WHERE a.id_reunion IS NULL OR a.id_reunion = ?
+                ORDER BY a.id_reunion IS NOT NULL, a.orden, a.id', [$idReunion, $idReunion])->fetchAll());
     }
 
     public function apartado(int $id): ?array
@@ -177,6 +185,14 @@ class RepositorioReuniones
         $this->ejecutar('DELETE FROM reuniones_apartados WHERE id = ?', [$id]);
     }
 
+    // Uno de los que salen siempre, en esa reunión.
+    public function quitarApartado(int $id, int $idReunion, bool $quitar): void
+    {
+        $this->ejecutar($quitar
+            ? 'INSERT IGNORE INTO reuniones_apartados_quitados (id_apartado, id_reunion) VALUES (?, ?)'
+            : 'DELETE FROM reuniones_apartados_quitados WHERE id_apartado = ? AND id_reunion = ?', [$id, $idReunion]);
+    }
+
     // Antes de cambiar un apartado (o todos, con null): las reuniones ya terminadas se quedan con
     // el nombre y el orden que tenía.
     public function conservarApartadoEnTerminadas(?int $idApartado): void
@@ -186,7 +202,8 @@ class RepositorioReuniones
             JOIN reuniones_puntos p ON p.id = ps.id_punto
             JOIN reuniones_apartados a ON a.id = p.id_apartado
             SET ps.apartado_nombre = a.nombre, ps.apartado_orden = a.orden
-            WHERE ps.apartado_nombre IS NULL" . ($idApartado === null ? '' : ' AND a.id = ?'),
+            WHERE ps.apartado_nombre IS NULL AND NOT EXISTS (SELECT 1 FROM reuniones_apartados_quitados q
+                WHERE q.id_apartado = a.id AND q.id_reunion = ps.id_reunion)" . ($idApartado === null ? '' : ' AND a.id = ?'),
             $idApartado === null ? [] : [$idApartado]);
     }
 
@@ -224,7 +241,7 @@ class RepositorioReuniones
             FROM reuniones_puntos p
             LEFT JOIN reuniones_pasos ps ON ps.id_punto = p.id AND ' . $paso . '
             LEFT JOIN reuniones r ON r.id = ps.id_reunion
-            LEFT JOIN reuniones_apartados a ON a.id = p.id_apartado
+            ' . self::APARTADO . '
             WHERE ' . $condicion . self::filtroPedagogico($verPedagogicos) . '
             ORDER BY COALESCE(ps.apartado_orden, a.orden) IS NULL, a.id_reunion IS NOT NULL,
                 COALESCE(ps.apartado_orden, a.orden), a.id, p.id', $parametros)->fetchAll();
@@ -389,7 +406,7 @@ class RepositorioReuniones
         $this->ejecutar("UPDATE reuniones SET estado = 'en_curso', iniciada_en = NOW() WHERE id = ?", [$id]);
         $this->ejecutar('UPDATE reuniones_pasos ps
             JOIN reuniones_puntos p ON p.id = ps.id_punto
-            LEFT JOIN reuniones_apartados a ON a.id = p.id_apartado
+            ' . self::APARTADO . '
             SET ps.inicio_titulo = p.titulo, ps.inicio_explicacion = p.explicacion, ps.inicio_apartado = a.nombre
             WHERE ps.id_reunion = ?', [$id]);
         $this->copiarRespuestas($id, null);
@@ -702,7 +719,7 @@ class RepositorioReuniones
     {
         $this->ejecutar("UPDATE reuniones_pasos ps
             JOIN reuniones_puntos p ON p.id = ps.id_punto
-            LEFT JOIN reuniones_apartados a ON a.id = p.id_apartado
+            " . self::APARTADO . "
             SET ps.movido = 1, ps.tachado = 0, ps.final_titulo = p.titulo, ps.final_explicacion = p.explicacion,
                 ps.apartado_nombre = COALESCE(a.nombre, ''), ps.apartado_orden = a.orden
             WHERE ps.id_punto = ? AND ps.id_reunion = ?", [$idPunto, $idReunion]);

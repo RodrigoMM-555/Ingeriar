@@ -1840,6 +1840,90 @@
             ]
         },
         {
+            "nombre": "reuniones_actas",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_reunion",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "numero",
+                    "tipo": "SMALLINT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "archivada_en",
+                    "tipo": "DATETIME",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "CURRENT_TIMESTAMP"
+                },
+                {
+                    "nombre": "archivada_por_nombre",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "archivo_monitores",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                },
+                {
+                    "nombre": "archivo_comite",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [
+                [
+                    "id_reunion",
+                    "numero"
+                ]
+            ],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_reunion",
+                    "tabla": "reuniones",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
             "nombre": "reuniones_apartados",
             "columnas": [
                 {
@@ -1902,6 +1986,51 @@
                 {
                     "columna": "id_reunion",
                     "tabla": "reuniones",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
+            "nombre": "reuniones_apartados_quitados",
+            "columnas": [
+                {
+                    "nombre": "id_reunion",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_apartado",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                }
+            ],
+            "clave_primaria": [
+                "id_reunion",
+                "id_apartado"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_reunion",
+                    "tabla": "reuniones",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "id_apartado",
+                    "tabla": "reuniones_apartados",
                     "referencia": "id",
                     "al_borrar": "CASCADE",
                     "al_actualizar": "CASCADE",
@@ -2671,90 +2800,6 @@
                     "al_actualizar": "CASCADE",
                     "nombre": null
                 },
-                {
-                    "columna": "id_reunion",
-                    "tabla": "reuniones",
-                    "referencia": "id",
-                    "al_borrar": "CASCADE",
-                    "al_actualizar": "CASCADE",
-                    "nombre": null
-                }
-            ]
-        },
-        {
-            "nombre": "reuniones_actas",
-            "columnas": [
-                {
-                    "nombre": "id",
-                    "tipo": "INT",
-                    "nulo": false,
-                    "auto": true,
-                    "sin_signo": true,
-                    "defecto": null
-                },
-                {
-                    "nombre": "id_reunion",
-                    "tipo": "INT",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": true,
-                    "defecto": null
-                },
-                {
-                    "nombre": "numero",
-                    "tipo": "SMALLINT",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": true,
-                    "defecto": null
-                },
-                {
-                    "nombre": "archivada_en",
-                    "tipo": "DATETIME",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": "CURRENT_TIMESTAMP"
-                },
-                {
-                    "nombre": "archivada_por_nombre",
-                    "tipo": "VARCHAR",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": null,
-                    "longitud": 255
-                },
-                {
-                    "nombre": "archivo_monitores",
-                    "tipo": "VARCHAR",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": null,
-                    "longitud": 255
-                },
-                {
-                    "nombre": "archivo_comite",
-                    "tipo": "VARCHAR",
-                    "nulo": false,
-                    "auto": false,
-                    "sin_signo": false,
-                    "defecto": null,
-                    "longitud": 255
-                }
-            ],
-            "clave_primaria": [
-                "id"
-            ],
-            "unicos": [
-                [
-                    "id_reunion",
-                    "numero"
-                ]
-            ],
-            "indices": [],
-            "foraneas": [
                 {
                     "columna": "id_reunion",
                     "tabla": "reuniones",

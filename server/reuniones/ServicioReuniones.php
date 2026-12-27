@@ -575,6 +575,34 @@ class ServicioReuniones
 
     // ---------- Apartados ----------
 
+    // E-75: los que salen siempre se cambian desde Configuración; los de una reunión, desde ella.
+    private function exigirApartados(?int $idReunion): void
+    {
+        if (!$this->puede($idReunion === null ? 'configuracion.gestionar' : 'reuniones.gestionar')) {
+            throw new ErrorReunion('apartados_base', 403);
+        }
+    }
+
+    public function apartadosBase(): array
+    {
+        return ['apartados' => $this->repositorio->apartados(null), 'comisiones' => $this->repositorio->comisiones()];
+    }
+
+    // Quita uno de los de siempre de una reunión que no ha empezado, o lo vuelve a poner. Sus puntos lo
+    // conservan: mientras esté quitado, en esa reunión salen sin apartado.
+    public function quitarApartado(int $id, int $idReunion, bool $quitar): void
+    {
+        $this->repositorio->enTransaccion(function () use ($id, $idReunion, $quitar): void {
+            $this->reunionAbierta($idReunion);
+            $apartado = $this->repositorio->apartado($id);
+            if ($apartado === null || $apartado['reunion'] !== null) {
+                throw new ErrorReunion('apartado_no_existe', 404);
+            }
+            $this->repositorio->quitarApartado($id, $idReunion, $quitar);
+            $this->repositorio->marcarCambio($idReunion);
+        });
+    }
+
     public function guardarApartado(?int $id, array $datos): int
     {
         $nombre = $this->textoObligatorio($datos['nombre'] ?? null, 100, 'apartado_nombre');
@@ -585,6 +613,7 @@ class ServicioReuniones
         $idReunion = ControladorReuniones::id($datos, 'reunion');
         return $this->repositorio->enTransaccion(function () use ($id, $nombre, $comision, $idReunion): int {
             if ($id === null) {
+                $this->exigirApartados($idReunion);
                 if ($idReunion !== null) {
                     $this->reunionAbierta($idReunion);
                 }
@@ -630,10 +659,11 @@ class ServicioReuniones
         });
     }
 
-    // Los de una reunión solo se tocan mientras está abierta.
+    // Los de una reunión solo se tocan mientras está abierta; los de siempre, con su permiso.
     private function apartadoEditable(int $id): void
     {
         $apartado = $this->repositorio->apartado($id) ?? throw new ErrorReunion('apartado_no_existe', 404);
+        $this->exigirApartados($apartado['reunion'] === null ? null : (int) $apartado['reunion']);
         if ($apartado['reunion'] !== null) {
             $this->reunionAbierta((int) $apartado['reunion']);
         }

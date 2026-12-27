@@ -7822,6 +7822,24 @@ html[data-modo-oscuro="true"] .esqueleto{
     margin-bottom:var(--espacio-5);
 }
 
+/* E-75: el título y, a la derecha, lo que no es de la reunión que se está viendo */
+.barra-reunion{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--espacio-2);
+    margin-bottom:var(--espacio-3);
+}
+
+.barra-reunion h2{
+    margin:0;
+}
+
+.barra-reunion .boton{
+    margin-left:auto;
+}
+
 .vista-reuniones > h2{
     margin-bottom:var(--espacio-4);
 }
@@ -8132,7 +8150,9 @@ body.modo-movil .vista.deslizando{
 }
 
 .lista-indice .nombre-apartado{
-    margin:var(--espacio-3) 0 var(--espacio-1);
+    margin:var(--espacio-4) 0 var(--espacio-1);
+    color:var(--color_texto);
+    font-size:var(--letra-l);
 }
 
 .fila-indice{
@@ -8238,6 +8258,19 @@ body.modo-movil .vista.deslizando{
     margin:var(--espacio-3) 0 0;
 }
 
+/* Cada apartado empieza claramente: título grande, raya y aire por encima */
+.puntos-reunion .titulo-lista-puntos{
+    margin-top:var(--espacio-6);
+    padding-bottom:var(--espacio-2);
+    border-bottom:2px solid var(--color-borde-campo);
+    font-size:var(--letra-5xl);
+    overflow-wrap:anywhere;
+}
+
+.puntos-reunion > .leyenda-botones + .titulo-lista-puntos{
+    margin-top:0;
+}
+
 .puntos-reunion > :first-child,
 .puntos-reunion > :first-child .titulo-lista-puntos{
     margin-top:0;
@@ -8316,18 +8349,15 @@ body.modo-movil .vista.deslizando{
     border-bottom:1px solid var(--color_borde);
 }
 
+.apartado-quitado strong{
+    color:var(--color-texto-suave);
+    text-decoration:line-through;
+}
+
 .textos-apartado{
     flex:1;
 }
 
-.boton-icono-reuniones{
-    display:inline-grid;
-    place-items:center;
-    width:var(--altura-tactil-minima);
-    height:var(--altura-tactil-minima);
-    min-height:0;
-    padding:0;
-}
 
 @media (max-width:900px){
     .columnas-reunion{
@@ -8764,10 +8794,8 @@ body.modo-movil .vista.deslizando{
     --tinta:var(--color-texto-peligro);
 }
 
-@media (hover:hover){
-    .icono-editar:hover{
-        --tinta:var(--color-texto-info);
-    }
+.icono-editar{
+    --tinta:var(--color-texto-info);
 }
 
 .boton-icono:disabled{

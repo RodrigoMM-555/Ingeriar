@@ -15,6 +15,26 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-75 · Interfaz de Reuniones, quinta ronda (encargo abierto)
+- Rama / commit: `feat/E-75-ronda-5`, sin fusionar.
+- Qué se ha hecho: «Crear reunión» pasa a la línea del título. Los apartados que salen siempre se gestionan en Configuración, y desde
+  cada reunión, los suyos: añadir propios y quitar o reponer los de siempre. Arreglado el índice, que señalaba otro punto distinto del
+  pulsado. Títulos de apartado más grandes y lápiz azul.
+- Archivos creados o modificados:
+  - Nuevos: `public/nucleo/apartados-reunion.js`, `server/data/migraciones/2026-12-apartados-quitados.sql`.
+  - Modificados: `server/reuniones/*Reuniones.php`, `superapi.php`, `schema.sql`, `modelo.json`, `public/nucleo/{reuniones,configuracion}.js`,
+    `datos/reuniones.js`, `codigo.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Tabla `reuniones_apartados_quitados` (reunión, apartado). El punto conserva su apartado: mientras está quitado sale en «Sin
+    apartado» y, al reponerlo, vuelve a su sitio.
+  - Los de siempre piden `configuracion.gestionar`; los de una reunión, `reuniones.gestionar`, y solo antes de que empiece. En E-63 los
+    de siempre los cambiaba cualquier monitor: lo cambia el usuario, porque afectan a todas las reuniones.
+  - El índice deja de seguir la pantalla después de pulsar un punto, hasta que la persona la mueve.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): MAN-204 y MAN-205.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos (tabla nueva), permisos e interfaz de reuniones (capturas).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, cuarta ronda (encargo abierto)
 - Rama / commit: `feat/E-75-ronda-4`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: el botón de editar se pone azul al pasar el ratón y «Añadir tarea» va antes que «Mover a la próxima». En el índice,
