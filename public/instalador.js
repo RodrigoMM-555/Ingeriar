@@ -3,7 +3,7 @@
 // 3 datos iniciales y primer administrador · 4 revisar el SQL e instalar.
 // El servidor (api/instalar.php) valida el modelo y genera el SQL; aquí solo se edita.
 const TIPOS = ["VARCHAR", "CHAR", "INT", "SMALLINT", "TINYINT", "DECIMAL", "DATE", "DATETIME", "TIME",
-    "BOOLEAN", "TEXT", "ENUM"];
+    "BOOLEAN", "TEXT", "MEDIUMTEXT", "ENUM"];
 const ACCIONES_FK = ["RESTRICT", "CASCADE", "SET NULL", "NO ACTION"];
 
 const instalador = {

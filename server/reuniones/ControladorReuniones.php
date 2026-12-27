@@ -47,7 +47,9 @@ class ControladorReuniones
     //   marcar_tarea         POST  {id, hecha}: quien la tiene
     //   mis_tareas           GET   las pendientes de quien pregunta
     // E-67, archivos:
-    //   puntos_reunion       GET   {id}: sus puntos tal como estaban al empezarla
+    //   hoja_puntos          GET   {id, version?}: los puntos de una reunión, con aspecto de acta (E-77)
+    //   pdf_puntos           GET   {id, version?, descargar?}: lo mismo en PDF, creado al pedirlo
+    //   hoja_acta            GET   {id, version?}: lo que dice un acta; null si solo está en PDF
     //   acta                 GET   {id, version?, descargar?}: el PDF; version = monitores o comite
     //   archivar_acta        POST  {id}: la reunión; crea los PDF
     //   reabrir_acta         POST  {id}: para corregirla; al archivarla otra vez es otra versión
@@ -57,7 +59,9 @@ class ControladorReuniones
         'calendario' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'puntos' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'actas' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
-        'puntos_reunion' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'hoja_puntos' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'pdf_puntos' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'hoja_acta' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'acta' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'archivar_acta' => ['metodo' => 'POST', 'permisos' => ['reuniones.revisar_actas']],
         'reabrir_acta' => ['metodo' => 'POST', 'permisos' => ['reuniones.revisar_actas']],
@@ -118,7 +122,10 @@ class ControladorReuniones
                 'calendario' => ['reuniones' => $this->servicio->calendario()],
                 'puntos' => ['rondas' => $this->servicio->archivoPuntos($datos['buscar'] ?? null)],
                 'actas' => $this->servicio->archivoActas($datos['buscar'] ?? null),
-                'puntos_reunion' => $this->servicio->puntosArchivados((int) self::id($datos, 'id')),
+                'hoja_puntos' => ['hoja' => $this->servicio->hojaPuntos((int) self::id($datos, 'id'), $datos['version'] ?? null)],
+                'pdf_puntos' => $this->enviarPdf($this->servicio->pdfPuntos((int) self::id($datos, 'id'), $datos['version'] ?? null),
+                    !empty($datos['descargar'])),
+                'hoja_acta' => $this->servicio->hojaActa((int) self::id($datos, 'id'), $datos['version'] ?? null),
                 'acta' => $this->enviarPdf($this->servicio->archivoActa((int) self::id($datos, 'id'), $datos['version'] ?? null),
                     !empty($datos['descargar'])),
                 'archivar_acta' => $this->hecho(fn() => $this->servicio->archivarActa((int) self::id($datos, 'id'))),
@@ -169,15 +176,19 @@ class ControladorReuniones
         }
     }
 
-    // $archivo: ruta y nombre, de archivoActa().
+    // $archivo: nombre y ruta (de archivoActa) o contenido (de pdfPuntos).
     private function enviarPdf(array $archivo, bool $descargar): never
     {
         header('Content-Type: application/pdf');
-        header('Content-Length: ' . filesize($archivo['ruta']));
+        header('Content-Length: ' . (isset($archivo['ruta']) ? filesize($archivo['ruta']) : strlen($archivo['contenido'])));
         header('Content-Disposition: ' . ($descargar ? 'attachment' : 'inline') . '; filename="' . $archivo['nombre'] . '"');
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: private, no-store');
-        readfile($archivo['ruta']);
+        if (isset($archivo['ruta'])) {
+            readfile($archivo['ruta']);
+        } else {
+            echo $archivo['contenido'];
+        }
         exit;
     }
 

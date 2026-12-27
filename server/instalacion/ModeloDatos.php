@@ -21,7 +21,7 @@ require_once __DIR__ . '/../idioma/idioma.php';
 class ModeloDatos
 {
     public const TIPOS = ['VARCHAR', 'CHAR', 'INT', 'SMALLINT', 'TINYINT', 'DECIMAL',
-        'DATE', 'DATETIME', 'TIME', 'BOOLEAN', 'TEXT', 'ENUM'];
+        'DATE', 'DATETIME', 'TIME', 'BOOLEAN', 'TEXT', 'MEDIUMTEXT', 'ENUM'];
     public const ACCIONES_FK = ['CASCADE', 'SET NULL', 'RESTRICT', 'NO ACTION'];
     private const ENTEROS = ['INT', 'SMALLINT', 'TINYINT'];
 

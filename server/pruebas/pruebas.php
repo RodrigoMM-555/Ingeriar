@@ -2741,14 +2741,64 @@ try {
         prueba('ACT-06', 'Puntos enseña los de cada reunión tal como estaban al empezar; se busca sin encontrar lo pedagógico', function () use ($rutaReuniones, $versiones, $scouter, $comite, $larga, $marca) {
             $buscar = fn(ClienteHttp $cliente, string $texto) => array_column(array_merge(...array_column(
                 $cliente->get($rutaReuniones . 'puntos&buscar=' . rawurlencode($texto))['json']['rondas'], 'reuniones')) ?: [], 'puntos', 'id')[$larga] ?? null;
-            $ver = fn(ClienteHttp $cliente) => array_merge(...array_column($cliente->get($rutaReuniones . 'puntos_reunion&id=' . $larga)['json']['apartados'], 'puntos'));
+            $ver = fn(ClienteHttp $cliente) => array_merge(...array_column($cliente->get($rutaReuniones . 'hoja_puntos&id=' . $larga)['json']['hoja']['apartados'], 1));
             [$suyos, $todos] = [$ver($comite), $ver($scouter)];
             $puntos = [$buscar($comite, ''), $buscar($scouter, ''), $buscar($comite, 'niñez'), $buscar($comite, 'cambiado'), $buscar($comite, '50%'), $buscar($comite, '5%0'),
                 $buscar($comite, 'SecretoPedagogico'), $buscar($scouter, 'SecretoPedagogico')];
             $deActas = array_map(fn($caso) => $versiones(...$caso) !== null, [[$comite, 'Acta corregida'], [$comite, 'SecretoPedagogico'], [$scouter, 'SecretoPedagogico']]);
-            return array_column($suyos, 'titulo') === [$marca . 'niñez'] && $suyos[0]['respuestas'][0]['texto'] === 'Respuesta previa' && count($todos) === 2
+            return array_column($suyos, 0) === [$marca . 'niñez'] && str_ends_with($suyos[0][2][1][1], ': Respuesta previa') && count($todos) === 2
                 && $puntos === [1, 2, 1, null, 1, null, null, 2] && $deActas === [true, false, true]
-                && $comite->get($rutaReuniones . 'puntos_reunion&id=999999')['codigo'] === 404 ?: json_encode([$suyos, $puntos, $deActas]);
+                && $comite->get($rutaReuniones . 'hoja_puntos&id=999999')['codigo'] === 404 ?: json_encode([$suyos, $puntos, $deActas]);
+        });
+        prueba('HOJ-01', 'El acta se ve en la aplicación igual que en su PDF, también las versiones anteriores; el comité no recibe nada pedagógico ni pidiendo la otra (404)', function () use ($rutaReuniones, $pdf, $leerPdf, $versiones, $admin, $scouter, $comite, $tutor, $larga) {
+            $hoja = fn(ClienteHttp $cliente, int $id, string $mas = '') => $cliente->get($rutaReuniones . 'hoja_acta&id=' . $id . $mas);
+            [$nueva, $vieja] = array_column($versiones($admin), 'id');
+            $junto = fn(string $texto) => preg_replace('/\s+/u', '', $texto);
+            $faltan = [];
+            foreach ([[$scouter, $nueva], [$comite, $nueva], [$scouter, $vieja], [$comite, $vieja]] as [$cliente, $id]) {
+                $enPdf = $junto($leerPdf($pdf($cliente, $id)['texto']));
+                $suya = $hoja($cliente, $id)['json']['hoja'];
+                foreach ($suya['apartados'] as [$nombre, $puntos]) {
+                    foreach ($puntos as [$titulo, , $bloques]) {
+                        // Los emoticonos no existen en el PDF; los números de página cortan los textos largos.
+                        foreach ([$nombre, $titulo, ...array_map(fn($bloque) => explode("\n", $bloque[1])[0], $bloques)] as $texto) {
+                            if (!str_contains($enPdf, $junto(str_replace('🏕', '', $texto)))) {
+                                $faltan[] = $texto;
+                            }
+                        }
+                    }
+                }
+            }
+            $delComite = [$hoja($comite, $nueva)['texto'], $hoja($comite, $vieja)['texto'], $hoja($scouter, $nueva, '&version=comite')['texto']];
+            $codigos = [$hoja($comite, $nueva, '&version=monitores')['codigo'], $hoja($comite, 999999)['codigo'], $hoja($scouter, $nueva, '&version[]=x')['codigo'], $hoja($tutor, $nueva)['codigo']];
+            return !$faltan && $delComite[0] === $delComite[2] && !preg_match('/Secreto|pedag/i', implode($delComite)) && $codigos === [404, 404, 404, 403]
+                && str_contains($hoja($scouter, $nueva)['texto'], 'SecretoPedagogico63') && str_contains($delComite[0], 'Acta corregida') && !str_contains($delComite[1], 'Acta corregida')
+                ?: json_encode([$faltan, $codigos, $delComite], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('HOJ-02', 'Un acta archivada antes de guardar su contenido: la última se compone igual; de las anteriores, solo el PDF', function () use ($rutaReuniones, $versiones, $db, $scouter, $comite, $larga) {
+            $hoja = fn(ClienteHttp $cliente, int $id) => $cliente->get($rutaReuniones . 'hoja_acta&id=' . $id)['json']['hoja'];
+            [$nueva, $vieja] = array_column($versiones($scouter), 'id');
+            $antes = [$hoja($scouter, $nueva), $hoja($comite, $nueva)];
+            $db->exec("UPDATE reuniones_actas SET contenido_monitores = NULL, contenido_comite = NULL WHERE id_reunion = {$larga}");
+            return $antes === [$hoja($scouter, $nueva), $hoja($comite, $nueva)] && $hoja($scouter, $vieja) === null ?: 'distintas';
+        });
+        prueba('HOJ-03', 'Los puntos en PDF, de una reunión empezada y de una sin empezar: cada uno con lo suyo, y no se guarda ningún archivo', function () use ($rutaReuniones, $reu, $leerPdf, $scouter, $comite, $tutor, $larga, $marca, $enDias) {
+            $id = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(41), 'lugar' => 'Local'])['json']['id'];
+            foreach ([['titulo' => $marca . 'orden del día'], ['titulo' => 'SecretoPedagogico63', 'pedagogico' => true]] as $punto) {
+                $reu($scouter, 'guardar_punto', $punto + ['reunion' => $id]);
+            }
+            $pedir = fn(ClienteHttp $cliente, int $reunion, string $mas = '') => $cliente->get($rutaReuniones . 'pdf_puntos&id=' . $reunion . $mas);
+            $archivos = fn() => iterator_count(new RecursiveIteratorIterator(new RecursiveDirectoryIterator(baseAlmacen('reuniones'), FilesystemIterator::SKIP_DOTS)));
+            $antes = $archivos();
+            $textos = array_map(fn($caso) => $leerPdf($pedir(...$caso)['texto']),
+                [[$scouter, $id], [$comite, $id], [$scouter, $id, '&version=comite'], [$scouter, $larga], [$comite, $larga]]);
+            $codigos = [$pedir($comite, $id, '&version=monitores')['codigo'], $pedir($comite, 999999)['codigo'], $pedir($tutor, $id)['codigo']];
+            $lista = array_column(array_merge(...array_column($comite->get($rutaReuniones . 'puntos')['json']['rondas'], 'reuniones')), null, 'id')[$id] ?? null;
+            $reu($scouter, 'anular_reunion', ['id' => $id]);
+            return str_contains($textos[0], 'SecretoPedagogico63') && str_contains($textos[0], 'orden del día') && str_contains($textos[1], 'orden del día')
+                && str_contains($textos[3], 'niñez') && !str_contains($textos[3], 'cambiado') && !preg_match('/Secreto|pedag/i', $textos[1] . $textos[2] . $textos[4])
+                && $codigos === [404, 404, 403] && $archivos() === $antes && $lista['estado'] === 'abierta' && $lista['puntos'] >= 1
+                ?: json_encode([$codigos, $archivos() - $antes, $lista, $textos], JSON_UNESCAPED_UNICODE);
         });
         prueba('BRR-01', 'Borrar una reunión pasada: solo el administrador y ya terminada; se van sus puntos, tareas, actas y PDF', function () use ($reu, $db, $pdf, $versiones, $admin, $scouter, $actas, $larga, $aPunto, $enDias) {
             $archivos = array_merge(...$db->query("SELECT archivo_monitores, archivo_comite FROM reuniones_actas WHERE id_reunion = {$larga}")->fetchAll(PDO::FETCH_NUM));

@@ -1,6 +1,6 @@
 <?php
 
-// Acta de una reunión en PDF (E-67), con la librería FPDF (Composer, vendor/), que tiene que
+// Hoja de una reunión en PDF: su acta (E-67) o sus puntos (E-77), con la librería FPDF (Composer, vendor/), que tiene que
 // estar cargada. Solo dibuja lo que
 // recibe: qué puede salir en cada versión lo decide ServicioReuniones.
 //

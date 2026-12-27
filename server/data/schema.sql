@@ -822,6 +822,9 @@ CREATE TABLE IF NOT EXISTS reuniones_actas (
     archivada_por_nombre VARCHAR(255) NOT NULL,
     archivo_monitores VARCHAR(255) NOT NULL,
     archivo_comite VARCHAR(255) NOT NULL,
+    -- E-77: lo mismo que dice cada PDF, en JSON, para verlo en la aplicación (NULL = archivada antes).
+    contenido_monitores MEDIUMTEXT NULL,
+    contenido_comite MEDIUMTEXT NULL,
     UNIQUE KEY unica_version (id_reunion, numero),
     FOREIGN KEY (id_reunion) REFERENCES reuniones(id)
         ON DELETE CASCADE ON UPDATE CASCADE
