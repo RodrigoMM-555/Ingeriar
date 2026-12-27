@@ -42,6 +42,9 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "para_todos": "Para todos",
+        "otros_cargos": "Otros cargos",
+        "cargo_sin_nadie": "sin nadie ahora",
         "indice": "Índice de puntos",
         "indice_puntos": {"uno": "{n} punto", "otros": "{n} puntos"},
         "borrar_reunion": "Borrar reunión",

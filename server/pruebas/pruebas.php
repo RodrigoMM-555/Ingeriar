@@ -2539,14 +2539,16 @@ try {
                 && $visto['puede_borrar'] === false ?: json_encode([$codigos, $visto]);
         });
         prueba('TAR-03', 'La de un cargo la ven todos los que lo tienen, basta con que uno la haga y se puede deshacer; quien no la tiene, 404', function () use ($tarea, $reu, $mias, $scouter, $otro, $comite, $actas, $db, $idOtro, &$tCargo) {
-            $tCargo = (int) $tarea($scouter, ['personas' => [], 'cargos' => ['scouter']])['json']['id'];
+            $db->exec("INSERT IGNORE INTO usuarios_roles (id_usuario, codigo_rol) SELECT id, 'material_compras' FROM usuarios
+                WHERE id = {$idOtro} OR email = 'scouter" . DOMINIO_PRUEBAS . "'");
+            $tCargo = (int) $tarea($scouter, ['personas' => [], 'cargos' => ['material_compras']])['json']['id'];
             $ven = array_map(fn($cliente) => isset($mias($cliente)[$tCargo]), [$scouter, $otro, $comite, $actas]);
             $codigos = [$reu($comite, 'marcar_tarea', ['id' => $tCargo])['codigo'], $reu($otro, 'marcar_tarea', ['id' => $tCargo])['codigo']];
             $despues = array_map(fn($cliente) => isset($mias($cliente)[$tCargo]), [$scouter, $otro]);
             $codigos[] = $reu($scouter, 'marcar_tarea', ['id' => $tCargo, 'hecha' => false])['codigo'];
-            $db->exec("UPDATE usuarios_roles SET codigo_rol = 'comite' WHERE id_usuario = {$idOtro} AND codigo_rol = 'scouter'");
+            $db->exec("DELETE FROM usuarios_roles WHERE id_usuario = {$idOtro} AND codigo_rol = 'material_compras'");
             $sinCargo = isset($mias($otro)[$tCargo]);
-            $db->exec("UPDATE usuarios_roles SET codigo_rol = 'scouter' WHERE id_usuario = {$idOtro} AND codigo_rol = 'comite'");
+            $db->exec("INSERT INTO usuarios_roles (id_usuario, codigo_rol) VALUES ({$idOtro}, 'material_compras')");
             return $ven === [true, true, false, false] && $codigos === [404, 200, 200] && $despues === [false, false]
                 && !$sinCargo && isset($mias($otro)[$tCargo]) ?: json_encode([$ven, $codigos, $despues, $sinCargo]);
         });
@@ -2555,7 +2557,7 @@ try {
                 $tarea($scouter, ['punto' => $ptPed, 'personas' => [], 'cargos' => ['comite']])['codigo']];
             $comun = fn() => $db->query("SELECT GROUP_CONCAT(version_comun ORDER BY id) FROM reuniones WHERE id IN ({$t1}, {$t8})")->fetchColumn();
             $antes = $comun();
-            $tPed = (int) $tarea($scouter, ['punto' => $ptPed, 'texto' => 'SecretoPedagogico63', 'personas' => [], 'cargos' => ['scouter']])['json']['id'];
+            $tPed = (int) $tarea($scouter, ['punto' => $ptPed, 'texto' => 'SecretoPedagogico63', 'personas' => [], 'cargos' => ['material_compras']])['json']['id'];
             $quieta = $antes === $comun();
             // Aunque el cargo le llegara a tocar (ahora es de los dos), sin el permiso no la ve.
             $db->exec("INSERT INTO reuniones_tareas_para (id_tarea, codigo_rol, nombre) VALUES ({$tPed}, 'comite', 'x')");
@@ -2569,6 +2571,20 @@ try {
             return $para === [400, 400] && $quieta && !str_contains($ve, 'SecretoPedagogico63') && array_column($real, 'codigo') === [404, 404, 404]
                 && array_column($real, 'json') === array_column($falsa, 'json') && $lista === 404 && isset($mias($scouter)[$tPed])
                 ?: json_encode([$para, $quieta, $real, $falsa, $lista]);
+        });
+        prueba('TAR-09', 'Una tarea es para cualquier cargo del grupo, por comisiones y aunque no lo tenga nadie; monitor o administrador no son cargos (400)', function () use ($tarea, $reu, $rutaReuniones, $scouter, $db, $pt) {
+            $cargos = $scouter->get($rutaReuniones . 'destinatarios&punto=' . $pt)['json']['cargos'];
+            $todos = $db->query("SELECT codigo FROM roles WHERE basico = 0 AND activo = 1 ORDER BY codigo")->fetchAll(PDO::FETCH_COLUMN);
+            $salen = array_column($cargos, 'id');
+            sort($salen);
+            sort($todos);
+            $uno = array_column($cargos, null, 'id');
+            $sinNadie = array_values(array_filter($cargos, fn($cargo) => $cargo['nadie']))[0]['id'] ?? '';
+            $vacio = $tarea($scouter, ['personas' => [], 'cargos' => [$sinNadie]]);
+            $codigos = array_map(fn($cargo) => $tarea($scouter, ['personas' => [], 'cargos' => [$cargo]])['codigo'], ['scouter', 'administrador', 'comite']);
+            $reu($scouter, 'borrar_tarea', ['id' => $vacio['json']['id'] ?? 0]);
+            return $salen === $todos && count($salen) > 15 && $uno['material_compras']['nadie'] === false && $uno['dinero_efectivo']['comision'] === 'Tesorería'
+                && $vacio['codigo'] === 200 && $codigos === [400, 400, 400] ?: json_encode([$salen, $todos, $vacio, $codigos, $uno['material_compras'] ?? null]);
         });
         prueba('TAR-05', 'Con fecha del día 10 sale en la reunión del 14 y no en la del 8; para la próxima, en la del 8; ninguna en la que se creó', function () use ($tarea, $porRevisar, $scouter, $t1, $t8, $t14, $tFecha, $tCargo, &$tProxima, &$tHecha) {
             $tProxima = (int) $tarea($scouter, ['texto' => 'Para la próxima'])['json']['id'];
@@ -2607,6 +2623,7 @@ try {
         });
         prueba('TAR-08', 'Sin ninguna reunión creada, las tareas esperan en la pantalla Reunión; al borrar a la persona se conserva su nombre', function () use ($reu, $ver, $porRevisar, $scouter, $comite, $db, $t14, $tFecha, $tPed, $idOtro) {
             $reu($scouter, 'anular_reunion', ['id' => $t14]);
+            $db->exec("DELETE FROM usuarios_roles WHERE codigo_rol = 'material_compras' AND id_usuario = (SELECT id FROM usuarios WHERE email = 'scouter" . DOMINIO_PRUEBAS . "')");
             $datos = $ver($scouter);
             $suyo = $porRevisar($scouter)[$tFecha]['para'];
             $db->exec("DELETE FROM usuarios WHERE id = {$idOtro}");
@@ -2624,8 +2641,8 @@ try {
         $reu($comite, 'responder_punto', ['id' => $aPunto, 'texto' => 'Respuesta previa']);
         $reu($scouter, 'iniciar_reunion', ['id' => $larga]);
         $reu($scouter, 'guardar_texto_punto', ['id' => $aPed, 'reunion' => $larga, 'campo' => 'acta', 'texto' => 'SecretoPedagogico63', 'revision' => 0]);
-        $reu($scouter, 'guardar_tarea', ['punto' => $aPed, 'reunion' => $larga, 'texto' => 'SecretoPedagogico63', 'cargos' => ['scouter']]);
-        $reu($scouter, 'guardar_tarea', ['punto' => $aPunto, 'reunion' => $larga, 'texto' => 'Comprar cuerda', 'cargos' => ['scouter']]);
+        $reu($scouter, 'guardar_tarea', ['punto' => $aPed, 'reunion' => $larga, 'texto' => 'SecretoPedagogico63', 'cargos' => ['material_compras']]);
+        $reu($scouter, 'guardar_tarea', ['punto' => $aPunto, 'reunion' => $larga, 'texto' => 'Comprar cuerda', 'cargos' => ['material_compras']]);
         $reu($scouter, 'guardar_punto', ['id' => $aPunto, 'titulo' => $marca . 'cambiado', 'reunion' => $larga]);
         $pdf = fn(ClienteHttp $cliente, int $id, string $mas = '') => $cliente->get($rutaReuniones . 'acta&id=' . $id . $mas);
         // Texto y metadatos de un PDF, con los programas de poppler-utils.
@@ -2726,10 +2743,10 @@ try {
             $segunda = $crear(3);
             $reu($scouter, 'iniciar_reunion', ['id' => $primera]);
             $reu($scouter, 'guardar_texto_punto', ['id' => $punto, 'reunion' => $primera, 'campo' => 'acta', 'texto' => 'En la primera', 'revision' => 0]);
-            $reu($scouter, 'guardar_tarea', ['punto' => $punto, 'reunion' => $primera, 'texto' => 'De la primera', 'cargos' => ['scouter']]);
+            $reu($scouter, 'guardar_tarea', ['punto' => $punto, 'reunion' => $primera, 'texto' => 'De la primera', 'cargos' => ['material_compras']]);
             $reu($scouter, 'terminar_reunion', ['id' => $primera, 'mover' => true]);
             $reu($scouter, 'iniciar_reunion', ['id' => $segunda]);
-            $reu($scouter, 'guardar_tarea', ['punto' => $punto, 'reunion' => $segunda, 'texto' => 'De la segunda', 'cargos' => ['scouter']]);
+            $reu($scouter, 'guardar_tarea', ['punto' => $punto, 'reunion' => $segunda, 'texto' => 'De la segunda', 'cargos' => ['material_compras']]);
             $enCurso = $reu($admin, 'borrar_reunion', ['id' => $segunda])['codigo'];
             $reu($scouter, 'terminar_reunion', ['id' => $segunda, 'mover' => false]);
             $codigo = $reu($admin, 'borrar_reunion', ['id' => $segunda])['codigo'];

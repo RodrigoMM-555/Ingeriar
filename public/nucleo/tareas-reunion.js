@@ -201,15 +201,28 @@ class IngeriarTareasReunion {
             piezas.entrada("textarea", {rows: 2, maxLength: 500, required: true}), tarea?.texto, true);
         const quien = piezas.crear("fieldset", "destinatarios-tarea campo-ancho");
         quien.appendChild(piezas.crear("legend", "", idioma.texto("reuniones.para_quien")));
-        const lista = piezas.crear("div", "lista-destinatarios");
+        // E-75: los cargos del grupo, por comisiones, y al lado las personas.
+        const lista = piezas.crear("div", "columnas-destinatarios");
         ["cargos", "personas"].forEach((tipo) => {
-            lista.appendChild(piezas.crear("h4", "nombre-apartado", idioma.texto("reuniones." + tipo)));
-            opciones[tipo].forEach(({id, nombre}) => {
+            const columna = piezas.crear("div", "columna-destinatarios");
+            const caja = piezas.crear("div", "lista-destinatarios");
+            columna.append(piezas.crear("h4", "nombre-apartado", idioma.texto("reuniones." + tipo)), caja);
+            lista.appendChild(columna);
+            let anterior = null;
+            opciones[tipo].forEach(({id, nombre, comision, nadie}) => {
+                const grupo = tipo === "cargos" ? comision || idioma.texto("reuniones.otros_cargos") : null;
+                if (grupo !== anterior) {
+                    caja.appendChild(piezas.crear("h5", "nombre-apartado", grupo));
+                    anterior = grupo;
+                }
                 const opcion = piezas.crear("label", "opcion-destinatario");
                 const casilla = piezas.entrada("checkbox", {value: id, name: tipo,
                     checked: Boolean(tarea?.[tipo].some((elegido) => String(elegido) === String(id)))});
                 opcion.append(casilla, piezas.crear("span", "", nombre));
-                lista.appendChild(opcion);
+                if (nadie) {
+                    opcion.appendChild(piezas.crear("span", "pie-punto", idioma.texto("reuniones.cargo_sin_nadie")));
+                }
+                caja.appendChild(opcion);
             });
         });
         quien.appendChild(lista);

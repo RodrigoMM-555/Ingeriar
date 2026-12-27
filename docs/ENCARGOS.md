@@ -1604,10 +1604,14 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   - la lista de puntos ocupa menos y solo dice el título y quién lo ha puesto; el texto de los puntos ocupa más;
   - se ven todos los puntos a la vez, sin tener que pulsar en la lista para cambiar;
   - el administrador puede borrar reuniones pasadas, con sus puntos y sus actas.
+- Segunda ronda:
+  - los puntos pedagógicos y los que son para todos se distinguen en el índice, sin usar verde, rojo ni amarillo, que en el grupo ya
+    significan otra cosa. No hay un tercer tipo «a criterio del responsable»;
+  - una tarea se da a los cargos del grupo (Dinero en efectivo, Gestión de material…), no a los de la aplicación (Monitor…).
 - Aceptación: con todos los puntos a la vista no se pierde lo que se está escribiendo aunque otra persona añada o mueva uno; borrar
   una reunión no deja ningún PDF; un punto que ha pasado por dos reuniones se conserva en la otra.
 - Estado: en curso. Primera ronda fusionada en `main` el 2026-12-27 (rama `feat/E-75-interfaz-reuniones`). Migración
-  `2026-12-permiso-borrar-reuniones.sql`.
+  `2026-12-permiso-borrar-reuniones.sql`. Segunda ronda hecha el 2026-12-27, pendiente de fusionar (rama `feat/E-75-ronda-2`), sin migración.
 
 ## E-74 · Moverse entre reuniones
 - Requisitos: RF-07, RF-03, RNF-02. Pedido por el usuario el 2026-12-27, antes de E-66.

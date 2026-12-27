@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-75 · Interfaz de Reuniones, segunda ronda (encargo abierto)
+- Rama / commit: `feat/E-75-ronda-2`, sin fusionar.
+- Qué se ha hecho: en el índice y en cada punto, azul si es para todos y morado si es pedagógico, con una leyenda. En las tareas,
+  «Para quién» enseña todos los cargos del grupo por comisiones y, aparte, las personas.
+- Archivos creados o modificados: `server/reuniones/RepositorioReuniones.php`, `public/nucleo/{reuniones,tareas-reunion}.js`,
+  `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - La leyenda solo sale a quien ve los pedagógicos: a los demás no se les dice que los hay. Los lectores de pantalla lo leen.
+  - Salen también los cargos que no tiene nadie que participe, señalados con «sin nadie ahora»: la tarea se revisa igual en la reunión.
+  - El servidor rechaza los cargos básicos. Las tareas que ya estaban a nombre de uno se conservan.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): MAN-201.
+- Impacto en la memoria (apartados que habría que revisar): interfaz de reuniones (capturas).
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-27 · E-75 · Interfaz de Reuniones, primera ronda (encargo abierto)
 - Rama / commit: `feat/E-75-interfaz-reuniones`, fusionada en `main` el 2026-12-27. Parte de la de E-67.
 - Qué se ha hecho: la reunión enseña todos sus puntos seguidos, con un índice estrecho a la izquierda (título y quién lo ha puesto).

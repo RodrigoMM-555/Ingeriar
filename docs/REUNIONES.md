@@ -84,7 +84,7 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 
 ## 6. Tareas y su revisión
 
-- Salen de un punto y se asignan a personas o a cargos. Para un cargo, la ve quien lo tenga en cada momento.
+- Salen de un punto y se asignan a personas o a cargos del grupo, los adicionales de cada comisión (E-75). Para un cargo, la ve quien lo tenga en cada momento.
 - **Fecha límite:** «para la próxima reunión» (lo normal) o un día concreto.
 - **Se revisan en la primera reunión que se celebre en su fecha o después.** Si vence el 10 y hay reunión el 14, sale el 14. Con
   «para la próxima reunión», en la siguiente a la que la creó. Si no hay reunión creada, esperan en la pantalla Reunión.
