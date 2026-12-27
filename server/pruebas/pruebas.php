@@ -2060,6 +2060,28 @@ try {
             ?: json_encode([$guardar, $json['comisiones_menu'] ?? null, $json['grupos_menu'] ?? null, $inactiva, $volver], JSON_UNESCAPED_UNICODE);
     });
 
+    prueba('CMN-05', 'Orden de los bloques (E-91): se guarda, lo reciben todos y lo que no existe se descarta; vacío vuelve al de las comisiones', function () use ($admin, $tutor, $scouter, $rutaConfig) {
+        $bloques = fn(ClienteHttp $cliente) => array_values(array_diff(array_column($cliente->get($rutaConfig)['json']['grupos_menu'] ?? [], 'codigo'), ['_reuniones']));
+        $guardar = $admin->json($rutaConfig, ['orden_grupos_menu' => ['_aplicacion', 'intendencia', 'no_existe', 7, 'secretaria', 'tesoreria', 'secretaria']])['codigo'];
+        $movidos = [$bloques($admin), $bloques($scouter)];
+        $entero = $admin->get($rutaConfig)['json']['orden_grupos_menu'] ?? [];
+        $ajeno = array_key_exists('orden_grupos_menu', $scouter->get($rutaConfig)['json']);
+        $malos = [$admin->json($rutaConfig, ['orden_grupos_menu' => 'secretaria'])['codigo'], $tutor->json($rutaConfig, ['orden_grupos_menu' => []])['codigo']];
+        $volver = $admin->json($rutaConfig, ['orden_grupos_menu' => []])['codigo'];
+        $esperado = ['_aplicacion', 'intendencia', 'secretaria', 'tesoreria'];
+        return $guardar === 200 && $movidos === [$esperado, $esperado] && !$ajeno && $malos === [400, 403] && $volver === 200
+            && in_array('_reuniones', $entero, true) && in_array('animacion_pedagogica', $entero, true) && count($entero) === count(array_unique($entero))
+            && $bloques($admin) === ['secretaria', 'tesoreria', 'intendencia', '_aplicacion']
+            ?: json_encode([$guardar, $movidos, $entero, $ajeno, $malos, $volver, $bloques($admin)]);
+    });
+    prueba('CMN-06', 'Una comisión que no estaba en el orden guardado sale detrás de la que la precede', function () use ($admin, $rutaConfig) {
+        $admin->json($rutaConfig, ['orden_grupos_menu' => ['_aplicacion', 'tesoreria', 'secretaria']]);
+        $orden = array_values(array_intersect($admin->get($rutaConfig)['json']['orden_grupos_menu'] ?? [],
+            ['_aplicacion', 'tesoreria', 'animacion_pedagogica', 'intendencia', 'secretaria']));
+        $admin->json($rutaConfig, ['orden_grupos_menu' => []]);
+        return $orden === ['_aplicacion', 'tesoreria', 'animacion_pedagogica', 'intendencia', 'secretaria'] ?: json_encode($orden);
+    });
+
     echo "\nReuniones: base y permisos (E-62)\n";
     $rutaReuniones = '/api/reuniones.php?accion=';
     $comite = new ClienteHttp($base);

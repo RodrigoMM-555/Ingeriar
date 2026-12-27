@@ -910,7 +910,7 @@ servidor conserva el resto). Apartados:
 - **Menú de navegación**: orden de las entradas del menú lateral con flechas ↑ ↓ y «Orden
   por defecto» (`orden_menu`; el servidor solo acepta claves en minúsculas y guion bajo). E-29: cada
   entrada lleva un selector de comisión (`comisiones_menu`); está bloqueado en las que ve el tutor, y el
-  servidor también las rechaza.
+  servidor también las rechaza. E-91: va por bloques, como el menú, y también los ordena (`orden_grupos_menu`).
 - **Listas de la aplicación**: tipos de evento (código, nombre, **color**, **hora de
   inicio y fin propuestas**, **días antes en que se abren las respuestas** y **horas
   antes en que se cierran**), secciones (código, nombre, **color**, edades) y categorías
@@ -1212,6 +1212,9 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-28 (E-91: ordenar el menú por bloques)
+- El editor del menú va por bloques, como el menú, y también ordena los bloques (`orden_grupos_menu`) y Reuniones.
 
 ### 2026-12-28 (E-90: Documentación en Secretaría)
 - En el menú, Documentación sale en el bloque de la comisión Secretaría (`COMISIONES_MENU_POR_DEFECTO`).

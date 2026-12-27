@@ -15,6 +15,19 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-28 · E-91 · Ordenar el menú por bloques
+- Rama / commit: `feat/E-91-orden-menu` (sin fusionar).
+- Qué se ha hecho: el editor del menú de Configuración va por bloques, como el menú, y también ordena los bloques y Reuniones.
+- Archivos creados o modificados: `configuracion.js`, `codigo.js`, `api/superapi.php`, `index.html`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Clave nueva `orden_grupos_menu` en la configuración. Si coincide con el orden de las comisiones se guarda vacía, para que el menú
+    las siga si cambian. Una comisión nueva sale detrás de la que la precede.
+  - El servidor manda `grupos_menu` ya ordenado: el menú y el «Más» del móvil no cambian.
+- Requisitos que cubre (RF/RNF): RF-07.
+- Cómo probarlo (pasos): CMN-05 y CMN-06; MAN-234.
+- Impacto en la memoria (apartados que habría que revisar): Configuración.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-28 · E-90 · Documentación, en la comisión Secretaría
 - Rama / commit: `feat/E-90-documentacion-secretaria`, fusionada en `main` el 2026-12-28.
 - Qué se ha hecho: la entrada «Documentación» del menú sale en el bloque de Secretaría.

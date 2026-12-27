@@ -932,7 +932,8 @@
         "marcado_por": "per {nombre}"
     },
     "configuracion": {
-        "comision_menu_aplicacion": "Usuaris i el registre d'accessos van sempre en el bloc «Aplicació»",
+        "comision_menu_fija": "Va sempre en el bloc «{bloque}»",
+        "bloque_menu": "el bloc {nombre}",
         "n_reuniones": {
             "uno": "{n} reunió",
             "otros": "{n} reunions"
@@ -993,8 +994,8 @@
         "color_panoleta": "Color del mocador",
         "quitar": "Llevar",
         "menu": "Menú de navegació",
-        "menu_ayuda": "Ordre de les entrades del menú lateral per a tots els usuaris (cadascú només veu les que permet el seu càrrec).",
-        "menu_comisiones_ayuda": "Les entrades amb comissió ixen en el menú en un bloc amb el nom de la comissió, després de les altres i en este mateix orde. Només poden tindre comissió les que no veu el tutor/a.",
+        "menu_ayuda": "Així es veu el menú lateral, per a tots els usuaris (cadascú només veu el que permet el seu càrrec). Les fletxes mouen cada entrada dins del seu bloc, i les del títol, el bloc sencer.",
+        "menu_comisiones_ayuda": "En triar una comissió, l'entrada passa al seu bloc. Només poden tindre comissió les que no veu el tutor. Si mous els blocs, l'orde de les comissions en la resta de l'aplicació no canvia.",
         "comision_entrada": "Comissió de {nombre}",
         "comision_menu_tutor": "Els tutors veuen esta entrada: no pot tindre comissió",
         "subir": "Pujar {nombre}",

@@ -1602,6 +1602,15 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-91 · Ordenar el menú por bloques
+- Requisitos: RF-07. Pedido por el usuario el 2026-12-28.
+- Motivo: el editor del menú (Configuración) era una lista única y el menú va por bloques: había flechas que no cambiaban nada, no
+  salían las entradas de Reuniones y los bloques no se podían mover.
+- El editor tiene la forma del menú: primero lo que no tiene comisión y después cada bloque (comisiones, Reuniones y Aplicación). Las
+  flechas mueven las entradas dentro de su bloque y los bloques enteros; al cambiar la comisión, la entrada pasa a su bloque.
+- El orden de los bloques es solo del menú: el de las comisiones no cambia. Lo que no tiene comisión sigue siempre lo primero.
+- Estado: hecho (rama `feat/E-91-orden-menu`). Sin migración.
+
 ## E-90 · Documentación, en la comisión Secretaría
 - Requisitos: RF-07. Pedido por el usuario el 2026-12-28.
 - La entrada «Documentación» del menú sale en el bloque de Secretaría, como Facturas en Tesorería e Inventario en Intendencia. Solo

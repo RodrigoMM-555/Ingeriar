@@ -3,7 +3,7 @@ class IngeriarConfiguracion {
     // desde Configuración → «Menú de navegación»; lo que no esté aquí sale al final.
     static ORDEN_MENU_PREDETERMINADO = [
         "dashboard", "calendario", "galeria", "educandos", "documentacion", "usuarios",
-        "inventario", "facturas", "registro_accesos"
+        "inventario", "facturas", "registro_accesos", "reunion", "puntos", "actas"
     ];
 
     // E-76: grupos del índice, en su orden, con su icono. Los nombres son configuracion.grupo_<clave>.
@@ -605,9 +605,12 @@ class IngeriarConfiguracion {
         return caja;
     }
 
-    // Orden del menú lateral: las entradas actuales del menú, con flechas para moverlas.
-    // E-29 (parte 2): cada entrada lleva además su comisión (desplegable). Solo pueden tener
-    // comisión las que no ve el tutor (entradas_menu_tutor, del servidor, que también lo exige).
+    // Menú lateral, con la misma forma que en el menú (E-91): primero lo que no tiene comisión y
+    // después un bloque por comisión, Reuniones y Aplicación. Las flechas de una entrada la mueven
+    // dentro de su bloque y las del título mueven el bloque entero.
+    // E-29 (parte 2): cada entrada lleva su comisión (desplegable); al cambiarla, pasa a ese bloque.
+    // No la pueden cambiar las que ve el tutor (entradas_menu_tutor, del servidor, que también lo
+    // exige) ni las de Reuniones y Aplicación, que tienen su bloque.
     crearApartadoMenu(ordenGuardado) {
         const caja = this.crearCaja(idioma.texto("configuracion.menu"));
         const ayuda = document.createElement("p");
@@ -615,100 +618,156 @@ class IngeriarConfiguracion {
         const ayudaComisiones = document.createElement("p");
         ayudaComisiones.className = "ayuda-catalogo";
         ayudaComisiones.textContent = idioma.texto("configuracion.menu_comisiones_ayuda");
-        const lista = document.createElement("ol");
-        lista.className = "lista-orden-menu";
+        const zona = document.createElement("div");
+        zona.className = "editor-menu";
         const configuracion = this.configuracionActual || {};
         const comisiones = configuracion.comisiones_disponibles || [];
         const delTutor = new Set(configuracion.entradas_menu_tutor || []);
-        // E-87: Usuarios y el registro van siempre en el bloque «Aplicación».
-        const deAplicacion = new Set((configuracion.grupos_menu || [])
-            .find((grupo) => grupo.codigo === "_aplicacion")?.entradas || []);
-        // Comisión elegida de cada entrada: se guarda aquí para no perderla al volver a pintar.
+        const nombres = new Map(Array.from(document.querySelectorAll("#entidades > a[data-clave]"))
+            .map((enlace) => [enlace.dataset.clave, enlace.textContent]));
+        // Bloques que no son una comisión: su código empieza por «_».
+        const bloqueFijo = new Map();
+        (configuracion.grupos_menu || []).filter((grupo) => grupo.codigo.startsWith("_"))
+            .forEach((grupo) => grupo.entradas.forEach((clave) => bloqueFijo.set(clave, grupo)));
+        const nombreBloque = new Map([
+            ...comisiones.filter((comision) => comision.activo).map((comision) => [comision.codigo, comision.nombre]),
+            ...Array.from(bloqueFijo.values()).map((grupo) => [grupo.codigo, grupo.nombre])
+        ]);
+        const completar = (orden) => [...orden, ...Array.from(nombres.keys()).filter((clave) => !orden.includes(clave))];
+        const predeterminado = IngeriarConfiguracion.ORDEN_MENU_PREDETERMINADO;
         const asignadas = new Map(Object.entries(configuracion.comisiones_menu || {}));
-        const pintar = (claves, enfocar = null) => {
-            const enlaces = new Map(Array.from(document.querySelectorAll("#entidades > a[data-clave]:not([data-fija])"))
-                .map((enlace) => [enlace.dataset.clave, enlace.textContent]));
-            const orden = [...claves.filter((clave) => enlaces.has(clave)),
-                ...Array.from(enlaces.keys()).filter((clave) => !claves.includes(clave))];
-            lista.replaceChildren();
-            orden.forEach((clave, indice) => {
-                const fila = document.createElement("li");
-                fila.className = "fila-orden-menu";
-                fila.dataset.clave = clave;
-                const nombre = document.createElement("span");
-                nombre.textContent = enlaces.get(clave);
-                const comision = document.createElement("select");
-                comision.className = "comision-menu";
-                comision.setAttribute("aria-label", idioma.texto("configuracion.comision_entrada", {nombre: nombre.textContent}));
+        // Los dos órdenes llevan también lo que ahora no se ve, para no perder su sitio al guardar.
+        let entradas = completar(Array.isArray(ordenGuardado) && ordenGuardado.length ? ordenGuardado : predeterminado);
+        let bloques = configuracion.orden_grupos_menu || Array.from(nombreBloque.keys());
+        const bloquesPredeterminados = [
+            ...comisiones.map((comision) => comision.codigo),
+            ...bloques.filter((codigo) => codigo.startsWith("_")).sort().reverse()
+        ];
+
+        // Como en el menú, una entrada de una comisión desactivada sale sin bloque ("").
+        const bloqueDe = (clave) => {
+            const codigo = bloqueFijo.get(clave)?.codigo || asignadas.get(clave) || "";
+            return nombreBloque.has(codigo) ? codigo : "";
+        };
+        const entradasDe = (bloque) => entradas.filter((clave) => nombres.has(clave) && bloqueDe(clave) === bloque);
+        const intercambiar = (lista, a, b) => lista.map((valor) => (valor === a ? b : (valor === b ? a : valor)));
+        const avisar = () => zona.dispatchEvent(new Event("change", {bubbles: true}));
+
+        const crearFlecha = (sentido, nombre, vecino, mover) => {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = "boton boton-mini boton-" + sentido;
+            iconos.ponerEn(boton, sentido);
+            boton.title = idioma.texto("configuracion." + sentido, {nombre});
+            boton.setAttribute("aria-label", boton.title);
+            boton.disabled = vecino === undefined;
+            boton.onclick = () => {
+                mover(vecino);
+                avisar();
+            };
+            return boton;
+        };
+        // Las dos flechas de un elemento: lo cambian por su vecino de la lista visible.
+        const crearFlechas = (clave, nombre, visibles, cambiar) => {
+            const indice = visibles.indexOf(clave);
+            return [["subir", visibles[indice - 1]], ["bajar", visibles[indice + 1]]].map(([sentido, vecino]) =>
+                crearFlecha(sentido, nombre, vecino, (otro) => {
+                    cambiar(otro);
+                    pintar({clave, sentido});
+                }));
+        };
+        const crearComision = (clave) => {
+            const comision = document.createElement("select");
+            comision.className = "comision-menu";
+            comision.setAttribute("aria-label", idioma.texto("configuracion.comision_entrada", {nombre: nombres.get(clave)}));
+            const fijo = bloqueFijo.get(clave);
+            if (fijo) {
+                comision.append(new Option(fijo.nombre, ""));
+            } else {
                 comision.append(new Option(idioma.texto("configuracion.sin_comision"), ""));
                 comisiones.forEach((opcion) => comision.append(new Option(
                     opcion.activo ? opcion.nombre : idioma.texto("configuracion.comision_inactiva", {nombre: opcion.nombre}),
                     opcion.codigo
                 )));
-                comision.value = asignadas.get(clave) || "";
-                if (delTutor.has(clave) || deAplicacion.has(clave)) {
-                    comision.value = "";
-                    comision.disabled = true;
-                    comision.title = idioma.texto(deAplicacion.has(clave)
-                        ? "configuracion.comision_menu_aplicacion" : "configuracion.comision_menu_tutor");
+                comision.value = delTutor.has(clave) ? "" : (asignadas.get(clave) || "");
+            }
+            if (fijo || delTutor.has(clave)) {
+                comision.disabled = true;
+                comision.title = fijo
+                    ? idioma.texto("configuracion.comision_menu_fija", {bloque: fijo.nombre})
+                    : idioma.texto("configuracion.comision_menu_tutor");
+            }
+            comision.onchange = () => {
+                comision.value ? asignadas.set(clave, comision.value) : asignadas.delete(clave);
+                pintar({clave, sentido: "comision"});
+                avisar();
+            };
+            return comision;
+        };
+        const pintar = (enfocar = null) => {
+            const visibles = bloques.filter((codigo) => entradasDe(codigo).length);
+            zona.replaceChildren(...["", ...visibles].map((codigo) => {
+                const bloque = document.createElement("div");
+                bloque.className = "bloque-orden-menu";
+                if (codigo) {
+                    const cabecera = document.createElement("div");
+                    cabecera.className = "cabecera-bloque-menu";
+                    cabecera.dataset.clave = "bloque:" + codigo;
+                    const titulo = document.createElement("strong");
+                    titulo.textContent = nombreBloque.get(codigo);
+                    cabecera.append(titulo, ...crearFlechas(codigo,
+                        idioma.texto("configuracion.bloque_menu", {nombre: nombreBloque.get(codigo)}), visibles,
+                        (otro) => {
+                            bloques = intercambiar(bloques, codigo, otro);
+                        }));
+                    bloque.appendChild(cabecera);
                 }
-                comision.onchange = () => {
-                    comision.value ? asignadas.set(clave, comision.value) : asignadas.delete(clave);
-                };
-                const mover = (desplazamiento) => {
-                    const claves = Array.from(lista.children).map((elemento) => elemento.dataset.clave);
-                    const destino = indice + desplazamiento;
-                    [claves[indice], claves[destino]] = [claves[destino], claves[indice]];
-                    pintar(claves, {clave, desplazamiento});
-                    lista.dispatchEvent(new Event("change", {bubbles: true}));
-                };
-                const subir = document.createElement("button");
-                subir.type = "button";
-                subir.className = "boton boton-mini boton-subir";
-                iconos.ponerEn(subir, "subir");
-                subir.title = idioma.texto("configuracion.subir", {nombre: nombre.textContent});
-                subir.setAttribute("aria-label", subir.title);
-                subir.disabled = indice === 0;
-                subir.onclick = () => mover(-1);
-                const bajar = document.createElement("button");
-                bajar.type = "button";
-                bajar.className = "boton boton-mini boton-bajar";
-                iconos.ponerEn(bajar, "bajar");
-                bajar.title = idioma.texto("configuracion.bajar", {nombre: nombre.textContent});
-                bajar.setAttribute("aria-label", bajar.title);
-                bajar.disabled = indice === orden.length - 1;
-                bajar.onclick = () => mover(1);
-                fila.append(nombre, comision, subir, bajar);
-                lista.appendChild(fila);
-            });
-            // Al volver a pintar, el foco sigue en la flecha pulsada de la entrada movida (o en la
-            // otra, si esa ya no se puede pulsar), para poder seguir moviéndola con el teclado.
+                const lista = document.createElement("ol");
+                lista.className = "lista-orden-menu";
+                const suyas = entradasDe(codigo);
+                suyas.forEach((clave) => {
+                    const fila = document.createElement("li");
+                    fila.className = "fila-orden-menu";
+                    fila.dataset.clave = clave;
+                    const nombre = document.createElement("span");
+                    nombre.textContent = nombres.get(clave);
+                    fila.append(nombre, crearComision(clave), ...crearFlechas(clave, nombres.get(clave), suyas, (otra) => {
+                        entradas = intercambiar(entradas, clave, otra);
+                    }));
+                    lista.appendChild(fila);
+                });
+                bloque.appendChild(lista);
+                return bloque;
+            }));
+            // El foco sigue en lo que se ha pulsado (o en la otra flecha, si esa ya no se puede
+            // pulsar), para poder seguir con el teclado.
             if (enfocar) {
-                const fila = lista.querySelector(`[data-clave="${enfocar.clave}"]`);
-                const pulsada = fila?.querySelector(enfocar.desplazamiento < 0 ? ".boton-subir" : ".boton-bajar");
-                const otra = fila?.querySelector(enfocar.desplazamiento < 0 ? ".boton-bajar" : ".boton-subir");
-                (pulsada && !pulsada.disabled ? pulsada : otra)?.focus();
+                const fila = zona.querySelector(`[data-clave="${enfocar.clave}"]`)
+                    || zona.querySelector(`[data-clave="bloque:${enfocar.clave}"]`);
+                const pulsada = fila?.querySelector(enfocar.sentido === "comision" ? "select" : ".boton-" + enfocar.sentido);
+                (pulsada && !pulsada.disabled ? pulsada : fila?.querySelector("button:not(:disabled)"))?.focus();
             }
         };
-        pintar(Array.isArray(ordenGuardado) && ordenGuardado.length
-            ? ordenGuardado
-            : IngeriarConfiguracion.ORDEN_MENU_PREDETERMINADO);
+        pintar();
         const restablecer = document.createElement("button");
         restablecer.type = "button";
         restablecer.className = "boton boton-cancelar";
         restablecer.textContent = idioma.texto("configuracion.orden_defecto");
         restablecer.onclick = () => {
-            pintar(IngeriarConfiguracion.ORDEN_MENU_PREDETERMINADO);
-            lista.dispatchEvent(new Event("change", {bubbles: true}));
+            entradas = completar(predeterminado);
+            bloques = [...bloquesPredeterminados];
+            pintar();
+            avisar();
         };
-        caja.append(ayuda, ayudaComisiones, lista, restablecer);
+        caja.append(ayuda, ayudaComisiones, zona, restablecer);
         caja.appendChild(this.utilidades.crearAccionesGuardar(caja, () => {
             const datos = new FormData();
             datos.append("configuracion", JSON.stringify({
-                orden_menu: Array.from(lista.children).map((fila) => fila.dataset.clave),
-                comisiones_menu: Object.fromEntries(Array.from(lista.children)
-                    .map((fila) => [fila.dataset.clave, fila.querySelector(".comision-menu").value])
-                    .filter(([, codigo]) => codigo))
+                orden_menu: entradas,
+                // Si es el de las comisiones se guarda vacío, para que las siga si cambian.
+                orden_grupos_menu: bloques.join() === bloquesPredeterminados.join() ? [] : bloques,
+                comisiones_menu: Object.fromEntries(Array.from(asignadas).filter(([clave, codigo]) =>
+                    codigo && !bloqueFijo.has(clave) && !delTutor.has(clave)))
             }));
             return this.utilidades.enviarFormulario("api/superapi.php?ruta=configuracion", datos)
                 .then(() => this.cargar())
