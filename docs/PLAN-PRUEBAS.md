@@ -1045,12 +1045,12 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-231 | Monitor y administrador | Mirar el bloque «Aplicación» del menú y entrar en Usuarios | El monitor solo ve familias y comité, sin botones de editar; el administrador, a todos y el registro | Pendiente |  |
 | MAN-232 | Monitor | En la asistencia de un evento con entregas, descargar la documentación con contraseña y abrirla en Windows con 7-Zip | Pide la contraseña; hay una carpeta por educando y «Falta por entregar.txt» | Superada | 2026-12-28 |
 | MAN-233 | Monitor | En el móvil, «Más» → Documentación → sección → educando: ver una ficha, descargarla y volver con Atrás | Cada carpeta es una pantalla y Atrás sube un nivel | Superada | 2026-12-28 |
-| MAN-234 | Administrador | En Configuración → Menú de navegación, mover una entrada, un bloque y guardar; mirar el menú y el «Más» del móvil | Los dos salen con el orden elegido | Pendiente |  |
-| MAN-235 | Administrador | En Configuración → Documentos y listas, en un portátil: ver las tablas enteras, subir una plantilla y añadir un tipo de evento | No se corta nada y se guarda | Pendiente |  |
-| MAN-236 | Familia | Con un documento por corregir y un evento del mes que viene sin responder, mirar Inicio en el ordenador y en el móvil, y pulsar cada pendiente | Salen los dos y cada uno abre lo suyo | Pendiente |  |
-| MAN-237 | Administrador | En el móvil, abrir «Más» → Registro de accesos | Sale con nombres y sin «+ Nuevo» | Pendiente |  |
-| MAN-238 | Monitor | Editar un evento de prueba con respuestas y pulsar Borrar | El aviso dice cuántas respuestas y circulares se pierden | Pendiente |  |
-| MAN-239 | Sin cuenta | Escribir mal 10 veces la contraseña de una cuenta de prueba y probar la buena; después, entrar con otra cuenta | Avisa de cuántos minutos hay que esperar; la otra cuenta entra | Pendiente |  |
-| MAN-240 | Administrador | Exportar Educandos y Registro de accesos en CSV y abrirlos en una hoja de cálculo | El archivo lleva nombre y fecha; en el registro, el correo va en su columna | Pendiente |  |
-| MAN-241 | Monitor | Terminar una reunión de prueba y abrir Actas | Sale la reunión en «Actas que aún se están revisando» | Pendiente |  |
+| MAN-234 | Administrador | En Configuración → Menú de navegación, mover una entrada, un bloque y guardar; mirar el menú y el «Más» del móvil | Los dos salen con el orden elegido | Superada | 2026-12-28 |
+| MAN-235 | Administrador | En Configuración → Documentos y listas, en un portátil: ver las tablas enteras, subir una plantilla y añadir un tipo de evento | No se corta nada y se guarda | Superada | 2026-12-28 |
+| MAN-236 | Familia | Con un documento por corregir y un evento del mes que viene sin responder, mirar Inicio en el ordenador y en el móvil, y pulsar cada pendiente | Salen los dos y cada uno abre lo suyo | Superada | 2026-12-28 |
+| MAN-237 | Administrador | En el móvil, abrir «Más» → Registro de accesos | Sale con nombres y sin «+ Nuevo» | Superada | 2026-12-28 |
+| MAN-238 | Monitor | Editar un evento de prueba con respuestas y pulsar Borrar | El aviso dice cuántas respuestas y circulares se pierden | Superada | 2026-12-28 |
+| MAN-239 | Sin cuenta | Escribir mal 10 veces la contraseña de una cuenta de prueba y probar la buena; después, entrar con otra cuenta | Avisa de cuántos minutos hay que esperar; la otra cuenta entra | Superada | 2026-12-28 |
+| MAN-240 | Administrador | Exportar Educandos y Registro de accesos en CSV y abrirlos en una hoja de cálculo | El archivo lleva nombre y fecha; en el registro, el correo va en su columna | Superada | 2026-12-28 |
+| MAN-241 | Monitor | Terminar una reunión de prueba y abrir Actas | Sale la reunión en «Actas que aún se están revisando» | Superada | 2026-12-28 |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |
