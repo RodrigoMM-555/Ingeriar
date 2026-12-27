@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-28 · E-91 · Ordenar el menú por bloques
-- Rama / commit: `feat/E-91-orden-menu` (sin fusionar).
+- Rama / commit: `feat/E-91-orden-menu`, fusionada en `main` el 2026-12-28.
 - Qué se ha hecho: el editor del menú de Configuración va por bloques, como el menú, y también ordena los bloques y Reuniones.
 - Archivos creados o modificados: `configuracion.js`, `codigo.js`, `api/superapi.php`, `index.html`, `estilo.css`, idiomas y pruebas.
 - Decisiones técnicas y motivo:
