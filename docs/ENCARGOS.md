@@ -1548,11 +1548,16 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 
 ## E-68 · Reuniones: privacidad y conservación
 - Requisitos: RNF-03, RNF-04. Diseño: `REUNIONES.md`, apartado 8. Depende de E-67. **Obligatorio antes de usar datos reales.**
-- **Decisión previa del usuario:** cuánto tiempo se guardan las reuniones y las actas.
-- Versión nueva de la política de privacidad: puntos, respuestas, asistencia, tareas y votos.
-- Las reuniones vencidas entran en el borrado de rondas (E-16) y todo entra en las copias de seguridad.
-- Aceptación: restaurar una copia recupera las reuniones con sus PDF; borrar una ronda vencida borra también sus reuniones; borrar un usuario conserva su nombre en las actas.
-- Estado: pendiente
+- **Decidido por el usuario (2026-12-27):** el mismo plazo que las rondas. Por ahora **las actas no se borran**: el grupo todavía no sabe
+  si debe hacerlo.
+- Al borrar una ronda vencida (E-16) se borran los puntos, las respuestas, la asistencia y las tareas de sus reuniones. Quedan la fecha, el
+  lugar y las actas archivadas. Una reunión sin acta archivada no se toca, y se avisa.
+- Apartado nuevo en la política de privacidad, solo si el grupo usa las reuniones. Los votos se añadirán con E-69.
+- En el PDF del acta, los títulos de los puntos en azul y los de los pedagógicos en morado (pedido el 2026-12-27).
+- Aceptación: restaurar una copia recupera las reuniones con sus PDF; borrar una ronda vencida borra el contenido de sus reuniones y deja
+  sus actas; borrar un usuario conserva su nombre en las actas.
+- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-68-privacidad-reuniones`). Migración `2026-12-reuniones-vencidas.sql`.
+  Falta que el grupo decida el plazo de las actas y publique la versión nueva de la política.
 
 ## E-69 · Reuniones: encuestas y archivos adjuntos
 - Requisitos: RF-04, RF-07, RNF-03. Diseño: `REUNIONES.md`, apartado 8. Depende de E-67.

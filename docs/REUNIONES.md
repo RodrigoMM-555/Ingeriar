@@ -120,7 +120,8 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 
 ## 8. Por decidir
 
-1. Cuánto tiempo se guardan reuniones y actas (antes de E-68).
+1. ~~Cuánto tiempo se guardan las reuniones.~~ Decidido el 2026-12-27: lo mismo que las rondas (E-68). **Sigue pendiente el plazo de las
+   actas**: por ahora no se borran.
 2. ~~PDF: generador propio en PHP o una librería.~~ Decidido el 2026-12-27: en el servidor, con la librería FPDF (E-67).
 3. Si el nombre visible es «Reuniones» o «Fogata».
 4. Si hacen falta el cronómetro y el turno de palabra (E-70).

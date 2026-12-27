@@ -108,6 +108,19 @@ $configuracionOrigen = $storageOrigen . '/configuracion/config.json';
 $configuracionDePrueba = !is_file($configuracionOrigen)
     && file_put_contents($configuracionOrigen, json_encode(['nombre_grupo' => 'Grupo de la prueba de copias'])) !== false;
 
+// E-68: una reunión con su acta en PDF, para comprobar que vuelve al restaurar. Se borra al terminar.
+$origenReunion = conexion($baseOrigen);
+$origenReunion->exec("INSERT INTO reuniones (fecha, estado, creada_por_nombre) VALUES ('2001-03-01 20:00:00', 'archivada', 'Prueba de copias')");
+$idReunion = (int) $origenReunion->lastInsertId();
+$carpetaActas = $storageOrigen . '/reuniones';
+$carpetaActasNueva = !is_dir($carpetaActas) && mkdir($carpetaActas, 0770, true);
+$actasDePrueba = array_map(fn($version) => "prueba-copias-{$idReunion}-{$version}.pdf", ['monitores', 'comite']);
+foreach ($actasDePrueba as $archivo) {
+    file_put_contents($carpetaActas . '/' . $archivo, "%PDF-1.4\n{$archivo}\n");
+}
+$origenReunion->prepare('INSERT INTO reuniones_actas (id_reunion, numero, archivada_por_nombre, archivo_monitores, archivo_comite) VALUES (?, 1, ?, ?, ?)')
+    ->execute([$idReunion, 'Prueba de copias', ...$actasDePrueba]);
+
 echo "Pruebas de copias de seguridad (origen «{$baseOrigen}», restauración en «{$baseVacia}»)\n\n";
 try {
     if (filasPorTabla(conexion($baseVacia))) {
@@ -211,7 +224,23 @@ try {
         return is_file($restaurada) && md5_file($restaurada) === md5_file($configuracionOrigen)
             ?: 'restaurada: ' . (is_file($restaurada) ? (string) file_get_contents($restaurada) : 'no existe');
     });
+
+    prueba('CPS-10', 'La copia restaurada trae las reuniones y los PDF de sus actas (E-68)', function () use ($baseVacia, $storageRestaurado, $carpetaActas, $idReunion, $actasDePrueba) {
+        $consulta = conexion($baseVacia)->prepare('SELECT ra.archivo_monitores, ra.archivo_comite FROM reuniones_actas ra
+            JOIN reuniones r ON r.id = ra.id_reunion WHERE r.id = ?');
+        $consulta->execute([$idReunion]);
+        $iguales = array_filter($actasDePrueba, fn($archivo) => is_file("{$storageRestaurado}/reuniones/{$archivo}")
+            && md5_file("{$storageRestaurado}/reuniones/{$archivo}") === md5_file("{$carpetaActas}/{$archivo}"));
+        return $consulta->fetch(PDO::FETCH_NUM) === $actasDePrueba && count($iguales) === 2 ?: json_encode($iguales);
+    });
 } finally {
+    $origenReunion->exec("DELETE FROM reuniones WHERE id = {$idReunion}");
+    foreach ($actasDePrueba as $archivo) {
+        unlink($carpetaActas . '/' . $archivo);
+    }
+    if ($carpetaActasNueva) {
+        rmdir($carpetaActas);
+    }
     // Se deja la base de restauración vacía otra vez.
     try {
         $db = conexion($baseVacia);

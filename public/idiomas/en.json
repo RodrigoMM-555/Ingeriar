@@ -42,6 +42,7 @@
         "menu": "Menu"
     },
     "reuniones": {
+        "contenido_borrado": "Its scout year has expired: the contents of the meeting have been deleted and only the minutes remain.",
         "borrar_punto": "Delete item",
         "guardar_respuesta": "Save the answer",
         "para_todos": "For everyone",
@@ -877,6 +878,14 @@
         "marcado_por": "by {nombre}"
     },
     "configuracion": {
+        "n_reuniones": {
+            "uno": "{n} meeting",
+            "otros": "{n} meetings"
+        },
+        "reuniones_sin_acta": {
+            "uno": "{n} meeting without archived minutes: it will not be deleted. Archive its minutes or delete the meeting.",
+            "otros": "{n} meetings without archived minutes: they will not be deleted. Archive their minutes or delete the meetings."
+        },
         "indice": "Settings groups",
         "grupo_cuenta": "My account",
         "grupo_grupo": "The group",
@@ -1012,15 +1021,15 @@
         },
         "rondas_vencidas": "Expired scout years",
         "rondas_ayuda": {
-            "uno": "{n} year after the end of a scout year (31 August), its consent letters, the attendance replies to its events from all youth members, and its invoices (by purchase date, in any status) with their images are deleted. Permanent forms are not deleted here, except those of youth members who no longer exist in the application: they go with the scout year of their last file.",
-            "otros": "{n} years after the end of a scout year (31 August), its consent letters, the attendance replies to its events from all youth members, and its invoices (by purchase date, in any status) with their images are deleted. Permanent forms are not deleted here, except those of youth members who no longer exist in the application: they go with the scout year of their last file."
+            "uno": "{n} year after the end of a scout year (31 August), its consent letters, the attendance replies to its events from all youth members, and its invoices (by purchase date, in any status) with their images are deleted. From its meetings, the items, replies, attendance and tasks are deleted; the archived minutes are kept. Permanent forms are not deleted here, except those of youth members who no longer exist in the application: they go with the scout year of their last file.",
+            "otros": "{n} years after the end of a scout year (31 August), its consent letters, the attendance replies to its events from all youth members, and its invoices (by purchase date, in any status) with their images are deleted. From its meetings, the items, replies, attendance and tasks are deleted; the archived minutes are kept. Permanent forms are not deleted here, except those of youth members who no longer exist in the application: they go with the scout year of their last file."
         },
         "sin_rondas": "There are no expired scout years.",
-        "ronda_vencida": "Scout year {ronda} ({desde} to {hasta}) · {archivos} · {asistencias} · {facturas}",
+        "ronda_vencida": "Scout year {ronda} ({desde} to {hasta}) · {archivos} · {asistencias} · {facturas} · {reuniones}",
         "eliminar_rondas": "Delete scout years",
         "ninguna_ronda": "No scout year is selected.",
-        "confirmar_rondas": "The consent letters, attendance and invoices of the scout years {rondas} will be deleted, as well as the forms without a youth member that appear in them. This cannot be undone. Continue?",
-        "borradas_rondas": "Scout years {rondas} deleted: {archivos}, {asistencias} and {facturas}.",
+        "confirmar_rondas": "The consent letters, attendance and invoices of the scout years {rondas} will be deleted, as well as the contents of their meetings (the archived minutes are kept) and the forms without a youth member that appear in them. This cannot be undone. Continue?",
+        "borradas_rondas": "Scout years {rondas} deleted: {archivos}, {asistencias}, {facturas} and {reuniones}.",
         "exportacion_json": "Data export in JSON",
         "exportacion_json_ayuda": "Downloads all the tables in a JSON file (without passwords or files). It does not replace backups. It contains personal data.",
         "descargar_json": "Download JSON",
@@ -1094,6 +1103,7 @@
     },
     "errores": {
         "reuniones": {
+            "contenido_borrado": "The contents of that meeting have already been deleted: its minutes cannot be corrected",
             "no_terminada": "Only finished meetings can be deleted",
             "archivar_pedagogicos": "Only someone who can also see the educational items can archive the minutes",
             "sin_libreria_pdf": "The server does not have the PDF library: run “composer install” in the project root",
@@ -1475,6 +1485,10 @@
             "privacidad_alojamiento": "a computer of its own, located at the group's premises or at a leader's home"
         },
         "politica": {
+            "reuniones": {
+                "titulo": "Leaders' and committee meetings",
+                "texto": "The application is also used to prepare and run the group's meetings, in which the leaders and the committee take part. It keeps:\n- The items proposed, who proposes them and what each person replies before the meeting.\n- Who says whether they will come, who attends, who runs it and who takes the minutes.\n- What is written in the minutes of each item, and the tasks, with the people or roles in charge of them.\nIt is used to organise the group and to keep a record of what is agreed, based on the group's legitimate interest. The leaders and the committee can see it; items marked as educational, only the leaders. The finished minutes are archived as PDF, with one version for leaders and another for the committee. Families have no access.\nHealth data or other sensitive data about youth members must not be written in the items or the minutes: their forms are the place for that.\nItems, replies, attendance and tasks are kept for {plazo} from the end of the scout year, if the minutes of the meeting are archived; after that, the administration deletes them. Archived minutes have no time limit for now, because the group has not decided on one yet: they are kept until the administration deletes them. If a person's account is deleted, their name is kept in the meetings they took part in."
+            },
             "responsable": {
                 "titulo": "Who is responsible for your data",
                 "texto": "The data controller is {privacidad_responsable}, as stated in the registration forms signed by families. Contact: {privacidad_contacto_responsable}.\n{nombre_grupo} runs this application to organise its activities. Group contact: {privacidad_contacto_grupo}."

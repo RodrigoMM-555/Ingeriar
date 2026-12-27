@@ -16,7 +16,7 @@ class PoliticaPrivacidad
 {
     // Apartados de la política, en orden.
     public const APARTADOS = [
-        'responsable', 'cuentas', 'datos', 'finalidad', 'acceso', 'galeria',
+        'responsable', 'cuentas', 'datos', 'finalidad', 'acceso', 'galeria', 'reuniones',
         'comunicacion', 'conservacion', 'derechos', 'permisos', 'cookies',
     ];
 
@@ -62,10 +62,13 @@ class PoliticaPrivacidad
                 'plazo' => texto('privacidad.anos', ['n' => $anos]),
                 'plazo_registro' => texto('privacidad.anos', ['n' => ANOS_REGISTRO_ACCESOS]),
             ];
+            // E-68: el de las reuniones, solo si el grupo las usa.
+            $apartados = array_filter(self::APARTADOS, fn(string $apartado): bool =>
+                $apartado !== 'reuniones' || !empty($configuracion['reuniones_activas']));
             return array_map(fn(string $apartado): array => [
                 'titulo' => texto("privacidad.politica.{$apartado}.titulo", $variables),
                 'texto' => texto("privacidad.politica.{$apartado}.texto", $variables),
-            ], self::APARTADOS);
+            ], array_values($apartados));
         } finally {
             establecerIdioma($anterior);
         }

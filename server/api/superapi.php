@@ -1391,8 +1391,11 @@ switch ($ruta) {
         // las de educandos que ya no están en la base: van con la ronda de su último archivo (E-38).
         // E-33: también todas las facturas de la ronda (por su fecha de compra), en cualquier
         // estado, y sus imágenes de storage/facturas/<ronda>/ (decisión del usuario).
+        // E-68: y el contenido de sus reuniones (puntos, respuestas, asistencia y tareas). Las actas
+        // archivadas se conservan, por decisión del grupo; una reunión sin acta no se toca.
         // GET lista lo que se borraría; POST lo borra.
         exigirPermiso('conservacion.gestionar');
+        $reuniones = new RepositorioReuniones($db);
         $plazo = max(1, (int) (leerConfiguracion()['plazo_conservacion_anos'] ?? 5));
         $baseDocumentos = __DIR__ . '/../../storage/documentos';
         $baseFacturas = baseAlmacen('facturas');
@@ -1424,6 +1427,9 @@ switch ($ruta) {
             if (preg_match('/^\d{2}-\d{2}$/', $nombre) && is_dir($baseFacturas . '/' . $nombre)) {
                 $rondas[$nombre] = true;
             }
+        }
+        foreach ($reuniones->fechasConContenido() as $fecha) {
+            $rondas[rondaActual(new DateTimeImmutable($fecha))] = true;
         }
         // E-38: carpetas de fichas sin educando: [ronda => [['carpeta' => …, 'archivos' => n], …]].
         $sinEducando = function () use ($db, $baseDocumentos): array {
@@ -1483,6 +1489,10 @@ switch ($ruta) {
             $stmt->execute([$desde, $hasta]);
             return $stmt->fetchAll();
         };
+        $reunionesRonda = function (string $ronda) use ($reuniones, $limitesRonda): array {
+            [$desde, $hasta] = $limitesRonda($ronda);
+            return $reuniones->vencidas($desde, (new DateTimeImmutable($hasta))->modify('+1 day')->format('Y-m-d'));
+        };
         $archivosEnCarpeta = function (string $carpeta): int {
             if (!is_dir($carpeta)) {
                 return 0;
@@ -1499,8 +1509,9 @@ switch ($ruta) {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             responder([
                 'plazo_anos' => $plazo,
-                'rondas' => array_map(function (string $ronda) use ($limitesRonda, $asistenciasRonda, $facturasRonda, $archivosEnCarpeta, $baseDocumentos, $fichasSinEducando) {
+                'rondas' => array_map(function (string $ronda) use ($limitesRonda, $asistenciasRonda, $facturasRonda, $reunionesRonda, $archivosEnCarpeta, $baseDocumentos, $fichasSinEducando) {
                     [$desde, $hasta] = $limitesRonda($ronda);
+                    $suyas = $reunionesRonda($ronda);
                     return [
                         'ronda' => $ronda,
                         'desde' => $desde,
@@ -1508,6 +1519,8 @@ switch ($ruta) {
                         'asistencias' => count($asistenciasRonda($ronda)),
                         'archivos' => $archivosEnCarpeta($baseDocumentos . '/' . $ronda),
                         'facturas' => count($facturasRonda($ronda)),
+                        'reuniones' => count($suyas['borrar']),
+                        'reuniones_sin_acta' => $suyas['sin_acta'],
                         'sin_educando' => $fichasSinEducando[$ronda] ?? [],
                     ];
                 }, $rondasVencidas),
@@ -1531,6 +1544,7 @@ switch ($ruta) {
         $imagenesFacturas = [];
         $asistenciasBorradas = 0;
         $facturasBorradas = 0;
+        $reunionesBorradas = 0;
         $db->beginTransaction();
         try {
             $borrarAsistencia = $db->prepare(
@@ -1572,6 +1586,12 @@ switch ($ruta) {
                     }
                     $borrarFactura->execute([$factura['id']]);
                     $facturasBorradas += $borrarFactura->rowCount();
+                }
+            }
+            foreach ($borrarRondas as $ronda) {
+                foreach ($reunionesRonda($ronda)['borrar'] as $idReunion) {
+                    $reuniones->borrarContenido($idReunion);
+                    $reunionesBorradas++;
                 }
             }
             $db->commit();
@@ -1625,7 +1645,7 @@ switch ($ruta) {
             null,
             // El detalle es solo texto ASCII y cabe en 255 caracteres.
             substr('rondas ' . implode(', ', $borrarRondas) . ': ' . $asistenciasBorradas
-                . ' asistencias, ' . $facturasBorradas . ' facturas, ' . $archivosBorrados . ' archivos'
+                . ' asistencias, ' . $facturasBorradas . ' facturas, ' . $reunionesBorradas . ' reuniones, ' . $archivosBorrados . ' archivos'
                 . ($idsSinEducando ? ', fichas sin educando: ' . implode(', ', $idsSinEducando) : ''), 0, 255)
         );
         responder([
@@ -1633,6 +1653,7 @@ switch ($ruta) {
             'rondas' => $borrarRondas,
             'asistencias' => $asistenciasBorradas,
             'facturas' => $facturasBorradas,
+            'reuniones' => $reunionesBorradas,
             'archivos' => $archivosBorrados,
             'sin_educando' => count($idsSinEducando),
         ]);

@@ -151,7 +151,8 @@ class IngeriarReuniones {
             poner("leyenda", leyenda);
         }
         if (!puntos.length) {
-            poner("vacio", this.crear("p", "sin-datos", idioma.texto(reunion ? "reuniones.sin_puntos" : "reuniones.sin_espera")));
+            poner("vacio", this.crear("p", "sin-datos", idioma.texto(
+                reunion?.contenido_borrado ? "reuniones.contenido_borrado" : reunion ? "reuniones.sin_puntos" : "reuniones.sin_espera")));
             if (!reunion && espera.length) {
                 piezas.pop();
             }

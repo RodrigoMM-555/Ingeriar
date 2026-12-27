@@ -9,9 +9,13 @@
 class ActaPdf extends FPDF
 {
     private const MARGEN = 18;
+    // E-68: el título de cada punto, como en la aplicación: azul para todos y morado si es pedagógico. Un
+    // poco más oscuros, para que se lean bien en papel.
+    private const COLOR_PUNTO = [3, 105, 161];
+    private const COLOR_PEDAGOGICO = [126, 34, 206];
 
     // $acta: grupo, titulo, aviso (o null), datos [[nombre, valor]], tareas [[texto, detalle, nota]] y
-    // apartados [[nombre, puntos [[titulo, detalle, bloques [[nombre, texto]]]]]]. Devuelve el PDF.
+    // apartados [[nombre, puntos [[titulo, detalle, bloques [[nombre, texto]], pedagogico]]]]. Devuelve el PDF.
     public static function crear(array $acta): string
     {
         $pdf = new self();
@@ -37,9 +41,9 @@ class ActaPdf extends FPDF
         }
         foreach ($acta['apartados'] as [$nombre, $puntos]) {
             $pdf->seccion($nombre);
-            foreach ($puntos as [$titulo, $detalle, $bloques]) {
+            foreach ($puntos as [$titulo, $detalle, $bloques, $pedagogico]) {
                 $pdf->sitioPara(24);
-                $pdf->parrafo($titulo, 12, 'B');
+                $pdf->parrafo($titulo, 12, 'B', $pedagogico ? self::COLOR_PEDAGOGICO : self::COLOR_PUNTO);
                 $pdf->parrafo($detalle, 9, '', [90, 90, 90]);
                 foreach ($bloques as [$rotulo, $texto]) {
                     if ($rotulo !== null) {

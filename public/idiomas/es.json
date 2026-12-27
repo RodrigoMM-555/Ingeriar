@@ -42,6 +42,7 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "contenido_borrado": "Su ronda ha vencido: se ha borrado el contenido de la reunión y solo queda el acta.",
         "borrar_punto": "Borrar punto",
         "guardar_respuesta": "Guardar la respuesta",
         "para_todos": "Para todos",
@@ -877,6 +878,14 @@
         "marcado_por": "por {nombre}"
     },
     "configuracion": {
+        "n_reuniones": {
+            "uno": "{n} reunión",
+            "otros": "{n} reuniones"
+        },
+        "reuniones_sin_acta": {
+            "uno": "{n} reunión sin acta archivada: no se borrará. Archiva su acta o borra la reunión.",
+            "otros": "{n} reuniones sin acta archivada: no se borrarán. Archiva sus actas o borra las reuniones."
+        },
         "indice": "Grupos de la configuración",
         "grupo_cuenta": "Mi cuenta",
         "grupo_grupo": "El grupo",
@@ -1012,15 +1021,15 @@
         },
         "rondas_vencidas": "Rondas vencidas",
         "rondas_ayuda": {
-            "uno": "Pasado {n} año desde el final de una ronda (31 de agosto) se borran sus circulares, las respuestas de asistencia de sus eventos, de todos los educandos, y sus facturas (por la fecha de compra, en cualquier estado) con sus imágenes. Las fichas permanentes no se borran aquí, salvo las de educandos que ya no existen en la aplicación: van con la ronda de su último archivo.",
-            "otros": "Pasados {n} años desde el final de una ronda (31 de agosto) se borran sus circulares, las respuestas de asistencia de sus eventos, de todos los educandos, y sus facturas (por la fecha de compra, en cualquier estado) con sus imágenes. Las fichas permanentes no se borran aquí, salvo las de educandos que ya no existen en la aplicación: van con la ronda de su último archivo."
+            "uno": "Pasado {n} año desde el final de una ronda (31 de agosto) se borran sus circulares, las respuestas de asistencia de sus eventos, de todos los educandos, y sus facturas (por la fecha de compra, en cualquier estado) con sus imágenes. De sus reuniones se borran los puntos, las respuestas, la asistencia y las tareas; las actas archivadas se conservan. Las fichas permanentes no se borran aquí, salvo las de educandos que ya no existen en la aplicación: van con la ronda de su último archivo.",
+            "otros": "Pasados {n} años desde el final de una ronda (31 de agosto) se borran sus circulares, las respuestas de asistencia de sus eventos, de todos los educandos, y sus facturas (por la fecha de compra, en cualquier estado) con sus imágenes. De sus reuniones se borran los puntos, las respuestas, la asistencia y las tareas; las actas archivadas se conservan. Las fichas permanentes no se borran aquí, salvo las de educandos que ya no existen en la aplicación: van con la ronda de su último archivo."
         },
         "sin_rondas": "No hay rondas vencidas.",
-        "ronda_vencida": "Ronda {ronda} ({desde} a {hasta}) · {archivos} · {asistencias} · {facturas}",
+        "ronda_vencida": "Ronda {ronda} ({desde} a {hasta}) · {archivos} · {asistencias} · {facturas} · {reuniones}",
         "eliminar_rondas": "Eliminar rondas",
         "ninguna_ronda": "No hay ninguna ronda seleccionada.",
-        "confirmar_rondas": "Se borrarán las circulares, las asistencias y las facturas de las rondas {rondas}, y las fichas sin educando que aparecen en ellas. No se puede deshacer. ¿Continuar?",
-        "borradas_rondas": "Borradas las rondas {rondas}: {archivos}, {asistencias} y {facturas}.",
+        "confirmar_rondas": "Se borrarán las circulares, las asistencias y las facturas de las rondas {rondas}, el contenido de sus reuniones (las actas archivadas se conservan) y las fichas sin educando que aparecen en ellas. No se puede deshacer. ¿Continuar?",
+        "borradas_rondas": "Borradas las rondas {rondas}: {archivos}, {asistencias}, {facturas} y {reuniones}.",
         "exportacion_json": "Exportación de datos en JSON",
         "exportacion_json_ayuda": "Descarga todas las tablas en un archivo JSON (sin contraseñas ni archivos). No sustituye a las copias de seguridad. Contiene datos personales.",
         "descargar_json": "Descargar JSON",
@@ -1094,6 +1103,7 @@
     },
     "errores": {
         "reuniones": {
+            "contenido_borrado": "El contenido de esa reunión ya se ha borrado: su acta no se puede corregir",
             "no_terminada": "Solo se pueden borrar reuniones ya terminadas",
             "archivar_pedagogicos": "Solo puede archivar el acta quien ve también los puntos pedagógicos",
             "sin_libreria_pdf": "El servidor no tiene la librería de los PDF: hay que ejecutar «composer install» en la raíz del proyecto",
@@ -1660,6 +1670,10 @@
             "privacidad_alojamiento": "un equipo propio, situado en el local del grupo o en el domicilio de un monitor"
         },
         "politica": {
+            "reuniones": {
+                "titulo": "Reuniones de monitores y comité",
+                "texto": "La aplicación se usa también para preparar y llevar las reuniones del grupo, en las que participan los monitores y el comité. Se guarda:\n- Los puntos que se proponen, quién los propone y lo que cada persona responde antes de la reunión.\n- Quién avisa de si irá, quién asiste, quién la lleva y quién toma el acta.\n- Lo que se escribe en el acta de cada punto y las tareas, con las personas o los cargos que las tienen.\nSirve para organizar el grupo y dejar constancia de lo que se acuerda, por el interés legítimo del grupo. Lo ven los monitores y el comité; los puntos marcados como pedagógicos, solo los monitores. El acta terminada se archiva en PDF, con una versión para monitores y otra para el comité. Las familias no tienen acceso.\nEn los puntos y las actas no se deben escribir datos de salud ni otros datos delicados de los educandos: para eso están sus fichas.\nLos puntos, las respuestas, la asistencia y las tareas se guardan {plazo} desde el final de la ronda, si el acta de la reunión está archivada; después, la administración los borra. Las actas archivadas no tienen por ahora un plazo, porque el grupo todavía no lo ha decidido: se guardan hasta que la administración las borre. Si se borra la cuenta de una persona, su nombre se conserva en las reuniones en las que participó."
+            },
             "responsable": {
                 "titulo": "Quién es responsable de tus datos",
                 "texto": "El responsable del tratamiento es {privacidad_responsable}, como indican las fichas de inscripción que firman las familias. Contacto: {privacidad_contacto_responsable}.\n{nombre_grupo} gestiona esta aplicación para organizar sus actividades. Contacto del grupo: {privacidad_contacto_grupo}."

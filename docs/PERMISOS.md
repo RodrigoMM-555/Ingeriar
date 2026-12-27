@@ -275,3 +275,4 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | Corregir el acta de una reunión terminada (E-67) | `reuniones.php` `guardar_texto_punto` | `reuniones.revisar_actas` | A, Actas | Mientras está por revisar; archivada, 409. |
 | Archivar un acta y reabrirla (E-67) | `reuniones.php` `archivar_acta`, `reabrir_acta` | `reuniones.revisar_actas` | A, Actas | Además hace falta `reuniones.ver_pedagogicos` (403). |
 | Borrar una reunión pasada con sus puntos, tareas y actas (E-75) | `reuniones.php` `borrar_reunion` | `reuniones.borrar` | A | Solo terminadas (409). Queda en el registro de accesos. |
+| Borrar el contenido de las reuniones de una ronda vencida (E-68) | `super` `conservacion_rondas` | `conservacion.gestionar` | A | Las actas archivadas se conservan. Sin acta archivada, la reunión no se toca. |

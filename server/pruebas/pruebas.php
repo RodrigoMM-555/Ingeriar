@@ -2790,6 +2790,92 @@ try {
             return $enCurso === 409 && $codigo === 200 && ($suyo['acta'] ?? '') === 'En la primera' && $tareas === ['De la primera'] && !$espera
                 && $despues === 200 && $queda === 0 ?: json_encode([$enCurso, $codigo, $suyo, $espera, $despues, $queda], JSON_UNESCAPED_UNICODE);
         });
+        echo "\nReuniones: conservación (E-68)\n";
+        $rutaRondas = '/api/superapi.php?ruta=conservacion_rondas';
+        $ronda = fn() => array_column($admin->get($rutaRondas)['json']['rondas'] ?? [], null, 'ronda')[RONDA_ANTIGUA_PRUEBAS] ?? null;
+        $cuantas = fn(string $tabla, int $id) => (int) $db->query("SELECT COUNT(*) FROM {$tabla} WHERE id_reunion = {$id}")->fetchColumn();
+        // Una reunión celebrada, con todo lo que puede tener; $archivar crea su acta.
+        $celebrar = function (string $nombre, bool $archivar) use ($reu, $db, $admin, $scouter, $comite, $marca, $enDias): array {
+            $id = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(1), 'lugar' => 'Local'])['json']['id'];
+            $db->exec("DELETE FROM reuniones_pasos WHERE id_reunion = {$id}");
+            $reu($scouter, 'guardar_apartado', ['nombre' => $marca . $nombre, 'reunion' => $id]);
+            $punto = (int) $reu($scouter, 'guardar_punto', ['titulo' => $marca . $nombre, 'reunion' => $id])['json']['id'];
+            $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'solo monitores', 'reunion' => $id, 'pedagogico' => true]);
+            $reu($comite, 'responder_punto', ['id' => $punto, 'texto' => 'Respuesta']);
+            $reu($scouter, 'iniciar_reunion', ['id' => $id]);
+            $reu($scouter, 'guardar_tarea', ['punto' => $punto, 'reunion' => $id, 'texto' => 'Tarea', 'cargos' => ['material_compras']]);
+            $reu($scouter, 'terminar_reunion', ['id' => $id, 'mover' => false]);
+            if ($archivar) {
+                $reu($admin, 'archivar_acta', ['id' => $id]);
+            }
+            return [$id, $punto];
+        };
+        [[$vieja, $puntoViejo], [$sinActa, $puntoSinActa], [$reciente, $puntoReciente]] =
+            [$celebrar('vieja', true), $celebrar('sin acta', false), $celebrar('reciente', true)];
+        prueba('ACT-07', 'En el PDF, el título de un punto es azul y el de uno pedagógico, morado; el del comité no tiene nada morado', function () use ($pdf, $admin, $db, $vieja) {
+            $acta = (int) $db->query("SELECT id FROM reuniones_actas WHERE id_reunion = {$vieja}")->fetchColumn();
+            // Los dos colores, buscados en las páginas del PDF, que van comprimidas.
+            $colores = function (string $version) use ($pdf, $admin, $acta): array {
+                preg_match_all('/stream\n(.*?)\nendstream/s', $pdf($admin, $acta, '&version=' . $version)['texto'], $partes);
+                $texto = implode("\n", array_map(fn($parte) => (string) @gzuncompress($parte), $partes[1]));
+                return [str_contains($texto, '0.012 0.412 0.631 rg'), str_contains($texto, '0.494 0.133 0.808 rg')];
+            };
+            return [$colores('monitores'), $colores('comite')] === [[true, true], [true, false]]
+                ?: json_encode([$colores('monitores'), $colores('comite')]);
+        });
+        $db->exec("UPDATE reuniones SET fecha = '2001-03-01 20:00:00' WHERE id IN ({$vieja}, {$sinActa})");
+        prueba('CNS-01', 'La ronda vencida cuenta sus reuniones con acta y avisa de las que no la tienen; un monitor no la ve (403)', function () use ($ronda, $scouter, $rutaRondas) {
+            $suya = $ronda();
+            return $suya && $suya['reuniones'] === 1 && $suya['reuniones_sin_acta'] === 1 && $scouter->get($rutaRondas)['codigo'] === 403
+                && $scouter->json($rutaRondas, ['rondas' => [RONDA_ANTIGUA_PRUEBAS]])['codigo'] === 403 ?: json_encode($suya);
+        });
+        prueba('CNS-02', 'Si falta el PDF del acta, la reunión no se borra', function () use ($ronda, $db, $vieja) {
+            $db->exec("UPDATE reuniones_actas SET archivo_comite = CONCAT('no-', archivo_comite) WHERE id_reunion = {$vieja}");
+            $suya = $ronda();
+            $db->exec("UPDATE reuniones_actas SET archivo_comite = SUBSTRING(archivo_comite, 4) WHERE id_reunion = {$vieja}");
+            return $suya['reuniones'] === 0 && $suya['reuniones_sin_acta'] === 2 ?: json_encode($suya);
+        });
+        prueba('CNS-03', 'Al borrar la ronda se borra el contenido de la reunión y quedan sus actas; ni la que no tiene acta ni la reciente cambian', function () use (
+            $admin, $rutaRondas, $ronda, $db, $cuantas, $vieja, $sinActa, $reciente, $puntoViejo, $puntoSinActa, $puntoReciente
+        ) {
+            $antes = array_map(fn($id) => $cuantas('reuniones_pasos', $id), [$vieja, $sinActa, $reciente]);
+            $respuesta = $admin->json($rutaRondas, ['rondas' => [RONDA_ANTIGUA_PRUEBAS]]);
+            $quedan = array_sum(array_map(fn($tabla) => $cuantas($tabla, $vieja), ['reuniones_pasos', 'reuniones_respuestas_inicio',
+                'reuniones_asistencia', 'reuniones_tareas_revisiones', 'reuniones_apartados', 'reuniones_apartados_quitados']));
+            $puntos = $db->query("SELECT GROUP_CONCAT(id ORDER BY id) FROM reuniones_puntos WHERE id IN ({$puntoViejo}, {$puntoSinActa}, {$puntoReciente})")->fetchColumn();
+            $tareas = $db->query("SELECT GROUP_CONCAT(id_punto ORDER BY id_punto) FROM reuniones_tareas WHERE id_punto IN ({$puntoViejo}, {$puntoSinActa}, {$puntoReciente})")->fetchColumn();
+            $encargado = $db->query("SELECT encargado_nombre FROM reuniones WHERE id = {$vieja}")->fetchColumn();
+            $detalle = (string) $db->query("SELECT detalle FROM registro_accesos WHERE recurso = 'rondas_vencidas' ORDER BY id DESC LIMIT 1")->fetchColumn();
+            $despues = $ronda();
+            return $respuesta['codigo'] === 200 && $respuesta['json']['reuniones'] === 1 && $antes === [2, 2, 2] && $quedan === 0
+                && $puntos === "{$puntoSinActa},{$puntoReciente}" && $tareas === $puntos && $encargado === null && str_contains($detalle, '1 reuniones')
+                && array_map(fn($id) => $cuantas('reuniones_pasos', $id), [$vieja, $sinActa, $reciente]) === [0, 2, 2]
+                && $despues['reuniones'] === 0 && $despues['reuniones_sin_acta'] === 1
+                ?: json_encode([$respuesta['texto'], $antes, $quedan, $puntos, $tareas, $encargado, $detalle, $despues]);
+        });
+        prueba('CNS-04', 'De esa reunión se siguen abriendo los dos PDF; no sale en Puntos y su acta ya no se corrige (409)', function () use ($pdf, $reu, $ver, $admin, $comite, $db, $rutaReuniones, $vieja) {
+            $acta = (int) $db->query("SELECT id FROM reuniones_actas WHERE id_reunion = {$vieja}")->fetchColumn();
+            $ids = fn(string $accion) => array_column(array_merge(...array_column($admin->get($rutaReuniones . $accion)['json']['rondas'], 'reuniones')) ?: [], 'id');
+            $pantalla = $ver($admin, $vieja);
+            return str_starts_with($pdf($admin, $acta)['texto'], '%PDF-') && str_starts_with($pdf($comite, $acta)['texto'], '%PDF-')
+                && in_array($vieja, $ids('actas'), true) && !in_array($vieja, $ids('puntos'), true) && $pantalla['reunion']['contenido_borrado'] === true
+                && $pantalla['yo']['puede_reabrir'] === false && $reu($admin, 'reabrir_acta', ['id' => $vieja])['codigo'] === 409
+                ?: json_encode([$ids('actas'), $ids('puntos'), $pantalla['yo'] ?? null]);
+        });
+        prueba('CNS-05', 'Al borrar la cuenta de quien participó, su nombre se queda en la reunión', function () use ($db, $sinActa, $puntoSinActa) {
+            $db->exec("INSERT INTO usuarios (nombre, apellidos, email, telefono, contraseña) VALUES ('Persona', 'Borrada', 'cns05" . DOMINIO_PRUEBAS . "', '600000000', 'x')");
+            $id = (int) $db->lastInsertId();
+            $db->exec("INSERT INTO reuniones_asistencia (id_reunion, id_usuario, usuario_nombre, asistio) VALUES ({$sinActa}, {$id}, 'Persona Borrada', 1)");
+            $db->exec("UPDATE reuniones_puntos SET id_autor = {$id}, autor_nombre = 'Persona Borrada' WHERE id = {$puntoSinActa}");
+            $db->exec("DELETE FROM usuarios WHERE id = {$id}");
+            $filas = [$db->query("SELECT id_usuario, usuario_nombre FROM reuniones_asistencia WHERE id_reunion = {$sinActa} AND usuario_nombre = 'Persona Borrada'")->fetch(PDO::FETCH_NUM),
+                $db->query("SELECT id_autor, autor_nombre FROM reuniones_puntos WHERE id = {$puntoSinActa}")->fetch(PDO::FETCH_NUM)];
+            return $filas === [[null, 'Persona Borrada'], [null, 'Persona Borrada']] ?: json_encode($filas);
+        });
+        foreach ([$vieja, $sinActa, $reciente] as $id) {
+            $reu($admin, 'borrar_reunion', ['id' => $id]);
+        }
+
         prueba('REP-10', 'Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos', function () use ($admin) {
             $codigos = array_map(fn($tabla) => $admin->get('/api/superapi.php?ruta=tabla&tabla=' . $tabla)['codigo'],
                 ['reuniones', 'reuniones_apartados', 'reuniones_apartados_quitados', 'reuniones_puntos', 'reuniones_pasos', 'reuniones_respuestas', 'reuniones_asistencia', 'reuniones_respuestas_inicio',
@@ -4164,6 +4250,13 @@ try {
             }
         }
         return !preg_match('/\{\w+\}|privacidad\.\w+/', $texto) ?: 'claves o variables sin sustituir';
+    });
+    prueba('PRV-13', 'El apartado de las reuniones sale solo si el grupo las usa, y dice qué pasa con las actas', function () {
+        $titulos = fn(bool $activas) => array_column(PoliticaPrivacidad::borrador(['reuniones_activas' => $activas]), 'titulo');
+        $nuevos = array_values(array_diff($titulos(true), $titulos(false)));
+        $texto = implode("\n", array_column(PoliticaPrivacidad::borrador(['reuniones_activas' => true]), 'texto'));
+        return $nuevos === [texto('privacidad.politica.reuniones.titulo')] && count($titulos(true)) === count($titulos(false)) + 1
+            && str_contains($texto, 'Las actas archivadas no tienen por ahora un plazo') ?: json_encode($nuevos);
     });
     $huellaVieja = $privacidad($admin, 'vista_previa')['json']['huella'] ?? '';
     prueba('PRV-05', 'No se publica un borrador distinto del que se ha revisado (409)', function () use ($guardarDatos, $datosGrupo, $publicar, $admin, $huellaVieja) {

@@ -633,6 +633,8 @@ CREATE TABLE IF NOT EXISTS reuniones (
     encargado_nombre VARCHAR(255) NULL,
     version INT UNSIGNED NOT NULL DEFAULT 1,
     version_comun INT UNSIGNED NOT NULL DEFAULT 1,
+    -- E-68: su ronda venció: se borró todo lo suyo menos las actas archivadas.
+    contenido_borrado BOOLEAN NOT NULL DEFAULT FALSE,
     INDEX idx_reuniones_estado (estado, fecha),
     FOREIGN KEY (creada_por) REFERENCES usuarios(id)
         ON DELETE SET NULL ON UPDATE CASCADE,

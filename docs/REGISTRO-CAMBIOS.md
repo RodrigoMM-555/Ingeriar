@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-68 · Reuniones: privacidad y conservación
+- Rama / commit: `feat/E-68-privacidad-reuniones`, sin fusionar.
+- Qué se ha hecho: al borrar una ronda vencida se borra también el contenido de sus reuniones, y se conservan las actas archivadas. La
+  política de privacidad tiene un apartado de reuniones. En el PDF, los títulos de los puntos van en azul o, si son pedagógicos, en morado.
+- Archivos creados o modificados: `server/reuniones/`, `api/superapi.php`, `dominio/PoliticaPrivacidad.php`, `schema.sql`, `modelo.json`,
+  migración `2026-12-reuniones-vencidas.sql`, `nucleo/configuracion.js`, `reuniones.js`, `actas-reunion.js`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - `reuniones.contenido_borrado` marca las que solo tienen el acta: no salen en Puntos y su acta no se corrige, porque la versión nueva
+    saldría vacía.
+  - Sin acta archivada, o si falta alguno de sus PDF, la reunión no se toca: se perdería lo único que queda de ella.
+  - El apartado de la política solo sale con las reuniones activadas.
+  - Los colores del PDF son algo más oscuros que en la pantalla, para leerse en papel. Las actas ya archivadas no cambian.
+- Requisitos que cubre (RF/RNF): RNF-03, RNF-04, RNF-05.
+- Cómo probarlo (pasos): ACT-07, CNS-01 a CNS-05, PRV-13, CPS-10; MAN-208 y MAN-209.
+- Impacto en la memoria (apartados que habría que revisar): protección de datos y modelo de datos.
+- Pendiente o problemas: plazo de las actas; el grupo tiene que revisar y publicar la política nueva.
+
 ## 2026-12-27 · E-76 · Índice en Configuración
 - Rama / commit: `feat/E-76-indice-configuracion`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: Configuración tiene un índice con siete grupos y enseña las cajas de uno cada vez. En el móvil, primero la lista y

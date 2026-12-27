@@ -85,6 +85,8 @@ class ServicioReuniones
             'reunion' => $reunion === null ? null : [
                 'id' => $reunion['id'], 'fecha' => $reunion['fecha'], 'lugar' => $reunion['lugar'],
                 'estado' => $reunion['estado'], 'encargado' => $reunion['encargado'], 'version' => $this->version($reunion),
+                // E-68: su ronda venció y solo queda el acta.
+                'contenido_borrado' => (bool) $reunion['contenido_borrado'],
             ],
             // E-74: para pasar de una a otra con las flechas.
             'proxima' => isset($activas[0]) ? (int) $activas[0]['id'] : null,
@@ -149,7 +151,8 @@ class ServicioReuniones
             'escribe_acta' => $escribe || ($revisa && ($reunion['estado'] ?? null) === 'por_revisar'),
             'puede_archivar' => $revisa && $this->verPedagogicos() && ($reunion['estado'] ?? null) === 'por_revisar',
             'puede_borrar' => $this->puede('reuniones.borrar') && in_array($reunion['estado'] ?? null, ['por_revisar', 'archivada'], true),
-            'puede_reabrir' => $revisa && $this->verPedagogicos() && ($reunion['estado'] ?? null) === 'archivada',
+            'puede_reabrir' => $revisa && $this->verPedagogicos() && ($reunion['estado'] ?? null) === 'archivada'
+                && !$reunion['contenido_borrado'],
             // E-66: crear tareas y revisarlas.
             'puede_tareas' => $encargado || $escribe,
             'participa' => $enCurso && ($encargado || in_array($papel, ['acta', 'participante'], true)),
@@ -352,7 +355,8 @@ class ServicioReuniones
         $reuniones = [];
         foreach ($this->repositorio->actas(self::busqueda($busqueda), $this->verPedagogicos()) as $fila) {
             $reuniones[$fila['id']] ??= ['id' => $fila['id'], 'fecha' => $fila['fecha'], 'lugar' => $fila['lugar'],
-                'corrigiendo' => $fila['estado'] === 'por_revisar', 'versiones' => []];
+                'corrigiendo' => $fila['estado'] === 'por_revisar',
+                'contenido_borrado' => (bool) $fila['contenido_borrado'], 'versiones' => []];
             $reuniones[$fila['id']]['versiones'][] = ['id' => $fila['acta'], 'numero' => $fila['numero'],
                 'fecha' => $fila['archivada_en'], 'por' => $fila['archivada_por_nombre']];
         }
@@ -413,6 +417,10 @@ class ServicioReuniones
             if ($reunion['estado'] !== 'archivada') {
                 throw new ErrorReunion('no_archivada', 409);
             }
+            // E-68: sin sus puntos, la versión nueva saldría vacía.
+            if ($reunion['contenido_borrado']) {
+                throw new ErrorReunion('contenido_borrado', 409);
+            }
             $this->repositorio->reabrirActa($id);
             $this->repositorio->marcarCambio($id);
         });
@@ -461,7 +469,7 @@ class ServicioReuniones
                 [texto('reuniones.conclusion'), $punto['conclusion']],
                 [texto('reuniones.tareas'), implode("\n", $creadas[$punto['id']] ?? [])],
             ], fn($bloque) => (string) $bloque[1] !== '');
-            $apartados[$punto['apartado_nombre'] ?? ''][] = [$punto['titulo'], implode(' · ', $detalle), $bloques];
+            $apartados[$punto['apartado_nombre'] ?? ''][] = [$punto['titulo'], implode(' · ', $detalle), $bloques, (bool) $punto['pedagogico']];
         }
         $revisadas = array_filter($this->repositorio->tareasPorRevisar($id, $completa), fn($tarea) => $tarea['revision'] !== null);
         return [

@@ -155,7 +155,7 @@ class IngeriarActasReunion {
         }
         if (reunion.corrigiendo) {
             tarjeta.insertBefore(piezas.crear("span", "etiqueta-punto", idioma.texto("reuniones.corrigiendo")), botones);
-        } else if (this.puedeCorregir()) {
+        } else if (this.puedeCorregir() && !reunion.contenido_borrado) {
             botones.appendChild(piezas.boton(idioma.texto("reuniones.corregir_acta"), "boton-cancelar", () => this.corregir(reunion, recargar)));
         }
         this.ponerBorrar(botones, reunion, recargar);
