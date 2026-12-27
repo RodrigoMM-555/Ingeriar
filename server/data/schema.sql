@@ -179,7 +179,7 @@ INSERT IGNORE INTO roles (codigo, nombre, basico, activo, orden, comision) VALUE
     ('guias_verdes', 'Guías verdes', FALSE, TRUE, 410, 'intendencia');
 
 INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
-    ('usuarios.ver', 'Ver la lista de usuarios (para elegir responsables)'),
+    ('usuarios.ver', 'Ver a las familias y al comité, y elegir responsables'),
     ('usuarios.gestionar', 'Crear, editar y borrar usuarios y asignar cargos'),
     ('educandos.ver_propios', 'Ver solo los educandos vinculados'),
     ('educandos.ver_todos', 'Ver todos los educandos'),
@@ -189,6 +189,7 @@ INSERT IGNORE INTO permisos (codigo, descripcion) VALUES
     ('asistencia.responder_propios', 'Responder asistencias y subir entregas de sus educandos'),
     ('asistencia.ver_todas', 'Ver las asistencias de todos los educandos'),
     ('asistencia.gestionar', 'Editar directamente la tabla de asistencias'),
+    ('asistencia.corregir', 'Corregir la asistencia de un educando y adjuntar su circular en nombre de la familia'),
     ('documentos.ver_todos', 'Ver la documentación entregada de cualquier educando'),
     ('galeria.ver', 'Ver la galería de fotos'),
     ('galeria.subir', 'Subir y borrar fotos de la galería'),
@@ -226,6 +227,7 @@ INSERT IGNORE INTO roles_permisos (codigo_rol, codigo_permiso) VALUES
     ('scouter', 'eventos.ver'),
     ('scouter', 'eventos.gestionar'),
     ('scouter', 'asistencia.ver_todas'),
+    ('scouter', 'asistencia.corregir'),
     ('scouter', 'documentos.ver_todos'),
     ('scouter', 'galeria.ver'),
     ('scouter', 'galeria.subir'),

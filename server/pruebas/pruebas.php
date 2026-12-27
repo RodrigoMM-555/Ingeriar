@@ -2022,7 +2022,7 @@ try {
         $grupos = array_column($json['grupos_menu'] ?? [], 'entradas', 'codigo');
         $tutor = $json['entradas_menu_tutor'] ?? [];
         return ($json['comisiones_menu'] ?? null) === ['facturas' => 'tesoreria', 'inventario' => 'intendencia']
-            && $grupos === ['tesoreria' => ['facturas'], 'intendencia' => ['inventario']]
+            && $grupos === ['tesoreria' => ['facturas'], 'intendencia' => ['inventario'], '_aplicacion' => ['usuarios', 'registro_accesos']]
             && !array_diff(['secretaria', 'tesoreria', 'animacion_pedagogica', 'intendencia'], array_column($json['comisiones_disponibles'] ?? [], 'codigo'))
             && in_array('galeria', $tutor, true) && in_array('dashboard', $tutor, true)
             && !in_array('facturas', $tutor, true) && !in_array('inventario', $tutor, true)
@@ -2055,8 +2055,8 @@ try {
         $db->exec("UPDATE comisiones SET activo = TRUE WHERE codigo = 'secretaria'");
         $volver = $admin->json($rutaConfig, ['comisiones_menu' => ['facturas' => 'tesoreria', 'inventario' => 'intendencia']])['codigo'];
         return $guardar === 200 && ($json['comisiones_menu'] ?? null) === ['facturas' => 'secretaria']
-            && array_column($json['grupos_menu'] ?? [], 'entradas', 'codigo') === ['secretaria' => ['facturas']]
-            && $inactiva === [] && $volver === 200
+            && array_column($json['grupos_menu'] ?? [], 'entradas', 'codigo') === ['secretaria' => ['facturas'], '_aplicacion' => ['usuarios', 'registro_accesos']]
+            && array_column($inactiva, 'codigo') === ['_aplicacion'] && $volver === 200
             ?: json_encode([$guardar, $json['comisiones_menu'] ?? null, $json['grupos_menu'] ?? null, $inactiva, $volver], JSON_UNESCAPED_UNICODE);
     });
 
@@ -2111,7 +2111,8 @@ try {
                 ['reunion', 'puntos', 'actas']);
             $grupos = $entradasMenu($admin);
             return $codigos === [400, 400, 400] && $grupos === ['tesoreria' => ['facturas'],
-                'intendencia' => ['inventario'], '_reuniones' => ['reunion', 'puntos', 'actas']]
+                'intendencia' => ['inventario'], '_reuniones' => ['reunion', 'puntos', 'actas'],
+                '_aplicacion' => ['usuarios', 'registro_accesos']]
                 ?: json_encode([$codigos, $grupos]);
         });
 
@@ -4636,6 +4637,76 @@ try {
             fn($relacionado) => $relacionado['email'] === 'tutor' . DOMINIO_PRUEBAS))[0] ?? null;
         return $tutor && $tutor['telefono'] === '699000003' ?: json_encode($educando['relacionados'] ?? null);
     });
+
+    echo "\nMás libertad para los monitores (E-87)\n";
+    prueba('MON-01', 'En «Usuarios» el monitor ve a tutores y comité, con contacto y sin DNI ni domicilio; el tutor, 403', function () use ($scouter, $tutor, $db, $tutorId) {
+        $ruta = '/api/superapi.php?ruta=tabla&tabla=usuarios&familias=1';
+        $registros = (array) ($scouter->get($ruta)['json']['registros'] ?? []);
+        $basicos = array_unique(array_column($registros, 'rol_basico'));
+        sort($basicos);
+        $total = (int) $db->query("SELECT COUNT(*) FROM usuarios_roles WHERE codigo_rol IN ('tutor', 'comite')")->fetchColumn();
+        $familia = array_values(array_filter($registros, fn($registro) => (int) $registro['id'] === $tutorId))[0] ?? [];
+        $codigo = $tutor->get($ruta)['codigo'];
+        return $basicos === ['comite', 'tutor'] && count($registros) === $total && isset($familia['email'], $familia['telefono'], $familia['educandos_vinculados'])
+            && !array_intersect(['DNI', 'direccion', 'codigo_postal', 'contraseña'], array_keys($familia)) && $codigo === 403
+            ?: json_encode([$basicos, count($registros), $total, array_keys($familia), $codigo]);
+    });
+    prueba('MON-02', 'El monitor solo los ve: no crea, edita ni borra usuarios (403)', function () use ($scouter, $tutorId) {
+        $codigos = [$scouter->post('/api/superapi.php?ruta=crear', ['tabla' => 'usuarios', 'nombre' => 'X'])['codigo'],
+            $scouter->post('/api/superapi.php?ruta=editar', ['tabla' => 'usuarios', 'id' => (string) $tutorId, 'nombre' => 'X'])['codigo'],
+            $scouter->post('/api/superapi.php?ruta=borrar', ['tabla' => 'usuarios', 'id' => (string) $tutorId])['codigo']];
+        return $codigos === [403, 403, 403] ?: json_encode($codigos);
+    });
+    prueba('MON-03', 'Menú: el monitor tiene «Usuarios» en el bloque Aplicación, sin el registro; el tutor no tiene bloque; sus entradas no admiten comisión (400)', function () use ($admin, $scouter, $tutor) {
+        $grupos = fn(ClienteHttp $cliente) => array_column($cliente->get('/api/superapi.php?ruta=configuracion')['json']['grupos_menu'] ?? [], 'codigo');
+        $entidades = (array) $scouter->get('/api/superapi.php?ruta=entidades')['json'];
+        $codigo = $admin->json('/api/superapi.php?ruta=configuracion', ['comisiones_menu' => ['usuarios' => 'secretaria']])['codigo'];
+        return in_array('usuarios', $entidades, true) && !in_array('registro_accesos', $entidades, true)
+            && in_array('_aplicacion', $grupos($scouter), true) && !in_array('_aplicacion', $grupos($tutor), true) && $codigo === 400
+            ?: json_encode([$entidades, $grupos($scouter), $grupos($tutor), $codigo]);
+    });
+    $eventoCorregir = crearEvento($db, 'Prueba automática corregir', 'tropa', '2026-10-10');
+    $db->exec("UPDATE eventos SET circular = 1 WHERE id = {$eventoCorregir}");
+    $eventoAjeno = crearEvento($db, 'Prueba automática corregir ajeno', 'colonia', '2026-10-10');
+    $corregir = fn(ClienteHttp $cliente, int $evento, int $educando, string $estado) => $cliente->json(
+        '/api/superapi.php?ruta=asistencia_corregir', ['evento' => $evento, 'educando' => $educando, 'estado' => $estado])['codigo'];
+    $pdfCorregir = tempnam(sys_get_temp_dir(), 'ingeriar-prueba-');
+    file_put_contents($pdfCorregir, "%PDF-1.4\n% circular\n");
+    $adjuntar = fn(ClienteHttp $cliente) => $cliente->post("/api/archivo.php?tipo=entrega&evento={$eventoCorregir}&educando={$educandoId}", [
+        'archivo' => new CURLFile($pdfCorregir, 'application/pdf', 'circular.pdf'),
+    ])['codigo'];
+    $filaCorregida = fn() => $db->query("SELECT estado, archivo_entrega, estado_circular FROM educandos_asistencias
+        WHERE id_evento = {$eventoCorregir} AND id_educando = {$educandoId}")->fetch() ?: [];
+    prueba('MON-04', 'Un monitor corrige una respuesta fuera de plazo y queda en el registro; tutor 403, sin sesión 401, y evento de otra sección, estado raro o educando inexistente 400', function () use (
+        $corregir, $scouter, $tutor, $anonimo, $eventoCorregir, $eventoAjeno, $educandoId, $filaCorregida, $db
+    ) {
+        $codigos = [$corregir($tutor, $eventoCorregir, $educandoId, 'si'), $corregir($anonimo, $eventoCorregir, $educandoId, 'si'),
+            $corregir($scouter, $eventoAjeno, $educandoId, 'si'), $corregir($scouter, $eventoCorregir, $educandoId, 'quizas'),
+            $corregir($scouter, $eventoCorregir, 2000000000, 'si')];
+        $antes = $filaCorregida();
+        $codigos[] = $corregir($scouter, $eventoCorregir, $educandoId, 'si');
+        $detalle = $db->query("SELECT detalle FROM registro_accesos WHERE recurso = 'asistencia' AND accion = 'corregir' ORDER BY id DESC LIMIT 1")->fetchColumn();
+        return $codigos === [403, 401, 400, 400, 400, 200] && $antes === [] && $filaCorregida()['estado'] === 'si'
+            && $detalle === "evento {$eventoCorregir}: pendiente → si" ?: json_encode([$codigos, $antes, $filaCorregida(), $detalle]);
+    });
+    prueba('MON-05', 'El monitor adjunta la circular fuera de plazo solo si asiste (409 si no); al pasar a «no» se conserva; el tutor sigue con plazo (409)', function () use (
+        $corregir, $adjuntar, $scouter, $tutor, $eventoCorregir, $educandoId, $filaCorregida
+    ) {
+        $codigos = [$adjuntar($tutor), $adjuntar($scouter)];
+        $archivo = $filaCorregida()['archivo_entrega'];
+        $corregir($scouter, $eventoCorregir, $educandoId, 'no');
+        $conNo = $filaCorregida();
+        $codigos[] = $adjuntar($scouter);
+        return $codigos === [409, 200, 409] && $archivo && $conNo['estado'] === 'no' && $conNo['archivo_entrega'] === $archivo
+            && is_file(__DIR__ . '/../../storage/documentos/' . $archivo) && $conNo['estado_circular'] === 'pendiente'
+            ?: json_encode([$codigos, $archivo, $conNo]);
+    });
+    // Se deja como estaba: el archivo adjuntado y los eventos.
+    unlink($pdfCorregir);
+    if ($restoCorregir = $filaCorregida()['archivo_entrega'] ?? null) {
+        @unlink(__DIR__ . '/../../storage/documentos/' . $restoCorregir);
+    }
+    $db->exec("DELETE FROM eventos WHERE id IN ({$eventoCorregir}, {$eventoAjeno})");
     $facturaTesoreria = crearFactura($db, $monitor2Id, 'Prueba E-32 tesorería');
     prueba('PRM-07', 'Tesorería edita la factura de otro; un monitor no (403)', function () use ($apiFacturas, $comiteTesorero, $scouter, $facturaTesoreria, $camposFactura, $estadoFactura) {
         $monitor = $apiFacturas($scouter, 'editar', $camposFactura('Prueba E-32 por el monitor', ['id' => (string) $facturaTesoreria]))['codigo'];

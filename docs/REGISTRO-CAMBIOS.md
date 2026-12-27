@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-87 · Más libertad para los monitores y bloque «Aplicación» en el menú
+- Rama / commit: `feat/E-87-monitores` (sin fusionar).
+- Qué se ha hecho: los monitores corrigen la asistencia y ven a las familias; Usuarios y el registro de accesos tienen su bloque en el menú.
+- Archivos creados o modificados: `nucleo/corregir-asistencia.js` (nuevo), `asistencia-evento.js`, `tabla.js`, `configuracion.js`,
+  `datos/asistencia.js`, `movil/agenda.js`, `codigo.js`, `index.html`, `estilo.css`, `server/api/superapi.php`, `server/api/archivo.php`,
+  `server/dominio/Usuario.php`, migración `2026-12-permisos-monitores.sql`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Permiso propio (`asistencia.corregir`) en lugar de `asistencia.gestionar`: este escribe en la tabla sin reglas ni registro.
+  - Al corregir a «no», la circular entregada no se borra: deja de verse y vuelve si se corrige de nuevo.
+  - La lista de familias se pide con `familias=1`; sin él, el monitor sigue recibiendo solo a los posibles responsables.
+- Requisitos que cubre (RF/RNF): RF-01, RF-03, RF-04, RNF-03.
+- Cómo probarlo (pasos): MON-01 a MON-05; MAN-230 y MAN-231.
+- Impacto en la memoria (apartados que habría que revisar): tabla de permisos por cargo y menú.
+- Pendiente o problemas: la cámara, sin probar en un móvil real.
+
 ## 2026-12-27 · E-86 · Borrado definitivo de un educando por el administrador
 - Rama / commit: `feat/E-86-borrar-educandos`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: el administrador puede borrar para siempre a un educando dado de baja, sin esperar al plazo de conservación.

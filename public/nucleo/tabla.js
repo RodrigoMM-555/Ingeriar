@@ -153,7 +153,9 @@ class IngeriarTabla {
         this.tabla = tabla;
         return this.utilidades.obtenerJson(
             "api/superapi.php?ruta=tabla&tabla=" +
-            encodeURIComponent(tabla)
+            encodeURIComponent(tabla) +
+            // E-87: el monitor ve en «Usuarios» a las familias y al comité.
+            (tabla === "usuarios" && !this.utilidades.tienePermiso("usuarios.gestionar") ? "&familias=1" : "")
         ).then((datos) => {
             this.render(datos);
         });
@@ -382,10 +384,12 @@ class IngeriarTabla {
             celdaAcciones.className = "acciones no-exportar";
             // E-24: el DNI y el domicilio del usuario van en una fila desplegable. El servidor
             // solo los envía a quien gestiona usuarios.
-            if (this.tabla === "usuarios" &&
-                this.datosPersonales.some((campo) => campo in registro)) {
+            const conPersonales = this.datosPersonales.some((campo) => campo in registro);
+            if (this.tabla === "usuarios" && (conPersonales || Array.isArray(registro.educandos_vinculados))) {
                 const contenido = document.createElement("div");
-                contenido.appendChild(this.crearDatosPersonales(registro));
+                if (conPersonales) {
+                    contenido.appendChild(this.crearDatosPersonales(registro));
+                }
                 // E-27: debajo, los educandos relacionados y su relación.
                 if (Array.isArray(registro.educandos_vinculados)) {
                     contenido.appendChild(this.crearListaRelacionados(

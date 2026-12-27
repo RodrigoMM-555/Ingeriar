@@ -11,7 +11,8 @@ require_once __DIR__ . '/../auth/registro.php';
 
 // Archivos de los eventos (circulares y, desde E-21, autorizaciones de ausencia).
 // Rutas (?tipo=):
-//   POST entrega             el tutor sube la circular de participación de su educando
+//   POST entrega             el tutor sube la circular de participación de su educando; E-87: o un
+//                            monitor, si la familia la ha enviado por otro medio (también fuera de plazo)
 //   POST ausencia            E-21: el tutor sube la autorización de ausencia en plazo (E-32: los
 //                            monitores ya no la entregan en nombre de la familia)
 //   GET  circular            plantilla en blanco de la circular de participación; con
@@ -164,13 +165,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'ausencia') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!tienePermiso('asistencia.responder_propios')) {
+    // E-87: con asistencia.corregir se adjunta en nombre de la familia, sin plazo.
+    $corrige = tienePermiso('asistencia.corregir');
+    if (!$corrige && !tienePermiso('asistencia.responder_propios')) {
         http_response_code(403);
         exit(texto('errores.archivo.solo_tutores'));
     }
     if (
         $tipo !== 'entrega' || $eventoId < 1 || $educandoId < 1
-        || !Educando::esTutorDe($db, $usuario['id'], $educandoId)
+        || !($corrige
+            ? Educando::buscar($db, $educandoId)?->estaActivo()
+            : Educando::esTutorDe($db, $usuario['id'], $educandoId))
     ) {
         http_response_code(400);
         exit(texto('errores.archivo.entrega_no_valida'));
@@ -183,10 +188,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit(texto('errores.archivo.sin_circular_evento'));
     }
     // E-18: solo dentro del plazo de respuesta del evento (o de su tipo).
-    $motivo = Evento::motivoVentanaCerrada(Evento::ventanaRespuestas($db, $eventoId));
+    $motivo = $corrige ? null : Evento::motivoVentanaCerrada(Evento::ventanaRespuestas($db, $eventoId));
     if ($motivo !== null) {
         http_response_code(409);
         exit($motivo);
+    }
+    if ($corrige) {
+        $asiste = $db->prepare("SELECT 1 FROM educandos_asistencias WHERE id_educando = ? AND id_evento = ? AND estado = 'si'");
+        $asiste->execute([$educandoId, $eventoId]);
+        if (!$asiste->fetchColumn()) {
+            salirCon(409, texto('errores.archivo.entrega_si_confirma'));
+        }
     }
 
     $extension = extensionArchivoSubido();
@@ -212,7 +224,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
     $stmt->execute([$educandoId, $eventoId, $rutaRelativa]);
     borrarArchivoAnterior($anterior ?: null, $rutaRelativa);
-    registrarAcceso($db, $usuario, 'subir', 'entrega', $educandoId, 'evento ' . $eventoId);
+    registrarAcceso($db, $usuario, 'subir', 'entrega', $educandoId,
+        'evento ' . $eventoId . ($corrige ? ', en nombre de la familia' : ''));
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['ok' => true, 'nombre' => $rutaRelativa]);
     exit;

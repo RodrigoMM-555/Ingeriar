@@ -401,6 +401,11 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ELE-02 | Antes de borrar dice qué se pierde y qué cuentas se quedan sin educandos, y no borra nada | RF-02, RNF-03 | Superada | 2026-12-27 |
 | ELE-03 | Con otro nombre → 400 y no se borra | RF-02, RNF-03 | Superada | 2026-12-27 |
 | ELE-04 | Se borra con su actividad, permisos y archivos y la cuenta elegida; no las de quien tiene otro educando u otro cargo | RF-02, RNF-03 | Superada | 2026-12-27 |
+| MON-01 | El monitor ve en «Usuarios» a tutores y comité, sin DNI ni domicilio; el tutor, 403 (E-87) | RF-01, RNF-03 | Superada | 2026-12-27 |
+| MON-02 | El monitor no crea, edita ni borra usuarios (403) | RF-01, RNF-03 | Superada | 2026-12-27 |
+| MON-03 | Bloque «Aplicación» del menú: monitor sin registro, tutor sin bloque, sin comisión (400) | RNF-03 | Superada | 2026-12-27 |
+| MON-04 | Un monitor corrige una respuesta fuera de plazo y queda en el registro; los demás casos se rechazan | RF-03, RNF-03 | Superada | 2026-12-27 |
+| MON-05 | Adjunta la circular solo si asiste; al pasar a «no» se conserva; el tutor sigue con plazo | RF-03, RF-04 | Superada | 2026-12-27 |
 | CTR-01 | Una cuenta que crea el administrador entra con la contraseña provisional y no puede hacer nada más → 403 | RF-01, RNF-03 | Superada | 2026-12-22 |
 | CTR-02 | Con la contraseña provisional se puede consultar el estado de la cuenta | RF-01 | Superada | 2026-12-22 |
 | CTR-03 | Con la contraseña actual mal no se cambia → 400 | RNF-03 | Superada | 2026-12-22 |
@@ -1019,4 +1024,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-227 | Monitor | En un Android y un iPhone, Educandos → «Alta con ficha» con un PDF rellenado; abrir la ficha y tocarla | Los datos salen rellenos y la ficha se ve y se amplía | Pendiente |  |
 | MAN-228 | Monitor | En el móvil, «Hacer foto» de una ficha en papel; pulsar Atrás, decir que no y después que sí | Sale la foto para copiar los datos; con «no» sigue el alta y con «sí» vuelve a la lista | Pendiente |  |
 | MAN-229 | Administrador | Dar de baja a un educando ficticio, editarlo y pulsar «Borrar definitivamente»; escribir mal el nombre y después bien | El botón solo se activa con el nombre correcto; desaparece de la tabla. Un monitor no ve el botón | Pendiente |  |
+| MAN-230 | Monitor | En un móvil, Agenda → evento terminado → Asistencia → «Corregir asistencia»: marcar «Sí» y hacer una foto de la circular | Cambia la respuesta y la circular queda «Por revisar» | Pendiente |  |
+| MAN-231 | Monitor y administrador | Mirar el bloque «Aplicación» del menú y entrar en Usuarios | El monitor solo ve familias y comité, sin botones de editar; el administrador, a todos y el registro | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

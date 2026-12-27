@@ -593,6 +593,13 @@ class IngeriarMovilAgenda {
         }[educando.asistencia] || "asistencia.sin_responder";
         cabecera.append(textos, this.movil.crear("span", "etiqueta-asistencia-movil estado-" + educando.asistencia, idioma.texto(estado)));
         tarjeta.appendChild(cabecera);
+        // E-87: corregir la respuesta (y adjuntar la circular) en nombre de la familia.
+        if (permisos.corregir) {
+            const corregir = this.movil.boton(idioma.texto("asistencia.corregir_titulo"), "boton-cancelar",
+                () => this.correccion.abrir(evento, educando, () => this.movil.repintar()));
+            corregir.setAttribute("aria-label", idioma.texto("asistencia.corregir_de", {nombre}));
+            tarjeta.appendChild(corregir);
+        }
 
         const consulta = "&evento=" + encodeURIComponent(evento.id) + "&educando=" + encodeURIComponent(educando.id);
         if (evento.circular) {

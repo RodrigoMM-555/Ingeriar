@@ -113,6 +113,9 @@ const asistenciaEvento = new IngeriarAsistenciaEvento({
         calendario.cargar("eventos");
     }
 });
+// E-87: corregir una asistencia, en la ventana de los formularios (también desde el móvil).
+const correccionAsistencia = new IngeriarCorreccionAsistencia({utilidades, formulario, datos: datosAsistencia});
+asistenciaEvento.correccion = correccionAsistencia;
 calendario.alVerAsistencia = function (evento) {
     vistaActual = "asistencia_evento";
     asistenciaEvento.mostrar(evento).catch((error) => alert(error.message));
@@ -152,6 +155,7 @@ if (movil) {
             }
         }
     });
+    movil.agenda.correccion = correccionAsistencia;
     // Lista y ficha de los educandos. La ventana de documentación completa es la de
     // escritorio (revisión con permisos, E-20, y circulares de las actividades).
     movil.educandos = new IngeriarMovilEducandos({

@@ -266,6 +266,7 @@
         "no_se_guarda": "It could not be saved. It will be tried again"
     },
     "menu": {
+        "aplicacion": "Application",
         "minimizar": "Collapse menu",
         "ampliar": "Expand menu",
         "dashboard": "Dashboard",
@@ -587,6 +588,12 @@
         "sin_eventos_dia": "There are no events on this day."
     },
     "asistencia": {
+        "corregir_titulo": "Correct attendance",
+        "corregir_de": "Correct the attendance of {nombre}",
+        "corregir_ayuda": "{nombre}'s reply to “{evento}”. Use this if the family has told you by email or phone; it will be recorded that you changed it.",
+        "corregir_circular": "Consent letter sent by the family (optional)",
+        "corregir_sustituir": "Replace the submitted consent letter (optional)",
+        "foto_lista": "Photo ready to send",
         "titulo": "Attendance: {nombre}",
         "educando": "Youth member",
         "nombre": "Name",
@@ -932,6 +939,7 @@
         "marcado_por": "by {nombre}"
     },
     "configuracion": {
+        "comision_menu_aplicacion": "Users and the access log are always in the “Application” block",
         "n_reuniones": {
             "uno": "{n} meeting",
             "otros": "{n} meetings"

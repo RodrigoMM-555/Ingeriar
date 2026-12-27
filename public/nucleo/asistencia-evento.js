@@ -31,6 +31,7 @@ class IngeriarAsistenciaEvento {
         seccion.className = "vista vista-asistencia-evento";
         seccion.replaceChildren();
         const evento = datos.evento;
+        this.eventoCalendario = eventoCalendario;
         this.permisos = datos.permisos || {};
         // E-21: columna de la autorización de ausencia, si el grupo la usa.
         this.conAusencia = Boolean(datos.ausencia_disponible);
@@ -218,6 +219,21 @@ class IngeriarAsistenciaEvento {
                     }
                     if (indice === 3) {
                         celda.className = "estado-asistencia-" + educando.asistencia;
+                        // E-87: corregirla en nombre de la familia.
+                        if (this.permisos.corregir) {
+                            const nombre = idioma.texto("asistencia.corregir_de", {
+                                nombre: educando.nombre + " " + educando.apellidos
+                            });
+                            const corregir = document.createElement("button");
+                            corregir.type = "button";
+                            corregir.className = "boton-icono no-exportar corregir-asistencia-fila";
+                            corregir.title = nombre;
+                            corregir.setAttribute("aria-label", nombre);
+                            iconos.ponerEn(corregir, "editar");
+                            corregir.onclick = () => this.correccion.abrir(evento, educando,
+                                () => this.mostrar(this.eventoCalendario));
+                            celda.append(" ", corregir);
+                        }
                     }
                 });
                 if (evento.circular) {

@@ -288,7 +288,7 @@ número en las tres páginas; si no, el navegador puede mezclar archivos nuevos 
    accesos. Lo que no esté en la lista sale al final. E-29: las entradas con comisión
    (`grupos_menu`, que da el servidor a partir de `comisiones_menu`) salen después, en un
    bloque por comisión con su título (`.titulo-grupo-menu`), y «Más» en el móvil las separa
-   igual. El botón ⚙ de Configuración aparece con `configuracion.gestionar`.
+   igual. E-87: Usuarios y Registro de accesos van en el bloque fijo «Aplicación», el último. El botón ⚙ de Configuración aparece con `configuracion.gestionar`.
 5. Se muestra el dashboard o, si toca la versión móvil (`IngeriarMovil.elegida()`: 700 px o
    menos, o lo elegido y guardado en `localStorage`), `movil.iniciar()` monta el armazón móvil
    (oculta la cabecera y los menús de escritorio, cuyos enlaces reutiliza) y abre Inicio.
@@ -552,6 +552,7 @@ instalador vacío. Entre paréntesis, el permiso necesario.
 | `educando_documentos&educando=` | GET | Circulares entregadas de un educando. |
 | `educandos_usuario&usuario=` | GET | Educandos vinculados a un usuario (`usuarios.gestionar`). |
 | `conservacion` | GET / POST | Educandos con baja vencida y tutores que se quedarían sin educandos; POST los borra (`conservacion.gestionar`). |
+| `asistencia_corregir` | POST | E-87. `evento`, `educando` y `estado`: un monitor corrige la respuesta, sin plazo (`asistencia.corregir`). La circular se adjunta con `archivo.php` `tipo=entrega`. |
 | `eliminar_educando` | GET / POST | E-86. De un educando de baja (`id`): qué se perdería y qué cuentas se quedan sin educandos; POST lo borra con `nombre` y `tutores` (`conservacion.gestionar`). |
 | `conservacion_rondas` | GET / POST | Rondas vencidas; POST borra su carpeta, sus asistencias y sus facturas con sus imágenes (`conservacion.gestionar`). |
 
@@ -561,7 +562,7 @@ evento, del educando y de su tutor, E-28: solo su tutor o `documentos.ver_todos`
 y cada descarga va a `registro_accesos`), GET `tipo=plantilla_ausencia&evento=&educando=` (la
 autorización de ausencia rellena, con las mismas reglas), GET `tipo=entrega&evento=&educando=`
 (ver la entregada) y `tipo=preview` (miniatura; PDF con `pdftoppm`); POST `tipo=entrega`
-con `archivo` (tutor del educando, evento con circular y sin terminar; deja la circular
+con `archivo` (tutor del educando, evento con circular y en plazo; E-87: o `asistencia.corregir`, sin plazo; deja la circular
 «por revisar» y borra la anterior). GET `tipo=zip&evento=&seccion=` (E-22): las circulares
 entregadas de esa sección en un ZIP (sin `seccion`, todas, en una carpeta por sección), con las cabeceras `X-Circulares-Entregadas` y
 `X-Circulares-Faltan` (`documentos.ver_todos`; sin `php-zip`, 501).
@@ -680,6 +681,7 @@ módulos ES) desde `index.html`. Cada vista pinta dentro de `main > section`.
 | `iconos.js` · `IngeriarIconos` | Iconos SVG propios (E-50): `iconos.crear(nombre)`, `iconos.ponerEn(boton, nombre)` e `iconos.insigniaMenu(clave)` para el menú lateral. Trazo de 2 px con el color del texto y `aria-hidden`: lo que hace el botón lo dice su `aria-label`. |
 | `tabla.js` · `IngeriarTabla` | Tablas genéricas: buscador por columna, orden, colores por sección, bajas en cursiva, acciones (ver documentación, editar, borrar) según permisos. |
 | `formulario.js` · `IngeriarFormulario` | Formularios automáticos a partir de las columnas: fecha, número, ENUM, sí/no, relaciones con nombres legibles, secciones convocadas, educandos vinculados y cargos. |
+| `corregir-asistencia.js` · `IngeriarCorreccionAsistencia` (E-87) | Ventana para corregir una respuesta y adjuntar la circular en nombre de la familia. |
 | `asistencia-evento.js` · `IngeriarAsistenciaEvento` | Vista de asistencia de un evento (E-22): plazo, gráfica del dashboard, tabla filtrable por sección y exportación. |
 | `calendario.js` · `IngeriarCalendario` | Calendario mensual, eventos por día con color por tipo, alta y edición, y la ventana de asistencias (tutor: responder y subir circular; monitor: ver por sección). |
 | `dashboard.js` · `IngeriarDashboard` | Bloques por permiso (§15.1). |
@@ -1093,7 +1095,7 @@ genera `ModeloDatos.php`. `modelo.json` se regenera con
 `2026-11-documentacion.sql`, `2026-11-inventario.sql`, `2026-11-configuracion-ampliada.sql`,
 `2026-12-edad-domicilio.sql` (E-24; antes, comprobar que ningún educando está sin fecha de
 nacimiento), `2026-12-revision-circulares.sql` (E-22), `2026-12-permisos-educandos.sql` (E-20), `2026-12-ausencia-por-actividad.sql` (E-21),
-`2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38), `2026-12-borrar-educandos.sql` (E-86),
+`2026-12-revision-permisos.sql` (E-32), `2026-12-politica-privacidad.sql` (E-37), `2026-12-educandos-sin-borrar.sql` (E-38), `2026-12-borrar-educandos.sql` (E-86), `2026-12-permisos-monitores.sql` (E-87),
 `2026-12-cambio-contrasena.sql` (E-52), `2026-12-avisos.sql` (E-19), `2026-12-avisos-push.sql` (E-53), `2026-12-idioma-usuarios.sql` (E-36), `2026-12-cargo-comite.sql` (E-42), `2026-12-galeria-rondas.sql` (E-41), `2026-12-album-galeria.sql` (E-41),
 `2026-12-comisiones.sql` (E-29; lleva un procedimiento con `DELIMITER`: se ejecuta con el cliente `mysql`, no
 pegándola en phpMyAdmin sentencia a sentencia; volver a lanzar `2026-11-roles.sql` después recrearía el cargo
@@ -1208,6 +1210,10 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-27 (E-87: monitores y bloque «Aplicación»)
+- Los monitores corrigen la asistencia (`asistencia_corregir`, permiso `asistencia.corregir`) y ven a tutores y comité en «Usuarios».
+- Usuarios y Registro de accesos, en el bloque fijo «Aplicación» del menú (`_aplicacion`).
 
 ### 2026-12-27 (E-86: borrado definitivo de un educando)
 - El administrador borra a un educando dado de baja sin esperar al plazo (`eliminar_educando`, `nucleo/borrar-educando.js`).
