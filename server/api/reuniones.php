@@ -9,5 +9,7 @@ require_once __DIR__ . '/comun.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../reuniones/ControladorReuniones.php';
 
-exigirUsuario(obtenerConexion());
-(new ControladorReuniones(new ServicioReuniones()))->atender((string) ($_GET['accion'] ?? ''));
+$db = obtenerConexion();
+$usuario = exigirUsuario($db);
+(new ControladorReuniones(new ServicioReuniones(new RepositorioReuniones($db), $usuario)))
+    ->atender((string) ($_GET['accion'] ?? ''));

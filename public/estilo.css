@@ -7806,3 +7806,192 @@ html[data-modo-oscuro="true"] .esqueleto{
         text-decoration:none;
     }
 }
+
+/* REUNIONES (E-63): las mismas piezas en el ordenador y en el móvil */
+
+/* Las reuniones en el calendario y en la agenda */
+.cal-evento-reunion,
+.detalle-evento.cal-evento-reunion{
+    --color-evento:#475569;
+}
+
+.cabecera-reunion{
+    display:grid;
+    gap:var(--espacio-3);
+    margin-bottom:var(--espacio-5);
+}
+
+.vista-reuniones > h2{
+    margin-bottom:var(--espacio-4);
+}
+
+.ficha-reunion{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--espacio-3);
+    padding:var(--espacio-4);
+}
+
+.textos-reunion,
+.textos-apartado{
+    display:grid;
+    gap:var(--espacio-1);
+    min-width:0;
+    overflow-wrap:anywhere;
+}
+
+.fecha-reunion{
+    font-size:var(--letra-3xl);
+}
+
+.fecha-reunion::first-letter{
+    text-transform:uppercase;
+}
+
+.lugar-reunion,
+.pie-punto,
+.sin-puntos,
+.ayuda-reuniones{
+    color:var(--color-texto-suave);
+    font-size:var(--letra-m);
+}
+
+.texto-sin-reunion,
+.sin-puntos,
+.ayuda-reuniones,
+.pie-punto{
+    margin:0;
+}
+
+.botones-reunion{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:var(--espacio-2);
+}
+
+.columnas-reunion{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    align-items:start;
+    gap:var(--espacio-5);
+}
+
+.detalle-reunion{
+    position:sticky;
+    top:0;
+}
+
+.titulo-lista-puntos{
+    margin:0 0 var(--espacio-3);
+}
+
+.grupo-puntos ~ .titulo-lista-puntos,
+.sin-puntos + .titulo-lista-puntos{
+    margin-top:var(--espacio-6);
+}
+
+.grupo-puntos{
+    display:grid;
+    gap:var(--espacio-2);
+    margin-bottom:var(--espacio-4);
+}
+
+.nombre-apartado{
+    margin:0;
+    color:var(--color-texto-suave);
+    font-size:var(--letra-m);
+}
+
+.fila-punto{
+    display:grid;
+    gap:var(--espacio-1);
+    width:100%;
+    min-height:var(--altura-tactil);
+    padding:var(--espacio-2-5) var(--espacio-3-5);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+    color:var(--color_texto);
+    background:var(--color_superficie);
+    font:inherit;
+    text-align:left;
+    overflow-wrap:anywhere;
+    cursor:pointer;
+}
+
+.fila-punto:hover,
+.fila-punto[aria-pressed="true"]{
+    border-color:var(--color_corporativo);
+}
+
+.fila-punto[aria-pressed="true"]{
+    box-shadow:inset 4px 0 0 var(--color_corporativo);
+}
+
+.etiqueta-pedagogico{
+    display:inline-block;
+    padding:0 var(--espacio-2);
+    border-radius:var(--radio-pastilla);
+    color:var(--color-texto-aviso);
+    background:var(--color-aviso);
+    font-size:var(--letra-s);
+    font-weight:700;
+}
+
+.ficha-punto{
+    display:grid;
+    gap:var(--espacio-3);
+    padding:var(--espacio-4);
+    overflow-wrap:anywhere;
+}
+
+.titulo-punto,
+.explicacion-punto{
+    margin:0;
+}
+
+.explicacion-punto{
+    white-space:pre-line;
+}
+
+.formulario-reuniones > :not(.campo),
+.formulario-reuniones > .campo-ancho{
+    grid-column:1 / -1;
+}
+
+.lista-apartados{
+    display:grid;
+    gap:var(--espacio-2);
+    margin:var(--espacio-3) 0;
+    padding:0;
+    list-style:none;
+}
+
+.fila-apartado{
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-1);
+    padding:var(--espacio-2) 0;
+    border-bottom:1px solid var(--color_borde);
+}
+
+.textos-apartado{
+    flex:1;
+}
+
+.boton-icono-reuniones{
+    display:inline-grid;
+    place-items:center;
+    width:var(--altura-tactil-minima);
+    height:var(--altura-tactil-minima);
+    min-height:0;
+    padding:0;
+}
+
+@media (max-width:900px){
+    .columnas-reunion{
+        grid-template-columns:minmax(0,1fr);
+    }
+}

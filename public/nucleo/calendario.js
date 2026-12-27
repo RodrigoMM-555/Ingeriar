@@ -16,6 +16,8 @@ class IngeriarCalendario {
         this.fechaSeleccionada = null;
         // E-22: abre la vista de asistencia de un evento (lo pone codigo.js).
         this.alVerAsistencia = null;
+        // E-63: abre una reunión del calendario (lo pone codigo.js).
+        this.alAbrirReunion = null;
         // E-46: periodo que se exporta: "mes" (el que se ve) o "trimestre".
         this.periodoExportacion = "mes";
     }
@@ -42,13 +44,14 @@ class IngeriarCalendario {
     // vez para todo el mes, así un evento va a la misma altura en todas sus semanas. Primero los
     // que empiezan antes y, si empiezan el mismo día, los más largos; cada uno ocupa el carril
     // libre más bajo en todos sus días. Los días son números del mes (1 … diasMes).
-    calcularCarriles(diasMes, fechaMes = this.fechaActual) {
+    calcularCarriles(diasMes, fechaMes = this.fechaActual, conReuniones = true) {
         const año = fechaMes.getFullYear();
         const mes = fechaMes.getMonth();
         const primerDiaMes = this.formatearFecha(new Date(año, mes, 1));
         const ultimoDiaMes = this.formatearFecha(new Date(año, mes, diasMes));
         const diaDelMes = (fecha) => Number(fecha.substring(8, 10));
-        const tramos = this.obtenerEventosMes(fechaMes).map((evento) => {
+        const tramos = this.obtenerEventosMes(fechaMes)
+            .filter((evento) => conReuniones || !evento.reunion).map((evento) => {
             const fechaInicio = evento.fecha_inicio.substring(0, 10);
             const fechaFin = evento.fecha_fin.substring(0, 10);
             return {
@@ -107,8 +110,9 @@ class IngeriarCalendario {
     }
 
     // E-46: eventos que pasan por algún día entre dos fechas (incluidas), cada uno una vez.
+    // E-63: es lo que se exporta, y el calendario exportado se reparte a las familias: sin reuniones.
     obtenerEventosEntre(desde, hasta) {
-        return this.datos.entre(desde, hasta);
+        return this.datos.entre(desde, hasta).filter((evento) => !evento.reunion);
     }
 
     // Clase del color del tipo (los colores vienen del catálogo, E-18).
@@ -215,7 +219,7 @@ class IngeriarCalendario {
     }
 
     // Rejilla de un mes: la de la pantalla y, en E-46, la de cada mes del trimestre exportado.
-    crearRejillaMes(fechaMes) {
+    crearRejillaMes(fechaMes, conReuniones = true) {
         const año = fechaMes.getFullYear();
         const mes = fechaMes.getMonth();
         const primerDia = (new Date(año, mes, 1).getDay() + 6) % 7;
@@ -236,7 +240,7 @@ class IngeriarCalendario {
         // E-23: una fila por semana. Cada fila es una rejilla de 7 columnas: las casillas de
         // los días van al fondo (ocupan todo el alto) y cada evento es una sola barra por semana
         // que va de su primer a su último día dentro de esa semana.
-        const carriles = this.calcularCarriles(diasMes, fechaMes);
+        const carriles = this.calcularCarriles(diasMes, fechaMes, conReuniones);
         const semanas = Math.ceil((primerDia + diasMes) / 7);
         for (let semana = 0; semana < semanas; semana++) {
             const primero = semana * 7 - primerDia + 1;
@@ -308,13 +312,17 @@ class IngeriarCalendario {
                 elemento.style.gridColumn = (desde - primero + 1) + " / span " + (hasta - desde + 1);
                 elemento.style.gridRow = String(carril + 2);
                 elemento.textContent = evento.nombre || idioma.texto("calendario.evento");
-                elemento.title = this.esTutor()
+                elemento.title = evento.reunion ? idioma.texto("reuniones.abrir") : this.esTutor()
                     ? idioma.texto("calendario.indicar_asistencia")
                     : idioma.texto(this.puedeVerAsistencia() ? "calendario.ver_asistencia_de" : "calendario.editar_evento", {
                         nombre: evento.nombre || idioma.texto("calendario.evento_sin_nombre")
                     });
                 elemento.addEventListener("click", (e) => {
                     e.stopPropagation();
+                    if (evento.reunion) {
+                        this.alAbrirReunion(evento.reunion);
+                        return;
+                    }
                     // Tutor: responder. Monitor y administración: vista de asistencia (E-22);
                     // editar y borrar quedan en el panel lateral.
                     if (this.esTutor()) {
@@ -377,6 +385,17 @@ class IngeriarCalendario {
             fila.className = "detalle-evento " + this.claseTipoEvento(evento);
             const nombre = document.createElement("span");
             nombre.textContent = evento.nombre || idioma.texto("calendario.evento");
+            if (evento.reunion) {
+                const abrir = document.createElement("button");
+                abrir.type = "button";
+                abrir.className = "boton boton-cancelar";
+                abrir.textContent = idioma.texto("comun.ver");
+                abrir.setAttribute("aria-label", idioma.texto("reuniones.abrir"));
+                abrir.addEventListener("click", () => this.alAbrirReunion(evento.reunion));
+                fila.append(nombre, abrir);
+                panel.appendChild(fila);
+                return;
+            }
             const accion = document.createElement("button");
             accion.type = "button";
             accion.className = "boton " + (this.esTutor()
@@ -735,7 +754,7 @@ class IngeriarCalendario {
     // para meses que no están en pantalla) y se pone un momento, invisible, en la vista para
     // poder leer sus colores.
     rejillaExportable(fechaMes) {
-        const original = this.crearRejillaMes(fechaMes);
+        const original = this.crearRejillaMes(fechaMes, false);
         original.style.cssText = "position:absolute;visibility:hidden;width:900px";
         (this.contenedor.querySelector(".calendario-principal") || this.contenedor).appendChild(original);
         try {

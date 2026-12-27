@@ -208,6 +208,12 @@ class IngeriarMovilAgenda {
     }
 
     abrirEvento(id) {
+        // E-63: las reuniones salen en la agenda, pero no son eventos.
+        const reunion = this.datosEventos.buscarReunion(id);
+        if (reunion) {
+            this.movil.reuniones.abrir(reunion.reunion);
+            return;
+        }
         const evento = this.datosEventos.buscar(id);
         this.movil.abrir({
             titulo: evento?.nombre || idioma.texto("calendario.evento"),

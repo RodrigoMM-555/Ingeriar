@@ -80,7 +80,7 @@ function fotoBase(PDO $db): array
     unset($tabla);
     $datos = [];
     foreach (['tipos_evento', 'secciones', 'categorias_factura', 'comisiones', 'roles', 'permisos', 'roles_permisos',
-                 'comisiones_permisos', 'documentos_base'] as $tabla) {
+                 'comisiones_permisos', 'documentos_base', 'reuniones_apartados'] as $tabla) {
         $filas = $db->query('SELECT * FROM `' . $tabla . '`')->fetchAll(PDO::FETCH_ASSOC);
         sort($filas);
         $datos[$tabla] = $filas;
@@ -141,7 +141,7 @@ try {
         vaciarBase($db);
         $modelo = http($base . '/api/instalar.php?accion=modelo')['json'];
         $respuesta = http($base . '/api/instalar.php?accion=instalar', [
-            'modelo' => $modelo, 'semillas' => ['catalogos', 'roles', 'documentos'],
+            'modelo' => $modelo, 'semillas' => ['catalogos', 'roles', 'documentos', 'reuniones'],
             'administrador' => ['nombre' => 'Ana', 'apellidos' => 'Instaladora', 'email' => 'admin@instalador.test',
                 'telefono' => '600000000', 'contrasena' => 'instalar-2026'],
         ]);
@@ -190,7 +190,8 @@ try {
             return $respuesta['texto'];
         }
         $nueva = fotoBase($db);
-        // Vuelta al esquema anterior a E-29, también sin los permisos de E-62.
+        // Vuelta al esquema anterior a E-29, también sin los permisos de E-62 ni las tablas de E-63.
+        $db->exec('DROP TABLE reuniones_pasos, reuniones_puntos, reuniones_apartados, reuniones');
         $db->exec("DELETE FROM roles_permisos WHERE codigo_permiso LIKE 'reuniones.%'");
         $db->exec("DELETE FROM permisos WHERE codigo LIKE 'reuniones.%'");
         $clave = $db->query("SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
@@ -206,6 +207,7 @@ try {
                    ('tesoreria', 'facturas.cambiar_estado'), ('tesoreria', 'facturas.gestionar_todas')");
         ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-comisiones.sql');
         ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-permisos-reuniones.sql');
+        ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-reuniones.sql');
         $migrada = fotoBase($db);
         foreach ($nueva['estructura'] as $nombre => $tabla) {
             if ($tabla !== ($migrada['estructura'][$nombre] ?? null)) {

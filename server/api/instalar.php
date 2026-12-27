@@ -30,6 +30,7 @@ const SEMILLAS = [
     'catalogos' => ['archivo' => 'catalogos.sql', 'tabla' => 'categorias_factura'],
     'roles' => ['archivo' => 'roles-permisos.sql', 'tabla' => 'roles_permisos'],
     'documentos' => ['archivo' => 'documentos-base.sql', 'tabla' => 'documentos_base'],
+    'reuniones' => ['archivo' => 'reuniones.sql', 'tabla' => 'reuniones_apartados'],
 ];
 
 function nombreSemilla(string $codigo): string

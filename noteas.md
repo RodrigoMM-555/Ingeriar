@@ -1199,6 +1199,14 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-63: reuniones, apartados y puntos)
+
+- Tablas `reuniones`, `reuniones_apartados`, `reuniones_puntos` y `reuniones_pasos` (migración `2026-12-reuniones.sql` y
+  semilla `reuniones.sql`). Un punto sin pasos está en espera; al crear una reunión entran todos los que lo están.
+- Lo pedagógico se filtra solo en `RepositorioReuniones::consultarPuntos()`. La prueba REP-08 recorre todas las acciones de
+  `ControladorReuniones::ACCIONES` como comité, también las que se añadan.
+- `IngeriarDatosEventos` guarda las reuniones aparte de los eventos y las junta solo para pintar el calendario y la agenda.
+
 ### 2026-12-27 (E-62: base de Reuniones)
 
 - Cuatro permisos `reuniones.…` (migración `2026-12-permisos-reuniones.sql`), interruptor `reuniones_activas` en
