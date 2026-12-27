@@ -42,6 +42,8 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "borrar_punto": "Borrar punto",
+        "guardar_respuesta": "Guardar la respuesta",
         "para_todos": "Para todos",
         "otros_cargos": "Otros cargos",
         "cargo_sin_nadie": "sin nadie ahora",

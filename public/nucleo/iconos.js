@@ -25,7 +25,12 @@ class IngeriarIconos {
         reunion: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.6-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 14h4"/>',
         puntos: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
         actas: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
-        reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+        reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        correcto: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+        mover: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+        devolver: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+        tarea: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M12 9v7M8.5 12.5h7"/>',
+        borrar: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'
     };
 
     // Icono de cada enlace del menú lateral (las vistas y las tablas, por su clave). Una tabla

@@ -42,6 +42,8 @@
         "menu": "Menu"
     },
     "reuniones": {
+        "borrar_punto": "Delete item",
+        "guardar_respuesta": "Save the answer",
         "para_todos": "For everyone",
         "otros_cargos": "Other roles",
         "cargo_sin_nadie": "nobody has it now",

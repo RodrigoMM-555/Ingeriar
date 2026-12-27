@@ -8352,20 +8352,12 @@ body.modo-movil .vista.deslizando{
     align-self:end;
 }
 
-@media (min-width:901px){
-    .formulario-respuesta{
-        grid-template-columns:minmax(0,1fr) auto;
-    }
-
-    .formulario-respuesta label{
-        grid-column:1 / -1;
-    }
+.formulario-respuesta{
+    grid-template-columns:minmax(0,1fr) auto;
 }
 
-.formulario-respuesta textarea{
-    width:100%;
-    box-sizing:border-box;
-    resize:vertical;
+.formulario-respuesta label{
+    grid-column:1 / -1;
 }
 
 /* E-65: reunión en curso */
@@ -8730,4 +8722,23 @@ body.modo-movil .vista.deslizando{
     padding:var(--espacio-2-5) 0;
     border-bottom:1px solid var(--color_borde);
     overflow-wrap:anywhere;
+}
+
+/* E-75: los cuadros de los puntos empiezan con una línea y crecen con lo escrito */
+.cuadro-crece{
+    field-sizing:content;
+    min-height:var(--altura-tactil);
+    max-height:24em;
+}
+
+.icono-borrar{
+    --tinta:var(--color-texto-peligro);
+}
+
+.boton-icono:disabled{
+    opacity:.45;
+}
+
+.leyenda-botones{
+    margin:0;
 }
