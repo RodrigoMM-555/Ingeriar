@@ -91,6 +91,11 @@ class ServicioReuniones
             $adjuntos[$adjunto['id_punto']][] = array_diff_key($adjunto, ['id_punto' => 0]);
         }
         $encuestas = $idReunion === null ? [] : $this->encuestasDe((int) $idReunion);
+        // E-80: las que se han puesto en esta reunión al revisar otras van con la que se revisa.
+        $siguientes = [];
+        foreach ($idReunion === null ? [] : $this->repositorio->tareasDeRevision((int) $idReunion, $ver) as $tarea) {
+            $siguientes[$tarea['id_anterior']][] = $this->prepararTarea($tarea, $idReunion, $yo['puede_tareas']);
+        }
         $preparar = function (array $puntos, array $filas) use ($recorridos, $tareas, $adjuntos, $encuestas): array {
             $respuestas = $this->agruparRespuestas($filas);
             return array_map(fn($punto) => $this->prepararPunto($punto,
@@ -119,7 +124,8 @@ class ServicioReuniones
                 'papel' => $aviso['papel'],
                 'asistio' => (bool) $aviso['asistio'],
             ], $asistencia),
-            'tareas' => array_map(fn($tarea) => $this->prepararTarea($tarea, $idReunion, $yo['puede_tareas']),
+            'tareas' => array_map(fn($tarea) => $this->prepararTarea($tarea, $idReunion, $yo['puede_tareas'])
+                    + ['siguientes' => $siguientes[$tarea['id']] ?? []],
                 $this->repositorio->tareasPorRevisar($idReunion === null ? null : (int) $idReunion, $ver)),
             'puntos' => $preparar($puntos, $deReunion ?? $filas),
             'espera' => $preparar($espera, $filas),
@@ -543,7 +549,8 @@ class ServicioReuniones
         $respuestas = $this->agruparRespuestas($this->repositorio->respuestasAlEmpezar($id, $completa));
         $creadas = [];
         foreach ($this->repositorio->tareasDePuntos(array_column($puntos, 'id'), $completa) as $tarea) {
-            if ((int) $tarea['id_origen'] === $id) {
+            // Las que salen de una revisión van con ella (E-80).
+            if ((int) $tarea['id_origen'] === $id && $tarea['id_anterior'] === null) {
                 $creadas[$tarea['id_punto']][] = '- ' . $tarea['texto'] . ' (' . $para($tarea) . ')';
             }
         }
@@ -569,13 +576,18 @@ class ServicioReuniones
             ]);
         }
         $revisadas = array_filter($this->repositorio->tareasPorRevisar($id, $completa), fn($tarea) => $tarea['revision'] !== null);
+        $siguientes = [];
+        foreach ($this->repositorio->tareasDeRevision($id, $completa) as $tarea) {
+            $siguientes[$tarea['id_anterior']][] = texto('reuniones.tarea_nueva_de', ['tarea' => $tarea['texto']]) . ' (' . $para($tarea) . ')';
+        }
         return self::hoja('reuniones.pdf_titulo', $reunion, $puntos, $completa, [
             [texto('reuniones.papel_encargado'), $reunion['encargado'] ?? texto('reuniones.pdf_nadie')],
             [texto('reuniones.pdf_toman_acta'), $nombres(fn($persona) => $persona['papel'] === 'acta')],
             [texto('reuniones.asistencia'), $nombres(fn($persona) => (bool) $persona['asistio'])],
         ], $apartados, array_map(fn($tarea) => [$tarea['texto'], implode(' · ', array_filter([$para($tarea),
             texto('reuniones.tarea_de', ['punto' => $tarea['punto_titulo']]), texto('reuniones.tarea_' . $tarea['resultado']),
-            $tarea['resultado'] === 'pendiente' ? $limite($tarea['nueva_fecha']) : null])), $tarea['nota']], array_values($revisadas)));
+            $tarea['resultado'] === 'pendiente' ? $limite($tarea['nueva_fecha']) : null])),
+            implode("\n", array_filter([$tarea['nota'], ...($siguientes[$tarea['id']] ?? [])])) ?: null], array_values($revisadas)));
     }
 
     // ---------- Reuniones ----------
@@ -1143,7 +1155,11 @@ class ServicioReuniones
             'estado' => $tarea['estado'],
             'hecha_por' => $tarea['hecha_por_nombre'],
             'punto' => ['id' => $tarea['id_punto'], 'titulo' => $tarea['punto_titulo']],
-            'origen' => $tarea['origen'],
+            // Dónde se creó: la reunión y su acta, si ya está archivada (E-80).
+            'origen' => $tarea['id_origen'] === null ? null
+                : ['reunion' => $tarea['id_origen'], 'fecha' => $tarea['origen'], 'acta' => $tarea['acta_origen']],
+            'anterior' => $tarea['id_anterior'],
+            'tiene_historial' => $tarea['id_anterior'] !== null || $tarea['tiene_siguiente'] || $tarea['id_base'] !== $tarea['id_origen'],
             'revision' => $tarea['revision'] === null ? null : ['resultado' => $tarea['resultado'],
                 'nota' => $tarea['nota'], 'fecha' => $tarea['nueva_fecha']],
             'puede_editar' => $puede && $idReunion !== null && (int) $tarea['id_origen'] === $idReunion && self::sinRevisar($tarea),
@@ -1171,14 +1187,60 @@ class ServicioReuniones
         return $this->repositorio->destinatarios((bool) $punto['pedagogico']);
     }
 
-    // De un punto de la reunión en curso, también si ya se ha movido a otra.
+    // E-80: de dónde viene una tarea y en qué ha acabado: ella, las que hay antes y las que salieron de ella, cada
+    // una con las reuniones en las que se creó y se revisó. Todas son del mismo punto.
+    public function historialTarea(int $id): array
+    {
+        $tarea = $this->repositorio->tarea($id, $this->verPedagogicos()) ?? throw new ErrorReunion('tarea_no_existe', 404);
+        $todas = array_column($this->repositorio->tareasDePuntos([$tarea['id_punto']], true), null, 'id');
+        $juntas = [$id => true];
+        do {
+            $antes = count($juntas);
+            foreach ($todas as $otra) {
+                if ($otra['id_anterior'] !== null && (isset($juntas[$otra['id']]) || isset($juntas[$otra['id_anterior']]))) {
+                    $juntas[$otra['id']] = $juntas[$otra['id_anterior']] = true;
+                }
+            }
+        } while (count($juntas) > $antes);
+        $todas = array_intersect_key($todas, $juntas);
+        $revisiones = [];
+        foreach ($this->repositorio->revisionesDe(array_keys($todas)) as $fila) {
+            $revisiones[$fila['id_tarea']][] = ['reunion' => ['reunion' => $fila['reunion'], 'fecha' => $fila['fecha'], 'acta' => $fila['acta']],
+                'resultado' => $fila['resultado'], 'nota' => $fila['nota'], 'fecha' => $fila['fecha_limite']];
+        }
+        return ['punto' => $tarea['punto_titulo'], 'tareas' => array_map(fn($una) => $this->prepararTarea($una, null, false)
+            + ['revisiones' => $revisiones[$una['id']] ?? []], array_values($todas))];
+    }
+
+    // Una de las que se revisan en esta reunión, bloqueada, para quien la lleva o toma el acta.
+    private function tareaQueSeRevisa(int $id, int $idReunion): array
+    {
+        $this->repositorio->bloquearPuntoDeTarea($id);
+        $this->repositorio->tarea($id, $this->verPedagogicos()) ?? throw new ErrorReunion('tarea_no_existe', 404);
+        $this->reunionParaTareas($idReunion);
+        // Con la reunión ya bloqueada: qué tareas le tocan depende de su estado.
+        $tarea = $this->repositorio->tarea($id, true, $idReunion);
+        if ($tarea['revision'] === null && ($tarea['cerrada'] || $tarea['destino'] !== $idReunion)) {
+            throw new ErrorReunion('tarea_de_otra', 409);
+        }
+        return $tarea;
+    }
+
+    // De un punto de la reunión en curso, también si ya se ha movido a otra. Con «anterior», sale de una tarea
+    // que se está revisando: es de su mismo punto, aunque ese punto no se trate hoy.
     public function guardarTarea(?int $id, array $datos): int
     {
-        $idPunto = (int) ControladorReuniones::id($datos, 'punto');
         $idReunion = (int) ControladorReuniones::id($datos, 'reunion');
-        return $this->repositorio->enTransaccion(function () use ($id, $idPunto, $idReunion, $datos): int {
-            $punto = $this->puntoEnCurso($idPunto, $idReunion);
-            $this->reunionParaTareas($idReunion);
+        $idAnterior = ControladorReuniones::id($datos, 'anterior');
+        return $this->repositorio->enTransaccion(function () use ($id, $idReunion, $idAnterior, $datos): int {
+            if ($idAnterior === null) {
+                $idPunto = (int) ControladorReuniones::id($datos, 'punto');
+                $punto = $this->puntoEnCurso($idPunto, $idReunion);
+                $this->reunionParaTareas($idReunion);
+            } else {
+                $punto = $this->tareaQueSeRevisa($idAnterior, $idReunion);
+                $idPunto = (int) $punto['id_punto'];
+            }
             if ($id !== null) {
                 $actual = $this->repositorio->tarea($id, true);
                 if ($actual === null || (int) $actual['id_punto'] !== $idPunto) {
@@ -1191,7 +1253,7 @@ class ServicioReuniones
             $id = $this->repositorio->guardarTarea($id, $idPunto, $idReunion,
                 $this->textoObligatorio($datos['texto'] ?? null, 500, 'tarea_texto'),
                 $this->fechaLimite($datos['fecha'] ?? null),
-                $this->elegirDestinatarios($datos, (bool) $punto['pedagogico']));
+                $this->elegirDestinatarios($datos, (bool) $punto['pedagogico']), $idAnterior);
             $this->repositorio->marcarCambioEnActivas((bool) $punto['pedagogico']);
             return $id;
         });
@@ -1245,14 +1307,7 @@ class ServicioReuniones
     public function revisarTarea(int $id, int $idReunion, array $datos): void
     {
         $this->repositorio->enTransaccion(function () use ($id, $idReunion, $datos): void {
-            $this->repositorio->bloquearPuntoDeTarea($id);
-            $this->repositorio->tarea($id, $this->verPedagogicos()) ?? throw new ErrorReunion('tarea_no_existe', 404);
-            $this->reunionParaTareas($idReunion);
-            // Con la reunión ya bloqueada: qué tareas le tocan depende de su estado.
-            $tarea = $this->repositorio->tarea($id, true, $idReunion);
-            if ($tarea['revision'] === null && ($tarea['cerrada'] || $tarea['destino'] !== $idReunion)) {
-                throw new ErrorReunion('tarea_de_otra', 409);
-            }
+            $tarea = $this->tareaQueSeRevisa($id, $idReunion);
             $resultado = $datos['resultado'] ?? null;
             if (!in_array($resultado, ['pendiente', 'hecha', 'no_hace_falta'], true)) {
                 throw new ErrorReunion('tarea_resultado');

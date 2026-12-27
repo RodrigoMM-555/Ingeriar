@@ -1200,6 +1200,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-80: rastro de las tareas y pestaña Reunión)
+- «Ver el acta» e «Historial» en las tareas, y tareas nuevas que salen de una revisión (`reuniones_tareas.id_anterior`). En el móvil, Reunión
+  en la barra inferior para monitores y comité; su galería, en «Más».
+
 ### 2026-12-27 (E-79: pantallas al momento y menú minimizable)
 - Al volver a una pantalla sale lo último visto y se actualiza si ha cambiado (`utilidades.abrirPantalla`). Se precargan la reunión anterior y
   la siguiente, el calendario, la galería, los puntos y las actas. Botón para dejar el menú solo con iconos.

@@ -42,6 +42,14 @@
         "menu": "Menu"
     },
     "reuniones": {
+        "historial": "History",
+        "historial_tarea": "Task history",
+        "tarea_creada": "Set at the meeting on {fecha}",
+        "tarea_revisada_el": "Reviewed at the meeting on {fecha}",
+        "tarea_sigue_a": "Follows “{tarea}”",
+        "tarea_siguiente": "Add a new task that follows “{tarea}”",
+        "tarea_nueva_de": "New task: {tarea}",
+        "reunion_borrada": "The meeting has been deleted",
         "confirmar_voto": "Vote for “{opcion}”? It is anonymous: it cannot be changed afterwards.",
         "adjuntos": "Files and links",
         "adjuntar": "Add a file or a link",

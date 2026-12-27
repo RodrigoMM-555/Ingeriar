@@ -95,6 +95,8 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 - Las crea y las revisa el encargado o quien toma el acta, con la reunión en curso (P).
 - El resultado queda en el acta. Las de puntos pedagógicos no le llegan al comité, tampoco a través de un cargo.
 - Las pendientes de cada persona salen en su inicio (web y móvil) y se pueden marcar como hechas allí.
+- **Rastro (E-80):** cada tarea lleva al acta de la que sale. Al revisarla se puede poner otra que sigue a esa, del mismo punto. «Historial» enseña
+  la cadena entera, con lo que se dijo en cada reunión.
 
 ## 6 bis. Archivos y encuestas (E-69)
 

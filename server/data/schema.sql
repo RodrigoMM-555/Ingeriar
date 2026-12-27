@@ -773,6 +773,10 @@ CREATE TABLE IF NOT EXISTS reuniones_tareas (
     cerrada BOOLEAN NOT NULL DEFAULT FALSE,
     -- Quien la marcó como hecha antes de revisarla.
     hecha_por_nombre VARCHAR(255) NULL,
+    -- E-80: la tarea de la que sale, si se puso al revisarla.
+    id_anterior INT UNSIGNED NULL,
+    FOREIGN KEY (id_anterior) REFERENCES reuniones_tareas(id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
     FOREIGN KEY (id_punto) REFERENCES reuniones_puntos(id)
         ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (id_origen) REFERENCES reuniones(id)

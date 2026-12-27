@@ -20,6 +20,11 @@ class IngeriarMovilReuniones {
             .catch(() => this.movil.repintar());
     }
 
+    // La que está en curso o la próxima, aunque la última vez se mirase otra.
+    irALaQueToca() {
+        this.datos.idReunion = null;
+    }
+
     abrir(idReunion) {
         this.datos.idReunion = idReunion;
         this.movil.abrir({titulo: idioma.texto("menu.reunion"), pintar: (zona) => this.pintarReunion(zona)});
