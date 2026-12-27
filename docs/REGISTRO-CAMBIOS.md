@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-65 · Reuniones: llevar la reunión y tomar el acta
-- Rama / commit: `feat/E-65-reuniones-en-curso`, sin fusionar.
+- Rama / commit: `feat/E-65-reuniones-en-curso`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: empezar y terminar reuniones, papeles y relevo del encargado, asistencia, tachar y mover puntos, puntos
   improvisados, acta y conclusión con guardado automático, y pantallas que se actualizan solas.
 - Archivos creados o modificados:

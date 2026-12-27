@@ -1522,7 +1522,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   cada 3 segundos (sin WebSockets, que necesitarían otro programa siempre en marcha).
 - Decidido al programarlo: solo una reunión en curso a la vez; quien la empieza es el encargado; un punto que ya ha estado en una
   reunión no se borra; uno tratado como pedagógico no deja de serlo; una reunión terminada no se reabre.
-- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-65-reuniones-en-curso`). Migración
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-65-reuniones-en-curso`). Migración
   `2026-12-reuniones-en-curso.sql`.
 
 ## E-66 · Reuniones: tareas y su revisión
