@@ -3620,6 +3620,15 @@ try {
             && $nombres === [['Ana', 'Gil'], ['Ana', 'Gil Pons'], ['Ana', 'Gil Pons'], ['Ana', ''], ['', '']]
             && AltaConFicha::leer($pdf)['educando']['nombre'] === 'Ana' ?: json_encode([$fechas, $nombres, CircularPdf::valoresCampos($pdf)]);
     });
+    prueba('ALT-11', 'Para el móvil, la ficha llega también en imágenes (con pdftoppm); sin pedirlo o si es una foto, no', function () use ($alta, $scouter, $documentosApi, $rutaFicha, $imagen) {
+        $pedir = fn(string $archivo, string $mime) => $documentosApi($scouter, 'alta_leer',
+            ['vista' => '1', 'archivo' => new CURLFile($archivo, $mime, 'ficha')])['json']['paginas'] ?? null;
+        $paginas = $pedir($rutaFicha, 'application/pdf');
+        $conPrograma = trim((string) shell_exec('command -v pdftoppm')) !== '';
+        return count($paginas) === ($conPrograma ? 1 : 0) && (!$conPrograma || str_starts_with(base64_decode($paginas[0]), "\xFF\xD8"))
+            && $pedir($imagen, 'image/png') === [] && $alta($scouter, 'leer')['json']['paginas'] === []
+            ?: json_encode(array_map('strlen', (array) $paginas));
+    });
     unlink($rutaFicha);
     // Otras pruebas usan después estos DNI: se quitan los educandos con sus fichas.
     foreach ($deFicha("SELECT d.archivo FROM documentos_educando d JOIN educandos e ON e.id = d.id_educando

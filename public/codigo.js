@@ -46,7 +46,12 @@ const tabla = new IngeriarTabla({
     documentos
 });
 // E-84: alta de un educando con su ficha de inscripción (botón de la tabla de educandos).
-tabla.altaFicha = new IngeriarAltaFicha({utilidades, formulario, alTerminar: () => tabla.cargar("educandos")});
+// E-85: también en la pantalla Educandos del móvil, que al terminar se repinta.
+tabla.altaFicha = new IngeriarAltaFicha({
+    utilidades,
+    formulario,
+    alTerminar: () => vistaActual === "movil" ? movil.repintar() : tabla.cargar("educandos")
+});
 const configuracion = new IngeriarConfiguracion({
     utilidades,
     menu: "#menu-usuario"
@@ -155,6 +160,15 @@ if (movil) {
         abrirDocumentacionCompleta: function (educando, alCerrar) {
             return tabla.mostrarDocumentosEducando(educando, {alCerrar})
                 .catch((error) => alert(error.message));
+        },
+        // E-85: alta con ficha, en la misma ventana que el formulario.
+        altaFicha: {
+            puede: () => tabla.altaFicha.puede(),
+            abrir: function () {
+                tablaActual = "educandos";
+                vistaActual = "movil";
+                tabla.altaFicha.abrir();
+            }
         },
         // E-58: el formulario de siempre, como el de eventos.
         formularioEducandos: {

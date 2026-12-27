@@ -90,6 +90,31 @@ class AltaConFicha
         ];
     }
 
+    // Las dos primeras páginas del PDF en JPEG (base64), para verlas en el móvil (E-85). Si
+    // pdftoppm no está o no puede con el archivo, las que haya: el alta sigue sin ellas.
+    public static function paginas(string $ruta): array
+    {
+        $paginas = [];
+        foreach (['1', '2'] as $numero) {
+            // Los errores van a /dev/null: con dos tuberías, si una se llena se bloquea.
+            $proceso = @proc_open(
+                ['pdftoppm', '-f', $numero, '-l', $numero, '-jpeg', '-scale-to', '1600', $ruta],
+                [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']],
+                $tuberias
+            );
+            if (!is_resource($proceso)) {
+                break;
+            }
+            $imagen = (string) stream_get_contents($tuberias[1]);
+            fclose($tuberias[1]);
+            if (proc_close($proceso) !== 0 || !str_starts_with($imagen, "\xFF\xD8")) {
+                break;
+            }
+            $paginas[] = base64_encode($imagen);
+        }
+        return $paginas;
+    }
+
     // Texto en UTF-8 válido y con los espacios sencillos.
     private static function limpiar(mixed $valor): string
     {

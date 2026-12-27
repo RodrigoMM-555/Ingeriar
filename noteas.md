@@ -572,7 +572,7 @@ entregadas de esa sección en un ZIP (sin `seccion`, todas, en una carpeta por s
 `revisar_circular` (POST `evento`, `educando`, `estado`, `observaciones`; lo mismo para la
 circular de un evento, E-22) y `guardar_plantilla` (POST; `configuracion.gestionar`).
 Alta con ficha (E-84, POST, `educandos.gestionar` y `documentos.revisar`): `alta_leer` (`archivo`; propone los datos sin
-guardar nada), `alta_comprobar` (`datos` en JSON; qué educando y qué cuentas existen) y `alta_crear` (`archivo` y `datos`;
+guardar nada; con `vista=1`, también las páginas en JPEG para el móvil, E-85), `alta_comprobar` (`datos` en JSON; qué educando y qué cuentas existen) y `alta_crear` (`archivo` y `datos`;
 responde las cuentas nuevas con su contraseña provisional, que no se vuelve a mostrar).
 
 **`album.php?accion=`** (E-41): `estado` (sin sesión: `abierto`, `dentro` y `cuenta`), `entrar` (POST JSON
@@ -1204,6 +1204,9 @@ crean a 5, 9 y 17 días vista.
   Ver `docs/ENCARGOS.md`. El profesor ha confirmado (2026-12-22) que la PWA (E-19) sirve para los RA1 y RA2.
 
 ## 21. Diario de cambios
+
+### 2026-12-27 (E-85: alta con ficha en el móvil)
+- La misma `IngeriarAltaFicha`, desde Educandos y con cámara. El servidor manda la ficha en imágenes (`alta_leer` con `vista=1`).
 
 ### 2026-12-27 (E-84: alta con ficha)
 - «Alta con ficha» en Educandos: del PDF de inscripción salen el educando, las cuentas de sus tutores y sus permisos (`AltaConFicha`,

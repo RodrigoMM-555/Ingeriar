@@ -14,6 +14,11 @@ class IngeriarAltaFicha {
         return this.utilidades.tienePermiso("educandos.gestionar") && this.utilidades.tienePermiso("documentos.revisar");
     }
 
+    // Interfaz móvil (E-48), no el tamaño de la pantalla.
+    get enMovil() {
+        return document.body.classList.contains("modo-movil");
+    }
+
     // ---------- Paso 1: la ficha ----------
 
     abrir() {
@@ -27,19 +32,46 @@ class IngeriarAltaFicha {
         const leer = this.boton(idioma.texto("alta_ficha.leer"), "boton-crear", "submit");
         const cancelar = this.boton(idioma.texto("comun.cancelar"), "boton-cancelar");
         cancelar.onclick = () => this.formulario.cerrar();
-        paso.append(ayuda, campo, this.acciones(leer, cancelar));
-        paso.onsubmit = (evento) => {
-            evento.preventDefault();
-            this.archivo = paso.elements.archivo.files[0];
-            const datos = new FormData();
-            datos.append("archivo", this.archivo);
-            leer.disabled = true;
-            this.enviar("alta_leer", datos)
+        const enviar = (archivo) => {
+            const botones = paso.querySelectorAll("button:not(.boton-cancelar), input");
+            botones.forEach((boton) => {
+                boton.disabled = true;
+            });
+            leer.textContent = idioma.texto("comun.cargando");
+            // Una foto que no quepa en el máximo se reduce en el propio móvil (E-61).
+            Promise.resolve(archivo.type.startsWith("image/") ? IngeriarFoto.preparar(archivo) : archivo)
+                .then((preparado) => {
+                    this.archivo = preparado;
+                    const datos = new FormData();
+                    datos.append("archivo", preparado);
+                    if (this.enMovil) {
+                        datos.append("vista", "1");
+                    }
+                    return this.enviar("alta_leer", datos);
+                })
                 .then((propuesta) => paso.isConnected && this.revisar(propuesta))
                 .catch((error) => alert(error.message))
                 .finally(() => {
-                    leer.disabled = false;
+                    botones.forEach((boton) => {
+                        boton.disabled = false;
+                    });
+                    leer.textContent = idioma.texto("alta_ficha.leer");
                 });
+        };
+        paso.append(ayuda, campo);
+        // E-85: en móviles y tabletas, también con la cámara. La foto se lee al hacerla.
+        if (IngeriarFoto.disponible) {
+            const camara = IngeriarFoto.crearEntrada();
+            camara.hidden = true;
+            camara.onchange = () => camara.files[0] && enviar(camara.files[0]);
+            const foto = this.boton(idioma.texto("comun.hacer_foto"), "boton-cancelar");
+            foto.onclick = () => camara.click();
+            paso.append(foto, camara);
+        }
+        paso.appendChild(this.acciones(leer, cancelar));
+        paso.onsubmit = (evento) => {
+            evento.preventDefault();
+            enviar(paso.elements.archivo.files[0]);
         };
         this.mostrar(idioma.texto("alta_ficha.titulo"), paso);
         paso.elements.archivo.focus();
@@ -122,7 +154,7 @@ class IngeriarAltaFicha {
 
         const paso = document.createElement("div");
         paso.className = "alta-ficha";
-        paso.append(this.crearVista(), formulario);
+        paso.append(this.crearVista(propuesta), formulario);
         this.mostrar(idioma.texto("alta_ficha.titulo"), paso, "alta_ficha.confirmar_cerrar");
         this.pintarExistentes(propuesta.existentes);
         this.utilidades.avisoObligatorios(formulario);
@@ -321,7 +353,10 @@ class IngeriarAltaFicha {
     }
 
     // La ficha, para tenerla a la vista mientras se revisa. No sale del navegador: es el archivo elegido.
-    crearVista() {
+    crearVista(propuesta) {
+        if (this.enMovil && (this.archivo.type.startsWith("image/") || propuesta.paginas.length)) {
+            return this.crearVistaMovil(propuesta);
+        }
         const vista = document.createElement("aside");
         vista.className = "vista-alta-ficha";
         const url = URL.createObjectURL(this.archivo);
@@ -337,6 +372,39 @@ class IngeriarAltaFicha {
             documento[documento.tagName === "IMG" ? "alt" : "title"] = idioma.texto("alta_ficha.vista");
             vista.appendChild(documento);
         }
+        return vista;
+    }
+
+    // E-85: en el móvil la ficha va en imágenes, en un desplegable encima de los datos. Sale
+    // abierto cuando hay que copiarla. Al tocar una página se amplía y se mueve con el dedo.
+    crearVistaMovil(propuesta) {
+        const vista = document.createElement("details");
+        vista.className = "vista-alta-ficha-movil";
+        vista.open = !propuesta.leidos;
+        const resumen = document.createElement("summary");
+        resumen.textContent = idioma.texto("alta_ficha.vista");
+        const paginas = document.createElement("div");
+        paginas.className = "paginas-alta-ficha";
+        const urls = propuesta.paginas.length
+            ? propuesta.paginas.map((pagina) => "data:image/jpeg;base64," + pagina)
+            : [URL.createObjectURL(this.archivo)];
+        paginas.append(...urls.map((url, indice) => {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.setAttribute("aria-label", idioma.texto("alta_ficha.ampliar", {n: indice + 1}));
+            boton.setAttribute("aria-pressed", "false");
+            const imagen = document.createElement("img");
+            imagen.src = url;
+            imagen.alt = "";
+            boton.appendChild(imagen);
+            boton.onclick = () => {
+                const ampliada = paginas.classList.toggle("ampliada");
+                paginas.querySelectorAll("button").forEach((otro) => otro.setAttribute("aria-pressed", String(ampliada)));
+                boton.scrollIntoView({block: "nearest"});
+            };
+            return boton;
+        }));
+        vista.append(resumen, this.parrafo(idioma.texto("alta_ficha.ampliar_ayuda"), "ayuda-alta-ficha"), paginas);
         return vista;
     }
 

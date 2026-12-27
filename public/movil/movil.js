@@ -351,6 +351,13 @@ class IngeriarMovil {
         if (this.ventanaEnHistorial) {
             this.ventanaEnHistorial = false;
             this.cerrarVentanas();
+            // E-85: si ha preguntado antes de cerrarse y se ha dicho que no, sigue abierta y
+            // recupera su paso del historial.
+            if (this.hayVentana()) {
+                this.ventanaEnHistorial = true;
+                window.history.pushState({movil: this.actual, ventana: true}, "");
+                return;
+            }
             if (numero === this.actual) {
                 return;
             }

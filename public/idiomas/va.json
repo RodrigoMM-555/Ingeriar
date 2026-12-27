@@ -1558,6 +1558,8 @@
         "sin_campos": "Esta fitxa no té camps que es puguen llegir: està escrita a mà, escanejada o impresa a PDF. Copia les dades mirant la fitxa.",
         "ver_ficha": "Obrir la fitxa en una altra pestanya",
         "vista": "Fitxa d'inscripció",
+        "ampliar": "Ampliar o reduir la pàgina {n}",
+        "ampliar_ayuda": "Toca la fitxa per a ampliar-la.",
         "educando": "Educand",
         "domicilio": "Domicili",
         "domicilio_ayuda": "Es copia en els comptes nous dels qui hi visquen.",

@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-85 · Alta con ficha en el móvil
+- Rama / commit: `feat/E-85-alta-con-ficha-movil` (sin fusionar).
+- Qué se ha hecho: el alta con ficha de E-84, también desde la pantalla Educandos del móvil y con la cámara.
+- Archivos creados o modificados: `nucleo/alta-ficha.js`, `movil/educandos.js`, `movil/movil.js`, `codigo.js`, `index.html`, `estilo.css`,
+  `server/api/documentos.php`, `server/dominio/AltaConFicha.php` (`paginas()`), idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Es la misma clase que en el escritorio: solo cambia cómo se enseña la ficha.
+  - Muchos móviles no enseñan un PDF dentro de la página: con `vista=1`, `alta_leer` devuelve sus dos primeras páginas en imágenes, con
+    `pdftoppm`. Van en la misma respuesta para no subir el archivo dos veces; si no se pueden hacer, el alta sigue.
+  - Si una ventana pide confirmación y no se cierra, `movil.js` le devuelve su paso del historial: el siguiente Atrás vuelve a preguntar.
+- Requisitos que cubre (RF/RNF): RF-01, RF-02, RF-04, RNF-02, RNF-06.
+- Cómo probarlo (pasos): ALT-11; MAN-227 y MAN-228.
+- Impacto en la memoria (apartados que habría que revisar): interfaz móvil.
+- Pendiente o problemas: probado con un móvil emulado; falta en un Android y un iPhone. Cada foto es una sola página: para guardar las dos
+  hay que subir un PDF.
+
 ## 2026-12-27 · E-84 · Alta de un educando con su ficha de inscripción
 - Rama / commit: `feat/E-84-alta-con-ficha`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: botón «Alta con ficha» en Educandos. Lee la ficha, propone los datos para revisarlos junto a ella y crea de una vez el
@@ -36,7 +52,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Impacto en la memoria (apartados que habría que revisar): gestión de usuarios y educandos, gestión documental y permisos (excepciones a
   E-20 y E-32).
 - Pendiente o problemas:
-  - Solo en el escritorio: la interfaz móvil no tiene altas de educandos.
+  - Solo en el escritorio; en el móvil, E-85.
   - Email, teléfono y DNI siguen siendo únicos: dos tutores que comparten email necesitan uno cada uno.
   - `PSH-07` falla en la base de pruebas usada, también en `main` sin este cambio.
 

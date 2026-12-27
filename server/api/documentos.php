@@ -14,7 +14,8 @@
 //   revisar_circular   POST  lo mismo con la circular de un evento (evento, educando, estado, observaciones)
 //   revisar_ausencia   POST  E-21: lo mismo con la autorización de ausencia de un evento
 //   alta_leer          POST  E-84: lee la ficha de inscripción de un educando nuevo (archivo) y
-//                            propone sus datos; no guarda nada
+//                            propone sus datos; no guarda nada. Con vista=1 (móvil, E-85),
+//                            también sus páginas en imágenes
 //   alta_comprobar     POST  E-84: qué educando y qué cuentas existen ya (datos, JSON)
 //   alta_crear         POST  E-84: crea el educando, las cuentas de su familia y archiva la ficha
 //                            (archivo y datos, JSON)
@@ -401,7 +402,12 @@ switch ($accion) {
         $propuesta = AltaConFicha::leer(
             $extension === 'pdf' ? (string) file_get_contents($_FILES['archivo']['tmp_name']) : ''
         );
-        responder($propuesta + ['existentes' => AltaConFicha::comprobar($db, $propuesta)]);
+        // E-85: el móvil pide además la ficha en imágenes, porque muchos no enseñan un PDF
+        // dentro de la página. Van en la misma respuesta: no hay que subirla otra vez.
+        $paginas = $extension === 'pdf' && !empty($_POST['vista'])
+            ? AltaConFicha::paginas($_FILES['archivo']['tmp_name'])
+            : [];
+        responder($propuesta + ['existentes' => AltaConFicha::comprobar($db, $propuesta), 'paginas' => $paginas]);
 
     case 'alta_comprobar':
         exigirAltaConFicha($db);
