@@ -27,6 +27,7 @@ require_once __DIR__ . '/../auth/album.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
+require_once __DIR__ . '/../reuniones/ControladorReuniones.php';
 require_once __DIR__ . '/migracion-sql.php';
 require_once __DIR__ . '/../instalacion/Dependencias.php';
 require_once __DIR__ . '/../dominio/CircularEvento.php';
@@ -2053,8 +2054,166 @@ try {
                 'intendencia' => ['inventario'], '_reuniones' => ['reunion', 'puntos', 'actas']]
                 ?: json_encode([$codigos, $grupos]);
         });
+
+        echo "\nReuniones: reuniones, apartados y puntos (E-63)\n";
+        $reu = fn(ClienteHttp $cliente, string $accion, array $datos = []) => $cliente->json($rutaReuniones . $accion, $datos);
+        $ver = fn(ClienteHttp $cliente, ?int $id = null) => $cliente->get($rutaReuniones . 'reunion' . ($id ? '&id=' . $id : ''))['json'] ?? [];
+        $titulos = fn(array $puntos) => array_column($puntos, 'titulo');
+        $enDias = fn(int $dias) => date('Y-m-d', strtotime("+{$dias} days")) . 'T18:30';
+        $marca = 'Prueba E-63 ';
+        $apartadoId = 0;
+        $puntoComite = 0;
+        prueba('REP-01', 'Sin reunión se apuntan puntos y quedan en espera, con su autor', function () use ($reu, $ver, $titulos, $scouter, $comite, $marca, &$puntoComite) {
+            $uno = $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'uno', 'explicacion' => "Línea 1\nLínea 2"]);
+            $dos = $reu($comite, 'guardar_punto', ['titulo' => $marca . 'comité']);
+            $puntoComite = (int) ($dos['json']['id'] ?? 0);
+            $datos = $ver($comite);
+            $propio = array_values(array_filter($datos['espera'], fn($punto) => $punto['id'] === $puntoComite))[0] ?? [];
+            return $uno['codigo'] === 200 && $dos['codigo'] === 200 && $datos['reunion'] === null
+                && $titulos($datos['espera']) === [$marca . 'uno', $marca . 'comité'] && ($propio['autor'] ?? '') !== ''
+                ?: json_encode([$uno, $dos, $datos], JSON_UNESCAPED_UNICODE);
+        });
+        $reunionId = 0;
+        prueba('REP-02', 'Al crear la reunión entran solos los puntos en espera; la próxima es la más cercana y una segunda no se los lleva', function () use ($reu, $ver, $titulos, $scouter, $enDias, $marca, &$reunionId) {
+            $crear = $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(5), 'lugar' => 'Local de prueba']);
+            $reunionId = (int) ($crear['json']['id'] ?? 0);
+            $segunda = (int) ($reu($scouter, 'guardar_reunion', ['fecha' => $enDias(20)])['json']['id'] ?? 0);
+            $datos = $ver($scouter);
+            $otra = $ver($scouter, $segunda);
+            $reu($scouter, 'anular_reunion', ['id' => $segunda]);
+            return $crear['codigo'] === 200 && $datos['reunion']['id'] === $reunionId && $datos['reunion']['lugar'] === 'Local de prueba'
+                && $titulos($datos['puntos']) === [$marca . 'uno', $marca . 'comité'] && $datos['espera'] === []
+                && array_column($datos['otras'], 'id') === [$segunda] && $otra['puntos'] === []
+                ?: json_encode([$crear, $datos, $otra], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('REP-03', 'Fecha que no existe, pasada o mal escrita y lugar demasiado largo → 400', function () use ($reu, $scouter, $enDias) {
+            $codigos = array_map(fn($datos) => $reu($scouter, 'guardar_reunion', $datos)['codigo'], [
+                [], ['fecha' => '2099-02-31T10:00'], ['fecha' => 'mañana'], ['fecha' => ['x']], ['fecha' => '2020-01-01T10:00'],
+                ['fecha' => $enDias(3), 'lugar' => str_repeat('ñ', 151)]]);
+            return $codigos === [400, 400, 400, 400, 400, 400] ?: implode(',', $codigos);
+        });
+        prueba('REP-04', 'Comité no crea, edita ni anula reuniones, ni toca los apartados (403); el tutor, nada', function () use ($reu, $comite, $tutor, $enDias, &$reunionId) {
+            $acciones = [['guardar_reunion', ['fecha' => $enDias(3)]], ['guardar_reunion', ['id' => $reunionId, 'fecha' => $enDias(3)]],
+                ['anular_reunion', ['id' => $reunionId]], ['guardar_apartado', ['nombre' => 'x']],
+                ['ordenar_apartados', ['ids' => []]], ['borrar_apartado', ['id' => 1]]];
+            $codigos = array_map(fn($accion) => $reu($comite, ...$accion)['codigo'], $acciones);
+            foreach ([...$acciones, ['guardar_punto', ['titulo' => 'x']], ['borrar_punto', ['id' => 1]]] as $accion) {
+                $codigos[] = $reu($tutor, ...$accion)['codigo'];
+            }
+            return array_unique($codigos) === [403] ?: implode(',', $codigos);
+        });
+        prueba('REP-05', 'Un punto lo cambia su autor o un monitor: comité no edita ni borra el de otro (403), sí el suyo', function () use ($reu, $ver, $comite, $scouter, $marca, &$puntoComite, &$reunionId) {
+            $ajeno = array_values(array_filter($ver($comite)['puntos'], fn($punto) => $punto['titulo'] === $marca . 'uno'))[0];
+            $codigos = [
+                $reu($comite, 'guardar_punto', ['id' => $ajeno['id'], 'titulo' => 'x', 'reunion' => $reunionId])['codigo'],
+                $reu($comite, 'borrar_punto', ['id' => $ajeno['id']])['codigo'],
+                $reu($comite, 'guardar_punto', ['id' => $puntoComite, 'titulo' => $marca . 'comité 2', 'reunion' => $reunionId])['codigo'],
+                $reu($scouter, 'guardar_punto', ['id' => $puntoComite, 'titulo' => $marca . 'comité', 'reunion' => $reunionId])['codigo'],
+                $reu($comite, 'guardar_punto', ['titulo' => '  '])['codigo'],
+                $reu($comite, 'guardar_punto', ['titulo' => str_repeat('a', 151)])['codigo'],
+                $reu($comite, 'guardar_punto', ['titulo' => 'x', 'explicacion' => str_repeat('a', 5001)])['codigo'],
+                $reu($comite, 'guardar_punto', ['titulo' => 'x', 'reunion' => 999999])['codigo'],
+                $reu($comite, 'guardar_punto', ['titulo' => 'x', 'apartado' => 999999])['codigo'],
+            ];
+            return $ajeno['puede_editar'] === false && $codigos === [403, 403, 200, 200, 400, 400, 400, 404, 400]
+                ?: json_encode([$ajeno, $codigos]);
+        });
+        prueba('REP-06', 'Apartados: crear con comisión, ordenar y uno de una sola reunión, que no sirve en otra ni en espera (400)', function () use ($reu, $ver, $scouter, $db, $marca, &$reunionId, &$apartadoId) {
+            $apartadoId = (int) ($reu($scouter, 'guardar_apartado', ['nombre' => $marca . 'apartado', 'comision' => 'secretaria'])['json']['id'] ?? 0);
+            $mala = $reu($scouter, 'guardar_apartado', ['nombre' => 'x', 'comision' => 'no_existe'])['codigo'];
+            $propio = (int) ($reu($scouter, 'guardar_apartado', ['nombre' => $marca . 'propio', 'reunion' => $reunionId])['json']['id'] ?? 0);
+            $ids = array_column(array_filter($ver($scouter)['apartados'], fn($apartado) => $apartado['reunion'] === null), 'id');
+            $antes = $ids;
+            array_unshift($ids, array_pop($ids));
+            $ordenar = $reu($scouter, 'ordenar_apartados', ['ids' => $ids])['codigo'];
+            $incompleta = $reu($scouter, 'ordenar_apartados', ['ids' => [$apartadoId]])['codigo'];
+            $despues = array_column($ver($scouter)['apartados'], 'id');
+            $reu($scouter, 'ordenar_apartados', ['ids' => $antes]);
+            $enEspera = $reu($scouter, 'guardar_punto', ['titulo' => 'x', 'apartado' => $propio])['codigo'];
+            $dentro = $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'del propio', 'apartado' => $propio, 'reunion' => $reunionId])['codigo'];
+            return $apartadoId && $propio && $mala === 400 && $ordenar === 200 && $incompleta === 409 && $despues === [...$ids, $propio]
+                && $enEspera === 400 && $dentro === 200
+                ?: json_encode([$apartadoId, $propio, $mala, $ordenar, $incompleta, $ids, $despues, $enEspera, $dentro]);
+        });
+        prueba('REP-07', 'Cambiar o borrar un apartado no altera las reuniones terminadas; sí la abierta', function () use ($reu, $ver, $scouter, $db, $enDias, $marca, &$reunionId, &$apartadoId) {
+            $vieja = (int) $reu($scouter, 'guardar_reunion', ['fecha' => $enDias(2)])['json']['id'];
+            $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'archivado', 'apartado' => $apartadoId, 'reunion' => $vieja]);
+            $reu($scouter, 'guardar_punto', ['titulo' => $marca . 'abierto', 'apartado' => $apartadoId, 'reunion' => $reunionId]);
+            $db->exec("UPDATE reuniones SET estado = 'archivada' WHERE id = {$vieja}");
+            $nombre = fn(int $id, string $titulo) => array_column($ver($scouter, $id)['puntos'], 'apartado_nombre', 'titulo')[$marca . $titulo] ?? null;
+            $reu($scouter, 'guardar_apartado', ['id' => $apartadoId, 'nombre' => $marca . 'renombrado']);
+            $trasRenombrar = [$nombre($vieja, 'archivado'), $nombre($reunionId, 'abierto')];
+            $reu($scouter, 'borrar_apartado', ['id' => $apartadoId]);
+            $trasBorrar = [$nombre($vieja, 'archivado'), $nombre($reunionId, 'abierto')];
+            $punto = $ver($scouter, $vieja)['puntos'][0];
+            $cerrada = [$punto['puede_editar'], $reu($scouter, 'borrar_punto', ['id' => $punto['id']])['codigo'],
+                $reu($scouter, 'anular_reunion', ['id' => $vieja])['codigo'],
+                $reu($scouter, 'guardar_punto', ['titulo' => 'x', 'reunion' => $vieja])['codigo']];
+            return $trasRenombrar === [$marca . 'apartado', $marca . 'renombrado'] && $trasBorrar === [$marca . 'apartado', null]
+                && $cerrada === [false, 403, 409, 409] ?: json_encode([$trasRenombrar, $trasBorrar, $cerrada], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('REP-08', 'Recorrido de todas las acciones como comité: nada de los puntos pedagógicos, en espera ni en la reunión', function () use ($reu, $ver, $comite, $scouter, $rutaReuniones, $marca, &$reunionId) {
+            $secreto = 'SecretoPedagogico63';
+            $ids = [];
+            foreach ([null, $reunionId] as $destino) {
+                $ids[] = (int) $reu($scouter, 'guardar_punto', ['titulo' => $secreto, 'explicacion' => $secreto, 'pedagogico' => true, 'reunion' => $destino])['json']['id'];
+            }
+            if (count(array_keys(array_column([...$ver($scouter)['puntos'], ...$ver($scouter)['espera']], 'titulo'), $secreto)) !== 2) {
+                return 'el monitor no los ve';
+            }
+            foreach (ControladorReuniones::ACCIONES as $accion => $definicion) {
+                foreach ($ids as $id) {
+                    $respuesta = $definicion['metodo'] === 'GET'
+                        ? $comite->get($rutaReuniones . $accion . ($accion === 'reunion' ? '&id=' . $reunionId : ''))
+                        : $reu($comite, $accion, ['id' => $id, 'titulo' => 'x']);
+                    if (str_contains(json_encode($respuesta), $secreto)) {
+                        return "{$accion} lo enseña";
+                    }
+                    // Por su identificador, lo mismo que si no existiera.
+                    if (str_ends_with($accion, '_punto')) {
+                        $falso = $reu($comite, $accion, ['id' => 999999, 'titulo' => 'x']);
+                        if ($respuesta['codigo'] !== 404 || $respuesta['json'] !== $falso['json']) {
+                            return "{$accion}: {$respuesta['codigo']}";
+                        }
+                    }
+                }
+            }
+            $crear = $reu($comite, 'guardar_punto', ['titulo' => 'x', 'pedagogico' => true])['codigo'];
+            return $crear === 403 && str_contains(json_encode($comite->get($rutaReuniones . 'reunion')), $secreto) === false ?: "crear {$crear}";
+        });
+        prueba('REP-09', 'Anular la reunión devuelve sus puntos a la espera, también los de un apartado propio, y se va del calendario', function () use ($reu, $ver, $titulos, $scouter, $comite, $rutaReuniones, $marca, &$reunionId) {
+            $calendario = fn() => array_column($comite->get($rutaReuniones . 'calendario')['json']['reuniones'] ?? [], 'id');
+            $antes = $calendario();
+            $puntos = $titulos($ver($scouter, $reunionId)['puntos']);
+            $anular = $reu($scouter, 'anular_reunion', ['id' => $reunionId])['codigo'];
+            $espera = $titulos($ver($scouter)['espera']);
+            return in_array($reunionId, $antes, true) && $anular === 200 && !in_array($reunionId, $calendario(), true)
+                && in_array($marca . 'del propio', $espera, true) && !array_diff($puntos, $espera)
+                && $scouter->get($rutaReuniones . 'reunion&id=' . $reunionId)['codigo'] === 404
+                ?: json_encode([$antes, $anular, $puntos, $espera], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('REP-10', 'Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos', function () use ($admin) {
+            $codigos = array_map(fn($tabla) => $admin->get('/api/superapi.php?ruta=tabla&tabla=' . $tabla)['codigo'],
+                ['reuniones', 'reuniones_apartados', 'reuniones_puntos', 'reuniones_pasos']);
+            $menu = $admin->get('/api/superapi.php?ruta=entidades')['json'];
+            return $codigos === [403, 403, 403, 403] && !array_filter($menu, fn($tabla) => str_starts_with($tabla, 'reuniones'))
+                ?: json_encode([$codigos, $menu]);
+        });
+        prueba('REP-11', 'Al borrar a una persona, su punto se queda con su nombre', function () use ($base, $db, $reu, $ver, $scouter, $marca) {
+            $id = crearUsuario($db, 'autorborrado', 'scouter', '699000063');
+            $autor = new ClienteHttp($base);
+            $autor->iniciarSesion('autorborrado' . DOMINIO_PRUEBAS);
+            $reu($autor, 'guardar_punto', ['titulo' => $marca . 'huérfano']);
+            $leer = fn() => array_column($ver($scouter)['espera'], 'autor', 'titulo')[$marca . 'huérfano'] ?? null;
+            $antes = $leer();
+            $db->exec("DELETE FROM usuarios WHERE id = {$id}");
+            return $antes !== null && $antes === $leer() ?: json_encode([$antes, $leer()]);
+        });
     } finally {
         $admin->json($rutaConfig, ['reuniones_activas' => $reunionesAntes]);
+        $db->exec("DELETE FROM reuniones_puntos WHERE titulo LIKE 'Prueba E-63 %' OR titulo = 'SecretoPedagogico63'");
+        $db->exec("DELETE FROM reuniones_apartados WHERE nombre LIKE 'Prueba E-63 %'");
+        $db->exec("DELETE r FROM reuniones r JOIN usuarios u ON u.id = r.creada_por WHERE u.email LIKE '%" . DOMINIO_PRUEBAS . "'");
     }
     prueba('REU-06', 'Reparto de los permisos: el de la decisión, y Actas solo añade revisar las actas', function () use ($base, $db, $scouter, $comite, $tutor, $admin, $permisosDe) {
         crearUsuario($db, 'comiteactas', ['comite', 'actas'], '699000062');

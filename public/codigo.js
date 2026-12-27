@@ -21,7 +21,17 @@ const exportacion = new IngeriarExportacion({contenedor: "section"});
 // móvil la comparten: piden a la API y calculan aquí, y solo dibujan en su clase.
 // E-19: respuestas de asistencia hechas sin conexión, que se envían al volver.
 const colaRespuestas = new IngeriarColaRespuestas({utilidades, url: "api/superapi.php?ruta=asistencia_tutor"});
-const datosEventos = new IngeriarDatosEventos({utilidades, cola: colaRespuestas});
+// E-63: el servidor manda el bloque «Reuniones» del menú a quien puede entrar.
+const datosReuniones = new IngeriarDatosReuniones({
+    utilidades,
+    activas: () => (configuracion.configuracionActual?.grupos_menu || [])
+        .some((grupo) => grupo.codigo === IngeriarReuniones.GRUPO_MENU)
+});
+const datosEventos = new IngeriarDatosEventos({
+    utilidades,
+    cola: colaRespuestas,
+    reuniones: () => datosReuniones.paraCalendario()
+});
 const datosAsistencia = new IngeriarDatosAsistencia({utilidades});
 const datosDocumentos = new IngeriarDatosDocumentos({utilidades});
 const datosGaleria = new IngeriarDatosGaleria({utilidades});
@@ -166,6 +176,9 @@ if (movil) {
         })
     });
     movil.vistasPropias.inventario = (zona) => inventarioMovil.pintarInicio(zona);
+    // E-63: Reunión. Puntos y Actas usan la vista de escritorio hasta que tengan contenido (E-67).
+    movil.reuniones = new IngeriarMovilReuniones({movil, utilidades, datos: datosReuniones});
+    movil.vistasPropias.reunion = (zona) => movil.reuniones.pintarReunion(zona);
     // Mismo aviso que el menú de escritorio al salir de Configuración con cambios.
     movil.puedeSalir = function () {
         return !configuracion.hayCambiosSinGuardar() || confirm(idioma.texto("menu.salir_sin_guardar"));
@@ -181,9 +194,14 @@ const inventario = new IngeriarInventario({
     datos: datosInventario
 });
 const reuniones = new IngeriarReuniones({
-    datos: new IngeriarDatosReuniones({utilidades}),
+    utilidades,
+    datos: datosReuniones,
     contenedor: "main > section"
 });
+calendario.alAbrirReunion = function (id) {
+    datosReuniones.idReunion = id;
+    document.querySelector('#entidades a[data-clave="reunion"]')?.click();
+};
 
 // Salir de Configuración con cambios sin guardar pide confirmación (E-18). Se escucha en
 // la fase de captura para poder cancelar el clic antes de que cambie la vista.
@@ -202,7 +220,7 @@ window.addEventListener("beforeunload", (evento) => {
 });
 
 window.addEventListener("configuracion-actualizada", () => {
-    actualizarEnlacesReuniones(configuracion.configuracionActual?.grupos_menu);
+    actualizarEnlacesReuniones();
     ordenarMenu(configuracion.configuracionActual?.orden_menu, configuracion.configuracionActual?.grupos_menu);
     if (vistaActual === "tabla" && tablaActual) {
         tabla.cargar(tablaActual);
@@ -332,10 +350,10 @@ function crearEnlaceInventario() {
 
 // E-62: enlaces de Reuniones, si el servidor manda su bloque (interruptor encendido y permiso).
 // Se rehacen al guardar Configuración, por si se ha cambiado el interruptor.
-function actualizarEnlacesReuniones(grupos) {
+function actualizarEnlacesReuniones() {
     const menu = document.querySelector("#entidades");
     menu.querySelectorAll(":scope > a[data-fija]").forEach((enlace) => enlace.remove());
-    if (!(grupos || []).some((grupo) => grupo.codigo === IngeriarReuniones.GRUPO_MENU)) {
+    if (!datosReuniones.activas()) {
         return;
     }
     IngeriarReuniones.PANTALLAS.forEach((pantalla) => {
@@ -477,7 +495,7 @@ function cargarEntidades(promesaConfiguracion) {
                 crearEnlaceGaleria();
                 crearEnlaceInventario();
                 crearEnlaceFacturas();
-                actualizarEnlacesReuniones(datosConfiguracion?.grupos_menu);
+                actualizarEnlacesReuniones();
                 ordenarMenu(datosConfiguracion?.orden_menu, datosConfiguracion?.grupos_menu);
                 tablaActual = datos[0];
                 if (movil) {

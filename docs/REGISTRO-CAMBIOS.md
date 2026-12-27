@@ -15,6 +15,28 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-63 · Reuniones: crear reuniones, apartados y puntos en espera
+- Rama / commit: `feat/E-63-reuniones-puntos`, sin fusionar.
+- Qué se ha hecho: crear, editar y anular reuniones; apuntar puntos con o sin reunión, también pedagógicos; apartados
+  predeterminados y de una sola reunión; las reuniones en el calendario y en la agenda.
+- Archivos creados o modificados:
+  - Nuevos: `server/reuniones/RepositorioReuniones.php`, `ErrorReunion.php`, `public/movil/reuniones.js`,
+    `server/data/migraciones/2026-12-reuniones.sql`, `server/data/semillas/reuniones.sql`.
+  - Modificados: `server/reuniones/ControladorReuniones.php`, `ServicioReuniones.php`, `server/api/reuniones.php`,
+    `superapi.php`, `instalar.php`, `server/data/schema.sql`, `modelo.json`, `public/codigo.js`, `public/nucleo/reuniones.js`,
+    `calendario.js`, `datos/reuniones.js`, `datos/eventos.js`, `public/movil/agenda.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Una sola consulta lee puntos y aplica el filtro pedagógico; uno oculto responde igual que uno que no existe (404).
+  - El nombre y el orden de un apartado se copian en las reuniones terminadas justo antes de cambiarlo.
+  - Al crear una reunión se bloquean los puntos en la transacción, para que dos a la vez no se lleven los mismos.
+  - La API genérica no llega a estas tablas, tampoco como administrador.
+  - Las reuniones no son eventos y no se exportan con el calendario, que se reparte a las familias.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): aplicar la migración, activar Reuniones y seguir MAN-191.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos (cuatro tablas), permisos y calendario.
+- Pendiente o problemas: una reunión cuya fecha ya ha pasado sigue saliendo como la próxima hasta que se anule o se cambie de
+  fecha; empezarla y terminarla llega con E-65.
+
 ## 2026-12-27 · E-62 · Reuniones: base, permisos y menú
 - Rama / commit: `feat/E-62-reuniones-base`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: permisos de las reuniones, interruptor en Configuración (apagado de fábrica), módulo del servidor y bloque

@@ -3,20 +3,36 @@
 // evento y respuesta del tutor). Los permisos los comprueba siempre el servidor: aquí solo
 // llegan los eventos y las asistencias que el usuario puede ver.
 class IngeriarDatosEventos {
-    constructor({utilidades, cola = null}) {
+    // reuniones (E-63): devuelve la promesa de las reuniones con forma de evento, para el calendario.
+    constructor({utilidades, cola = null, reuniones = null}) {
         this.utilidades = utilidades;
         // E-19: respuestas hechas sin conexión (IngeriarColaRespuestas), si el navegador lo admite.
         this.cola = cola && cola.disponible ? cola : null;
         // Últimos eventos cargados (todos los que el usuario puede ver).
         this.eventos = [];
+        // E-63: aparte de los eventos, porque no lo son (ni asistencia, ni circular, ni galería).
+        this.pedirReuniones = reuniones;
+        this.reuniones = [];
     }
 
     cargar() {
-        return this.utilidades.obtenerJson("api/superapi.php?ruta=tabla&tabla=eventos")
-            .then((datos) => {
-                this.eventos = datos.registros || [];
-                return this.eventos;
-            });
+        return Promise.all([
+            this.utilidades.obtenerJson("api/superapi.php?ruta=tabla&tabla=eventos"),
+            this.pedirReuniones ? this.pedirReuniones() : []
+        ]).then(([datos, reuniones]) => {
+            this.eventos = datos.registros || [];
+            this.reuniones = reuniones;
+            return this.eventos;
+        });
+    }
+
+    // Lo que se pinta en el calendario y en la agenda: los eventos y las reuniones.
+    todos() {
+        return [...this.eventos, ...this.reuniones];
+    }
+
+    buscarReunion(id) {
+        return this.reuniones.find((reunion) => reunion.id === id) || null;
     }
 
     buscar(id) {
@@ -37,7 +53,7 @@ class IngeriarDatosEventos {
     entre(desde, hasta) {
         const inicio = IngeriarDatosEventos.formatearFecha(desde);
         const fin = IngeriarDatosEventos.formatearFecha(hasta);
-        return this.eventos.filter((evento) => {
+        return this.todos().filter((evento) => {
             const fechaInicio = evento.fecha_inicio?.substring(0, 10);
             const fechaFin = evento.fecha_fin?.substring(0, 10);
             return fechaInicio && fechaFin && fechaInicio <= fin && fechaFin >= inicio;
@@ -52,14 +68,14 @@ class IngeriarDatosEventos {
 
     // Eventos que pasan por un día (AAAA-MM-DD), también los de varios días (E-39).
     delDia(fecha) {
-        return this.eventos.filter((evento) =>
+        return this.todos().filter((evento) =>
             evento.fecha_inicio.substring(0, 10) <= fecha && evento.fecha_fin.substring(0, 10) >= fecha)
             .sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
     }
 
     // E-48: los que todavía no han terminado, por inicio (agenda del móvil).
     proximos(ahora = new Date()) {
-        return this.eventos
+        return this.todos()
             .filter((evento) => evento.fecha_fin && new Date(evento.fecha_fin.replace(" ", "T")) >= ahora)
             .sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
     }

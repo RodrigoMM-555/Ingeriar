@@ -1496,7 +1496,11 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Casilla «pedagógico», con el filtro en un único sitio del servidor.
 - La reunión sale en el calendario solo a quien puede verla.
 - Aceptación: sin reunión se apuntan puntos y al crearla entran solos; anularla los devuelve a la espera; cambiar un apartado predeterminado no altera las reuniones archivadas; una prueba recorre todas las acciones como comité y no encuentra nada de un punto pedagógico (se amplía en cada encargo).
-- Estado: pendiente
+- Decidido al programarlo (por confirmar con el usuario): un punto lo cambian su autor o cualquier monitor; anular borra la
+  reunión; borrar un apartado deja sus puntos «Sin apartado»; las reuniones no salen en el calendario exportado, porque se
+  reparte a las familias.
+- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-63-reuniones-puntos`). Migración
+  `2026-12-reuniones.sql`.
 
 ## E-64 · Reuniones: respuestas antes de la reunión
 - Requisitos: RF-07, RNF-06. Diseño: `REUNIONES.md`, apartado 5. Depende de E-63.

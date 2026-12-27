@@ -248,4 +248,8 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | Acción | Dónde | Permiso | Cargos | Reglas |
 |---|---|---|---|---|
 | Encender o apagar Reuniones | `super` `configuracion` | `configuracion.gestionar` | A | Apagado de fábrica. Apagado, `reuniones.php` responde 403 a todos y el menú no trae el bloque. |
-| Ver Reunión, Puntos y Actas | `reuniones.php` `reunion`, `puntos`, `actas` | `reuniones.participar` | A, M, comité | Una acción que no declara permiso se rechaza (403). |
+| Ver Reunión, Puntos y Actas, y las reuniones en el calendario | `reuniones.php` `reunion`, `calendario`, `puntos`, `actas` | `reuniones.participar` | A, M, comité | Una acción que no declara permiso se rechaza (403). Sin `reuniones.ver_pedagogicos` no llega nada de los puntos pedagógicos. |
+| Crear, editar y anular reuniones (E-63) | `reuniones.php` `guardar_reunion`, `anular_reunion` | `reuniones.gestionar` | A, M | Editar y anular, solo antes de que empiece (409). |
+| Crear, editar, ordenar y borrar apartados (E-63) | `reuniones.php` `guardar_apartado`, `ordenar_apartados`, `borrar_apartado` | `reuniones.gestionar` | A, M | No altera las reuniones terminadas. |
+| Crear puntos (E-63) | `reuniones.php` `guardar_punto` | `reuniones.participar` | A, M, comité | Pedagógicos, solo con `reuniones.ver_pedagogicos` (403). |
+| Editar y borrar puntos (E-63) | `reuniones.php` `guardar_punto`, `borrar_punto` | `reuniones.participar` | A, M, comité | Su autor o quien tiene `reuniones.gestionar`, antes de que empiece la reunión. Uno pedagógico, sin su permiso, da 404. |

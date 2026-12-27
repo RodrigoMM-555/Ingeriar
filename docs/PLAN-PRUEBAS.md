@@ -178,6 +178,17 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | REU-05 | Los bloques de las comisiones siguen igual; las entradas de Reuniones no admiten comisión (400) | RF-07 | Superada | 2026-12-27 |
 | REU-06 | Reparto de los cuatro permisos por cargos; Actas solo añade revisar las actas | RF-01 | Superada | 2026-12-27 |
 | REU-07 | La migración pone los mismos permisos que una instalación nueva y se puede repetir | RF-01 | Superada | 2026-12-27 |
+| REP-01 | Sin reunión se apuntan puntos y quedan en espera, con su autor | RF-07 | Superada | 2026-12-27 |
+| REP-02 | Al crear la reunión entran solos los puntos en espera; la próxima es la más cercana y una segunda no se los lleva | RF-07 | Superada | 2026-12-27 |
+| REP-03 | Fecha que no existe, pasada o mal escrita y lugar demasiado largo → 400 | RF-07 | Superada | 2026-12-27 |
+| REP-04 | Comité no crea, edita ni anula reuniones, ni toca los apartados (403); el tutor, nada | RF-01, RNF-03 | Superada | 2026-12-27 |
+| REP-05 | Un punto lo cambia su autor o un monitor: comité no edita ni borra el de otro (403), sí el suyo | RF-01, RNF-03 | Superada | 2026-12-27 |
+| REP-06 | Apartados: crear con comisión, ordenar y uno de una sola reunión, que no sirve en otra ni en espera (400) | RF-07 | Superada | 2026-12-27 |
+| REP-07 | Cambiar o borrar un apartado no altera las reuniones terminadas; sí la abierta | RF-07 | Superada | 2026-12-27 |
+| REP-08 | Recorrido de todas las acciones como comité: nada de los puntos pedagógicos, en espera ni en la reunión | RF-01, RNF-03 | Superada | 2026-12-27 |
+| REP-09 | Anular la reunión devuelve sus puntos a la espera, también los de un apartado propio, y se va del calendario | RF-07 | Superada | 2026-12-27 |
+| REP-10 | Las tablas de reuniones no se leen ni se escriben por la API genérica, y no salen en el menú ni en los eventos | RF-01, RNF-03 | Superada | 2026-12-27 |
+| REP-11 | Al borrar a una persona, su punto se queda con su nombre | RF-07 | Superada | 2026-12-27 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
@@ -418,6 +429,9 @@ logo (idéntico byte a byte) y el manifiesto de la PWA lleva el nombre guardado.
 de `main` se guarda la configuración (se escribe `config.php`); se copia el código nuevo sin `config.php`, se lanza
 `migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
 lo guardado.
+
+Resultado: 344 de 344 superadas el 2026-12-27 con REP-01 a REP-11 (E-63), contra una base anterior con la migración
+`2026-12-reuniones.sql` aplicada dos veces. Instalador: 9 de 9 (INI-09 compara también las tablas de reuniones).
 
 Resultado: 333 de 333 superadas el 2026-12-27 con REU-01 a REU-07 (E-62), contra una base anterior con la migración
 `2026-12-permisos-reuniones.sql` aplicada. Instalador: 9 de 9 (INI-09 aplica también esa migración). COM-03, COM-04 y CMS-03
@@ -845,4 +859,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-188 | Sin cuenta | En el móvil, abrir la pantalla de acceso con el álbum abierto y con el álbum cerrado | Abierto: botón «Ver el álbum de fotos» debajo de «Entrar», que lleva al álbum; cerrado: no sale | RNF-02, RNF-06 | Pendiente | |
 | MAN-189 | Tutor y monitor | En un Android y en un iPhone, «Hacer foto» en una ficha, una circular, una autorización de ausencia y una factura | Se abre la cámara trasera, la foto se envía derecha y se ve al abrirla; en la galería no sale el botón | RNF-02, RNF-06 | Pendiente | |
 | MAN-190 | Administrador, monitor, comité y tutor | Configuración → Reuniones: activarlo; entrar con cada cargo en el ordenador y en el móvil; apagarlo | Activado: bloque «Reuniones» con Reunión, Puntos y Actas (en el móvil, en «Más»), menos para el tutor; apagado: desaparece | RF-01, RF-07, RNF-05 | Pendiente | |
+| MAN-191 | Monitor y comité | En el móvil y en el ordenador, con Reuniones activado: apuntar puntos sin reunión, crear la reunión, editarla, abrirla desde la agenda y anularla; un punto pedagógico visto como comité | Los puntos entran al crearla y vuelven a la espera al anularla; el comité no ve el pedagógico ni nada que lo indique | RF-07, RNF-03, RNF-06 | Pendiente | |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |
