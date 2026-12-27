@@ -8331,3 +8331,121 @@ body.modo-movil .vista.deslizando{
 .escribiendo-acta{
     font-style:italic;
 }
+
+/* E-66: tareas de las reuniones */
+.fila-tarea{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:var(--espacio-2);
+    padding:var(--espacio-2-5) var(--espacio-3-5);
+    border:1px solid var(--color_borde);
+    border-left:4px solid var(--color_corporativo);
+    border-radius:var(--radio);
+    background:var(--color_superficie);
+}
+
+.textos-tarea{
+    display:grid;
+    flex:1 1 200px;
+    gap:var(--espacio-1);
+    min-width:0;
+    overflow-wrap:anywhere;
+}
+
+.revision-tarea{
+    white-space:pre-line;
+    font-size:var(--letra-m);
+}
+
+.resultado-tarea{
+    justify-self:start;
+    padding:0 var(--espacio-2);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio-pastilla);
+    font-size:var(--letra-s);
+    font-weight:700;
+}
+
+.resultado-tarea[data-resultado="hecha"]{
+    border-color:#15803d;
+    color:#fff;
+    background:#15803d;
+}
+
+.resultado-tarea[data-resultado="pendiente"]{
+    border-color:var(--color-aviso);
+    color:var(--color-texto-aviso);
+    background:var(--color-aviso);
+}
+
+.lista-mis-tareas{
+    display:grid;
+    gap:var(--espacio-2);
+}
+
+.tarea-hecha strong{
+    text-decoration:line-through;
+}
+
+.formulario-reuniones > .fila-tarea,
+.formulario-reuniones > .fila-selector{
+    margin-bottom:var(--espacio-4);
+}
+
+.plazo-oculto,
+.plazo-oculto *{
+    visibility:hidden;
+}
+
+.destinatarios-tarea legend{
+    padding:0;
+    font-size:var(--letra-m);
+    font-weight:700;
+}
+
+.destinatarios-tarea{
+    min-width:0;
+    margin:0 0 var(--espacio-4);
+    padding:0;
+    border:0;
+}
+
+.lista-destinatarios{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(200px,1fr));
+    gap:0 var(--espacio-3);
+    max-height:240px;
+    margin-top:var(--espacio-2);
+    padding:var(--espacio-2) var(--espacio-3);
+    overflow-y:auto;
+    border:1px solid var(--color-borde-campo);
+    border-radius:var(--radio);
+}
+
+.lista-destinatarios .nombre-apartado{
+    grid-column:1 / -1;
+    margin-top:var(--espacio-2);
+}
+
+.opcion-destinatario{
+    display:flex;
+    align-items:center;
+    gap:var(--espacio-2);
+    min-height:var(--altura-tactil-minima);
+    overflow-wrap:anywhere;
+    cursor:pointer;
+}
+
+.opcion-destinatario input{
+    flex:none;
+    width:20px;
+    height:20px;
+    min-height:0;
+}
+
+.plazo-tarea{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+    gap:var(--espacio-3);
+}

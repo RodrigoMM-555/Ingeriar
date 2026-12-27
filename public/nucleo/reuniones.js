@@ -1,4 +1,4 @@
-// E-62 a E-65 y E-72: pantallas de Reuniones. Las piezas (cabecera, lista de puntos, detalle y
+// E-62 a E-66 y E-72: pantallas de Reuniones. Las piezas (cabecera, lista de puntos, detalle y
 // formularios) las usa también el móvil (movil/reuniones.js), que las coloca en sus pantallas.
 // Los botones solo salen si se puede; el servidor lo vuelve a comprobar.
 class IngeriarReuniones {
@@ -17,6 +17,7 @@ class IngeriarReuniones {
         this.idPunto = null;
         // Hacia dónde se desliza la pantalla la próxima vez que se pinte (0 = no se desliza).
         this.direccion = 0;
+        this.tareas = new IngeriarTareasReunion(this);
     }
 
     puedeGestionar() {
@@ -244,7 +245,7 @@ class IngeriarReuniones {
 
     // Los puntos de la reunión por apartados y, si hay, los que están en espera.
     crearListas(alPulsar) {
-        const partes = [];
+        const partes = this.tareas.crearPorRevisar();
         const {reunion, puntos, espera} = this.datos;
         if (reunion) {
             partes.push(this.crear("h3", "titulo-lista-puntos", idioma.texto("reuniones.puntos_reunion")));
@@ -309,6 +310,7 @@ class IngeriarReuniones {
             partes.acta = () => this.crearTextoActa(punto, "acta");
             partes.conclusion = () => this.crearTextoActa(punto, "conclusion");
         }
+        partes.tareas = () => this.tareas.crearDePunto(punto);
         partes.respuestas = () => this.crearRespuestas(punto);
         return Object.entries(partes);
     }

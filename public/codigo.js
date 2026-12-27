@@ -52,11 +52,17 @@ const configuracion = new IngeriarConfiguracion({
 const avisos = new IngeriarAvisos({utilidades, alAbrir: abrirAviso});
 configuracion.avisos = avisos;
 const graficas = DarkorangeGraficas;
+// E-66: «Mis tareas» en el inicio del ordenador y del móvil.
+const misTareas = {
+    cargar: () => datosReuniones.misTareas(),
+    crear: (tareas) => reuniones.tareas.crearMias(tareas)
+};
 const dashboard = new IngeriarDashboard({
     utilidades,
     graficas,
     exportacion,
     datos: datosInicio,
+    tareas: misTareas,
     // E-27: un pendiente del tutor abre la ventana de asistencia de su evento sobre el
     // dashboard; al cerrarla, el dashboard se recarga para quitar lo ya resuelto.
     alAbrirPendiente: function (eventoId) {
@@ -117,7 +123,7 @@ if (movil) {
     // el formulario de siempre (a pantalla completa en el móvil); al guardar se repinta la
     // pantalla móvil (vistaActual «movil», ver alGuardar del formulario).
     // Inicio: próximos eventos y lo del dashboard de cada uno.
-    movil.inicio = new IngeriarMovilInicio({movil, utilidades, datosInicio, datosEventos});
+    movil.inicio = new IngeriarMovilInicio({movil, utilidades, datosInicio, datosEventos, tareas: misTareas});
     movil.agenda = new IngeriarMovilAgenda({
         movil,
         utilidades,

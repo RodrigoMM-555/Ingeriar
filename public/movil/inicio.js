@@ -4,11 +4,13 @@
 // cumpleaños, asistencia de los próximos eventos y facturas de tesorería. El servidor decide
 // qué bloques recibe cada usuario según sus permisos.
 class IngeriarMovilInicio {
-    constructor({movil, utilidades, datosInicio, datosEventos}) {
+    constructor({movil, utilidades, datosInicio, datosEventos, tareas}) {
         this.movil = movil;
         this.utilidades = utilidades;
         this.datosInicio = datosInicio;
         this.datosEventos = datosEventos;
+        // E-66: {cargar, crear}: las tareas de las reuniones de quien entra (codigo.js).
+        this.tareas = tareas;
     }
 
     pintar(zona) {
@@ -17,7 +19,7 @@ class IngeriarMovilInicio {
         // Cada bloque tiene su hueco desde el principio: así el orden no depende de qué
         // petición llega antes. E-57: cada hueco es un panel; vacío no se ve.
         const bloques = {};
-        ["pendientes", "resumen", "asistencias", "tesoreria", "proximos"].forEach((clave) => {
+        ["tareas", "pendientes", "resumen", "asistencias", "tesoreria", "proximos"].forEach((clave) => {
             bloques[clave] = this.movil.crear("div", "bloque-movil panel-inicio-movil");
             zona.appendChild(bloques[clave]);
         });
@@ -25,9 +27,13 @@ class IngeriarMovilInicio {
         const cargando = this.utilidades.crearEsqueleto("tarjetas");
         bloques.resumen.appendChild(cargando);
 
-        this.datosInicio.cargar()
-            .then((datos) => {
+        // Las tareas, a la vez que lo demás: si llegaran después, lo de debajo se movería.
+        Promise.all([this.datosInicio.cargar(), this.tareas.cargar()])
+            .then(([datos, tareas]) => {
                 cargando.remove();
+                if (tareas.length) {
+                    bloques.tareas.append(this.tituloPanel(idioma.texto("reuniones.mis_tareas"), "puntos"), this.tareas.crear(tareas));
+                }
                 if (datos.tutor) {
                     this.pintarPendientes(bloques.pendientes, datos.tutor.pendientes || []);
                 }

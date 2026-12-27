@@ -1199,6 +1199,11 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-66: tareas de las reuniones)
+
+- Tareas para personas o cargos, su revisión en la reunión que toque y «Mis tareas» en el inicio. Migración
+  `2026-12-reuniones-tareas.sql`.
+
 ### 2026-12-27 (E-74: moverse entre reuniones)
 
 - Flechas y deslizamiento para pasar de una reunión a otra y de un mes a otro, con tamaños fijos para que nada salte. La asistencia y

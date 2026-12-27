@@ -211,6 +211,14 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | PRO-01 | Día, hora y lugar habituales: solo se aceptan válidos (400) y solo los cambia quien gestiona la configuración (403) | RF-07, RNF-03 | Superada | 2026-12-27 |
 | PRO-02 | La reunión nueva se propone el próximo día habitual libre, o el elegido en el calendario si no ha pasado; comité y tutor, 403 | RF-07, RNF-03 | Superada | 2026-12-27 |
 | NAV-01 | Cada reunión dice cuál va antes y cuál después por fecha, y cuál es la próxima | RF-07 | Superada | 2026-12-27 |
+| TAR-01 | Solo el encargado o quien toma el acta crea tareas (403); los datos se validan (400) | RF-07, RNF-03 | Superada | 2026-12-27 |
+| TAR-02 | Se editan y se borran solo en la reunión en la que se crean; un punto con tareas no se borra | RF-07 | Superada | 2026-12-27 |
+| TAR-03 | La de un cargo la ven todos los que lo tienen y basta con que uno la haga; quien no la tiene, 404 | RF-07, RNF-03 | Superada | 2026-12-27 |
+| TAR-04 | La de un punto pedagógico no llega al comité, tampoco por su cargo | RF-07, RNF-03 | Superada | 2026-12-27 |
+| TAR-05 | Con fecha del día 10 sale en la reunión del 14 y no en la del 8 | RF-07 | Superada | 2026-12-27 |
+| TAR-06 | Se revisan solo con la reunión en curso; el resultado y la nota se quedan en ella | RF-07 | Superada | 2026-12-27 |
+| TAR-07 | Al terminar, las hechas quedan revisadas y las pendientes pasan a la siguiente | RF-07 | Superada | 2026-12-27 |
+| TAR-08 | Sin reunión creada esperan en la pantalla Reunión; se conserva el nombre de una persona borrada | RF-07 | Superada | 2026-12-27 |
 
 | FAC-01 | Crear una factura sin imagen → 400 | RF-05 | Superada | 2026-11-17 |
 | FAC-02 | Crear una factura con un archivo que no es imagen → 415 | RF-05, RNF-03 | Superada | 2026-11-17 |
@@ -452,7 +460,7 @@ de `main` se guarda la configuración (se escribe `config.php`); se copia el có
 `migrar-configuracion.php` (repetido, no cambia nada), se deja `config.php` de fábrica y la aplicación sigue mostrando
 lo guardado.
 
-Resultado: 366 de 366 superadas el 2026-12-27 con NAV-01 (E-74). Antes, 365 de 365 con PRO-01 y PRO-02 (E-73), y 16 comprobaciones en el navegador. Antes, 363 de 363 con VIV-01 a VIV-03 (E-72). Antes, 360 de 360 el mismo día con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
+Resultado: 374 de 374 superadas el 2026-12-27 con TAR-01 a TAR-08 (E-66), y 21 comprobaciones en el navegador. Antes, 366 de 366 con NAV-01 (E-74). Antes, 365 de 365 con PRO-01 y PRO-02 (E-73), y 16 comprobaciones en el navegador. Antes, 363 de 363 con VIV-01 a VIV-03 (E-72). Antes, 360 de 360 el mismo día con CUR-01 a CUR-11 (E-65), contra una base anterior con la migración
 `2026-12-reuniones-en-curso.sql` aplicada dos veces. RES-05 empieza ya la reunión de verdad. Instalador: 9 de 9.
 
 Carga de una reunión en curso (E-65), en el equipo de desarrollo: 30 sesiones a la vez durante 30 segundos, 25 puntos y un cambio
@@ -921,4 +929,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-194 | Dos personas que toman el acta y alguien del comité, con sus móviles y por internet | Escribir a la vez en el mismo cuadro, poner un móvil en modo avión, seguir escribiendo y volver; terminar la reunión | Todos ven lo mismo al momento, con el cursor de los demás, y no falta ni se repite nada | Pendiente |  |
 | MAN-195 | Monitor, comité y tutor | Crear una reunión desde el calendario y desde la agenda del móvil; mirar los calendarios de los tres | Sale con el día y la hora habituales; la ven monitor y comité, y el tutor no | Pendiente |  |
 | MAN-196 | Monitor, con el ordenador y el móvil | Pasar por reuniones pasadas y futuras con las flechas y con el dedo; cambiar de mes en el calendario y en la agenda | Se desliza y nada cambia de sitio | Pendiente |  |
+| MAN-197 | Encargado, comité y otro monitor, con el ordenador y el móvil | Crear en la reunión una tarea para una persona y otra para un cargo; marcar una como hecha en el inicio; revisarlas en la reunión siguiente | Salen en el inicio de quien las tiene y, en la siguiente, en «Tareas por revisar»; la nota y el resultado se quedan en ella | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |
