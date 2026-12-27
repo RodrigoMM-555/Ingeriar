@@ -6,6 +6,8 @@ partir de este repositorio. Este archivo y los de `docs/` son el puente entre am
 
 ## Stack y límites
 - Cliente: HTML, CSS y JavaScript sin frameworks. Servidor: PHP con PDO. Base de datos: MySQL. Servidor web: Apache.
+- Reuniones en directo (E-72): un servidor de WebSockets en Python (`asyncio` y `websockets`) en `server/directo/`. No decide
+  permisos ni accede a la base de datos: solo reparte, y todo se lo pide a PHP.
 - Solo se usan conocimientos del temario de DAM2 o de lo visto en https://github.com/jocarsa/ceac2627dam2.
   No se añaden frameworks ni librerías nuevas sin consultarlo antes.
 - El inventario usa ficheros JSON (base documental). El resto de datos va en MySQL.

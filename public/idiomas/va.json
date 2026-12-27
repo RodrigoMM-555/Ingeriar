@@ -142,7 +142,10 @@
         "terminar_moviendo": "Moure'ls i acabar",
         "terminar_sin_mover": "Acabar sense moure'ls",
         "confirmar_terminar": "No queda cap punt pendent. Acabar la reunió?",
-        "quedan_puntos": {"uno": "Queda {n} punt sense tractar:", "otros": "Queden {n} punts sense tractar:"}
+        "quedan_puntos": {"uno": "Queda {n} punt sense tractar:", "otros": "Queden {n} punts sense tractar:"},
+        "escribiendo": {"uno": "{nombres} està escrivint…", "otros": "{nombres} estan escrivint…"},
+        "respondiendo": {"uno": "{nombres} està responent…", "otros": "{nombres} estan responent…"},
+        "no_se_guarda": "No s'ha pogut guardar. Es tornarà a intentar"
     },
     "menu": {
         "dashboard": "Tauler",

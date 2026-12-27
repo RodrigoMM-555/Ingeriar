@@ -261,4 +261,6 @@ Las observaciones del paso 1 y lo que se decidió. Lo aplicado está en la tabla
 | Tachar y mover puntos, corregir la asistencia y terminar (E-65) | `reuniones.php` `tachar_punto`, `mover_punto`, `corregir_asistencia`, `terminar_reunion` | `reuniones.gestionar` | A, M | Solo el encargado de esa reunión (403). |
 | Ver quién puede participar (E-65) | `reuniones.php` `personas` | `reuniones.gestionar` | A, M | Solo nombre y asistencia. |
 | Escribir el acta (E-65) | `reuniones.php` `guardar_texto_punto` | `reuniones.participar` | A, M, comité | Solo quien toma el acta o, si no la toma nadie, el encargado. Con una revisión vieja no se guarda (409). |
+| Entrar en el directo (E-72) | `reuniones.php` `directo` | `reuniones.participar` | A, M, comité | Da un pase firmado con lo que esa persona puede ver y hacer. Quien deja de tomar el acta deja de poder escribir al momento. |
+| Leer y guardar textos desde el servidor en directo (E-72) | `reuniones-directo.php` | Firma con `INGERIAR_DIRECTO_CLAVE` | Ninguno: solo el servidor en directo | Sin firma o con una de hace más de 60 segundos, 403. |
 | Añadir puntos a la reunión en curso (E-65) | `reuniones.php` `guardar_punto` | `reuniones.participar` | A, M, comité | Quien ha entrado sin ser «solo mirar» (403). Editarlos: su autor o el encargado. |

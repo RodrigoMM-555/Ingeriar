@@ -26,6 +26,7 @@ class ControladorReuniones
     //   avisar_asistencia  POST  {id, ira}: true, false o null (sin decir nada)
     // E-65, con la reunión en curso (en las de un punto, id es el punto y reunion, la reunión):
     //   cambios              GET   {id}: versión y estado, para saber si hay que volver a cargar
+    //   directo              GET   {id}: pase para el servidor en directo (E-72), si lo hay
     //   personas             GET   {id}: quién puede participar y si ha asistido
     //   iniciar_reunion      POST  {id}: quien la empieza es el encargado
     //   terminar_reunion     POST  {id, mover}: mover = los puntos sin tachar pasan a la próxima
@@ -49,6 +50,7 @@ class ControladorReuniones
         'responder_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'avisar_asistencia' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'cambios' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'directo' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'personas' => ['metodo' => 'GET', 'permisos' => ['reuniones.gestionar']],
         'iniciar_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'terminar_reunion' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
@@ -96,6 +98,7 @@ class ControladorReuniones
                 'avisar_asistencia' => $this->hecho(fn() => $this->servicio->avisarAsistencia(
                     (int) self::id($datos, 'id'), $datos['ira'] ?? null)),
                 'cambios' => $this->servicio->cambios((int) self::id($datos, 'id')),
+                'directo' => $this->servicio->directo((int) self::id($datos, 'id')),
                 'personas' => ['personas' => $this->servicio->personas((int) self::id($datos, 'id'))],
                 'iniciar_reunion' => $this->hecho(fn() => $this->servicio->iniciarReunion((int) self::id($datos, 'id'))),
                 'terminar_reunion' => $this->hecho(fn() => $this->servicio->terminarReunion(

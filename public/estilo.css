@@ -8114,3 +8114,80 @@ html[data-modo-oscuro="true"] .esqueleto{
     border-bottom:1px solid var(--color_borde);
     cursor:pointer;
 }
+
+/* E-72: en directo. La capa repite la letra y los márgenes del cuadro para que las marcas caigan
+   en su sitio. */
+.marco-cursores{
+    position:relative;
+    display:grid;
+}
+
+.marco-cursores textarea,
+.capa-cursores{
+    margin:0;
+    padding:var(--espacio-3);
+    border:2px solid transparent;
+    font:inherit;
+    font-size:var(--letra-l);
+    line-height:1.5;
+    letter-spacing:normal;
+    white-space:pre-wrap;
+    overflow-wrap:break-word;
+}
+
+.marco-cursores textarea{
+    border-color:var(--color_borde);
+}
+
+.capa-cursores{
+    position:absolute;
+    top:2px;
+    left:2px;
+    box-sizing:border-box;
+    border:0;
+    color:transparent;
+    overflow:hidden;
+    pointer-events:none;
+}
+
+.cursor-ajeno{
+    --color-cursor:#b45309;
+    position:relative;
+    margin-right:-2px;
+    border-left:2px solid var(--color-cursor);
+}
+
+.cursor-ajeno-1{ --color-cursor:#1d4ed8; }
+.cursor-ajeno-2{ --color-cursor:#15803d; }
+.cursor-ajeno-3{ --color-cursor:#7e22ce; }
+.cursor-ajeno-4{ --color-cursor:#be185d; }
+.cursor-ajeno-5{ --color-cursor:#0f766e; }
+
+.cursor-ajeno[data-nombre]::after{
+    content:attr(data-nombre);
+    position:absolute;
+    bottom:100%;
+    left:-2px;
+    padding:0 var(--espacio-1);
+    border-radius:4px;
+    color:#fff;
+    background:var(--color-cursor);
+    font-size:11px;
+    font-weight:700;
+    line-height:1.4;
+    white-space:nowrap;
+}
+
+.cursor-arriba[data-nombre]::after{
+    top:100%;
+    bottom:auto;
+}
+
+.cursor-derecha[data-nombre]::after{
+    right:0;
+    left:auto;
+}
+
+.escribiendo-acta{
+    font-style:italic;
+}

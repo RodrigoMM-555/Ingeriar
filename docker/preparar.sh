@@ -16,6 +16,7 @@ if [ ! -f "$CLAVES" ]; then
         -e "s/^INGERIAR_DB_ROOT_PASSWORD=.*/INGERIAR_DB_ROOT_PASSWORD=$(aleatoria 32)/" \
         -e "s/^INGERIAR_COPIAS_CLAVE=.*/INGERIAR_COPIAS_CLAVE=$(aleatoria 40)/" \
         -e "s/^INGERIAR_TOKEN_INSTALACION=.*/INGERIAR_TOKEN_INSTALACION=$(aleatoria 24)/" \
+        -e "s/^INGERIAR_DIRECTO_CLAVE=.*/INGERIAR_DIRECTO_CLAVE=$(aleatoria 40)/" \
         "$RAIZ/docker/claves.ejemplo.env" > "$CLAVES.nuevo"
     mv "$CLAVES.nuevo" "$CLAVES"
 fi

@@ -23,4 +23,8 @@ return [
     // 'INGERIAR_VAPID_PUBLICA' => '',
     // 'INGERIAR_VAPID_PRIVADA' => '',
     // 'INGERIAR_VAPID_CONTACTO' => 'mailto:correo-del-grupo@example.org',
+    // E-72: reuniones en directo (server/directo/servidor.py, con las mismas variables).
+    // 'INGERIAR_DIRECTO_CLAVE' => 'una-clave-larga-al-azar',
+    // 'INGERIAR_DIRECTO_AVISOS' => '127.0.0.1:8766',
+    // 'INGERIAR_DIRECTO_URL' => 'ws://localhost:8765',
 ];

@@ -26,6 +26,8 @@ x-aplicacion: &aplicacion
     INGERIAR_VAPID_PRIVADA: ${INGERIAR_VAPID_PRIVADA:-}
     INGERIAR_VAPID_CONTACTO: ${INGERIAR_VAPID_CONTACTO:-}
     INGERIAR_IP_TUNEL: ${INGERIAR_RED:-172.30.56}.2
+    # Sin ella no hay reuniones en directo (E-72): docker/directo.sh la crea.
+    INGERIAR_DIRECTO_CLAVE: ${INGERIAR_DIRECTO_CLAVE:-}
   volumes:
     - ${INGERIAR_DATOS:?}/storage:/var/www/ingeriar/storage
     - ${INGERIAR_DATOS:?}/copias:/var/www/ingeriar/copias
@@ -86,6 +88,29 @@ services:
       test: ["CMD-SHELL", "find /tmp/tareas-viva -mmin -35 | grep -q ."]
       interval: 60s
       start_period: 30s
+      start_interval: 2s
+    depends_on:
+      ingeriar: {condition: service_healthy}
+
+  # Reuniones en directo (E-72): WebSockets en el 8765, al que Cloudflare manda /directo, y avisos de
+  # ingeriar en el 8766. Sin acceso a la base de datos ni a los archivos: todo se lo pide a PHP.
+  directo:
+    <<: *comun
+    image: ingeriar:${INGERIAR_VERSION:?usa los scripts de docker/}
+    user: www-data
+    read_only: true
+    entrypoint: ["python3", "-B", "server/directo/servidor.py"]
+    environment:
+      TZ: Europe/Madrid
+      INGERIAR_DIRECTO_CLAVE: ${INGERIAR_DIRECTO_CLAVE:-}
+      INGERIAR_DIRECTO_PHP: http://ingeriar
+    networks: [tunel]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "bash", "-c", "[ -z \"$$INGERIAR_DIRECTO_CLAVE\" ] || exec 3<>/dev/tcp/127.0.0.1/8766"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
       start_interval: 2s
     depends_on:
       ingeriar: {condition: service_healthy}

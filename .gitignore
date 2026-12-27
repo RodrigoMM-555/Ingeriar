@@ -24,3 +24,5 @@ server/data/credenciales.php
 vendor/
 # Claves del servidor (E-56): van fuera del repositorio; por si alguien las deja aquí.
 claves.env
+# Python (E-72)
+__pycache__/
