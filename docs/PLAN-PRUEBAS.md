@@ -278,6 +278,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | ALT-08 | Una coincidencia parcial no es segura, y no se puede vincular una cuenta que no coincide | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
 | ALT-09 | Un educando que ya está → 400; uno de baja solo se reactiva si se pide, y conserva su registro | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
 | ALT-10 | Fechas y nombres escritos de otras formas; valores dentro de un flujo de objetos comprimido | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
+| ALT-11 | Para el móvil, la ficha llega también en imágenes (con pdftoppm); sin pedirlo o si es una foto, no | RF-04, RNF-02 | Superada | 2026-12-27 |
 
 | MOD-01 | Educando: guardar crea la fila, buscar la recupera y borrar la elimina | RF-02, RNF-05 | Superada | 2026-11-17 |
 | MOD-02 | Usuario: el JSON no incluye la contraseña | RNF-03 | Superada | 2026-11-17 |
@@ -1011,4 +1012,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-224 | Monitor | En Educandos, «Alta con ficha» con una ficha de la FEV rellenada en el ordenador; revisar y crear el alta | Los datos salen rellenos junto a la ficha; se crean el educando y las dos cuentas, y cada una entra con su contraseña provisional | Pendiente |  |
 | MAN-225 | Monitor | Repetirlo con la ficha de un hermano | Avisa de que las dos cuentas existen y solo las vincula | Pendiente |  |
 | MAN-226 | Monitor | Repetirlo con una ficha escaneada o una foto y cerrar la ventana a medias | Se ve la ficha con el formulario vacío y, al cerrar, pide confirmación | Pendiente |  |
+| MAN-227 | Monitor | En un Android y un iPhone, Educandos → «Alta con ficha» con un PDF rellenado; abrir la ficha y tocarla | Los datos salen rellenos y la ficha se ve y se amplía | Pendiente |  |
+| MAN-228 | Monitor | En el móvil, «Hacer foto» de una ficha en papel; pulsar Atrás, decir que no y después que sí | Sale la foto para copiar los datos; con «no» sigue el alta y con «sí» vuelve a la lista | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

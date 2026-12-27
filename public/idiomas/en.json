@@ -1558,6 +1558,8 @@
         "sin_campos": "This form has no fields that can be read: it was handwritten, scanned or printed to PDF. Copy the data while looking at the form.",
         "ver_ficha": "Open the form in another tab",
         "vista": "Registration form",
+        "ampliar": "Zoom page {n} in or out",
+        "ampliar_ayuda": "Tap the form to zoom in.",
         "educando": "Young person",
         "domicilio": "Home address",
         "domicilio_ayuda": "Copied to the new accounts of those who live there.",

@@ -3,7 +3,7 @@
 // inscripción. El tutor ve «Mis educandos»: el servidor solo le envía los suyos. Pide y
 // calcula con la capa de datos (IngeriarDatosEducandos e IngeriarDatosDocumentos).
 class IngeriarMovilEducandos {
-    constructor({movil, utilidades, datosEducandos, datosDocumentos, abrirDocumentacionCompleta, formularioEducandos}) {
+    constructor({movil, utilidades, datosEducandos, datosDocumentos, abrirDocumentacionCompleta, formularioEducandos, altaFicha = null}) {
         this.movil = movil;
         this.utilidades = utilidades;
         this.datos = datosEducandos;
@@ -13,6 +13,8 @@ class IngeriarMovilEducandos {
         this.abrirDocumentacionCompleta = abrirDocumentacionCompleta;
         // E-58: {crear(), editar(educando)}: abre el formulario de educandos de siempre (codigo.js).
         this.formularioEducandos = formularioEducandos;
+        // E-85: {puede(), abrir()}: alta con la ficha de inscripción (codigo.js).
+        this.altaFicha = altaFicha;
         // Educandos que había al pulsar «Nuevo educando», para reconocer el que se crea.
         this.idsAntesDeCrear = null;
         this.seccion = null;
@@ -34,11 +36,16 @@ class IngeriarMovilEducandos {
 
     pintarLista(zona) {
         if (this.puedeGestionar()) {
-            zona.appendChild(this.movil.boton(idioma.texto("formulario.nuevo_educandos"),
-                "boton-crear boton-ancho-movil boton-nuevo-educando-movil", () => {
-                    this.idsAntesDeCrear = new Set(this.datos.educandos.map((educando) => String(educando.id)));
-                    this.formularioEducandos.crear();
-                }));
+            const botones = this.movil.crear("div", "botones-nuevo-educando-movil");
+            const anadir = (texto, abrir) => botones.appendChild(this.movil.boton(texto, "boton-crear", () => {
+                this.idsAntesDeCrear = new Set(this.datos.educandos.map((educando) => String(educando.id)));
+                abrir();
+            }));
+            if (this.altaFicha?.puede()) {
+                anadir(idioma.texto("alta_ficha.boton"), () => this.altaFicha.abrir());
+            }
+            anadir(idioma.texto("formulario.nuevo_educandos"), () => this.formularioEducandos.crear());
+            zona.appendChild(botones);
         }
         const cuerpo = this.movil.crear("div", "cuerpo-educandos-movil");
         zona.appendChild(cuerpo);

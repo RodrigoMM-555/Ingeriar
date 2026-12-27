@@ -1600,6 +1600,8 @@
         "sin_campos": "Esta ficha no tiene campos que se puedan leer: está escrita a mano, escaneada o impresa a PDF. Copia los datos mirando la ficha.",
         "ver_ficha": "Abrir la ficha en otra pestaña",
         "vista": "Ficha de inscripción",
+        "ampliar": "Ampliar o reducir la página {n}",
+        "ampliar_ayuda": "Toca la ficha para ampliarla.",
         "educando": "Educando",
         "domicilio": "Domicilio",
         "domicilio_ayuda": "Se copia en las cuentas nuevas de quienes vivan en él.",

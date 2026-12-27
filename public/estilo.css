@@ -7296,9 +7296,54 @@ html[data-modo-oscuro="true"] .cifra-no strong{
     opacity:.7;
 }
 
-/* E-58: «Nuevo educando», encima de los filtros */
-.boton-nuevo-educando-movil{
+/* E-58 y E-85: «Alta con ficha» y «Nuevo educando», encima de los filtros */
+.botones-nuevo-educando-movil{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:var(--espacio-2);
     margin:0 0 var(--espacio-3);
+}
+
+.botones-nuevo-educando-movil .boton{
+    min-height:var(--altura-fila-movil);
+}
+
+/* E-85: la ficha en el alta, en un desplegable; al tocarla se amplía y se desplaza */
+.vista-alta-ficha-movil{
+    min-width:0;
+    padding:var(--espacio-3);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+}
+
+.vista-alta-ficha-movil > summary{
+    min-height:var(--altura-tactil-minima);
+    line-height:var(--altura-tactil-minima);
+    font-weight:800;
+    cursor:pointer;
+}
+
+.paginas-alta-ficha{
+    display:grid;
+    gap:var(--espacio-2);
+    max-height:55dvh;
+    overflow:auto;
+}
+
+.paginas-alta-ficha button{
+    width:100%;
+    padding:0;
+    border:0;
+    background:none;
+}
+
+.paginas-alta-ficha.ampliada button{
+    width:250%;
+}
+
+.paginas-alta-ficha img{
+    display:block;
+    width:100%;
 }
 
 /* Bajas en un desplegable al final, como la tabla plegable de la web */

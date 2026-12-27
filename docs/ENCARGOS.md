@@ -1602,6 +1602,14 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-85 · Alta con ficha en el móvil
+- Requisitos: RF-01, RF-02, RF-04, RNF-02, RNF-06. Pedido por el usuario el 2026-12-27. Amplía E-84.
+- «Alta con ficha» junto a «Nuevo educando» en la pantalla Educandos del móvil, con los mismos pasos, permisos y reglas que E-84.
+- La ficha se elige o se fotografía con la cámara. Se ve en imágenes en un desplegable, y al tocarla se amplía.
+- Atrás pregunta antes de perder un alta a medias; si se dice que no, sigue abierta.
+- Aceptación: a 390 px no se desborda; al terminar, la lista enseña al educando nuevo; el alta de escritorio sigue igual.
+- Estado: hecho (rama `feat/E-85-alta-con-ficha-movil`). Sin migración.
+
 ## E-84 · Alta de un educando con su ficha de inscripción
 - Requisitos: RF-01, RF-02, RF-04, RNF-03. Pedido por el usuario el 2026-12-27.
 - En Educandos, «Alta con ficha»: se sube la ficha de inscripción, se revisa lo leído y, al confirmar, se crean el educando y las
