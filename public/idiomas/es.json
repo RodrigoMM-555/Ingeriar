@@ -1338,7 +1338,9 @@
             "sin_gestor": "el sistema se quedaría sin nadie que gestione los cargos",
             "ninguna_ronda": "No hay ninguna ronda vencida seleccionada",
             "educando_no_existe": "El educando no existe",
-            "educando_ya_de_baja": "El educando ya está dado de baja. Sus datos solo se borran desde Configuración, cuando pasa el plazo de conservación."
+            "educando_ya_de_baja": "El educando ya está dado de baja. Para borrarlo del todo, un administrador puede hacerlo desde su formulario de edición.",
+            "educando_activo": "El educando está activo. Dale antes de baja",
+            "nombre_distinto": "El nombre no coincide con el del educando"
         },
         "tablas": {
             "relacion_no_valida": "La relación con el educando no es válida",
@@ -1589,6 +1591,31 @@
             "sin_contrasena": "Pon una contraseña antes de abrir el álbum",
             "base_datos": "No se pudo consultar el álbum"
         }
+    },
+    "borrar_educando": {
+        "titulo": "Borrar definitivamente",
+        "boton": "Borrar definitivamente",
+        "aviso": "Vas a borrar a {nombre} para siempre. No se puede deshacer. Se borrarán:",
+        "datos": "Sus datos y sus permisos",
+        "fichas": {
+            "uno": "1 ficha de inscripción",
+            "otros": "{n} fichas de inscripción"
+        },
+        "asistencias": {
+            "uno": "Su respuesta a 1 evento",
+            "otros": "Sus respuestas a {n} eventos"
+        },
+        "circulares": {
+            "uno": "1 circular entregada",
+            "otros": "{n} circulares entregadas"
+        },
+        "ausencias": {
+            "uno": "1 autorización de ausencia",
+            "otros": "{n} autorizaciones de ausencia"
+        },
+        "con_actividad": "Este educando ha tenido actividad en el grupo. Si se ha ido, déjalo dado de baja: sus datos se podrán borrar cuando pase el plazo de conservación. Bórralo únicamente si es un error o si la familia lo ha pedido.",
+        "tutores": "Cuentas que se quedarán sin ningún educando. Marca las que también quieras borrar",
+        "escribe": "Para confirmar, escribe su nombre completo: {nombre}"
     },
     "alta_ficha": {
         "boton": "Alta con ficha",

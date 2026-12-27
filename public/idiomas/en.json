@@ -1338,7 +1338,9 @@
             "sin_gestor": "the system would be left without anyone to manage roles",
             "ninguna_ronda": "No expired scout year is selected",
             "educando_no_existe": "The youth member does not exist",
-            "educando_ya_de_baja": "The youth member has already left. Their data is only deleted from Settings, once the retention period has passed."
+            "educando_ya_de_baja": "The young person has already left the group. An administrator can delete them completely from their edit form.",
+            "educando_activo": "The young person is active. Mark them as having left first",
+            "nombre_distinto": "The name does not match the young person's"
         },
         "tablas": {
             "relacion_no_valida": "The relationship with the youth member is not valid",
@@ -1547,6 +1549,31 @@
             "sin_contrasena": "Set a password before opening the album",
             "base_datos": "The album could not be loaded"
         }
+    },
+    "borrar_educando": {
+        "titulo": "Delete permanently",
+        "boton": "Delete permanently",
+        "aviso": "You are about to delete {nombre} forever. This cannot be undone. The following will be deleted:",
+        "datos": "Their data and permissions",
+        "fichas": {
+            "uno": "1 registration form",
+            "otros": "{n} registration forms"
+        },
+        "asistencias": {
+            "uno": "Their reply to 1 event",
+            "otros": "Their replies to {n} events"
+        },
+        "circulares": {
+            "uno": "1 submitted consent letter",
+            "otros": "{n} submitted consent letters"
+        },
+        "ausencias": {
+            "uno": "1 absence authorisation",
+            "otros": "{n} absence authorisations"
+        },
+        "con_actividad": "This young person has taken part in the group. If they have left, keep them as inactive: their data can be deleted once the retention period ends. Delete them only if it is a mistake or the family has asked for it.",
+        "tutores": "Accounts that will have no young people left. Tick those you also want to delete",
+        "escribe": "To confirm, type their full name: {nombre}"
     },
     "alta_ficha": {
         "boton": "Add from form",

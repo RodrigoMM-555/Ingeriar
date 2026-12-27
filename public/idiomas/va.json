@@ -1338,7 +1338,9 @@
             "sin_gestor": "el sistema es quedaria sense ningú que gestione els càrrecs",
             "ninguna_ronda": "No hi ha cap ronda vençuda seleccionada",
             "educando_no_existe": "L'educand no existix",
-            "educando_ya_de_baja": "L'educand ja està donat de baixa. Les seues dades només s'esborren des de Configuració, quan passa el termini de conservació."
+            "educando_ya_de_baja": "L'educand ja està donat de baixa. Per a esborrar-lo del tot, un administrador pot fer-ho des del seu formulari d'edició.",
+            "educando_activo": "L'educand està actiu. Dona'l abans de baixa",
+            "nombre_distinto": "El nom no coincidix amb el de l'educand"
         },
         "tablas": {
             "relacion_no_valida": "La relació amb l'educand no és vàlida",
@@ -1547,6 +1549,31 @@
             "sin_contrasena": "Posa una contrasenya abans d'obrir l'àlbum",
             "base_datos": "No s'ha pogut consultar l'àlbum"
         }
+    },
+    "borrar_educando": {
+        "titulo": "Esborrar definitivament",
+        "boton": "Esborrar definitivament",
+        "aviso": "Vas a esborrar {nombre} per a sempre. No es pot desfer. S'esborraran:",
+        "datos": "Les seues dades i els seus permisos",
+        "fichas": {
+            "uno": "1 fitxa d'inscripció",
+            "otros": "{n} fitxes d'inscripció"
+        },
+        "asistencias": {
+            "uno": "La seua resposta a 1 esdeveniment",
+            "otros": "Les seues respostes a {n} esdeveniments"
+        },
+        "circulares": {
+            "uno": "1 circular entregada",
+            "otros": "{n} circulars entregades"
+        },
+        "ausencias": {
+            "uno": "1 autorització d'absència",
+            "otros": "{n} autoritzacions d'absència"
+        },
+        "con_actividad": "Este educand ha tingut activitat en el grup. Si se n'ha anat, deixa'l donat de baixa: les seues dades es poden esborrar quan passe el termini de conservació. Esborra'l només si és un error o si la família ho ha demanat.",
+        "tutores": "Comptes que es quedaran sense cap educand. Marca els que també vulgues esborrar",
+        "escribe": "Per a confirmar, escriu el seu nom complet: {nombre}"
     },
     "alta_ficha": {
         "boton": "Alta amb fitxa",

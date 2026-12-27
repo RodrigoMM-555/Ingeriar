@@ -397,6 +397,10 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | EBJ-04 | El permiso educandos.borrar ya no existe | RNF-03 | Superada | 2026-12-21 |
 | EBJ-05 | Las fichas sin educando salen en la ronda de su archivo más reciente; las de un educando existente, en ninguna | RF-04, RNF-03 | Superada | 2026-12-21 |
 | EBJ-06 | Al borrar la ronda se borran sus fichas sin educando y no las demás; en el registro no queda el nombre | RF-04, RNF-03 | Superada | 2026-12-21 |
+| ELE-01 | Borrar para siempre: monitor y tutor 403, sin sesión 401; un activo 400 y uno que no existe 404 (E-86) | RF-02, RNF-03 | Superada | 2026-12-27 |
+| ELE-02 | Antes de borrar dice qué se pierde y qué cuentas se quedan sin educandos, y no borra nada | RF-02, RNF-03 | Superada | 2026-12-27 |
+| ELE-03 | Con otro nombre → 400 y no se borra | RF-02, RNF-03 | Superada | 2026-12-27 |
+| ELE-04 | Se borra con su actividad, permisos y archivos y la cuenta elegida; no las de quien tiene otro educando u otro cargo | RF-02, RNF-03 | Superada | 2026-12-27 |
 | CTR-01 | Una cuenta que crea el administrador entra con la contraseña provisional y no puede hacer nada más → 403 | RF-01, RNF-03 | Superada | 2026-12-22 |
 | CTR-02 | Con la contraseña provisional se puede consultar el estado de la cuenta | RF-01 | Superada | 2026-12-22 |
 | CTR-03 | Con la contraseña actual mal no se cambia → 400 | RNF-03 | Superada | 2026-12-22 |
@@ -1014,4 +1018,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-226 | Monitor | Repetirlo con una ficha escaneada o una foto y cerrar la ventana a medias | Se ve la ficha con el formulario vacío y, al cerrar, pide confirmación | Pendiente |  |
 | MAN-227 | Monitor | En un Android y un iPhone, Educandos → «Alta con ficha» con un PDF rellenado; abrir la ficha y tocarla | Los datos salen rellenos y la ficha se ve y se amplía | Pendiente |  |
 | MAN-228 | Monitor | En el móvil, «Hacer foto» de una ficha en papel; pulsar Atrás, decir que no y después que sí | Sale la foto para copiar los datos; con «no» sigue el alta y con «sí» vuelve a la lista | Pendiente |  |
+| MAN-229 | Administrador | Dar de baja a un educando ficticio, editarlo y pulsar «Borrar definitivamente»; escribir mal el nombre y después bien | El botón solo se activa con el nombre correcto; desaparece de la tabla. Un monitor no ve el botón | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

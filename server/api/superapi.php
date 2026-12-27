@@ -1269,28 +1269,7 @@ switch ($ruta) {
         $idsVencidos = array_keys($vencidos);
 
         // Tutores cuyos educandos están todos vencidos: se quedarían sin ninguno.
-        // Solo se ofrecen los que no tienen ningún otro cargo: tutores y, desde E-42,
-        // comité sin cargos adicionales (quien lleva tesorería, por ejemplo, sigue
-        // haciendo falta).
-        $tutoresSinEducandos = [];
-        if ($idsVencidos) {
-            $marcas = implode(',', array_fill(0, count($idsVencidos), '?'));
-            $tutoresStmt = $db->prepare(
-                "SELECT u.id, u.nombre, u.apellidos, u.email
-                 FROM usuarios u
-                 WHERE EXISTS (SELECT 1 FROM usuarios_roles ur
-                               WHERE ur.id_usuario = u.id AND ur.codigo_rol IN ('tutor', 'comite'))
-                   AND NOT EXISTS (SELECT 1 FROM usuarios_roles ur
-                                   WHERE ur.id_usuario = u.id AND ur.codigo_rol NOT IN ('tutor', 'comite'))
-                   AND EXISTS (SELECT 1 FROM usuarios_educandos ue
-                               WHERE ue.id_usuario = u.id AND ue.id_educando IN ({$marcas}))
-                   AND NOT EXISTS (SELECT 1 FROM usuarios_educandos ue
-                                   WHERE ue.id_usuario = u.id AND ue.id_educando NOT IN ({$marcas}))
-                 ORDER BY u.apellidos, u.nombre"
-            );
-            $tutoresStmt->execute([...$idsVencidos, ...$idsVencidos]);
-            $tutoresSinEducandos = $tutoresStmt->fetchAll();
-        }
+        $tutoresSinEducandos = Educando::tutoresSinOtros($db, $idsVencidos);
 
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             responder([
@@ -1324,53 +1303,14 @@ switch ($ruta) {
             responder(['error' => texto('errores.conservacion.nada_seleccionado')], 400);
         }
 
-        $archivos = [];
-        foreach ($borrarEducandos as $educandoId) {
-            $archivos = [...$archivos, ...$vencidos[$educandoId]->archivos($db)];
-        }
-        $db->beginTransaction();
         try {
-            foreach ($borrarEducandos as $educandoId) {
-                $vencidos[$educandoId]->borrarConDependencias($db);
-            }
-            $borrarTutor = $db->prepare(
-                "DELETE FROM usuarios WHERE id = ?
-                 AND NOT EXISTS (SELECT 1 FROM usuarios_educandos WHERE id_usuario = ?)
-                 AND NOT EXISTS (SELECT 1 FROM usuarios_roles
-                                 WHERE id_usuario = usuarios.id AND codigo_rol NOT IN ('tutor', 'comite'))"
+            $archivosBorrados = Educando::eliminar(
+                $db,
+                array_map(fn(int $educandoId) => $vencidos[$educandoId], $borrarEducandos),
+                $borrarTutores
             );
-            foreach ($borrarTutores as $tutorId) {
-                $borrarTutor->execute([$tutorId, $tutorId]);
-            }
-            if (usuariosQueGestionanRoles($db) === 0) {
-                throw new RuntimeException(texto('errores.conservacion.sin_gestor'));
-            }
-            $db->commit();
         } catch (Throwable $error) {
-            $db->rollBack();
             responder(['error' => texto('errores.comun.borrado_incompleto', ['detalle' => $error->getMessage()])], 500);
-        }
-
-        // Los archivos se borran después de confirmar el borrado en la base de datos.
-        $baseDocumentos = realpath(__DIR__ . '/../../storage/documentos');
-        $archivosBorrados = 0;
-        foreach ($archivos as $archivo) {
-            $ruta = $baseDocumentos !== false
-                ? realpath($baseDocumentos . '/' . ltrim((string) $archivo, '/'))
-                : false;
-            if ($ruta && is_file($ruta)
-                && str_starts_with($ruta, $baseDocumentos . DIRECTORY_SEPARATOR)
-                && unlink($ruta)) {
-                $archivosBorrados++;
-                // Se quitan las carpetas que quedan vacías (educando, sección y ronda).
-                $carpeta = dirname($ruta);
-                while ($carpeta !== $baseDocumentos
-                    && str_starts_with($carpeta, $baseDocumentos . DIRECTORY_SEPARATOR)
-                    && count(scandir($carpeta)) === 2) {
-                    rmdir($carpeta);
-                    $carpeta = dirname($carpeta);
-                }
-            }
         }
         registrarAcceso(
             $db,
@@ -1387,6 +1327,47 @@ switch ($ruta) {
             'tutores' => count($borrarTutores),
             'archivos' => $archivosBorrados,
         ]);
+
+    case 'eliminar_educando':
+        // E-86: borrado definitivo de un educando de baja sin esperar al plazo, sobre todo para
+        // corregir altas equivocadas. GET dice qué se perdería; POST lo borra. Decisión del
+        // usuario (2026-12-27): también si tiene actividad, con un aviso más fuerte.
+        exigirPermiso('conservacion.gestionar');
+        $datos = $_SERVER['REQUEST_METHOD'] === 'POST'
+            ? (array) json_decode(file_get_contents('php://input'), true)
+            : $_GET;
+        $educando = Educando::buscar($db, (int) ($datos['id'] ?? 0));
+        if ($educando === null) {
+            responder(['error' => texto('errores.conservacion.educando_no_existe')], 404);
+        }
+        // Dos pasos: a uno activo hay que darlo antes de baja.
+        if ($educando->estaActivo()) {
+            responder(['error' => texto('errores.conservacion.educando_activo')], 400);
+        }
+        $tutores = Educando::tutoresSinOtros($db, [$educando->id]);
+        $contenido = $educando->contenido($db);
+        $nombre = trim($educando->nombre . ' ' . $educando->apellidos);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            responder(['nombre' => $nombre, 'contenido' => $contenido, 'tutores_sin_educandos' => $tutores]);
+        }
+        // El nombre escrito al confirmar evita borrar a otro por un id equivocado.
+        if (trim((string) ($datos['nombre'] ?? '')) !== $nombre) {
+            responder(['error' => texto('errores.conservacion.nombre_distinto')], 400);
+        }
+        $borrarTutores = array_values(array_intersect(
+            array_map('intval', array_column($tutores, 'id')),
+            array_map('intval', (array) ($datos['tutores'] ?? []))
+        ));
+        try {
+            $archivosBorrados = Educando::eliminar($db, [$educando], $borrarTutores);
+        } catch (Throwable $error) {
+            responder(['error' => texto('errores.comun.borrado_incompleto', ['detalle' => $error->getMessage()])], 500);
+        }
+        // Sin su nombre: del educando borrado no queda ningún dato personal en el registro.
+        registrarAcceso($db, $usuario, 'eliminar', 'educando', null, 'educando ' . (int) $datos['id'] . ', '
+            . ($contenido['asistencias'] + $contenido['ausencias'] > 0 ? 'con' : 'sin') . ' actividad, '
+            . count($borrarTutores) . ' tutores, ' . $archivosBorrados . ' archivos');
+        responder(['ok' => true, 'tutores' => count($borrarTutores), 'archivos' => $archivosBorrados]);
 
     case 'conservacion_rondas':
         // E-16: rondas cuyo plazo de conservación ha pasado, contado desde el final de la
@@ -2339,7 +2320,8 @@ switch ($ruta) {
         $columnas = obtenerColumnas($db, $tabla);
         $pk = array_values(array_filter($columnas, fn($columna) => $columna['pk']))[0]['name'] ?? 'id';
         // E-38: un educando nunca se borra aquí: se da de baja. El borrado definitivo, con sus
-        // archivos, es solo el de los datos vencidos (ruta conservacion).
+        // archivos, es el de los datos vencidos (ruta conservacion) o, uno a uno, el del
+        // administrador (ruta eliminar_educando, E-86).
         if ($tabla === 'educandos') {
             $educando = Educando::buscar($db, (int) $id);
             if ($educando === null) {
