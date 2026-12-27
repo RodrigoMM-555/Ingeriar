@@ -15,6 +15,24 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-66 · Reuniones: tareas y su revisión
+- Rama / commit: `feat/E-66-reuniones-tareas`, sin fusionar. Parte de la de E-74.
+- Qué se ha hecho: de un punto salen tareas para personas o cargos, con fecha. Se revisan en la primera reunión que toque, en un
+  apartado propio, y cada persona ve las suyas en su inicio.
+- Archivos creados o modificados:
+  - Nuevos: `public/nucleo/tareas-reunion.js`, `server/data/migraciones/2026-12-reuniones-tareas.sql`.
+  - Modificados: `server/reuniones/*.php`, `server/api/superapi.php`, `schema.sql`, `modelo.json`, `public/codigo.js`,
+    `public/nucleo/{reuniones,dashboard}.js`, `datos/reuniones.js`, `public/movil/inicio.js`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - En qué reunión se revisa una tarea no se guarda: se calcula al leer. Así, crear, mover o anular una reunión no obliga a cambiar nada.
+  - La de un cargo se guarda con el cargo, no con sus personas: la ve quien lo tenga en cada momento.
+  - Lo que se dice en cada reunión tiene su propia tabla, para que cada acta conserve lo suyo.
+  - Las tareas pasan por el mismo filtro de lo pedagógico que los puntos, y sus cambios no se notan desde el comité.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-03, RNF-06.
+- Cómo probarlo (pasos): MAN-197.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos (tres tablas), reuniones e inicio.
+- Pendiente o problemas: no se avisa con una notificación al recibir una tarea. El resultado sale en el acta en PDF con E-67.
+
 ## 2026-12-27 · E-74 · Moverse entre reuniones
 - Rama / commit: `feat/E-74-moverse-entre-reuniones`, sin fusionar.
 - Qué se ha hecho: se pasa de una reunión a otra con flechas o con el dedo, deslizándose, sin que nada cambie de sitio. El calendario y

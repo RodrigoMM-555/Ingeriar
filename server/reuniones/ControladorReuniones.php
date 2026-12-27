@@ -36,6 +36,14 @@ class ControladorReuniones
     //   tachar_punto         POST  {id, reunion, tachado}
     //   mover_punto          POST  {id, reunion, mover}: a la próxima o a la espera; false, lo devuelve
     //   guardar_texto_punto  POST  {id, reunion, campo, texto, revision}: campo = acta o conclusion
+    // E-66, tareas:
+    //   destinatarios        GET   {punto}: personas y cargos a los que se les puede dar una tarea suya
+    //   guardar_tarea        POST  {id?, punto, reunion, texto, personas, cargos, fecha}; sin fecha, para
+    //                              la próxima reunión
+    //   borrar_tarea         POST  {id}
+    //   revisar_tarea        POST  {id, reunion, resultado, nota, fecha}: pendiente, hecha o no_hace_falta
+    //   marcar_tarea         POST  {id, hecha}: quien la tiene
+    //   mis_tareas           GET   las pendientes de quien pregunta
     public const ACCIONES = [
         'reunion' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
         'calendario' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
@@ -61,6 +69,12 @@ class ControladorReuniones
         'tachar_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'mover_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
         'guardar_texto_punto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'destinatarios' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'guardar_tarea' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'borrar_tarea' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'revisar_tarea' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'marcar_tarea' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'mis_tareas' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
     ];
 
     public function __construct(private ServicioReuniones $servicio)
@@ -116,6 +130,14 @@ class ControladorReuniones
                     (int) self::id($datos, 'id'), (int) self::id($datos, 'reunion'), ($datos['mover'] ?? true) !== false)),
                 'guardar_texto_punto' => $this->servicio->guardarTexto((int) self::id($datos, 'id'),
                     (int) self::id($datos, 'reunion'), $datos['campo'] ?? null, $datos['texto'] ?? null, $datos['revision'] ?? null),
+                'destinatarios' => $this->servicio->destinatarios((int) self::id($datos, 'punto')),
+                'guardar_tarea' => ['id' => $this->servicio->guardarTarea(self::id($datos, 'id'), $datos)],
+                'borrar_tarea' => $this->hecho(fn() => $this->servicio->borrarTarea((int) self::id($datos, 'id'))),
+                'revisar_tarea' => $this->hecho(fn() => $this->servicio->revisarTarea(
+                    (int) self::id($datos, 'id'), (int) self::id($datos, 'reunion'), $datos)),
+                'marcar_tarea' => $this->hecho(fn() => $this->servicio->marcarTarea(
+                    (int) self::id($datos, 'id'), ($datos['hecha'] ?? true) !== false)),
+                'mis_tareas' => ['tareas' => $this->servicio->misTareas()],
             });
         } catch (ErrorReunion $error) {
             responder(['error' => $error->getMessage()] + $error->datos, $error->getCode());

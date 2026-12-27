@@ -2403,6 +2403,285 @@
             ]
         },
         {
+            "nombre": "reuniones_tareas",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_punto",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_origen",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_base",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "texto",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 500
+                },
+                {
+                    "nombre": "fecha_limite",
+                    "tipo": "DATE",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "estado",
+                    "tipo": "ENUM",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": "pendiente",
+                    "valores": [
+                        "pendiente",
+                        "hecha",
+                        "no_hace_falta"
+                    ]
+                },
+                {
+                    "nombre": "cerrada",
+                    "tipo": "BOOLEAN",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": false
+                },
+                {
+                    "nombre": "hecha_por_nombre",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_punto",
+                    "tabla": "reuniones_puntos",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "id_origen",
+                    "tabla": "reuniones",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "id_base",
+                    "tabla": "reuniones",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
+            "nombre": "reuniones_tareas_para",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_tarea",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_usuario",
+                    "tipo": "INT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "codigo_rol",
+                    "tipo": "VARCHAR",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 50
+                },
+                {
+                    "nombre": "nombre",
+                    "tipo": "VARCHAR",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "longitud": 255
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_tarea",
+                    "tabla": "reuniones_tareas",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "id_usuario",
+                    "tabla": "usuarios",
+                    "referencia": "id",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "codigo_rol",
+                    "tabla": "roles",
+                    "referencia": "codigo",
+                    "al_borrar": "SET NULL",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
+            "nombre": "reuniones_tareas_revisiones",
+            "columnas": [
+                {
+                    "nombre": "id",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": true,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_tarea",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "id_reunion",
+                    "tipo": "INT",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": true,
+                    "defecto": null
+                },
+                {
+                    "nombre": "resultado",
+                    "tipo": "ENUM",
+                    "nulo": false,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "valores": [
+                        "pendiente",
+                        "hecha",
+                        "no_hace_falta"
+                    ]
+                },
+                {
+                    "nombre": "nota",
+                    "tipo": "TEXT",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                },
+                {
+                    "nombre": "fecha_limite",
+                    "tipo": "DATE",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null
+                }
+            ],
+            "clave_primaria": [
+                "id"
+            ],
+            "unicos": [
+                [
+                    "id_tarea",
+                    "id_reunion"
+                ]
+            ],
+            "indices": [],
+            "foraneas": [
+                {
+                    "columna": "id_tarea",
+                    "tabla": "reuniones_tareas",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                },
+                {
+                    "columna": "id_reunion",
+                    "tabla": "reuniones",
+                    "referencia": "id",
+                    "al_borrar": "CASCADE",
+                    "al_actualizar": "CASCADE",
+                    "nombre": null
+                }
+            ]
+        },
+        {
             "nombre": "roles",
             "columnas": [
                 {

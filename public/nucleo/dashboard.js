@@ -1,11 +1,13 @@
 class IngeriarDashboard {
-    constructor({contenedor = "section", utilidades, graficas, exportacion, alAbrirPendiente = null, datos = null}) {
+    constructor({contenedor = "section", utilidades, graficas, exportacion, alAbrirPendiente = null, datos = null, tareas = null}) {
         this.contenedor = typeof contenedor === "string"
             ? document.querySelector(contenedor)
             : contenedor;
         this.utilidades = utilidades;
         // E-48: capa de datos del inicio (IngeriarDatosInicio).
         this.datos = datos || new IngeriarDatosInicio({utilidades});
+        // E-66: {cargar, crear}: las tareas de las reuniones de quien entra (codigo.js).
+        this.tareas = tareas;
         this.graficas = graficas;
         this.exportacion = exportacion;
         // Abre la ventana de asistencia de un evento (la pone codigo.js con el calendario).
@@ -41,11 +43,19 @@ class IngeriarDashboard {
         }
 
         try {
-            const datos = await this.cargarDatos();
+            const [datos, tareas] = await Promise.all([this.cargarDatos(), this.tareas?.cargar() || []]);
             this.contenedor.className = "vista vista-dashboard";
             this.contenedor.innerHTML = "";
             this.renderCabecera(datos.rol);
             this.contenedor.appendChild(this.renderResumen(datos.resumen));
+            if (tareas.length) {
+                const bloque = document.createElement("section");
+                bloque.className = "dashboard-bloque";
+                const titulo = document.createElement("h3");
+                titulo.textContent = idioma.texto("reuniones.mis_tareas");
+                bloque.append(titulo, this.tareas.crear(tareas));
+                this.contenedor.appendChild(bloque);
+            }
             // Los bloques dependen de los permisos (E-13): aparecen si el servidor los envía.
             if (datos.asistencias_eventos) {
                 this.contenedor.appendChild(

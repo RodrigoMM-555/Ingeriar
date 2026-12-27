@@ -1531,7 +1531,10 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Apartado «Tareas por revisar», el primero de la reunión: hecha, sigue pendiente o ya no hace falta, con una nota.
 - «Mis tareas» en el inicio de la web y del móvil. No sale si no hay ninguna.
 - Aceptación: una tarea con fecha del día 10 sale en la reunión del 14 y no en la del 8; si sigue pendiente vuelve a salir en la que toque; una tarea para un cargo la ven todos los que lo tienen y basta con que uno la complete; una de un punto pedagógico no llega a nadie del comité.
-- Estado: pendiente
+- Hecho: además, las tareas las crean y revisan el encargado o quien toma el acta, con la reunión en curso. Las que ya estaban hechas al
+  terminar la reunión quedan revisadas. Quien marca una tarea como hecha puede deshacerlo hasta entonces.
+- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-66-reuniones-tareas`, que parte de la de E-74). Migración
+  `2026-12-reuniones-tareas.sql`.
 
 ## E-67 · Reuniones: revisar, PDF y archivos de Puntos y Actas
 - Requisitos: RF-04, RF-07, RNF-03. Diseño: `REUNIONES.md`, apartados 4.2, 4.3 y 5. Depende de E-66.

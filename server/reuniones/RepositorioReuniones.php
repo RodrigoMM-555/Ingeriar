@@ -340,14 +340,13 @@ class RepositorioReuniones
             . ' WHERE id = ?', [$idReunion]);
     }
 
-    // Un cambio en los apartados se ve en todas las que no han terminado.
-    public function marcarCambioEnActivas(): void
+    // Lo que se ve en todas las que no han terminado: los apartados, las tareas por revisar o qué
+    // reuniones hay.
+    public function marcarCambioEnActivas(bool $soloPedagogico = false): void
     {
         foreach ($this->reunionesActivas() as $reunion) {
-            $this->apuntarCambio((int) $reunion['id']);
+            $this->marcarCambio((int) $reunion['id'], $soloPedagogico);
         }
-        $this->ejecutar("UPDATE reuniones SET version = version + 1, version_comun = version_comun + 1
-            WHERE estado IN ('abierta', 'en_curso')");
     }
 
     public function hayOtraEnCurso(int $idReunion): bool
@@ -419,6 +418,140 @@ class RepositorioReuniones
         return (bool) $this->ejecutar("SELECT 1 FROM reuniones_asistencia ra
             JOIN (" . SQL_PERMISOS_USUARIOS . ") pu ON pu.id_usuario = ra.id_usuario AND pu.codigo_permiso = 'reuniones.revisar_actas'
             WHERE ra.id_reunion = ? AND ra.papel = 'acta' LIMIT 1", [$idReunion])->fetchColumn();
+    }
+
+    // ---------- Tareas (E-66) ----------
+
+    // Reunión en la que toca revisar una tarea (alias t), o NULL si no hay: la que está en curso o la
+    // más próxima, posterior a la última en la que se habló de ella y no antes de su fecha.
+    private const DESTINO_TAREA = "(SELECT r.id FROM reuniones r
+        WHERE r.estado IN ('abierta', 'en_curso')
+            AND (t.id_base IS NULL OR (r.id <> t.id_base AND r.fecha >= (SELECT b.fecha FROM reuniones b WHERE b.id = t.id_base)))
+            AND (t.fecha_limite IS NULL OR DATE(r.fecha) >= t.fecha_limite)
+        ORDER BY r.estado = 'abierta', r.fecha, r.id LIMIT 1)";
+
+    // Las de una persona, por su nombre o por uno de sus cargos.
+    private const TAREA_PROPIA = 'EXISTS (SELECT 1 FROM reuniones_tareas_para tp WHERE tp.id_tarea = t.id
+        AND (tp.id_usuario = ? OR tp.codigo_rol IN (SELECT ur.codigo_rol FROM usuarios_roles ur
+            JOIN roles ro ON ro.codigo = ur.codigo_rol AND ro.activo = 1 WHERE ur.id_usuario = ?)))';
+
+    // Única consulta que lee tareas. $condicion es SQL fijo de esta clase. Lo que se dijo de cada una
+    // en $idReunion sale en resultado, nota y nueva_fecha.
+    private function consultarTareas(string $condicion, array $parametros, bool $verPedagogicos, ?int $idReunion = null): array
+    {
+        $tareas = $this->ejecutar('SELECT t.id, t.id_punto, t.texto, t.fecha_limite, t.estado, t.cerrada, t.hecha_por_nombre,
+                t.id_origen, t.id_base, o.fecha AS origen, o.estado AS estado_origen, p.titulo AS punto_titulo, p.pedagogico,
+                rv.id AS revision, rv.resultado, rv.nota, rv.fecha_limite AS nueva_fecha, ' . self::DESTINO_TAREA . ' AS destino
+            FROM reuniones_tareas t
+            JOIN reuniones_puntos p ON p.id = t.id_punto
+            LEFT JOIN reuniones o ON o.id = t.id_origen
+            LEFT JOIN reuniones_tareas_revisiones rv ON rv.id_tarea = t.id AND rv.id_reunion = ?
+            WHERE (' . $condicion . ')' . self::filtroPedagogico($verPedagogicos) . '
+            ORDER BY t.id', [$idReunion, ...$parametros])->fetchAll();
+        if (!$tareas) {
+            return [];
+        }
+        $para = [];
+        foreach ($this->ejecutar('SELECT tp.id_tarea, tp.id_usuario, tp.codigo_rol, COALESCE(ro.nombre, tp.nombre) AS nombre
+                FROM reuniones_tareas_para tp LEFT JOIN roles ro ON ro.codigo = tp.codigo_rol
+                WHERE tp.id_tarea IN (' . implode(',', array_fill(0, count($tareas), '?')) . ') ORDER BY tp.id',
+                array_column($tareas, 'id'))->fetchAll() as $fila) {
+            $para[$fila['id_tarea']][] = $fila;
+        }
+        return array_map(fn($tarea) => $tarea + ['para' => $para[$tarea['id']] ?? []], $tareas);
+    }
+
+    // Las que tocan en esa reunión y las que ya se han revisado en ella. Con null, las que esperan a
+    // que haya una.
+    public function tareasPorRevisar(?int $idReunion, bool $verPedagogicos): array
+    {
+        return $idReunion === null
+            ? $this->consultarTareas('t.cerrada = 0 AND ' . self::DESTINO_TAREA . ' IS NULL', [], $verPedagogicos)
+            : $this->consultarTareas('rv.id IS NOT NULL OR (t.cerrada = 0 AND ' . self::DESTINO_TAREA . ' = ?)',
+                [$idReunion], $verPedagogicos, $idReunion);
+    }
+
+    public function tareasDePuntos(array $idsPuntos, bool $verPedagogicos): array
+    {
+        return !$idsPuntos ? [] : $this->consultarTareas('t.id_punto IN ('
+            . implode(',', array_fill(0, count($idsPuntos), '?')) . ')', array_values($idsPuntos), $verPedagogicos);
+    }
+
+    public function tareasPendientesDe(int $idUsuario, bool $verPedagogicos): array
+    {
+        return $this->consultarTareas("t.estado = 'pendiente' AND " . self::TAREA_PROPIA, [$idUsuario, $idUsuario], $verPedagogicos);
+    }
+
+    // null si no existe o si es de un punto pedagógico y quien pregunta no puede verlo. $idUsuario: solo
+    // si es suya.
+    public function tarea(int $id, bool $verPedagogicos, ?int $idReunion = null, ?int $idUsuario = null): ?array
+    {
+        return $this->consultarTareas('t.id = ?' . ($idUsuario === null ? '' : ' AND ' . self::TAREA_PROPIA),
+            $idUsuario === null ? [$id] : [$id, $idUsuario, $idUsuario], $verPedagogicos, $idReunion)[0] ?? null;
+    }
+
+    // Una tarea se bloquea con su punto, igual que todo lo que cuelga de él.
+    public function bloquearPuntoDeTarea(int $id): void
+    {
+        $this->ejecutar('SELECT p.id FROM reuniones_puntos p
+            WHERE p.id = (SELECT id_punto FROM reuniones_tareas WHERE id = ?) FOR UPDATE', [$id])->fetch();
+    }
+
+    // A quién se le puede dar una tarea: quien participa en las reuniones y, si el punto es
+    // pedagógico, puede verlo; y los cargos que tenga alguna de esas personas.
+    public function destinatarios(bool $pedagogico): array
+    {
+        $con = fn(string $columna, string $permiso) => " AND EXISTS (SELECT 1 FROM (" . SQL_PERMISOS_USUARIOS . ") pu
+            WHERE pu.id_usuario = {$columna} AND pu.codigo_permiso = '{$permiso}')";
+        $pueden = fn(string $columna) => $con($columna, 'reuniones.participar')
+            . ($pedagogico ? $con($columna, 'reuniones.ver_pedagogicos') : '');
+        return [
+            'personas' => $this->ejecutar("SELECT u.id, TRIM(CONCAT(u.nombre, ' ', u.apellidos)) AS nombre FROM usuarios u
+                WHERE TRUE" . $pueden('u.id') . ' ORDER BY u.nombre, u.apellidos, u.id')->fetchAll(),
+            'cargos' => $this->ejecutar('SELECT ro.codigo AS id, ro.nombre FROM roles ro
+                WHERE ro.activo = 1 AND EXISTS (SELECT 1 FROM usuarios_roles ur WHERE ur.codigo_rol = ro.codigo'
+                . $pueden('ur.id_usuario') . ') ORDER BY ro.basico DESC, ro.orden, ro.nombre')->fetchAll(),
+        ];
+    }
+
+    // $para: [['usuario' => id o null, 'cargo' => código o null, 'nombre' => …], …]
+    public function guardarTarea(?int $id, int $idPunto, int $idReunion, string $texto, ?string $fecha, array $para): int
+    {
+        if ($id === null) {
+            $this->ejecutar('INSERT INTO reuniones_tareas (id_punto, id_origen, id_base, texto, fecha_limite) VALUES (?, ?, ?, ?, ?)',
+                [$idPunto, $idReunion, $idReunion, $texto, $fecha]);
+            $id = (int) $this->db->lastInsertId();
+        } else {
+            $this->ejecutar('UPDATE reuniones_tareas SET texto = ?, fecha_limite = ? WHERE id = ?', [$texto, $fecha, $id]);
+            $this->ejecutar('DELETE FROM reuniones_tareas_para WHERE id_tarea = ?', [$id]);
+        }
+        foreach ($para as $quien) {
+            $this->ejecutar('INSERT INTO reuniones_tareas_para (id_tarea, id_usuario, codigo_rol, nombre) VALUES (?, ?, ?, ?)',
+                [$id, $quien['usuario'], $quien['cargo'], $quien['nombre']]);
+        }
+        return $id;
+    }
+
+    public function borrarTarea(int $id): void
+    {
+        $this->ejecutar('DELETE FROM reuniones_tareas WHERE id = ?', [$id]);
+    }
+
+    // $nombre: quien la ha hecho; null, vuelve a estar pendiente.
+    public function marcarTarea(int $id, ?string $nombre): void
+    {
+        $this->ejecutar('UPDATE reuniones_tareas SET estado = ?, hecha_por_nombre = ? WHERE id = ?',
+            [$nombre === null ? 'pendiente' : 'hecha', $nombre, $id]);
+    }
+
+    public function revisarTarea(int $id, int $idReunion, string $resultado, ?string $nota, ?string $fecha): void
+    {
+        $this->ejecutar('INSERT INTO reuniones_tareas_revisiones (id_tarea, id_reunion, resultado, nota, fecha_limite) VALUES (?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE resultado = VALUES(resultado), nota = VALUES(nota), fecha_limite = VALUES(fecha_limite)',
+            [$id, $idReunion, $resultado, $nota, $fecha]);
+        $this->ejecutar("UPDATE reuniones_tareas SET estado = ?, cerrada = ?, id_base = ?, fecha_limite = ?,
+            hecha_por_nombre = IF(? = 'hecha', hecha_por_nombre, NULL) WHERE id = ?",
+            [$resultado, (int) ($resultado !== 'pendiente'), $idReunion, $fecha, $resultado, $id]);
     }
 
     // Quien puede participar en las reuniones, con su asistencia a esta.

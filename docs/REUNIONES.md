@@ -88,7 +88,8 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 - Van en un apartado propio, el primero: «Tareas por revisar». Cada una dice qué, quién y de qué punto viene.
 - Se pregunta qué tal ha ido, se escribe una nota opcional y se elige: **hecha**, **sigue pendiente** (próxima reunión u otra fecha) o
   **ya no hace falta**.
-- Las que ya estén marcadas como hechas salen en una lista corta, para comentarlas (P).
+- Las que ya estén marcadas como hechas salen en una lista corta, para comentarlas (P). Al terminar la reunión quedan revisadas.
+- Las crea y las revisa el encargado o quien toma el acta, con la reunión en curso (P).
 - El resultado queda en el acta. Las de puntos pedagógicos no le llegan al comité, tampoco a través de un cargo.
 - Las pendientes de cada persona salen en su inicio (web y móvil) y se pueden marcar como hechas allí.
 

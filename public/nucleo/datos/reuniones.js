@@ -44,6 +44,8 @@ class IngeriarDatosReuniones {
         // Quién ha relevado como encargado a quien usa la pantalla.
         this.relevadoPor = null;
         this.puntos = [];
+        // E-66: las que se revisan en la reunión que se ve. Las de cada punto van con él.
+        this.tareas = [];
         this.espera = [];
         this.apartados = [];
         this.comisiones = [];
@@ -83,6 +85,16 @@ class IngeriarDatosReuniones {
 
     propuesta(dia) {
         return this.utilidades.obtenerJson("api/reuniones.php?accion=propuesta" + (dia ? "&dia=" + encodeURIComponent(dia) : ""));
+    }
+
+    destinatarios(punto) {
+        return this.utilidades.obtenerJson("api/reuniones.php?accion=destinatarios&punto=" + encodeURIComponent(punto));
+    }
+
+    // Las pendientes de quien usa la aplicación, para su inicio. Si fallan, el inicio sale sin ellas.
+    misTareas() {
+        return !this.activas() ? Promise.resolve([])
+            : this.utilidades.obtenerJson("api/reuniones.php?accion=mis_tareas").then(({tareas}) => tareas).catch(() => []);
     }
 
     enviar(accion, datos) {
