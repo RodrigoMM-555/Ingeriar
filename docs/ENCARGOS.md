@@ -1597,6 +1597,16 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-76 · Índice en Configuración
+- Requisitos: RNF-02, RNF-03, RNF-06. Pedido por el usuario el 2026-12-27: Configuración tenía 24 cajas seguidas.
+- Las cajas se reparten en siete grupos con un índice, y se ve un grupo cada vez: Mi cuenta, El grupo, Personas y permisos, Reuniones,
+  Documentos y listas, Álbum y privacidad, Datos y copias.
+- En el móvil sale primero la lista de grupos; al pulsar uno se entra en él y Atrás vuelve a la lista.
+- Cambiar de grupo no pierde lo que esté sin guardar, y el índice señala dónde está.
+- Cada caja mantiene su contenido, su botón Guardar y sus permisos. Quien solo tiene «Mi cuenta» no ve el índice.
+- Aceptación: están las mismas cajas que antes, cada una en un solo grupo; salir de Configuración sin guardar sigue avisando.
+- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-76-indice-configuracion`). Sin migración.
+
 ## E-75 · Interfaz de Reuniones
 - Requisitos: RF-07, RNF-02, RNF-06. Pedido por el usuario el 2026-12-27, después de E-67.
 - Se hizo por rondas: el usuario lo iba probando en el servidor del grupo y pedía los cambios. Cerrado por él el 2026-12-27.

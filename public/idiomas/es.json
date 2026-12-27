@@ -877,6 +877,14 @@
         "marcado_por": "por {nombre}"
     },
     "configuracion": {
+        "indice": "Grupos de la configuración",
+        "grupo_cuenta": "Mi cuenta",
+        "grupo_grupo": "El grupo",
+        "grupo_personas": "Personas y permisos",
+        "grupo_reuniones": "Reuniones",
+        "grupo_documentos": "Documentos y listas",
+        "grupo_privacidad": "Álbum y privacidad",
+        "grupo_datos": "Datos y copias",
         "nombre_grupo": "Nombre del grupo",
         "error_cargar": "No se pudo cargar la configuración: {error}",
         "sin_contenedor": "No se encontró el contenedor principal",
@@ -886,7 +894,7 @@
         "apartado_apariencia": "Apariencia",
         "apartado_informacion": "Información del grupo",
         "apartado_usuarios": "Usuarios y educandos",
-        "apartado_reuniones": "Reuniones",
+        "apartado_reuniones": "Ajustes de las reuniones",
         "apartado_archivos": "Archivos",
         "apartado_seguridad": "Seguridad de las cuentas",
         "apartado_conservacion": "Conservación de datos",

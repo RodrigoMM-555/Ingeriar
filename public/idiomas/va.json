@@ -877,6 +877,14 @@
         "marcado_por": "per {nombre}"
     },
     "configuracion": {
+        "indice": "Grups de la configuració",
+        "grupo_cuenta": "El meu compte",
+        "grupo_grupo": "El grup",
+        "grupo_personas": "Persones i permisos",
+        "grupo_reuniones": "Reunions",
+        "grupo_documentos": "Documents i llistes",
+        "grupo_privacidad": "Àlbum i privacitat",
+        "grupo_datos": "Dades i còpies",
         "nombre_grupo": "Nom del grup",
         "error_cargar": "No s'ha pogut carregar la configuració: {error}",
         "sin_contenedor": "No s'ha trobat el contenidor principal",
@@ -886,7 +894,7 @@
         "apartado_apariencia": "Aparença",
         "apartado_informacion": "Informació del grup",
         "apartado_usuarios": "Usuaris i educands",
-        "apartado_reuniones": "Reunions",
+        "apartado_reuniones": "Ajustos de les reunions",
         "apartado_archivos": "Arxius",
         "apartado_seguridad": "Seguretat dels comptes",
         "apartado_conservacion": "Conservació de dades",

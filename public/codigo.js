@@ -188,6 +188,8 @@ if (movil) {
     ["puntos", "actas"].forEach((pantalla) => {
         movil.vistasPropias[pantalla] = (zona) => movil.reuniones.pintarArchivo(zona, pantalla);
     });
+    // E-76: en Configuración, cada grupo es un paso más: Atrás vuelve al índice.
+    configuracion.abrirCapa = (cerrar) => movil.abrirCapa(cerrar);
     // Mismo aviso que el menú de escritorio al salir de Configuración con cambios.
     movil.puedeSalir = function () {
         return !configuracion.hayCambiosSinGuardar() || confirm(idioma.texto("menu.salir_sin_guardar"));
