@@ -1608,7 +1608,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   anónima de varias queda el botón «Votar», para poder marcarlas todas.
 - «Ver los puntos» y «Ver el acta» abren el PDF en otra pestaña. Quien ve lo pedagógico tiene al lado «Versión del comité».
 - Aceptación: marcar varias opciones seguidas deja el último voto; el comité solo recibe su versión.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-78-voto-directo-y-pdf`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-78-voto-directo-y-pdf`). Sin migración.
 
 ## E-77 · Puntos y actas: verlos en la aplicación y descargarlos en PDF
 - Requisitos: RF-04, RF-07, RNF-06. Pedido por el usuario el 2026-12-27. Depende de E-67.

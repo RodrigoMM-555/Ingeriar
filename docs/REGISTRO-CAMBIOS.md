@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-78 · Votar al marcar y PDF directos
-- Rama / commit: `feat/E-78-voto-directo-y-pdf`, sin fusionar.
+- Rama / commit: `feat/E-78-voto-directo-y-pdf`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: el voto se envía al marcar la opción, y los puntos y las actas abren directamente su PDF.
 - Archivos creados o modificados: `nucleo/encuestas-reunion.js`, `nucleo/actas-reunion.js`, `nucleo/datos/reuniones.js`, `estilo.css`, idiomas,
   `ServicioReuniones.php`, `RepositorioReuniones.php` y pruebas.
@@ -30,7 +30,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: ninguno.
 
 ## 2026-12-27 · Mantenimiento · `pki-framework` 1.6.5
-- Rama / commit: `fix/actualizar-pki-framework`, sin fusionar.
+- Rama / commit: `fix/actualizar-pki-framework`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: `spomky-labs/pki-framework`, de los avisos push, pasa de la 1.6.4 a la 1.6.5, que corrige un fallo de gravedad media
   (una cadena de certificados preparada para ello podía ocupar el servidor varios segundos).
 - Archivos creados o modificados: `composer.lock`.
