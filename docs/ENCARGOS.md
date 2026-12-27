@@ -1577,7 +1577,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Avisos con lo que ya hay (E-19 y E-53): reunión nueva o próxima, tarea asignada o a punto de vencer y acta disponible.
 - Consultar sin conexión la próxima reunión, y guardar en el móvil lo que escriban el encargado y quien toma el acta hasta que vuelva.
 - Aceptación: un aviso no dice nada de un punto pedagógico a quien no puede verlo; una reunión en modo avión llega entera y sin duplicados.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-71-avisos-sin-conexion`)
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-71-avisos-sin-conexion`)
 
 ## E-72 · Reuniones en directo
 - Requisitos: RF-07, RNF-02, RNF-03, RNF-06. Diseño: `REUNIONES.md`, apartado 7. Depende de E-65. Va antes que E-66 (decisión del usuario, 2026-12-27).

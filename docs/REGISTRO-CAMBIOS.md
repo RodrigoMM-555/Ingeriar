@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-71 · Reuniones: avisos y uso sin conexión
-- Rama / commit: `feat/E-71-avisos-sin-conexion`, sin fusionar.
+- Rama / commit: `feat/E-71-avisos-sin-conexion`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: cinco avisos nuevos (reunión nueva, reunión próxima, tarea nueva, tarea que vence y acta disponible), en la aplicación y
   como notificación. Sin conexión se puede leer la próxima reunión, y lo escrito en el acta se guarda en el dispositivo hasta que se envía.
 - Archivos creados o modificados: `dominio/Avisos.php`, `reuniones/RepositorioReuniones.php`, `nucleo/datos/borradoresActa.js` (nuevo),
