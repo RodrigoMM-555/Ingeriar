@@ -1,42 +1,72 @@
-// E-88: ventana para descargar en un ZIP la documentación de los educandos de un evento (circular,
-// ficha de inscripción y ficha sanitaria) y llevarla a la actividad. Usa la ventana de los
-// formularios. El servidor comprueba el permiso, prepara el ZIP y lo deja en el registro.
+// Ventana para descargar documentación de los educandos en un ZIP: la de un evento (E-88: circular,
+// ficha de inscripción y ficha sanitaria, para llevarla a la actividad) y, desde la sección
+// Documentación (E-89), las fichas de una sección o la carpeta de un educando. Usa la ventana de
+// los formularios. El servidor comprueba el permiso, prepara el ZIP y lo deja en el registro.
 class IngeriarDescargaDocumentacion {
-    static DOCUMENTOS = ["circular", "inscripcion", "sanitaria"];
-
     constructor({utilidades, formulario, datos}) {
         this.utilidades = utilidades;
         this.formulario = formulario;
+        // Capa de datos de los documentos (IngeriarDatosDocumentos).
         this.datos = datos;
     }
 
-    // secciones: [[código, nombre], …]; seccion: la propuesta (null = todas); alTerminar recibe el resumen.
-    abrir(evento, {secciones, seccion, alTerminar}) {
+    // secciones: [[código, nombre], …]; seccion: la propuesta (null = todas).
+    abrirEvento(evento, {secciones, seccion, alTerminar}) {
+        this.abrir({
+            consulta: "zip&evento=" + encodeURIComponent(evento.id),
+            documentos: ["circular", "inscripcion", "sanitaria"].map((clave) => ({
+                clave,
+                nombre: idioma.texto("zip_documentacion." + clave),
+                marcado: true,
+                motivo: clave === "circular" && !evento.circular ? idioma.texto("asistencia.sin_circular") : null
+            })),
+            secciones,
+            seccion,
+            conTodos: true,
+            alTerminar
+        });
+    }
+
+    // documentos: [{clave, nombre, marcado, motivo}], con «motivo» si no se puede elegir. Sin
+    // documentos ni secciones (la carpeta de un educando) solo se pregunta la contraseña.
+    abrir({consulta, documentos = [], secciones = [], seccion = null, conTodos = false, alTerminar}) {
         this.formulario.ultimoElementoActivo = document.activeElement;
         const paso = document.createElement("form");
         paso.className = "formulario vista-superficie vista-formulario descarga-documentacion";
+        const elegidos = () => Array.from(paso.querySelectorAll("[name=documentos]:checked")).map((casilla) => casilla.value);
 
-        const documentos = this.grupo(idioma.texto("zip_documentacion.incluir"));
-        IngeriarDescargaDocumentacion.DOCUMENTOS.forEach((clave) => {
-            const casilla = this.casilla("documentos", clave, idioma.texto("zip_documentacion." + clave), true);
-            if (clave === "circular" && !evento.circular) {
-                casilla.querySelector("input").checked = false;
-                casilla.querySelector("input").disabled = true;
-                casilla.append(" (" + idioma.texto("asistencia.sin_circular") + ")");
-            }
-            documentos.appendChild(casilla);
-        });
-
-        const quien = this.grupo(idioma.texto("zip_documentacion.de_quien"));
-        const selector = document.createElement("select");
-        selector.name = "seccion";
-        selector.setAttribute("aria-label", idioma.texto("asistencia.seccion"));
-        if (secciones.length > 1) {
-            selector.append(new Option(idioma.texto("zip_documentacion.todas_secciones"), ""));
+        if (documentos.length) {
+            const grupo = this.grupo(idioma.texto("zip_documentacion.incluir"));
+            documentos.forEach((documento) => {
+                const casilla = this.casilla("documentos", documento.clave, documento.nombre, documento.marcado && !documento.motivo);
+                if (documento.motivo) {
+                    casilla.querySelector("input").disabled = true;
+                    casilla.append(" (" + documento.motivo + ")");
+                }
+                grupo.appendChild(casilla);
+            });
+            grupo.addEventListener("change", () => {
+                descargar.disabled = elegidos().length === 0;
+            });
+            paso.appendChild(grupo);
         }
-        secciones.forEach(([codigo, nombre]) => selector.append(new Option(nombre, codigo)));
-        selector.value = seccion ?? (secciones.length > 1 ? "" : secciones[0][0]);
-        quien.append(selector, this.casilla("todos", "1", idioma.texto("zip_documentacion.todos"), false));
+
+        const selector = document.createElement("select");
+        if (secciones.length) {
+            const quien = this.grupo(idioma.texto("zip_documentacion.de_quien"));
+            selector.name = "seccion";
+            selector.setAttribute("aria-label", idioma.texto("asistencia.seccion"));
+            if (secciones.length > 1) {
+                selector.append(new Option(idioma.texto("zip_documentacion.todas_secciones"), ""));
+            }
+            secciones.forEach(([codigo, nombre]) => selector.append(new Option(nombre, codigo)));
+            selector.value = seccion ?? (secciones.length > 1 ? "" : secciones[0][0]);
+            quien.appendChild(selector);
+            if (conTodos) {
+                quien.appendChild(this.casilla("todos", "1", idioma.texto("zip_documentacion.todos"), false));
+            }
+            paso.appendChild(quien);
+        }
 
         const campo = document.createElement("div");
         campo.className = "campo";
@@ -65,20 +95,17 @@ class IngeriarDescargaDocumentacion {
         const acciones = document.createElement("div");
         acciones.className = "acciones-formulario";
         acciones.append(descargar, cancelar);
-        paso.append(documentos, quien, campo, aviso, acciones);
+        paso.append(campo, aviso, acciones);
 
-        const elegidos = () => Array.from(paso.querySelectorAll("[name=documentos]:checked")).map((casilla) => casilla.value);
-        documentos.addEventListener("change", () => {
-            descargar.disabled = elegidos().length === 0;
-        });
+        descargar.disabled = documentos.length > 0 && elegidos().length === 0;
         paso.onsubmit = (suceso) => {
             suceso.preventDefault();
             descargar.disabled = true;
             descargar.textContent = idioma.texto("asistencia.preparando_zip");
-            this.datos.descargarZip(evento.id, {
+            this.datos.descargarZip(consulta, {
                 seccion: selector.value,
-                documentos: elegidos(),
-                todos: paso.elements.todos.checked,
+                documentos: elegidos().join(","),
+                todos: paso.elements.todos?.checked ? "1" : "",
                 contrasena: contrasena.value
             }).then((zip) => {
                 this.guardar(zip);

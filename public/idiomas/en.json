@@ -266,6 +266,7 @@
         "no_se_guarda": "It could not be saved. It will be tried again"
     },
     "menu": {
+        "documentacion": "Documents",
         "aplicacion": "Application",
         "minimizar": "Collapse menu",
         "ampliar": "Expand menu",
@@ -1547,7 +1548,20 @@
             "base_datos": "The album could not be loaded"
         }
     },
+    "documentacion": {
+        "todas": "All sections",
+        "educandos": {
+            "uno": "{n} young person",
+            "otros": "{n} young people"
+        },
+        "fichas_entregadas": "{n} of {total} required forms",
+        "vacia": "There are no active young people",
+        "descargar_fichas": "Download forms (ZIP)",
+        "descargar_carpeta": "Download their folder (ZIP)"
+    },
     "zip_documentacion": {
+        "actividades": "Activities",
+        "ausencia": "Absence authorisation",
         "boton": "Download documents (ZIP)",
         "titulo": "Download documents",
         "incluir": "What to include",

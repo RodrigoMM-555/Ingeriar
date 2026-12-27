@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-89 · Sección Documentación
+- Rama / commit: `feat/E-89-documentacion` (sin fusionar).
+- Qué se ha hecho: la documentación de los educandos en carpetas (sección → educando), para verla y descargarla.
+- Archivos creados o modificados: `nucleo/documentacion.js` (nuevo), `ZipDocumentacion.php`, `api/archivo.php` (`zip_fichas`),
+  `api/documentos.php` (`carpetas`), `api/superapi.php`, `descarga-documentacion.js`, `datos/documentos.js`, `datos/asistencia.js`,
+  `asistencia-evento.js`, `configuracion.js`, `iconos.js`, `codigo.js`, `index.html`, `estilo.css`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Las carpetas no existen en el disco: se calculan con la edad y las secciones activas, así nadie queda en una carpeta vieja.
+  - La ventana y las comprobaciones del ZIP son las de E-88, compartidas.
+  - Si el grupo ya había guardado el orden del menú, la entrada nueva sale al final; se mueve en Configuración.
+- Requisitos que cubre (RF/RNF): RF-04, RNF-03.
+- Cómo probarlo (pasos): CAR-01 a CAR-04; MAN-233.
+- Impacto en la memoria (apartados que habría que revisar): RF-04 y la lista de vistas.
+- Pendiente o problemas: las fichas de menor y de mayor de edad cuentan todas como obligatorias si están activas, igual que en Educandos.
+
 ## 2026-12-27 · E-88 · Documentación de un evento en un ZIP
 - Rama / commit: `feat/E-88-zip-documentacion`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: el ZIP de circulares de un evento lleva también las fichas de inscripción y sanitarias, y la lista de lo que falta.

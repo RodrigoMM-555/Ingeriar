@@ -3955,6 +3955,54 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     }
 }
 
+/* E-89: documentación de un educando, en filas */
+.lista-documentacion{
+    display:grid;
+    gap:var(--espacio-2);
+    margin-bottom:var(--espacio-5);
+}
+
+.fila-documentacion{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+    align-items:center;
+    gap:var(--espacio-3);
+    min-height:56px;
+    padding:var(--espacio-2) var(--espacio-3);
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio);
+}
+
+.fila-documentacion .estado-inscripcion{
+    justify-items:start;
+    align-items:flex-start;
+    text-align:left;
+}
+
+.fila-documentacion p{
+    margin:0;
+}
+
+.fila-documentacion .iconos-inscripcion{
+    display:flex;
+    gap:var(--espacio-2);
+}
+
+.documentacion-movil .descarga-circulares{
+    justify-content:flex-start;
+    margin-bottom:var(--espacio-4);
+}
+
+@media (max-width:700px){
+    .fila-documentacion{
+        grid-template-columns:minmax(0,1fr) auto;
+    }
+
+    .fila-documentacion .iconos-inscripcion{
+        grid-area:1 / 2 / span 2 / 3;
+    }
+}
+
 /* E-87 y E-88: corregir una asistencia y descargar la documentación, en una columna */
 .modal-dialogo .formulario.descarga-documentacion,
 .modal-dialogo .formulario.corregir-asistencia{
@@ -3969,8 +4017,13 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 .descarga-documentacion .grupo-alta-ficha{
-    grid-template-columns:minmax(0,1fr);
-    gap:0;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+    gap:0 var(--espacio-4);
+}
+
+/* Tapa también el relleno de la ventana: el texto no asoma por debajo de los botones */
+.descarga-documentacion .acciones-formulario{
+    box-shadow:0 30px 0 var(--color_superficie);
 }
 
 .corregir-asistencia [hidden]{

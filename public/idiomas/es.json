@@ -266,6 +266,7 @@
         "no_se_guarda": "No se ha podido guardar. Se volverá a intentar"
     },
     "menu": {
+        "documentacion": "Documentación",
         "aplicacion": "Aplicación",
         "minimizar": "Minimizar menú",
         "ampliar": "Ampliar menú",
@@ -1589,7 +1590,20 @@
             "base_datos": "No se pudo consultar el álbum"
         }
     },
+    "documentacion": {
+        "todas": "Todas las secciones",
+        "educandos": {
+            "uno": "{n} educando",
+            "otros": "{n} educandos"
+        },
+        "fichas_entregadas": "{n} de {total} fichas obligatorias",
+        "vacia": "No hay educandos activos",
+        "descargar_fichas": "Descargar fichas (ZIP)",
+        "descargar_carpeta": "Descargar su carpeta (ZIP)"
+    },
     "zip_documentacion": {
+        "actividades": "Actividades",
+        "ausencia": "Autorización de ausencia",
         "boton": "Descargar documentación (ZIP)",
         "titulo": "Descargar documentación",
         "incluir": "Qué incluir",

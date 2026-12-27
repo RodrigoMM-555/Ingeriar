@@ -36,4 +36,30 @@ class IngeriarDatosDocumentos {
         return this.utilidades.obtenerJson(
             "api/superapi.php?ruta=educando_documentos&educando=" + encodeURIComponent(idEducando));
     }
+
+    // E-89: secciones con sus educandos y cuántas fichas han entregado.
+    carpetas() {
+        return this.utilidades.obtenerJson("api/documentos.php?accion=carpetas");
+    }
+
+    // E-88 y E-89: ZIP con documentación. consulta: lo que va tras «tipo=» en archivo.php; campos:
+    // qué incluir y la contraseña. Devuelve {contenido, nombre, educandos, faltan}.
+    descargarZip(consulta, campos) {
+        const datos = new FormData();
+        Object.entries(campos).forEach(([clave, valor]) => datos.append(clave, valor));
+        return this.utilidades.pedir("api/archivo.php?tipo=" + consulta, {method: "POST", body: datos}).then((respuesta) => {
+            if (!respuesta.ok) {
+                return respuesta.text().then((mensaje) => {
+                    throw new Error(mensaje || idioma.texto("asistencia.error_zip"));
+                });
+            }
+            const archivo = (respuesta.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
+            return respuesta.blob().then((contenido) => ({
+                contenido,
+                nombre: archivo ? archivo[1] : "documentacion.zip",
+                educandos: Number(respuesta.headers.get("X-Documentos-Educandos") || 0),
+                faltan: Number(respuesta.headers.get("X-Documentos-Faltan") || 0)
+            }));
+        });
+    }
 }

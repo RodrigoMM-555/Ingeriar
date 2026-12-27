@@ -1602,6 +1602,17 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-89 · Sección Documentación
+- Requisitos: RF-04, RNF-03. Pedido por el usuario el 2026-12-27.
+- Nueva entrada del menú para quien tiene `documentos.ver_todos` (monitores y administrador): secciones → educandos → sus fichas de
+  inscripción y sus documentos de cada actividad, con la navegación de la galería. En el móvil, desde «Más».
+- Solo se ve y se descarga: las carpetas las forma el servidor con los datos y no cambia cómo se guardan los archivos. Entregar y
+  revisar sigue en Educandos.
+- «Descargar fichas (ZIP)»: las fichas elegidas de una sección o de todas. «Descargar su carpeta (ZIP)»: todo lo de un educando.
+  Con la contraseña opcional y la lista de lo que falta de E-88.
+- Aceptación: tutor, 403; solo educandos activos; cada ficha vista y cada ZIP quedan en el registro.
+- Estado: hecho (rama `feat/E-89-documentacion`). Sin migración.
+
 ## E-88 · Documentación de un evento en un ZIP
 - Requisitos: RF-04, RNF-03. Pedido por el usuario el 2026-12-27. **Sustituye** el ZIP de circulares de E-22 (parte 2).
 - Motivo: a cada acampada se lleva un pen por sección con la ficha sanitaria, la de inscripción y la circular de cada educando, y las
@@ -1613,7 +1624,6 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Los datos de salud no se leen ni se muestran en la aplicación (decisión del usuario): la ficha sanitaria es un documento más.
 - Aceptación: tutor, 403; solo educandos de la sección pedida; con contraseña no se lee nada sin ella; queda en el registro.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-88-zip-documentacion`). Sin migración.
-- Siguiente: E-89, sección Documentación (sección → educando, solo ver y descargar, y todas las fichas de un tipo).
 
 ## E-87 · Más libertad para los monitores y bloque «Aplicación» en el menú
 - Requisitos: RF-01, RF-03, RF-04, RNF-03. Pedido por el usuario el 2026-12-27. **Cambia E-32** en dos puntos: el monitor ve a las

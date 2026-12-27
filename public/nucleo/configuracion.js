@@ -2,7 +2,7 @@ class IngeriarConfiguracion {
     // Orden por defecto del menú lateral (claves de codigo.js: vistas y tablas). Se cambia
     // desde Configuración → «Menú de navegación»; lo que no esté aquí sale al final.
     static ORDEN_MENU_PREDETERMINADO = [
-        "dashboard", "calendario", "galeria", "educandos", "usuarios",
+        "dashboard", "calendario", "galeria", "educandos", "documentacion", "usuarios",
         "inventario", "facturas", "registro_accesos"
     ];
 
