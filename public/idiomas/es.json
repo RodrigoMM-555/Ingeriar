@@ -42,6 +42,43 @@
         "menu": "Menú"
     },
     "reuniones": {
+        "adjuntos": "Archivos y enlaces",
+        "adjuntar": "Añadir un archivo o un enlace",
+        "archivo_formatos": "Archivo (PDF, JPG, PNG o WebP)",
+        "o_enlace": "O un enlace",
+        "nombre_adjunto": "Nombre (opcional)",
+        "falta_adjunto": "Elige un archivo o escribe un enlace",
+        "quitar_a": "Quitar «{nombre}»",
+        "confirmar_quitar_adjunto": "¿Quitar «{nombre}» de este punto? No se puede recuperar.",
+        "encuestas": "Encuestas",
+        "nueva_encuesta": "Nueva encuesta",
+        "pregunta": "Pregunta",
+        "opciones": "Opciones, una en cada línea",
+        "permitir_varias": "Se pueden elegir varias",
+        "es_anonima": "Anónima",
+        "ayuda_anonima": "En una anónima no se guarda qué ha votado cada persona. Por eso el voto no se puede cambiar, y el resultado sale al cerrarla.",
+        "una_opcion": "Una opción",
+        "varias_opciones": "Varias opciones",
+        "anonima": "anónima",
+        "con_nombres": "se ve quién vota",
+        "cerrada": "cerrada",
+        "n_votantes": {
+            "uno": "ha votado 1 persona",
+            "otros": "han votado {n} personas"
+        },
+        "n_votos": {
+            "uno": "1 voto",
+            "otros": "{n} votos"
+        },
+        "votar": "Votar",
+        "cambiar_voto": "Cambiar el voto",
+        "ya_has_votado": "Ya has votado. El resultado sale al cerrarla.",
+        "voto_no_se_cambia": "El voto no se puede cambiar. El resultado sale al cerrarla.",
+        "entra_para_votar": "Entra en la reunión para votar.",
+        "elige_opcion": "Elige una opción",
+        "cerrar_encuesta": "Cerrar la encuesta",
+        "confirmar_cerrar_encuesta": "¿Cerrar la encuesta? Ya no se podrá votar ni volver a abrir.",
+        "confirmar_borrar_encuesta": "¿Borrar la encuesta «{pregunta}» con sus votos?",
         "guardado_aqui": "Sin conexión. Guardado en este dispositivo: se enviará al volver",
         "borradores": "Texto del acta sin enviar",
         "borradores_ayuda": "Se escribió sin conexión y sigue guardado en este dispositivo. Si no se ha enviado solo, abre la reunión para ver por qué.",
@@ -1117,6 +1154,20 @@
     },
     "errores": {
         "reuniones": {
+            "adjunto_no_existe": "Ese archivo ya no existe",
+            "adjunto_nombre": "El nombre puede tener hasta 200 caracteres",
+            "demasiados_adjuntos": "Un punto puede tener hasta {n} archivos y enlaces",
+            "sin_archivo": "No ha llegado ningún archivo",
+            "archivo_grande": "El archivo no puede pasar de {n} MB",
+            "archivo_formato": "Solo se admiten PDF, JPG, PNG y WebP, y con la extensión que les toca",
+            "enlace": "Escribe un enlace completo, que empiece por https://",
+            "encuesta_no_existe": "Esa encuesta ya no existe",
+            "encuesta_cerrada": "La encuesta ya está cerrada",
+            "encuesta_pregunta": "Escribe la pregunta, con 300 caracteres como mucho",
+            "encuesta_opciones": "Escribe entre 2 y 10 opciones distintas, de hasta 150 caracteres",
+            "voto": "Elige una de las opciones de la encuesta",
+            "ya_votado": "Ya has votado en esta encuesta",
+            "no_participas_votar": "Entra en la reunión para votar",
             "contenido_borrado": "El contenido de esa reunión ya se ha borrado: su acta no se puede corregir",
             "no_terminada": "Solo se pueden borrar reuniones ya terminadas",
             "archivar_pedagogicos": "Solo puede archivar el acta quien ve también los puntos pedagógicos",
@@ -1686,7 +1737,7 @@
         "politica": {
             "reuniones": {
                 "titulo": "Reuniones de monitores y comité",
-                "texto": "La aplicación se usa también para preparar y llevar las reuniones del grupo, en las que participan los monitores y el comité. Se guarda:\n- Los puntos que se proponen, quién los propone y lo que cada persona responde antes de la reunión.\n- Quién avisa de si irá, quién asiste, quién la lleva y quién toma el acta.\n- Lo que se escribe en el acta de cada punto y las tareas, con las personas o los cargos que las tienen.\nSirve para organizar el grupo y dejar constancia de lo que se acuerda, por el interés legítimo del grupo. Lo ven los monitores y el comité; los puntos marcados como pedagógicos, solo los monitores. El acta terminada se archiva en PDF, con una versión para monitores y otra para el comité. Las familias no tienen acceso.\nEn los puntos y las actas no se deben escribir datos de salud ni otros datos delicados de los educandos: para eso están sus fichas.\nLos puntos, las respuestas, la asistencia y las tareas se guardan {plazo} desde el final de la ronda, si el acta de la reunión está archivada; después, la administración los borra. Las actas archivadas no tienen por ahora un plazo, porque el grupo todavía no lo ha decidido: se guardan hasta que la administración las borre. Si se borra la cuenta de una persona, su nombre se conserva en las reuniones en las que participó."
+                "texto": "La aplicación se usa también para preparar y llevar las reuniones del grupo, en las que participan los monitores y el comité. Se guarda:\n- Los puntos que se proponen, quién los propone y lo que cada persona responde antes de la reunión.\n- Quién avisa de si irá, quién asiste, quién la lleva y quién toma el acta.\n- Lo que se escribe en el acta de cada punto y las tareas, con las personas o los cargos que las tienen.\n- Los archivos y enlaces que se añaden a un punto, y quién los añade.\n- Las encuestas: en las que se ve quién vota, lo que elige cada persona; en las anónimas, solo quién ha votado ya, sin decir qué.\nSirve para organizar el grupo y dejar constancia de lo que se acuerda, por el interés legítimo del grupo. Lo ven los monitores y el comité; los puntos marcados como pedagógicos, solo los monitores. El acta terminada se archiva en PDF, con una versión para monitores y otra para el comité. Las familias no tienen acceso.\nEn los puntos y las actas no se deben escribir datos de salud ni otros datos delicados de los educandos: para eso están sus fichas.\nLos puntos, las respuestas, la asistencia y las tareas se guardan {plazo} desde el final de la ronda, si el acta de la reunión está archivada; después, la administración los borra. Las actas archivadas no tienen por ahora un plazo, porque el grupo todavía no lo ha decidido: se guardan hasta que la administración las borre. Si se borra la cuenta de una persona, su nombre se conserva en las reuniones en las que participó."
             },
             "responsable": {
                 "titulo": "Quién es responsable de tus datos",

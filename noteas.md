@@ -1200,6 +1200,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-69: encuestas y archivos en las reuniones)
+- Archivos, fotos y enlaces en los puntos, y encuestas durante la reunión, con nombres o anónimas. Cinco tablas nuevas
+  (`reuniones_adjuntos` y `reuniones_encuestas*`). Reglas en `docs/REUNIONES.md`, apartado 6 bis. Pruebas ADJ-01 a ADJ-05 y ENC-01 a ENC-05.
+
 ### 2026-12-27 (E-71: avisos de reuniones y uso sin conexión)
 - Avisos de reunión nueva, reunión próxima, tarea nueva, tarea que vence y acta disponible, también como notificación. No dicen de qué
   trata la tarea ni el punto. Pruebas AVR-01 a AVR-03.

@@ -191,7 +191,7 @@ try {
         }
         $nueva = fotoBase($db);
         // Vuelta al esquema anterior a E-29, también sin los permisos de E-62 ni las tablas de E-63.
-        $db->exec('DROP TABLE reuniones_actas, reuniones_tareas_revisiones, reuniones_tareas_para, reuniones_tareas, reuniones_respuestas_inicio, reuniones_respuestas, reuniones_asistencia, reuniones_pasos, reuniones_puntos, reuniones_apartados_quitados, reuniones_apartados, reuniones');
+        $db->exec('DROP TABLE reuniones_encuestas_votos, reuniones_encuestas_votantes, reuniones_encuestas_opciones, reuniones_encuestas, reuniones_adjuntos, reuniones_actas, reuniones_tareas_revisiones, reuniones_tareas_para, reuniones_tareas, reuniones_respuestas_inicio, reuniones_respuestas, reuniones_asistencia, reuniones_pasos, reuniones_puntos, reuniones_apartados_quitados, reuniones_apartados, reuniones');
         $db->exec("DELETE FROM roles_permisos WHERE codigo_permiso LIKE 'reuniones.%'");
         $db->exec("DELETE FROM permisos WHERE codigo LIKE 'reuniones.%'");
         $clave = $db->query("SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
@@ -224,6 +224,8 @@ try {
         ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-reuniones-vencidas.sql');
         ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-actas-contenido.sql');
         ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-actas-contenido.sql');
+        ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-reuniones-encuestas-adjuntos.sql');
+        ejecutarMigracionSql($db, __DIR__ . '/../data/migraciones/2026-12-reuniones-encuestas-adjuntos.sql');
         $migrada = fotoBase($db);
         foreach ($nueva['estructura'] as $nombre => $tabla) {
             if ($tabla !== ($migrada['estructura'][$nombre] ?? null)) {

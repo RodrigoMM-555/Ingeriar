@@ -18,6 +18,8 @@ class IngeriarReuniones {
         // Hacia dónde se desliza la pantalla la próxima vez que se pinte (0 = no se desliza).
         this.direccion = 0;
         this.tareas = new IngeriarTareasReunion(this);
+        this.adjuntos = new IngeriarAdjuntosReunion(this);
+        this.encuestas = new IngeriarEncuestasReunion(this);
         this.actas = new IngeriarActasReunion(this);
         this.apartados = new IngeriarApartadosReunion(this);
         // El punto elegido en el índice sigue señalado hasta que la persona hace otra cosa.
@@ -228,7 +230,9 @@ class IngeriarReuniones {
         const usos = [
             encargado && ["correcto", "tachar"],
             yo.puede_tareas && puntos.length && ["tarea", "nueva_tarea"],
+            encargado && ["encuesta", "nueva_encuesta"],
             encargado && ["mover", "mover"],
+            todos.some((punto) => punto.puede_editar) && ["adjuntar", "adjuntar"],
             todos.some((punto) => punto.puede_editar) && ["editar", "editar_punto"],
             todos.some((punto) => punto.puede_borrar) && ["borrar", "borrar_punto"]
         ].filter(Boolean);
@@ -488,12 +492,13 @@ class IngeriarReuniones {
 
     // [[nombre, función que la crea], …], en su orden. Una parte puede no tener nada que enseñar (null).
     partesDetalle(punto) {
-        const partes = {datos: () => this.crearDatosPunto(punto)};
+        const partes = {datos: () => this.crearDatosPunto(punto), adjuntos: () => this.adjuntos.crearDePunto(punto)};
         // Solo tienen acta los puntos de una reunión que ya ha empezado.
         if (punto.reunion !== null && punto.reunion === this.datos.reunion?.id && !this.datos.abierta()) {
             partes.acta = () => this.crearTextoActa(punto, "acta");
             partes.conclusion = () => this.crearTextoActa(punto, "conclusion");
         }
+        partes.encuestas = () => this.encuestas.crearDePunto(punto);
         partes.tareas = () => this.tareas.crearDePunto(punto);
         partes.respuestas = (clave) => this.crearRespuestas(punto, clave);
         return Object.entries(partes);
@@ -571,12 +576,18 @@ class IngeriarReuniones {
             botones.appendChild(this.botonIcono("tarea", idioma.texto("reuniones.nueva_tarea"),
                 () => this.tareas.abrirFormulario(punto, null)));
         }
+        if (encargado && !punto.movido) {
+            botones.appendChild(this.botonIcono("encuesta", idioma.texto("reuniones.nueva_encuesta"),
+                () => this.encuestas.abrirFormulario(punto)));
+        }
         if (encargado && !punto.tachado) {
             botones.appendChild(this.botonIcono(punto.movido ? "devolver" : "mover",
                 idioma.texto(punto.movido ? "reuniones.devolver" : "reuniones.mover"),
                 cambiar("mover_punto", {mover: !punto.movido})));
         }
         if (punto.puede_editar) {
+            botones.appendChild(this.botonIcono("adjuntar", idioma.texto("reuniones.adjuntar"),
+                () => this.adjuntos.abrirFormulario(punto)));
             botones.appendChild(this.botonIcono("editar", idioma.texto("reuniones.editar_a", {nombre: punto.titulo}),
                 () => this.formularioPunto(punto)));
         }

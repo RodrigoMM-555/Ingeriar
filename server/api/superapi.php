@@ -361,6 +361,11 @@ const PERMISOS_TABLAS = [
     'reuniones_tareas_para' => ['lectura' => [], 'escritura' => []],
     'reuniones_tareas_revisiones' => ['lectura' => [], 'escritura' => []],
     'reuniones_actas' => ['lectura' => [], 'escritura' => []],
+    'reuniones_adjuntos' => ['lectura' => [], 'escritura' => []],
+    'reuniones_encuestas' => ['lectura' => [], 'escritura' => []],
+    'reuniones_encuestas_opciones' => ['lectura' => [], 'escritura' => []],
+    'reuniones_encuestas_votantes' => ['lectura' => [], 'escritura' => []],
+    'reuniones_encuestas_votos' => ['lectura' => [], 'escritura' => []],
 ];
 
 function permisosTabla(string $tabla, string $operacion): array
@@ -1600,6 +1605,8 @@ switch ($ruta) {
             responder(['error' => texto('errores.comun.borrado_incompleto', ['detalle' => $error->getMessage()])], 500);
         }
 
+        // Los adjuntos de las reuniones (E-69), igual que los demás archivos: después de confirmar.
+        $reuniones->borrarArchivosSobrantes();
         // Los archivos se borran después de confirmar el borrado en la base de datos: primero
         // las carpetas de las rondas y después las circulares que estuvieran en otra carpeta.
         $archivosBorrados = 0;

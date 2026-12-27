@@ -46,6 +46,14 @@ class ControladorReuniones
     //   revisar_tarea        POST  {id, reunion, resultado, nota, fecha}: pendiente, hecha o no_hace_falta
     //   marcar_tarea         POST  {id, hecha}: quien la tiene
     //   mis_tareas           GET   las pendientes de quien pregunta
+    // E-69, archivos y enlaces de un punto, y encuestas:
+    //   adjunto              GET   {id, descargar?}: el archivo
+    //   subir_adjunto        POST  formulario {punto, nombre?, archivo}
+    //   guardar_enlace       POST  {punto, nombre?, enlace}
+    //   borrar_adjunto       POST  {id}
+    //   crear_encuesta       POST  {punto, reunion, pregunta, opciones, varias, anonima}
+    //   votar                POST  {id, opciones}: identificadores
+    //   cerrar_encuesta, borrar_encuesta  POST  {id}
     // E-67, archivos:
     //   hoja_puntos          GET   {id, version?}: los puntos de una reunión, con aspecto de acta (E-77)
     //   pdf_puntos           GET   {id, version?, descargar?}: lo mismo en PDF, creado al pedirlo
@@ -95,6 +103,14 @@ class ControladorReuniones
         'revisar_tarea' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'marcar_tarea' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
         'mis_tareas' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'adjunto' => ['metodo' => 'GET', 'permisos' => ['reuniones.participar']],
+        'subir_adjunto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'guardar_enlace' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'borrar_adjunto' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'crear_encuesta' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
+        'votar' => ['metodo' => 'POST', 'permisos' => ['reuniones.participar']],
+        'cerrar_encuesta' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
+        'borrar_encuesta' => ['metodo' => 'POST', 'permisos' => ['reuniones.gestionar']],
     ];
 
     public function __construct(private ServicioReuniones $servicio)
@@ -116,6 +132,13 @@ class ControladorReuniones
             ? json_decode((string) file_get_contents('php://input'), true)
             : $_GET;
         $datos = is_array($datos) ? $datos : [];
+        if ($accion === 'subir_adjunto') {
+            // Con un archivo mayor que post_max_size, PHP lo deja todo vacío.
+            if (!$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > tamanoMaximoArchivos()) {
+                responder(['error' => texto('errores.reuniones.archivo_grande', ['n' => intdiv(tamanoMaximoArchivos(), 1024 * 1024)])], 413);
+            }
+            $datos = $_POST;
+        }
         try {
             responder(match ($accion) {
                 'reunion' => $this->servicio->pantallaReunion(self::id($datos, 'id')),
@@ -170,6 +193,16 @@ class ControladorReuniones
                 'marcar_tarea' => $this->hecho(fn() => $this->servicio->marcarTarea(
                     (int) self::id($datos, 'id'), ($datos['hecha'] ?? true) !== false)),
                 'mis_tareas' => ['tareas' => $this->servicio->misTareas()],
+                'adjunto' => $this->enviarAdjunto($this->servicio->archivoAdjunto((int) self::id($datos, 'id')), !empty($datos['descargar'])),
+                'subir_adjunto' => ['id' => $this->servicio->subirAdjunto((int) self::id($datos, 'punto'),
+                    is_string($_FILES['archivo']['name'] ?? null) ? $_FILES['archivo'] : null, $datos['nombre'] ?? null)],
+                'guardar_enlace' => ['id' => $this->servicio->guardarEnlace((int) self::id($datos, 'punto'),
+                    $datos['enlace'] ?? null, $datos['nombre'] ?? null)],
+                'borrar_adjunto' => $this->hecho(fn() => $this->servicio->borrarAdjunto((int) self::id($datos, 'id'))),
+                'crear_encuesta' => ['id' => $this->servicio->crearEncuesta($datos)],
+                'votar' => $this->hecho(fn() => $this->servicio->votar((int) self::id($datos, 'id'), $datos['opciones'] ?? null)),
+                'cerrar_encuesta' => $this->hecho(fn() => $this->servicio->cerrarEncuesta((int) self::id($datos, 'id'))),
+                'borrar_encuesta' => $this->hecho(fn() => $this->servicio->borrarEncuesta((int) self::id($datos, 'id'))),
             });
         } catch (ErrorReunion $error) {
             responder(['error' => $error->getMessage()] + $error->datos, $error->getCode());
@@ -189,6 +222,18 @@ class ControladorReuniones
         } else {
             echo $archivo['contenido'];
         }
+        exit;
+    }
+
+    private function enviarAdjunto(array $archivo, bool $descargar): never
+    {
+        header('Content-Type: ' . $archivo['tipo']);
+        header('Content-Length: ' . filesize($archivo['ruta']));
+        header('Content-Disposition: ' . ($descargar ? 'attachment' : 'inline') . '; filename="' . $archivo['corto']
+            . "\"; filename*=UTF-8''" . rawurlencode($archivo['nombre']));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        readfile($archivo['ruta']);
         exit;
     }
 

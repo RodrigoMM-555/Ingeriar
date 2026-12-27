@@ -96,6 +96,18 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 - El resultado queda en el acta. Las de puntos pedagógicos no le llegan al comité, tampoco a través de un cargo.
 - Las pendientes de cada persona salen en su inicio (web y móvil) y se pueden marcar como hechas allí.
 
+## 6 bis. Archivos y encuestas (E-69)
+
+- **Archivos y enlaces:** los pone y los quita quien puede editar el punto. PDF, JPG, PNG y WebP, con el tamaño máximo de Configuración;
+  hasta 10 por punto. Van con él si cambia de reunión.
+- **Encuestas:** las lanza y las cierra el encargado, con la reunión en curso. Vota quien participa en ella. De una o varias opciones.
+  - Con nombres: se ve quién vota, y cada uno puede cambiar su voto hasta que se cierra.
+  - Anónima: se guarda quién ha votado y, aparte, cuántos votos lleva cada opción. El voto no se cambia y el resultado sale al cerrarla.
+  - Al terminar la reunión se cierran todas. No se vuelven a abrir.
+- El resultado y la lista de archivos salen en el acta. Lo de un punto pedagógico, solo en la de monitores.
+- Límite del anonimato: quien administre el servidor podría deducir un voto con los registros internos de MySQL, y si todos votan lo
+  mismo se sabe lo que ha votado cada uno.
+
 ## 7. Cómo se programa
 
 - `public/api/reuniones.php` como entrada y `server/reuniones/` con tres capas: controlador (petición y respuesta), servicio (reglas y
@@ -127,4 +139,4 @@ Archivos con el aspecto de la galería: ronda y, dentro, una tarjeta por reunió
 2. ~~PDF: generador propio en PHP o una librería.~~ Decidido el 2026-12-27: en el servidor, con la librería FPDF (E-67).
 3. Si el nombre visible es «Reuniones» o «Fogata».
 4. Si hacen falta el cronómetro y el turno de palabra (E-70).
-5. Si un voto anónimo puede no cambiarse una vez enviado: es lo que permite no guardar quién votó qué (E-69).
+5. ~~Si un voto anónimo puede no cambiarse una vez enviado.~~ Hecho así en E-69 el 2026-12-27: es lo que permite no guardar quién votó qué.

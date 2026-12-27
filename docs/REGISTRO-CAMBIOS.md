@@ -15,6 +15,23 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-27 · E-69 · Reuniones: encuestas y archivos adjuntos
+- Rama / commit: `feat/E-69-encuestas-adjuntos`, sin fusionar.
+- Qué se ha hecho: archivos, fotos y enlaces en los puntos, y encuestas durante la reunión, con nombres o anónimas. Todo sale en el acta.
+- Archivos creados o modificados:
+  - Nuevos: `nucleo/adjuntos-reunion.js`, `nucleo/encuestas-reunion.js`, migración `2026-12-reuniones-encuestas-adjuntos.sql`.
+  - Modificados: `server/reuniones/`, `api/superapi.php`, `schema.sql`, `modelo.json`, `nucleo/reuniones.js`, `iconos.js`, `estilo.css`,
+    `index.html`, idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - En una anónima, quién ha votado y cuántos votos lleva cada opción van en tablas sin relación entre sí. Por eso el voto no se cambia.
+  - Su resultado no se ve hasta cerrarla: viéndolo cambiar se sabría qué ha votado cada uno.
+  - El tipo del archivo se mira por su contenido, y su extensión tiene que ser la de ese tipo.
+  - Los archivos se borran del disco después de confirmar en la base de datos, también al vencer una ronda.
+- Requisitos que cubre (RF/RNF): RF-04, RF-07, RNF-03.
+- Cómo probarlo (pasos): ADJ-01 a ADJ-05, ENC-01 a ENC-05; MAN-214 y MAN-215.
+- Impacto en la memoria (apartados que habría que revisar): modelo de datos (cinco tablas), interfaz de reuniones y privacidad.
+- Pendiente o problemas: la política de privacidad ha cambiado y hay que publicarla de nuevo.
+
 ## 2026-12-27 · E-71 · Reuniones: avisos y uso sin conexión
 - Rama / commit: `feat/E-71-avisos-sin-conexion`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: cinco avisos nuevos (reunión nueva, reunión próxima, tarea nueva, tarea que vence y acta disponible), en la aplicación y
