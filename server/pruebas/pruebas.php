@@ -32,6 +32,7 @@ require_once __DIR__ . '/../reuniones/ControladorReuniones.php';
 require_once __DIR__ . '/migracion-sql.php';
 require_once __DIR__ . '/../instalacion/Dependencias.php';
 require_once __DIR__ . '/../dominio/CircularEvento.php';
+require_once __DIR__ . '/../dominio/AltaConFicha.php';
 require_once __DIR__ . '/../idioma/idioma.php';
 
 $argumentos = array_slice($argv, 1);
@@ -3478,6 +3479,154 @@ try {
             : esperar($circular, 404);
     });
 
+    echo "\nAlta con ficha de inscripción (E-84)\n";
+    // Ficha ficticia con los nombres de campo de la plantilla de la FEV.
+    $fichaPdf = function (array $textos, array $casillas = []): string {
+        $correspondencia = CircularEvento::correspondencia('ficha_inscripcion');
+        $botones = array_values(array_filter(array_keys($correspondencia), fn($campo) => str_starts_with($campo, 'Button')));
+        $pdf = crearPdfFormulario(array_values(array_diff(array_keys($correspondencia), $botones)), $botones);
+        return CircularPdf::rellenar($pdf, $textos + array_fill_keys($casillas, true));
+    };
+    $textosFicha = [
+        'Text2' => 'Núria', 'Text3' => 'Ficha Prueba', 'Text5' => '3/4/2016', 'Text7' => '9999999-1 z',
+        'Text8' => 'Calle Falsa 1', 'Text9' => '46001', 'Text10' => 'Valencia', 'Text11' => 'Valencia',
+        'Text19' => 'Ana María de la Fuente Gil', 'Text20' => '+34 699 000 841', 'Text21' => 'fichaana' . DOMINIO_PRUEBAS, 'Text22' => '00000841-A',
+        'Text23' => 'Luis Ficha Pons', 'Text24' => '699000842', 'Text25' => 'fichaluis' . DOMINIO_PRUEBAS, 'Text26' => '00000842B',
+    ];
+    $rutaFicha = tempnam(sys_get_temp_dir(), 'ingeriar-ficha-');
+    file_put_contents($rutaFicha, $fichaPdf($textosFicha, ['Button27', 'Button30', 'Button31', 'Button32']));
+    $alta = fn(ClienteHttp $cliente, string $accion, ?array $datos = null, ?string $archivo = null) => $documentosApi($cliente, 'alta_' . $accion,
+        ($datos === null ? [] : ['datos' => json_encode($datos)])
+        + ($accion === 'comprobar' ? [] : ['archivo' => new CURLFile($archivo ?? $rutaFicha, 'application/pdf', 'ficha.pdf')]));
+    $datosAlta = fn(array $cambios = []) => array_replace_recursive([
+        'educando' => ['nombre' => 'Núria', 'apellidos' => 'Ficha Prueba', 'DNI' => '99999991Z', 'naz' => '2016-04-03'],
+        'domicilio' => ['direccion' => 'Calle Falsa 1', 'codigo_postal' => '46001', 'municipio' => 'Valencia', 'provincia' => 'Valencia'],
+        'tutores' => [
+            ['nombre' => 'Ana María', 'apellidos' => 'de la Fuente Gil', 'telefono' => '699000841', 'email' => 'fichaana' . DOMINIO_PRUEBAS,
+                'DNI' => '00000841A', 'relacion' => 'madre', 'mismo_domicilio' => true],
+            ['nombre' => 'Luis', 'apellidos' => 'Ficha Pons', 'telefono' => '699000842', 'email' => 'fichaluis' . DOMINIO_PRUEBAS,
+                'DNI' => '00000842B', 'relacion' => 'padre', 'mismo_domicilio' => false],
+        ],
+        'permisos' => ['whatsapp' => 'si', 'volver_solo' => 'no', 'imagen' => 'si', 'vehiculo' => 'no'],
+    ], $cambios);
+    $deFicha = fn(string $sql) => $db->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+    $sinRastro = fn(string $dni) => $deFicha("SELECT id FROM educandos WHERE DNI = '{$dni}'") === [];
+    prueba('ALT-01', 'Leer la ficha propone educando, tutores, domicilio y permisos; una casilla doble o sin marcar queda sin decidir', function () use ($alta, $scouter, $sinRastro) {
+        $respuesta = $alta($scouter, 'leer');
+        $leido = $respuesta['json'] ?? [];
+        return esperar($respuesta, 200) === true
+            && $leido['educando'] === ['nombre' => 'Núria', 'apellidos' => 'Ficha Prueba', 'DNI' => '99999991Z', 'naz' => '2016-04-03']
+            && $leido['tutores'][0] === ['nombre' => 'Ana María', 'apellidos' => 'de la Fuente Gil', 'telefono' => '699000841',
+                'email' => 'fichaana' . DOMINIO_PRUEBAS, 'DNI' => '00000841A']
+            && $leido['tutores'][1]['apellidos'] === 'Ficha Pons' && $leido['domicilio']['codigo_postal'] === '46001'
+            && $leido['permisos'] === ['whatsapp' => 'si', 'volver_solo' => 'no', 'vehiculo' => null, 'imagen' => null]
+            && $leido['existentes'] === ['educando' => null, 'tutores' => [[], []]] && $sinRastro('99999991Z') ?: $respuesta['texto'];
+    });
+    prueba('ALT-02', 'Una ficha sin campos (escaneada, foto) no da error: propuesta vacía; un formato no admitido → 415', function () use ($alta, $scouter, $imagen, $falsa) {
+        $respuesta = $alta($scouter, 'leer', null, $imagen);
+        return esperar($respuesta, 200) === true && $respuesta['json']['leidos'] === 0 && $respuesta['json']['tutores'] === []
+            && $alta($scouter, 'leer', null, $falsa)['codigo'] === 415 ?: $respuesta['texto'];
+    });
+    prueba('ALT-03', 'El tutor no puede leer, comprobar ni crear → 403; sin sesión → 401; por GET → 405', function () use ($alta, $tutor, $anonimo, $scouter, $datosAlta) {
+        $codigos = [$alta($tutor, 'leer')['codigo'], $alta($tutor, 'comprobar', $datosAlta())['codigo'], $alta($tutor, 'crear', $datosAlta())['codigo'],
+            $alta($anonimo, 'crear', $datosAlta())['codigo'], $scouter->get('/api/documentos.php?accion=alta_crear')['codigo']];
+        return $codigos === [403, 403, 403, 401, 405] ?: json_encode($codigos);
+    });
+    prueba('ALT-04', 'Datos que no valen → 400 y no se crea nada, tampoco la primera cuenta si falla la segunda', function () use ($alta, $scouter, $datosAlta, $deFicha, $sinRastro) {
+        $casos = [
+            ['educando' => ['naz' => '2999-01-01']], ['educando' => ['DNI' => '']], ['permisos' => ['imagen' => '']],
+            ['domicilio' => ['codigo_postal' => '46']], ['tutores' => [1 => ['email' => 'no-es-un-email']]],
+            ['tutores' => [1 => ['DNI' => '123']]], ['tutores' => [1 => ['relacion' => 'vecino']]],
+            ['tutores' => [1 => ['telefono' => '699 000 841']]],
+        ];
+        $codigos = array_map(fn($cambios) => $alta($scouter, 'crear', $datosAlta($cambios))['codigo'], $casos);
+        $codigos[] = $alta($scouter, 'crear', ['tutores' => []] + $datosAlta())['codigo'];
+        return array_unique($codigos) === [400] && $sinRastro('99999991Z')
+            && $deFicha("SELECT id FROM usuarios WHERE email LIKE 'ficha%" . DOMINIO_PRUEBAS . "'") === [] ?: json_encode($codigos);
+    });
+    $cuentasAlta = [];
+    prueba('ALT-05', 'Un monitor crea el alta: educando, dos cuentas de tutor vinculadas, permisos y ficha revisada', function () use ($alta, $scouter, $scouterId, $datosAlta, $db, &$cuentasAlta) {
+        // «roles» se ignora: por aquí solo se crean tutores.
+        $respuesta = $alta($scouter, 'crear', $datosAlta(['tutores' => [['roles' => ['administrador']]]]));
+        $cuentasAlta = $respuesta['json']['cuentas'] ?? [];
+        $filas = $db->query("SELECT u.email, u.direccion, ue.relacion, GROUP_CONCAT(r.codigo_rol) AS cargos, c.provisional
+            FROM educandos e JOIN usuarios_educandos ue ON ue.id_educando = e.id JOIN usuarios u ON u.id = ue.id_usuario
+            JOIN usuarios_roles r ON r.id_usuario = u.id JOIN usuarios_contrasena c ON c.id_usuario = u.id
+            WHERE e.DNI = '99999991Z' GROUP BY u.id, ue.relacion, c.provisional ORDER BY u.id")->fetchAll(PDO::FETCH_NUM);
+        $permisos = $db->query("SELECT p.codigo_permiso, p.concedido FROM educandos_permisos p JOIN educandos e ON e.id = p.id_educando
+            WHERE e.DNI = '99999991Z'")->fetchAll(PDO::FETCH_KEY_PAIR);
+        $ficha = $db->query("SELECT d.estado, d.revisado_por, d.archivo FROM documentos_educando d JOIN educandos e ON e.id = d.id_educando
+            WHERE e.DNI = '99999991Z' AND d.codigo_documento = 'ficha_inscripcion'")->fetch();
+        return esperar($respuesta, 200) === true && count($cuentasAlta) === 2
+            && array_map(fn($fila) => array_map('strval', $fila), $filas) === [
+                ['fichaana' . DOMINIO_PRUEBAS, 'Calle Falsa 1', 'madre', 'tutor', '1'], ['fichaluis' . DOMINIO_PRUEBAS, '', 'padre', 'tutor', '1']]
+            && array_map('intval', $permisos) == ['whatsapp' => 1, 'volver_solo' => 0, 'imagen' => 1, 'vehiculo' => 0]
+            && $ficha['estado'] === 'revisado' && (int) $ficha['revisado_por'] === $scouterId
+            && is_file(__DIR__ . '/../../storage/documentos/' . $ficha['archivo']) ?: json_encode([$respuesta['texto'], $filas, $permisos, $ficha]);
+    });
+    prueba('ALT-06', 'La contraseña provisional sirve para entrar y obliga a cambiarla', function () use ($base, &$cuentasAlta) {
+        $nuevo = new ClienteHttp($base);
+        $entrar = $nuevo->json('/api/login.php', ['email' => $cuentasAlta[0]['email'], 'contrasena' => $cuentasAlta[0]['contrasena']]);
+        return esperar($entrar, 200) === true && $nuevo->get('/api/superapi.php?ruta=tabla&tabla=educandos')['codigo'] === 403 ?: $entrar['texto'];
+    });
+    $hermano = ['educando' => ['nombre' => 'Pau', 'DNI' => '99999990Z', 'naz' => '2018-05-06']];
+    prueba('ALT-07', 'Segundo hijo: se vinculan las cuentas que ya existen, sin cambiar sus datos ni sus otros educandos', function () use ($alta, $scouter, $datosAlta, $hermano, $deFicha) {
+        $datos = $datosAlta($hermano + ['tutores' => [['nombre' => 'Otro nombre']]]);
+        $existentes = $alta($scouter, 'comprobar', $datos)['json']['tutores'] ?? [];
+        $antes = $deFicha("SELECT CONCAT(nombre, `contraseña`) FROM usuarios WHERE email LIKE 'ficha%' ORDER BY id");
+        $sinElegir = $alta($scouter, 'crear', $datos)['codigo'];
+        foreach ($existentes as $indice => $cuentas) {
+            $datos['tutores'][$indice]['id_usuario'] = $cuentas[0]['id'] ?? null;
+        }
+        $respuesta = $alta($scouter, 'crear', $datos);
+        $vinculos = $deFicha("SELECT COUNT(*) FROM usuarios_educandos ue JOIN usuarios u ON u.id = ue.id_usuario WHERE u.email LIKE 'ficha%' GROUP BY u.id");
+        return $sinElegir === 400 && ($existentes[0][0]['segura'] ?? false) && ($existentes[1][0]['segura'] ?? false)
+            && esperar($respuesta, 200) === true && $respuesta['json']['cuentas'] === [] && count($respuesta['json']['vinculadas']) === 2
+            && array_map('intval', $vinculos) === [2, 2]
+            && $antes === $deFicha("SELECT CONCAT(nombre, `contraseña`) FROM usuarios WHERE email LIKE 'ficha%' ORDER BY id")
+            ?: json_encode([$sinElegir, $existentes, $respuesta['texto'], $vinculos]);
+    });
+    prueba('ALT-08', 'Una coincidencia parcial no es segura, y no se puede vincular una cuenta que no coincide', function () use ($alta, $scouter, $datosAlta, $tutorId, $sinRastro) {
+        $datos = $datosAlta(['educando' => ['DNI' => '99999989Z'], 'tutores' => [['DNI' => '00000849C', 'email' => 'fichaotra' . DOMINIO_PRUEBAS]]]);
+        unset($datos['tutores'][1]);
+        $cuentas = $alta($scouter, 'comprobar', $datos)['json']['tutores'][0] ?? [];
+        $datos['tutores'][0]['id_usuario'] = $tutorId;
+        $ajena = $alta($scouter, 'crear', $datos)['codigo'];
+        return count($cuentas) === 1 && $cuentas[0]['segura'] === false && $cuentas[0]['coincide'] === ['telefono']
+            && $ajena === 400 && $sinRastro('99999989Z') ?: json_encode([$cuentas, $ajena]);
+    });
+    prueba('ALT-09', 'Un educando que ya está → 400; uno de baja solo se reactiva si se pide, y conserva su registro', function () use ($alta, $scouter, $datosAlta, $deFicha, $db, $hermano) {
+        $datos = $datosAlta($hermano);
+        foreach ($alta($scouter, 'comprobar', $datos)['json']['tutores'] as $indice => $cuentas) {
+            $datos['tutores'][$indice]['id_usuario'] = $cuentas[0]['id'];
+        }
+        $activo = $alta($scouter, 'crear', $datos + ['reactivar' => true])['codigo'];
+        $id = $deFicha("SELECT id FROM educandos WHERE DNI = '99999990Z'");
+        $db->query("UPDATE educandos SET fecha_baja = CURDATE() WHERE DNI = '99999990Z'");
+        $sinPedir = $alta($scouter, 'crear', $datos)['codigo'];
+        $anterior = __DIR__ . '/../../storage/documentos/' . $deFicha("SELECT archivo FROM documentos_educando WHERE id_educando = {$id[0]}")[0];
+        $reactivar = $alta($scouter, 'crear', $datos + ['reactivar' => true]);
+        return [$activo, $sinPedir, $reactivar['codigo']] === [400, 400, 200] && !is_file($anterior)
+            && $deFicha("SELECT id FROM educandos WHERE DNI = '99999990Z' AND fecha_baja IS NULL") === $id
+            ?: json_encode([$activo, $sinPedir, $reactivar['texto'], is_file($anterior)]);
+    });
+    prueba('ALT-10', 'Fechas y nombres escritos de otras formas; valores dentro de un flujo de objetos comprimido', function () {
+        $fechas = array_map(AltaConFicha::leerFecha(...), ['2015-03-12', '12-3-15', '12 de marzo de 2015', '31/2/2015', 'ayer']);
+        $nombres = array_map(AltaConFicha::separarNombre(...), ['Ana Gil', 'Gil Pons, Ana', 'Ana Gil Pons', 'Ana', '']);
+        $campo = '<</FT/Tx/T(Text2)/V(Ana)>>';
+        $flujo = gzcompress('7 0 ' . $campo);
+        $pdf = "%PDF-1.7\n5 0 obj\n<</Type/ObjStm/N 1/First 4/Filter/FlateDecode/Length " . strlen($flujo) . ">>\nstream\n{$flujo}\nendstream\nendobj\n";
+        return $fechas === ['2015-03-12', '2015-03-12', '2015-03-12', null, null]
+            && $nombres === [['Ana', 'Gil'], ['Ana', 'Gil Pons'], ['Ana', 'Gil Pons'], ['Ana', ''], ['', '']]
+            && AltaConFicha::leer($pdf)['educando']['nombre'] === 'Ana' ?: json_encode([$fechas, $nombres, CircularPdf::valoresCampos($pdf)]);
+    });
+    unlink($rutaFicha);
+    // Otras pruebas usan después estos DNI: se quitan los educandos con sus fichas.
+    foreach ($deFicha("SELECT d.archivo FROM documentos_educando d JOIN educandos e ON e.id = d.id_educando
+                       WHERE e.DNI IN ('99999991Z', '99999990Z')") as $archivo) {
+        borrarCarpeta(dirname(__DIR__ . '/../../storage/documentos/' . $archivo));
+    }
+    $db->exec("DELETE FROM educandos WHERE DNI IN ('99999991Z', '99999990Z')");
     echo "\nClases de dominio (E-02)\n";
     prueba('MOD-01', 'Educando: guardar crea la fila, buscar la recupera y borrar la elimina', function () use ($db) {
         $educando = (new Educando())->rellenar(['nombre' => 'Clase', 'apellidos' => 'Prueba', 'DNI' => '99999994Z', 'naz' => '2014-06-01']);

@@ -13,6 +13,11 @@
 //                            exige permisos[codigo] = si | no para cada uno
 //   revisar_circular   POST  lo mismo con la circular de un evento (evento, educando, estado, observaciones)
 //   revisar_ausencia   POST  E-21: lo mismo con la autorización de ausencia de un evento
+//   alta_leer          POST  E-84: lee la ficha de inscripción de un educando nuevo (archivo) y
+//                            propone sus datos; no guarda nada
+//   alta_comprobar     POST  E-84: qué educando y qué cuentas existen ya (datos, JSON)
+//   alta_crear         POST  E-84: crea el educando, las cuentas de su familia y archiva la ficha
+//                            (archivo y datos, JSON)
 //   guardar_plantilla  POST  el administrador crea o cambia un documento base y su plantilla
 //
 // Los documentos entregados se guardan con las circulares, en la carpeta del educando en
@@ -26,6 +31,7 @@ require_once __DIR__ . '/../auth/registro.php';
 require_once __DIR__ . '/comun.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/PermisoEducando.php';
+require_once __DIR__ . '/../dominio/AltaConFicha.php';
 
 const FORMATOS_DOCUMENTO = [
     'application/pdf' => 'pdf',
@@ -128,10 +134,74 @@ function documentoBase(PDO $db, string $codigo): ?array
     return $stmt->fetch() ?: null;
 }
 
+// Guarda el archivo recibido como ficha del educando y anota la entrega. Volver a entregar
+// sustituye a la anterior y queda pendiente de revisión; en el alta con ficha (E-84) ya está
+// «revisada», porque quien la confirma acaba de comprobarla.
+// Devuelve la ruta nueva y la del archivo al que sustituye (o null), que borra quien llama.
+function guardarFicha(PDO $db, Educando $educando, string $codigo, string $extension, int $usuarioId, bool $revisada = false): array
+{
+    // E-16: las fichas son permanentes y van fuera de las rondas, en una carpeta por
+    // educando. Así se puede borrar una ronda entera (circulares) sin perderlas.
+    $relativa = implode('/', [
+        CARPETA_PERMANENTE,
+        $educando->carpeta(),
+        'inscripcion-' . $codigo . '-' . bin2hex(random_bytes(12)) . '.' . $extension,
+    ]);
+    $destino = baseDocumentos() . '/' . $relativa;
+    if (!is_dir(dirname($destino)) && !mkdir(dirname($destino), 0770, true)) {
+        responder(['error' => texto('errores.documentos.carpeta_educando')], 500);
+    }
+    if (!move_uploaded_file($_FILES['archivo']['tmp_name'], $destino)) {
+        responder(['error' => texto('errores.comun.archivo_no_guardado')], 500);
+    }
+    $anteriorStmt = $db->prepare('SELECT archivo FROM documentos_educando WHERE id_educando = ? AND codigo_documento = ?');
+    $anteriorStmt->execute([$educando->id, $codigo]);
+    $anterior = $anteriorStmt->fetchColumn();
+    try {
+        $db->prepare(
+            'INSERT INTO documentos_educando
+                 (id_educando, codigo_documento, archivo, subido_por, estado, revisado_por, revisado_en)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE archivo = VALUES(archivo), subido_por = VALUES(subido_por),
+                 fecha_subida = NOW(), estado = VALUES(estado), observaciones = NULL,
+                 revisado_por = VALUES(revisado_por), revisado_en = VALUES(revisado_en)'
+        )->execute([
+            $educando->id, $codigo, $relativa, $usuarioId, $revisada ? 'revisado' : 'pendiente',
+            $revisada ? $usuarioId : null, $revisada ? $db->query('SELECT NOW()')->fetchColumn() : null,
+        ]);
+    } catch (Throwable $error) {
+        unlink($destino);
+        throw $error;
+    }
+    return ['ruta' => $destino, 'anterior' => $anterior ? rutaSegura($anterior) : null];
+}
+
+// E-84: el alta con ficha crea cuentas (solo de tutor) y deja la ficha revisada. La hace quien
+// gestiona educandos y revisa documentos: monitores y administración (decisión del usuario).
+function exigirAltaConFicha(PDO $db): void
+{
+    exigirPermiso('educandos.gestionar');
+    exigirPermiso('documentos.revisar');
+    $documento = documentoBase($db, AltaConFicha::DOCUMENTO);
+    if ($documento === null || !$documento['activo']) {
+        responder(['error' => texto('errores.alta_ficha.sin_documento')], 400);
+    }
+}
+
+function datosAlta(): array
+{
+    $datos = json_decode((string) ($_POST['datos'] ?? ''), true);
+    if (!is_array($datos)) {
+        responder(['error' => texto('errores.comun.datos_incorrectos')], 400);
+    }
+    return $datos;
+}
+
 $db = obtenerConexion();
 $usuario = exigirUsuario($db);
 $accion = $_GET['accion'] ?? '';
-if (in_array($accion, ['subir', 'revisar', 'revisar_circular', 'revisar_ausencia', 'guardar_plantilla'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (in_array($accion, ['subir', 'revisar', 'revisar_circular', 'revisar_ausencia', 'guardar_plantilla',
+    'alta_leer', 'alta_comprobar', 'alta_crear'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
 }
 
@@ -244,35 +314,9 @@ switch ($accion) {
         }
         $extension = validarArchivo('archivo', FORMATOS_DOCUMENTO);
 
-        // E-16: las fichas son permanentes y van fuera de las rondas, en una carpeta por
-        // educando. Así se puede borrar una ronda entera (circulares) sin perderlas.
-        $relativa = implode('/', [
-            CARPETA_PERMANENTE,
-            $educando->carpeta(),
-            'inscripcion-' . $codigo . '-' . bin2hex(random_bytes(12)) . '.' . $extension,
-        ]);
-        $destino = baseDocumentos() . '/' . $relativa;
-        if (!is_dir(dirname($destino)) && !mkdir(dirname($destino), 0770, true)) {
-            responder(['error' => texto('errores.documentos.carpeta_educando')], 500);
-        }
-        if (!move_uploaded_file($_FILES['archivo']['tmp_name'], $destino)) {
-            responder(['error' => texto('errores.comun.archivo_no_guardado')], 500);
-        }
-
-        // Volver a entregar sustituye al anterior y queda pendiente de revisión.
-        $anteriorStmt = $db->prepare('SELECT archivo FROM documentos_educando WHERE id_educando = ? AND codigo_documento = ?');
-        $anteriorStmt->execute([$educandoId, $codigo]);
-        $anterior = $anteriorStmt->fetchColumn();
-        $db->prepare(
-            "INSERT INTO documentos_educando (id_educando, codigo_documento, archivo, subido_por, estado)
-             VALUES (?, ?, ?, ?, 'pendiente')
-             ON DUPLICATE KEY UPDATE archivo = VALUES(archivo), subido_por = VALUES(subido_por),
-                 fecha_subida = NOW(), estado = 'pendiente', observaciones = NULL,
-                 revisado_por = NULL, revisado_en = NULL"
-        )->execute([$educandoId, $codigo, $relativa, $usuario['id']]);
-        $rutaAnterior = $anterior ? rutaSegura($anterior) : null;
-        if ($rutaAnterior !== null) {
-            unlink($rutaAnterior);
+        $anterior = guardarFicha($db, $educando, $codigo, $extension, (int) $usuario['id'])['anterior'];
+        if ($anterior !== null) {
+            unlink($anterior);
         }
         registrarAcceso($db, $usuario, 'subir', 'documento_inscripcion', $educandoId, $codigo);
         responder(['ok' => true]);
@@ -350,6 +394,59 @@ switch ($accion) {
             }
         }
         responder(['ok' => true]);
+
+    case 'alta_leer':
+        exigirAltaConFicha($db);
+        $extension = validarArchivo('archivo', FORMATOS_DOCUMENTO);
+        $propuesta = AltaConFicha::leer(
+            $extension === 'pdf' ? (string) file_get_contents($_FILES['archivo']['tmp_name']) : ''
+        );
+        responder($propuesta + ['existentes' => AltaConFicha::comprobar($db, $propuesta)]);
+
+    case 'alta_comprobar':
+        exigirAltaConFicha($db);
+        responder(AltaConFicha::comprobar($db, datosAlta()));
+
+    case 'alta_crear':
+        exigirAltaConFicha($db);
+        $extension = validarArchivo('archivo', FORMATOS_DOCUMENTO);
+        $datos = datosAlta();
+        $ficha = null;
+        // Todo o nada: si algo falla no quedan ni el educando, ni las cuentas, ni el archivo.
+        $db->beginTransaction();
+        try {
+            $alta = AltaConFicha::crear($db, $datos, (int) $usuario['id']);
+            $ficha = guardarFicha($db, $alta['educando'], AltaConFicha::DOCUMENTO, $extension, (int) $usuario['id'], true);
+            $db->commit();
+        } catch (Throwable $error) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            if ($ficha !== null) {
+                unlink($ficha['ruta']);
+            }
+            if ($error instanceof InvalidArgumentException) {
+                responder(['error' => $error->getMessage()], 400);
+            }
+            // Otra persona ha creado a la vez el mismo educando o la misma cuenta.
+            if ($error instanceof PDOException && $error->getCode() === '23000') {
+                responder(['error' => texto('errores.alta_ficha.a_la_vez')], 409);
+            }
+            throw $error;
+        }
+        if ($ficha['anterior'] !== null) {
+            unlink($ficha['anterior']);
+        }
+        registrarAcceso($db, $usuario, 'alta_con_ficha', 'documento_inscripcion', (int) $alta['educando']->id,
+            count($alta['cuentas']) . ' cuentas nuevas, ' . count($alta['vinculadas']) . ' vinculadas');
+        // Las contraseñas provisionales solo salen en esta respuesta: después solo queda su hash.
+        header('Cache-Control: private, no-store');
+        responder([
+            'ok' => true,
+            'educando' => trim($alta['educando']->nombre . ' ' . $alta['educando']->apellidos),
+            'cuentas' => $alta['cuentas'],
+            'vinculadas' => $alta['vinculadas'],
+        ]);
 
     case 'guardar_plantilla':
         exigirPermiso('configuracion.gestionar');

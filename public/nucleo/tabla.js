@@ -223,9 +223,19 @@ class IngeriarTabla {
         );
         // Solo se ofrece crear a quien puede escribir en la tabla.
         nuevo.hidden = !this.tieneAlguno(this.permisosTabla("creacion"));
+        // E-84: un educando nuevo se puede crear con su ficha de inscripción, con las cuentas de su familia.
+        const botonesCrear = [nuevo];
+        if (this.tabla === "educandos" && this.altaFicha?.puede()) {
+            const conFicha = document.createElement("button");
+            conFicha.type = "button";
+            conFicha.className = "boton boton-crear";
+            conFicha.textContent = idioma.texto("alta_ficha.boton");
+            conFicha.onclick = () => this.altaFicha.abrir();
+            botonesCrear.unshift(conFicha);
+        }
 
         if (registros.length === 0) {
-            filtros.appendChild(nuevo);
+            filtros.append(...botonesCrear);
             this.contenedor.appendChild(filtros);
             let mensaje = document.createElement("p");
             mensaje.className = "sin-datos";
@@ -251,7 +261,7 @@ class IngeriarTabla {
         const {controles: controlesFiltro, selector, buscador} = IngeriarTablaComun.crearControlesFiltro(
             nombres.map((nombre) => [nombre, this.utilidades.nombreCampo(nombre)])
         );
-        filtros.append(controlesFiltro, nuevo);
+        filtros.append(controlesFiltro, ...botonesCrear);
         this.contenedor.appendChild(filtros);
 
         let tablas = [];

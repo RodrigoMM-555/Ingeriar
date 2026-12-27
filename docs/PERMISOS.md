@@ -66,7 +66,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver la lista de posibles responsables | `super` `tabla`, `columnas` | `usuarios.ver` | M | E-32: solo los usuarios con `eventos.gestionar` o `facturas.subir_propias` (no las familias), y sin DNI, domicilio, email ni teléfono. Sirve para elegir el responsable de un evento. |
 | Ver la opción «Usuarios» del menú | `super` `entidades` | `usuarios.gestionar` | A | El monitor recibe la lista, pero no tiene la opción en el menú. |
 | Ver los educandos vinculados de cada usuario | `super` `tabla` (fila «▸ Datos»), `educandos_usuario` | `usuarios.gestionar` | A | Incluye los dados de baja, marcados. |
-| Crear y editar (incluidos cargos y educandos vinculados) | `super` `crear`, `editar` | `usuarios.gestionar` | A | Exactamente un cargo básico; un tutor sin cargos adicionales (E-42, 400: para eso está comité); E-29: tampoco un cargo de una comisión; contraseña obligatoria al crear y con la longitud mínima; DNI y código postal válidos y DNI no repetido; se rechaza si nadie quedaría con `roles.gestionar`. |
+| Crear y editar (incluidos cargos y educandos vinculados) | `super` `crear`, `editar` | `usuarios.gestionar` | A | Exactamente un cargo básico; un tutor sin cargos adicionales (E-42, 400: para eso está comité); E-29: tampoco un cargo de una comisión; contraseña obligatoria al crear y con la longitud mínima; DNI y código postal válidos y DNI no repetido; se rechaza si nadie quedaría con `roles.gestionar`. E-84: un monitor solo crea cuentas de tutor, con el alta con ficha (§7). |
 | Borrar | `super` `borrar` | `usuarios.gestionar` | A | Se rechaza si nadie quedaría con `roles.gestionar`. E-32: sus facturas se conservan, en su estado, con su nombre («Juan Pérez (usuario borrado)»). |
 
 ## 2. Cargos y permisos
@@ -89,7 +89,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver los permisos del educando (E-20) | `super` `tabla` | El de ver | A, M, T | Los mismos educandos que ya ve. |
 | Ver los cumpleaños de la semana | `super` `dashboard` | `educandos.ver_todos` | A, M | Al tutor no se le envían. |
 | Crear y editar (incluido dar de baja con `fecha_baja`) | `super` `crear`, `editar` | `educandos.gestionar` | A, M | La fecha de nacimiento es obligatoria y el DNI no se repite (E-59). El tutor no puede editar los datos de sus educandos. |
-| Fijar los permisos del educando (E-20) | `documentos` `revisar` | `documentos.revisar` | A, M | Solo al marcar correcta la ficha que los recoge. |
+| Fijar los permisos del educando (E-20) | `documentos` `revisar` | `documentos.revisar` | A, M | Solo al marcar correcta la ficha que los recoge o en el alta con ficha (E-84, §7). |
 | Dar de baja con el botón | `super` `borrar` | `educandos.gestionar` | A, M | E-38: la ruta no borra, pone la fecha de baja de hoy y conserva todos los datos. |
 | Borrar | — | No hay ruta | Nadie | E-38: solo se borran los vencidos, desde Configuración (§4). |
 
@@ -136,6 +136,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Crear o cambiar un documento y su plantilla | `documentos` `guardar_plantilla` | `configuracion.gestionar` | A | La circular de participación no se desactiva. |
 | Ver el estado y abrir las fichas de un educando | `documentos` `educando`, `ver` | `documentos.ver_todos` o `documentos.revisar`, o `educandos.ver_propios` y ser su tutor | A, M; T (los suyos) | Cada apertura queda en el registro de accesos. |
 | Entregar una ficha | `documentos` `subir` | `documentos.subir_propios` y ser su tutor | T (los suyos) | E-32: el monitor ya no la entrega en nombre de la familia. Educando activo, documento de inscripción activo, tipo real con `finfo`. Volver a entregar la deja pendiente. Queda en el registro. |
+| Alta con ficha (E-84) | `documentos` `alta_leer`, `alta_comprobar`, `alta_crear` | `educandos.gestionar` y `documentos.revisar` | A, M | Decisión del usuario (2026-12-27). Crea el educando y las cuentas de su familia, solo con el cargo de tutor y contraseña provisional; o vincula las que coinciden en DNI, email o teléfono, de las que solo se enseña el nombre. La ficha queda revisada: excepción a E-32 solo para el alta. Queda en el registro. |
 | Revisar (correcta o a corregir) | `documentos` `revisar` | `documentos.revisar` | A, M | «A corregir» exige observaciones; «correcta» exige los permisos de E-20 si el documento los recoge. |
 | Borrar | — | No hay ruta | — | Se sustituye al volver a entregarla; se borra con el educando por conservación. |
 
