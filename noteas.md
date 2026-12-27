@@ -1200,6 +1200,9 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-27 (E-82: tema para cada persona)
+- Cada persona elige claro, oscuro o como el dispositivo (`usuarios_preferencias.tema`). El de Configuración es para quien no elija.
+
 ### 2026-12-27 (E-81: las tareas por revisar, como puntos)
 - Cada tarea se revisa en un punto propio (`reuniones_tareas.id_punto_revision`): respuestas, acta, encuestas, archivos y tareas nuevas.
   Lo coloca en su reunión `RepositorioReuniones::colocarPuntosDeTareas()`.

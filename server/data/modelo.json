@@ -3859,6 +3859,19 @@
                     "sin_signo": false,
                     "defecto": null,
                     "longitud": 10
+                },
+                {
+                    "nombre": "tema",
+                    "tipo": "ENUM",
+                    "nulo": true,
+                    "auto": false,
+                    "sin_signo": false,
+                    "defecto": null,
+                    "valores": [
+                        "claro",
+                        "oscuro",
+                        "dispositivo"
+                    ]
                 }
             ],
             "clave_primaria": [

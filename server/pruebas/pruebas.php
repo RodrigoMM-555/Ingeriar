@@ -730,6 +730,23 @@ try {
         $tutor->json('/api/cuenta.php?accion=guardar_idioma', ['idioma' => null]);
         return $codigo === 200 && $filas === [$tutorId => 'en'] ?: json_encode([$codigo, $filas]);
     });
+    prueba('TEM-01', 'Cada usuario elige su tema, y solo el suyo; uno que no existe → 400, por GET → 405 y sin sesión → 401; null vuelve al del grupo', function () use ($tutor, $admin, $anonimo, $db) {
+        $adminId = (int) $db->query("SELECT id FROM usuarios WHERE email = 'admin" . DOMINIO_PRUEBAS . "'")->fetchColumn();
+        $elegir = fn($cliente, $tema) => $cliente->json('/api/cuenta.php?accion=guardar_tema', ['tema' => $tema, 'id_usuario' => $adminId])['codigo'];
+        $tiene = fn($cliente) => $cliente->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['tema'] ?? null;
+        $codigos = [$elegir($tutor, 'oscuro'), $elegir($tutor, 'morado'), $elegir($tutor, ['oscuro']), $elegir($anonimo, 'oscuro'),
+            $tutor->get('/api/cuenta.php?accion=guardar_tema')['codigo']];
+        $temas = [$tiene($tutor), $tiene($admin)];
+        // El idioma va en la misma fila: cambiar uno no toca el otro.
+        $tutor->json('/api/cuenta.php?accion=guardar_idioma', ['idioma' => 'va']);
+        $temas[] = $tiene($tutor);
+        $codigos[] = $elegir($tutor, null);
+        $temas[] = $tiene($tutor);
+        $idioma = $tutor->get('/api/superapi.php?ruta=usuario_actual')['json']['usuario']['idioma'] ?? null;
+        $tutor->json('/api/cuenta.php?accion=guardar_idioma', ['idioma' => null]);
+        return $codigos === [200, 400, 400, 401, 405, 200] && $temas === ['oscuro', null, 'oscuro', null] && $idioma === 'va'
+            ?: json_encode([$codigos, $temas, $idioma]);
+    });
     prueba('IDI-08', 'Idioma del grupo: el tutor → 403; uno que no existe → 400; con «va», quien no ha elegido lo recibe y la política se redacta en él', function () use ($tutor, $admin, $anonimo, $textoEn) {
         $tutorPuede = $tutor->json('/api/superapi.php?ruta=configuracion', ['idioma' => 'va'])['codigo'];
         $malo = $admin->json('/api/superapi.php?ruta=configuracion', ['idioma' => 'xx'])['codigo'];

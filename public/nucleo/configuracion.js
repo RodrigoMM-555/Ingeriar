@@ -41,6 +41,12 @@ class IngeriarConfiguracion {
         });
     }
 
+    // E-82: el tema que ha elegido el usuario o, si no ha elegido, el del grupo.
+    aplicarTema() {
+        const elegido = typeof usuarioActual !== "undefined" ? usuarioActual?.tema : null;
+        tema.aplicar(elegido || (this.configuracionActual?.modo_oscuro ? "oscuro" : "claro"));
+    }
+
     aplicarConfiguracion(configuracion) {
         this.configuracionActual = configuracion;
         this.actualizarApartadosReunion?.();
@@ -52,8 +58,7 @@ class IngeriarConfiguracion {
             "--color_secundario",
             configuracion.color_secundario || "#000000"
         );
-        document.documentElement.dataset.modoOscuro =
-            configuracion.modo_oscuro ? "true" : "false";
+        this.aplicarTema();
         // E-34: franjas diagonales de la pañoleta en el borde inferior de la cabecera.
         document.documentElement.style.setProperty(
             "--franjas-panoleta",
@@ -174,6 +179,7 @@ class IngeriarConfiguracion {
             grupos.cuenta.push(this.crearApartadoPreferencias(configuracion));
             // E-36 (parte 2): el idioma de la cuenta, también para los tutores.
             grupos.cuenta.push(this.crearApartadoIdioma(configuracion));
+            grupos.cuenta.push(this.crearApartadoTema(configuracion));
             // E-19: qué avisos recibe y las notificaciones de este dispositivo.
             if (this.avisos) {
                 grupos.cuenta.push(this.avisos.crearApartadoPreferencias(this));
@@ -439,6 +445,45 @@ class IngeriarConfiguracion {
                     window.location.reload();
                 });
         }));
+        return caja;
+    }
+
+    // E-82: tema de la propia cuenta. Se guarda y se ve al elegirlo.
+    crearApartadoTema(configuracion) {
+        const caja = this.crearCaja(idioma.texto("configuracion.apartado_tema"));
+        const explicacion = document.createElement("p");
+        explicacion.textContent = idioma.texto("configuracion.tema_explicacion");
+        const campo = document.createElement("div");
+        campo.className = "campo";
+        const etiqueta = document.createElement("label");
+        etiqueta.htmlFor = "preferencias-tema";
+        etiqueta.textContent = idioma.texto("configuracion.campo_tema");
+        const selector = document.createElement("select");
+        selector.id = "preferencias-tema";
+        [["", idioma.texto("configuracion.tema_del_grupo", {
+            tema: idioma.texto("configuracion.tema_" + (configuracion.modo_oscuro ? "oscuro" : "claro"))
+        })], ...["claro", "oscuro", "dispositivo"].map((valor) => [valor, idioma.texto("configuracion.tema_" + valor)])]
+            .forEach(([valor, nombre]) => selector.add(new Option(nombre, valor)));
+        selector.value = usuarioActual?.tema || "";
+        selector.addEventListener("change", () => {
+            const elegido = selector.value || null;
+            selector.disabled = true;
+            this.utilidades.enviarJson("api/cuenta.php?accion=guardar_tema", {tema: elegido})
+                .then(() => {
+                    usuarioActual.tema = elegido;
+                    this.aplicarTema();
+                })
+                .catch((error) => {
+                    selector.value = usuarioActual?.tema || "";
+                    alert(error.message);
+                })
+                .finally(() => {
+                    selector.disabled = false;
+                    selector.focus();
+                });
+        });
+        campo.append(etiqueta, selector);
+        caja.append(explicacion, campo);
         return caja;
     }
 

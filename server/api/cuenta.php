@@ -10,6 +10,7 @@
 //   push_anular         POST  {endpoint}: este dispositivo deja de recibirlos
 //   idioma              GET   idioma elegido (null = el del grupo), el del grupo y los que hay (E-36)
 //   guardar_idioma      POST  {idioma: "va"} o {idioma: null} para volver al del grupo
+//   guardar_tema        POST  {tema: "claro", "oscuro", "dispositivo" o null, el del grupo} (E-82)
 //
 // El usuario sale siempre de la sesión, nunca de la petición: nadie cambia la contraseña de
 // otro por aquí (eso es la tabla de usuarios, con usuarios.gestionar). Estas rutas se pueden
@@ -144,6 +145,23 @@ try {
             // La respuesta ya sale en el idioma nuevo.
             $_SESSION['usuario']['idioma'] = $elegido;
             responder(['ok' => true, 'idioma' => $elegido]);
+
+        // E-82: tema de la cuenta. Solo el propio, como el idioma.
+        case 'guardar_tema':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
+            }
+            $datos = json_decode((string) file_get_contents('php://input'), true);
+            $elegido = is_array($datos) ? ($datos['tema'] ?? null) : null;
+            if (!in_array($elegido, [null, 'claro', 'oscuro', 'dispositivo'], true)) {
+                responder(['error' => texto('errores.cuenta.tema_no_valido')], 400);
+            }
+            $db->prepare(
+                'INSERT INTO usuarios_preferencias (id_usuario, tema) VALUES (?, ?)
+                 ON DUPLICATE KEY UPDATE tema = VALUES(tema)'
+            )->execute([(int) $usuario['id'], $elegido]);
+            $_SESSION['usuario']['tema'] = $elegido;
+            responder(['ok' => true, 'tema' => $elegido]);
 
         default:
             responder(['error' => texto('errores.comun.accion_no_valida')], 400);
