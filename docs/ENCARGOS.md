@@ -1485,7 +1485,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Bloque «Reuniones» en el menú y en «Más» del móvil, con las tres pantallas y su mensaje de vacío.
 - Aceptación: apagado, no hay menú y toda ruta da 403; encendido, lo ven administrador, monitor y comité, y un tutor nunca; el orden del menú y los bloques de las comisiones siguen igual.
 - La capa de repositorio la estrena E-63, con las primeras tablas: aquí aún no hay nada que leer.
-- Estado: hecho el 2026-12-27, pendiente de revisar y fusionar (rama `feat/E-62-reuniones-base`). Migración
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-62-reuniones-base`). Migración
   `2026-12-permisos-reuniones.sql`.
 
 ## E-63 · Reuniones: crear reuniones, apartados y puntos en espera

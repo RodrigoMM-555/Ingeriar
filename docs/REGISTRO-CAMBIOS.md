@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-62 · Reuniones: base, permisos y menú
-- Rama / commit: `feat/E-62-reuniones-base`, sin fusionar.
+- Rama / commit: `feat/E-62-reuniones-base`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: permisos de las reuniones, interruptor en Configuración (apagado de fábrica), módulo del servidor y bloque
   «Reuniones» en el menú y en «Más», con Reunión, Puntos y Actas vacías.
 - Archivos creados o modificados:
