@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-27 · E-81 · Las tareas por revisar, como puntos completos
-- Rama / commit: `feat/E-81-tareas-como-puntos`, sin fusionar.
+- Rama / commit: `feat/E-81-tareas-como-puntos`, fusionada en `main` el 2026-12-27.
 - Qué se ha hecho: cada tarea tiene un punto propio en el que se revisa, con todo lo que tiene un punto.
 - Archivos creados o modificados:
   - Nuevo: migración `2026-12-tareas-como-puntos.sql` (columna `reuniones_tareas.id_punto_revision`; los títulos de los puntos pasan a 500).

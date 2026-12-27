@@ -1609,7 +1609,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Las que ya vienen hechas salen plegadas al final. En el PDF del acta van primero, con todo lo suyo.
 - La nota de la revisión desaparece; las que había se siguen viendo.
 - Aceptación: lo que no se decide pasa a la siguiente con sus respuestas y el acta vacía; la revisión de una tarea pedagógica no llega al comité.
-- Estado: hecho el 2026-12-27, pendiente de fusionar (rama `feat/E-81-tareas-como-puntos`). Migración `2026-12-tareas-como-puntos.sql`.
+- Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-81-tareas-como-puntos`). Migración `2026-12-tareas-como-puntos.sql`.
 
 ## E-80 · Rastro de las tareas y pestaña Reunión
 - Requisitos: RF-07, RNF-03, RNF-06. Pedido por el usuario el 2026-12-27. Depende de E-66 y E-67.
