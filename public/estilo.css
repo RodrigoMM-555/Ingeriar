@@ -2001,61 +2001,6 @@ table tbody tr td *{
     background:var(--color_superficie);
 }
 
-.rejilla-documentos{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
-    gap:var(--espacio-4);
-    width:100%;
-    margin-top:var(--espacio-4);
-}
-
-.documento-circular{
-    display:grid;
-    grid-template-rows:150px auto;
-    gap:var(--espacio-2-5);
-    min-width:0;
-    padding:var(--espacio-2-5);
-    transition:transform var(--duracion-rapida), box-shadow var(--duracion-rapida);
-}
-
-.documento-circular:hover{
-    transform:translateY(-2px);
-    box-shadow:var(--sombra-elevada);
-}
-
-.documento-vista{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    min-height:0;
-    overflow:hidden;
-    border:1px solid var(--color_borde);
-    border-radius:var(--radio-m);
-    background:var(--color_fondo);
-}
-
-.documento-vista img{
-    display:block;
-    width:100%;
-    height:150px;
-    object-fit:cover;
-}
-
-.documento-vista iframe{
-    width:100%;
-    height:150px;
-    border:0;
-}
-
-.documento-enlace{
-    overflow:hidden;
-    color:var(--color-texto-corporativo);
-    font-weight:400;
-    text-decoration:underline;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-}
-
 .celda-destacada{
     font-weight:600;
 }
@@ -3743,10 +3688,6 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 }
 
 /* La rejilla de circulares tiene display:grid, que anula el atributo hidden de la pestaña */
-.rejilla-documentos[hidden]{
-    display:none;
-}
-
 .pestanas-documentos{
     display:flex;
     flex-wrap:wrap;
@@ -3784,11 +3725,60 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 /* Misma rejilla en todas las filas: nombre, estado y un hueco por icono (aunque esté vacío) */
 .fila-inscripcion{
     display:grid;
-    grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)
+    grid-template-columns:var(--ancho-miniatura) minmax(0,1.3fr) minmax(0,1fr)
         calc(var(--iconos-inscripcion, 5) * var(--ancho-icono, 34px) + (var(--iconos-inscripcion, 5) - 1) * 6px);
     align-items:center;
     gap:var(--espacio-2-5) var(--espacio-4);
     padding:var(--espacio-2-5) var(--espacio-3);
+}
+
+/* E-101: miniatura del documento, a la izquierda de su fila */
+.fila-inscripcion,
+.fila-documentacion{
+    --ancho-miniatura:44px;
+}
+
+.miniatura-documento{
+    display:grid;
+    place-items:center;
+    width:var(--ancho-miniatura);
+    height:56px;
+    overflow:hidden;
+    border:1px solid var(--color_borde);
+    border-radius:var(--radio-m);
+    color:var(--color-texto-suave);
+    background:var(--color_fondo);
+}
+
+span.miniatura-documento{
+    border-style:dashed;
+}
+
+a.miniatura-documento:hover,
+a.miniatura-documento:focus-visible{
+    border-color:var(--color_texto);
+}
+
+.miniatura-documento > *{
+    grid-area:1 / 1;
+}
+
+.miniatura-documento > span{
+    width:100%;
+    height:100%;
+}
+
+.miniatura-documento img{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:top;
+}
+
+.miniatura-documento .icono{
+    width:20px;
+    height:20px;
 }
 
 .nombre-inscripcion strong{
@@ -4028,7 +4018,7 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .fila-documentacion{
     display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+    grid-template-columns:var(--ancho-miniatura) minmax(0,1fr) minmax(0,1fr) auto;
     align-items:center;
     gap:var(--espacio-3);
     min-height:56px;
@@ -4067,11 +4057,20 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 @media (max-width:700px){
     .fila-documentacion{
-        grid-template-columns:minmax(0,1fr) auto;
+        grid-template-columns:var(--ancho-miniatura) minmax(0,1fr);
+    }
+
+    .fila-documentacion .miniatura-documento{
+        grid-row:span 2;
     }
 
     .fila-documentacion .iconos-inscripcion{
-        grid-area:1 / 2 / span 2 / 3;
+        grid-column:2;
+        justify-content:flex-start;
+    }
+
+    .fila-documentacion .iconos-inscripcion:empty{
+        display:none;
     }
 }
 
@@ -4399,7 +4398,15 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 @media (max-width:700px){
     .fila-inscripcion{
-        grid-template-columns:1fr;
+        grid-template-columns:var(--ancho-miniatura) minmax(0,1fr);
+    }
+
+    .fila-inscripcion .miniatura-documento{
+        grid-row:span 2;
+    }
+
+    .fila-inscripcion .iconos-inscripcion{
+        grid-column:1 / -1;
     }
 }
 
@@ -7374,8 +7381,10 @@ body.modo-movil .boton.desactivado{
 }
 
 .cabecera-documento-movil{
+    --ancho-miniatura:44px;
+
     display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-columns:var(--ancho-miniatura) minmax(0,1fr) auto;
     align-items:center;
     gap:var(--espacio-2);
 }

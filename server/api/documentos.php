@@ -5,7 +5,7 @@
 //   plantillas         GET   documentos base activos (todos con &todos=1 y configuracion.gestionar)
 //   plantilla          GET   descarga la plantilla en blanco (&codigo=)
 //   educando           GET   estado de la documentación de un educando (&id=)
-//   ver                GET   abre un documento entregado (&id=)
+//   ver                GET   abre un documento entregado (&id=); con &vista=1, su miniatura (E-101)
 //   subir              POST  entrega un documento (id_educando, codigo, archivo)
 //   revisar            POST  un monitor lo marca revisado o a corregir (id, estado, observaciones)
 //                            E-32: entregar (subir) es solo cosa del tutor del educando
@@ -33,6 +33,7 @@ require_once __DIR__ . '/comun.php';
 require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/PermisoEducando.php';
 require_once __DIR__ . '/../dominio/AltaConFicha.php';
+require_once __DIR__ . '/../dominio/VistaPrevia.php';
 
 const FORMATOS_DOCUMENTO = [
     'application/pdf' => 'pdf',
@@ -298,7 +299,7 @@ switch ($accion) {
         }
         $stmt = $db->prepare(
             "SELECT b.codigo, b.nombre, b.obligatorio, b.archivo_plantilla IS NOT NULL AS tiene_plantilla,
-                    d.id, d.fecha_subida, d.estado, d.observaciones, d.revisado_en,
+                    d.id, d.archivo, d.fecha_subida, d.estado, d.observaciones, d.revisado_en,
                     CONCAT(s.nombre, ' ', s.apellidos) AS subido_por_nombre,
                     CONCAT(r.nombre, ' ', r.apellidos) AS revisado_por_nombre
              FROM documentos_base b
@@ -326,6 +327,7 @@ switch ($accion) {
                 ], PermisoEducando::delDocumento($fila['codigo'])),
                 'entrega' => $fila['id'] === null ? null : [
                     'id' => (int) $fila['id'],
+                    'vista' => VistaPrevia::deFicha($fila['codigo'], $fila['archivo']),
                     'fecha_subida' => $fila['fecha_subida'],
                     'subido_por' => $fila['subido_por_nombre'],
                     'estado' => $fila['estado'],
@@ -351,6 +353,23 @@ switch ($accion) {
         $ruta = rutaSegura($entrega['archivo']);
         if ($ruta === null) {
             responder(['error' => texto('errores.comun.archivo_no_encontrado')], 404);
+        }
+        // E-101: miniatura para las listas. La de la ficha sanitaria no se da, tampoco pidiéndola a mano.
+        if (!empty($_GET['vista'])) {
+            if (!VistaPrevia::deFicha($entrega['codigo_documento'], $entrega['archivo'])) {
+                responder(['error' => texto('errores.documentos.sin_vista_previa')], 403);
+            }
+            registrarAcceso($db, $usuario, 'previsualizar', 'documento_inscripcion', (int) $entrega['id_educando'], $entrega['codigo_documento']);
+            if ((new finfo(FILEINFO_MIME_TYPE))->file($ruta) !== 'application/pdf') {
+                servirArchivo($ruta, $entrega['codigo_documento'] . '.' . pathinfo($ruta, PATHINFO_EXTENSION), false);
+            }
+            $imagen = VistaPrevia::primeraPagina($ruta);
+            if ($imagen === null) {
+                responder(['error' => texto('errores.archivo.previsualizacion_no_generada')], 500);
+            }
+            header('Content-Type: image/png');
+            header('Cache-Control: private, no-store');
+            exit($imagen);
         }
         // Documentación personal del educando: cada acceso queda registrado.
         registrarAcceso($db, $usuario, 'ver', 'documento_inscripcion', (int) $entrega['id_educando'], $entrega['codigo_documento']);

@@ -3594,6 +3594,15 @@ try {
         $respuesta = $scouter->get('/api/documentos.php?accion=ver&id=' . $entregaPrueba($scouter, $educandoId)['id']);
         return esperar($respuesta, 200) === true && $registros('documento_inscripcion', 'scouter') === $antes + 1 ?: 'sin registro';
     });
+    prueba('DOC-15', 'Miniatura de una ficha: imagen para el monitor y su familia, y queda registrada; a otra familia, 403', function () use ($scouter, $tutor, $comiteTesorero, $db, $entregaPrueba, $entregar, $estadoDocumentos, $educandoId) {
+        $entrega = $entregaPrueba($scouter, $educandoId);
+        $ruta = '/api/documentos.php?accion=ver&vista=1&id=' . $entrega['id'];
+        $respuesta = $scouter->get($ruta);
+        $registro = $db->query('SELECT accion, detalle FROM registro_accesos ORDER BY id DESC LIMIT 1')->fetch();
+        $codigos = [$respuesta['codigo'], $tutor->get($ruta)['codigo'], $comiteTesorero->get($ruta)['codigo']];
+        return $entrega['vista'] === true && $codigos === [200, 200, 403] && str_starts_with($respuesta['texto'], "\x89PNG")
+            && $registro['accion'] === 'previsualizar' && $registro['detalle'] === 'prueba_doc' ?: json_encode([$entrega, $codigos, $registro]);
+    });
     prueba('DOC-14', 'La circular de los eventos es la del catálogo (o 404 si aún no tiene plantilla)', function () use ($tutor, $db, $eventoTropa, $participacionConPlantilla) {
         $db->prepare('UPDATE eventos SET circular = 1 WHERE id = ?')->execute([$eventoTropa]);
         $circular = $tutor->get('/api/archivo.php?tipo=circular&evento=' . $eventoTropa);
@@ -4393,6 +4402,13 @@ try {
                 && array_filter($leerZip($respuesta), 'is_string') === [] && (int) $registro === $educandoId
                 && $pedirFichas($scouter, [], '&educando=99999999')['codigo'] === 404
                 ?: json_encode([$respuesta['codigo'], $nombres, $registro], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CAR-08', 'La ficha sanitaria no tiene miniatura, tampoco pidiéndola a mano (403); el documento sí se abre', function () use ($scouter, $estadoDocumentos, $educandoId) {
+            $fichas = array_column($estadoDocumentos($scouter, $educandoId)['json']['documentos'], 'entrega', 'codigo');
+            $ficha = $fichas['ficha_sanitaria_menor'];
+            $ruta = '/api/documentos.php?accion=ver&id=' . $ficha['id'];
+            $codigos = [$scouter->get($ruta . '&vista=1')['codigo'], $scouter->get($ruta)['codigo']];
+            return $ficha['vista'] === false && $codigos === [403, 200] ?: json_encode([$ficha, $codigos]);
         });
         prueba('CAR-05', 'Por revisar: cuenta fichas, circulares y ausencias pendientes, y baja al revisar', function () use ($scouter, $documentosApi, $db, $educandoId, $fichaZip) {
             $cuenta = function () use ($scouter, $educandoId): ?int {

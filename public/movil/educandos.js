@@ -3,11 +3,13 @@
 // inscripción. El tutor ve «Mis educandos»: el servidor solo le envía los suyos. Pide y
 // calcula con la capa de datos (IngeriarDatosEducandos e IngeriarDatosDocumentos).
 class IngeriarMovilEducandos {
-    constructor({movil, utilidades, datosEducandos, datosDocumentos, abrirDocumentacionCompleta, formularioEducandos, altaFicha = null}) {
+    constructor({movil, utilidades, datosEducandos, datosDocumentos, documentos, abrirDocumentacionCompleta, formularioEducandos, altaFicha = null}) {
         this.movil = movil;
         this.utilidades = utilidades;
         this.datos = datosEducandos;
         this.datosDocumentos = datosDocumentos;
+        // E-101: las miniaturas son las de la ventana de documentación (IngeriarDocumentos).
+        this.documentos = documentos;
         // Abre la ventana de documentación de escritorio (pantalla completa en el móvil): la
         // revisión con permisos (E-20) y las circulares de las actividades.
         this.abrirDocumentacionCompleta = abrirDocumentacionCompleta;
@@ -311,7 +313,7 @@ class IngeriarMovilEducandos {
                 textos.appendChild(this.movil.crear("span", "detalle-fila-movil", idioma.texto("documentos.opcional")));
             }
             const clave = entrega ? entrega.estado : "falta";
-            cabecera.append(textos, this.movil.crear("span", "etiqueta-estado estado-" + clave, entrega
+            cabecera.append(this.documentos.miniaturaFicha(documento), textos, this.movil.crear("span", "etiqueta-estado estado-" + clave, entrega
                 ? idioma.textoOpcional("documentos.estado_" + entrega.estado, entrega.estado)
                 : idioma.texto("documentos.sin_entregar")));
             tarjeta.appendChild(cabecera);

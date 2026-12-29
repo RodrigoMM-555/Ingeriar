@@ -278,6 +278,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | DOC-12 | Volver a entregar deja el documento pendiente y borra el archivo anterior | RF-04 | Superada | 2026-11-17 |
 | DOC-13 | Un monitor ve el documento y el acceso queda registrado | RNF-03 | Superada | 2026-11-17 |
 | DOC-14 | La circular de participación de los eventos sale del catálogo | RF-03, RF-04 | Superada | 2026-11-17 |
+| DOC-15 | Miniatura de una ficha: monitor y su familia; a otra familia, 403 (E-101) | RF-04, RNF-03 | Superada | 2026-12-29 |
 | ALT-01 | Leer la ficha propone educando, tutores, domicilio y permisos; una casilla doble o sin marcar queda sin decidir | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
 | ALT-02 | Una ficha sin campos (escaneada, foto) no da error: propuesta vacía; un formato no admitido → 415 | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
 | ALT-03 | El tutor no puede leer, comprobar ni crear → 403; sin sesión → 401; por GET → 405 | RF-01, RF-02, RF-04, RNF-03 | Superada | 2026-12-27 |
@@ -356,6 +357,7 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CAR-05 | «Por revisar» cuenta fichas, circulares y ausencias pendientes, y baja al revisar (E-99) | RF-04 | Superada | 2026-12-29 |
 | CAR-06 | Dado de baja: en su carpeta, se descarga, y no va en el ZIP de la sección; tutor, 403 (E-99) | RF-04, RNF-03 | Superada | 2026-12-29 |
 | CAR-07 | El historial dice la ronda y el estado de cada documento de actividad (E-99) | RF-04 | Superada | 2026-12-29 |
+| CAR-08 | La ficha sanitaria no tiene miniatura, tampoco a mano (E-101) | RNF-03 | Superada | 2026-12-29 |
 | PED-01 | Sin documentos revisados, los cuatro permisos salen «sin datos» | RF-02 | Superada | 2026-12-10 |
 | PED-02 | La ficha dice qué permisos recoge, con su valor actual | RF-02, RF-04 | Superada | 2026-12-10 |
 | PED-03 | Marcar la ficha como correcta sin indicar todos los permisos → 400 | RF-02 | Superada | 2026-12-10 |
@@ -1071,4 +1073,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-249 | Monitor | Documentación: abrir una carpeta con «por revisar», marcar una ficha correcta (con sus permisos) y pedir corrección de una circular | Cambia el estado, baja el número de la carpeta y la familia ve la corrección | Pendiente |  |
 | MAN-250 | Monitor | Documentación → «Dados de baja»: abrir a uno y descargar su carpeta | Se ven sus fichas y sus actividades por rondas, sin botones de revisar | Pendiente |  |
 | MAN-251 | Monitor | Educandos → dados de baja → «Editar» → «Reactivar», en el ordenador y en el móvil | Pide confirmación y vuelve a los activos, en su sección y con sus fichas | Pendiente |  |
+| MAN-252 | Monitor y tutor | Ver la documentación de un educando en Educandos y en Documentación, en el ordenador y en el móvil | Cada documento entregado tiene su miniatura y se abre al pulsarla; la ficha sanitaria, solo un icono | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

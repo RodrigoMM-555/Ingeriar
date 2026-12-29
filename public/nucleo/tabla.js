@@ -657,8 +657,7 @@ class IngeriarTabla {
             pestanas.className = "pestanas-documentos";
             pestanas.setAttribute("role", "tablist");
             const panelFichas = document.createElement("div");
-            const rejilla = document.createElement("div");
-            rejilla.className = "rejilla-documentos";
+            const panelActividades = document.createElement("div");
             const paneles = [];
             const crearPestana = (texto, panel) => {
                 const boton = document.createElement("button");
@@ -677,7 +676,7 @@ class IngeriarTabla {
                 return boton;
             };
             const pestanaFichas = this.documentos ? crearPestana(idioma.texto("tabla.fichas"), panelFichas) : null;
-            const pestanaCirculares = crearPestana(idioma.texto("tabla.actividades", {n: documentos.length}), rejilla);
+            const pestanaCirculares = crearPestana(idioma.texto("tabla.actividades", {n: documentos.length}), panelActividades);
             // El título y las pestañas forman la cabecera fija de la ventana (E-27).
             contenedor.append(
                 this.utilidades.crearCabeceraModal(
@@ -685,7 +684,7 @@ class IngeriarTabla {
                     pestanas
                 ),
                 panelFichas,
-                rejilla
+                panelActividades
             );
             if (this.documentos) {
                 panelFichas.appendChild(this.documentos.crearBloqueInscripcion(educando, (resumen) => {
@@ -696,46 +695,15 @@ class IngeriarTabla {
                 }));
             }
             (pestanaFichas || pestanaCirculares).click();
-            if (!documentos.length) {
-                const mensaje = document.createElement("p");
-                mensaje.textContent = idioma.texto("tabla.sin_actividades");
-                rejilla.appendChild(mensaje);
-            }
-            documentos.forEach((documento) => {
-                const fila = document.createElement("article");
-                fila.className = "documento-circular vista-superficie";
-                const vista = document.createElement("div");
-                vista.className = "documento-vista";
-                // E-21: circulares de participación y autorizaciones de ausencia.
-                const esAusencia = documento.tipo === "ausencia";
-                const enlace = document.createElement("a");
-                enlace.href = "api/archivo.php?tipo=" + (esAusencia ? "ausencia" : "entrega") + "&evento=" +
-                    documento.evento_id + "&educando=" + educando.id;
-                enlace.target = "_blank";
-                enlace.rel = "noopener";
-                enlace.textContent = idioma.texto(esAusencia ? "tabla.ausencia" : "tabla.circular", {
-                    evento: documento.evento,
-                    fecha: documento.fecha_inicio.substring(0, 10)
-                });
-                enlace.className = "documento-enlace";
-                fila.append(vista, enlace);
-                rejilla.appendChild(fila);
-                this.crearVistaPrevia(
-                    enlace.href.replace(/tipo=(entrega|ausencia)/, esAusencia ? "tipo=preview_ausencia" : "tipo=preview"),
-                    vista
-                );
-            });
+            // E-101: las mismas filas que en Documentación. De uno dado de baja solo se ve y se descarga.
+            const revisable = this.utilidades.tienePermiso("documentos.revisar") && !educando.fecha_baja;
+            const pintar = (actividades) => panelActividades.replaceChildren(
+                ...this.documentos.crearListasActividades(actividades, educando, revisable,
+                    () => this.documentos.datos.deEventos(educando.id).then(pintar)));
+            pintar(documentos);
             modal.hidden = false;
             document.body.classList.add("modal-abierto");
         });
-    }
-
-    // Vista previa de una circular: la misma cola y los mismos trabajadores que las
-    // miniaturas de la galería (los PDF llegan ya convertidos en imagen desde el servidor).
-    crearVistaPrevia(url, contenedor) {
-        contenedor.textContent = idioma.texto("comun.cargando");
-        this.utilidades.encolarMiniatura(url, contenedor, idioma.texto("tabla.vista_previa"),
-            idioma.texto("tabla.vista_previa_no"));
     }
 
     configurarFiltros(selector, buscador, tablas) {

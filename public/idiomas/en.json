@@ -422,11 +422,7 @@
         "fichas": "Registration forms",
         "fichas_resumen": "Registration forms ({resumen})",
         "actividades": "Activity documents ({n})",
-        "sin_actividades": "No activity documents have been uploaded.",
-        "ausencia": "Absence authorisation · {evento} ({fecha})",
-        "circular": "Consent letter · {evento} ({fecha})",
-        "vista_previa": "Document preview",
-        "vista_previa_no": "Preview not available"
+        "sin_actividades": "No activity documents have been uploaded."
     },
     "formulario": {
         "cerrar": "Close form",
@@ -1429,6 +1425,7 @@
             "maximo_mover": "At most {n} photos can be moved at once"
         },
         "documentos": {
+            "sin_vista_previa": "This document has no preview",
             "indica_correccion": "Say what needs correcting",
             "formato": "Format not supported: use PDF, JPEG, PNG or DOCX",
             "sin_plantilla": "This document does not have a template yet",
@@ -1468,9 +1465,7 @@
             "tipo_no_valido": "Invalid file type",
             "no_existe": "The requested file does not exist",
             "educando_no_encontrado": "Youth member not found",
-            "previsualizacion_no_preparada": "The preview could not be prepared",
-            "previsualizacion_no_generada": "The preview could not be generated",
-            "pdf_pagina": "The first page of the PDF could not be generated: {detalle}"
+            "previsualizacion_no_generada": "The preview could not be generated"
         },
         "copias": {
             "nombre_no_valido": "Invalid backup name",

@@ -15,6 +15,22 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-29 · E-101 · Vistas previas de las fichas
+- Rama / commit: `feat/E-101-vistas-previas` (sobre la del E-100), sin fusionar.
+- Qué se ha hecho: cada documento entregado lleva su miniatura en Educandos y en Documentación.
+- Archivos creados o modificados: `dominio/VistaPrevia.php` (nuevo), `documentos.php` (`ver` con `vista=1`), `archivo.php`, `superapi.php`,
+  `documentos.js`, `documentacion.js`, `tabla.js`, `movil/educandos.js`, `codigo.js`, `estilo.css`, idiomas, `sw.js`, `pruebas.php` y documentación.
+- Decisiones técnicas y motivo:
+  - La primera página del PDF la saca una clase común, que usan también las circulares. Ya no crea archivos temporales.
+  - Las filas de las actividades salen de `crearListasActividades()` (`documentos.js`) en Documentación y en la ventana de Educandos, que
+    antes las enseñaba en una rejilla de tarjetas.
+  - El servidor niega la miniatura de la ficha sanitaria aunque se pida a mano. Se reconoce por su código (`sanitaria`).
+  - Se cargan solo al acercarse a la pantalla, con los trabajadores de la galería.
+- Requisitos que cubre (RF/RNF): RF-04, RNF-03, RNF-06.
+- Cómo probarlo (pasos): DOC-15, CAR-08 y MAN-252.
+- Impacto en la memoria (apartados que habría que revisar): documentación de los educandos.
+- Pendiente o problemas: abrir a un educando deja en el registro una línea por miniatura. Está a prueba.
+
 ## 2026-12-29 · E-100 · Reactivar a un educando dado de baja
 - Rama / commit: `feat/E-100-reactivar-educando` (sobre la del E-99), sin fusionar.
 - Qué se ha hecho: botón «Reactivar» en el formulario de los educandos dados de baja, y la fecha de baja ya no es un campo.

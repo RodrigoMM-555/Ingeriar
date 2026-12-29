@@ -11,6 +11,7 @@ require_once __DIR__ . '/../dominio/Educando.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/CircularEvento.php';
 require_once __DIR__ . '/../dominio/ZipDocumentacion.php';
+require_once __DIR__ . '/../dominio/VistaPrevia.php';
 require_once __DIR__ . '/../auth/registro.php';
 
 // Archivos de los eventos (circulares y, desde E-21, autorizaciones de ausencia).
@@ -484,42 +485,13 @@ if ($tipo !== 'circular' && $tipo !== 'plantilla_ausencia') {
 
 $mime = mime_content_type($ruta) ?: 'application/octet-stream';
 if ($esVistaPrevia && $mime === 'application/pdf') {
-    $prefijo = tempnam(sys_get_temp_dir(), 'ingeriar-preview-');
-    if ($prefijo === false) {
-        http_response_code(500);
-        exit(texto('errores.archivo.previsualizacion_no_preparada'));
-    }
-    unlink($prefijo);
-    $proceso = proc_open(
-        [
-            'pdftoppm', '-f', '1', '-l', '1', '-png', '-singlefile',
-            '-scale-to', '500', $ruta, $prefijo
-        ],
-        [
-            1 => ['pipe', 'w'],
-            2 => ['pipe', 'w'],
-        ],
-        $tuberias
-    );
-    if (!is_resource($proceso)) {
-        http_response_code(500);
-        exit(texto('errores.archivo.previsualizacion_no_generada'));
-    }
-    stream_get_contents($tuberias[1]);
-    $error = stream_get_contents($tuberias[2]);
-    fclose($tuberias[1]);
-    fclose($tuberias[2]);
-    $codigo = proc_close($proceso);
-    $vista = $prefijo . '.png';
-    if ($codigo !== 0 || !is_file($vista)) {
-        http_response_code(500);
-        exit(texto('errores.archivo.pdf_pagina', ['detalle' => trim($error)]));
+    $imagen = VistaPrevia::primeraPagina($ruta);
+    if ($imagen === null) {
+        salirCon(500, texto('errores.archivo.previsualizacion_no_generada'));
     }
     header('Content-Type: image/png');
-    header('Content-Length: ' . filesize($vista));
-    readfile($vista);
-    unlink($vista);
-    exit;
+    header('Content-Length: ' . strlen($imagen));
+    exit($imagen);
 }
 
 header('Content-Type: ' . $mime);

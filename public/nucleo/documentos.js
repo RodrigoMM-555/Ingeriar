@@ -4,10 +4,12 @@
 // - En Configuración: gestión de los documentos base y sus plantillas.
 // El servidor (api/documentos.php) comprueba siempre los permisos.
 class IngeriarDocumentos {
-    constructor({utilidades, datos = null}) {
+    constructor({utilidades, datos = null, datosAsistencia = null}) {
         this.utilidades = utilidades;
         // E-48: capa de datos de la documentación (IngeriarDatosDocumentos).
         this.datos = datos || new IngeriarDatosDocumentos({utilidades});
+        // Revisión de las circulares y las autorizaciones de ausencia.
+        this.datosAsistencia = datosAsistencia;
     }
 
     // Bloque para el modal de documentación de un educando.
@@ -135,13 +137,129 @@ class IngeriarDocumentos {
                 }
                 iconos.appendChild(elemento);
             });
-            fila.append(nombre, this.crearEstado(entrega), iconos);
+            fila.append(this.miniaturaFicha(documento), nombre, this.crearEstado(entrega), iconos);
             lista.appendChild(fila);
             if (panel) {
                 lista.appendChild(panel);
             }
         });
         return lista;
+    }
+
+    // E-101: miniatura de un documento, que lo abre. Sin vista previa (ficha sanitaria, Word…), un
+    // icono; sin entregar (url nula), un hueco, para que las filas queden alineadas.
+    crearMiniatura(nombre, url, vista = null) {
+        const miniatura = document.createElement(url ? "a" : "span");
+        miniatura.className = "miniatura-documento";
+        if (!url) {
+            return miniatura;
+        }
+        miniatura.href = url;
+        miniatura.target = "_blank";
+        miniatura.rel = "noopener";
+        miniatura.title = idioma.texto("documentos.ver_entregado", {nombre});
+        miniatura.setAttribute("aria-label", miniatura.title);
+        // El icono está siempre debajo: se ve mientras carga la imagen y si no se puede cargar.
+        miniatura.appendChild(this.icono("documentacion"));
+        if (vista) {
+            const imagen = document.createElement("span");
+            imagen.setAttribute("aria-hidden", "true");
+            miniatura.appendChild(imagen);
+            this.utilidades.encolarMiniatura(vista, imagen, "", "");
+        }
+        return miniatura;
+    }
+
+    miniaturaFicha(documento) {
+        const url = documento.entrega && "api/documentos.php?accion=ver&id=" + documento.entrega.id;
+        return this.crearMiniatura(documento.nombre, url, documento.entrega?.vista ? url + "&vista=1" : null);
+    }
+
+    // E-101: documentos de las actividades de un educando, una lista por ronda. Igual en Documentación
+    // y en la ventana de Educandos. «recargar» vuelve a pintar tras revisar.
+    crearListasActividades(actividades, educando, revisable, recargar) {
+        if (!actividades.length) {
+            return [this.crearLista(idioma.texto("tabla.actividades", {n: 0}), [], "tabla.sin_actividades")];
+        }
+        const rondas = new Map();
+        actividades.forEach((documento) => {
+            rondas.set(documento.ronda, [...(rondas.get(documento.ronda) || []), documento]);
+        });
+        return Array.from(rondas, ([ronda, suyas]) => this.crearLista(
+            idioma.texto("documentacion.actividades_ronda", {ronda, n: suyas.length}),
+            suyas.map((documento) => this.archivoActividad(documento, educando, revisable, recargar))
+        ));
+    }
+
+    archivoActividad(documento, educando, revisable, recargar) {
+        const ausencia = documento.tipo === "ausencia";
+        const estado = document.createElement("div");
+        estado.className = "estado-inscripcion";
+        const etiqueta = document.createElement("span");
+        etiqueta.className = "etiqueta-estado estado-" + documento.estado;
+        etiqueta.textContent = idioma.textoOpcional("documentos.estado_" + documento.estado, documento.estado);
+        estado.append(etiqueta, this.parrafo(idioma.texto(ausencia ? "asistencia.ausencia" : "asistencia.circular") + " · " +
+            idioma.fecha(documento.fecha_inicio.substring(0, 10)), "detalle-inscripcion"));
+        if (documento.estado === "corregir" && documento.observaciones) {
+            estado.appendChild(this.parrafo(documento.observaciones, "detalle-inscripcion"));
+        }
+        // La circular solo se abre y se revisa si el educando asiste (igual que en el servidor).
+        const disponible = ausencia || documento.asiste;
+        const crearBoton = (nuevo) => this.crearBotonRevision(nuevo, {
+            nombre: documento.evento,
+            estadoActual: documento.estado,
+            observacionesActuales: documento.observaciones,
+            enviar: (elegido, observaciones) => this.datosAsistencia.revisar(ausencia ? "revisar_ausencia" : "revisar_circular",
+                documento.evento_id, educando.id, elegido, observaciones).then(recargar)
+        });
+        const tipo = ausencia ? "ausencia" : "entrega";
+        const direccion = (cual) => "api/archivo.php?tipo=" + cual + "&evento=" + documento.evento_id + "&educando=" + educando.id;
+        const url = disponible ? direccion(tipo) : null;
+        return {
+            nombre: documento.evento,
+            miniatura: this.crearMiniatura(documento.evento, url,
+                documento.vista ? direccion(ausencia ? "preview_ausencia" : "preview") : null),
+            estado,
+            url,
+            descarga: "",
+            revision: revisable && disponible ? [crearBoton("revisado"), crearBoton("corregir")] : [],
+            panel: null
+        };
+    }
+
+    crearLista(titulo, archivos, vacia) {
+        // <div>: «section» lleva el relleno de las vistas.
+        const bloque = document.createElement("div");
+        bloque.className = "lista-documentacion";
+        const encabezado = document.createElement("h3");
+        encabezado.textContent = titulo;
+        bloque.appendChild(encabezado);
+        if (!archivos.length) {
+            bloque.appendChild(this.parrafo(idioma.texto(vacia), "sin-datos"));
+        }
+        archivos.forEach((archivo) => {
+            const fila = document.createElement("article");
+            fila.className = "fila-documentacion vista-superficie";
+            const nombre = document.createElement("strong");
+            nombre.textContent = archivo.nombre;
+            const iconosFila = document.createElement("div");
+            iconosFila.className = "iconos-inscripcion";
+            if (archivo.url) {
+                const ver = this.enlaceIcono("ver", idioma.texto("asistencia.ver_documento", {documento: archivo.nombre}), archivo.url);
+                ver.target = "_blank";
+                ver.rel = "noopener";
+                const descargar = this.enlaceIcono("descargar",
+                    idioma.texto("asistencia.descargar_documento", {documento: archivo.nombre}), archivo.url + archivo.descarga);
+                descargar.download = "";
+                iconosFila.append(ver, descargar, ...archivo.revision);
+            }
+            fila.append(archivo.miniatura, nombre, archivo.estado, iconosFila);
+            bloque.appendChild(fila);
+            if (archivo.panel) {
+                bloque.appendChild(archivo.panel);
+            }
+        });
+        return bloque;
     }
 
     crearEstado(entrega) {
