@@ -1523,6 +1523,24 @@ try {
         $codigos = [$borrarEducando($admin, $educandoBorrarId), $borrarEducando($admin, $educandoBorrarId), $borrarEducando($admin, 2000000000)];
         return $codigos === [200, 400, 404] && $filaEducando($educandoBorrarId) !== false ?: json_encode($codigos);
     });
+    prueba('EBJ-05', 'Reactivar: tutor 403 y sin sesión 401; un monitor lo devuelve a los activos con sus datos y vínculos (200); otra vez, 400; si no existe, 404', function () use ($db, $scouter, $tutor, $anonimo, $filaEducando, $educandoBorrarId) {
+        $reactivar = fn(ClienteHttp $cliente, int $id) => $cliente->post('/api/superapi.php?ruta=reactivar_educando', ['id' => (string) $id])['codigo'];
+        $antes = $filaEducando($educandoBorrarId);
+        $codigos = [$reactivar($tutor, $educandoBorrarId), $reactivar($anonimo, $educandoBorrarId)];
+        $sigueDeBaja = $filaEducando($educandoBorrarId) === $antes && $antes['fecha_baja'] !== null;
+        array_push($codigos, $reactivar($scouter, $educandoBorrarId), $reactivar($scouter, $educandoBorrarId), $reactivar($scouter, 2000000000));
+        $vinculos = (int) $db->query("SELECT COUNT(*) FROM usuarios_educandos WHERE id_educando = {$educandoBorrarId}")->fetchColumn();
+        return $codigos === [403, 401, 200, 400, 404] && $sigueDeBaja && $vinculos === 1
+            && $filaEducando($educandoBorrarId) === array_merge($antes, ['fecha_baja' => null]) ?: json_encode([$codigos, $sigueDeBaja, $vinculos]);
+    });
+    prueba('EBJ-06', 'Editar un educando no cambia su baja, aunque se mande la fecha', function () use ($db, $scouter, $filaEducando, $educandoBorrarId) {
+        $editar = fn(?string $fecha) => $scouter->post('/api/superapi.php?ruta=editar', ['tabla' => 'educandos', 'id' => (string) $educandoBorrarId,
+            'datos' => json_encode(['nombre' => 'Educando', 'fecha_baja' => $fecha])])['codigo'];
+        $activo = [$editar('2020-01-01'), $filaEducando($educandoBorrarId)['fecha_baja']];
+        $db->exec("UPDATE educandos SET fecha_baja = CURDATE() WHERE id = {$educandoBorrarId}");
+        $deBaja = [$editar(null), $filaEducando($educandoBorrarId)['fecha_baja']];
+        return $activo === [200, null] && $deBaja === [200, date('Y-m-d')] ?: json_encode([$activo, $deBaja]);
+    });
     prueba('EBJ-04', 'El permiso educandos.borrar ya no existe', function () use ($db, $admin) {
         $filas = (int) $db->query("SELECT (SELECT COUNT(*) FROM permisos WHERE codigo = 'educandos.borrar')
             + (SELECT COUNT(*) FROM roles_permisos WHERE codigo_permiso = 'educandos.borrar')")->fetchColumn();
@@ -1853,9 +1871,11 @@ try {
         $datos = ['nombre' => 'Alta', 'apellidos' => 'Monitor', 'DNI' => '99999996Z', 'naz' => '2016-05-05'];
         $alta = $scouter->post('/api/superapi.php?ruta=crear', ['tabla' => 'educandos', 'datos' => json_encode($datos)]);
         $id = (int) $db->query("SELECT id FROM educandos WHERE DNI = '99999996Z'")->fetchColumn();
-        $baja = $scouter->post('/api/superapi.php?ruta=editar', ['tabla' => 'educandos', 'id' => (string) $id,
-            'datos' => json_encode($datos + ['fecha_baja' => date('Y-m-d')])]);
-        return esperar($alta, 200) === true && esperar($baja, 200) === true ?: $alta['texto'] . ' / ' . $baja['texto'];
+        $edicion = $scouter->post('/api/superapi.php?ruta=editar', ['tabla' => 'educandos', 'id' => (string) $id,
+            'datos' => json_encode(['apellidos' => 'Editado'] + $datos)]);
+        $baja = $scouter->post('/api/superapi.php?ruta=borrar', ['tabla' => 'educandos', 'id' => (string) $id]);
+        return esperar($alta, 200) === true && esperar($edicion, 200) === true && esperar($baja, 200) === true
+            ?: $alta['texto'] . ' / ' . $edicion['texto'] . ' / ' . $baja['texto'];
     });
     prueba('ROL-18', 'Nadie borra un educando de baja por la API: tutor 403; monitor y administrador 400', function () use ($scouter, $admin, $tutor, $db) {
         $id = (string) $db->query("SELECT id FROM educandos WHERE DNI = '99999996Z'")->fetchColumn();

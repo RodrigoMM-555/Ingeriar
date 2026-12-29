@@ -488,6 +488,8 @@
         },
         "dar_de_baja": "Donar de baixa",
         "confirmar_baja": "Vols donar de baixa {nombre}? Passarà als educands donats de baixa amb la data de hui, sense perdre les seues dades. Els altres canvis del formulari no es guardaran.",
+        "reactivar": "Reactivar",
+        "confirmar_reactivar": "Vols reactivar {nombre}? Tornarà als educands actius, amb les seues fitxes i en la secció que li toque per edat. Els altres canvis del formulari no es guardaran.",
         "aviso_cudu": "Monitor, comité o administrador: només persones reconegudes per la FEV o el MEV i que consten en CUDU."
     },
     "exportacion": {
@@ -1356,6 +1358,7 @@
             "ninguna_ronda": "No hi ha cap ronda vençuda seleccionada",
             "educando_no_existe": "L'educand no existix",
             "educando_ya_de_baja": "L'educand ja està donat de baixa. Per a esborrar-lo del tot, un administrador pot fer-ho des del seu formulari d'edició.",
+            "educando_ya_activo": "L'educand ja està actiu",
             "educando_activo": "L'educand està actiu. Dona'l abans de baixa",
             "nombre_distinto": "El nom no coincidix amb el de l'educand"
         },

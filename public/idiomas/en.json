@@ -488,6 +488,8 @@
         },
         "dar_de_baja": "Mark as left",
         "confirmar_baja": "Mark {nombre} as left? They will move to the youth members who have left, with today's date, without losing their details. Other changes in the form will not be saved.",
+        "reactivar": "Reactivate",
+        "confirmar_reactivar": "Reactivate {nombre}? They will go back to the active young people, with their forms and in the section for their age. Other changes in this form will not be saved.",
         "aviso_cudu": "Leader, committee or administrator: only people recognised by the FEV or the MEV and registered in CUDU."
     },
     "exportacion": {
@@ -1356,6 +1358,7 @@
             "ninguna_ronda": "No expired scout year is selected",
             "educando_no_existe": "The youth member does not exist",
             "educando_ya_de_baja": "The young person has already left the group. An administrator can delete them completely from their edit form.",
+            "educando_ya_activo": "This young person is already active",
             "educando_activo": "The young person is active. Mark them as having left first",
             "nombre_distinto": "The name does not match the young person's"
         },

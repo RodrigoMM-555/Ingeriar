@@ -2766,6 +2766,17 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     margin-left:auto;
 }
 
+/* E-100: reactivar y borrar definitivamente, juntos */
+.acciones-formulario .boton-pie-derecha ~ .boton-pie-derecha{
+    margin-left:0;
+}
+
+.aviso-baja-formulario{
+    grid-column:1 / -1;
+    margin:0;
+    color:var(--color-texto-suave);
+}
+
 
 .sin-datos{
     padding:40px;

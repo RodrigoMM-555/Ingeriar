@@ -1443,6 +1443,22 @@ switch ($ruta) {
             'archivos' => $archivosBorrados,
         ]);
 
+    case 'reactivar_educando':
+        // E-100: vuelve a los activos con todo lo que tenía. Lo hace quien puede darlo de baja.
+        exigirPermiso('educandos.gestionar');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            responder(['error' => texto('errores.comun.metodo_no_permitido')], 405);
+        }
+        $educando = Educando::buscar($db, (int) ($_POST['id'] ?? 0));
+        if ($educando === null) {
+            responder(['error' => texto('errores.conservacion.educando_no_existe')], 404);
+        }
+        if ($educando->estaActivo()) {
+            responder(['error' => texto('errores.conservacion.educando_ya_activo')], 400);
+        }
+        $db->prepare('UPDATE educandos SET fecha_baja = NULL WHERE id = ?')->execute([$educando->id]);
+        responder(['ok' => true]);
+
     case 'eliminar_educando':
         // E-86: borrado definitivo de un educando de baja sin esperar al plazo, sobre todo para
         // corregir altas equivocadas. GET dice qué se perdería; POST lo borra. Decisión del
@@ -2303,6 +2319,10 @@ switch ($ruta) {
         $columnas = obtenerColumnas($db, $tabla);
         $permitidas = array_column(array_filter($columnas, fn($columna) => !$columna['pk']), 'name');
         $datosValidos = array_intersect_key($datos, array_flip($permitidas));
+        // E-100: la baja no se escribe a mano: se da y se quita con sus rutas (borrar y reactivar_educando).
+        if ($tabla === 'educandos') {
+            unset($datosValidos['fecha_baja']);
+        }
         if ($tabla === 'eventos') {
             if (!isset($datosValidos['tipo'])
                 || !is_string($datosValidos['tipo'])) {

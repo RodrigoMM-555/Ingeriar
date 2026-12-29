@@ -418,6 +418,8 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | EBJ-02 | La ruta borrar da de baja con la fecha de hoy y conserva datos y vínculos | RF-02, RNF-03 | Superada | 2026-12-21 |
 | EBJ-03 | El administrador tampoco borra: da de baja al activo (200) y un segundo intento se rechaza (400); si no existe, 404 | RF-02, RNF-03 | Superada | 2026-12-21 |
 | EBJ-04 | El permiso educandos.borrar ya no existe | RNF-03 | Superada | 2026-12-21 |
+| EBJ-05 | Reactivar: solo quien gestiona educandos, y solo a uno dado de baja (E-100) | RF-02, RNF-03 | Superada | 2026-12-29 |
+| EBJ-06 | Editar un educando no cambia su baja (E-100) | RF-02 | Superada | 2026-12-29 |
 | EBJ-05 | Las fichas sin educando salen en la ronda de su archivo más reciente; las de un educando existente, en ninguna | RF-04, RNF-03 | Superada | 2026-12-21 |
 | EBJ-06 | Al borrar la ronda se borran sus fichas sin educando y no las demás; en el registro no queda el nombre | RF-04, RNF-03 | Superada | 2026-12-21 |
 | ELE-01 | Borrar para siempre: monitor y tutor 403, sin sesión 401; un activo 400 y uno que no existe 404 (E-86) | RF-02, RNF-03 | Superada | 2026-12-27 |
@@ -1068,4 +1070,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-248 | Administrador | Inventario: cambiar entre las dos pestañas y entre tabla y plano, en el ordenador y en el móvil | Los cuatro botones van en una fila (en el móvil, en dos) y las pestañas no se mueven | Pendiente |  |
 | MAN-249 | Monitor | Documentación: abrir una carpeta con «por revisar», marcar una ficha correcta (con sus permisos) y pedir corrección de una circular | Cambia el estado, baja el número de la carpeta y la familia ve la corrección | Pendiente |  |
 | MAN-250 | Monitor | Documentación → «Dados de baja»: abrir a uno y descargar su carpeta | Se ven sus fichas y sus actividades por rondas, sin botones de revisar | Pendiente |  |
+| MAN-251 | Monitor | Educandos → dados de baja → «Editar» → «Reactivar», en el ordenador y en el móvil | Pide confirmación y vuelve a los activos, en su sección y con sus fichas | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

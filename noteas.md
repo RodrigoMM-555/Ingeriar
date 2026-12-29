@@ -1212,6 +1212,9 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-29 (E-100: reactivar a un educando dado de baja)
+- Botón «Reactivar» al editarlo (ruta `reactivar_educando`). La fecha de baja ya no se escribe a mano.
+
 ### 2026-12-29 (E-99: revisar desde Documentación)
 - En Documentación se revisa igual que en Educandos, cada carpeta dice cuánto hay por revisar, hay una carpeta «Dados de baja» y las
   actividades van por rondas. La ruta `carpetas` devuelve además `por_revisar` y `bajas`.
