@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-29 · E-101 · Vistas previas de las fichas
-- Rama / commit: `feat/E-101-vistas-previas` (sobre la del E-100), sin fusionar.
+- Rama / commit: `feat/E-101-vistas-previas`, fusionada en `main` el 2026-12-29.
 - Qué se ha hecho: cada documento entregado lleva su miniatura en Educandos y en Documentación.
 - Archivos creados o modificados: `dominio/VistaPrevia.php` (nuevo), `documentos.php` (`ver` con `vista=1`), `archivo.php`, `superapi.php`,
   `documentos.js`, `documentacion.js`, `tabla.js`, `movil/educandos.js`, `codigo.js`, `estilo.css`, idiomas, `sw.js`, `pruebas.php` y documentación.
@@ -32,7 +32,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: abrir a un educando deja en el registro una línea por miniatura. Está a prueba.
 
 ## 2026-12-29 · E-100 · Reactivar a un educando dado de baja
-- Rama / commit: `feat/E-100-reactivar-educando` (sobre la del E-99), sin fusionar.
+- Rama / commit: `feat/E-100-reactivar-educando`, fusionada en `main` el 2026-12-29.
 - Qué se ha hecho: botón «Reactivar» en el formulario de los educandos dados de baja, y la fecha de baja ya no es un campo.
 - Archivos creados o modificados: `superapi.php` (`reactivar_educando`, `crear` y `editar`), `formulario.js`, `estilo.css`, idiomas, `sw.js`,
   `pruebas.php` y documentación.
@@ -43,7 +43,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: la baja es siempre con la fecha de hoy; no se puede poner una anterior.
 
 ## 2026-12-29 · E-99 · Revisar desde Documentación y carpeta de dados de baja
-- Rama / commit: `feat/E-99-revisar-documentacion` (sobre la del E-98), sin fusionar.
+- Rama / commit: `feat/E-99-revisar-documentacion`, fusionada en `main` el 2026-12-29.
 - Qué se ha hecho: en Documentación se marcan como correctos o a corregir las fichas, las circulares y las ausencias; las carpetas dicen
   cuántos documentos hay por revisar; hay una carpeta «Dados de baja», y las actividades se agrupan por rondas.
 - Archivos creados o modificados: `documentacion.js`, `codigo.js`, `estilo.css`, `documentos.php` (`carpetas`), `archivo.php` (`zip_fichas`),
@@ -58,7 +58,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: ninguno.
 
 ## 2026-12-29 · E-98 · Botones del inventario en una fila
-- Rama / commit: `feat/E-98-botones-inventario`, sin fusionar.
+- Rama / commit: `feat/E-98-botones-inventario`, fusionada en `main` el 2026-12-29.
 - Qué se ha hecho: «Tabla» y «Plano» y las pestañas del inventario comparten fila, cada grupo a un lado.
 - Archivos creados o modificados: `inventario.js` (`crearSelectorVista()`), `estilo.css`, `sw.js`, versiones en los `.html` y documentación.
 - Decisiones técnicas y motivo: las pestañas van siempre a la derecha, aunque en las listas no haya vistas, para que no cambien de sitio.

@@ -1608,14 +1608,14 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   actividades). Al pulsarla se abre el documento.
 - Las actividades se ven igual en los dos sitios: las mismas filas, por rondas y con los botones de revisar para quien puede.
 - La ficha sanitaria, sin miniatura, solo con un icono: los datos de salud no se muestran en la aplicación (E-88). Los Word, igual.
-- Estado: hecho el 2026-12-29 (rama `feat/E-101-vistas-previas`, sobre la del E-100), sin fusionar. Sin migración.
+- Estado: fusionado en `main` el 2026-12-29 (rama `feat/E-101-vistas-previas`). Sin migración.
 
 ## E-100 · Reactivar a un educando dado de baja
 - Requisitos: RF-02, RNF-06. Pedido por el usuario el 2026-12-29.
 - Botón «Reactivar» al editar a un educando dado de baja, con confirmación, para quien puede darlo de baja. Vuelve a los activos con sus
   fichas y sus vínculos, y a la sección que le toque por edad.
 - La fecha de baja deja de escribirse a mano: la pone «Dar de baja» y la quita «Reactivar». Antes había que vaciarla.
-- Estado: hecho el 2026-12-29 (rama `feat/E-100-reactivar-educando`, sobre la del E-99), sin fusionar. Sin migración.
+- Estado: fusionado en `main` el 2026-12-29 (rama `feat/E-100-reactivar-educando`). Sin migración.
 
 ## E-99 · Revisar desde Documentación y carpeta de dados de baja
 - Requisitos: RF-04, RNF-06. Pedido por el usuario el 2026-12-29.
@@ -1625,13 +1625,13 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Cada carpeta dice cuántos documentos tiene por revisar.
 - Carpeta «Dados de baja»: solo para ver y descargar la de cada uno. No entran en los ZIP de las secciones ni en los pendientes.
 - Las actividades de cada educando, agrupadas por rondas.
-- Estado: hecho el 2026-12-29 (rama `feat/E-99-revisar-documentacion`, sobre la del E-98), sin fusionar. Sin migración.
+- Estado: fusionado en `main` el 2026-12-29 (rama `feat/E-99-revisar-documentacion`). Sin migración.
 
 ## E-98 · Botones del inventario en una fila
 - Requisitos: RF-06, RNF-06. Pedido por el usuario el 2026-12-29.
 - «Tabla» y «Plano» a la izquierda, y «Material y ubicaciones» y «Listas de material» a la derecha, en la misma fila. Las pestañas no se
   mueven al cambiar de una a otra. En el móvil, si no caben, bajan de línea.
-- Estado: hecho el 2026-12-29 (rama `feat/E-98-botones-inventario`), sin fusionar. Sin migración.
+- Estado: fusionado en `main` el 2026-12-29 (rama `feat/E-98-botones-inventario`). Sin migración.
 
 ## E-97 · Las reuniones, en el calendario de cada uno
 - Requisitos: RF-07, RNF-06. Pedido por el usuario el 2026-12-29.
