@@ -488,6 +488,8 @@
         },
         "dar_de_baja": "Dar de baja",
         "confirmar_baja": "¿Dar de baja a {nombre}? Pasará a los educandos dados de baja con la fecha de hoy, sin perder sus datos. Otros cambios del formulario no se guardarán.",
+        "reactivar": "Reactivar",
+        "confirmar_reactivar": "¿Reactivar a {nombre}? Volverá a los educandos activos, con sus fichas y en la sección que le toque por edad. Otros cambios del formulario no se guardarán.",
         "aviso_cudu": "Monitor, comité o administrador: solo personas reconocidas por la FEV o el MEV y que consten en CUDU."
     },
     "exportacion": {
@@ -1356,6 +1358,7 @@
             "ninguna_ronda": "No hay ninguna ronda vencida seleccionada",
             "educando_no_existe": "El educando no existe",
             "educando_ya_de_baja": "El educando ya está dado de baja. Para borrarlo del todo, un administrador puede hacerlo desde su formulario de edición.",
+            "educando_ya_activo": "El educando ya está activo",
             "educando_activo": "El educando está activo. Dale antes de baja",
             "nombre_distinto": "El nombre no coincide con el del educando"
         },

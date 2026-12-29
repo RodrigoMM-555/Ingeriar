@@ -1602,6 +1602,13 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-100 · Reactivar a un educando dado de baja
+- Requisitos: RF-02, RNF-06. Pedido por el usuario el 2026-12-29.
+- Botón «Reactivar» al editar a un educando dado de baja, con confirmación, para quien puede darlo de baja. Vuelve a los activos con sus
+  fichas y sus vínculos, y a la sección que le toque por edad.
+- La fecha de baja deja de escribirse a mano: la pone «Dar de baja» y la quita «Reactivar». Antes había que vaciarla.
+- Estado: hecho el 2026-12-29 (rama `feat/E-100-reactivar-educando`, sobre la del E-99), sin fusionar. Sin migración.
+
 ## E-99 · Revisar desde Documentación y carpeta de dados de baja
 - Requisitos: RF-04, RNF-06. Pedido por el usuario el 2026-12-29.
 - **Aviso:** cambia lo decidido en E-89 («solo se ve y se descarga» y «solo educandos activos»). Lo decide el usuario.

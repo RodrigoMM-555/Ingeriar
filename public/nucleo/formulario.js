@@ -46,7 +46,10 @@ class IngeriarFormulario {
             const columnasEditables = columnas.filter(
                 (columna) => columna.pk === 0 &&
                     !(this.tabla === "eventos" &&
-                        columna.name === "seccion")
+                        columna.name === "seccion") &&
+                    // E-100: la baja se da y se quita con sus botones.
+                    !(this.tabla === "educandos" &&
+                        columna.name === "fecha_baja")
             );
             this.contenedor.innerHTML = "";
             // Título propio por tabla («Nuevo educando», «Nueva factura»): el nombre de la tabla
@@ -82,6 +85,20 @@ class IngeriarFormulario {
             cancelar.className = "boton boton-cancelar";
             cancelar.onclick = () => this.cerrar();
             acciones.append(guardar, cancelar);
+            if (this.tabla === "educandos" && registro?.fecha_baja) {
+                const baja = document.createElement("p");
+                baja.className = "aviso-baja-formulario";
+                baja.textContent = idioma.texto("tabla.dado_de_baja", {fecha: idioma.fecha(registro.fecha_baja)});
+                this.formulario.appendChild(baja);
+                if (this.utilidades.puedeEnTabla("educandos", "escritura")) {
+                    const reactivar = document.createElement("button");
+                    reactivar.type = "button";
+                    reactivar.className = "boton boton-editar boton-pie-derecha";
+                    reactivar.textContent = idioma.texto("formulario.reactivar");
+                    reactivar.onclick = () => this.reactivar(registro);
+                    acciones.appendChild(reactivar);
+                }
+            }
             // E-39: al editar, el botón de borrar (o de dar de baja) va aquí, a la derecha.
             const quitar = registro === null ? null : this.crearBotonQuitar(registro);
             if (quitar) {
@@ -170,6 +187,13 @@ class IngeriarFormulario {
         }));
     }
 
+    // E-100: como la baja, solo cambia eso; lo demás que se haya escrito no se guarda.
+    reactivar(registro) {
+        return this.enviarBorrado(registro, idioma.texto("formulario.confirmar_reactivar", {
+            nombre: registro.nombre + " " + registro.apellidos
+        }), "reactivar_educando");
+    }
+
     borrar(registro) {
         if (this.tabla === "eventos") {
             return this.borrarEvento(registro);
@@ -195,7 +219,7 @@ class IngeriarFormulario {
             .catch((error) => alert(error.message));
     }
 
-    enviarBorrado(registro, pregunta) {
+    enviarBorrado(registro, pregunta, ruta = "borrar") {
         if (!confirm(pregunta)) {
             return Promise.resolve();
         }
@@ -203,7 +227,7 @@ class IngeriarFormulario {
         datos.append("tabla", this.tabla);
         datos.append("id", registro[this.clavePrimaria]);
         datos.append("primaryKey", this.clavePrimaria);
-        return this.utilidades.enviarFormulario("api/superapi.php?ruta=borrar", datos)
+        return this.utilidades.enviarFormulario("api/superapi.php?ruta=" + ruta, datos)
             .then(() => Promise.resolve(this.alGuardar()))
             .then(() => this.cerrar())
             .catch((error) => alert(error.message));

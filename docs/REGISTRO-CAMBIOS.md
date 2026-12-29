@@ -15,6 +15,17 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-29 · E-100 · Reactivar a un educando dado de baja
+- Rama / commit: `feat/E-100-reactivar-educando` (sobre la del E-99), sin fusionar.
+- Qué se ha hecho: botón «Reactivar» en el formulario de los educandos dados de baja, y la fecha de baja ya no es un campo.
+- Archivos creados o modificados: `superapi.php` (`reactivar_educando`, `crear` y `editar`), `formulario.js`, `estilo.css`, idiomas, `sw.js`,
+  `pruebas.php` y documentación.
+- Decisiones técnicas y motivo: `editar` no toca `fecha_baja` aunque se mande, para que solo haya una forma de dar y de quitar la baja.
+- Requisitos que cubre (RF/RNF): RF-02, RNF-03, RNF-06.
+- Cómo probarlo (pasos): EBJ-05, EBJ-06 y MAN-251.
+- Impacto en la memoria (apartados que habría que revisar): educandos y conservación de datos.
+- Pendiente o problemas: la baja es siempre con la fecha de hoy; no se puede poner una anterior.
+
 ## 2026-12-29 · E-99 · Revisar desde Documentación y carpeta de dados de baja
 - Rama / commit: `feat/E-99-revisar-documentacion` (sobre la del E-98), sin fusionar.
 - Qué se ha hecho: en Documentación se marcan como correctos o a corregir las fichas, las circulares y las ausencias; las carpetas dicen
