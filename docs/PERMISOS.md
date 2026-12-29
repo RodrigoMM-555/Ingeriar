@@ -208,7 +208,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 |---|---|---|---|---|
 | Listar y descargar las copias | `copias` `listar`, `descargar` | `copia.descargar` | A | Solo nombres de copia válidos. La descarga queda en el registro. |
 | Exportación completa en JSON | `servicios/salida.php` | `copia.descargar` | A | Sin los hashes de las contraseñas. Queda en el registro. |
-| Exportar e imprimir los listados de las pantallas (E-54) | Cliente (`IngeriarExportacion`), sin llamada al servidor | `informes.exportar` | A, M, comité | El permiso solo decide si se ven los controles: el informe se genera en el navegador con los datos que el usuario ya ve, que el servidor filtra por sus permisos. Las tablas genéricas piden además `configuracion.gestionar`. La lista de material del inventario se sigue imprimiendo con `inventario.gestionar`. |
+| Exportar e imprimir los listados de las pantallas (E-54) | Cliente (`IngeriarExportacion`), sin llamada al servidor | `informes.exportar` | A, M, comité | El permiso solo decide si se ven los controles: el informe se genera en el navegador con los datos que el usuario ya ve, que el servidor filtra por sus permisos. Las tablas genéricas piden además `configuracion.gestionar`, menos la de educandos, que pide `educandos.ver_todos` (E-96). El calendario lo exporta cualquiera que lo vea, sin este permiso (E-96). La lista de material del inventario se sigue imprimiendo con `inventario.gestionar`. |
 | Crear y restaurar copias | `server/copias/copia.php`, `restaurar.php` | Solo por consola (`PHP_SAPI = cli`) | — | No hay acceso web. |
 
 ## 14. Registro de accesos

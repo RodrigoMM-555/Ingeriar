@@ -32,21 +32,22 @@ class IngeriarFacturas {
         titulo.textContent = this.datos.ronda_actual
             ? idioma.texto("facturas.con_ronda", {titulo: textoTitulo, ronda: this.datos.ronda_actual})
             : textoTitulo;
-        // E-26: exportar el listado (sin las imágenes) y, si puede, crear una factura.
-        const acciones = document.createElement("div");
-        acciones.className = "acciones-cabecera";
-        acciones.appendChild(IngeriarExportacion.crearControles(
+        // E-26: exportar el listado (sin las imágenes). E-96: a la altura del título; crear una
+        // factura, si puede, va debajo.
+        cabecera.append(titulo, IngeriarExportacion.crearControles(
             (formato) => IngeriarExportacion.exportarInforme(formato, this.informeFacturas(textoTitulo))));
+        seccion.appendChild(cabecera);
         if (this.datos.permisos.subir || this.datos.permisos.gestionar_todas) {
             const nueva = document.createElement("button");
             nueva.type = "button";
             nueva.className = "boton boton-crear";
             nueva.textContent = idioma.texto("facturas.nueva");
             nueva.onclick = () => this.mostrarFormulario(null);
+            const acciones = document.createElement("div");
+            acciones.className = "acciones-facturas";
             acciones.appendChild(nueva);
+            seccion.appendChild(acciones);
         }
-        cabecera.append(titulo, acciones);
-        seccion.appendChild(cabecera);
 
         // E-33: el tablero muestra la ronda actual (por la fecha de compra). Las facturas de
         // rondas anteriores, en cualquier estado, van debajo en un desplegable plegado.

@@ -9,6 +9,8 @@ class IngeriarMovilAgenda {
         this.utilidades = utilidades;
         this.datosEventos = datosEventos;
         this.datosAsistencia = datosAsistencia;
+        // E-96: (mes) → selector y botón de exportar ese mes o su trimestre (codigo.js).
+        this.crearExportacion = null;
         // {crear(fecha), editar(evento)}: abre el formulario de eventos de siempre (codigo.js).
         this.formularioEventos = formularioEventos;
         // La Agenda empieza en el mes (todos sus eventos debajo); «Próximos» es la otra opción,
@@ -163,7 +165,13 @@ class IngeriarMovilAgenda {
             rejilla.appendChild(this.movil.crear("span", "dia-vacio-movil"));
         }
         this.utilidades.alPasarDedo(rejilla, cambiarMes);
-        zona.append(rejilla, lista);
+        zona.appendChild(rejilla);
+        if (this.crearExportacion) {
+            const exportacion = this.movil.crear("div", "exportacion-agenda-movil");
+            exportacion.appendChild(this.crearExportacion(this.mes));
+            zona.appendChild(exportacion);
+        }
+        zona.appendChild(lista);
         // Al cambiar de mes, el día marcado (si era de otro mes) se olvida.
         if (this.diaElegido && !this.diaElegido.startsWith(IngeriarDatosEventos.formatearFecha(this.mes).substring(0, 7))) {
             this.diaElegido = null;

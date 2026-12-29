@@ -183,9 +183,11 @@ class IngeriarTabla {
         cabecera.className = "cabecera-tabla";
         let titulo = document.createElement("h2");
         titulo.textContent = this.utilidades.nombreTabla(this.tabla);
-        // E-54: además del permiso de configuración, el de exportar.
-        if (this.utilidades.tienePermiso("configuracion.gestionar") &&
-            this.utilidades.tienePermiso("informes.exportar")) {
+        // E-54: además del permiso de configuración, el de exportar. E-96: los educandos los exporta
+        // también quien los ve a todos (los monitores).
+        if (this.utilidades.tienePermiso("informes.exportar") &&
+            (this.utilidades.tienePermiso("configuracion.gestionar") ||
+                (this.tabla === "educandos" && this.utilidades.tienePermiso("educandos.ver_todos")))) {
             let exportacion = document.createElement("div");
             exportacion.className = "controles-exportacion";
             let formato = document.createElement("select");

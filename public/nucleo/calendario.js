@@ -164,40 +164,13 @@ class IngeriarCalendario {
         const grid = this.crearRejillaMes(this.fechaActual, true, 6);
         this.utilidades.alPasarDedo(grid, (direccion) => this.cambiarMes(direccion));
 
-        // E-26: exportar los eventos del mes que se ve (también como .ics). E-46: o los del
-        // trimestre del curso al que pertenece ese mes; el periodo elegido se recuerda al
-        // cambiar de mes.
-        // E-54: sin permiso de exportar no hay barra.
         const barra = document.createElement("div");
         barra.className = "barra-exportacion";
-        if (IngeriarExportacion.puedeExportar()) {
-            const periodo = document.createElement("select");
-            periodo.className = "selector-periodo";
-            periodo.setAttribute("aria-label", idioma.texto("calendario.periodo"));
-            [["mes", "calendario.periodo_mes"], ["trimestre", "calendario.periodo_trimestre"]]
-                .forEach(([valor, clave]) => {
-                    const opcion = document.createElement("option");
-                    opcion.value = valor;
-                    opcion.textContent = idioma.texto(clave);
-                    periodo.appendChild(opcion);
-                });
-            periodo.value = this.periodoExportacion;
-            periodo.addEventListener("change", () => {
-                this.periodoExportacion = periodo.value;
-            });
-            const controles = IngeriarExportacion.crearControles(
-                (formato) => this.exportar(formato, periodo.value),
-                [["ics", idioma.texto("calendario.formato_ics")]]);
-            controles.prepend(periodo);
-            barra.appendChild(controles);
-        }
+        barra.appendChild(this.crearControlesExportacion());
 
         const principal = document.createElement("div");
         principal.className = "calendario-principal";
-        if (barra.childElementCount) {
-            principal.appendChild(barra);
-        }
-        principal.append(cabecera, grid);
+        principal.append(barra, cabecera, grid);
 
         const calendario = document.createElement("div");
         calendario.className = "contenedor-calendario";
@@ -643,6 +616,35 @@ class IngeriarCalendario {
     }
 
     // ---------- E-26: exportación del mes (E-46: o del trimestre del curso) ----------
+
+    // E-26: exportar los eventos del mes que se ve (también como .ics). E-46: o los del trimestre
+    // del curso al que pertenece ese mes; el periodo elegido se recuerda al cambiar de mes.
+    // E-96: lo tiene cualquiera que vea el calendario, también los tutores. «mes»: el de la Agenda
+    // del móvil, que lleva el suyo.
+    crearControlesExportacion(mes = null) {
+        const periodo = document.createElement("select");
+        periodo.className = "selector-periodo";
+        periodo.setAttribute("aria-label", idioma.texto("calendario.periodo"));
+        [["mes", "calendario.periodo_mes"], ["trimestre", "calendario.periodo_trimestre"]]
+            .forEach(([valor, clave]) => {
+                const opcion = document.createElement("option");
+                opcion.value = valor;
+                opcion.textContent = idioma.texto(clave);
+                periodo.appendChild(opcion);
+            });
+        periodo.value = this.periodoExportacion;
+        periodo.addEventListener("change", () => {
+            this.periodoExportacion = periodo.value;
+        });
+        const controles = IngeriarExportacion.crearControles((formato) => {
+            if (mes) {
+                this.fechaActual = new Date(mes);
+            }
+            this.exportar(formato, periodo.value);
+        }, [["ics", idioma.texto("calendario.formato_ics")]], true);
+        controles.prepend(periodo);
+        return controles;
+    }
 
     // E-46: trimestre del curso al que pertenece un mes. El curso empieza en septiembre:
     // 1.º septiembre-diciembre, 2.º enero-marzo, 3.º abril-junio y verano julio-agosto.

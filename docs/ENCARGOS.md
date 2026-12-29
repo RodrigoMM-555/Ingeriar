@@ -1602,6 +1602,15 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-96 · Exportar el calendario y los educandos
+- Requisitos: RF-07, RF-01, RNF-06. Pedido por el usuario el 2026-12-29, tras enseñar la aplicación a un compañero.
+- **Aviso:** cambia lo decidido en E-54 («los tutores no exportan»). El usuario decide que el calendario lo exporte cualquiera que lo vea,
+  en el ordenador y en el móvil. Lo demás sigue pidiendo `informes.exportar`, que el tutor no tiene.
+- Los monitores exportan la tabla de educandos, que ya ven entera. El comité no: solo ve a los suyos.
+- Inventario y Facturas: los controles de exportar, a la altura del título. Debajo, las pestañas del inventario y «Nueva factura».
+- Aceptación: un tutor exporta el mes y el trimestre desde el móvil y no ve «Exportar» en ninguna otra pantalla.
+- Estado: hecho el 2026-12-29 (rama `feat/E-96-exportar-calendario-educandos`, que parte de la de E-95). Sin migración.
+
 ## E-95 · Errores claros
 - Requisitos: RF-01, RNF-03, RNF-06. Pedido por el usuario el 2026-12-29: no pudo crear un usuario y la aplicación no le dijo por qué.
 - Un dato repetido, demasiado largo o no válido dice cuál es, junto a su campo, sin borrar lo escrito.
@@ -1919,6 +1928,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 
 ## E-54 · Los tutores no exportan
 - Requisitos: RF-07 (dashboard, exportación y configuración), RF-01 (roles). Pedido por el usuario el 2026-12-22.
+- **Cambiado en E-96 (2026-12-29):** el calendario lo exporta cualquiera, y los educandos, también los monitores.
 - **Aviso:** RF-07 incluye la exportación sin distinguir cargos; desde E-54 los tutores no la tienen. El usuario lo
   decidió así.
 - Hecho:

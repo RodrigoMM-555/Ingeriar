@@ -989,7 +989,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-172 | Administrador | Educandos y asistencia de un evento, en claro y en oscuro | Cada fila tiene un fondo suave de su sección, la franja a la izquierda y la pastilla; el texto se lee | RNF-06 | Pendiente | |
 | MAN-173 | Administrador | Usuarios: pasar el ratón por «Datos» y por «Cancelar» de una ventana | Tienen la misma altura que «Editar»; con el ratón encima el fondo y el texto se intercambian | RNF-06 | Pendiente | |
 | MAN-174 | Administrador | Abrir un formulario largo (nuevo evento) en el escritorio | La barra de desplazamiento es fina y gris; la banda roja y la pañoleta llegan hasta el borde derecho | RNF-06 | Pendiente | |
-| MAN-175 | Tutor | Recorrer el dashboard y el calendario en el escritorio y en el móvil | No hay selector de formato ni botón «Exportar» en ninguna pantalla | RF-07 | Pendiente | |
+| MAN-175 | Tutor | Recorrer el dashboard y el calendario en el escritorio y en el móvil | Solo el calendario tiene selector de formato y botón «Exportar» (E-96) | RF-07 | Pendiente | |
 | MAN-176 | Administrador | En Configuración → «Cargos y permisos», dar `informes.exportar` al tutor y volver a entrar como tutor | Aparecen los controles de exportar; al quitarlo desaparecen | RF-07, RF-01 | Pendiente | |
 | MAN-177 | Tutor con pendientes | Dashboard en el escritorio, en claro y en oscuro, y a menos de 760 px | Una fila por evento con el día, el plazo (en rojo si cierra en menos de dos días) y un botón por educando con el color de su sección; pulsarlo abre la asistencia del evento | RNF-06 | Pendiente | |
 | MAN-178 | Administrador | Configuración → «Cargos y permisos»: desactivar la comisión Tesorería y guardar; entrar como un monitor con «Cuotas» | No ve las facturas de los demás ni el bloque de tesorería; la cabecera dice «Monitor · Cuotas». Al activarla vuelve todo | RF-01, RF-05 | Pendiente | |
@@ -1057,4 +1057,7 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-240 | Administrador | Exportar Educandos y Registro de accesos en CSV y abrirlos en una hoja de cálculo | El archivo lleva nombre y fecha; en el registro, el correo va en su columna | Superada | 2026-12-28 |
 | MAN-241 | Monitor | Terminar una reunión de prueba y abrir Actas | Sale la reunión en «Actas que aún se están revisando» | Superada | 2026-12-28 |
 | MAN-242 | Administrador | Crear un usuario con el correo de otro; corregirlo y guardar | Dice «Ya hay otro usuario con ese correo» debajo del campo, no se borra lo escrito y después se guarda | Pendiente |  |
+| MAN-243 | Tutor | En el móvil, Calendario → Mes: exportar el trimestre en `.ics` y abrirlo; imprimir el mes | El teléfono ofrece añadir los eventos a su calendario; se imprime o se guarda en PDF solo el calendario | Pendiente |  |
+| MAN-244 | Monitor | Filtrar Educandos y exportar en CSV | Salen solo los filtrados | Pendiente |  |
+| MAN-245 | Administrador | Abrir Inventario y Facturas en el ordenador y en el móvil | Exportar está con el título; debajo, las pestañas y «Nueva factura» | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |
