@@ -4717,8 +4717,23 @@ tr.fila-baja td{
     min-height:var(--altura-barra);
 }
 
-.vista-inventario > .pestanas-inventario{
+/* E-98: tabla y plano a la izquierda, pestañas a la derecha */
+.barra-inventario{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:var(--espacio-2) var(--espacio-4);
     margin-bottom:var(--espacio-3);
+}
+
+.barra-inventario > .pestanas-inventario{
+    margin-left:auto;
+}
+
+@media (max-width:600px){
+    .barra-inventario > .pestanas-inventario{
+        margin-left:0;
+    }
 }
 
 .acciones-facturas{
@@ -5334,7 +5349,6 @@ tr.fila-baja td{
     display:flex;
     flex-wrap:wrap;
     gap:var(--espacio-2);
-    margin-bottom:var(--espacio-3);
 }
 
 .plano-inventario{

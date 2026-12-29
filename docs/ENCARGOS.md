@@ -1602,6 +1602,12 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-98 · Botones del inventario en una fila
+- Requisitos: RF-06, RNF-06. Pedido por el usuario el 2026-12-29.
+- «Tabla» y «Plano» a la izquierda, y «Material y ubicaciones» y «Listas de material» a la derecha, en la misma fila. Las pestañas no se
+  mueven al cambiar de una a otra. En el móvil, si no caben, bajan de línea.
+- Estado: hecho el 2026-12-29 (rama `feat/E-98-botones-inventario`), sin fusionar. Sin migración.
+
 ## E-97 · Las reuniones, en el calendario de cada uno
 - Requisitos: RF-07, RNF-06. Pedido por el usuario el 2026-12-29.
 - **Aviso:** cambia lo decidido en E-63 y E-73 («las reuniones no salen en el calendario exportado»). El usuario decide que el `.ics` las

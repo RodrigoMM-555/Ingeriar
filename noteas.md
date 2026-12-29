@@ -1212,6 +1212,9 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-29 (E-98: botones del inventario en una fila)
+- «Tabla» y «Plano» a la izquierda y las pestañas del inventario a la derecha, en la misma fila.
+
 ### 2026-12-29 (E-97: las reuniones, en el calendario de cada uno)
 - El `.ics` del calendario lleva las reuniones para quien las ve, y cada reunión por venir tiene «Añadir a mi calendario».
 

@@ -1062,4 +1062,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-245 | Administrador | Abrir Inventario y Facturas en el ordenador y en el móvil | Exportar está con el título; debajo, las pestañas y «Nueva factura» | Pendiente |  |
 | MAN-246 | Monitor | En el móvil, abrir una reunión por venir → «Añadir a mi calendario» y abrir el archivo | El teléfono ofrece añadirla, con su hora y su lugar | Pendiente |  |
 | MAN-247 | Monitor y tutor | Exportar en `.ics` un mes con reuniones; el monitor, también en PDF | Salen solo en el `.ics` del monitor | Pendiente |  |
+| MAN-248 | Administrador | Inventario: cambiar entre las dos pestañas y entre tabla y plano, en el ordenador y en el móvil | Los cuatro botones van en una fila (en el móvil, en dos) y las pestañas no se mueven | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

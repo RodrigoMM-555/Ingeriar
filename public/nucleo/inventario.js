@@ -141,9 +141,8 @@ class IngeriarInventario {
 
     // ---------- Plano del inventario (E-15) ----------
 
-    renderPestanaInventario() {
-        const contenedor = document.createElement("div");
-        contenedor.className = "pestana-inventario";
+    // «Tabla» y «Plano»: van en la fila de las pestañas (E-98).
+    crearSelectorVista() {
         const selector = document.createElement("div");
         selector.className = "selector-vista-inventario";
         [["tabla", idioma.texto("inventario.vista_tabla")], ["plano", idioma.texto("inventario.vista_plano")]].forEach(([valor, texto]) => {
@@ -154,7 +153,12 @@ class IngeriarInventario {
             boton.setAttribute("aria-pressed", String(this.vistaInventario === valor));
             selector.appendChild(boton);
         });
-        contenedor.appendChild(selector);
+        return selector;
+    }
+
+    renderPestanaInventario() {
+        const contenedor = document.createElement("div");
+        contenedor.className = "pestana-inventario";
         contenedor.appendChild(this.vistaInventario === "plano" ? this.renderPlanoInventario() : this.renderInventario());
         return contenedor;
     }
@@ -568,7 +572,14 @@ class IngeriarInventario {
             cabecera.appendChild(IngeriarExportacion.crearControles(
                 (formato) => IngeriarExportacion.exportarInforme(formato, this.informeInventario())));
         }
-        seccion.append(cabecera, pestanas);
+        // E-98: a la izquierda, la vista; a la derecha, las pestañas, que no se mueven al cambiar.
+        const barra = document.createElement("div");
+        barra.className = "barra-inventario";
+        if (this.pestana === "inventario") {
+            barra.appendChild(this.crearSelectorVista());
+        }
+        barra.appendChild(pestanas);
+        seccion.append(cabecera, barra);
 
         if (this.pestana === "inventario") {
             seccion.appendChild(this.renderPestanaInventario());
