@@ -422,11 +422,7 @@
         "fichas": "Registration forms",
         "fichas_resumen": "Registration forms ({resumen})",
         "actividades": "Activity documents ({n})",
-        "sin_actividades": "No activity documents have been uploaded.",
-        "ausencia": "Absence authorisation · {evento} ({fecha})",
-        "circular": "Consent letter · {evento} ({fecha})",
-        "vista_previa": "Document preview",
-        "vista_previa_no": "Preview not available"
+        "sin_actividades": "No activity documents have been uploaded."
     },
     "formulario": {
         "cerrar": "Close form",

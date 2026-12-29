@@ -1606,6 +1606,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Requisitos: RF-04, RNF-03, RNF-06. Pedido por el usuario el 2026-12-29. **A prueba:** si no le convence, se quita.
 - Miniatura de la primera página a la izquierda de cada fila, en las fichas de Educandos (ordenador y móvil) y en Documentación (fichas y
   actividades). Al pulsarla se abre el documento.
+- Las actividades se ven igual en los dos sitios: las mismas filas, por rondas y con los botones de revisar para quien puede.
 - La ficha sanitaria, sin miniatura, solo con un icono: los datos de salud no se muestran en la aplicación (E-88). Los Word, igual.
 - Estado: hecho el 2026-12-29 (rama `feat/E-101-vistas-previas`, sobre la del E-100), sin fusionar. Sin migración.
 

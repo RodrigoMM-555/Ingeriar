@@ -422,11 +422,7 @@
         "fichas": "Fitxes d'inscripció",
         "fichas_resumen": "Fitxes d'inscripció ({resumen})",
         "actividades": "Documents d'activitats ({n})",
-        "sin_actividades": "No hi ha documents d'activitats pujats.",
-        "ausencia": "Autorització d'absència · {evento} ({fecha})",
-        "circular": "Circular · {evento} ({fecha})",
-        "vista_previa": "Previsualització del document",
-        "vista_previa_no": "Previsualització no disponible"
+        "sin_actividades": "No hi ha documents d'activitats pujats."
     },
     "formulario": {
         "cerrar": "Tancar el formulari",

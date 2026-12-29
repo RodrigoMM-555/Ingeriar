@@ -19,9 +19,11 @@ Añadir las entradas nuevas arriba. Formato:
 - Rama / commit: `feat/E-101-vistas-previas` (sobre la del E-100), sin fusionar.
 - Qué se ha hecho: cada documento entregado lleva su miniatura en Educandos y en Documentación.
 - Archivos creados o modificados: `dominio/VistaPrevia.php` (nuevo), `documentos.php` (`ver` con `vista=1`), `archivo.php`, `superapi.php`,
-  `documentos.js`, `documentacion.js`, `movil/educandos.js`, `codigo.js`, `estilo.css`, idiomas, `sw.js`, `pruebas.php` y documentación.
+  `documentos.js`, `documentacion.js`, `tabla.js`, `movil/educandos.js`, `codigo.js`, `estilo.css`, idiomas, `sw.js`, `pruebas.php` y documentación.
 - Decisiones técnicas y motivo:
   - La primera página del PDF la saca una clase común, que usan también las circulares. Ya no crea archivos temporales.
+  - Las filas de las actividades salen de `crearListasActividades()` (`documentos.js`) en Documentación y en la ventana de Educandos, que
+    antes las enseñaba en una rejilla de tarjetas.
   - El servidor niega la miniatura de la ficha sanitaria aunque se pida a mano. Se reconoce por su código (`sanitaria`).
   - Se cargan solo al acercarse a la pantalla, con los trabajadores de la galería.
 - Requisitos que cubre (RF/RNF): RF-04, RNF-03, RNF-06.

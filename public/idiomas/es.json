@@ -422,11 +422,7 @@
         "fichas": "Fichas de inscripción",
         "fichas_resumen": "Fichas de inscripción ({resumen})",
         "actividades": "Documentos de actividades ({n})",
-        "sin_actividades": "No hay documentos de actividades subidos.",
-        "ausencia": "Autorización de ausencia · {evento} ({fecha})",
-        "circular": "Circular · {evento} ({fecha})",
-        "vista_previa": "Vista previa del documento",
-        "vista_previa_no": "Vista previa no disponible"
+        "sin_actividades": "No hay documentos de actividades subidos."
     },
     "formulario": {
         "cerrar": "Cerrar formulario",

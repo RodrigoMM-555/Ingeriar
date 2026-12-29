@@ -38,7 +38,7 @@ const datosDocumentos = new IngeriarDatosDocumentos({utilidades});
 const datosGaleria = new IngeriarDatosGaleria({utilidades});
 const datosInicio = new IngeriarDatosInicio({utilidades});
 const datosInventario = new IngeriarDatosInventario({utilidades});
-const documentos = new IngeriarDocumentos({utilidades, datos: datosDocumentos});
+const documentos = new IngeriarDocumentos({utilidades, datos: datosDocumentos, datosAsistencia});
 const tabla = new IngeriarTabla({
     utilidades,
     formulario,
@@ -130,7 +130,6 @@ const documentacion = new IngeriarDocumentacion({
     utilidades,
     contenedor: "main > section",
     datos: datosDocumentos,
-    datosAsistencia,
     documentos,
     descarga: asistenciaEvento.descargaDocumentacion
 });
