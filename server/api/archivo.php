@@ -194,7 +194,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tipo === 'zip_fichas') {
         $codigos[$documento['codigo']] = ['nombre' => $documento['nombre'], 'obligatorio' => (bool) $documento['obligatorio']];
     }
     if ($educandoId > 0) {
-        $stmt = $db->prepare('SELECT id, nombre, apellidos FROM educandos WHERE id = ? AND fecha_baja IS NULL');
+        // E-99: también la de uno dado de baja. Los ZIP de las secciones siguen sin ellos.
+        $stmt = $db->prepare('SELECT id, nombre, apellidos FROM educandos WHERE id = ?');
         $stmt->execute([$educandoId]);
         $educando = $stmt->fetch() ?: salirCon(404, texto('errores.archivo.educando_no_encontrado'));
         enviarZip($db, $usuario, ZipDocumentacion::reunirEducando($db, $educando, $codigos), $contrasena,

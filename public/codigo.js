@@ -130,6 +130,7 @@ const documentacion = new IngeriarDocumentacion({
     utilidades,
     contenedor: "main > section",
     datos: datosDocumentos,
+    datosAsistencia,
     documentos,
     descarga: asistenciaEvento.descargaDocumentacion
 });
