@@ -375,6 +375,32 @@ class IngeriarUtilidades {
         }));
     }
 
+    // E-95: error de una respuesta que no ha ido bien. Con 4xx, el mensaje dice qué dato corregir y
+    // «campo», cuál es. Con 5xx (o si no llega JSON) ha fallado el servidor, y se dice así.
+    errorRespuesta(respuesta, datos, porDefecto) {
+        const servidor = respuesta.status >= 500 || datos === null;
+        let mensaje = datos?.error || (servidor ? "" : idioma.texto(porDefecto));
+        if (servidor && !datos?.error_servidor) {
+            mensaje = mensaje
+                ? idioma.texto("comun.error_servidor_detalle", {detalle: mensaje})
+                : idioma.texto("comun.error_servidor");
+        }
+        const error = new Error(mensaje);
+        error.estado = respuesta.status;
+        error.servidor = servidor;
+        error.campo = datos?.campo || null;
+        return error;
+    }
+
+    // Lo mismo para las rutas que responden los errores en texto (api/archivo.php).
+    errorTexto(respuesta, porDefecto) {
+        return respuesta.text().then((mensaje) => {
+            // El servidor ya dice «Error del servidor» en los fallos que no ha previsto.
+            const previsto = mensaje.startsWith(idioma.texto("comun.error_servidor_inicio"));
+            return this.errorRespuesta(respuesta, {error: mensaje, error_servidor: previsto}, porDefecto);
+        });
+    }
+
     pedirJson(url) {
         const {cambios} = this;
         return this.pedir(url).then((respuesta) => {
@@ -390,9 +416,7 @@ class IngeriarUtilidades {
                     throw new Error(idioma.texto("pwa.sin_datos_guardados"));
                 }
                 if (!respuesta.ok) {
-                    const error = new Error(datos.error || idioma.texto("comun.error_obtener"));
-                    error.estado = respuesta.status;
-                    throw error;
+                    throw this.errorRespuesta(respuesta, datos, "comun.error_obtener");
                 }
                 // Si entretanto se ha guardado algo, puede ser de antes.
                 if (IngeriarUtilidades.CON_MEMORIA.test(url) && cambios === this.cambios) {
@@ -408,12 +432,10 @@ class IngeriarUtilidades {
             method: "POST",
             body: datos
         }).then((respuesta) => {
-            return respuesta.json().then((resultado) => {
+            return respuesta.json().catch(() => null).then((resultado) => {
                 this.comprobarSesion(respuesta, resultado);
-                if (!respuesta.ok || resultado.error) {
-                    throw new Error(
-                        resultado.error || idioma.texto("comun.error_operacion")
-                    );
+                if (!respuesta.ok || !resultado || resultado.error) {
+                    throw this.errorRespuesta(respuesta, resultado, "comun.error_operacion");
                 }
                 return resultado;
             });
@@ -425,8 +447,8 @@ class IngeriarUtilidades {
     enviarArchivo(url, datos) {
         return this.pedir(url, {method: "POST", body: datos}).then((respuesta) => respuesta.ok
             ? respuesta.json()
-            : respuesta.text().then((mensaje) => {
-                throw new Error(mensaje || idioma.texto("comun.error_entregar"));
+            : this.errorTexto(respuesta, "comun.error_entregar").then((error) => {
+                throw error;
             }));
     }
 
@@ -436,16 +458,13 @@ class IngeriarUtilidades {
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(datos)
         }).then((respuesta) => {
-            return respuesta.json().then((resultado) => {
+            return respuesta.json().catch(() => null).then((resultado) => {
                 this.comprobarSesion(respuesta, resultado);
-                if (!respuesta.ok || resultado.error) {
-                    const error = new Error(
-                        resultado.error || idioma.texto("comun.error_operacion")
-                    );
+                if (!respuesta.ok || !resultado || resultado.error) {
                     // E-19: la cola de respuestas distingue un rechazo (4xx) de un fallo del servidor.
-                    error.estado = respuesta.status;
+                    const error = this.errorRespuesta(respuesta, resultado, "comun.error_operacion");
                     // E-65: lo que hay guardado, si otra persona lo ha cambiado a la vez.
-                    error.actual = resultado.actual;
+                    error.actual = resultado?.actual;
                     throw error;
                 }
                 return resultado;
@@ -475,6 +494,38 @@ class IngeriarUtilidades {
         aviso.className = "aviso-obligatorios";
         aviso.textContent = idioma.texto("formulario.aviso_obligatorios");
         formulario.prepend(aviso);
+    }
+
+    // E-95: el error se enseña dentro del formulario, sin borrar lo escrito: debajo del campo si se
+    // sabe cuál es, o en el pie, encima de los botones.
+    mostrarErrorFormulario(formulario, error) {
+        this.quitarErrorFormulario(formulario);
+        const aviso = document.createElement("p");
+        aviso.className = "error-formulario";
+        aviso.id = "error-formulario";
+        aviso.setAttribute("role", "alert");
+        aviso.textContent = error.message;
+        const control = error.campo ? formulario.elements[error.campo] : null;
+        const caja = control instanceof HTMLElement ? control.closest(".campo") : null;
+        if (caja) {
+            caja.appendChild(aviso);
+            control.setAttribute("aria-invalid", "true");
+            control.setAttribute("aria-describedby", aviso.id);
+            control.addEventListener("input", () => this.quitarErrorFormulario(formulario), {once: true});
+            control.focus();
+        } else {
+            aviso.classList.add("error-general");
+            // Dentro del pie, que está siempre a la vista aunque el formulario sea largo.
+            formulario.querySelector(".acciones-formulario").prepend(aviso);
+        }
+    }
+
+    quitarErrorFormulario(formulario) {
+        formulario.querySelectorAll(".error-formulario").forEach((aviso) => aviso.remove());
+        formulario.querySelectorAll("[aria-invalid]").forEach((control) => {
+            control.removeAttribute("aria-invalid");
+            control.removeAttribute("aria-describedby");
+        });
     }
 
     // Pie de un apartado de Configuración con su botón Guardar (E-18). Marca el apartado

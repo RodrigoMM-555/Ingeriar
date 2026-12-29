@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-29 · E-95 · Errores claros
+- Rama / commit: `feat/E-95-errores-claros`, sin fusionar.
+- Qué se ha hecho: los formularios dicen qué dato hay que corregir y los fallos de la aplicación salen como «Error del servidor» con un
+  código. Antes, un correo o un teléfono repetidos daban un 500 vacío y un mensaje del navegador que no se entendía.
+- Archivos creados o modificados: `api/comun.php`, `api/superapi.php`, `api/archivo.php`, `utilidades.js`, `formulario.js`, `facturas.js`,
+  `datos/documentos.js`, `estilo.css`, `sw.js`, páginas HTML (versiones), idiomas y pruebas.
+- Decisiones técnicas y motivo:
+  - Se traduce el rechazo de MySQL (1062, 1406, 1292…) en lugar de consultar antes si el dato existe: dos altas a la vez también se detectan.
+  - `set_exception_handler` en `comun.php` recoge lo no previsto en todas las API. El detalle va solo al registro del servidor.
+  - El botón Guardar se desactiva mientras se envía: con dos pulsaciones, la segunda diría que el correo está repetido.
+- Requisitos que cubre (RF/RNF): RF-01, RNF-03, RNF-06.
+- Cómo probarlo (pasos): ERR-01 a ERR-03; MAN-242.
+- Impacto en la memoria (apartados que habría que revisar): control de errores y gestión de usuarios.
+- Pendiente o problemas: las demás pantallas siguen enseñando los errores con `alert()`.
+
 ## 2026-12-28 · E-94 · Arreglos en el acceso, las exportaciones y las actas
 - Rama / commit: `feat/E-94-arreglos-acceso-exportacion`, fusionada en `main` el 2026-12-28.
 - Qué se ha hecho: límite de intentos al entrar, exportaciones más claras y seguras, y arreglos pequeños en Inicio, reuniones y álbum.

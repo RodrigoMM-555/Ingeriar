@@ -2658,6 +2658,26 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
     color:var(--color-texto-suave);
 }
 
+/* E-95: error al guardar, debajo de su campo o en el pie, encima de los botones */
+.error-formulario{
+    margin:var(--espacio-1) 0 0;
+    font-size:var(--letra-m);
+    color:var(--color-texto-peligro);
+}
+
+.acciones-formulario:has(.error-general){
+    flex-wrap:wrap;
+}
+
+.error-formulario.error-general{
+    flex:1 0 100%;
+    margin:0;
+}
+
+.campo [aria-invalid="true"]{
+    border-color:var(--color-texto-peligro);
+}
+
 .titulo-configuracion{
     grid-column:1 / -1;
     margin:var(--espacio-2-5) 0 var(--espacio-1);

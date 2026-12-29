@@ -49,8 +49,8 @@ class IngeriarDatosDocumentos {
         Object.entries(campos).forEach(([clave, valor]) => datos.append(clave, valor));
         return this.utilidades.pedir("api/archivo.php?tipo=" + consulta, {method: "POST", body: datos}).then((respuesta) => {
             if (!respuesta.ok) {
-                return respuesta.text().then((mensaje) => {
-                    throw new Error(mensaje || idioma.texto("asistencia.error_zip"));
+                return this.utilidades.errorTexto(respuesta, "asistencia.error_zip").then((error) => {
+                    throw error;
                 });
             }
             const archivo = (respuesta.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);

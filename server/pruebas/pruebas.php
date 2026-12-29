@@ -4054,6 +4054,36 @@ try {
     });
     prueba('DOM-04', 'Dos usuarios no comparten DNI → 400', fn() => esperar(
         $crearUsuarioApi('dnirepetido', '699000016', ['DNI' => '12345678Z']), 400));
+    prueba('ERR-01', 'Correo o teléfono de otro usuario, al crear y al editar → 400, con el motivo y el campo (E-95)', function () use ($crearUsuarioApi, $admin, $db, $filaUsuario) {
+        $codigos = array_column([$crearUsuarioApi('repetido1', '699000951'), $crearUsuarioApi('repetido2', '699000952')], 'codigo');
+        $correo = $crearUsuarioApi('REPETIDO1', '699000953', []);
+        $telefono = $crearUsuarioApi('repetido3', ' 699000951 ');
+        $editar = $admin->post('/api/superapi.php?ruta=editar', ['tabla' => 'usuarios', 'id' => $filaUsuario('repetido2')['id'],
+            'datos' => json_encode(['nombre' => 'Prueba', 'apellidos' => 'repetido2', 'email' => 'repetido1' . DOMINIO_PRUEBAS,
+                'telefono' => '699000952', 'contraseña' => '', 'roles' => ['tutor']])]);
+        $visto = array_map(fn($r) => [$r['codigo'], $r['json']['campo'] ?? null, $r['json']['error'] ?? null], [$correo, $telefono, $editar]);
+        $esperado = [[400, 'email', textoCastellano('errores.tablas.email_repetido')],
+            [400, 'telefono', textoCastellano('errores.tablas.telefono_repetido')],
+            [400, 'email', textoCastellano('errores.tablas.email_repetido')]];
+        return $codigos === [200, 200] && $visto === $esperado && $filaUsuario('repetido3') === false
+            && $filaUsuario('repetido2') !== false ?: json_encode([$codigos, $visto], JSON_UNESCAPED_UNICODE);
+    });
+    prueba('ERR-02', 'Un dato demasiado largo o una fecha imposible → 400 con su campo (E-95)', function () use ($crearUsuarioApi, $admin) {
+        $largo = $crearUsuarioApi('largo', str_repeat('6', 30));
+        $fecha = $admin->post('/api/superapi.php?ruta=crear', ['tabla' => 'educandos', 'datos' => json_encode(
+            ['nombre' => 'Fecha', 'apellidos' => 'Imposible', 'DNI' => '99999989Z', 'naz' => '2016-02-31'])]);
+        $visto = array_map(fn($r) => [$r['codigo'], $r['json']['campo'] ?? null], [$largo, $fecha]);
+        return $visto === [[400, 'telefono'], [400, 'naz']] ?: json_encode([$visto, $largo['texto'], $fecha['texto']]);
+    });
+    prueba('ERR-03', 'Un fallo no previsto → 500 en JSON con un código y sin detalles internos (E-95)', function () use ($admin) {
+        // Una tabla que llega como lista provoca un TypeError.
+        $respuesta = $admin->get('/api/superapi.php?ruta=tabla&tabla[]=usuarios');
+        $datos = $respuesta['json'] ?? [];
+        return esperar($respuesta, 500) === true && ($datos['error_servidor'] ?? null) === true
+            && preg_match('/^[0-9A-F]{6}$/', $datos['codigo'] ?? '') === 1 && str_contains($datos['error'], $datos['codigo'])
+            && !str_contains($respuesta['texto'], 'TypeError') && !str_contains($respuesta['texto'], '.php')
+            ?: $respuesta['codigo'] . ' ' . $respuesta['texto'];
+    });
     prueba('DOM-05', 'El DNI y el domicilio solo los ve quien gestiona usuarios', function () use ($admin, $scouter) {
         $deAdmin = $admin->get('/api/superapi.php?ruta=tabla&tabla=usuarios')['json']['registros'][0] ?? [];
         $deMonitor = $scouter->get('/api/superapi.php?ruta=tabla&tabla=usuarios')['json']['registros'][0] ?? [];

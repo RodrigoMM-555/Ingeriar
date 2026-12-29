@@ -16,6 +16,33 @@ function responder($datos, int $estado = 200): never
     exit;
 }
 
+// E-95: un fallo que nadie ha previsto (la base caída, un error del código…). Antes salía un 500 sin
+// contenido. El detalle va solo al registro del servidor, con un código que también ve el usuario.
+function responderErrorServidor(Throwable $error): never
+{
+    $codigo = strtoupper(bin2hex(random_bytes(3)));
+    error_log("Ingeriar: error {$codigo}: " . get_class($error) . ': ' . $error->getMessage()
+        . ' en ' . $error->getFile() . ':' . $error->getLine());
+    if (headers_sent()) {
+        exit;
+    }
+    // Si se estaba preparando un archivo, lo que sale ya no es ese archivo.
+    header_remove('Content-Length');
+    header_remove('Content-Disposition');
+    $mensaje = texto('errores.comun.servidor', ['codigo' => $codigo]);
+    // archivo.php responde los errores en texto, no en JSON.
+    if (defined('ERRORES_EN_TEXTO')) {
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit($mensaje);
+    }
+    responder(['error' => $mensaje, 'error_servidor' => true, 'codigo' => $codigo], 500);
+}
+
+if (PHP_SAPI !== 'cli') {
+    set_exception_handler('responderErrorServidor');
+}
+
 // Nombre no vacío, en UTF-8 válido y de $maximo caracteres como mucho (cargos y comisiones,
 // E-29). Cuenta caracteres, no bytes, con iconv y no con mbstring: mbstring es opcional
 // (server/instalacion/Dependencias.php) y sin ella mb_strlen() daba un error 500. iconv_strlen()
