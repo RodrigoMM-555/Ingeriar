@@ -4038,7 +4038,15 @@ fieldset.campo:not(.campo-si-no):has(:required) > legend::after{
 
 .fila-documentacion .iconos-inscripcion{
     display:flex;
+    justify-content:flex-end;
     gap:var(--espacio-2);
+}
+
+/* E-99: sitio para los cuatro iconos, aunque falten: así el estado queda alineado */
+@media (min-width:701px){
+    .fila-documentacion .iconos-inscripcion{
+        min-width:172px;
+    }
 }
 
 .documentacion-movil .descarga-circulares{
@@ -4795,6 +4803,18 @@ tr.fila-baja td{
     text-align:left;
     cursor:pointer;
     transition:transform var(--duracion-rapida), box-shadow var(--duracion-rapida);
+}
+
+/* E-99: documentos por revisar, en la esquina de su carpeta */
+.vista-documentacion .carpeta-galeria,
+.documentacion-movil .carpeta-galeria{
+    position:relative;
+}
+
+.pendientes-carpeta{
+    position:absolute;
+    top:var(--espacio-4);
+    right:var(--espacio-4);
 }
 
 .carpeta-galeria:hover,

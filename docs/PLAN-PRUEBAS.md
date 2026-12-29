@@ -353,6 +353,9 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | CAR-02 | Educandos activos por sección, con sus fichas obligatorias entregadas | RF-04, RNF-03 | Superada | 2026-12-27 |
 | CAR-03 | Todas las fichas de un tipo de una sección, con el nombre de cada educando | RF-04, RNF-03 | Superada | 2026-12-27 |
 | CAR-04 | La carpeta de un educando: solo lo suyo, cifrada si se pide | RF-04, RNF-03 | Superada | 2026-12-27 |
+| CAR-05 | «Por revisar» cuenta fichas, circulares y ausencias pendientes, y baja al revisar (E-99) | RF-04 | Superada | 2026-12-29 |
+| CAR-06 | Dado de baja: en su carpeta, se descarga, y no va en el ZIP de la sección; tutor, 403 (E-99) | RF-04, RNF-03 | Superada | 2026-12-29 |
+| CAR-07 | El historial dice la ronda y el estado de cada documento de actividad (E-99) | RF-04 | Superada | 2026-12-29 |
 | PED-01 | Sin documentos revisados, los cuatro permisos salen «sin datos» | RF-02 | Superada | 2026-12-10 |
 | PED-02 | La ficha dice qué permisos recoge, con su valor actual | RF-02, RF-04 | Superada | 2026-12-10 |
 | PED-03 | Marcar la ficha como correcta sin indicar todos los permisos → 400 | RF-02 | Superada | 2026-12-10 |
@@ -1063,4 +1066,6 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-246 | Monitor | En el móvil, abrir una reunión por venir → «Añadir a mi calendario» y abrir el archivo | El teléfono ofrece añadirla, con su hora y su lugar | Pendiente |  |
 | MAN-247 | Monitor y tutor | Exportar en `.ics` un mes con reuniones; el monitor, también en PDF | Salen solo en el `.ics` del monitor | Pendiente |  |
 | MAN-248 | Administrador | Inventario: cambiar entre las dos pestañas y entre tabla y plano, en el ordenador y en el móvil | Los cuatro botones van en una fila (en el móvil, en dos) y las pestañas no se mueven | Pendiente |  |
+| MAN-249 | Monitor | Documentación: abrir una carpeta con «por revisar», marcar una ficha correcta (con sus permisos) y pedir corrección de una circular | Cambia el estado, baja el número de la carpeta y la familia ve la corrección | Pendiente |  |
+| MAN-250 | Monitor | Documentación → «Dados de baja»: abrir a uno y descargar su carpeta | Se ven sus fichas y sus actividades por rondas, sin botones de revisar | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

@@ -1,16 +1,21 @@
 // Sección Documentación (E-89): la documentación de los educandos en carpetas, como la galería:
 // secciones → educandos → sus fichas y lo que han entregado en cada actividad. Las carpetas las
-// forma el servidor con los datos (no se crean ni se mueven): aquí solo se ve y se descarga. Entregar
-// y revisar sigue en Educandos. En el móvil cada carpeta es una pantalla (abrirPantalla, codigo.js).
+// forma el servidor con los datos (no se crean ni se mueven): aquí se ve, se descarga y se revisa (E-99).
+// Entregar sigue en Educandos. En el móvil cada carpeta es una pantalla (abrirPantalla, codigo.js).
 class IngeriarDocumentacion {
-    constructor({utilidades, contenedor, datos, documentos, descarga}) {
+    // Carpeta de los educandos dados de baja (E-99). El asterisco no puede ser de una sección.
+    static BAJAS = "*bajas";
+
+    constructor({utilidades, contenedor, datos, datosAsistencia, documentos, descarga}) {
         this.utilidades = utilidades;
         this.contenedor = contenedor;
         this.datos = datos;
+        // Revisión de las circulares y las autorizaciones de ausencia.
+        this.datosAsistencia = datosAsistencia;
         // IngeriarDocumentos: estados e iconos iguales a los de la ventana de documentación.
         this.documentos = documentos;
         this.descarga = descarga;
-        this.carpetas = {secciones: [], obligatorias: 0, fichas: []};
+        this.carpetas = {secciones: [], bajas: [], obligatorias: 0, fichas: []};
         this.ruta = {seccion: null, educando: null};
         this.abrirPantalla = null;
     }
@@ -61,6 +66,9 @@ class IngeriarDocumentacion {
     }
 
     buscarSeccion(codigo) {
+        if (codigo === IngeriarDocumentacion.BAJAS) {
+            return {codigo, nombre: idioma.texto("documentacion.bajas"), educandos: this.carpetas.bajas};
+        }
         return this.carpetas.secciones.find((seccion) => seccion.codigo === codigo) || null;
     }
 
@@ -80,13 +88,21 @@ class IngeriarDocumentacion {
         } else if (seccion) {
             this.pintarCarpetas(contenido, seccion.educandos.map((suyo) => ({
                 nombre: this.nombre(suyo),
-                detalle: idioma.texto("documentacion.fichas_entregadas", {n: suyo.entregadas, total: this.carpetas.obligatorias}),
+                detalle: suyo.fecha_baja
+                    ? idioma.texto("tabla.dado_de_baja", {fecha: idioma.fecha(suyo.fecha_baja)})
+                    : idioma.texto("documentacion.fichas_entregadas", {n: suyo.entregadas, total: this.carpetas.obligatorias}),
+                porRevisar: suyo.por_revisar,
                 abrir: () => this.abrir({seccion: seccion.codigo, educando: suyo.id}, this.nombre(suyo))
             })));
         } else {
-            this.pintarCarpetas(contenido, this.carpetas.secciones.map((carpeta) => ({
+            const carpetas = [...this.carpetas.secciones];
+            if (this.carpetas.bajas.length) {
+                carpetas.push(this.buscarSeccion(IngeriarDocumentacion.BAJAS));
+            }
+            this.pintarCarpetas(contenido, carpetas.map((carpeta) => ({
                 nombre: carpeta.nombre,
                 detalle: idioma.texto("documentacion.educandos", {n: carpeta.educandos.length}),
+                porRevisar: carpeta.educandos.reduce((suma, suyo) => suma + (suyo.por_revisar || 0), 0),
                 abrir: () => this.abrir({seccion: carpeta.codigo, educando: null}, carpeta.nombre)
             })));
         }
@@ -110,39 +126,106 @@ class IngeriarDocumentacion {
             nombre.textContent = carpeta.nombre;
             const detalle = document.createElement("span");
             detalle.textContent = carpeta.detalle;
-            boton.append(icono, nombre, detalle);
+            boton.append(icono, nombre);
+            if (carpeta.porRevisar) {
+                const pendientes = document.createElement("span");
+                pendientes.className = "etiqueta-estado estado-pendiente pendientes-carpeta";
+                pendientes.textContent = idioma.texto("documentos.resumen_por_revisar", {n: carpeta.porRevisar});
+                boton.appendChild(pendientes);
+            }
+            boton.appendChild(detalle);
             boton.onclick = carpeta.abrir;
             rejilla.appendChild(boton);
         });
         contenido.appendChild(rejilla);
     }
 
-    // Un educando: sus fichas (también las que faltan) y sus documentos de cada actividad.
+    // Un educando: sus fichas (también las que faltan) y sus documentos de cada actividad, por rondas.
     pintarEducando(contenido, educando) {
         contenido.textContent = idioma.texto("comun.cargando");
-        Promise.all([this.datos.deEducando(educando.id), this.datos.deEventos(educando.id)]).then(([fichas, actividades]) => {
-            contenido.replaceChildren(
-                this.crearLista(idioma.texto("tabla.fichas"), fichas.documentos.map((documento) => ({
-                    nombre: documento.nombre,
-                    estado: this.documentos.crearEstado(documento.entrega),
-                    url: documento.entrega ? "api/documentos.php?accion=ver&id=" + documento.entrega.id : null,
-                    descarga: "&descargar=1"
-                })), "documentos.sin_documentos"),
-                this.crearLista(idioma.texto("tabla.actividades", {n: actividades.length}), actividades.map((documento) => {
-                    const ausencia = documento.tipo === "ausencia";
-                    return {
-                        nombre: documento.evento,
-                        estado: this.parrafo(idioma.texto(ausencia ? "asistencia.ausencia" : "asistencia.circular") + " · " +
-                            idioma.fecha(documento.fecha_inicio.substring(0, 10)), "detalle-inscripcion"),
-                        url: "api/archivo.php?tipo=" + (ausencia ? "ausencia" : "entrega") + "&evento=" + documento.evento_id +
-                            "&educando=" + educando.id,
-                        descarga: ""
-                    };
-                }), "tabla.sin_actividades")
-            );
-        }).catch((error) => {
+        this.cargarEducando(contenido, educando).catch((error) => {
             contenido.textContent = error.message;
         });
+    }
+
+    cargarEducando(contenido, educando) {
+        return Promise.all([this.datos.deEducando(educando.id), this.datos.deEventos(educando.id)]).then(([fichas, actividades]) => {
+            // De uno dado de baja solo se ve y se descarga.
+            const revisable = fichas.puede_revisar && !educando.fecha_baja;
+            // Tras revisar se vuelve a pedir todo, sin vaciar la pantalla, y también los pendientes de las carpetas.
+            const recargar = () => Promise.all([
+                this.cargarEducando(contenido, educando),
+                this.datos.carpetas().then((carpetas) => {
+                    this.carpetas = carpetas;
+                })
+            ]);
+            const rondas = new Map();
+            actividades.forEach((documento) => {
+                rondas.set(documento.ronda, [...(rondas.get(documento.ronda) || []), documento]);
+            });
+            contenido.replaceChildren(
+                this.crearLista(idioma.texto("tabla.fichas"),
+                    fichas.documentos.map((documento) => this.archivoFicha(documento, revisable, recargar)), "documentos.sin_documentos"),
+                ...(actividades.length ? [] : [this.crearLista(idioma.texto("tabla.actividades", {n: 0}), [], "tabla.sin_actividades")]),
+                ...Array.from(rondas, ([ronda, suyas]) => this.crearLista(
+                    idioma.texto("documentacion.actividades_ronda", {ronda, n: suyas.length}),
+                    suyas.map((documento) => this.archivoActividad(documento, educando, revisable, recargar))
+                ))
+            );
+        });
+    }
+
+    // Mismos botones que en la ventana de documentación de Educandos.
+    archivoFicha(documento, revisable, recargar) {
+        const entrega = documento.entrega;
+        // E-20: si la ficha recoge permisos, «correcto» abre debajo el panel para anotarlos.
+        const panel = revisable && entrega && documento.permisos?.length
+            ? this.documentos.crearPanelPermisos(documento, recargar)
+            : null;
+        return {
+            nombre: documento.nombre,
+            estado: this.documentos.crearEstado(entrega),
+            url: entrega ? "api/documentos.php?accion=ver&id=" + entrega.id : null,
+            descarga: "&descargar=1",
+            revision: revisable && entrega ? [
+                this.documentos.crearBotonRevisar(documento, "revisado", recargar, panel),
+                this.documentos.crearBotonRevisar(documento, "corregir", recargar)
+            ] : [],
+            panel
+        };
+    }
+
+    archivoActividad(documento, educando, revisable, recargar) {
+        const ausencia = documento.tipo === "ausencia";
+        const estado = document.createElement("div");
+        estado.className = "estado-inscripcion";
+        const etiqueta = document.createElement("span");
+        etiqueta.className = "etiqueta-estado estado-" + documento.estado;
+        etiqueta.textContent = idioma.textoOpcional("documentos.estado_" + documento.estado, documento.estado);
+        estado.append(etiqueta, this.parrafo(idioma.texto(ausencia ? "asistencia.ausencia" : "asistencia.circular") + " · " +
+            idioma.fecha(documento.fecha_inicio.substring(0, 10)), "detalle-inscripcion"));
+        if (documento.estado === "corregir" && documento.observaciones) {
+            estado.appendChild(this.parrafo(documento.observaciones, "detalle-inscripcion"));
+        }
+        // La circular solo se abre y se revisa si el educando asiste (igual que en el servidor).
+        const disponible = ausencia || documento.asiste;
+        const crearBoton = (nuevo) => this.documentos.crearBotonRevision(nuevo, {
+            nombre: documento.evento,
+            estadoActual: documento.estado,
+            observacionesActuales: documento.observaciones,
+            enviar: (elegido, observaciones) => this.datosAsistencia.revisar(ausencia ? "revisar_ausencia" : "revisar_circular",
+                documento.evento_id, educando.id, elegido, observaciones).then(recargar)
+        });
+        return {
+            nombre: documento.evento,
+            estado,
+            url: disponible
+                ? "api/archivo.php?tipo=" + (ausencia ? "ausencia" : "entrega") + "&evento=" + documento.evento_id + "&educando=" + educando.id
+                : null,
+            descarga: "",
+            revision: revisable && disponible ? [crearBoton("revisado"), crearBoton("corregir")] : [],
+            panel: null
+        };
     }
 
     crearLista(titulo, archivos, vacia) {
@@ -169,10 +252,13 @@ class IngeriarDocumentacion {
                 const descargar = this.documentos.enlaceIcono("descargar",
                     idioma.texto("asistencia.descargar_documento", {documento: archivo.nombre}), archivo.url + archivo.descarga);
                 descargar.download = "";
-                iconosFila.append(ver, descargar);
+                iconosFila.append(ver, descargar, ...archivo.revision);
             }
             fila.append(nombre, archivo.estado, iconosFila);
             bloque.appendChild(fila);
+            if (archivo.panel) {
+                bloque.appendChild(archivo.panel);
+            }
         });
         return bloque;
     }
@@ -181,6 +267,10 @@ class IngeriarDocumentacion {
     crearDescarga(ruta) {
         const zona = document.createElement("div");
         zona.className = "descarga-circulares";
+        // La carpeta de los dados de baja no se descarga entera: solo la de cada uno.
+        if (ruta.seccion === IngeriarDocumentacion.BAJAS && !ruta.educando) {
+            return zona;
+        }
         const aviso = document.createElement("span");
         aviso.className = "aviso-descarga";
         aviso.setAttribute("role", "status");
@@ -188,7 +278,7 @@ class IngeriarDocumentacion {
         boton.type = "button";
         boton.className = "boton boton-exportar";
         boton.textContent = idioma.texto(ruta.educando ? "documentacion.descargar_carpeta" : "documentacion.descargar_fichas");
-        boton.disabled = !this.carpetas.secciones.length;
+        boton.disabled = !ruta.educando && !this.carpetas.secciones.length;
         const alTerminar = (texto) => {
             aviso.textContent = texto;
         };

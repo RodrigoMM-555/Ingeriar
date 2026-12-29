@@ -156,7 +156,7 @@ El administrador tiene todos menos los tres «propios» (describen una relación
 | Ver el historial de documentos de un educando | `super` `educando_documentos` | `documentos.ver_todos`, o `educandos.ver_propios` y ser su tutor | A, M; T (los suyos) | — |
 | Revisar una circular o una ausencia | `documentos` `revisar_circular`, `revisar_ausencia` | `documentos.revisar` | A, M | La circular, solo si el educando asiste. |
 | Descargar en un ZIP la documentación de un evento (E-88) | `archivo` POST `zip` | `documentos.ver_todos` | A, M | Circular, ficha de inscripción y ficha sanitaria; por defecto, solo de quien asiste. Contraseña opcional. Queda en el registro. |
-| Sección Documentación y sus ZIP (E-89) | `documentos` `carpetas`, `archivo` POST `zip_fichas` | `documentos.ver_todos` | A, M | Solo educandos activos. Ver una ficha y cada ZIP quedan en el registro. |
+| Sección Documentación y sus ZIP (E-89) | `documentos` `carpetas`, `archivo` POST `zip_fichas` | `documentos.ver_todos` | A, M | Los ZIP de sección, solo con educandos activos. Los dados de baja, en su carpeta, solo para ver y descargar (E-99). Los pendientes, solo con `documentos.revisar`. Ver una ficha y cada ZIP quedan en el registro. |
 | Borrar | — | No hay ruta | — | Se sustituyen al volver a entregarlas; se borran por ronda (`conservacion.gestionar`, A). |
 
 ## 9. Galería

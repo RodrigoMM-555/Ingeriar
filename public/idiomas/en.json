@@ -1572,6 +1572,8 @@
     },
     "documentacion": {
         "todas": "All sections",
+        "bajas": "Former members",
+        "actividades_ronda": "Activities in the {ronda} scout year ({n})",
         "educandos": {
             "uno": "{n} young person",
             "otros": "{n} young people"

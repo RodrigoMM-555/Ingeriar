@@ -1614,6 +1614,8 @@
     },
     "documentacion": {
         "todas": "Todas las secciones",
+        "bajas": "Dados de baja",
+        "actividades_ronda": "Actividades de la ronda {ronda} ({n})",
         "educandos": {
             "uno": "{n} educando",
             "otros": "{n} educandos"

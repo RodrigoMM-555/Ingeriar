@@ -1602,6 +1602,16 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-99 · Revisar desde Documentación y carpeta de dados de baja
+- Requisitos: RF-04, RNF-06. Pedido por el usuario el 2026-12-29.
+- **Aviso:** cambia lo decidido en E-89 («solo se ve y se descarga» y «solo educandos activos»). Lo decide el usuario.
+- Los mismos botones que en Educandos: «correcto» y «pedir corrección» en fichas, circulares y autorizaciones de ausencia, para quien tiene
+  `documentos.revisar`. Si la ficha recoge permisos, se piden al marcarla correcta (E-20).
+- Cada carpeta dice cuántos documentos tiene por revisar.
+- Carpeta «Dados de baja»: solo para ver y descargar la de cada uno. No entran en los ZIP de las secciones ni en los pendientes.
+- Las actividades de cada educando, agrupadas por rondas.
+- Estado: hecho el 2026-12-29 (rama `feat/E-99-revisar-documentacion`, sobre la del E-98), sin fusionar. Sin migración.
+
 ## E-98 · Botones del inventario en una fila
 - Requisitos: RF-06, RNF-06. Pedido por el usuario el 2026-12-29.
 - «Tabla» y «Plano» a la izquierda, y «Material y ubicaciones» y «Listas de material» a la derecha, en la misma fila. Las pestañas no se

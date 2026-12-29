@@ -1212,6 +1212,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-29 (E-99: revisar desde Documentación)
+- En Documentación se revisa igual que en Educandos, cada carpeta dice cuánto hay por revisar, hay una carpeta «Dados de baja» y las
+  actividades van por rondas. La ruta `carpetas` devuelve además `por_revisar` y `bajas`.
+
 ### 2026-12-29 (E-98: botones del inventario en una fila)
 - «Tabla» y «Plano» a la izquierda y las pestañas del inventario a la derecha, en la misma fila.
 

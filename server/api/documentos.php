@@ -227,6 +227,8 @@ switch ($accion) {
     case 'carpetas':
         // E-89: sección Documentación. Secciones con sus educandos activos y cuántas fichas
         // obligatorias han entregado. Los archivos se piden al abrir cada educando.
+        // E-99: cuántos documentos tiene cada uno por revisar (solo para quien puede revisarlos)
+        // y, aparte, los educandos dados de baja.
         exigirPermiso('documentos.ver_todos');
         $fichas = $db->query(
             "SELECT codigo, nombre, obligatorio FROM documentos_base
@@ -238,6 +240,18 @@ switch ($accion) {
              JOIN documentos_base b ON b.codigo = d.codigo_documento
              WHERE b.tipo = 'inscripcion' AND b.activo = 1 AND b.obligatorio = 1
              GROUP BY d.id_educando"
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
+        $porRevisar = !tienePermiso('documentos.revisar') ? [] : $db->query(
+            "SELECT id_educando, COUNT(*) FROM (
+                 SELECT d.id_educando FROM documentos_educando d
+                 JOIN documentos_base b ON b.codigo = d.codigo_documento
+                 WHERE b.tipo = 'inscripcion' AND b.activo = 1 AND d.estado = 'pendiente'
+                 UNION ALL
+                 SELECT id_educando FROM educandos_asistencias
+                 WHERE estado = 'si' AND archivo_entrega IS NOT NULL AND estado_circular = 'pendiente'
+                 UNION ALL
+                 SELECT id_educando FROM ausencias_evento WHERE estado = 'pendiente'
+             ) pendientes GROUP BY id_educando"
         )->fetchAll(PDO::FETCH_KEY_PAIR);
         $catalogo = $db->query(
             'SELECT codigo, nombre, edad_minima, edad_maxima FROM secciones WHERE activo = 1 ORDER BY orden, nombre'
@@ -253,10 +267,16 @@ switch ($accion) {
                 'nombre' => $educando['nombre'],
                 'apellidos' => $educando['apellidos'],
                 'entregadas' => (int) ($entregadas[$educando['id']] ?? 0),
+                'por_revisar' => (int) ($porRevisar[$educando['id']] ?? 0),
             ];
         }
         responder([
             'secciones' => array_values(array_filter($carpetas, fn($carpeta) => $carpeta['educandos'] !== [])),
+            'bajas' => array_map(
+                fn($educando) => ['id' => (int) $educando['id']] + $educando,
+                $db->query('SELECT id, nombre, apellidos, fecha_baja FROM educandos WHERE fecha_baja IS NOT NULL
+                    ORDER BY apellidos, nombre')->fetchAll()
+            ),
             'obligatorias' => $obligatorias,
             'fichas' => array_map(fn($ficha) => ['codigo' => $ficha['codigo'], 'nombre' => $ficha['nombre']], $fichas),
         ]);

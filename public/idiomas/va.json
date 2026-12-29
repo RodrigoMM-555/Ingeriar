@@ -1572,6 +1572,8 @@
     },
     "documentacion": {
         "todas": "Totes les seccions",
+        "bajas": "Donats de baixa",
+        "actividades_ronda": "Activitats de la ronda {ronda} ({n})",
         "educandos": {
             "uno": "{n} educand",
             "otros": "{n} educands"

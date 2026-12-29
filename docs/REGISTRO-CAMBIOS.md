@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-29 · E-99 · Revisar desde Documentación y carpeta de dados de baja
+- Rama / commit: `feat/E-99-revisar-documentacion` (sobre la del E-98), sin fusionar.
+- Qué se ha hecho: en Documentación se marcan como correctos o a corregir las fichas, las circulares y las ausencias; las carpetas dicen
+  cuántos documentos hay por revisar; hay una carpeta «Dados de baja», y las actividades se agrupan por rondas.
+- Archivos creados o modificados: `documentacion.js`, `codigo.js`, `estilo.css`, `documentos.php` (`carpetas`), `archivo.php` (`zip_fichas`),
+  `superapi.php` (`educando_documentos`), idiomas, `sw.js`, `pruebas.php` y documentación.
+- Decisiones técnicas y motivo:
+  - Los botones y el panel de permisos son los de `IngeriarDocumentos`, y la revisión usa las rutas que ya había: no hay permisos nuevos.
+  - Los pendientes los cuenta el servidor en la misma petición de las carpetas, y solo para quien puede revisar.
+  - La sección sigue calculándose con la edad de hoy: la carpeta de un educando cambia de sección con la ronda, con todo dentro.
+- Requisitos que cubre (RF/RNF): RF-04, RNF-03, RNF-06.
+- Cómo probarlo (pasos): CAR-05 a CAR-07, MAN-249 y MAN-250.
+- Impacto en la memoria (apartados que habría que revisar): documentación de los educandos.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-29 · E-98 · Botones del inventario en una fila
 - Rama / commit: `feat/E-98-botones-inventario`, sin fusionar.
 - Qué se ha hecho: «Tabla» y «Plano» y las pestañas del inventario comparten fila, cada grupo a un lado.

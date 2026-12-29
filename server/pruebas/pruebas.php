@@ -4374,6 +4374,51 @@ try {
                 && $pedirFichas($scouter, [], '&educando=99999999')['codigo'] === 404
                 ?: json_encode([$respuesta['codigo'], $nombres, $registro], JSON_UNESCAPED_UNICODE);
         });
+        prueba('CAR-05', 'Por revisar: cuenta fichas, circulares y ausencias pendientes, y baja al revisar', function () use ($scouter, $documentosApi, $db, $educandoId, $fichaZip) {
+            $cuenta = function () use ($scouter, $educandoId): ?int {
+                foreach ($scouter->get('/api/documentos.php?accion=carpetas')['json']['secciones'] ?? [] as $seccion) {
+                    foreach ($seccion['educandos'] as $educando) {
+                        if ($educando['id'] === $educandoId) {
+                            return $educando['por_revisar'];
+                        }
+                    }
+                }
+                return null;
+            };
+            $pendientes = fn(): int => (int) $db->query("SELECT (SELECT COUNT(*) FROM documentos_educando d JOIN documentos_base b ON b.codigo = d.codigo_documento
+                    WHERE d.id_educando = {$educandoId} AND b.tipo = 'inscripcion' AND b.activo = 1 AND d.estado = 'pendiente')
+                + (SELECT COUNT(*) FROM educandos_asistencias WHERE id_educando = {$educandoId} AND estado = 'si' AND archivo_entrega IS NOT NULL AND estado_circular = 'pendiente')
+                + (SELECT COUNT(*) FROM ausencias_evento WHERE id_educando = {$educandoId} AND estado = 'pendiente')")->fetchColumn();
+            $ficha = (int) $db->query('SELECT id FROM documentos_educando WHERE archivo = ' . $db->quote($fichaZip) . " AND id_educando = {$educandoId}")->fetchColumn();
+            $db->exec("UPDATE documentos_educando SET estado = 'pendiente' WHERE id = {$ficha}");
+            $antes = $cuenta();
+            $iguales = $antes === $pendientes();
+            $revision = $documentosApi($scouter, 'revisar', ['id' => (string) $ficha, 'estado' => 'corregir', 'observaciones' => 'Falta la firma']);
+            return $iguales && $antes > 0 && esperar($revision, 200) === true && $cuenta() === $antes - 1 ?: json_encode([$antes, $pendientes(), $cuenta(), $revision['codigo']]);
+        });
+        prueba('CAR-06', 'Un educando dado de baja: en «bajas» y no en su sección; se descarga su carpeta, pero no va en el ZIP de la sección', function () use ($pedirFichas, $leerZip, $scouter, $tutor, $db, $sinRespuestaId, $ponerFicha, $fichaZip) {
+            $ponerFicha->execute([$sinRespuestaId, $fichaZip]);
+            $db->exec("UPDATE educandos SET fecha_baja = '2026-01-15' WHERE id = {$sinRespuestaId}");
+            $datos = $scouter->get('/api/documentos.php?accion=carpetas')['json'];
+            $enSeccion = array_filter($datos['secciones'], fn($seccion) => in_array($sinRespuestaId, array_column($seccion['educandos'], 'id'), true));
+            $baja = array_column($datos['bajas'], null, 'id')[$sinRespuestaId] ?? null;
+            $suya = $pedirFichas($scouter, [], '&educando=' . $sinRespuestaId);
+            $nombres = array_keys($leerZip($suya));
+            $deSeccion = array_keys($leerZip($pedirFichas($scouter)));
+            $codigoTutor = $pedirFichas($tutor, [], '&educando=' . $sinRespuestaId)['codigo'];
+            $db->exec("UPDATE educandos SET fecha_baja = NULL WHERE id = {$sinRespuestaId}");
+            $db->exec("DELETE FROM documentos_educando WHERE id_educando = {$sinRespuestaId}");
+            return $enSeccion === [] && ($baja['fecha_baja'] ?? null) === '2026-01-15' && esperar($suya, 200) === true && count($nombres) > 1
+                && !array_filter($deSeccion, fn($nombre) => str_contains($nombre, 'Sinrespuesta')) && $codigoTutor === 403
+                ?: json_encode([count($enSeccion), $baja, $suya['codigo'], $nombres, $deSeccion, $codigoTutor], JSON_UNESCAPED_UNICODE);
+        });
+        prueba('CAR-07', 'El historial de un educando dice la ronda y el estado de cada documento de actividad', function () use ($scouter, $db, $educandoId) {
+            $documentos = $scouter->get('/api/superapi.php?ruta=educando_documentos&educando=' . $educandoId)['json'] ?? [];
+            $mal = array_filter($documentos, fn($documento) => $documento['ronda'] !== rondaActual(new DateTimeImmutable($documento['fecha_inicio']))
+                || !in_array($documento['estado'], ['pendiente', 'revisado', 'corregir'], true)
+                || ($documento['tipo'] === 'circular' && !is_bool($documento['asiste'])));
+            return $documentos !== [] && $mal === [] ?: json_encode($documentos);
+        });
         // Se deja como estaba.
         $db->exec("DELETE FROM documentos_educando WHERE archivo = " . $db->quote($fichaZip));
         $db->exec("DELETE FROM educandos WHERE id = {$sinRespuestaId}");

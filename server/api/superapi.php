@@ -866,18 +866,19 @@ switch ($ruta) {
         }
         $stmt = $db->prepare(
             "SELECT e.id AS evento_id, e.nombre AS evento, e.fecha_inicio,
-                    e.fecha_fin, ea.archivo_entrega
+                    e.fecha_fin, ea.archivo_entrega, ea.estado_circular AS estado,
+                    ea.observaciones_circular AS observaciones, ea.estado = 'si' AS asiste
              FROM educandos_asistencias ea
              JOIN eventos e ON e.id = ea.id_evento
              WHERE ea.id_educando = ? AND ea.archivo_entrega IS NOT NULL
              ORDER BY e.fecha_inicio DESC"
         );
         $stmt->execute([$educandoId]);
-        $documentos = array_map(fn($fila) => $fila + ['tipo' => 'circular'], $stmt->fetchAll());
+        $documentos = array_map(fn($fila) => ['asiste' => (bool) $fila['asiste'], 'tipo' => 'circular'] + $fila, $stmt->fetchAll());
         // E-21: también sus autorizaciones de ausencia, para tener el historial junto.
         if (tablaExiste($db, 'ausencias_evento')) {
             $stmt = $db->prepare(
-                "SELECT e.id AS evento_id, e.nombre AS evento, e.fecha_inicio, e.fecha_fin, a.estado
+                "SELECT e.id AS evento_id, e.nombre AS evento, e.fecha_inicio, e.fecha_fin, a.estado, a.observaciones
                  FROM ausencias_evento a
                  JOIN eventos e ON e.id = a.id_evento
                  WHERE a.id_educando = ?"
@@ -888,7 +889,11 @@ switch ($ruta) {
             }
             usort($documentos, fn($a, $b) => [$b['fecha_inicio'], $a['tipo']] <=> [$a['fecha_inicio'], $b['tipo']]);
         }
-        responder($documentos);
+        // E-99: la ronda de cada actividad, para agruparlas en Documentación.
+        responder(array_map(
+            fn($documento) => $documento + ['ronda' => rondaActual(new DateTimeImmutable($documento['fecha_inicio']))],
+            $documentos
+        ));
 
     case 'catalogos':
         if (!tablaExiste($db, 'tipos_evento')
