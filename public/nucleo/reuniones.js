@@ -27,6 +27,8 @@ class IngeriarReuniones {
         ["wheel", "touchmove", "pointerdown", "keydown"].forEach((tipo) => document.addEventListener(tipo, () => {
             this.elegido = null;
         }, {capture: true, passive: true}));
+        // E-97: descarga la reunión para el calendario de cada uno (lo pone codigo.js).
+        this.alLlevarCalendario = null;
         // Cómo se abre una reunión desde los archivos (lo cambia el móvil).
         this.abrirReunion = (id) => {
             this.datos.idReunion = id;
@@ -371,6 +373,10 @@ class IngeriarReuniones {
         // Con la reunión empezada, sus apartados ya no cambian.
         if (this.puedeGestionar() && this.datos.abierta()) {
             pie.appendChild(this.boton(idioma.texto("reuniones.apartados"), "boton-cancelar", () => this.apartados.ventana()));
+        }
+        // E-97: solo las que están por venir.
+        if (reunion && this.datos.abierta() && this.alLlevarCalendario) {
+            pie.appendChild(this.boton(idioma.texto("reuniones.a_mi_calendario"), "boton-cancelar", () => this.alLlevarCalendario(reunion)));
         }
         // El último y para todos: así siempre está en el mismo sitio.
         pie.appendChild(this.boton(idioma.texto("reuniones.nuevo_punto"), "boton-crear", () => this.formularioPunto(null)));

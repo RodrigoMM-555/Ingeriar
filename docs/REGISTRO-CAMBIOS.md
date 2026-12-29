@@ -15,6 +15,19 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-29 · E-97 · Las reuniones, en el calendario de cada uno
+- Rama / commit: `feat/E-97-reuniones-ics`, sin fusionar (parte de la de E-96).
+- Qué se ha hecho: el `.ics` del calendario lleva las reuniones para quien las ve, y cada reunión por venir tiene «Añadir a mi calendario».
+- Archivos creados o modificados: `calendario.js`, `reuniones.js`, `datos/reuniones.js`, `codigo.js`, `index.html`, `sw.js`, idiomas y
+  documentación.
+- Decisiones técnicas y motivo:
+  - La reunión va sin hora de fin (`DTEND`), porque la aplicación no la sabe, y sin descripción: solo fecha, hora y lugar.
+  - El identificador (`UID`) es fijo, así que el calendario puede reconocer la misma reunión si se vuelve a añadir.
+- Requisitos que cubre (RF/RNF): RF-07, RNF-06.
+- Cómo probarlo (pasos): MAN-246 y MAN-247.
+- Impacto en la memoria (apartados que habría que revisar): calendario, reuniones y exportación.
+- Pendiente o problemas: el `.ics` de un monitor lleva las reuniones: a las familias hay que pasarles el PDF, o que exporten el suyo.
+
 ## 2026-12-29 · E-96 · Exportar el calendario y los educandos
 - Rama / commit: `feat/E-96-exportar-calendario-educandos`, sin fusionar (parte de la de E-95).
 - Qué se ha hecho: el calendario lo exporta cualquiera, también desde la Agenda del móvil; los monitores exportan los educandos; en

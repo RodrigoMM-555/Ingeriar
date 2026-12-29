@@ -264,6 +264,10 @@ formulario.reunion = {
 };
 calendario.alAbrirReunion = (id) => abrirAviso({destino: "reunion", reunion: id});
 reuniones.alAbrirReunion = calendario.alAbrirReunion;
+reuniones.alLlevarCalendario = (reunion) => calendario.descargarReunion(reunion);
+if (movil) {
+    movil.reuniones.piezas.alLlevarCalendario = reuniones.alLlevarCalendario;
+}
 
 // Salir de Configuración con cambios sin guardar pide confirmación (E-18). Se escucha en
 // la fase de captura para poder cancelar el clic antes de que cambie la vista.

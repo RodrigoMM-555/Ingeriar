@@ -472,16 +472,21 @@ class IngeriarDatosReuniones {
             return Promise.resolve([]);
         }
         return this.utilidades.obtenerJson("api/reuniones.php?accion=calendario")
-            .then(({reuniones}) => reuniones.map((reunion) => ({
-                id: "reunion-" + reunion.id,
-                reunion: reunion.id,
-                nombre: idioma.texto("reuniones.de_kraal"),
-                tipo: "reunion",
-                fecha_inicio: reunion.fecha,
-                // Sin hora de fin: dura hasta que acaba el día.
-                fecha_fin: reunion.fecha.substring(0, 10) + " 23:59:59",
-                lugar: reunion.lugar
-            })))
+            .then(({reuniones}) => reuniones.map(IngeriarDatosReuniones.comoEvento))
             .catch(() => []);
+    }
+
+    // Una reunión con la forma de un evento del calendario.
+    static comoEvento(reunion) {
+        return {
+            id: "reunion-" + reunion.id,
+            reunion: reunion.id,
+            nombre: idioma.texto("reuniones.de_kraal"),
+            tipo: "reunion",
+            fecha_inicio: reunion.fecha,
+            // Sin hora de fin: dura hasta que acaba el día.
+            fecha_fin: reunion.fecha.substring(0, 10) + " 23:59:59",
+            lugar: reunion.lugar
+        };
     }
 }
