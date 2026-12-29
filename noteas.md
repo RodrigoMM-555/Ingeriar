@@ -1212,6 +1212,10 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-29 (E-95: errores claros)
+- Los formularios dicen qué dato está repetido o no vale, junto a su campo, y los fallos no previstos salen como «Error del servidor» con un
+  código que está también en el registro del servidor (`responderErrorServidor()` en `comun.php`, `errorRespuesta()` en `utilidades.js`).
+
 ### 2026-12-28 (E-94: acceso, exportaciones y actas)
 - Límite de intentos al entrar (`login_intentos`, `auth/intentos.php`), archivos exportados con nombre y fecha, CSV sin fórmulas, días que
   faltan bien contados y aviso de las actas en revisión.

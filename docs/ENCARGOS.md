@@ -1602,6 +1602,15 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-95 · Errores claros
+- Requisitos: RF-01, RNF-03, RNF-06. Pedido por el usuario el 2026-12-29: no pudo crear un usuario y la aplicación no le dijo por qué.
+- Un dato repetido, demasiado largo o no válido dice cuál es, junto a su campo, sin borrar lo escrito.
+- Un fallo de la aplicación dice «Error del servidor», con un código que también queda en el registro del servidor.
+- Decisión del usuario: sin guías nuevas en los formularios. Quedan fuera los `alert()` de las demás pantallas, que ya distinguen los errores
+  del servidor porque el mensaje se prepara en `utilidades.js`.
+- Aceptación: crear un usuario con el correo o el teléfono de otro lo dice; un 500 nunca llega vacío ni enseña detalles internos.
+- Estado: hecho el 2026-12-29 (rama `feat/E-95-errores-claros`). Sin migración.
+
 ## E-94 · Arreglos en el acceso, las exportaciones y las actas
 - Requisitos: RF-07, RNF-03, RNF-06. Pedido por el usuario el 2026-12-28, tras revisar reuniones, exportaciones y pantallas de acceso.
 - Acceso: 10 contraseñas mal en 15 minutos con la misma cuenta y desde la misma IP la bloquean 15 minutos (decisión del usuario). Se

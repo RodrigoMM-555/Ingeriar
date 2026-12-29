@@ -1,5 +1,8 @@
 <?php
 
+// E-95: los errores de este archivo van en texto (comun.php).
+const ERRORES_EN_TEXTO = true;
+
 require_once __DIR__ . '/../data/database.php';
 require_once __DIR__ . '/../data/secciones.php';
 require_once __DIR__ . '/comun.php';

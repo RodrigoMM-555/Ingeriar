@@ -324,6 +324,9 @@ cuándo se superó cada prueba por primera vez; todas se volvieron a superar el 
 | DOM-02 | Se guardan el domicilio y el DNI (en mayúsculas) | RF-01 | Superada | 2026-12-09 |
 | DOM-03 | Código postal o DNI mal escritos → 400 | RF-01, RNF-03 | Superada | 2026-12-09 |
 | DOM-04 | Dos usuarios no comparten DNI → 400 | RF-01 | Superada | 2026-12-09 |
+| ERR-01 | Correo o teléfono de otro usuario, al crear y al editar → 400, con el motivo y el campo (E-95) | RF-01, RNF-06 | Superada | 2026-12-29 |
+| ERR-02 | Un dato demasiado largo o una fecha imposible → 400 con su campo (E-95) | RF-01, RNF-06 | Superada | 2026-12-29 |
+| ERR-03 | Un fallo no previsto → 500 en JSON con un código y sin detalles internos (E-95) | RNF-03, RNF-06 | Superada | 2026-12-29 |
 | DOM-05 | El DNI y el domicilio solo los ve quien gestiona usuarios | RNF-03 | Superada | 2026-12-09 |
 | DOM-06 | La relación con cada educando se guarda y se devuelve; una relación inventada → 400 | RF-01 | Superada | 2026-12-09 |
 | DOM-07 | Los usuarios relacionados de cada educando los ven los monitores, no los tutores | RF-01, RNF-03 | Superada | 2026-12-09 |
@@ -1053,4 +1056,5 @@ Rellenar la columna Resultado con «Superada» o «No superada (motivo)» y la f
 | MAN-239 | Sin cuenta | Escribir mal 10 veces la contraseña de una cuenta de prueba y probar la buena; después, entrar con otra cuenta | Avisa de cuántos minutos hay que esperar; la otra cuenta entra | Superada | 2026-12-28 |
 | MAN-240 | Administrador | Exportar Educandos y Registro de accesos en CSV y abrirlos en una hoja de cálculo | El archivo lleva nombre y fecha; en el registro, el correo va en su columna | Superada | 2026-12-28 |
 | MAN-241 | Monitor | Terminar una reunión de prueba y abrir Actas | Sale la reunión en «Actas que aún se están revisando» | Superada | 2026-12-28 |
+| MAN-242 | Administrador | Crear un usuario con el correo de otro; corregirlo y guardar | Dice «Ya hay otro usuario con ese correo» debajo del campo, no se borra lo escrito y después se guarda | Pendiente |  |
 | MAN-162 | Administrador | Configuración → apariencia: poner tres colores de pañoleta y guardar; abrir una ventana | La cabecera y la parte de arriba de la ventana muestran franjas rectas de los tres colores, sin blanco entre ellas | RNF-06 | Pendiente | |

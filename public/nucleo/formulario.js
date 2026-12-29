@@ -822,7 +822,7 @@ class IngeriarFormulario {
                 relacion: fila.querySelector('[name="vinculo_relacion"]').value || null
             })).filter((vinculo) => vinculo.id > 0);
             if (new Set(vinculos.map((vinculo) => vinculo.id)).size !== vinculos.length) {
-                alert(idioma.texto("formulario.educando_repetido"));
+                this.utilidades.mostrarErrorFormulario(this.formulario, new Error(idioma.texto("formulario.educando_repetido")));
                 return Promise.resolve();
             }
             datos.educandos_relacionados = vinculos;
@@ -837,7 +837,7 @@ class IngeriarFormulario {
                 )
             ).filter((control) => control.checked);
             if (!todas && seleccionadas.length === 0) {
-                alert(idioma.texto("formulario.elige_seccion"));
+                this.utilidades.mostrarErrorFormulario(this.formulario, new Error(idioma.texto("formulario.elige_seccion")));
                 return Promise.resolve();
             }
             datos.convocatorias = todas
@@ -858,12 +858,21 @@ class IngeriarFormulario {
             );
             formData.append("primaryKey", this.clavePrimaria);
         }
-        return this.utilidades.enviarFormulario(
-            "api/superapi.php?ruta=" + ruta,
-            formData
-        ).then(() => Promise.resolve(this.alGuardar()))
-            .then(() => this.cerrar())
-            .catch((error) => alert(error.message));
+        // E-95: mientras se envía no se puede volver a pulsar: el segundo envío diría «repetido».
+        const formulario = this.formulario;
+        const boton = formulario.querySelector('.acciones-formulario [type="submit"]');
+        this.utilidades.quitarErrorFormulario(formulario);
+        boton.disabled = true;
+        return this.utilidades.enviarFormulario("api/superapi.php?ruta=" + ruta, formData).then(
+            // Ya está guardado: si falla al repintar la pantalla, no es un error del formulario.
+            () => Promise.resolve().then(() => this.alGuardar())
+                .catch((error) => alert(error.message))
+                .then(() => this.cerrar()),
+            (error) => {
+                boton.disabled = false;
+                this.utilidades.mostrarErrorFormulario(formulario, error);
+            }
+        );
     }
 
 }

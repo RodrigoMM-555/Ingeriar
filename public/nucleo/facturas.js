@@ -519,16 +519,17 @@ class IngeriarFacturas {
             if (factura) {
                 datos.append("id", factura.id);
             }
+            this.utilidades.quitarErrorFormulario(formulario);
             guardar.disabled = true;
             this.utilidades.enviarFormulario(
                 "api/facturas.php?accion=" + (factura ? "editar" : "crear"),
                 datos
             ).then(() => {
                 this.cerrarModal();
-                return this.cargar();
-            }).catch((error) => {
-                alert(error.message);
+                return Promise.resolve(this.cargar()).catch((error) => alert(error.message));
+            }, (error) => {
                 guardar.disabled = false;
+                this.utilidades.mostrarErrorFormulario(formulario, error);
             });
         };
         this.utilidades.avisoObligatorios(formulario);

@@ -463,6 +463,30 @@ function exigirPermisoTabla(array $usuario, string $tabla, string $operacion): v
     }
 }
 
+// E-95: la base rechaza un dato que ha escrito el usuario (repetido, demasiado largo, no válido o en
+// uso): se le dice cuál, con el nombre de la columna en «campo». Lo demás es un error del servidor.
+// Se mira el rechazo y no se pregunta antes: dos personas pueden guardar lo mismo a la vez.
+function responderDatoRechazado(PDO $db, PDOException $error): never
+{
+    if ($db->inTransaction()) {
+        $db->rollBack();
+    }
+    $clave = match ((int) ($error->errorInfo[1] ?? 0)) {
+        1062 => 'dato_repetido',
+        1406 => 'dato_largo',
+        1048, 1264, 1292, 1366 => 'dato_no_valido',
+        1451 => 'dato_en_uso',
+        default => throw $error,
+    };
+    // «…for key 'usuarios.email'» o «…for column 'telefono' at row 1».
+    $campo = preg_match("/(?:for key '(?:\\w+\\.)?|column '|Column ')([^'.]+)'/u", $error->getMessage(), $partes) === 1
+        ? $partes[1] : null;
+    if ($clave === 'dato_repetido' && in_array($campo, ['email', 'telefono'], true)) {
+        $clave = $campo . '_repetido';
+    }
+    responder(['error' => texto('errores.tablas.' . $clave), 'campo' => $campo], 400);
+}
+
 switch ($ruta) {
     case 'usuario_actual':
         responder(['usuario' => $usuario]);
@@ -2277,14 +2301,14 @@ switch ($ruta) {
         if ($tabla === 'eventos') {
             if (!isset($datosValidos['tipo'])
                 || !is_string($datosValidos['tipo'])) {
-                responder(['error' => texto('errores.tablas.tipo_evento_obligatorio')], 400);
+                responder(['error' => texto('errores.tablas.tipo_evento_obligatorio'), 'campo' => 'tipo'], 400);
             }
             $tipoStmt = $db->prepare(
                 'SELECT 1 FROM tipos_evento WHERE codigo = ?'
             );
             $tipoStmt->execute([$datosValidos['tipo']]);
             if (!$tipoStmt->fetchColumn()) {
-                responder(['error' => texto('errores.tablas.tipo_evento_no_existe')], 400);
+                responder(['error' => texto('errores.tablas.tipo_evento_no_existe'), 'campo' => 'tipo'], 400);
             }
             if (array_key_exists('circular', $datosValidos)) {
                 $datosValidos['circular'] = filter_var(
@@ -2308,7 +2332,7 @@ switch ($ruta) {
         // E-24: la fecha de nacimiento es obligatoria (con ella se calculan la edad y la sección).
         if ($tabla === 'educandos' && ($ruta === 'crear' || array_key_exists('naz', $datosValidos))
             && trim((string) ($datosValidos['naz'] ?? '')) === '') {
-            responder(['error' => texto('errores.tablas.nacimiento_obligatorio')], 400);
+            responder(['error' => texto('errores.tablas.nacimiento_obligatorio'), 'campo' => 'naz'], 400);
         }
         // E-59: sin esto, el DNI repetido lo rechaza la base (UNIQUE) y sale un error 500.
         if ($tabla === 'educandos' && array_key_exists('DNI', $datosValidos)) {
@@ -2316,7 +2340,7 @@ switch ($ruta) {
             $dniStmt = $db->prepare('SELECT 1 FROM educandos WHERE DNI = ? AND id <> ?');
             $dniStmt->execute([$datosValidos['DNI'], $ruta === 'editar' ? (int) ($_POST['id'] ?? 0) : 0]);
             if ($dniStmt->fetchColumn()) {
-                responder(['error' => texto('errores.tablas.dni_educando_repetido')], 400);
+                responder(['error' => texto('errores.tablas.dni_educando_repetido'), 'campo' => 'DNI'], 400);
             }
         }
         if ($tabla === 'usuarios') {
@@ -2325,16 +2349,22 @@ switch ($ruta) {
             $contrasena = (string) ($datosValidos['contraseña'] ?? '');
             unset($datosValidos['contraseña']);
             if ($contrasena === '' && $ruta === 'crear') {
-                responder(['error' => texto('errores.tablas.contrasena_obligatoria')], 400);
+                responder(['error' => texto('errores.tablas.contrasena_obligatoria'), 'campo' => 'contraseña'], 400);
             }
             if ($contrasena !== '') {
                 $errorContrasena = validarContrasena($contrasena);
                 if ($errorContrasena !== null) {
-                    responder(['error' => $errorContrasena], 400);
+                    responder(['error' => $errorContrasena, 'campo' => 'contraseña'], 400);
                 }
                 $datosValidos['contraseña'] = cifrarContrasena($contrasena);
             }
             unset($datosValidos['rol']);
+            // E-95: con un espacio detrás, el mismo correo o teléfono contaría como otro distinto.
+            foreach (Usuario::DATOS_CONTACTO as $campo) {
+                if (isset($datosValidos[$campo])) {
+                    $datosValidos[$campo] = trim((string) $datosValidos[$campo]);
+                }
+            }
             // E-24: DNI y domicilio son opcionales; si llegan, se limpian y se comprueban.
             foreach (Usuario::DATOS_PERSONALES as $campo) {
                 if (array_key_exists($campo, $datosValidos)) {
@@ -2345,16 +2375,16 @@ switch ($ruta) {
             if (isset($datosValidos['DNI'])) {
                 $datosValidos['DNI'] = strtoupper($datosValidos['DNI']);
                 if (!preg_match('/^([0-9]{8}|[XYZ][0-9]{7})[A-Z]$/', $datosValidos['DNI'])) {
-                    responder(['error' => texto('errores.tablas.dni_no_valido')], 400);
+                    responder(['error' => texto('errores.tablas.dni_no_valido'), 'campo' => 'DNI'], 400);
                 }
                 $dniStmt = $db->prepare('SELECT 1 FROM usuarios WHERE DNI = ? AND id <> ?');
                 $dniStmt->execute([$datosValidos['DNI'], $ruta === 'editar' ? (int) ($_POST['id'] ?? 0) : 0]);
                 if ($dniStmt->fetchColumn()) {
-                    responder(['error' => texto('errores.tablas.dni_repetido')], 400);
+                    responder(['error' => texto('errores.tablas.dni_repetido'), 'campo' => 'DNI'], 400);
                 }
             }
             if (isset($datosValidos['codigo_postal']) && !preg_match('/^[0-9]{5}$/', $datosValidos['codigo_postal'])) {
-                responder(['error' => texto('errores.tablas.codigo_postal')], 400);
+                responder(['error' => texto('errores.tablas.codigo_postal'), 'campo' => 'codigo_postal'], 400);
             }
             if ($rolesUsuario === null && $ruta === 'crear') {
                 responder(['error' => texto('errores.cargos.sin_basico')], 400);
@@ -2385,7 +2415,11 @@ switch ($ruta) {
             $sql = 'INSERT INTO `' . str_replace('`', '``', $tabla) . '` (`'
                 . implode('`,`', array_map(fn($nombre) => str_replace('`', '``', $nombre), $nombres))
                 . '`) VALUES (' . implode(',', array_fill(0, count($nombres), '?')) . ')';
-            $db->prepare($sql)->execute(array_values($datosValidos));
+            try {
+                $db->prepare($sql)->execute(array_values($datosValidos));
+            } catch (PDOException $error) {
+                responderDatoRechazado($db, $error);
+            }
             $registroId = (int) $db->lastInsertId();
         } else {
             $id = $_POST['id'] ?? '';
@@ -2396,7 +2430,11 @@ switch ($ruta) {
             );
             $sql = 'UPDATE `' . str_replace('`', '``', $tabla) . '` SET '
                 . implode(',', $cambios) . ' WHERE `' . $pk . '` = ?';
-            $db->prepare($sql)->execute([...array_values($datosValidos), $id]);
+            try {
+                $db->prepare($sql)->execute([...array_values($datosValidos), $id]);
+            } catch (PDOException $error) {
+                responderDatoRechazado($db, $error);
+            }
             $registroId = (int) $id;
         }
         if ($tabla === 'usuarios') {
@@ -2502,7 +2540,11 @@ switch ($ruta) {
             // E-32: sus facturas se quedan, con su nombre (antes impedían borrarlo).
             Usuario::conservarFacturas($db, (int) $id);
         }
-        $db->prepare($sql)->execute([$id]);
+        try {
+            $db->prepare($sql)->execute([$id]);
+        } catch (PDOException $error) {
+            responderDatoRechazado($db, $error);
+        }
         if ($tabla === 'usuarios' && usuariosQueGestionanRoles($db) === 0) {
             $db->rollBack();
             responder(['error' => texto('errores.cargos.sin_gestor_borrar')], 400);
