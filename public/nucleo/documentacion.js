@@ -184,6 +184,7 @@ class IngeriarDocumentacion {
             : null;
         return {
             nombre: documento.nombre,
+            miniatura: this.documentos.miniaturaFicha(documento),
             estado: this.documentos.crearEstado(entrega),
             url: entrega ? "api/documentos.php?accion=ver&id=" + entrega.id : null,
             descarga: "&descargar=1",
@@ -216,12 +217,15 @@ class IngeriarDocumentacion {
             enviar: (elegido, observaciones) => this.datosAsistencia.revisar(ausencia ? "revisar_ausencia" : "revisar_circular",
                 documento.evento_id, educando.id, elegido, observaciones).then(recargar)
         });
+        const tipo = ausencia ? "ausencia" : "entrega";
+        const direccion = (cual) => "api/archivo.php?tipo=" + cual + "&evento=" + documento.evento_id + "&educando=" + educando.id;
+        const url = disponible ? direccion(tipo) : null;
         return {
             nombre: documento.evento,
+            miniatura: this.documentos.crearMiniatura(documento.evento, url,
+                documento.vista ? direccion(ausencia ? "preview_ausencia" : "preview") : null),
             estado,
-            url: disponible
-                ? "api/archivo.php?tipo=" + (ausencia ? "ausencia" : "entrega") + "&evento=" + documento.evento_id + "&educando=" + educando.id
-                : null,
+            url,
             descarga: "",
             revision: revisable && disponible ? [crearBoton("revisado"), crearBoton("corregir")] : [],
             panel: null
@@ -254,7 +258,7 @@ class IngeriarDocumentacion {
                 descargar.download = "";
                 iconosFila.append(ver, descargar, ...archivo.revision);
             }
-            fila.append(nombre, archivo.estado, iconosFila);
+            fila.append(archivo.miniatura, nombre, archivo.estado, iconosFila);
             bloque.appendChild(fila);
             if (archivo.panel) {
                 bloque.appendChild(archivo.panel);

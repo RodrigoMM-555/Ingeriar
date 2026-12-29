@@ -6,6 +6,7 @@ require_once __DIR__ . '/../data/almacenamiento.php';
 require_once __DIR__ . '/comun.php';
 require_once __DIR__ . '/../auth/permisos.php';
 require_once __DIR__ . '/../dominio/Educando.php';
+require_once __DIR__ . '/../dominio/VistaPrevia.php';
 require_once __DIR__ . '/../dominio/Evento.php';
 require_once __DIR__ . '/../dominio/Usuario.php';
 require_once __DIR__ . '/../dominio/PermisoEducando.php';
@@ -874,18 +875,21 @@ switch ($ruta) {
              ORDER BY e.fecha_inicio DESC"
         );
         $stmt->execute([$educandoId]);
-        $documentos = array_map(fn($fila) => ['asiste' => (bool) $fila['asiste'], 'tipo' => 'circular'] + $fila, $stmt->fetchAll());
+        $documentos = array_map(fn($fila) => ['asiste' => (bool) $fila['asiste'], 'tipo' => 'circular',
+            'vista' => $fila['asiste'] && VistaPrevia::disponible($fila['archivo_entrega'])] + $fila, $stmt->fetchAll());
         // E-21: también sus autorizaciones de ausencia, para tener el historial junto.
         if (tablaExiste($db, 'ausencias_evento')) {
             $stmt = $db->prepare(
-                "SELECT e.id AS evento_id, e.nombre AS evento, e.fecha_inicio, e.fecha_fin, a.estado, a.observaciones
+                "SELECT e.id AS evento_id, e.nombre AS evento, e.fecha_inicio, e.fecha_fin, a.estado, a.observaciones, a.archivo
                  FROM ausencias_evento a
                  JOIN eventos e ON e.id = a.id_evento
                  WHERE a.id_educando = ?"
             );
             $stmt->execute([$educandoId]);
             foreach ($stmt->fetchAll() as $fila) {
-                $documentos[] = $fila + ['tipo' => 'ausencia'];
+                $archivo = $fila['archivo'];
+                unset($fila['archivo']);
+                $documentos[] = $fila + ['tipo' => 'ausencia', 'vista' => VistaPrevia::disponible($archivo)];
             }
             usort($documentos, fn($a, $b) => [$b['fecha_inicio'], $a['tipo']] <=> [$a['fecha_inicio'], $b['tipo']]);
         }

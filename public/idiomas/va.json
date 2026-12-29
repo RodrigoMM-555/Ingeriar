@@ -1429,6 +1429,7 @@
             "maximo_mover": "Es poden moure com a màxim {n} fotos alhora"
         },
         "documentos": {
+            "sin_vista_previa": "Este document no té vista prèvia",
             "indica_correccion": "Indica què cal corregir",
             "formato": "Format no admés: usa PDF, JPEG, PNG o DOCX",
             "sin_plantilla": "Este document encara no té plantilla",
@@ -1468,9 +1469,7 @@
             "tipo_no_valido": "Tipus d'arxiu no vàlid",
             "no_existe": "No existix l'arxiu sol·licitat",
             "educando_no_encontrado": "Educand no trobat",
-            "previsualizacion_no_preparada": "No s'ha pogut preparar la previsualització",
-            "previsualizacion_no_generada": "No s'ha pogut generar la previsualització",
-            "pdf_pagina": "No s'ha pogut generar la primera pàgina del PDF: {detalle}"
+            "previsualizacion_no_generada": "No s'ha pogut generar la previsualització"
         },
         "copias": {
             "nombre_no_valido": "Nom de còpia no vàlid",

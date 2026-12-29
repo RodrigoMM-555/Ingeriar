@@ -1429,6 +1429,7 @@
             "maximo_mover": "Se pueden mover como máximo {n} fotos a la vez"
         },
         "documentos": {
+            "sin_vista_previa": "Este documento no tiene vista previa",
             "indica_correccion": "Indica qué hay que corregir",
             "formato": "Formato no admitido: usa PDF, JPEG, PNG o DOCX",
             "sin_plantilla": "Este documento todavía no tiene plantilla",
@@ -1468,9 +1469,7 @@
             "tipo_no_valido": "Tipo de archivo no válido",
             "no_existe": "No existe el archivo solicitado",
             "educando_no_encontrado": "Educando no encontrado",
-            "previsualizacion_no_preparada": "No se pudo preparar la previsualización",
-            "previsualizacion_no_generada": "No se pudo generar la previsualización",
-            "pdf_pagina": "No se pudo generar la primera página del PDF: {detalle}"
+            "previsualizacion_no_generada": "No se pudo generar la previsualización"
         },
         "copias": {
             "nombre_no_valido": "Nombre de copia no válido",

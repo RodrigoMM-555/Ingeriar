@@ -183,6 +183,7 @@ if (movil) {
         utilidades,
         datosEducandos: new IngeriarDatosEducandos({utilidades}),
         datosDocumentos,
+        documentos,
         abrirDocumentacionCompleta: function (educando, alCerrar) {
             return tabla.mostrarDocumentosEducando(educando, {alCerrar})
                 .catch((error) => alert(error.message));

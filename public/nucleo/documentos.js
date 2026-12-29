@@ -135,13 +135,42 @@ class IngeriarDocumentos {
                 }
                 iconos.appendChild(elemento);
             });
-            fila.append(nombre, this.crearEstado(entrega), iconos);
+            fila.append(this.miniaturaFicha(documento), nombre, this.crearEstado(entrega), iconos);
             lista.appendChild(fila);
             if (panel) {
                 lista.appendChild(panel);
             }
         });
         return lista;
+    }
+
+    // E-101: miniatura de un documento, que lo abre. Sin vista previa (ficha sanitaria, Word…), un
+    // icono; sin entregar (url nula), un hueco, para que las filas queden alineadas.
+    crearMiniatura(nombre, url, vista = null) {
+        const miniatura = document.createElement(url ? "a" : "span");
+        miniatura.className = "miniatura-documento";
+        if (!url) {
+            return miniatura;
+        }
+        miniatura.href = url;
+        miniatura.target = "_blank";
+        miniatura.rel = "noopener";
+        miniatura.title = idioma.texto("documentos.ver_entregado", {nombre});
+        miniatura.setAttribute("aria-label", miniatura.title);
+        // El icono está siempre debajo: se ve mientras carga la imagen y si no se puede cargar.
+        miniatura.appendChild(this.icono("documentacion"));
+        if (vista) {
+            const imagen = document.createElement("span");
+            imagen.setAttribute("aria-hidden", "true");
+            miniatura.appendChild(imagen);
+            this.utilidades.encolarMiniatura(vista, imagen, "", "");
+        }
+        return miniatura;
+    }
+
+    miniaturaFicha(documento) {
+        const url = documento.entrega && "api/documentos.php?accion=ver&id=" + documento.entrega.id;
+        return this.crearMiniatura(documento.nombre, url, documento.entrega?.vista ? url + "&vista=1" : null);
     }
 
     crearEstado(entrega) {

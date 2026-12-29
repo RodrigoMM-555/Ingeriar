@@ -1212,6 +1212,9 @@ crean a 5, 9 y 17 días vista.
 
 ## 21. Diario de cambios
 
+### 2026-12-29 (E-101: vistas previas de las fichas)
+- Miniatura de cada documento en Educandos y en Documentación (`VistaPrevia.php`), menos de la ficha sanitaria. A prueba.
+
 ### 2026-12-29 (E-100: reactivar a un educando dado de baja)
 - Botón «Reactivar» al editarlo (ruta `reactivar_educando`). La fecha de baja ya no se escribe a mano.
 
