@@ -15,6 +15,16 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-29 · E-98 · Botones del inventario en una fila
+- Rama / commit: `feat/E-98-botones-inventario`, sin fusionar.
+- Qué se ha hecho: «Tabla» y «Plano» y las pestañas del inventario comparten fila, cada grupo a un lado.
+- Archivos creados o modificados: `inventario.js` (`crearSelectorVista()`), `estilo.css`, `sw.js`, versiones en los `.html` y documentación.
+- Decisiones técnicas y motivo: las pestañas van siempre a la derecha, aunque en las listas no haya vistas, para que no cambien de sitio.
+- Requisitos que cubre (RF/RNF): RF-06, RNF-06.
+- Cómo probarlo (pasos): MAN-248.
+- Impacto en la memoria (apartados que habría que revisar): capturas del inventario.
+- Pendiente o problemas: ninguno.
+
 ## 2026-12-29 · E-97 · Las reuniones, en el calendario de cada uno
 - Rama / commit: `feat/E-97-reuniones-ics`, fusionada en `main` el 2026-12-29.
 - Qué se ha hecho: el `.ics` del calendario lleva las reuniones para quien las ve, y cada reunión por venir tiene «Añadir a mi calendario».
