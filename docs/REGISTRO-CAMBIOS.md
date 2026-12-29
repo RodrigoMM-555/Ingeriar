@@ -16,7 +16,7 @@ Añadir las entradas nuevas arriba. Formato:
 ```
 
 ## 2026-12-29 · E-97 · Las reuniones, en el calendario de cada uno
-- Rama / commit: `feat/E-97-reuniones-ics`, sin fusionar (parte de la de E-96).
+- Rama / commit: `feat/E-97-reuniones-ics`, fusionada en `main` el 2026-12-29.
 - Qué se ha hecho: el `.ics` del calendario lleva las reuniones para quien las ve, y cada reunión por venir tiene «Añadir a mi calendario».
 - Archivos creados o modificados: `calendario.js`, `reuniones.js`, `datos/reuniones.js`, `codigo.js`, `index.html`, `sw.js`, idiomas y
   documentación.
@@ -29,7 +29,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: el `.ics` de un monitor lleva las reuniones: a las familias hay que pasarles el PDF, o que exporten el suyo.
 
 ## 2026-12-29 · E-96 · Exportar el calendario y los educandos
-- Rama / commit: `feat/E-96-exportar-calendario-educandos`, sin fusionar (parte de la de E-95).
+- Rama / commit: `feat/E-96-exportar-calendario-educandos`, fusionada en `main` el 2026-12-29.
 - Qué se ha hecho: el calendario lo exporta cualquiera, también desde la Agenda del móvil; los monitores exportan los educandos; en
   Inventario y Facturas, exportar está a la altura del título y lo demás debajo.
 - Archivos creados o modificados: `exportacion.js`, `calendario.js`, `tabla.js`, `inventario.js`, `facturas.js`, `codigo.js`,
@@ -44,7 +44,7 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas: el archivo de educandos lleva DNI y fechas de nacimiento; quien lo descarga tiene que cuidarlo.
 
 ## 2026-12-29 · E-95 · Errores claros
-- Rama / commit: `feat/E-95-errores-claros`, sin fusionar.
+- Rama / commit: `feat/E-95-errores-claros`, fusionada en `main` el 2026-12-29.
 - Qué se ha hecho: los formularios dicen qué dato hay que corregir y los fallos de la aplicación salen como «Error del servidor» con un
   código. Antes, un correo o un teléfono repetidos daban un 500 vacío y un mensaje del navegador que no se entendía.
 - Archivos creados o modificados: `api/comun.php`, `api/superapi.php`, `api/archivo.php`, `utilidades.js`, `formulario.js`, `facturas.js`,

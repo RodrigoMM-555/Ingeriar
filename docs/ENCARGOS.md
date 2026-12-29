@@ -1608,7 +1608,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   lleve, para quien ya las ve en el calendario. Imprimir, HTML, CSV y JSON siguen sin ellas, porque se reparten a las familias.
 - «Añadir a mi calendario» en cada reunión que está por venir, para monitores y comité: un `.ics` con fecha, hora y lugar.
 - Aceptación: el `.ics` de un tutor no lleva reuniones; el de un monitor, sí; ninguno lleva puntos ni apartados.
-- Estado: hecho el 2026-12-29 (rama `feat/E-97-reuniones-ics`, que parte de la de E-96). Sin migración.
+- Estado: fusionado en `main` el 2026-12-29 (rama `feat/E-97-reuniones-ics`). Sin migración.
 
 ## E-96 · Exportar el calendario y los educandos
 - Requisitos: RF-07, RF-01, RNF-06. Pedido por el usuario el 2026-12-29, tras enseñar la aplicación a un compañero.
@@ -1617,7 +1617,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Los monitores exportan la tabla de educandos, que ya ven entera. El comité no: solo ve a los suyos.
 - Inventario y Facturas: los controles de exportar, a la altura del título. Debajo, las pestañas del inventario y «Nueva factura».
 - Aceptación: un tutor exporta el mes y el trimestre desde el móvil y no ve «Exportar» en ninguna otra pantalla.
-- Estado: hecho el 2026-12-29 (rama `feat/E-96-exportar-calendario-educandos`, que parte de la de E-95). Sin migración.
+- Estado: fusionado en `main` el 2026-12-29 (rama `feat/E-96-exportar-calendario-educandos`). Sin migración.
 
 ## E-95 · Errores claros
 - Requisitos: RF-01, RNF-03, RNF-06. Pedido por el usuario el 2026-12-29: no pudo crear un usuario y la aplicación no le dijo por qué.
@@ -1626,7 +1626,7 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
 - Decisión del usuario: sin guías nuevas en los formularios. Quedan fuera los `alert()` de las demás pantallas, que ya distinguen los errores
   del servidor porque el mensaje se prepara en `utilidades.js`.
 - Aceptación: crear un usuario con el correo o el teléfono de otro lo dice; un 500 nunca llega vacío ni enseña detalles internos.
-- Estado: hecho el 2026-12-29 (rama `feat/E-95-errores-claros`). Sin migración.
+- Estado: fusionado en `main` el 2026-12-29 (rama `feat/E-95-errores-claros`). Sin migración.
 
 ## E-94 · Arreglos en el acceso, las exportaciones y las actas
 - Requisitos: RF-07, RNF-03, RNF-06. Pedido por el usuario el 2026-12-28, tras revisar reuniones, exportaciones y pantallas de acceso.
