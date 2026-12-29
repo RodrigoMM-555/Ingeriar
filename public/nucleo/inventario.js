@@ -154,9 +154,6 @@ class IngeriarInventario {
             boton.setAttribute("aria-pressed", String(this.vistaInventario === valor));
             selector.appendChild(boton);
         });
-        // E-26: exportar lo que se ve del inventario.
-        selector.appendChild(IngeriarExportacion.crearControles(
-            (formato) => IngeriarExportacion.exportarInforme(formato, this.informeInventario())));
         contenedor.appendChild(selector);
         contenedor.appendChild(this.vistaInventario === "plano" ? this.renderPlanoInventario() : this.renderInventario());
         return contenedor;
@@ -564,8 +561,14 @@ class IngeriarInventario {
             };
             pestanas.appendChild(boton);
         });
-        cabecera.append(titulo, pestanas);
-        seccion.appendChild(cabecera);
+        cabecera.appendChild(titulo);
+        // E-26: exportar lo que se ve del inventario. E-96: a la altura del título, y las pestañas
+        // debajo. En las listas no sale: cada una tiene su botón de imprimir.
+        if (this.pestana === "inventario") {
+            cabecera.appendChild(IngeriarExportacion.crearControles(
+                (formato) => IngeriarExportacion.exportarInforme(formato, this.informeInventario())));
+        }
+        seccion.append(cabecera, pestanas);
 
         if (this.pestana === "inventario") {
             seccion.appendChild(this.renderPestanaInventario());

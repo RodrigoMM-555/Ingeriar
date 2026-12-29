@@ -4712,6 +4712,21 @@ tr.fila-baja td{
     margin-bottom:var(--espacio-3);
 }
 
+/* E-96: igual de alta con los controles de exportar y sin ellos */
+:is(.vista-inventario,.vista-facturas) > .cabecera-galeria{
+    min-height:var(--altura-barra);
+}
+
+.vista-inventario > .pestanas-inventario{
+    margin-bottom:var(--espacio-3);
+}
+
+.acciones-facturas{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:var(--espacio-3);
+}
+
 /* Migas: en fila y con el mismo aspecto que la barra de filtros de las tablas */
 .migas-galeria{
     display:flex;
@@ -5320,11 +5335,6 @@ tr.fila-baja td{
     flex-wrap:wrap;
     gap:var(--espacio-2);
     margin-bottom:var(--espacio-3);
-}
-
-/* E-26: la exportación del inventario, a la derecha de los botones de vista */
-.selector-vista-inventario .controles-exportacion{
-    margin-left:auto;
 }
 
 .plano-inventario{
@@ -7073,6 +7083,26 @@ body.modo-movil .modal-asistencia .modal-dialogo{
     align-items:center;
     gap:var(--espacio-2);
     margin-bottom:var(--espacio-2);
+}
+
+/* E-96: exportar el mes, entre la cuadrícula y sus eventos */
+.exportacion-agenda-movil{
+    margin-top:var(--espacio-3);
+}
+
+.exportacion-agenda-movil .controles-exportacion{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+}
+
+.exportacion-agenda-movil :is(select,.boton){
+    min-width:0;
+    min-height:var(--altura-fila-movil);
+}
+
+.exportacion-agenda-movil select{
+    padding-inline:var(--espacio-2);
+    font-size:var(--letra-m);
 }
 
 .cabecera-agenda-movil .boton{

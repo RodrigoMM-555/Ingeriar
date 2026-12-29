@@ -15,6 +15,21 @@ Añadir las entradas nuevas arriba. Formato:
 - Pendiente o problemas:
 ```
 
+## 2026-12-29 · E-96 · Exportar el calendario y los educandos
+- Rama / commit: `feat/E-96-exportar-calendario-educandos`, sin fusionar (parte de la de E-95).
+- Qué se ha hecho: el calendario lo exporta cualquiera, también desde la Agenda del móvil; los monitores exportan los educandos; en
+  Inventario y Facturas, exportar está a la altura del título y lo demás debajo.
+- Archivos creados o modificados: `exportacion.js`, `calendario.js`, `tabla.js`, `inventario.js`, `facturas.js`, `codigo.js`,
+  `movil/agenda.js`, `estilo.css`, `index.html`, `sw.js` y documentación.
+- Decisiones técnicas y motivo:
+  - La Agenda del móvil usa los controles y la exportación del calendario de escritorio, con los eventos que ya tiene cargados.
+  - Sin permiso nuevo ni cambios en el servidor: el informe se crea en el navegador con lo que cada uno ya ve.
+  - En «Listas de material» no sale exportar: sacaría el inventario. Cada lista tiene su botón de imprimir.
+- Requisitos que cubre (RF/RNF): RF-07, RF-01, RNF-06.
+- Cómo probarlo (pasos): MAN-175 (cambiada) y MAN-243 a MAN-245.
+- Impacto en la memoria (apartados que habría que revisar): exportación, permisos por cargo y capturas de Inventario, Facturas y Agenda.
+- Pendiente o problemas: el archivo de educandos lleva DNI y fechas de nacimiento; quien lo descarga tiene que cuidarlo.
+
 ## 2026-12-29 · E-95 · Errores claros
 - Rama / commit: `feat/E-95-errores-claros`, sin fusionar.
 - Qué se ha hecho: los formularios dicen qué dato hay que corregir y los fallos de la aplicación salen como «Error del servidor» con un

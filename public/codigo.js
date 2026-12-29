@@ -173,6 +173,8 @@ if (movil) {
         }
     });
     movil.agenda.correccion = correccionAsistencia;
+    // E-96: la exportación es la del calendario de escritorio, con los mismos eventos ya cargados.
+    movil.agenda.crearExportacion = (mes) => calendario.crearControlesExportacion(mes);
     // Lista y ficha de los educandos. La ventana de documentación completa es la de
     // escritorio (revisión con permisos, E-20, y circulares de las actividades).
     movil.educandos = new IngeriarMovilEducandos({
