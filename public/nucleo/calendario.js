@@ -111,8 +111,9 @@ class IngeriarCalendario {
 
     // E-46: eventos que pasan por algún día entre dos fechas (incluidas), cada uno una vez.
     // E-63: es lo que se exporta, y el calendario exportado se reparte a las familias: sin reuniones.
-    obtenerEventosEntre(desde, hasta) {
-        return this.datos.entre(desde, hasta).filter((evento) => !evento.reunion);
+    // E-97: menos en el .ics, que es para el calendario de uno mismo.
+    obtenerEventosEntre(desde, hasta, conReuniones = false) {
+        return this.datos.entre(desde, hasta).filter((evento) => conReuniones || !evento.reunion);
     }
 
     // Clase del color del tipo (los colores vienen del catálogo, E-18).
@@ -699,16 +700,14 @@ class IngeriarCalendario {
         const datos = this.periodoExportado(periodo);
         const ultimoMes = datos.meses[datos.meses.length - 1];
         const eventos = this.obtenerEventosEntre(datos.meses[0],
-            new Date(ultimoMes.getFullYear(), ultimoMes.getMonth() + 1, 0));
+            new Date(ultimoMes.getFullYear(), ultimoMes.getMonth() + 1, 0), formato === "ics");
         if (formato === "ics") {
             if (!eventos.length) {
                 throw new Error(datos.sinEventos);
             }
             // E-35: la vista previa enseña los mismos eventos en una tabla.
             IngeriarExportacion.mostrarVistaPrevia({
-                contenido: this.crearIcs(eventos),
-                nombre: datos.archivo + ".ics",
-                mime: "text/calendar;charset=utf-8",
+                ...this.salidaIcs(eventos, datos.archivo),
                 tablas: [{
                     titulo: datos.titulo,
                     columnas: ["evento", "inicio", "fin", "lugar"]
@@ -716,7 +715,7 @@ class IngeriarCalendario {
                     filas: eventos.map((evento) => [
                         evento.nombre || idioma.texto("calendario.evento_sin_nombre"),
                         this.formatearFechaEvento(evento.fecha_inicio),
-                        this.formatearFechaEvento(evento.fecha_fin),
+                        evento.reunion ? "" : this.formatearFechaEvento(evento.fecha_fin),
                         this.lugarEvento(evento)
                     ])
                 }]
@@ -818,6 +817,17 @@ class IngeriarCalendario {
         return (evento.convocatorias || []).map((seccion) => this.nombreSeccion(seccion)).join(", ");
     }
 
+    salidaIcs(eventos, archivo) {
+        return {contenido: this.crearIcs(eventos), nombre: archivo + ".ics", mime: "text/calendar;charset=utf-8"};
+    }
+
+    // E-97: una sola reunión, desde su pantalla. Sin vista previa: es lo que se está viendo.
+    descargarReunion(reunion) {
+        const {contenido, nombre, mime} = this.salidaIcs([IngeriarDatosReuniones.comoEvento(reunion)],
+            "ingeriar-reunion-" + reunion.fecha.substring(0, 10));
+        IngeriarExportacion.descargar(contenido, nombre, mime);
+    }
+
     // Archivo iCalendar (RFC 5545) para importar los eventos en el calendario del móvil o
     // en Google Calendar. Las horas van sin zona horaria: se leen como hora local.
     crearIcs(eventos) {
@@ -849,20 +859,21 @@ class IngeriarCalendario {
             "X-WR-CALNAME:" + escapar(idioma.texto("calendario.nombre_ics"))
         ];
         eventos.forEach((evento) => {
-            const descripcion = [
+            // Una reunión no tiene hora de fin ni más datos que fecha y lugar (E-97).
+            const descripcion = evento.reunion ? "" : [
                 idioma.texto("calendario.columna_tipo") + ": " + this.nombreTipoEvento(evento.tipo),
                 this.seccionesEvento(evento) && idioma.texto("calendario.columna_secciones") + ": " + this.seccionesEvento(evento),
                 evento.responsable_nombre && idioma.texto("calendario.columna_responsable") + ": " + evento.responsable_nombre
             ].filter((linea) => linea).join("\n");
             lineas.push(
                 "BEGIN:VEVENT",
-                "UID:evento-" + evento.id + "@ingeriar",
+                "UID:" + (evento.reunion ? evento.id : "evento-" + evento.id) + "@ingeriar",
                 "DTSTAMP:" + marca,
                 "DTSTART:" + fecha(evento.fecha_inicio),
-                "DTEND:" + fecha(evento.fecha_fin),
+                ...(evento.reunion ? [] : ["DTEND:" + fecha(evento.fecha_fin)]),
                 "SUMMARY:" + escapar(evento.nombre || idioma.texto("calendario.evento_sin_nombre")),
                 ...(this.lugarEvento(evento) ? ["LOCATION:" + escapar(this.lugarEvento(evento))] : []),
-                "DESCRIPTION:" + escapar(descripcion),
+                ...(descripcion ? ["DESCRIPTION:" + escapar(descripcion)] : []),
                 "END:VEVENT"
             );
         });

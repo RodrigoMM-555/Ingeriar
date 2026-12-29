@@ -1602,6 +1602,14 @@ RNF-06 usabilidad y accesibilidad · RNF-07 rendimiento.
   comité la ve y no puede crearla.
 - Estado: fusionado en `main` el 2026-12-27 (rama `feat/E-73-calendario-reuniones`). Sin migración.
 
+## E-97 · Las reuniones, en el calendario de cada uno
+- Requisitos: RF-07, RNF-06. Pedido por el usuario el 2026-12-29.
+- **Aviso:** cambia lo decidido en E-63 y E-73 («las reuniones no salen en el calendario exportado»). El usuario decide que el `.ics` las
+  lleve, para quien ya las ve en el calendario. Imprimir, HTML, CSV y JSON siguen sin ellas, porque se reparten a las familias.
+- «Añadir a mi calendario» en cada reunión que está por venir, para monitores y comité: un `.ics` con fecha, hora y lugar.
+- Aceptación: el `.ics` de un tutor no lleva reuniones; el de un monitor, sí; ninguno lleva puntos ni apartados.
+- Estado: hecho el 2026-12-29 (rama `feat/E-97-reuniones-ics`, que parte de la de E-96). Sin migración.
+
 ## E-96 · Exportar el calendario y los educandos
 - Requisitos: RF-07, RF-01, RNF-06. Pedido por el usuario el 2026-12-29, tras enseñar la aplicación a un compañero.
 - **Aviso:** cambia lo decidido en E-54 («los tutores no exportan»). El usuario decide que el calendario lo exporte cualquiera que lo vea,
